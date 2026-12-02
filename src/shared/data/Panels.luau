@@ -20,6 +20,7 @@ Panels.SettingsGap = 0.01
 -- The Settings list scrolls when its rows would be shorter than `SettingsMinRowPx` (the 44 px tap floor plus room, UI Playbook phone
 -- rules); `SettingsBarPx` is the scroll bar's thickness (a thickness, not a Size). The footer hint is one more item of heading weight.
 Panels.SettingsMinRowPx = 48
+Panels.SettingsFitRowPx = 36 -- a list whose rows are at least this tall without scrolling stays whole (iPad: 41 px rows); under it the list scrolls at SettingsMinRowPx
 Panels.SettingsBarPx = 6
 
 -- Quests: the tab a panel opens on when more than one has something to claim (the first listed wins), and Field Notes when none has.

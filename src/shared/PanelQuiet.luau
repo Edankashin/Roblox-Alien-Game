@@ -90,12 +90,15 @@ export type SettingsPlan = { rowPx: number, headingPx: number, gapPx: number, ca
 -- The pixel plan of the Settings list in a window `windowPx` tall: the same shares as SettingsShares (so a tall window looks as it
 -- always did and does not scroll), but a row never under `minRowPx` (the 44 px tap floor plus room). When the rows at that height
 -- do not fit, the list is `canvasPx` tall and scrolls; headings keep `headingWeight` of a row, gaps `gap` of the window.
-function PanelQuiet.SettingsPlan(windowPx: number, rows: number, headings: number, headingWeight: number, gap: number, minRowPx: number): SettingsPlan
+-- `fitRowPx` (optional, under `minRowPx`) is the shortest row a list that FITS may keep: an iPad's rows are 41 px, whole and easy
+-- to tap with their hit areas, and making them 48 px hid the last row behind a scroll (seen in Studio 2026-12-02). Only a list
+-- whose rows would be under `fitRowPx` (a phone) scrolls, and then at `minRowPx`.
+function PanelQuiet.SettingsPlan(windowPx: number, rows: number, headings: number, headingWeight: number, gap: number, minRowPx: number, fitRowPx: number?): SettingsPlan
 	local items = rows + headings
 	local gapPx = gap * windowPx
 	local row, heading = PanelQuiet.SettingsShares(rows, headings, headingWeight, gap)
 	local rowPx = row * windowPx
-	if rowPx >= minRowPx then
+	if rowPx >= math.min(minRowPx, fitRowPx or minRowPx) then
 		return { rowPx = rowPx, headingPx = heading * windowPx, gapPx = gapPx, canvasPx = windowPx, scrolls = false }
 	end
 	local canvas = rows * minRowPx + headings * minRowPx * headingWeight + gapPx * math.max(0, items - 1)

@@ -708,4 +708,5 @@ Checked in Studio's device emulator at iPhone SE (666 x 374) and Galaxy A16 (685
 - **A calendar tile stacks: day chip, icon, one bottom line.** A locked day shows a padlock mark, not the word.
 - **The banner keeps `Notify.BannerTopMinPx` (88 px) from the top**, so it never lands on the goal plate or the event chip on a short screen.
 - Before and after shots: `media/studio/2026-12-02/qa-<panel>-iphonese.png` and `...-fixed.png`.
+- **A floor that makes a phone scroll must not make a tablet scroll.** A list that fits whole with rows of `SettingsFitRowPx` (36 px) or more keeps its shares; only under that does it switch to the scrolling floor (48 px). Check iPad after every phone fix.
 

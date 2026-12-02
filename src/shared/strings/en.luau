@@ -563,7 +563,7 @@ return {
 	GIFTS_CLAIM = "Claim",
 	GIFTS_CLAIMED = "Claimed",
 	GIFTS_LOCKED = "Locked",
-	GIFTS_HINT = "A gift for every day you play. Missing a day loses nothing.",
+	GIFTS_HINT = "A gift each day you play. No streak to lose.",
 	GIFTS_NEXT = "Tomorrow: %s",
 	GIFTS_NEXT_DONE = "Every Welcome Week gift claimed!",
 	-- playtime gifts (data/Playtime): the card row opened by the HUD's Playtime button

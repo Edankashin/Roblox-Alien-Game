@@ -358,7 +358,7 @@ local function layoutList()
 			rowCount += 1
 		end
 	end
-	local plan = PanelQuiet.SettingsPlan(windowPx, rowCount, headingCount, Panels.SettingsHeadingWeight, ROW_GAP, Panels.SettingsMinRowPx)
+	local plan = PanelQuiet.SettingsPlan(windowPx, rowCount, headingCount, Panels.SettingsHeadingWeight, ROW_GAP, Panels.SettingsMinRowPx, Panels.SettingsFitRowPx)
 	frame.CanvasSize = UDim2.fromScale(0, plan.canvasPx / bodyPx)
 	frame.ScrollingEnabled = plan.scrolls
 	frame.ScrollBarThickness = if plan.scrolls then Panels.SettingsBarPx else 0
