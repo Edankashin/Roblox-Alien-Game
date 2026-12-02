@@ -6,6 +6,8 @@
   python3 -I tools/voxel/checks.py mask IMG OUT [--box ...] [--seeds x,y;x,y] [--tol 38] [--drop HEX,HEX] [--keep HEX,HEX --keeptol 60]
         a creature mask from a reference: flood fill the background from the seeds (default the box corners) within --tol (RGB distance),
         --drop also removes pixels near those colours (a grass base, a pedestal); white = creature
+  python3 -I tools/voxel/checks.py hsvmask IMG OUT [--box ...] [--sat 0.32] [--keep-blobs 3]
+        a creature mask on a soft pastel background by hue and saturation (the concept sheets), largest blobs kept, holes filled
   python3 -I tools/voxel/checks.py iou MODEL_PNG REF_MASK [--out overlay.png] [--flip]
         silhouette overlap: the model render's alpha against the reference mask, both cropped to their bounds and scaled to the same
         height, centred on x; prints IoU and the share of each that the other misses; --out writes green = both, red = only the reference
@@ -136,6 +138,48 @@ def cmd_mask(a):
     return 0
 
 
+def cmd_hsvmask(a):
+    """A mask for a creature on a soft pastel background: saturated colours (not the background's peach-pink hues), clean whites and
+    near-blacks are creature; then the largest connected blobs are kept (--keep-blobs N, default 3) and their holes filled."""
+    im = crop(Image.open(a[0]).convert("RGB"), opt(a, "--box"))
+    hsv = np.asarray(im.convert("HSV"), dtype=float) / 255.0
+    rgb = np.asarray(im, dtype=float)
+    h, s_, v = hsv[..., 0] * 360, hsv[..., 1], hsv[..., 2]
+    peach = ((h < 45) | (h > 320)) & (s_ < 0.45)
+    fg = ((s_ > float(opt(a, "--sat", 0.32))) & ~peach) | ((s_ < 0.06) & (v > 0.9)) | (v < 0.3)
+    H, W = fg.shape
+    lab = np.zeros((H, W), np.int32)
+    sizes = []
+    for y0 in range(H):
+        for x0 in range(W):
+            if fg[y0, x0] and not lab[y0, x0]:
+                n = len(sizes) + 1
+                stack, count = [(x0, y0)], 0
+                lab[y0, x0] = n
+                while stack:
+                    x, y = stack.pop()
+                    count += 1
+                    for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                        if 0 <= nx < W and 0 <= ny < H and fg[ny, nx] and not lab[ny, nx]:
+                            lab[ny, nx] = n
+                            stack.append((nx, ny))
+                sizes.append(count)
+    keep = set(int(i) + 1 for i in np.argsort(sizes)[::-1][: int(opt(a, "--keep-blobs", 3))])
+    m = np.isin(lab, list(keep))
+    outside = np.zeros_like(m)
+    stack = [(x, 0) for x in range(W)] + [(x, H - 1) for x in range(W)] + [(0, y) for y in range(H)] + [(W - 1, y) for y in range(H)]
+    while stack:
+        x, y = stack.pop()
+        if x < 0 or y < 0 or x >= W or y >= H or outside[y, x] or m[y, x]:
+            continue
+        outside[y, x] = True
+        stack.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+    m = ~outside
+    Image.fromarray((m * 255).astype(np.uint8)).save(a[1])
+    print("hsvmask %s: %d creature pixels of %d" % (a[1], m.sum(), m.size))
+    return 0
+
+
 def bbox(m):
     ys, xs = np.nonzero(m)
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
@@ -215,7 +259,7 @@ def main():
         print(__doc__)
         return 2
     return {"palette": cmd_palette, "mask": cmd_mask, "iou": cmd_iou, "colours": cmd_colours, "parts": cmd_parts,
-            "measure": cmd_measure}[sys.argv[1]](sys.argv[2:])
+            "measure": cmd_measure, "hsvmask": cmd_hsvmask}[sys.argv[1]](sys.argv[2:])
 
 
 if __name__ == "__main__":

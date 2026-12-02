@@ -309,6 +309,8 @@ def main():
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
     views = {"front": (0, -1, 0), "back": (0, 1, 0), "right": (-1, 0, 0), "left": (1, 0, 0), "top": (0, 0, 1),
              "tq": (-math.sin(math.radians(35)), -math.cos(math.radians(35)), math.tan(math.radians(20)))}
+    # spec.json "views" adds or overrides views (Blender directions from the model to the camera: -Y is the creature's front, +X its
+    # left); "lit" lists the views also rendered lit (default ["tq"]), so a reference's own camera angle can be matched
     views.update({k: tuple(v) for k, v in spec.get("views", {}).items()})
     report["views"] = views
     flat = flat_material(img)
@@ -334,10 +336,11 @@ def main():
         sun.data.energy = 3.2
         sun.rotation_euler = (math.radians(50), 0, math.radians(150))
         bpy.context.scene.collection.objects.link(sun)
-        cam = frame_camera("cam_lit", views["tq"], (0, 0, 1), (lo, hi), ortho=False)
-        cam.data.lens = 50
-        cam.location = (lo + hi) / 2 + Vector(views["tq"]).normalized() * (hi - lo).length * 1.5
-        render(out / "lit_tq.png", cam, "CYCLES", 1024, args.samples, transform="AgX")
+        for lv in spec.get("lit", ["tq"]):
+            cam = frame_camera("cam_lit_" + lv, views[lv], (0, 0, 1), (lo, hi), ortho=False)
+            cam.data.lens = 50
+            cam.location = (lo + hi) / 2 + Vector(views[lv]).normalized() * (hi - lo).length * 1.5
+            render(out / ("lit_%s.png" % lv), cam, "CYCLES", 1024, args.samples, transform="AgX")
     (out / "report.json").write_text(json.dumps(report, indent=1))
     print("%s: %d cells, %d triangles, height %.3f studs, %d colours -> %s" % (sid, report["cells"], report["triangles"], report["height"],
                                                                               len(palette), out))
