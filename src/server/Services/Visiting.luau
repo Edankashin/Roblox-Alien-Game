@@ -459,7 +459,10 @@ end
 -- Teleport options that land in the owner's reserved home server, with the owner's id in the teleport data.
 local function optionsFor(ownerId: number, code: string): TeleportOptions
 	local options = Instance.new("TeleportOptions")
-	options.ReservedServerAccessCode = code
+	local untyped: any = options
+	-- The 2026-12 API definitions no longer list ReservedServerAccessCode on TeleportOptions (they list
+	-- ReservedServerId); the cast keeps the live behaviour until a Studio visit confirms which one the engine takes.
+	untyped.ReservedServerAccessCode = code
 	options:SetTeleportData({ [VisitingData.TeleportDataKey] = ownerId })
 	return options
 end
