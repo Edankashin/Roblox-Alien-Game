@@ -20,7 +20,7 @@ Ethan's request of 2026-12-02 (leave the game at the worst moments and fix what 
    - **The emulator pass**: every panel and screen at iPhone SE, a mid Android phone, iPhone 14 Pro Max and iPad. Find overlapping text, cut-off UI and taps under 44 px; fix in code (Scale, the theme module, the [[UI-Playbook]] in the same commit), `screen_capture` to `media/studio/<date>/qa-<panel>-<size>.png`, and repeat until every screen passes on every size.
    - Push after each fix. Run `./tools/analyze.sh`, `./tools/test.sh`, `./tools/lint.sh` before each push.
 2. **The publish**, only after job 83 passes ("before we go live"): `python3 -I tools/publish.py --dry-run`, then ask Ethan in one line before `--apply`. Log the version numbers.
-3. **Job 84 (photo-to-3D) stays blocked**: no generator is set up, and buying one is Ethan's call. Do not try other paid or trial generators. If Ethan turns a provider on himself, run job 84 as written.
+3. **Job 84 (photo-to-3D)**: done on the free TRELLIS demo (65cbd0e). For the other aliens, the same free route only after Ethan has seen Zapfinch; still no paid generators.
 
 ## Leave to the cloud (do not start these on the Mac; they collide)
 The alien rebuild (`tools/voxel/`, `media/models-v2/`), the new aliens' data, the world redesign audit and pilots, the thumbnails, and the fixes the fake players found that wait on Ethan's calls.
