@@ -62,6 +62,18 @@ function MenuMath.Panel(count: number, rowH: number, gap: number, pad: number, a
 	return { height = height, canvas = content / height, rowY = rowY, rowH = rowH / content, scrolls = content > height + 1e-9 }
 end
 
+-- Where the panel's top stands: at `top` (level with the Menu button's top) when `minRows` whole rows fit between there and
+-- `bottom`, and otherwise as far above it as they need (never above the screen's top). `extra` is what the panel adds round its
+-- rows besides the pad (its ink, top and bottom together). With fewer rows than `minRows` the panel only has to fit its own.
+function MenuMath.DropTop(top: number, bottom: number, count: number, rowH: number, gap: number, pad: number, minRows: number, extra: number): number
+	local rows = math.max(0, math.min(math.floor(count), math.floor(minRows)))
+	if rows == 0 then
+		return top
+	end
+	local needed = 2 * pad + rows * rowH + (rows - 1) * gap + extra
+	return math.max(0, math.min(top, bottom - needed))
+end
+
 -- The panel's width as a fraction of the screen width: a row is `aspect` times as wide as it is tall in pixels, never wider than
 -- `maxFrac` of the screen (a narrow phone in portrait takes the cap).
 function MenuMath.PanelWidth(screenW: number, screenH: number, rowH: number, aspect: number, maxFrac: number): number

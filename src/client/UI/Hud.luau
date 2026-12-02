@@ -428,8 +428,9 @@ local function layoutMenu()
 		end
 	end
 	local rowH = MenuMath.RowHeight(screen.Y, MenuData.RowHeight, MenuData.MinRowPx)
-	local top = dropTop(screen)
 	local inkH = Theme.Block.Ink * Theme.Block.Cell * MENU_INK_SLACK
+	-- Level with the Menu button's top, or higher where three whole rows would not fit under it (job 82: Roblox's bar is 58 px now)
+	local top = MenuMath.DropTop(dropTop(screen), MenuData.Bottom, #shown, rowH, MenuData.RowGap, MenuData.Pad, MenuData.MinWholeRows, 2 * inkH + MenuData.WholeRowSlack)
 	local window = MenuMath.Panel(#shown, rowH, MenuData.RowGap, MenuData.Pad, MenuData.Bottom - top - 2 * inkH)
 	local height = if window.height > 0 then window.height + 2 * inkH else 0
 	local width = MenuMath.PanelWidth(screen.X, screen.Y, rowH, MenuData.WidthAspect, MenuData.MaxWidth)

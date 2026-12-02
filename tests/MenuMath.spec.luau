@@ -15,6 +15,7 @@ local HudStages = require(Shared.HudStages)
 local COLUMN_TOP, SLOT_H, SLOT_W, SLOT_ASPECT = 0.19, 0.13, 0.12, 0.8
 local MENU_SLOT_INDEX = 2
 local ROBLOX_BAR_PX = 36 -- Roblox's top bar on a phone: the whole left stack moves under it (playtest 1)
+local ROBLOX_BAR_TODAY_PX = 58 -- what GuiService:GetGuiInset() answers in Studio's emulators on 2026-12-01 (job 82): three rows no longer fit level with the button on an iPhone SE
 
 local function dropTop(screen: { w: number, h: number }, columnTop: number?): number
 	return (columnTop or COLUMN_TOP) + SLOT_H * MENU_SLOT_INDEX
@@ -96,6 +97,27 @@ describe("MenuMath.Panel", function()
 			local shown = MenuMath.RowsShown(layout(screen, MOST_ROWS, columnTop))
 			assert(shown >= 3, screen.name .. " under the bar shows only " .. shown .. " rows")
 		end
+	end)
+	it("under today's 58 px bar the panel's top rises just enough for three whole rows, and stays put where they already fit", function()
+		for _, screen in ipairs(SCREENS) do
+			local columnTop = HudStages.LeftColumn(ROBLOX_BAR_TODAY_PX, screen.h).columnTop
+			local rowH = MenuMath.RowHeight(screen.h, Menu.RowHeight, Menu.MinRowPx)
+			local level = dropTop(screen, columnTop)
+			local top = MenuMath.DropTop(level, Menu.Bottom, MOST_ROWS, rowH, Menu.RowGap, Menu.Pad, Menu.MinWholeRows, 0)
+			assert(top <= level + 1e-9 and top >= 0, screen.name .. " top " .. top)
+			local window = MenuMath.Panel(MOST_ROWS, rowH, Menu.RowGap, Menu.Pad, Menu.Bottom - top)
+			local shown = MenuMath.RowsShown(window)
+			assert(shown >= Menu.MinWholeRows, screen.name .. " under the 58 px bar shows only " .. shown .. " rows")
+			local fitsLevel = MenuMath.RowsShown(MenuMath.Panel(MOST_ROWS, rowH, Menu.RowGap, Menu.Pad, Menu.Bottom - level)) >= Menu.MinWholeRows
+			if fitsLevel then
+				expect(top).toBeClose(level, 1e-9)
+			end
+		end
+	end)
+	it("a short menu only has to fit its own rows, and an empty one does not move", function()
+		expect(MenuMath.DropTop(0.9, 0.97, 0, 0.1, 0.008, 0.012, 3, 0)).toEqual(0.9)
+		expect(MenuMath.DropTop(0.8, 0.97, 1, 0.1, 0.008, 0.012, 3, 0)).toEqual(0.8)
+		expect(MenuMath.DropTop(0.9, 0.97, 1, 0.1, 0.008, 0.012, 3, 0)).toBeClose(0.97 - 0.124, 1e-9)
 	end)
 	it("stands the panel right of the column, never over a slot", function()
 		for _, screen in ipairs(SCREENS) do
