@@ -29,3 +29,4 @@ The habits, tools and checks that let a two-person team and a handful of Claude 
 - [[Data-Lint]]: the lints that guard data tables, strings and this vault. Read it when a lint fails or you add a check.
 - [[Testing-Headless]]: `./tools/test.sh`, the Luau tests that run without Studio. Read it before adding a spec.
 - [[Dead-Code]]: a generated inventory of unused functions, string keys and icons. Read it before deleting anything.
+- [[Mac-Brief]]: what the Mac session does and what it leaves to the cloud (2026-12-02).
