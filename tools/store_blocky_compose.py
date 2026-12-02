@@ -615,7 +615,8 @@ LABELS = {"icon_A": ("A", "Moop close-up, meadow, ship behind"), "icon_B": ("B",
           "icon_C": ("C", "Moop, Aurelyx, Vixa: rising rarity"), "thumb_1": ("1", "The camp: half-built ship, a Rare's portal"),
           "thumb_2": ("2", "The catch: the bar on a Legendary"), "thumb_3": ("3", "Starhollow Forest at night"),
           "thumb_4": ("4", "World 2 Frostbyte: Fenrir, moon, aurora"), "thumb_5": ("5", "The rarity ladder, Common to Secret"),
-          "thumb_6": ("6", "The reveal: a Cosmic card")}
+          "thumb_6": ("6", "The reveal: a Cosmic card"),
+          "thumb_7": ("7", "The player catching a Rare"), "thumb_8": ("8", "Worst and best: Moop and Raddis")}
 
 
 def badge(d, x, y, text, size):

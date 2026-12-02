@@ -624,6 +624,62 @@ def thumb_6():
     finish("thumb_6", {"sky": "none", "card": "Cosmic"}, {"mid": mid})
 
 
+def thumb_7():
+    """The player's catch (2026-12-02): the avatar from behind one shoulder, Vixa (Rare) in front of it in the meadow, a Rare-blue ring and
+    motes on the alien; compose draws the real capture bar with Rare's zones under them."""
+    import blocky_build as B
+    sc, world = new_scene(1920, 1080, world_id=1, sky=((0.75, 0.86, 1.0), 1.0), sun=(3.2, (1.0, 0.94, 0.84), (50, 0, 140)))
+    tmp = pathlib.Path(bpy.app.tempdir or "/tmp")
+    p = at(world, -40.0, 30.0)
+    player = at(world, -40.0 - 2.2, 30.0 - 4.2)
+    cam_pos = player + Vector((-2.6, -4.6, 3.6))
+    clear_props(p, 5.0)
+    _, objs = alien("Sparkfox", p, face=player, yaw=12, frame="glint1", glow=GLOW["Rare"] * 1.4)
+    head, mid = head_of(objs)
+    for o in B.avatar(tuple(player), out_dir=str(tmp)):
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        bpy.data.collections["Cast"].objects.link(o)
+        o.rotation_euler = (0, 0, math.atan2(p.y - player.y, p.x - player.x) - math.pi / 2)
+    ring(p, 1.7, "3B82F6", count=24, strength=4)
+    motes(p, 1.6, "9CC8FF", count=8, height=2.2, avoid=cam_pos, seed=7, strength=3)
+    point_light(mid + Vector((0, -1.0, 0.8)), "6FA8FF", 120, 0.6)
+    area_light(cam_pos + Vector((1.5, 0, 2.0)), mid, "FFF1D8", 300, 3.0)
+    camera(cam_pos, mid + Vector((0.6, 0, 0.2)), 32, focus=(cam_pos - mid).length, fstop=3.2)
+    finish("thumb_7", {"sky": "day", "bloom": 0.5, "aura": "3B82F6", "bar": "Rare", "title": True}, {"head": head, "mid": mid, "feet": p})
+
+
+def thumb_8():
+    """Worst and best (2026-12-02): Moop (Common) on a plain grass block on the left, Raddis (Cosmic) blazing on a tall plinth on the right."""
+    sc, world = new_scene(1920, 1080, sky=((0.20, 0.18, 0.45), 1.2), sun=(2.6, (1.0, 0.94, 0.86), (55, 0, 200)))
+    cam_pos = Vector((0.0, -15.0, 4.2))
+    stone = WP.tile_material("Stone", "8E8AA8", "6E6A8E")
+    grass = WP.tile_material("GrassTop", "6FBF4A", "8A5A3B")
+    side = WP.tile_material("GrassSide", "6FBF4A", "8A5A3B")
+    batch = WP.MeshBatch()
+    pts = {}
+    for sid, tier, x, h, scale in (("Mossbop", "Common", -3.4, 0.5, 1.0), ("Radish", "Cosmic", 3.4, 1.6, 1.0)):
+        WP.box_faces(batch, x - 1.6, -2.0, -1.6, x + 1.6, h - 0.5, 1.6, stone, stone, sides=0xF)
+        WP.box_faces(batch, x - 1.6, h - 0.5, -1.6, x + 1.6, h, 1.6, grass, side, sides=0xF)
+        p = Vector((x, 0.0, h))
+        _, objs = alien(sid, p, face=cam_pos, yaw=-8 if x > 0 else 8, glow=1.0 if tier == "Common" else GLOW[tier] * 1.3,
+                        frame="cycle4" if tier == "Cosmic" else "open", scale=scale)
+        lo, hi = bounds(objs)
+        if tier == "Cosmic":
+            pool(p, 1.4, TIER_HEX[tier], strength=1.6)
+            ring(p, 1.9, TIER_HEX[tier], count=26, strength=4.0, cell=0.2)
+            ring(p, 2.5, "FFD36B", count=30, strength=2.5, cell=0.16)
+            motes(p, 1.8, "FFB347", count=10, height=hi.z - p.z + 0.6, avoid=cam_pos, seed=11, strength=4)
+            pillar(p, 1.6, 40.0, "FF8AD0", strength=1.4, alpha=0.28)
+            point_light(p + Vector((0, -1.2, 1.6)), "FFB347", 220, 0.8)
+        pts[tier] = (lo + hi) / 2
+        pts[tier + "_top"] = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, hi.z))
+    batch.flush(bpy.data.collections["FX"])
+    area_light(cam_pos + Vector((0, 4, 6)), Vector((0, 0, 2)), "FFF4E6", 1400, 10.0)
+    camera(cam_pos, Vector((0.0, 0.0, 2.4)), 35)
+    finish("thumb_8", {"sky": "ladder", "bloom": 0.9, "title": True}, pts)
+
+
 # ------------------------------------------------------------------------------------------------ scenic hero thumbnails S1 to S3
 # Ethan, 2026-10-22: "I want the thumbnail to show the most beautiful version of the world so that it is scenic and shows what the game
 # offers." Three vistas of the generated worlds with the real models, each finished by compose's scenic path (store_blocky_compose.py):
@@ -1028,6 +1084,7 @@ def scenic_s3():
 
 SHOTS = {"A": ("icon_A", icon_a), "B": ("icon_B", icon_b), "C": ("icon_C", icon_c), "1": ("thumb_1", thumb_1), "2": ("thumb_2", thumb_2),
          "3": ("thumb_3", thumb_3), "4": ("thumb_4", thumb_4), "5": ("thumb_5", thumb_5), "6": ("thumb_6", thumb_6),
+         "7": ("thumb_7", thumb_7), "8": ("thumb_8", thumb_8),
          "S1": ("thumb_S1", scenic_s1), "S2": ("thumb_S2", scenic_s2), "S3": ("thumb_S3", scenic_s3)}
 
 
