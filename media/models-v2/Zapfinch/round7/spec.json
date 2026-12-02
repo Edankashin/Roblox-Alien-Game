@@ -1,0 +1,174 @@
+{
+ "id": "Zapfinch",
+ "cell": 0.0625,
+ "tier": "Rare",
+ "note": "Zapfinch (display name Zapfinch, was Zirrit), World 1 Forest, Rare, Spark worker. Approved benchmark: ref/benchmark.png and the sheet ref/sheet.jpg.",
+ "frame": "Integer cells of 0.0625 studs. x = the bird's right (its right wing is +x), y = up (feet on y=0), z = toward its back (it faces -z; the beak points to -z). The body is centred on x=0.",
+ "target": {
+  "height_cells": 54,
+  "height_studs": 3.375,
+  "note": "the crest tip at about y=53; the game's height band is 2 to 3.5 studs"
+ },
+ "palette": {
+  "cyan_light": "2BDCE9",
+  "cyan": "18BFE0",
+  "cyan_mid": "08ACD1",
+  "cyan_dark": "107B93",
+  "yellow": "F3D91F",
+  "gold": "EFBB17",
+  "white": "F4F7FA",
+  "white_shade": "D3DCE3",
+  "eye_green": "3DBE4C",
+  "pupil": "15181F",
+  "eye_white": "FFFFFF",
+  "lash": "2A2F3F",
+  "blush": "FF9EB5",
+  "steel": "9AA5B1",
+  "steel_dark": "566070",
+  "ink": "1B1F2A"
+ },
+ "palette_rules": "Use only these hexes. Cyan is the main body and feathers; yellow and gold are crest, trim, beak, legs and accents; white is the chest stripe, panels, puff and ring medallions. Vary shades in patterns (rows, scallops, rings, checks of 2-4 cells), not per-cell noise, so faces merge.",
+ "parts": {
+  "body": {
+   "mover": false,
+   "component": "comp/body.png",
+   "anchor": "the Body Core: a round egg centred (0, 17, 0), radii 7.5 (x), 9.5 (y), 10.5 (z): y 7.5..26.5, z -10.5..10.5, x -7.5..7.5, a little narrower at the top. Copy the component: stepped cyan cube texture, a broad WHITE band from the top front curving down the front and under, edged in yellow on both sides, a yellow crescent low on one side, a square socket on top (the back mount where the crest sits)"
+  },
+  "legs": {
+   "mover": false,
+   "component": "comp/legs.png",
+   "anchor": "two legs (Legs / Feet): yellow block pillars at x=+-3.5, y 0..8, z 3..6, a bent knee, a cyan band at the ankle, wide three-toed feet: yellow toes with cyan tips, spread forward (toes to z 0) plus a heel toe"
+  },
+  "head": {
+   "mover": false,
+   "component": "comp/head.png",
+   "anchor": "the Head Shell: x -4.5..4.5, y 27..37, z -10.5..-1, a rounded cyan dome with a flat stepped top and a lighter top face, a big WHITE eye patch on each side (z -7..-2, y 29..35) framing the eye piece, white cheek panels; built so the eye pieces sit in the patches"
+  },
+  "eyes": {
+   "mover": false,
+   "component": "comp/eye.png",
+   "anchor": "two Eye Pieces, one on each side of the head at x=+-4.5..+-5.5, y 30..34, z -6..-2: a white rounded-square frame, a black outline ring, a bright green iris ring, a black pupil, two small white shines; a dark lash flick on the top back corner (the benchmark shows it). Build as one part named eyes"
+  },
+  "beak": {
+   "mover": false,
+   "component": "comp/beak.png",
+   "anchor": "the Beak: x -1.5..1.5, y 29..32, z -13.5..-10.5, a yellow wedge with a notch line along the side, a gold underside, a short downward hook at the tip"
+  },
+  "crest": {
+   "mover": true,
+   "pivot": [
+    0,
+    26,
+    3
+   ],
+   "component": "comp/crest.png",
+   "anchor": "the Crest Antenna Assembly, the big crown on the back: x -10..10, y 24..54, z -2..10. Copy the component: two lateral plumes of layered cyan feathers with yellow diamond medallions (left and right, leaning out), a central yellow/gold arch column with gold trim, a round WHITE puff in the middle (about 6x6x6, at y 40..46, z 2..8), small yellow prongs; plus the two antennae: thin yellow stalks rising from the back of the head top (x +-2, y 37, z -2) up to y 44 and slightly forward, each ending in a 3x3x3 cyan ball"
+  },
+  "tail": {
+   "mover": true,
+   "pivot": [
+    0,
+    18,
+    10
+   ],
+   "component": "comp/tail.png",
+   "anchor": "the Tail Fan: three long layered feathers (plus a short fourth) sweeping back and a little up from the rump: root at (0, 18, 10), tips reaching z 24, y 12..32, spread x -8..8; each feather cyan with a yellow outline and a yellow-ring eye-spot medallion (yellow ring, cyan_light ring, yellow centre) near its middle; a yellow base block where they join"
+  },
+  "wingL": {
+   "mover": true,
+   "pivot": [
+    -7,
+    24,
+    4
+   ],
+   "component": "comp/wingL.png",
+   "anchor": "the bird LEFT wing (x negative), a big decorative fan: root at (-7, 24, 4) by a WHITE ring medallion (white ring, cyan centre, 6x6), five feathers radiating out to x -24 (up-out, out, down-out, down), y 12..36, z 0..12; each feather cyan with yellow outline, the lower ones yellow with cyan eye windows; copy the component"
+  },
+  "wingR": {
+   "mover": true,
+   "pivot": [
+    7,
+    24,
+    4
+   ],
+   "component": "comp/wingR.png",
+   "anchor": "the mirror of wingL on x positive"
+  },
+  "trim": {
+   "mover": false,
+   "component": "comp/trim.png",
+   "anchor": "the Decorative Trim Plates on the back mount between the head and the crest, as in the benchmark: two or three tall WHITE panels with cyan insets and gold edges standing at x -6..6, y 20..40, z -1..4 (the white vertical slabs right behind the head in the benchmark), gold arch plates, two white ring medallions (white ring, cyan centre, 5x5) on the left and right of the back at y 18 and 26, and one gold/cyan diamond plate"
+  }
+ },
+ "budget": "about 12000 cells and under 8000 triangles for the close model; a field model is made later by merging 2x2x2 cells",
+ "references": {
+  "benchmark": "ref/benchmark.png (three-quarter, front-right)",
+  "sheet": "ref/sheet.jpg (exploded parts, palette, turnaround)",
+  "views": "ref/turn_front.png, ref/turn_side.png (faces left), ref/turn_back.png; masks ref/<view>_mask.png"
+ },
+ "round": 5,
+ "views": {
+  "bench": [
+   -1.0,
+   -0.35,
+   0.45
+  ]
+ },
+ "lit": [
+  "bench",
+  "tq"
+ ],
+ "method": "Round 5 restarts from the sheet: each part matches ITS component in the exploded view (comp/<part>.png, mask comp/<part>_mask.png), at the size and place measured from the flat turnaround views (12 px a cell, 54 cells tall). The assembled bird must match ref/benchmark.png from the bench camera (out/flat_bench.png vs ref/bench_mask.png, out/lit_bench.png beside the benchmark).",
+ "place": {
+  "head": [
+   0,
+   3,
+   -17
+  ],
+  "beak": [
+   0,
+   3,
+   -18
+  ],
+  "eyes": [
+   0,
+   3,
+   -17
+  ],
+  "body": [
+   0,
+   3,
+   -15
+  ],
+  "legs": [
+   0,
+   -1,
+   -11
+  ],
+  "crest": [
+   0,
+   0,
+   -8
+  ],
+  "tail": [
+   0,
+   -1,
+   1
+  ],
+  "wingL": [
+   0,
+   -1,
+   -8
+  ],
+  "wingR": [
+   0,
+   -1,
+   -8
+  ],
+  "trim": [
+   0,
+   3,
+   -11
+  ]
+ }
+}
