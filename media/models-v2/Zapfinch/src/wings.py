@@ -1,53 +1,61 @@
+"""Zapfinch wings (round 6): a 3D fan of layered feathers sweeping back (+z) and down from a root medallion on the back."""
 import sys, math
 sys.path.insert(0, "/home/user/Roblox-Alien-Game/tools/voxel")
 from vox import Part
-C, CL, CM, CD = "18BFE0", "2BDCE9", "08ACD1", "107B93"
-Y, G, W = "F3D91F", "EFBB17", "F4F7FA"
-
-# Folded wing on the bird's left flank: x -14..-8, y 13..24, z -3..7; feathers point back (+z) and down.
-p = Part("wingL", mover=True, pivot=(-8, 22, 2))
-A = (-2.0, 23.5); B = (6.5, 13.5)           # root (front-top) to tip (back-bottom), in (z, y)
-ax = (B[0] - A[0], B[1] - A[1]); L = math.hypot(*ax); ux, uy = ax[0] / L, ax[1] / L
-for z in range(-3, 8):
-    for y in range(13, 25):
-        dz, dy = z - A[0], y - A[1]
-        u = dz * ux + dy * uy; v = -dz * uy + dy * ux   # v>0: lower-front side... leading edge is v<0 (upper-back)
-        if u < -0.5 or u > L + 0.5: continue
-        t = u / L
-        half = 1.5 + 3.6 * math.sin(math.pi * min(1, max(0, t * 0.9 + 0.05))) ** 0.8
-        if t > 0.8: half = 1.4 + (1 - t) * 8
-        if abs(v) > half: continue
-        edge = v < -half + 1.9                      # leading (upper/back) edge
-        rim = half - abs(v)
-        if v > half - 1.3 and int(u + 0.5) % 3 == 0: continue   # serrated feather tips
-        thick = 6 if rim > 2.2 else (4 if rim > 1.2 else 2)
-        # shingled feather rows along the axis, each row stepped a cell further out
-        row = int(u // 2.6)
-        for k in range(thick):
-            x = -8 - k
-            if k == thick - 1:   # outer face
-                col = Y if edge and u > 1 else (CL if row % 2 == 0 else C)
-                if (u % 2.6) > 2.0 and u > 2: col = CM          # row shadow line
-            else:
-                col = CM if k == 0 else (C if row % 2 else CL)
-                if k >= thick - 2 and k > 0: col = C if row % 2 else CM
-            p.set(x, y, z, col)
-# outer face x
-OUT = min(k[0] for k in p.cells)
-def disc(cz, cy, r, ring, mid, cen, x):
-    for dz in range(-r, r + 1):
-        for dy in range(-r, r + 1):
-            d = max(abs(dz), abs(dy))
-            if d == r and abs(dz) + abs(dy) == 2 * r: continue
-            p.set(x, cy + dy, cz + dz, cen if d == 0 else (mid if d < r else ring))
-# ring medallion (yellow ring, cyan_light, cyan centre) on the lower wing
-face = lambda z, y: min(k[0] for k in p.cells if k[1] == y and k[2] == z)
-disc(4, 17, 2, Y, CL, C, face(4, 17) - 1)
-# small white root disc 3x3 near the pivot
-disc(-1, 21, 1, W, W, CM, face(-1, 21) - 1)
-p.save("/tmp/claude-0/work/Zapfinch/parts/wingL.json")
-r = Part.load("/tmp/claude-0/work/Zapfinch/parts/wingL.json")
-r.name = "wingR"; r.pivot = (8, 22, 2); r.cells = {}
-l = Part.load("/tmp/claude-0/work/Zapfinch/parts/wingL.json")
+W_ = "/tmp/claude-0/work/Zapfinch"
+CL, C, CM, CD, Y, G, W = "2BDCE9", "18BFE0", "08ACD1", "107B93", "F3D91F", "EFBB17", "F4F7FA"
+RZ, RY = 4, 25
+# (angle deg in z-y plane: 0 = back, +up), length, half width, x base (inner face, grows outward = more negative), yellow body?
+FEATH = [(28, 11, 2.6, -9, False), (8, 16, 3.0, -10, False), (-16, 15, 3.0, -11, False), (-42, 12, 2.8, -12, True), (-68, 10, 2.5, -13, True)]
+p = Part("wingL", mover=True, pivot=(-7, 24, 4))
+for fi, (ang, L, hw, xb, yel) in enumerate(FEATH):
+    a = math.radians(ang); dz, dy = math.cos(a), math.sin(a)
+    for t10 in range(0, int(L * 10) + 1):
+        t = t10 / 10.0
+        cz, cy = RZ + t * dz, RY + t * dy
+        f = t / L
+        w = hw * (math.sin(math.pi * (0.12 + 0.88 * f) ** 0.9) ** 0.55 if f < 0.85 else (1 - f) / 0.15 * hw * 0.55 + 0.4)
+        if f < 0.12: w = max(w, 2.2)
+        for s10 in range(int(-w * 10), int(w * 10) + 1, 5):
+            s = s10 / 10.0
+            z = round(cz - s * dy); y = round(cy + s * dz)
+            e = abs(s) / max(w, 0.1)               # 0 centre, 1 edge
+            serr = (e > 0.75 and int(t) % 3 == 0 and f > 0.5)
+            for lay in range(3):
+                if lay > 0 and (e > 1 - 0.18 * lay or f < 0.1 * lay): continue
+                if serr and lay == 0: continue
+                x0 = xb - 2 * lay
+                row = int(t // 2.5) % 2
+                if lay == 0: col = CM
+                elif lay == 1: col = C if row else CL if not yel else Y
+                else:
+                    col = Y if (e > 0.62 or f > 0.93) else (Y if yel else (C if row else CL))
+                    if yel and 0.3 < f < 0.6 and e < 0.4: col = C        # cyan window in yellow feather
+                    if not yel and f < 0.15: col = G
+                if lay == 1 and yel: col = Y if e < 0.7 else G
+                for k in range(2):
+                    p.set(x0 - k, y, z, col)
+    # eye-spot on the long feathers
+    if fi in (1, 2):
+        ct = L * 0.55; ez, ey = round(RZ + ct * dz), round(RY + ct * dy)
+        top = min(k[0] for k in p.cells if k[1] == ey and k[2] == ez)
+        for a_ in range(-2, 3):
+            for b_ in range(-2, 3):
+                d = max(abs(a_), abs(b_))
+                if abs(a_) + abs(b_) > 3: continue
+                p.set(top - 1, ey + b_, ez + a_, Y if d == 2 else (CL if d == 1 else Y))
+# root medallion on the back, in the z-y plane facing outward (-x): white octagon ring, cyan band, yellow centre
+top = min(k[0] for k in p.cells)
+for dx in range(6):
+    for dy in range(6):
+        z, y = RZ - 3 + dx, RY - 3 + dy
+        ex = min(dx, 5 - dx); ey = min(dy, 5 - dy)
+        if ex + ey < 1: continue
+        c = W if min(ex, ey) == 0 else (C if min(ex, ey) == 1 else Y)
+        for x in range(-9, -15, -1): p.set(x, y, z, c)
+        p.set(-15, y, z, c)
+p.save(W_ + "/parts/wingL.json")
+l = Part.load(W_ + "/parts/wingL.json")
+r = Part("wingR", mover=True, pivot=(7, 24, 4))
 for (x, y, z), c in l.cells.items(): r.cells[(-1 - x, y, z)] = c
-r.save("/tmp/claude-0/work/Zapfinch/parts/wingR.json")
+r.save(W_ + "/parts/wingR.json")

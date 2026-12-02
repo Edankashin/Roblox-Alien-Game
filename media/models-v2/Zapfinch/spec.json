@@ -28,63 +28,73 @@
  "parts": {
   "body": {
    "mover": false,
-   "builder": "body+legs",
-   "anchor": "egg body centred (0, 18.5, 0): 17 wide (x -8.5..8.5), 19 tall (y 9..28), 23 deep (z -11..12), a long round body with a rounded rump at the back (z 9..12, y 10..22); the chest bulges forward to z -11 at y 12..24, the underside rounds down to y 7 at the sides; mostly cyan scallop rows; on the front a white chest stripe (about 20% of the front) edged by ONE cell of yellow; a gold crescent low on the belly; on the BACK two white shoulder patches beside the spine (about 15% of the back); small yellow-white check patches on the lower flanks"
+   "component": "comp/body.png",
+   "anchor": "the Body Core: a round egg centred (0, 17, 0), radii 7.5 (x), 9.5 (y), 10.5 (z): y 7.5..26.5, z -10.5..10.5, x -7.5..7.5, a little narrower at the top. Copy the component: stepped cyan cube texture, a broad WHITE band from the top front curving down the front and under, edged in yellow on both sides, a yellow crescent low on one side, a square socket on top (the back mount where the crest sits)"
   },
   "legs": {
    "mover": false,
-   "builder": "body+legs",
-   "anchor": "two legs with shanks at x=+-4, y 0..9, yellow with a cyan ankle band; three-toed yellow feet, wide, with CYAN toe tips (yellow about 40% of the legs)"
+   "component": "comp/legs.png",
+   "anchor": "two legs (Legs / Feet): yellow block pillars at x=+-3.5, y 0..8, z 3..6, a bent knee, a cyan band at the ankle, wide three-toed feet: yellow toes with cyan tips, spread forward (toes to z 0) plus a heel toe"
   },
   "head": {
    "mover": false,
-   "builder": "head",
-   "anchor": "rounded block head 11 wide (x -5.5..5.5), 10 tall (y 27..37), 10 deep (z -11..-1), top at y 37; cyan, cyan_light top, white cheek panels; eyes on each side at y 31..35: white sclera, big green iris, black pupil, a short dark lash line that is level or curves UP at the back (happy, never a slanted angry brow), a white shine"
+   "component": "comp/head.png",
+   "anchor": "the Head Shell: x -4.5..4.5, y 27..37, z -10.5..-1, a rounded cyan dome with a flat stepped top and a lighter top face, a big WHITE eye patch on each side (z -7..-2, y 29..35) framing the eye piece, white cheek panels; built so the eye pieces sit in the patches"
+  },
+  "eyes": {
+   "mover": false,
+   "component": "comp/eye.png",
+   "anchor": "two Eye Pieces, one on each side of the head at x=+-4.5..+-5.5, y 30..34, z -6..-2: a white rounded-square frame, a black outline ring, a bright green iris ring, a black pupil, two small white shines; a dark lash flick on the top back corner (the benchmark shows it). Build as one part named eyes"
   },
   "beak": {
    "mover": false,
-   "builder": "head",
-   "anchor": "yellow beak 3 wide, 3 tall, 6 deep at y 28..31, from z -11 to z -17, gold underside, a small downward hook"
+   "component": "comp/beak.png",
+   "anchor": "the Beak: x -1.5..1.5, y 29..32, z -13.5..-10.5, a yellow wedge with a notch line along the side, a gold underside, a short downward hook at the tip"
   },
   "crest": {
    "mover": true,
    "pivot": [
     0,
-    37,
-    -4
+    26,
+    3
    ],
-   "builder": "crest",
-   "anchor": "a crest column on the head top, y 37..54, 6 wide (x -3..3), 3-4 deep, three yellow prongs with gold trim, a SMALL white cap at its base; two antenna stalks from the crest base sweeping UP AND BACK (toward +z) to about y 46, z 10, ending in cyan balls; yellow about 50% of the crest"
+   "component": "comp/crest.png",
+   "anchor": "the Crest Antenna Assembly, the big crown on the back: x -10..10, y 24..54, z -2..10. Copy the component: two lateral plumes of layered cyan feathers with yellow diamond medallions (left and right, leaning out), a central yellow/gold arch column with gold trim, a round WHITE puff in the middle (about 6x6x6, at y 40..46, z 2..8), small yellow prongs; plus the two antennae: thin yellow stalks rising from the back of the head top (x +-2, y 37, z -2) up to y 44 and slightly forward, each ending in a 3x3x3 cyan ball"
   },
   "tail": {
    "mover": true,
    "pivot": [
     0,
-    20,
-    4
+    18,
+    10
    ],
-   "builder": "tail",
-   "anchor": "the fan RISES FROM THE MIDDLE OF THE BACK, not behind the rump: base at y 18 over the back (z 2..6), top y 52, a deep 3D plume: its layers curve back over the rump so the fan spans z -2..18 (the front shell at z -2..3 over the shoulders, the back shell reaching z 14..18 behind the rump at y 14..40); seen from the side it fills the region from above the shoulders to past the rump; front silhouette like a rounded tree crown: about +-10 cells wide at y 20, widest +-19 at y 30..42, narrowing to +-8 at y 50 with feather tips; two or three layered shells; keep the round-2 colours (about 75% cyan, thin yellow tip edging, eye-spot centres, white only on 2-3 ring discs)"
+   "component": "comp/tail.png",
+   "anchor": "the Tail Fan: three long layered feathers (plus a short fourth) sweeping back and a little up from the rump: root at (0, 18, 10), tips reaching z 24, y 12..32, spread x -8..8; each feather cyan with a yellow outline and a yellow-ring eye-spot medallion (yellow ring, cyan_light ring, yellow centre) near its middle; a yellow base block where they join"
   },
   "wingL": {
    "mover": true,
    "pivot": [
-    -8,
-    22,
-    2
+    -7,
+    24,
+    4
    ],
-   "builder": "wings",
-   "anchor": "the LEFT wing FOLDED against the flank: x -14..-8, y 13..24, z -3..7 (about 6 wide, 11 tall, 10 deep), layered cyan feathers pointing back and down, yellow only on the leading edge and one ring medallion (about 65% cyan, 15-20% yellow, about 3% white: one small root disc)"
+   "component": "comp/wingL.png",
+   "anchor": "the bird LEFT wing (x negative), a big decorative fan: root at (-7, 24, 4) by a WHITE ring medallion (white ring, cyan centre, 6x6), five feathers radiating out to x -24 (up-out, out, down-out, down), y 12..36, z 0..12; each feather cyan with yellow outline, the lower ones yellow with cyan eye windows; copy the component"
   },
   "wingR": {
    "mover": true,
    "pivot": [
-    8,
-    22,
-    2
+    7,
+    24,
+    4
    ],
-   "builder": "wings",
+   "component": "comp/wingR.png",
    "anchor": "the mirror of wingL on x positive"
+  },
+  "trim": {
+   "mover": false,
+   "component": "comp/trim.png",
+   "anchor": "the Decorative Trim Plates on the back mount between the head and the crest, as in the benchmark: two or three tall WHITE panels with cyan insets and gold edges standing at x -6..6, y 20..40, z -1..4 (the white vertical slabs right behind the head in the benchmark), gold arch plates, two white ring medallions (white ring, cyan centre, 5x5) on the left and right of the back at y 18 and 26, and one gold/cyan diamond plate"
   }
  },
  "budget": "about 12000 cells and under 8000 triangles for the close model; a field model is made later by merging 2x2x2 cells",
@@ -93,5 +103,69 @@
   "sheet": "ref/sheet.jpg (exploded parts, palette, turnaround)",
   "views": "ref/turn_front.png, ref/turn_side.png (faces left), ref/turn_back.png; masks ref/<view>_mask.png"
  },
- "round": 4
+ "round": 5,
+ "views": {
+  "bench": [
+   -1.0,
+   -0.35,
+   0.45
+  ]
+ },
+ "lit": [
+  "bench",
+  "tq"
+ ],
+ "method": "Round 5 restarts from the sheet: each part matches ITS component in the exploded view (comp/<part>.png, mask comp/<part>_mask.png), at the size and place measured from the flat turnaround views (12 px a cell, 54 cells tall). The assembled bird must match ref/benchmark.png from the bench camera (out/flat_bench.png vs ref/bench_mask.png, out/lit_bench.png beside the benchmark).",
+ "place": {
+  "head": [
+   0,
+   3,
+   -17
+  ],
+  "beak": [
+   0,
+   3,
+   -18
+  ],
+  "eyes": [
+   0,
+   3,
+   -17
+  ],
+  "body": [
+   0,
+   3,
+   -15
+  ],
+  "legs": [
+   0,
+   -1,
+   -11
+  ],
+  "crest": [
+   0,
+   0,
+   -8
+  ],
+  "tail": [
+   0,
+   -1,
+   1
+  ],
+  "wingL": [
+   0,
+   -1,
+   -8
+  ],
+  "wingR": [
+   0,
+   -1,
+   -8
+  ],
+  "trim": [
+   0,
+   3,
+   -11
+  ]
+ }
 }
