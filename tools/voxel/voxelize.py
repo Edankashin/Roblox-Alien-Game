@@ -74,11 +74,33 @@ def main():
     ap.add_argument("--palette", default=None)
     ap.add_argument("--yaw", type=float, default=0.0)
     ap.add_argument("--split", default=None)
+    ap.add_argument("--eye-box", default=None, help="x0,y0,z0,x1,y1,z1 in cells: the only place eye colours may appear")
+    ap.add_argument("--eye-keys", default="eye_green,pupil,eye_white,lash,blush", help="palette keys kept for the eye box")
+    ap.add_argument("--lift", type=float, default=1.3, help="brightness lift for baked shading before snapping (1 = none)")
     a = ap.parse_args(argv)
     work = pathlib.Path(a.work)
     spec = json.loads(pathlib.Path(a.palette or a.split).read_text()) if (a.palette or a.split) else {}
-    palette = list(spec.get("palette", {}).values()) or ["FFFFFF"]
+    pal = spec.get("palette", {}) or {"white": "FFFFFF"}
+    palette = list(pal.values())
     palette_lab = [(h, lab(h)) for h in palette]
+    eye_keys = set(a.eye_keys.split(","))
+    body_lab = [(h, lab(h)) for k, h in pal.items() if k not in eye_keys] or palette_lab
+    eye_box = [int(v) for v in a.eye_box.split(",")] if a.eye_box else None
+    import colorsys
+
+    def snap(key, rgb):
+        """Generated textures bake shading in: lift the brightness, then snap by family (saturated colours by hue, greys to the
+        whites); eye colours only inside the eye box."""
+        in_eye = eye_box is not None and all(eye_box[i] <= key[i] <= eye_box[i + 3] for i in range(3))
+        if in_eye:
+            return nearest(palette_lab, rgb)
+        h, sat, v = colorsys.rgb_to_hsv(*[min(1.0, max(0.0, c)) for c in rgb])
+        v = min(1.0, v * a.lift)
+        cand = body_lab
+        if sat < 0.22:
+            cand = [kv for kv in body_lab if colorsys.rgb_to_hsv(*[int(kv[0][i:i + 2], 16) / 255 for i in (0, 2, 4)])[1] < 0.3] or body_lab
+            sat = min(sat, 0.15)
+        return nearest(cand, colorsys.hsv_to_rgb(h, sat, v))
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(a.mesh))
@@ -171,7 +193,7 @@ def main():
                 # creature space: x = -Blender x, y = Blender z, z = Blender y
                 key = (-bx - 1, bz, by)
                 if hit[0] is not None:
-                    surface[key] = nearest(palette_lab, colour_at(hit[0], hit[2]))
+                    surface[key] = snap(key, colour_at(hit[0], hit[2]))
                 elif inside:
                     cells[key] = None
     for k, c in surface.items():
