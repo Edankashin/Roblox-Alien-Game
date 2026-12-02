@@ -318,6 +318,13 @@ From the first outside playtest ([`docs/playtests/2026-11-05-tester-1.md`](../..
 - Then: nothing, or one strings row.
 - **Answered 2026-11-14: a, no Jessica** ([[Decisions]] B59).
 
+## Added 2026-12-02: after the Studio check of B59
+
+**57. Manual Work and take-off controls?** The Mac's Studio run found that the Aliens screen cannot put an alien to work at a chosen station or take one off: the detail card offers Follow, the footer Release, Storage, Fuse and Optimize. Every catch is auto-assigned to its best open slot. [[Game-Design]] says "Manual placement exists for players who want it", so the design promises a control the game does not have.
+- Options: a) build it: a "Work here" picker on the alien's detail card (the stations its jobs fit, with their open slots) and a "Rest" button that takes it off; server-checked in `Economy`; b) drop the promise: auto-assign plus Optimize is the whole system, and the design line is changed; c) later, after more testers.
+- Recommend: **c**, because no tester asked for it, auto-assign matches "playable with one thumb", and the next testers can tell us whether anyone misses it; a is a day's work when wanted.
+- Then: nothing now (TESTING's step 3 was reworded to what the game does, 2026-12-02), or a Board row for a.
+
 ## Closed or parked, no answer needed
 
 - **Names v3** is applied (B40, c4ed088): the Board row "Names v3" and item 1 of the owe-list in [[Asks-Ledger]] are out of date.
