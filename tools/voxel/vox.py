@@ -115,9 +115,9 @@ class Part:
         path = pathlib.Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(self.to_json(), separators=(",", ":")))
-        lo, hi = self.bounds_studs()
-        print("%s: %d cells, %d colours, bounds %s to %s studs" % (self.name, len(self.cells), len(set(self.cells.values())),
-                                                                   [round(v, 3) for v in lo], [round(v, 3) for v in hi]))
+        xs, ys, zs = zip(*self.cells)
+        print("%s: %d cells, %d colours, cells x %d..%d y %d..%d z %d..%d" % (self.name, len(self.cells), len(set(self.cells.values())),
+                                                                             min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)))
 
     @staticmethod
     def load(path: str | pathlib.Path) -> "Part":
