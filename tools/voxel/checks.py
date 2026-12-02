@@ -8,6 +8,8 @@
         --drop also removes pixels near those colours (a grass base, a pedestal); white = creature
   python3 -I tools/voxel/checks.py hsvmask IMG OUT [--box ...] [--sat 0.32] [--keep-blobs 3]
         a creature mask on a soft pastel background by hue and saturation (the concept sheets), largest blobs kept, holes filled
+  python3 -I tools/voxel/checks.py boxes REPORT_JSON REF_BOXES_JSON [VIEW]
+        each part's box in a view against the same part marked on the reference, with the move and scale that would fix it
   python3 -I tools/voxel/checks.py iou MODEL_PNG REF_MASK [--out overlay.png] [--flip]
         silhouette overlap: the model render's alpha against the reference mask, both cropped to their bounds and scaled to the same
         height, centred on x; prints IoU and the share of each that the other misses; --out writes green = both, red = only the reference
@@ -180,6 +182,30 @@ def cmd_hsvmask(a):
     return 0
 
 
+def cmd_boxes(a):
+    """Compare each part's box in a view (report.json "projected", from assemble.py) with the same part's box marked on the reference
+    (a JSON of {part: [x0, y0, x1, y1]} in reference pixels, plus "_whole" for the creature's whole box). Both are normalised to the whole
+    creature's height, left/top at 0, so the numbers say where each part sits and how big it is in the reference's own frame."""
+    rep = json.loads(open(a[0]).read())
+    view = a[2] if len(a) > 2 else "bench"
+    model = rep["projected"][view]
+    ref = json.loads(open(a[1]).read())
+    W0, H0, W1, H1 = ref["_whole"]
+    hh = H1 - H0
+    print("%-8s %-28s %-28s %s" % ("part", "reference x0 y0 x1 y1", "model x0 y0 x1 y1", "fix (fractions of height: move centre, scale)"))
+    for name, b in ref.items():
+        if name.startswith("_") or name not in model:
+            continue
+        r = [(b[0] - W0) / hh, (b[1] - H0) / hh, (b[2] - W0) / hh, (b[3] - H0) / hh]
+        m = model[name]
+        dcx, dcy = (r[0] + r[2] - m[0] - m[2]) / 2, (r[1] + r[3] - m[1] - m[3]) / 2
+        sw, sh = (r[2] - r[0]) / max(1e-6, m[2] - m[0]), (r[3] - r[1]) / max(1e-6, m[3] - m[1])
+        print("%-8s %-28s %-28s move x %+.3f y %+.3f  size w x%.2f h x%.2f" % (name, " ".join("%.2f" % v for v in r),
+              " ".join("%.2f" % v for v in m), dcx, dcy, sw, sh))
+    print("whole: reference w/h %.3f, model w/h %.3f" % ((W1 - W0) / hh, model["_whole"][2]))
+    return 0
+
+
 def bbox(m):
     ys, xs = np.nonzero(m)
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
@@ -259,7 +285,7 @@ def main():
         print(__doc__)
         return 2
     return {"palette": cmd_palette, "mask": cmd_mask, "iou": cmd_iou, "colours": cmd_colours, "parts": cmd_parts,
-            "measure": cmd_measure, "hsvmask": cmd_hsvmask}[sys.argv[1]](sys.argv[2:])
+            "measure": cmd_measure, "hsvmask": cmd_hsvmask, "boxes": cmd_boxes}[sys.argv[1]](sys.argv[2:])
 
 
 if __name__ == "__main__":

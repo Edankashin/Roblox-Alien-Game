@@ -237,6 +237,14 @@ def main():
     out = work / "out"
     out.mkdir(parents=True, exist_ok=True)
     parts = [Part.load(p) for p in sorted((work / "parts").glob("*.json"))]
+    place = spec.get("place", {})
+    for p in parts:
+        d = place.get(p.name)
+        if d:
+            dx, dy, dz = (int(round(v)) for v in d)
+            p.cells = {(x + dx, y + dy, z + dz): c for (x, y, z), c in p.cells.items()}
+            if p.pivot:
+                p.pivot = (p.pivot[0] + dx, p.pivot[1] + dy, p.pivot[2] + dz)
     if not parts:
         print("no parts in %s" % (work / "parts"))
         return 1
@@ -340,7 +348,34 @@ def main():
             cam = frame_camera("cam_lit_" + lv, views[lv], (0, 0, 1), (lo, hi), ortho=False)
             cam.data.lens = 50
             cam.location = (lo + hi) / 2 + Vector(views[lv]).normalized() * (hi - lo).length * 1.5
-            render(out / ("lit_%s.png" % lv), cam, "CYCLES", 1024, args.samples, transform="AgX")
+            render(out / ("lit_%s.png" % lv), cam, "CYCLES", 1024, args.samples, transform="Standard")
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    report["projected"] = {}
+    for vname in views:
+        cam = bpy.data.objects.get("cam_" + vname)
+        if cam is None:
+            continue
+        sc.camera = cam
+        boxes = {}
+        for p in parts:
+            ks = list(zip(*p.cells))
+            pts = []
+            for cx in (min(ks[0]), max(ks[0]) + 1):
+                for cy in (min(ks[1]), max(ks[1]) + 1):
+                    for cz in (min(ks[2]), max(ks[2]) + 1):
+                        v = to_bl([(cx - origin[0]) * CELL, (cy - origin[1]) * CELL, (cz - origin[2]) * CELL])
+                        q = world_to_camera_view(sc, cam, v)
+                        pts.append((q.x, 1 - q.y))
+            xs2, ys2 = zip(*pts)
+            boxes[p.name] = [min(xs2), min(ys2), max(xs2), max(ys2)]
+        allb = list(boxes.values())
+        X0, Y0 = min(b[0] for b in allb), min(b[1] for b in allb)
+        X1, Y1 = max(b[2] for b in allb), max(b[3] for b in allb)
+        report["projected"][vname] = {n: [round((b[0] - X0) / (Y1 - Y0), 3), round((b[1] - Y0) / (Y1 - Y0), 3),
+                                          round((b[2] - X0) / (Y1 - Y0), 3), round((b[3] - Y0) / (Y1 - Y0), 3)]
+                                      for n, b in boxes.items()}
+        report["projected"][vname]["_whole"] = [0, 0, round((X1 - X0) / (Y1 - Y0), 3), 1.0]
     (out / "report.json").write_text(json.dumps(report, indent=1))
     print("%s: %d cells, %d triangles, height %.3f studs, %d colours -> %s" % (sid, report["cells"], report["triangles"], report["height"],
                                                                               len(palette), out))
