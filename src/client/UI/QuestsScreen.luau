@@ -49,6 +49,7 @@ local WeeklyMath = require(Shared:WaitForChild("WeeklyMath"))
 local Countdown = require(Shared:WaitForChild("Countdown"))
 local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
+local QuestListMath = require(Shared:WaitForChild("QuestListMath"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local Place = require(Shared:WaitForChild("Place"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
@@ -144,6 +145,18 @@ local ROW_GAP = 0.01
 local MIN_EXPANDED = 0.45 -- the current step's card never shrinks below this, whatever the chain length
 local DONE_HEIGHT = 0.3 -- the done line under a finished chain
 local OBJECTIVE_TEXT_WIDTH = 0.78 -- the rest of an objective line is its count
+-- The lists scroll on a phone: every row is its fraction of the list window or a pixel floor (Panels.QuestLists), whichever is larger
+-- (Shared/QuestListMath). The window is measured from the viewport (the panel is PANEL_H of it), not from AbsoluteSize, which the open
+-- tween's UIScale changes.
+local FLOORS = Panels.QuestLists
+local STEPS_CFG: QuestListMath.StepsCfg = {
+	RowCompact = ROW_COMPACT,
+	RowGap = ROW_GAP,
+	MinExpanded = MIN_EXPANDED,
+	MinCompactPx = FLOORS.MinCompactPx,
+	MinGapPx = FLOORS.MinGapPx,
+	MinExpandedPx = FLOORS.MinExpandedPx,
+}
 
 -- The tabs, as fractions of the panel: a row directly under the band, in the screen's colours, the active one raised. Two tabs (the
 -- usual look) share the span between the margins; while a season runs the Event tab joins and the three take thirds of it. A third
@@ -172,16 +185,34 @@ local EV_HINT_H = 0.1
 local EV_ROW_H = 0.32
 local EV_GAP = 0.025
 
--- Daily & Weekly list. Heights are in windows (1 = the scroller's visible height); the canvas is
--- DQ_PAGES windows tall and every child of the scroller divides its height by that. One section (heading
--- plus its rows) fills exactly one window, so the daily set shows first and the weekly set is a scroll away.
+-- Daily & Weekly list. Heights are fractions of the window that QuestListMath floors in pixels (DQ_CFG below); layoutDaily turns
+-- them into canvas fractions. One section (heading plus its rows) fills exactly one window on a big screen, so the daily set shows
+-- first and the weekly set is a scroll away.
 local DQ_ROWS = math.max(DailyQuests.DailyCount, DailyQuests.WeeklyCount)
 local DQ_HEAD_H = 0.11
 local DQ_ROW_H = 0.27
 local DQ_GAP = 0.02
-local DQ_SECTION_H = DQ_HEAD_H + DQ_GAP + DQ_ROWS * (DQ_ROW_H + DQ_GAP)
-local DQ_PAGES = 2 * DQ_SECTION_H
 local SCROLLBAR_PX = 6
+local DQ_CFG: QuestListMath.CardsCfg = {
+	HeadH = DQ_HEAD_H,
+	HintH = 0,
+	RowH = DQ_ROW_H,
+	Gap = DQ_GAP,
+	MinHeadPx = FLOORS.MinHeadPx,
+	MinHintPx = FLOORS.MinHintPx,
+	MinCardPx = FLOORS.MinCardPx,
+	MinGapPx = FLOORS.MinGapPx,
+}
+local EV_CFG: QuestListMath.CardsCfg = {
+	HeadH = EV_HEAD_H,
+	HintH = EV_HINT_H,
+	RowH = EV_ROW_H,
+	Gap = EV_GAP,
+	MinHeadPx = FLOORS.MinHeadPx,
+	MinHintPx = FLOORS.MinHintPx,
+	MinCardPx = FLOORS.MinCardPx,
+	MinGapPx = FLOORS.MinGapPx,
+}
 
 -- The card's four places, as fractions of the card: the shower and the Peddler in the left column, the round and the
 -- season (or the week) in the right one, which is the wider because its lines run longest ("Alien of the Week in 2d
@@ -207,7 +238,7 @@ local onLines: { TextLabel } = {} -- the What's on card's four lines, in ON_PLAC
 local onSummary: TextLabel? = nil -- the card's one line while it is closed
 local onExpanded = false -- the card shows its four lines (a tap on it flips this; the screen opens with it closed)
 local onToken = 0 -- bumped to stop the card's once-a-second loop (close)
-local list: Frame? = nil
+local list: ScrollingFrame? = nil -- the Field Notes steps
 local doneLabel: TextLabel? = nil
 local rows: { Row } = {}
 local open = false
@@ -221,6 +252,7 @@ local scroller: ScrollingFrame? = nil -- the Daily & Weekly list
 local dailyRows: { DailyRow } = {}
 local dailyCountdown: TextLabel? = nil
 local weeklyCountdown: TextLabel? = nil
+local dailyHeads: { TextLabel } = {} -- the two headings and the two countdowns of the Daily & Weekly list, laid out by layoutDaily
 local eventScroller: ScrollingFrame? = nil -- the Event tab's list
 local eventTitle: TextLabel? = nil
 local eventHint: TextLabel? = nil
@@ -238,6 +270,20 @@ for _, quest in ipairs(DailyQuests.Daily) do
 end
 for _, quest in ipairs(DailyQuests.Weekly) do
 	weeklyById[quest.id] = quest
+end
+
+-- The panel's height in px (unscaled by the open tween) and the lists' window under the What's on card.
+local function bodyPx(): number
+	local camera = workspace.CurrentCamera
+	local height = if camera then camera.ViewportSize.Y else 0
+	if height <= 0 then
+		height = FLOORS.ReferenceViewportPx
+	end
+	return height * PANEL_H
+end
+
+local function windowPx(): number
+	return bodyPx() * (1 - LIST_TOP - Theme.Margin)
 end
 
 -- Text --------------------------------------------------------------------
@@ -458,7 +504,7 @@ local function ensureLines(row: Row, count: number)
 	end
 end
 
-local function buildRow(parent: Frame, index: number): Row
+local function buildRow(parent: GuiObject, index: number): Row
 	-- A fitted edged block: compact or expanded (layoutRow), it re-picks its rows when its shape changes.
 	local card = Builder.blockPlate({
 		parent = parent,
@@ -517,12 +563,14 @@ local function buildRow(parent: Frame, index: number): Row
 		textSize = Theme.TextSize.Body,
 		color = Theme.Colors.Outline,
 		stroke = 0,
-		position = UDim2.fromScale(0.09, 0.2),
-		size = UDim2.fromScale(0.88, 0.2),
+		position = UDim2.fromScale(0.09, 0.15),
+		size = UDim2.fromScale(0.88, 0.27),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = Builder.blockTop(card),
 	})
 	legend.TextYAlignment = Enum.TextYAlignment.Top
+	legend.TextWrapped = true -- the story wraps to its lines (a one-line scaled label was cut at the edge) and ends in an ellipsis if it still overflows
+	legend.TextTruncate = Enum.TextTruncate.AtEnd
 	local todo = Builder.label({
 		parent = card,
 		name = "ToDo",
@@ -530,16 +578,16 @@ local function buildRow(parent: Frame, index: number): Row
 		textSize = Theme.TextSize.Body,
 		color = Theme.Colors.Heading,
 		strokeColor = Theme.Colors.Black,
-		position = UDim2.fromScale(0.09, 0.42),
-		size = UDim2.fromScale(0.5, 0.11),
+		position = UDim2.fromScale(0.09, 0.43),
+		size = UDim2.fromScale(0.5, 0.085),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = Builder.blockTop(card),
 	})
 	local objectives = Builder.frame({
 		parent = card,
 		name = "Objectives",
-		position = UDim2.fromScale(0.09, 0.53),
-		size = UDim2.fromScale(0.55, 0.27),
+		position = UDim2.fromScale(0.09, 0.515),
+		size = UDim2.fromScale(0.55, 0.24),
 		zIndex = Builder.blockTop(card),
 	})
 	local layout = Instance.new("UIListLayout")
@@ -553,8 +601,8 @@ local function buildRow(parent: Frame, index: number): Row
 		textSize = Theme.TextSize.Body,
 		color = Theme.Colors.Heading,
 		strokeColor = Theme.Colors.Black,
-		position = UDim2.fromScale(0.09, 0.82),
-		size = UDim2.fromScale(0.16, 0.14),
+		position = UDim2.fromScale(0.09, 0.765),
+		size = UDim2.fromScale(0.16, 0.18),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = Builder.blockTop(card),
 	})
@@ -563,20 +611,23 @@ local function buildRow(parent: Frame, index: number): Row
 		name = "Rewards",
 		text = "",
 		textSize = Theme.TextSize.Body,
-		position = UDim2.fromScale(0.26, 0.82),
-		size = UDim2.fromScale(0.38, 0.14),
+		position = UDim2.fromScale(0.26, 0.765),
+		size = UDim2.fromScale(0.38, 0.18),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = Builder.blockTop(card),
 	})
+	rewards.TextWrapped = true -- a long reward list takes a second line rather than shrink under 14 px
+	rewards.TextTruncate = Enum.TextTruncate.AtEnd
 	local claimButton = Builder.blockButton({
 		parent = card,
 		name = "Claim",
 		text = Strings.QUESTS_CLAIM,
 		color = Theme.Rarity.Common,
-		position = UDim2.fromScale(0.97, 0.9),
-		size = UDim2.fromScale(0.3, 0.42),
+		position = UDim2.fromScale(0.97, 0.96),
+		size = UDim2.fromScale(0.3, 0.3),
 		anchor = Vector2.new(1, 1),
 		textSize = Theme.TextSize.Label,
+		hit = true,
 		rows = FLAT_ROWS,
 		cells = false, -- one on every step card: a flat face
 		zIndex = Builder.blockTop(card),
@@ -609,9 +660,9 @@ local function ensureRows(count: number)
 	end
 end
 
--- Positions the shared children for the expanded (current) or compact (claimed, locked) shape.
-local function layoutRow(row: Row, expanded: boolean, height: number)
-	row.card.Size = UDim2.fromScale(1, height)
+-- Positions the shared children for the expanded (current) or compact (claimed, locked) shape. The card's own place and size are
+-- the caller's (refreshNotes, in canvas fractions).
+local function layoutRow(row: Row, expanded: boolean)
 	row.status.Visible = not expanded
 	row.legend.Visible = expanded
 	row.todo.Visible = expanded
@@ -621,17 +672,17 @@ local function layoutRow(row: Row, expanded: boolean, height: number)
 	row.claim.Visible = expanded
 	row.badge.AnchorPoint = Vector2.new(0, 0.5)
 	if expanded then
-		row.badge.Position = UDim2.fromScale(0.012, 0.11)
-		row.badge.Size = UDim2.fromScale(0.07, 0.17)
+		row.badge.Position = UDim2.fromScale(0.012, 0.08)
+		row.badge.Size = UDim2.fromScale(0.07, 0.12)
 		row.title.Position = UDim2.fromScale(0.09, 0.02)
-		row.title.Size = UDim2.fromScale(0.6, 0.18)
+		row.title.Size = UDim2.fromScale(0.6, 0.12)
 	else
 		row.badge.Position = UDim2.fromScale(0.012, 0.5)
 		row.badge.Size = UDim2.fromScale(0.06, 0.78)
 		row.title.Position = UDim2.fromScale(0.08, 0.1)
-		row.title.Size = UDim2.fromScale(0.42, 0.8)
-		row.status.Position = UDim2.fromScale(0.52, 0.1)
-		row.status.Size = UDim2.fromScale(0.46, 0.8)
+		row.title.Size = UDim2.fromScale(0.34, 0.8)
+		row.status.Position = UDim2.fromScale(0.44, 0.1)
+		row.status.Size = UDim2.fromScale(0.54, 0.8)
 	end
 end
 
@@ -697,40 +748,55 @@ local function refreshNotes()
 	local finished = index > total
 	ensureRows(total)
 	local compactCount = if finished then total else total - 1
-	local expandedHeight = math.max(MIN_EXPANDED, 1 - compactCount * (ROW_COMPACT + ROW_GAP))
-
+	-- The column in px (a phone scrolls it), then as fractions of the canvas: the rows from the top, the done line under a finished chain.
+	local window = windowPx()
+	local metrics = QuestListMath.Steps(window, compactCount, not finished, STEPS_CFG)
+	local donePx = if finished then DONE_HEIGHT * window else 0
+	local canvasPx = metrics.totalPx + (if finished then metrics.gapPx + donePx else 0)
+	local scroll = list
+	if scroll then
+		scroll.CanvasSize = UDim2.fromScale(0, canvasPx / bodyPx())
+	end
+	local y = 0
 	for i, row in ipairs(rows) do
 		local step: Quests.Step? = steps[i]
 		if not step then
 			row.card.Visible = false
 			continue
 		end
+		local rowPx = if i == index then metrics.expandedPx else metrics.compactPx
+		row.card.Position = UDim2.fromScale(0, y / canvasPx)
+		row.card.Size = UDim2.fromScale(1, rowPx / canvasPx)
+		y += rowPx + metrics.gapPx
 		row.card.Visible = true
 		row.title.Text = Builder.text("FN_" .. step.id .. "_TITLE")
 		if i < index then
 			-- Claimed: compact, green.
-			layoutRow(row, false, ROW_COMPACT)
+			layoutRow(row, false)
 			setCardStyle(row, Theme.Colors.White, Theme.Colors.Confirm)
 			row.status.Text = Strings.QUESTS_CLAIMED
 			row.status.TextColor3 = Theme.Colors.Confirm
 			row.claimReady = false
 		elseif i == index then
 			-- Current: the big card.
-			layoutRow(row, true, expandedHeight)
+			layoutRow(row, true)
 			setCardStyle(row, Theme.Colors.White, Theme.Colors.Featured)
 			claimReady = fillCurrent(row, step, quests.progress)
 			claimRewards = row.rewards.Text
 		else
 			-- Locked: compact, dimmed, waiting on the step above.
-			layoutRow(row, false, ROW_COMPACT)
+			layoutRow(row, false)
 			setCardStyle(row, Builder.lighter(Theme.Rarity.Common, 0.6), Theme.Rarity.Common)
 			row.status.Text = Strings.QUESTS_LOCKED_HINT
 			row.status.TextColor3 = Theme.Colors.White
 			row.claimReady = false
 		end
 	end
-	if doneLabel then
-		doneLabel.Visible = finished
+	local done = doneLabel
+	if done then
+		done.Visible = finished
+		done.Position = UDim2.fromScale(0.05, y / canvasPx)
+		done.Size = UDim2.fromScale(0.9, donePx / canvasPx)
 	end
 end
 
@@ -823,9 +889,31 @@ local function rerollDaily(row: DailyRow)
 	end)
 end
 
--- Top of a row in canvas scale: `section` 0 for the daily set, 1 for the weekly one.
-local function rowTop(section: number, slot: number): number
-	return (section * DQ_SECTION_H + DQ_HEAD_H + DQ_GAP + (slot - 1) * (DQ_ROW_H + DQ_GAP)) / DQ_PAGES
+-- Places the Daily & Weekly list: its canvas, the two headings with their countdowns and the six cards, from the pixel heights
+-- QuestListMath gives the window (one section is a window on a big screen; on a phone each card keeps room for a Claim over a Reroll
+-- at 44 px and the list scrolls). Children are fractions of the canvas.
+local function layoutDaily()
+	local frame = scroller
+	if not frame or #dailyHeads < 4 then
+		return
+	end
+	local metrics = QuestListMath.Cards(windowPx(), 2, DQ_ROWS, false, DQ_CFG)
+	local total = metrics.totalPx
+	frame.CanvasSize = UDim2.fromScale(0, total / bodyPx())
+	for section = 0, 1 do
+		local top = section * metrics.sectionPx / total
+		local title, resets = dailyHeads[section * 2 + 1], dailyHeads[section * 2 + 2]
+		title.Position = UDim2.fromScale(0.01, top)
+		title.Size = UDim2.fromScale(0.4, metrics.headPx / total)
+		resets.Position = UDim2.fromScale(0.42, top)
+		resets.Size = UDim2.fromScale(0.57, metrics.headPx / total)
+	end
+	for _, row in ipairs(dailyRows) do
+		local section = if row.period == "daily" then 0 else 1
+		local y = section * metrics.sectionPx + metrics.headPx + metrics.gapPx + (row.slot - 1) * (metrics.cardPx + metrics.gapPx)
+		row.card.Position = UDim2.fromScale(0, y / total)
+		row.card.Size = UDim2.fromScale(1, metrics.cardPx / total)
+	end
 end
 
 -- One quest card, the look of the Daily & Weekly list and of the Event tab: objective on top, the reward under it,
@@ -863,7 +951,7 @@ local function buildQuestCard(parent: Instance, name: string, position: UDim2, s
 		color = Theme.Colors.Outline,
 		stroke = 0,
 		position = UDim2.fromScale(0.025, 0.04),
-		size = UDim2.fromScale(0.58, 0.44),
+		size = UDim2.fromScale(0.58, 0.34),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = top,
 	})
@@ -873,7 +961,7 @@ local function buildQuestCard(parent: Instance, name: string, position: UDim2, s
 		text = "",
 		textSize = Theme.TextSize.Body,
 		stroke = 2,
-		position = UDim2.fromScale(0.025, 0.49),
+		position = UDim2.fromScale(0.025, 0.4),
 		size = UDim2.fromScale(0.58, 0.22),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = top,
@@ -885,8 +973,8 @@ local function buildQuestCard(parent: Instance, name: string, position: UDim2, s
 		color = Theme.Block.Trough,
 		rows = FLAT_ROWS,
 		cells = false,
-		position = UDim2.fromScale(0.025, 0.73),
-		size = UDim2.fromScale(0.58, 0.23),
+		position = UDim2.fromScale(0.025, 0.68),
+		size = UDim2.fromScale(0.58, 0.26),
 		zIndex = top,
 	})
 	local setFill = Builder.blockBar(trough, Theme.Colors.Select)
@@ -903,10 +991,11 @@ local function buildQuestCard(parent: Instance, name: string, position: UDim2, s
 		name = "Claim",
 		text = claimText,
 		color = Theme.Rarity.Common,
-		position = UDim2.fromScale(0.98, if tall then 0.5 else 0.06),
-		size = UDim2.fromScale(0.34, if tall then 0.6 else 0.42),
+		position = UDim2.fromScale(0.98, if tall then 0.5 else 0.04),
+		size = UDim2.fromScale(0.34, if tall then 0.6 else 0.45),
 		anchor = Vector2.new(1, if tall then 0.5 else 0),
 		textSize = Theme.TextSize.Body,
+		hit = true,
 		rows = FLAT_ROWS,
 		cells = false, -- one on every card: a flat face
 		zIndex = top,
@@ -921,8 +1010,8 @@ local function buildDailyRow(parent: ScrollingFrame, period: "daily" | "weekly",
 	local parts = buildQuestCard(
 		parent,
 		(if daily then "Daily" else "Weekly") .. slot,
-		UDim2.fromScale(0, rowTop(if daily then 0 else 1, slot)),
-		UDim2.fromScale(1, DQ_ROW_H / DQ_PAGES),
+		UDim2.fromScale(0, 0), -- layoutDaily places it
+		UDim2.fromScale(1, 0.1),
 		not daily,
 		Strings.DQ_CLAIM,
 		function()
@@ -939,10 +1028,11 @@ local function buildDailyRow(parent: ScrollingFrame, period: "daily" | "weekly",
 			name = "Reroll",
 			text = Strings.DQ_REROLL,
 			color = Theme.Colors.Select,
-			position = UDim2.fromScale(0.98, 0.94),
-			size = UDim2.fromScale(0.34, 0.38),
+			position = UDim2.fromScale(0.98, 0.96),
+			size = UDim2.fromScale(0.34, 0.45),
 			anchor = Vector2.new(1, 1),
 			textSize = Theme.TextSize.Body,
+			hit = true,
 			rows = FLAT_ROWS,
 			cells = false,
 			zIndex = Builder.blockTop(parts.card),
@@ -989,6 +1079,7 @@ end
 
 -- Fills every row from the profile mirror: the dealt ids, their progress and claimed flags, the reroll count.
 local function refreshDaily()
+	layoutDaily()
 	local quests = State.Get().quests
 	for _, row in ipairs(dailyRows) do
 		local isDaily = row.period == "daily"
@@ -1111,15 +1202,16 @@ local function layoutEvent(count: number)
 	if not frame or not title or not hint then
 		return
 	end
-	local pages = EV_HEAD_H + EV_HINT_H + count * (EV_ROW_H + EV_GAP)
-	frame.CanvasSize = UDim2.fromScale(0, pages * EV_LIST_SHARE)
+	local metrics = QuestListMath.Cards(windowPx(), 1, count, true, EV_CFG)
+	local total = metrics.totalPx
+	frame.CanvasSize = UDim2.fromScale(0, total / bodyPx())
 	title.Position = UDim2.fromScale(0.01, 0)
-	title.Size = UDim2.fromScale(0.98, EV_HEAD_H / pages)
-	hint.Position = UDim2.fromScale(0.01, EV_HEAD_H / pages)
-	hint.Size = UDim2.fromScale(0.98, EV_HINT_H / pages)
+	title.Size = UDim2.fromScale(0.98, metrics.headPx / total)
+	hint.Position = UDim2.fromScale(0.01, metrics.headPx / total)
+	hint.Size = UDim2.fromScale(0.98, metrics.hintPx / total)
 	for index, row in ipairs(eventRows) do
-		row.card.Position = UDim2.fromScale(0, (EV_HEAD_H + EV_HINT_H + (index - 1) * (EV_ROW_H + EV_GAP)) / pages)
-		row.card.Size = UDim2.fromScale(1, EV_ROW_H / pages)
+		row.card.Position = UDim2.fromScale(0, (metrics.headPx + metrics.hintPx + (index - 1) * (metrics.cardPx + metrics.gapPx)) / total)
+		row.card.Size = UDim2.fromScale(1, metrics.cardPx / total)
 	end
 end
 
@@ -1335,9 +1427,9 @@ end
 
 -- One section heading inside the scroller: the name on the left, the countdown on the right.
 local function buildHeading(parent: ScrollingFrame, section: number, text: string): TextLabel
-	local top = section * DQ_SECTION_H / DQ_PAGES
-	local height = DQ_HEAD_H / DQ_PAGES
-	Builder.label({
+	local top = 0 -- layoutDaily places both
+	local height = 0.1
+	local title = Builder.label({
 		parent = parent,
 		name = if section == 0 then "DailyHeading" else "WeeklyHeading",
 		text = text,
@@ -1349,7 +1441,7 @@ local function buildHeading(parent: ScrollingFrame, section: number, text: strin
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = 3,
 	})
-	return Builder.label({
+	local resets = Builder.label({
 		parent = parent,
 		name = if section == 0 then "DailyResets" else "WeeklyResets",
 		text = "",
@@ -1359,6 +1451,9 @@ local function buildHeading(parent: ScrollingFrame, section: number, text: strin
 		xAlign = Enum.TextXAlignment.Right,
 		zIndex = 3,
 	})
+	table.insert(dailyHeads, title)
+	table.insert(dailyHeads, resets)
+	return resets
 end
 
 -- The Daily & Weekly list: a ScrollingFrame with a thin dark bar, both headings and all rows built once.
@@ -1372,7 +1467,7 @@ local function buildDailyList(body: Frame)
 	frame.ZIndex = Builder.blockTop(body)
 	frame.ScrollingDirection = Enum.ScrollingDirection.Y
 	frame.AutomaticCanvasSize = Enum.AutomaticSize.None
-	frame.CanvasSize = UDim2.fromScale(0, DQ_PAGES)
+	frame.CanvasSize = UDim2.fromScale(0, 1) -- layoutDaily sizes it
 	frame.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
 	frame.ScrollBarThickness = SCROLLBAR_PX
 	frame.ScrollBarImageColor3 = Theme.Colors.Trough
@@ -1381,6 +1476,7 @@ local function buildDailyList(body: Frame)
 	frame.Parent = body
 	scroller = frame
 
+	dailyHeads = {}
 	dailyCountdown = buildHeading(frame, 0, Strings.DQ_DAILY)
 	weeklyCountdown = buildHeading(frame, 1, Strings.DQ_WEEKLY)
 	dailyRows = {}
@@ -1390,6 +1486,7 @@ local function buildDailyList(body: Frame)
 	for slot = 1, DailyQuests.WeeklyCount do
 		table.insert(dailyRows, buildDailyRow(frame, "weekly", slot))
 	end
+	layoutDaily()
 end
 
 -- The Event tab's list: a ScrollingFrame with the same thin dark bar, the title in the section-heading yellow and
@@ -1634,8 +1731,13 @@ local function buildWhatsOn(body: Frame)
 	tap.Text = ""
 	tap.BorderSizePixel = 0
 	tap.BackgroundTransparency = 1
+	tap.AnchorPoint = Vector2.new(0.5, 0.5)
+	tap.Position = UDim2.fromScale(0.5, 0.5)
 	tap.Size = UDim2.fromScale(1, 1)
 	tap.ZIndex = Builder.blockTop(band) + 2
+	local tapFloor = Instance.new("UISizeConstraint") -- the 44 px tap floor: the strip grows past the band, centred on it
+	tapFloor.MinSize = Vector2.new(0, Theme.TapMin)
+	tapFloor.Parent = tap
 	tap.Parent = band
 	tap.Activated:Connect(function()
 		Builder.playSound(Sounds.Click)
@@ -1776,20 +1878,23 @@ local function build()
 
 	buildWhatsOn(body)
 
-	local stepsFrame = Builder.frame({
-		parent = body,
-		name = "Steps",
-		position = UDim2.fromScale(Theme.Margin, LIST_TOP),
-		size = UDim2.fromScale(1 - Theme.Margin * 2, 1 - LIST_TOP - Theme.Margin),
-		zIndex = top,
-	})
-	stepsFrame.ClipsDescendants = true
-	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = Enum.FillDirection.Vertical
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.Padding = UDim.new(ROW_GAP, 0)
-	layout.Parent = stepsFrame
+	-- The Field Notes column: a scroller whose rows refreshNotes places in canvas fractions (no list layout), so a phone keeps every
+	-- row at its pixel floor and scrolls to the rest.
+	local stepsFrame = Instance.new("ScrollingFrame")
+	stepsFrame.Name = "Steps"
+	stepsFrame.BackgroundTransparency = 1
+	stepsFrame.BorderSizePixel = 0
+	stepsFrame.Position = UDim2.fromScale(Theme.Margin, LIST_TOP)
+	stepsFrame.Size = UDim2.fromScale(1 - Theme.Margin * 2, 1 - LIST_TOP - Theme.Margin)
+	stepsFrame.ZIndex = top
+	stepsFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+	stepsFrame.AutomaticCanvasSize = Enum.AutomaticSize.None
+	stepsFrame.CanvasSize = UDim2.fromScale(0, 1 - LIST_TOP - Theme.Margin)
+	stepsFrame.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+	stepsFrame.ScrollBarThickness = SCROLLBAR_PX
+	stepsFrame.ScrollBarImageColor3 = Theme.Colors.Trough
+	stepsFrame.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+	stepsFrame.Parent = body
 	list = stepsFrame
 
 	-- The done line sorts after every step row and only shows once the chain is finished.
@@ -1802,7 +1907,7 @@ local function build()
 		color = Theme.Colors.Featured,
 		zIndex = 3,
 	})
-	done.LayoutOrder = 1000
+	done.TextWrapped = true -- two lines at the 14 px floor rather than one line cut at the edge
 	done.Visible = false
 	doneLabel = done
 
@@ -1811,6 +1916,10 @@ local function build()
 	applyView()
 
 	-- Server pushes: redraw whenever the quest mirror changes (cheap while closed: refresh returns early).
+	local camera = workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(refresh) -- a rotation or resize: the lists' pixel floors move
+	end
 	State.OnChanged("quests", refresh)
 	State.OnChanged("season", onSeasonChanged) -- the season starts or ends, or its track's counts change
 end

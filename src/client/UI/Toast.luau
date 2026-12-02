@@ -43,6 +43,7 @@ local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Notify = require(Shared:WaitForChild("data"):WaitForChild("Notify"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local NotifyMath = require(Shared:WaitForChild("NotifyMath"))
+local HudStages = require(Shared:WaitForChild("HudStages"))
 local Builder = require(script.Parent.Builder)
 
 local Toast = {}
@@ -119,6 +120,12 @@ local function measureLines(text: string, boxPx: number): (number, number)
 	return 1, Theme.TextSize.Min
 end
 
+-- The banner's top slot: Notify.BannerTop, pushed down on a short screen so it clears the goal plate and the event chip.
+local function bannerTop(): number
+	local screen = gui
+	return HudStages.AtLeast(Notify.BannerTop, Notify.BannerTopMinPx, if screen then screen.AbsoluteSize.Y else 0)
+end
+
 -- Height of one toast in screen Scale, from the width-bound aspect fit (so slots stack tightly). `minPx` is the
 -- least height that holds the text; a toast that fits one line is just the aspect fit.
 local function heightScale(root: ScreenGui, width: number, aspect: number, minPx: number?): number
@@ -135,7 +142,7 @@ end
 local function stackBase(): number
 	local banner = bannerEntry
 	if banner and banner.top and not banner.leaving then
-		return math.max(top, Notify.BannerTop + banner.height + GAP)
+		return math.max(top, bannerTop() + banner.height + GAP)
 	end
 	return top
 end
@@ -348,7 +355,7 @@ local function push(item: Item)
 	if banner then
 		bannerEntry = entry
 		if atTop then
-			TweenService:Create(group, info, { Position = UDim2.fromScale(0.5, Notify.BannerTop) }):Play()
+			TweenService:Create(group, info, { Position = UDim2.fromScale(0.5, bannerTop()) }):Play()
 			reflow() -- the stack gives way to a banner in the top slot
 		else
 			-- A wide banner over an open panel hides its header: slide it up from the bottom edge instead.

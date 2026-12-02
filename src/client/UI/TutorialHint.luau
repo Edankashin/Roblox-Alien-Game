@@ -300,6 +300,7 @@ local function build()
 	tap.ZIndex = top + 6
 	tap.Visible = false
 	tap.Parent = frame
+	Builder.growTap(tap, 0)
 	tap.Activated:Connect(function()
 		Builder.playSound(Sounds.Click)
 		Screens.Open("Quests")

@@ -399,11 +399,11 @@ describe("Block screens: Aliens", function()
 			shell(screen, w, h, 0.84)
 		end)
 		it(label .. ": an alien card is ten rows of cells near the HUD's, eight frames, its chips a px of ink or more", function()
-			-- the grid is 0.64 of the panel beside the featured card (three columns of 0.31) or the whole 0.96 under a strip (five of 0.18)
+			-- the grid is 0.64 of the panel beside the featured card (three columns of 0.31) or the whole 0.96 under a strip (four of 0.235)
 			local mode = FeaturedMath.Mode(w, h)
 			local cols, cellW = FeaturedMath.AliensGrid(mode)
 			local gridW = if mode == "side" then Panels.Featured.Side.GridW else Panels.Featured.Wide.W
-			assert(cols == (if mode == "side" then 3 else 5), "the columns follow the mode")
+			assert(cols == (if mode == "side" then 3 else 4), "the columns follow the mode")
 			local card = cellW * (gridW * w - 6)
 			local cardGrid = BlockMath.Grid(1, 10, INK)
 			local cell = card * cardGrid.cellY
@@ -460,7 +460,8 @@ describe("Aliens header and grid", function()
 			if mode == "side" then
 				assert(window >= 1.5 * cell + gap, "the side grid shows " .. window .. " px, a row and a half is " .. 1.5 * cell + gap)
 			else
-				assert(window >= cell + gap + 0.3 * cell, "the strip grid shows " .. window .. " px: one row and a peek is " .. cell + gap + 0.3 * cell)
+				-- four tiles of about 94 px on a phone: one whole row at least (the rest scrolls), each tile tall enough for a 14 px name and station
+				assert(window >= cell, "the strip grid shows " .. window .. " px: one whole row is " .. cell)
 			end
 		end)
 		it(screen.name .. ": the station strip holds its three lines, the info line a 14 px line, and the buttons their words", function()

@@ -85,6 +85,23 @@ function PanelQuiet.SettingsShares(rows: number, headings: number, headingWeight
 	return row, row * headingWeight
 end
 
+export type SettingsPlan = { rowPx: number, headingPx: number, gapPx: number, canvasPx: number, scrolls: boolean }
+
+-- The pixel plan of the Settings list in a window `windowPx` tall: the same shares as SettingsShares (so a tall window looks as it
+-- always did and does not scroll), but a row never under `minRowPx` (the 44 px tap floor plus room). When the rows at that height
+-- do not fit, the list is `canvasPx` tall and scrolls; headings keep `headingWeight` of a row, gaps `gap` of the window.
+function PanelQuiet.SettingsPlan(windowPx: number, rows: number, headings: number, headingWeight: number, gap: number, minRowPx: number): SettingsPlan
+	local items = rows + headings
+	local gapPx = gap * windowPx
+	local row, heading = PanelQuiet.SettingsShares(rows, headings, headingWeight, gap)
+	local rowPx = row * windowPx
+	if rowPx >= minRowPx then
+		return { rowPx = rowPx, headingPx = heading * windowPx, gapPx = gapPx, canvasPx = windowPx, scrolls = false }
+	end
+	local canvas = rows * minRowPx + headings * minRowPx * headingWeight + gapPx * math.max(0, items - 1)
+	return { rowPx = minRowPx, headingPx = minRowPx * headingWeight, gapPx = gapPx, canvasPx = canvas, scrolls = true }
+end
+
 -- Ship ---------------------------------------------------------------------
 
 export type ButtonRole = "primary" | "secondary" | "idle"
@@ -199,6 +216,26 @@ function PanelQuiet.AliensFooter(tokenHeld: boolean): Footer
 		footer.token = { x = fuseX - f.Gap - f.Token, w = f.Token }
 	end
 	return footer
+end
+
+-- Text fitting ---------------------------------------------------------------
+
+export type Candidate = { text: string, px: number }
+
+-- The first of `candidates` (longest wording first) whose measured width plus `slackPx` fits `availPx`, else the last (the shortest
+-- wording shows and the label's own ellipsis or shrink does the rest). Nil only for an empty list. Widths are measured at the 14 px floor.
+function PanelQuiet.FirstFit(candidates: { Candidate }, availPx: number, slackPx: number): Candidate?
+	for _, candidate in ipairs(candidates) do
+		if candidate.px + slackPx <= availPx then
+			return candidate
+		end
+	end
+	return candidates[#candidates]
+end
+
+-- Whether a station card `availPx` wide holds its job word and its rate on one row, `gapPx` apart (else the rate alone shows).
+function PanelQuiet.JobFits(jobPx: number, ratePx: number, availPx: number, gapPx: number, slackPx: number): boolean
+	return jobPx + ratePx + gapPx + 2 * slackPx <= availPx
 end
 
 return PanelQuiet

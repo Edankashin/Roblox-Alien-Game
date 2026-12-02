@@ -210,9 +210,11 @@ return {
 	-- camp, ship and materials
 	SHIP_TITLE = "Your Ship",
 	SHIP_LOCKED = "Finish the module above first",
+	SHIP_LOCKED_SHORT = "Finish the one above",
 	SHIP_PAY = "Pay %s",
 	SHIP_PAID = "Paid",
 	SHIP_ADD = "Add %s",
+	SHIP_ADD_SHORT = "Add part",
 	-- Featured plus grid (UI richness pass, package C): the featured card's button words, its fact line, and one flavour line per species
 	-- (at most Panels.Featured.MaxFlavour characters, cute, never fierce: B46). FLAVOUR_TIER_<tier> stands in for a species with none.
 	FEATURED_FOLLOW = "Follow",
@@ -275,9 +277,12 @@ return {
 	CODEX_TIER_EVENT = "%s, %s event", -- the tier word, then the event the species belongs to (SEASON_<id>)
 	SHIP_KEY_COUNT = "%d/%d %s",
 	SHIP_WAITING = "Pay Scrap and add parts to start",
+	SHIP_WAITING_SHORT = "Pay Scrap, add parts",
 	SHIP_ASSEMBLING = "Assembling, %s left",
 	SHIP_DONE = "Done!",
 	SHIP_CREW_SPEED = "Crew speed x%s",
+	SHIP_COMPLETE_SHORT = "Ship complete! Launch it.",
+	SHIP_HOME_SHORT = "Your ship rests at home.",
 	SHIP_COMPLETE = "Ship complete! Walk to the ship and launch.",
 	SHIP_HOME = "Your ship rests at home. Fly to a world on the Star Chart to build on it.",
 	LAUNCH_NEXT_STOP = "Next stop: %s",
@@ -294,6 +299,7 @@ return {
 	WORLD_6 = "Dreamdrift",
 	WORLD_7 = "The Eclipse",
 	SHIP_HELP = "Pay Scrap, add the parts you found, and your %s crew builds it.",
+	SHIP_HELP_SHORT = "Pay Scrap, add parts; %s crew builds it.",
 	OPTIMIZE = "Optimize",
 	TOAST_MATERIAL = "+%d %s",
 	TOAST_MODULE_DONE = "%s complete!",
@@ -339,6 +345,11 @@ return {
 	STATION_Build = "Treehouse Bench",
 	STATION_Spark = "Glow Flower",
 	STATION_Tinker = "Gadget Nook",
+	-- One word of each name, for a card too narrow for the whole (an Aliens station card on a phone with four stations).
+	STATION_SHORT_Gather = "Picnic",
+	STATION_SHORT_Build = "Treehouse",
+	STATION_SHORT_Spark = "Glow",
+	STATION_SHORT_Tinker = "Gadget",
 	-- The station plate's second line (World/CampRenderer): what the station is for while nobody works there (playtest 1, 2026-11-05:
 	-- a bare name and "+540/min" read as "costs 540 minutes to unlock"), then its Scrap rate with the word Scrap in it.
 	STATION_HINT_Gather = "Aliens here gather Scrap",
@@ -526,6 +537,7 @@ return {
 	WORLDCARD_RETURN = "Return",
 	WORLDCARD_NEXT = "NEXT",
 	WORLDCARD_UNLOCK = "Finish the ship on %s to unlock",
+	WORLDCARD_UNLOCK_SHORT = "Finish %s first",
 	WORLDCARD_SOON = "Opens soon",
 	WORLDCARD_COUNT = "%d / %d",
 	WORLDCARD_UNKNOWN = "?",
@@ -760,7 +772,7 @@ return {
 	SETTINGS_Music = "Music",
 	SETTINGS_Sounds = "Button and catch sounds",
 	SETTINGS_ReducedMotion = "Reduced motion",
-	SETTINGS_Silhouettes = "Shadow silhouettes for uncaught aliens",
+	SETTINGS_Silhouettes = "Shadow silhouettes",
 	SETTINGS_HomeLock = "Who can visit your home",
 	SETTINGS_HomeLock_0 = "Only me",
 	SETTINGS_HomeLock_1 = "Friends",

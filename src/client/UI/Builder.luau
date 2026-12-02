@@ -2293,4 +2293,24 @@ function Builder.rolling(label: TextLabel, format: ((number) -> string)?): (numb
 	end
 end
 
+-- Keeps a full-size tap strip (`tap`, a child sized to its parent) at least Theme.TapMin px tall on a short screen, where a thin HUD
+-- plate (the ship bar is 22 px at iPhone SE) is too small to hit. `anchorY` says which edge stays put: 0 grows it downward, 1 upward,
+-- 0.5 both ways. The plate's look does not change; only the invisible strip does. Scale only, recomputed when the parent resizes.
+function Builder.growTap(tap: GuiObject, anchorY: number)
+	local parent = tap.Parent
+	if not parent or not parent:IsA("GuiObject") then
+		return
+	end
+	local holder: GuiObject = parent
+	local function fit()
+		local h = holder.AbsoluteSize.Y
+		local scale = if h > 0 then math.max(1, Theme.TapMin / h) else 1
+		tap.AnchorPoint = Vector2.new(0, anchorY)
+		tap.Position = UDim2.fromScale(0, anchorY)
+		tap.Size = UDim2.fromScale(1, scale)
+	end
+	holder:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+end
+
 return Builder

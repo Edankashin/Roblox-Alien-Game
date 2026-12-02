@@ -72,7 +72,7 @@ type Tile = {
 	reward: TextLabel,
 	claim: Frame,
 	claimed: Frame,
-	locked: TextLabel,
+	lock: GuiObject?, -- the padlock mark beside the icon while the day is not reached (replaces the word "Locked")
 	icon: GuiObject?, -- the reward's icon (the pixel icon first), rebuilt by refreshTile (absent while the key has none)
 }
 
@@ -101,9 +101,21 @@ local GRID_COLS = 3 -- 3 + 3 + 1: Day 7 ends the last row alone and the hint fil
 local GRID_ROWS = 3
 local GRID_H = LEFT_W * PANEL_ASPECT * GRID_ROWS / GRID_COLS -- square cells at any panel size
 local TILE_INSET = 0.92 -- the card inside its grid slot; the rest is the gap
--- The reward's icon on a tile (the card is square): a quarter of the card's width, tucked into the top-right corner.
-local TILE_ICON_W = 0.25
-local TILE_ICON_INSET = 0.03
+-- A tile is a small square (about 55 px at iPhone SE), so it stacks three rows of fractions of the card with no overlap: the day chip
+-- (0.30 tall, so its 14 px text box fits), the reward's icon centred under it, and one bottom line (0.28 tall: the reward word while
+-- locked, the Claim button when it can be taken, the Claimed chip once taken). A padlock sits beside the icon while locked.
+local TILE_CHIP_Y = 0.04
+local TILE_CHIP_W = 0.92
+local TILE_CHIP_H = 0.30
+local TILE_ICON_W = 0.30
+local TILE_ICON_Y = 0.38
+local TILE_LOCK_W = 0.22
+local TILE_LOCK_X = 0.06
+local TILE_LOCK_Y = 0.42
+local TILE_BOTTOM_Y = 0.97 -- the bottom line's lower edge (anchored there)
+local TILE_BOTTOM_H = 0.28
+local TILE_BOTTOM_W = 0.94
+local TILE_LABEL_FILL = 0.92 -- a label's box inside its chip or button face
 local WHEEL_Y = 0.235
 local WHEEL_H = 0.5
 -- The two spin counts sit side by side under the wheel, one 14 px line (17 px at iPhone SE height); the column is 205 px wide
@@ -111,9 +123,10 @@ local WHEEL_H = 0.5
 -- 23 px tall, a gap between, the last one ending at the panel's margin.
 local LINES_H = 0.06
 local FREE_Y = 0.745
-local FREE_W = 0.42 -- of the column
-local BANKED_X = FREE_W
-local BANKED_W = 1 - FREE_W
+local FREE_X = 0.01 -- of the column; the counts stay off the panel's right border
+local FREE_W = 0.41
+local BANKED_X = 0.42
+local BANKED_W = 0.55
 local ODDS_Y = 0.81
 local ODDS_H = 0.08
 local GROUP_Y = ODDS_Y + ODDS_H + 0.01
@@ -305,7 +318,11 @@ local function refreshTile(tile: Tile, row: GiftRow, gifts: Types.GiftState)
 	tile.reward.Text = tileLabel(row)
 	tile.claim.Visible = state == "claimable"
 	tile.claimed.Visible = state == "claimed"
-	tile.locked.Visible = state == "future"
+	tile.reward.Visible = state == "future"
+	local lock = tile.lock
+	if lock then
+		lock.Visible = state == "future"
+	end
 	-- The corner icon is rebuilt on every refresh, so a re-render never stacks a second one.
 	local previousIcon = tile.icon
 	if previousIcon then
@@ -318,9 +335,9 @@ local function refreshTile(tile: Tile, row: GiftRow, gifts: Types.GiftState)
 			parent = tile.card,
 			name = "RewardIcon",
 			key = iconKey,
-			position = UDim2.fromScale(1 - TILE_ICON_INSET, TILE_ICON_INSET),
+			position = UDim2.fromScale(0.5, TILE_ICON_Y),
 			size = UDim2.fromScale(TILE_ICON_W, TILE_ICON_W),
-			anchor = Vector2.new(1, 0),
+			anchor = Vector2.new(0.5, 0),
 			zIndex = Builder.blockTop(tile.card) + 2,
 		})
 	end
@@ -672,8 +689,8 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 	local dayChip = Builder.blockPlate({
 		parent = card,
 		name = "DayChip",
-		position = UDim2.fromScale(0.5, 0.06),
-		size = UDim2.fromScale(0.74, 0.2),
+		position = UDim2.fromScale(0.5, TILE_CHIP_Y),
+		size = UDim2.fromScale(TILE_CHIP_W, TILE_CHIP_H),
 		anchor = Vector2.new(0.5, 0),
 		color = Theme.Colors.Featured,
 		rows = Theme.Block.MinRows,
@@ -686,7 +703,7 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 		text = Strings.GIFTS_DAY:format(row.day),
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(0.5, 0.5),
-		size = UDim2.fromScale(0.9, 0.8),
+		size = UDim2.fromScale(TILE_LABEL_FILL, TILE_LABEL_FILL),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(dayChip),
 	})
@@ -695,9 +712,9 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 		name = "Reward",
 		text = "",
 		textSize = Theme.TextSize.Label,
-		position = UDim2.fromScale(0.5, 0.3),
-		size = UDim2.fromScale(0.9, 0.34),
-		anchor = Vector2.new(0.5, 0),
+		position = UDim2.fromScale(0.5, TILE_BOTTOM_Y),
+		size = UDim2.fromScale(TILE_BOTTOM_W, TILE_BOTTOM_H),
+		anchor = Vector2.new(0.5, 1),
 		zIndex = Builder.blockTop(card),
 	})
 
@@ -706,12 +723,13 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 		name = "Claim",
 		text = Strings.GIFTS_CLAIM,
 		color = Theme.Colors.Confirm,
-		position = UDim2.fromScale(0.5, 0.94),
-		size = UDim2.fromScale(0.8, 0.26),
+		position = UDim2.fromScale(0.5, TILE_BOTTOM_Y),
+		size = UDim2.fromScale(TILE_BOTTOM_W, TILE_BOTTOM_H),
 		anchor = Vector2.new(0.5, 1),
 		textSize = Theme.TextSize.Body,
 		rows = Theme.Block.MinRows,
 		cells = false, -- one on every tile: a flat face
+		hit = true, -- the face is under the 44 px floor: an invisible 44 px area over it (Theme.TapMin)
 		zIndex = Builder.blockTop(card),
 	}, function()
 		claim(row)
@@ -720,8 +738,8 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 	local claimed = Builder.blockPlate({
 		parent = card,
 		name = "Claimed",
-		position = UDim2.fromScale(0.5, 0.94),
-		size = UDim2.fromScale(0.8, 0.23),
+		position = UDim2.fromScale(0.5, TILE_BOTTOM_Y),
+		size = UDim2.fromScale(TILE_BOTTOM_W, TILE_BOTTOM_H),
 		anchor = Vector2.new(0.5, 1),
 		color = Theme.Rarity.Common, -- pale: a taken gift is done, not a call to act
 		rows = Theme.Block.MinRows,
@@ -734,24 +752,24 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 		text = Strings.GIFTS_CLAIMED,
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(0.5, 0.5),
-		size = UDim2.fromScale(0.86, 0.75),
+		size = UDim2.fromScale(TILE_LABEL_FILL, TILE_LABEL_FILL),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(claimed),
 	})
 	claimed.Visible = false
 
-	local locked = Builder.label({
+	-- A padlock beside the icon marks a day not reached yet (it replaces the word "Locked", which did not fit a 55 px card).
+	local lock = Builder.blockIcon({
 		parent = card,
-		name = "Locked",
-		text = Strings.GIFTS_LOCKED,
-		textSize = Theme.TextSize.Min,
-		color = Theme.Rarity.Common,
-		position = UDim2.fromScale(0.5, 0.94),
-		size = UDim2.fromScale(0.9, 0.24),
-		anchor = Vector2.new(0.5, 1),
-		zIndex = Builder.blockTop(card),
+		name = "LockMark",
+		key = "Lock",
+		position = UDim2.fromScale(TILE_LOCK_X, TILE_LOCK_Y),
+		size = UDim2.fromScale(TILE_LOCK_W, TILE_LOCK_W),
+		zIndex = Builder.blockTop(card) + 2,
 	})
-	locked.Visible = false
+	if lock then
+		lock.Visible = false
+	end
 
 	return {
 		card = card,
@@ -760,7 +778,7 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 		reward = reward,
 		claim = claim,
 		claimed = claimed,
-		locked = locked,
+		lock = lock,
 		icon = nil,
 	}
 end
@@ -859,10 +877,11 @@ local function buildWheel(parent: Frame): Frame
 		text = Strings.SPIN_BUTTON,
 		color = Theme.Rarity.Common,
 		position = UDim2.fromScale(0.5, 0.5),
-		size = UDim2.fromScale(0.8, 0.45),
+		size = UDim2.fromScale(0.86, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 		textSize = Theme.TextSize.Label,
 		rows = Theme.Block.MinRows,
+		hit = true, -- the face is under the 44 px floor: an invisible 44 px area over it (Theme.TapMin)
 		zIndex = Builder.octagonTop(hubOctagon),
 	}, spin)
 
@@ -1183,7 +1202,7 @@ local function build()
 		name = "FreeSpins",
 		text = Strings.SPIN_FREE:format(0),
 		textSize = Theme.TextSize.Body,
-		position = UDim2.fromScale(MID_X, FREE_Y),
+		position = UDim2.fromScale(MID_X + MID_W * FREE_X, FREE_Y),
 		size = UDim2.fromScale(MID_W * FREE_W, LINES_H),
 		zIndex = Builder.blockTop(body),
 	})

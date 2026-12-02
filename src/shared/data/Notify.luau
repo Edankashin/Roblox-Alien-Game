@@ -83,6 +83,7 @@ return {
 
 	-- Where things sit (fractions of the screen)
 	BannerTop = 0.19, -- the banner's slot, top centre, under the goal plate
+	BannerTopMinPx = 88, -- and never higher than this many px: the goal plate and the event chip keep pixel floors, so on a short phone (338 px tall) 0.19 of the height put the banner over the Claim hint and the chip
 	BannerWidth = 0.6,
 	BannerAspect = 9,
 	StackTop = 0.27, -- the toast stack starts here (lower while a banner stands in the top slot)

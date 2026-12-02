@@ -46,6 +46,16 @@ describe("PanelQuiet face", function()
 end)
 
 describe("Settings list", function()
+	it("keeps a row at 48 px or more by scrolling on a short window, and does not scroll on a tall one", function()
+		local small = PanelQuiet.SettingsPlan(305, 8, 3, Panels.SettingsHeadingWeight, Panels.SettingsGap, Panels.SettingsMinRowPx)
+		expect(small.scrolls).toEqual(true)
+		expect(small.rowPx).toEqual(Panels.SettingsMinRowPx)
+		assert(small.canvasPx > 305, "the canvas is taller than the window")
+		local tall = PanelQuiet.SettingsPlan(700, 8, 3, Panels.SettingsHeadingWeight, Panels.SettingsGap, Panels.SettingsMinRowPx)
+		expect(tall.scrolls).toEqual(false)
+		expect(tall.canvasPx).toEqual(700)
+		assert(tall.rowPx >= Panels.SettingsMinRowPx, "row at least the minimum")
+	end)
 	local order: { string } = {}
 	for _, def in ipairs(SettingsData.Order) do
 		table.insert(order, def.key)
@@ -285,6 +295,39 @@ describe("Aliens footer", function()
 			local f = PanelQuiet.AliensFooter(tokenHeld)
 			assert(f.release.x < f.bay.x, "Release is not left of the Bay button")
 		end
+	end)
+end)
+
+describe("Aliens phone text fit", function()
+	-- FirstFit picks a station's whole name, else its short word; JobFits keeps the job word only while it and the rate share a row.
+	-- Widths at the 14 px floor in Fredoka One: "Treehouse Bench" about 110, "Picnic Table" 80, "Treehouse" 62.
+	local slack = Panels.AliensStation.SlackPx
+	local function names(whole: number, short: number): { PanelQuiet.Candidate }
+		return { { text = "whole", px = whole }, { text = "short", px = short } }
+	end
+	it("shows the whole name when it fits and the short word when it does not", function()
+		local fit = PanelQuiet.FirstFit(names(80, 40), 90, slack)
+		assert(fit and fit.text == "whole", "an 80 px name fits 90 px")
+		fit = PanelQuiet.FirstFit(names(110, 62), 90, slack)
+		assert(fit and fit.text == "short", "a 110 px name does not fit 90 px")
+	end)
+	it("falls back to the shortest wording when nothing fits, and to nil for no wording", function()
+		local fit = PanelQuiet.FirstFit(names(110, 62), 40, slack)
+		assert(fit and fit.text == "short", "the last candidate stands")
+		assert(PanelQuiet.FirstFit({}, 100, slack) == nil, "no candidates, no answer")
+	end)
+	it("keeps the job word beside the rate only while both fit", function()
+		local gap = Panels.AliensStation.JobGapPx
+		assert(PanelQuiet.JobFits(45, 62, 130, gap, slack), "a 130 px card holds Gather and +360/min")
+		assert(not PanelQuiet.JobFits(45, 62, 100, gap, slack), "a 100 px card holds only the rate")
+	end)
+	it("the compact station rows are each at least 14 px tall in a 55 px card and stand one under another", function()
+		local c = Panels.AliensStation.Compact
+		assert(c.NameH * 55 >= 14 and c.JobH * 55 >= 14, "a text row is under 14 px")
+		assert(c.NameY + c.NameH <= c.JobY + 1e-6, "the name row overlaps the job row")
+		assert(c.JobY + c.JobH <= c.RowY + 1e-6, "the job row overlaps the slot squares")
+		assert(c.RowY + c.RowH <= 1, "the squares leave the card")
+		assert(c.JobW + c.RateW <= 1, "the job and the rate overlap")
 	end)
 end)
 

@@ -47,9 +47,7 @@ type Row = { def: Settings.SettingDef, levelButtons: { Frame }, toggle: Frame? }
 local PANEL_W = 0.64
 local PANEL_H = Panels.Shell.Height
 local ROWS_Y = 0.16
-local ROWS_H = 0.765
-local HINT_Y = 0.935
-local HINT_H = 0.05
+local ROWS_H = 0.825 -- the scrolling list, the footer hint its last item; PanelQuiet.SettingsPlan keeps each row at Panels.SettingsMinRowPx
 local ROW_GAP = Panels.SettingsGap -- of the rows frame, between two items
 local LABEL_X = 0.03 -- of a row
 local LABEL_W = 0.35
@@ -78,6 +76,9 @@ local open = false
 local pending = false -- one SetSetting in flight at a time
 local redeeming = false -- one RedeemCode in flight at a time
 local codeBox: TextBox? = nil
+local scroller: ScrollingFrame? = nil
+local listItems: { { frame: GuiObject, heading: boolean } } = {} -- the list's items in order: a row (full height) or a heading / the hint
+local listLayout: UIListLayout? = nil
 
 -- Helpers ----------------------------------------------------------------
 
@@ -208,6 +209,7 @@ local function buildLevelControls(controls: Frame, row: Row)
 			textSize = Theme.TextSize.Body,
 			rows = CONTROL_ROWS,
 			cells = false, -- a row of them on every setting: flat faces (UI Playbook "Frames")
+			hit = true,
 			zIndex = 4,
 		}, function()
 			if currentValue(def) ~= level then
@@ -233,6 +235,7 @@ local function buildToggleControl(controls: Frame, row: Row)
 		textSize = Theme.TextSize.Body,
 		rows = CONTROL_ROWS,
 		cells = false,
+		hit = true,
 		zIndex = 4,
 	}, function()
 		send(def.key, if currentValue(def) == 1 then 0 else 1)
@@ -241,7 +244,7 @@ end
 
 -- A white card (a fitted edged block in grey ink): a name on the left and an empty controls frame on the right. Returns the
 -- controls frame.
-local function buildCard(parent: Frame, name: string, index: number, share: number, labelText: string): Frame
+local function buildCard(parent: GuiObject, name: string, index: number, share: number, labelText: string): (Frame, Frame)
 	local card = Builder.blockPlate({
 		parent = parent,
 		name = name,
@@ -266,7 +269,7 @@ local function buildCard(parent: Frame, name: string, index: number, share: numb
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = top,
 	})
-	return Builder.frame({
+	local controls = Builder.frame({
 		parent = card,
 		name = "Controls",
 		position = UDim2.fromScale(CONTROLS_X, 0.5),
@@ -274,24 +277,25 @@ local function buildCard(parent: Frame, name: string, index: number, share: numb
 		anchor = Vector2.new(0, 0.5),
 		zIndex = top,
 	})
+	return controls, card
 end
 
 -- One setting: its name on the left, its control on the right.
-local function buildRow(parent: Frame, index: number, def: Settings.SettingDef, share: number): Row
-	local controls = buildCard(parent, "Row_" .. def.key, index, share, Builder.text("SETTINGS_" .. def.key))
+local function buildRow(parent: GuiObject, index: number, def: Settings.SettingDef, share: number): (Row, Frame)
+	local controls, card = buildCard(parent, "Row_" .. def.key, index, share, Builder.text("SETTINGS_" .. def.key))
 	local row: Row = { def = def, levelButtons = {}, toggle = nil }
 	if def.kind == "level" then
 		buildLevelControls(controls, row)
 	else
 		buildToggleControl(controls, row)
 	end
-	return row
+	return row, card
 end
 
 -- The promo-code row: the text box on the left of the controls, the green Redeem button on the right.
 -- Enter in the box does what the button does.
-local function buildCodesRow(parent: Frame, index: number, share: number)
-	local controls = buildCard(parent, "Row_Codes", index, share, Strings.CODES_LABEL)
+local function buildCodesRow(parent: GuiObject, index: number, share: number): Frame
+	local controls, card = buildCard(parent, "Row_Codes", index, share, Strings.CODES_LABEL)
 	local box = Builder.textBox({
 		parent = controls,
 		name = "Code",
@@ -319,16 +323,50 @@ local function buildCodesRow(parent: Frame, index: number, share: number)
 		textSize = Theme.TextSize.Body,
 		rows = CONTROL_ROWS,
 		cells = false,
+		hit = true,
 		zIndex = 4,
 	}, redeem)
+	return card
 end
 
 -- A section heading in the list: a section strip (UI richness pass: a plain flat plate in the band's colour a step darker, the
 -- label in caps), the height the share gives it.
-local function buildHeading(parent: Frame, index: number, title: string, share: number)
+local function buildHeading(parent: GuiObject, index: number, title: string, share: number): Frame
 	local strip = Builder.sectionStrip(parent, title)
 	strip.Size = UDim2.fromScale(1, share)
 	strip.LayoutOrder = index
+	return strip
+end
+
+-- Sizes the scrolling list from its measured window: every item's height is its pixels over the canvas's (children of a
+-- ScrollingFrame scale against the canvas), the canvas the plan's pixels over the panel's (CanvasSize scales against the parent).
+-- A window tall enough for every row at Panels.SettingsMinRowPx gets the old shared-out heights and no scrolling.
+local function layoutList()
+	local frame, layout, body = scroller, listLayout, panel
+	if not frame or not layout or not body then
+		return
+	end
+	local windowPx, bodyPx = frame.AbsoluteSize.Y, body.AbsoluteSize.Y
+	if windowPx <= 0 or bodyPx <= 0 then
+		return
+	end
+	local rowCount, headingCount = 0, 0
+	for _, item in ipairs(listItems) do
+		if item.heading then
+			headingCount += 1
+		else
+			rowCount += 1
+		end
+	end
+	local plan = PanelQuiet.SettingsPlan(windowPx, rowCount, headingCount, Panels.SettingsHeadingWeight, ROW_GAP, Panels.SettingsMinRowPx)
+	frame.CanvasSize = UDim2.fromScale(0, plan.canvasPx / bodyPx)
+	frame.ScrollingEnabled = plan.scrolls
+	frame.ScrollBarThickness = if plan.scrolls then Panels.SettingsBarPx else 0
+	layout.Padding = UDim.new(plan.gapPx / plan.canvasPx, 0)
+	for _, item in ipairs(listItems) do
+		local px = if item.heading then plan.headingPx else plan.rowPx
+		item.frame.Size = UDim2.fromScale(1, px / plan.canvasPx)
+	end
 end
 
 -- Build ----------------------------------------------------------------------
@@ -377,14 +415,24 @@ local function build()
 		SettingsScreen.Close()
 	end)
 
-	-- The rows: a vertical list that shares ROWS_H between the data's entries with a gap.
-	local holder = Builder.frame({
-		parent = body,
-		name = "Rows",
-		position = UDim2.fromScale(Theme.Margin, ROWS_Y),
-		size = UDim2.fromScale(1 - 2 * Theme.Margin, ROWS_H),
-		zIndex = top,
-	})
+	-- The rows: a scrolling list (layoutList sizes it from the measured window; the heights below are placeholders). A row is never
+	-- under Panels.SettingsMinRowPx, so on a small phone the list scrolls, with a bar; where everything fits it does not.
+	local holder = Instance.new("ScrollingFrame")
+	holder.Name = "Rows"
+	holder.BackgroundTransparency = 1
+	holder.BorderSizePixel = 0
+	holder.Position = UDim2.fromScale(Theme.Margin, ROWS_Y)
+	holder.Size = UDim2.fromScale(1 - 2 * Theme.Margin, ROWS_H)
+	holder.ZIndex = top
+	holder.ScrollingDirection = Enum.ScrollingDirection.Y
+	holder.AutomaticCanvasSize = Enum.AutomaticSize.None
+	holder.CanvasSize = UDim2.fromScale(0, ROWS_H)
+	holder.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+	holder.ScrollBarThickness = Panels.SettingsBarPx
+	holder.ScrollBarImageColor3 = Theme.Colors.Trough
+	holder.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+	holder.Parent = body
+	scroller = holder
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Vertical
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -392,46 +440,46 @@ local function build()
 	layout.VerticalAlignment = Enum.VerticalAlignment.Top
 	layout.Padding = UDim.new(ROW_GAP, 0)
 	layout.Parent = holder
-	-- The headings and the settings under them (data/Panels), then the promo-code row; the shares fill the frame exactly.
+	listLayout = layout
+	-- The headings and the settings under them (data/Panels), the promo-code row, then the hint.
 	local keys: { string } = {}
 	for _, def in ipairs(Settings.Order) do
 		table.insert(keys, def.key)
 	end
 	local items = PanelQuiet.SettingsItems(keys, Panels.SettingsSections)
-	local headings = 0
-	for _, item in ipairs(items) do
-		if item.kind == "heading" then
-			headings += 1
-		end
-	end
-	local share, headingShare = PanelQuiet.SettingsShares(#keys + 1, headings, Panels.SettingsHeadingWeight, ROW_GAP)
 	rows = {}
+	listItems = {}
 	local order = 0
 	for _, item in ipairs(items) do
 		order += 1
 		if item.kind == "heading" then
-			buildHeading(holder, order, item.title, headingShare)
+			table.insert(listItems, { frame = buildHeading(holder, order, item.title, 0.1) :: GuiObject, heading = true })
 		else
 			local def = Settings.ById[item.key]
 			if def then
-				table.insert(rows, buildRow(holder, order, def, share))
+				local row, card = buildRow(holder, order, def, 0.1)
+				table.insert(rows, row)
+				table.insert(listItems, { frame = card :: GuiObject, heading = false })
 			end
 		end
 	end
-	buildCodesRow(holder, order + 1, share)
+	table.insert(listItems, { frame = buildCodesRow(holder, order + 1, 0.1) :: GuiObject, heading = false })
 
-	-- The hint: the one long line, Fredoka like every other label (the playbook's one font), navy, no stroke.
-	Builder.label({
-		parent = body,
+	-- The hint, the list's last item: Fredoka like every other label (the playbook's one font), navy, no stroke.
+	local hint = Builder.label({
+		parent = holder,
 		name = "Hint",
 		text = Strings.SETTINGS_HINT,
 		textSize = Theme.TextSize.Body,
 		color = Theme.Colors.Outline,
 		stroke = 0,
-		position = UDim2.fromScale(Theme.Margin, HINT_Y),
-		size = UDim2.fromScale(1 - 2 * Theme.Margin, HINT_H),
+		size = UDim2.fromScale(1, 0.1),
 		zIndex = top,
 	})
+	hint.LayoutOrder = order + 2
+	table.insert(listItems, { frame = hint :: GuiObject, heading = true })
+	holder:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutList)
+	layoutList()
 
 	-- Server pushes: redraw whenever the mirror changes (cheap while closed: refresh returns early).
 	State.OnChanged("settings", refresh)
@@ -451,6 +499,7 @@ function SettingsScreen.Open()
 	end
 	open = true
 	refresh()
+	layoutList()
 	root.Enabled = true
 	Builder.open(body)
 end

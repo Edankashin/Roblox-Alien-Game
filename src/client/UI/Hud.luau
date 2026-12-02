@@ -734,6 +734,7 @@ local function buildShipBar(parent: Instance)
 	tap.Size = UDim2.fromScale(1, 1)
 	tap.ZIndex = top + 2
 	tap.Parent = trough
+	Builder.growTap(tap, 1)
 	tap.Activated:Connect(function()
 		Builder.playSound(Sounds.Click)
 		if onShipTapped then
@@ -847,6 +848,7 @@ local function buildEventChip(parent: Instance)
 	tap.Size = UDim2.fromScale(1, 1)
 	tap.ZIndex = top + 2
 	tap.Parent = chip
+	Builder.growTap(tap, 0.5)
 	tap.Activated:Connect(function()
 		Builder.playSound(Sounds.Click)
 		Screens.Open("Quests") -- the What's on band

@@ -696,3 +696,16 @@ Mac jobs 56 to 58 ([[2026-10-22]], "Mac session, fourth run") found these; worke
 
 Mac job 61 ([[2026-10-22]], "Mac session, sixth run"): the Aliens footer's Storage Bay never fired. Its `Hit` was the topmost game object at the tap and wired like Fuse's, but the press never reached it (`UserInputService` saw it, game-processed; no game GUI got `InputBegan`). The client had moved Roblox's chat window bottom-left (`ChatWindowConfiguration`, Left / Bottom, x 8 to 440, y 365 to 506 at the default window), over the panel's lower-left corner, and the chat is CoreGui: it takes a tap before any game button under it, faded or not. Fuse and Optimize sat right of it. Now the chat window and its input bar are disabled while a modal is up (`modalOpen()`, polled with the other HUD visibility every 0.1 s) or the Menu drop-down is open (job 63: its lower rows, Leaderboard, Settings and Playtime at the default window, sit in the same corner and a tap on Settings did nothing until the chat was off), and come back when both close. **The rule**: nothing tappable of ours may sit under a CoreGui element; when a panel needs that corner, the CoreGui steps aside, never the other way round.
 - **Quiet instruments wear no game chrome (B57).** Ethan, 2026-10-26: "Not everything has to be that gaming design." The radar is a tall plain scroll (built 2026-10-28, "Radar column" above): a cream paper rectangle with a thin dark edge and soft rounded ends, dark silhouettes down it, nothing else. The same calm treatment is allowed for the goal card and status pills; buttons, panels and the Shop keep the block cells.
+
+## Small phones (the emulator pass, 2026-12-02)
+
+Checked in Studio's device emulator at iPhone SE (666 x 374) and Galaxy A16 (685 x 338). Rules that came out of it:
+
+- **A row keeps a pixel floor and the list scrolls; nothing is squeezed.** A share of a 314 px panel is soon under the 14 px text floor, and the text then draws over its neighbour. Floors live in `data/Panels` (`SettingsMinRowPx`, `Panels.Ship`, `Panels.QuestLists`, `Panels.AliensStation`); the maths in `PanelQuiet.SettingsPlan`, `ShipMath`, `QuestListMath`. A cut row at the bottom is the hint that the list scrolls.
+- **Every button passes `hit = true`** unless its face is already 44 px both ways. A thin HUD plate with a full-size tap strip uses `Builder.growTap(tap, anchorY)`, which keeps the strip 44 px tall without changing the plate.
+- **One line per fact on a small card.** A grid tile's name and its station sit on separate lines; a station card's name has the top row to itself. When the full string does not fit at 14 px, a keyed short string is used (`STATION_SHORT_*`, `SHIP_*_SHORT`, `WORLDCARD_UNLOCK_SHORT`), never a sentence that stops mid-word.
+- **Fewer, bigger tiles on a phone:** the Aliens grid is four across in strip mode (94 px tiles), not five.
+- **A calendar tile stacks: day chip, icon, one bottom line.** A locked day shows a padlock mark, not the word.
+- **The banner keeps `Notify.BannerTopMinPx` (88 px) from the top**, so it never lands on the goal plate or the event chip on a short screen.
+- Before and after shots: `media/studio/2026-12-02/qa-<panel>-iphonese.png` and `...-fixed.png`.
+

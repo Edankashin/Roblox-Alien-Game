@@ -46,6 +46,7 @@ export type Options = {
 	aspect: number?, -- the card's width over its height (the Star Chart's grid: Data.Aspect; the Ship's strip is wide)
 	heightShare: number?, -- the card's height as a share of the screen, for its cell rows
 	panelPx: number?, -- the panel's width in px, for how many chips fit (WorldCardMath.ChipCount)
+	shortLine: boolean?, -- say the short unlock line (WORLDCARD_UNLOCK_SHORT): the strip on a narrow panel has no room for the long one
 	onSelect: ((worldId: number) -> ())?, -- a tap on the card
 	onAction: ((worldId: number, kind: string) -> ())?, -- a tap on its button: "Here", "Travel" or "Return"
 }
@@ -128,14 +129,15 @@ function WorldCard.ViewFor(profile: Types.Profile, worldId: number, unlocked: { 
 end
 
 -- The line a card says under its name for a kind (nil: none).
-local function lineFor(worldId: number, kind: Kind, built: boolean): string?
+local function lineFor(worldId: number, kind: Kind, built: boolean, short: boolean): string?
 	if kind == "Soon" then
 		return Strings.WORLDCARD_SOON
 	elseif kind == "Return" then
 		return Strings.STARCHART_RETURN_LINE
 	elseif kind == "Locked" then
 		local card = Data.Cards[worldId]
-		local template = Builder.text(if card then card.unlockLineKey else "STARCHART_LOCKED")
+		local key = if card then card.unlockLineKey else "STARCHART_LOCKED"
+		local template = Builder.text(if short and key == "WORLDCARD_UNLOCK" then "WORLDCARD_UNLOCK_SHORT" else key)
 		local after = if card then card.unlockAfter else 0
 		if not built and worldId > 0 and after == 0 then
 			return Strings.WORLDCARD_SOON
@@ -315,6 +317,9 @@ function WorldCard.Build(parent: Instance, worldId: number, compact: boolean, op
 	})
 	line.TextWrapped = true
 	line.TextYAlignment = Enum.TextYAlignment.Top
+	if compact then
+		line.TextTruncate = Enum.TextTruncate.AtEnd -- the strip's one line: an ellipsis, never a sentence that just stops
+	end
 
 	-- The species row: Data.Row chips (the first ChipCount show) and the count. The roster is the same for every build.
 	local roster = WorldCardMath.Roster(worldId, Species.List)
@@ -422,14 +427,15 @@ function WorldCard.Build(parent: Instance, worldId: number, compact: boolean, op
 		zIndex = content + 3,
 	}).holder
 	dot.Visible = false
+	local ribbonRight = 1 - L.CompactButtonWidth - L.PadX * 1.5 -- the strip's chip's right edge
 	local ribbon = Builder.blockPlate({
 		parent = frame,
 		name = "Next",
 		color = Theme.Colors.Featured,
 		cells = false,
 		rows = Theme.Block.MinRows,
-		position = if compact then UDim2.fromScale(1 - L.CompactButtonWidth - L.PadX * 1.5, 0.5) else UDim2.fromScale(1 - L.PadX, L.BadgeY),
-		size = UDim2.fromScale(Data.Ribbon.Width, Data.Ribbon.Height),
+		position = if compact then UDim2.fromScale(ribbonRight, L.CompactNameY + L.CompactNameHeight / 2) else UDim2.fromScale(1 - L.PadX, L.BadgeY), -- the strip's chip rides the name's row, above the line
+		size = UDim2.fromScale(Data.Ribbon.Width, if compact then Data.Ribbon.CompactHeight else Data.Ribbon.Height),
 		anchor = if compact then Vector2.new(1, 0.5) else Vector2.new(1, 0),
 		zIndex = content,
 	})
@@ -529,7 +535,7 @@ function WorldCard.Build(parent: Instance, worldId: number, compact: boolean, op
 	local function set(view: View)
 		locked = view.kind == "Locked" or view.kind == "Soon"
 		local hasRow = built and worldId > 0 and #roster > 0 and view.kind ~= "Soon"
-		local lineText = lineFor(worldId, view.kind, built)
+		local lineText = lineFor(worldId, view.kind, built, opts.shortLine == true)
 		local hasButton = view.kind == "Here" or view.kind == "Travel" or view.kind == "Return"
 
 		-- ink and face: gold when selected or the next stop, the world's colour otherwise, grey and faded when locked
@@ -599,6 +605,9 @@ function WorldCard.Build(parent: Instance, worldId: number, compact: boolean, op
 			lock.Visible = view.kind == "Locked"
 		end
 		ribbon.Visible = view.next and locked
+		if compact then -- the name stops short of the chip
+			name.Size = UDim2.fromScale(if ribbon.Visible then ribbonRight - Data.Ribbon.Width - L.PadX / 2 - textX else textWidth(true), L.CompactNameHeight)
+		end
 		showLevel(if view.kind == "Locked" or view.kind == "Soon" then nil else view.level, view.ready)
 	end
 	return {

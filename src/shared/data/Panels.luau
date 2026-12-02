@@ -17,10 +17,26 @@ Panels.SettingsSections = {
 } :: { Section }
 Panels.SettingsHeadingWeight = 0.7
 Panels.SettingsGap = 0.01
+-- The Settings list scrolls when its rows would be shorter than `SettingsMinRowPx` (the 44 px tap floor plus room, UI Playbook phone
+-- rules); `SettingsBarPx` is the scroll bar's thickness (a thickness, not a Size). The footer hint is one more item of heading weight.
+Panels.SettingsMinRowPx = 48
+Panels.SettingsBarPx = 6
 
 -- Quests: the tab a panel opens on when more than one has something to claim (the first listed wins), and Field Notes when none has.
 Panels.QuestTabPriority = { "notes", "daily", "event" }
 Panels.QuestTabDefault = "notes"
+-- The Quests lists' pixel floors (Shared/QuestListMath): a row or card is its fraction of the list window or this many px, whichever is
+-- larger, and the list scrolls. At iPhone SE (window about 180 px) a locked step is 28 px, the open step 196 px (title, three lines of
+-- story, two objectives, a reward and a 44 px Claim), a daily card 98 px (a Claim over a Reroll, each 44 px) and a heading 24 px.
+Panels.QuestLists = {
+	MinCompactPx = 28,
+	MinGapPx = 3,
+	MinExpandedPx = 172, -- under the 180 px list window at iPhone SE, so the open step shows whole with a sliver of the next row (196 cut the Claim button's foot, seen in Studio 2026-12-02)
+	MinHeadPx = 24,
+	MinHintPx = 20,
+	MinCardPx = 98,
+	ReferenceViewportPx = 375, -- the viewport height a list is measured at before the camera has one (iPhone SE)
+}
 
 -- The shell every modal panel wears (UI richness pass, docs/vault/05-ui-design/UI-Richness-Pass.md section 2, package A). Fractions of
 -- the screen unless a name says otherwise. The panel keeps its screen's width (PanelHeaderMath.ShellAspect turns the old aspect into
@@ -127,6 +143,30 @@ Panels.AliensFooter = {
 	Token = 0.21,
 	Fuse = 0.165,
 	Optimize = 0.175,
+	PerksInset = 0.07, -- the perks line's left edge, of the panel's width: the panel's bottom corner is stepped, and a line at the margin hung off the paper
+}
+
+-- Aliens station card (AliensScreen buildStationCard), fractions of the card. Full is the side mode (the card is tall enough for the name
+-- and the slot count on one row). Compact is the strip mode (a phone: the strip is about 55 px tall): the name takes the whole top row, the
+-- job and the rate share the second, the slot count goes (the squares show it); every text row at least 14 px tall. SlackPx is the room a
+-- text needs beyond its measured width at the 14 px floor; JobGapPx the least space between the job word and the rate.
+Panels.AliensStation = {
+	SlackPx = 4,
+	JobGapPx = 6,
+	Full = {
+		NameY = 0.05, NameW = 0.6, NameH = 0.25,
+		SlotsW = 0.3,
+		JobY = 0.3, JobW = 0.46, JobH = 0.18,
+		RateW = 0.46,
+		RowY = 0.52, RowH = 0.44,
+	},
+	Compact = {
+		NameY = 0.02, NameW = 0.92, NameH = 0.28,
+		SlotsW = 0,
+		JobY = 0.3, JobW = 0.4, JobH = 0.28,
+		RateW = 0.54,
+		RowY = 0.6, RowH = 0.38,
+	},
 }
 
 -- Featured plus grid (UI richness pass, package C; docs/vault/05-ui-design/UI-Richness-Pass.md section 4). Shared/FeaturedMath does the
@@ -151,8 +191,8 @@ Panels.Featured = {
 		StripGridTop = 0.51,
 		Bottom = 0.854, -- the footer's button row starts at 0.864
 		-- The grid's columns: the cell's width and the gap, of the grid's canvas width (a UIGridLayout cell: the height is the width in px).
-		Columns = { side = 3, strip = 5 },
-		Cell = { side = 0.31, strip = 0.18 },
+		Columns = { side = 3, strip = 4 }, -- strip: four tiles of about 94 px on a phone (five were 73 px: no room for a 14 px name and station on a tile)
+		Cell = { side = 0.31, strip = 0.235 },
 		Gap = { side = 0.035, strip = 0.02 },
 	},
 	-- Codex: no station strip, so the card and the grid start under the band. MinCellPx is the narrowest a tile may be (a ten-letter name
@@ -208,6 +248,24 @@ Panels.Featured = {
 	PlinthTint = 0.55, -- the plinth's face: the tier colour this far toward white
 	ViewInset = 0.04, -- the model's view inside the plinth, of the plinth, at each side
 	FactSize = 14, -- px of a fact line (a quiet line, one line, truncated)
+}
+
+-- Ship (Shared/ShipMath, tests/ShipMath.spec.luau): where the panel's parts sit down it, as shares of the panel's height, and the
+-- pixel floors a phone needs. A panel shorter than CompactBelowPx tall is "compact": the module list scrolls, each row keeps at
+-- least RowExpandedMinPx (the open row: name, Pay and Add at the 44 px tap floor, bar, status) or RowCompactMinPx (done and locked
+-- rows: a 14 px line in a 0.8 box) px, the footer sits higher off the panel's edge, and the short strings are used.
+-- The intro line and the strip's unlock line use their short strings under ShortTextBelowPx of panel width.
+Panels.Ship = {
+	CompactBelowPx = 480,
+	ShortTextBelowPx = 520,
+	RowExpandedMinPx = 104,
+	RowCompactMinPx = 30,
+	-- ListBottom, the strip's top, the footer's gap above the panel's bottom, and the height of the centre label between the footer's
+	-- buttons (two 14 px lines on a phone), all of the panel.
+	Wide = { ListBottom = 0.69, StripY = 0.70, FooterBottom = 0.03, CompleteH = 0.1 },
+	Compact = { ListBottom = 0.63, StripY = 0.64, FooterBottom = 0.05, CompleteH = 0.14 },
+	-- A compact open row (shares of its width): Pay, the key count and Add side by side ("Add part" is short, so the count has room).
+	CompactRow = { PayW = 0.26, KeyX = 0.36, KeyW = 0.39, AddX = 0.75, AddW = 0.24 },
 }
 
 return Panels

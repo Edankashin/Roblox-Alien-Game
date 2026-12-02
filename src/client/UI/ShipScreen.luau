@@ -15,6 +15,7 @@
 -- (Shared/PanelQuiet decides each).
 
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -31,6 +32,7 @@ local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local WorldCardMath = require(Shared:WaitForChild("WorldCardMath"))
+local ShipMath = require(Shared:WaitForChild("ShipMath"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local WorldCards = require(Shared:WaitForChild("data"):WaitForChild("WorldCards"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
@@ -75,13 +77,17 @@ local PANEL_ASPECT = PanelHeaderMath.ShellAspect(1.35, 0.78, PANEL_H)
 -- Down the panel, as shares of it: the intro line under the band (first payment only), the module list (which starts under the line
 -- while it shows), the next-stop strip, the footer's buttons.
 local HELP_Y, HELP_H = 0.165, 0.05
-local LIST_Y_BARE, LIST_Y_HELP, LIST_BOTTOM = 0.17, 0.225, 0.72
-local STRIP_Y = 0.735
+local HELP_W, HELP_W_SHORT = 0.84, 1 - 2 * Theme.Margin
+local LIST_Y_BARE, LIST_Y_HELP = 0.17, 0.225
+local SCROLLBAR_PX = 4 -- the list's thin scrollbar on a phone, a thickness like a stroke
+-- (where the list ends, the strip starts and the footer sits depends on the panel's size: Shared/ShipMath, data/Panels.Ship)
 local STRIP_H = WorldCards.Compact.Height
 local STRIP_ASPECT = (1 - 2 * Theme.Margin) * PANEL_ASPECT / STRIP_H -- the strip's width over its height in px
 local ROW_COMPACT = 0.125 -- of the list height
 local ROW_EXPANDED = 0.425
 local ROW_GAP = 0.0175
+-- An open row's Pay, key count and Add, as shares of the card's width (the narrow set is data/Panels.Ship.CompactRow).
+local PAY_X, PAY_W, KEY_X, KEY_W, ADD_X, ADD_W = 0.09, 0.23, 0.335, 0.305, 0.655, 0.335
 -- A locked row: the name takes less of the card, the padlock stands after it and the one hint (first locked row only) after that.
 local LOCK_X, LOCK_W, LOCK_H = 0.39, 0.045, 0.6
 local LOCKED_NAME_W = 0.3
@@ -101,10 +107,16 @@ local gui: ScreenGui? = nil
 local panel: Frame? = nil
 local header: Builder.PanelHeader? = nil
 local helpLabel: TextLabel? = nil
-local list: Frame? = nil
+local list: ScrollingFrame? = nil
+local listLayout: UIListLayout? = nil
+local starChartButton: Frame? = nil
+local optimizeButton: Frame? = nil
+local plan: ShipMath.Plan = ShipMath.Plan(0, 1000, LIST_Y_BARE, ROW_EXPANDED, ROW_COMPACT, ROW_GAP) -- replaced by layoutPlan at the first refresh
+local scrolledFor = "" -- the list scroll as last set (the active row and the canvas), so a refresh does not undo the player's scroll
 local stripSlot: Frame? = nil -- the next-stop strip's box (the card is built into it once, for the world the strip names)
 local stripCard: WorldCard.Card? = nil
 local stripWorld: number? = nil -- the world the strip's card was built for
+local stripShort = false -- whether it was built with the short unlock line
 local pillKey = "" -- the band's pills as last set, so a refresh that changes nothing sets nothing
 local completeLabel: TextLabel? = nil
 local rows: { Row } = {}
@@ -211,7 +223,7 @@ end
 
 -- Rows ---------------------------------------------------------------------
 
-local function buildRow(parent: Frame, index: number): Row
+local function buildRow(parent: GuiObject, index: number): Row
 	local card = Builder.blockPlate({
 		parent = parent,
 		name = "Module" .. index,
@@ -284,6 +296,7 @@ local function buildRow(parent: Frame, index: number): Row
 		textSize = Theme.TextSize.Label,
 		rows = Theme.Block.MinRows,
 		cells = false, -- one on every module card: a flat face
+		hit = true, -- a phone's face is under the 44 px tap floor
 		zIndex = Builder.blockTop(card),
 	}, function()
 		local moduleId = moduleIdAt(index)
@@ -332,6 +345,7 @@ local function buildRow(parent: Frame, index: number): Row
 		textSize = Theme.TextSize.Label,
 		rows = Theme.Block.MinRows,
 		cells = false, -- one on every module card: a flat face
+		hit = true,
 		zIndex = Builder.blockTop(card),
 	}, function()
 		local moduleId = moduleIdAt(index)
@@ -408,7 +422,7 @@ end
 
 -- Positions the shared children for the expanded (active) or compact (done, locked) shape.
 local function layoutRow(row: Row, expanded: boolean, showBar: boolean, locked: boolean?)
-	row.card.Size = UDim2.fromScale(1, if expanded then ROW_EXPANDED else ROW_COMPACT)
+	row.card.Size = UDim2.fromScale(1, if expanded then plan.expanded else plan.compactRow) -- shares of the canvas (taller than the list on a phone)
 	if row.lock then
 		row.lock.Visible = locked == true
 	end
@@ -417,6 +431,19 @@ local function layoutRow(row: Row, expanded: boolean, showBar: boolean, locked: 
 	row.add.Visible = expanded
 	row.bar.Visible = showBar
 	if expanded then
+		local payX, payW, keyX, keyW, addX, addW = PAY_X, PAY_W, KEY_X, KEY_W, ADD_X, ADD_W
+		if plan.short then
+			local narrow = Panels.Ship.CompactRow
+			payX, payW, keyX, keyW, addX, addW = PAY_X, narrow.PayW, narrow.KeyX, narrow.KeyW, narrow.AddX, narrow.AddW
+		end
+		row.pay.Position = UDim2.fromScale(payX, 0.31)
+		row.pay.Size = UDim2.fromScale(payW, 0.4)
+		row.paid.Position = UDim2.fromScale(payX, 0.31)
+		row.paid.Size = UDim2.fromScale(payW, 0.36)
+		row.keyLabel.Position = UDim2.fromScale(keyX, 0.31)
+		row.keyLabel.Size = UDim2.fromScale(keyW, 0.4)
+		row.add.Position = UDim2.fromScale(addX, 0.31)
+		row.add.Size = UDim2.fromScale(addW, 0.4)
 		row.badge.Position = UDim2.fromScale(0.012, 0.15)
 		row.badge.AnchorPoint = Vector2.new(0, 0.5)
 		row.badge.Size = UDim2.fromScale(0.08, 0.24)
@@ -491,7 +518,8 @@ local function refreshStrip()
 	if not target then
 		return
 	end
-	if stripWorld ~= target then
+	if stripWorld ~= target or stripShort ~= plan.short then
+		stripShort = plan.short
 		local old = stripCard
 		if old then
 			old.frame:Destroy()
@@ -503,6 +531,7 @@ local function refreshStrip()
 		stripCard = WorldCard.Build(slot, target, true, {
 			aspect = STRIP_ASPECT,
 			heightShare = STRIP_H * PANEL_H,
+			shortLine = plan.short,
 			onSelect = openChart,
 			onAction = function(worldId: number, _kind: string)
 				openChart(worldId)
@@ -519,15 +548,58 @@ local function refreshStrip()
 	end
 end
 
--- Puts the intro line and the module list where the line's visibility says: the list starts under the line while it shows.
-local function placeList(helpShown: boolean)
+-- The panel's px size from the viewport (the ScreenGui measures zero while disabled, and the open tween scales the panel, so neither
+-- is read), and the plan for it: where the list, the strip and the footer sit, and how tall the list's canvas is.
+local function layoutPlan(helpShown: boolean)
+	local view = Workspace.CurrentCamera
+	local screen = if view then view.ViewportSize else Vector2.new(1920, 1080)
+	local panelW, panelH = ShipMath.PanelPx(PANEL_W, PANEL_H, PANEL_ASPECT, screen.X, screen.Y)
+	plan = ShipMath.Plan(panelW, panelH, if helpShown then LIST_Y_HELP else LIST_Y_BARE, ROW_EXPANDED, ROW_COMPACT, ROW_GAP)
+	local frame, layout = list, listLayout
+	if frame and layout then
+		frame.Position = UDim2.fromScale(Theme.Margin, plan.listY)
+		frame.Size = UDim2.fromScale(1 - Theme.Margin * 2, plan.listBottom - plan.listY)
+		-- CanvasSize scales against the PARENT (the panel body), not the list's own window, so the plan's canvas (in windows) is
+		-- multiplied by the window's share of the body. Seen in Studio 2026-12-02: without it the open row was 257 px, not 104.
+		frame.CanvasSize = UDim2.fromScale(0, plan.canvas * (plan.listBottom - plan.listY))
+		frame.ScrollBarThickness = if plan.canvas > 1 then SCROLLBAR_PX else 0
+		layout.Padding = UDim.new(plan.gap, 0)
+	end
+	local slot = stripSlot
+	if slot then
+		slot.Position = UDim2.fromScale(Theme.Margin, plan.stripY)
+	end
+	local footerY = UDim2.fromScale(0, 1 - plan.footerBottom)
+	local star, optimize, complete = starChartButton, optimizeButton, completeLabel
+	if star then
+		star.Position = UDim2.fromScale(Theme.Margin, footerY.Y.Scale)
+	end
+	if optimize then
+		optimize.Position = UDim2.fromScale(1 - Theme.Margin, footerY.Y.Scale)
+	end
+	if complete then
+		complete.Position = UDim2.fromScale(FOOTER_W + 2 * Theme.Margin, footerY.Y.Scale)
+		complete.Size = UDim2.fromScale(1 - 2 * FOOTER_W - 4 * Theme.Margin, plan.completeH)
+	end
+	local help = helpLabel
+	if help then
+		help.Size = UDim2.fromScale(if plan.short then HELP_W_SHORT else HELP_W, HELP_H)
+	end
+end
+
+-- Shows the active row inside the list when the active row or the canvas changes (not on every refresh: the player may scroll).
+local function scrollToActive(activeIndex: number?)
 	local frame = list
 	if not frame then
 		return
 	end
-	local y = if helpShown then LIST_Y_HELP else LIST_Y_BARE
-	frame.Position = UDim2.fromScale(Theme.Margin, y)
-	frame.Size = UDim2.fromScale(1 - Theme.Margin * 2, LIST_BOTTOM - y)
+	local key = ("%s|%.3f"):format(tostring(activeIndex), plan.canvas)
+	if key == scrolledFor or frame.AbsoluteSize.Y <= 0 then
+		return -- unchanged, or not laid out yet (the next refresh tries again)
+	end
+	scrolledFor = key
+	local share = if activeIndex then ShipMath.ScrollTo(plan, activeIndex) else 0
+	frame.CanvasPosition = Vector2.new(0, share * frame.AbsoluteSize.Y * plan.canvas)
 end
 
 local function refresh()
@@ -540,6 +612,13 @@ local function refresh()
 	local activeIndex = Economy.activeModuleIndex(profile, worldId)
 	local speeds = State.GetRate().assemblySpeed
 	local now = State.Now()
+	-- The intro line is for the very first payment only; after that the card says it all. Its visibility decides where the list starts.
+	local activeDef = if activeIndex then defs[activeIndex] else nil
+	local firstDef = defs[1]
+	local firstState = if firstDef then Economy.moduleState(profile, worldId, firstDef.id) else nil
+	local firstScrapPaid = firstDef ~= nil and firstState ~= nil and firstState.scrapPaid >= firstDef.scrap
+	local helpShown = activeDef ~= nil and PanelQuiet.ShipIntroShown(activeIndex, firstScrapPaid, Economy.isComplete(firstState))
+	layoutPlan(helpShown)
 	ensureRows(#defs)
 	refreshHeader(profile, defs)
 
@@ -558,7 +637,7 @@ local function refresh()
 			-- Locked: dimmed, waiting on the module above. Number, name, padlock; only the first locked row says why.
 			layoutRow(row, false, false, true)
 			setCardStyle(row, Builder.lighter(Theme.Rarity.Common, 0.6), Theme.Rarity.Common)
-			row.status.Text = if PanelQuiet.ShipLockedHint(index, activeIndex) then Strings.SHIP_LOCKED else ""
+			row.status.Text = if PanelQuiet.ShipLockedHint(index, activeIndex) then (if plan.short then Strings.SHIP_LOCKED_SHORT else Strings.SHIP_LOCKED) else ""
 			row.status.TextColor3 = Theme.Colors.White
 		elseif Economy.isComplete(state) then
 			layoutRow(row, false, true)
@@ -585,14 +664,14 @@ local function refresh()
 			end
 			local material = materialName(def.keyMaterial)
 			row.keyLabel.Text = Strings.SHIP_KEY_COUNT:format(keyPaid, def.keyCount, material)
-			row.addFace.Text = Strings.SHIP_ADD:format(material)
+			row.addFace.Text = if plan.short then Strings.SHIP_ADD_SHORT else Strings.SHIP_ADD:format(material)
 			recolorButton(row.add, roleColor(addRole))
 
 			local progress = if state then Economy.progressAt(def, state, speed, now) else 0
 			setFill(row, progress)
 			row.status.TextColor3 = Theme.Colors.White
 			if not state or not Economy.gatesPaid(def, state) then
-				row.status.Text = Strings.SHIP_WAITING
+				row.status.Text = if plan.short then Strings.SHIP_WAITING_SHORT else Strings.SHIP_WAITING
 			elseif progress >= 1 then
 				row.status.Text = Strings.SHIP_DONE
 			else
@@ -604,22 +683,20 @@ local function refresh()
 
 	local help = helpLabel
 	if help then
-		-- The intro line is for the very first payment only; after that the card says it all.
-		local activeDef = if activeIndex then defs[activeIndex] else nil
-		local firstDef = defs[1]
-		local firstState = if firstDef then Economy.moduleState(profile, worldId, firstDef.id) else nil
-		local firstScrapPaid = firstDef ~= nil and firstState ~= nil and firstState.scrapPaid >= firstDef.scrap
-		help.Visible = activeDef ~= nil and PanelQuiet.ShipIntroShown(activeIndex, firstScrapPaid, Economy.isComplete(firstState))
+		help.Visible = helpShown
 		if activeDef then
-			help.Text = Strings.SHIP_HELP:format(Builder.text("JOB_" .. activeDef.job))
+			help.Text = (if plan.short then Strings.SHIP_HELP_SHORT else Strings.SHIP_HELP):format(Builder.text("JOB_" .. activeDef.job))
 		end
-		placeList(help.Visible)
+	end
+	scrollToActive(activeIndex)
+	if stripSlot and stripShort ~= plan.short then
+		refreshStrip() -- the strip's unlock line follows the panel's width
 	end
 	if completeLabel then
 		-- "Walk to the ship and launch": never at home, where the server refuses a launch; the home has no modules,
 		-- so its empty panel says where building happens instead
 		local atHome = Place.IsHome()
-		completeLabel.Text = if atHome then Strings.SHIP_HOME else Strings.SHIP_COMPLETE
+		completeLabel.Text = if atHome then (if plan.short then Strings.SHIP_HOME_SHORT else Strings.SHIP_HOME) else (if plan.short then Strings.SHIP_COMPLETE_SHORT else Strings.SHIP_COMPLETE)
 		completeLabel.Visible = atHome or (activeIndex == nil and #defs > 0)
 	end
 end
@@ -690,27 +767,39 @@ local function build()
 		text = "",
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(Theme.Margin, HELP_Y),
-		size = UDim2.fromScale(0.84, HELP_H),
+		size = UDim2.fromScale(HELP_W, HELP_H),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = Builder.blockTop(body),
 	})
+	if helpLabel then
+		helpLabel.TextTruncate = Enum.TextTruncate.AtEnd -- never a sentence that just stops
+	end
 
 	-- The next-stop strip's box, above the footer; refreshStrip builds the card into it.
 	stripSlot = Builder.frame({
 		parent = body,
 		name = "NextStop",
-		position = UDim2.fromScale(Theme.Margin, STRIP_Y),
+		position = UDim2.fromScale(Theme.Margin, plan.stripY),
 		size = UDim2.fromScale(1 - Theme.Margin * 2, STRIP_H),
 		zIndex = Builder.blockTop(body),
 	})
 
-	local rowsFrame = Builder.frame({
-		parent = body,
-		name = "Modules",
-		position = UDim2.fromScale(Theme.Margin, LIST_Y_BARE),
-		size = UDim2.fromScale(1 - Theme.Margin * 2, LIST_BOTTOM - LIST_Y_BARE),
-		zIndex = Builder.blockTop(body),
-	})
+	-- The module list: a ScrollingFrame whose canvas is as tall as the rows' pixel floors need (layoutPlan; one frame tall at any size
+	-- that fits them). Rows scale against the canvas.
+	local rowsFrame = Instance.new("ScrollingFrame")
+	rowsFrame.Name = "Modules"
+	rowsFrame.BackgroundTransparency = 1
+	rowsFrame.BorderSizePixel = 0
+	rowsFrame.Position = UDim2.fromScale(Theme.Margin, LIST_Y_BARE)
+	rowsFrame.Size = UDim2.fromScale(1 - Theme.Margin * 2, 0.5)
+	rowsFrame.ZIndex = Builder.blockTop(body)
+	rowsFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+	rowsFrame.CanvasSize = UDim2.fromScale(0, 1)
+	rowsFrame.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+	rowsFrame.ScrollBarThickness = 0
+	rowsFrame.ScrollBarImageColor3 = Theme.Colors.Trough
+	rowsFrame.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+	rowsFrame.Parent = body
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Vertical
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -718,6 +807,7 @@ local function build()
 	layout.Padding = UDim.new(ROW_GAP, 0)
 	layout.Parent = rowsFrame
 	list = rowsFrame
+	listLayout = layout
 
 	local complete = Builder.label({
 		parent = body,
@@ -735,7 +825,7 @@ local function build()
 	completeLabel = complete
 
 	-- Star Chart, bottom left: closes this screen and opens the chart. Mirrors Optimize on the right.
-	Builder.blockButton({
+	starChartButton = Builder.blockButton({
 		parent = body,
 		name = "StarChart",
 		text = Strings.STARCHART_OPEN,
@@ -745,12 +835,13 @@ local function build()
 		anchor = Vector2.new(0, 1),
 		textSize = Theme.TextSize.Label,
 		rows = Theme.Block.MinRows,
+		hit = true, -- the 44 px tap floor; the two hit areas are a panel apart
 		zIndex = Builder.blockTop(body) + 1,
 	}, function()
 		Screens.Open("StarChart") -- closes the Ship screen on the way
 	end)
 
-	Builder.blockButton({
+	optimizeButton = Builder.blockButton({
 		parent = body,
 		name = "Optimize",
 		text = Strings.OPTIMIZE,
@@ -760,11 +851,17 @@ local function build()
 		anchor = Vector2.new(1, 1),
 		textSize = Theme.TextSize.Label,
 		rows = Theme.Block.MinRows,
+		hit = true,
 		zIndex = Builder.blockTop(body) + 1,
 	}, function()
 		ask("StationOptimize", nil)
 	end)
 
+	-- A rotation or a resized window changes the panel's pixels: lay it out again while open.
+	local camera = Workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(refresh)
+	end
 	-- Server pushes: redraw whenever the mirror changes (cheap while closed: refresh returns early).
 	for _, topic in ipairs({ "modules", "inventory", "scrap", "rate" }) do
 		State.OnChanged(topic :: State.Topic, refresh)

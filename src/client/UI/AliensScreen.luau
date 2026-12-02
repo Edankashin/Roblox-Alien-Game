@@ -41,6 +41,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
@@ -126,13 +127,18 @@ local SHAPE_W = 0.36
 local PICTURE_Y = 0.08
 local PICTURE_W = 0.8
 local PICTURE_H = 0.58
-local CHIP_W = 0.38
-local CHIP_Y = 0.59
-local CHIP_H = 0.14
-local NAME_Y = 0.66
-local NAME_H = 0.14
+-- Rows are 0.16 of the card so a 14 px line fits a phone tile (about 94 px: 15 px); the chips are 0.17 (16 px, their label 0.9 of that).
+local CHIP_W = 0.44
+local CHIP_Y = 0.53
+local CHIP_H = 0.17
+local CHIP_LABEL_H = 0.9
+local NAME_Y = 0.64
+local NAME_H = 0.16
 local STATUS_Y = 0.80
-local STATUS_H = 0.14
+local STATUS_H = 0.16
+local STATUS_W = 0.94
+local CORNER_LABEL_H = 0.85 -- a corner chip's label, of the chip's height (the chip is 0.19 of the card)
+local CORNER_LABEL_W = 0.92
 local CARD_ROWS = 10 -- an alien card is an edged block this many cells tall (about 7.5 px cells on an iPhone SE card of 83 px)
 local SQUARE_ROWS = 3 -- the shape square, a slot square and a chip: flat blocks of the fewest rows a stepped corner takes
 local STATION_ROWS = 8 -- a station card: an edged block this many rows tall (the strip is 0.18 of the screen)
@@ -154,7 +160,7 @@ local PANEL_ASPECT = 1.35 -- its width in px was already this at the shell's hei
 local CORNER_X = 0.04
 local CORNER_Y = 0.04
 local CORNER_H = 0.19
-local SPEED_W = 0.36
+local SPEED_W = 0.40
 local BADGE_W = 0.5
 local CORNER_GAP = 0.01
 local BADGE_FULL_W = 1 - 2 * CORNER_X
@@ -207,6 +213,17 @@ type CardView = { square: Frame, picture: Frame, label: TextLabel, def: Types.Sp
 local cardViews: { CardView } = {}
 
 -- Helpers ----------------------------------------------------------------
+
+-- A text's width in px at the 14 px floor (the narrowest a TextScaled label draws it), for the fits below.
+local function floorPx(text: string): number
+	local ok, width = pcall(function(): number
+		return TextService:GetTextSize(text, Theme.TextSize.Min, Theme.Font, Vector2.new(10000, 10000)).X
+	end)
+	if ok then
+		return width
+	end
+	return #text * Theme.TextSize.Min * 0.6
+end
 
 local function speciesColor(def: Types.SpeciesDef?): Color3
 	return if def then Color3.fromHex(def.placeholder.color) else Theme.Rarity.Common
@@ -610,6 +627,19 @@ local function fuseAll()
 	end)
 end
 
+-- The panel's px with the open tween taken out, or the usual window's before it is laid out (a disabled gui measures zero).
+local function panelPx(): (number, number)
+	local body = panel
+	local size = if body then FeaturedCard.UnscaledSize(body) else Vector2.zero
+	if size.X > 0 and size.Y > 0 then
+		return size.X, size.Y
+	end
+	local camera = workspace.CurrentCamera
+	local screen = if camera then camera.ViewportSize else Vector2.new(1154, 663)
+	local w = math.min(PANEL_H * screen.Y * PANEL_ASPECT, 0.8 * screen.X)
+	return w, w / PANEL_ASPECT
+end
+
 -- Station strip ------------------------------------------------------------
 
 -- One slot square: filled (species colour, tier ring), open (the cream square) or locked (darker) for slots the station has not
@@ -665,46 +695,68 @@ local function buildStationCard(parent: Frame, index: number, width: number, job
 	})
 	card.LayoutOrder = index
 	local cardTop = Builder.blockTop(card)
+	-- The strip mode (a phone) uses the compact rows: the name alone on the top row, the job and the rate under it.
+	local compact = layoutMode == "strip"
+	local L = if compact then Panels.AliensStation.Compact else Panels.AliensStation.Full
+	local slack = Panels.AliensStation.SlackPx
+	-- The card's width in px: the strip is Wide.W of the panel's width and each card its share (the panel's own, before the open tween).
+	local panelW = panelPx()
+	local cardPx = panelW * Panels.Featured.Wide.W * width
 
+	-- The station's name: the whole when it fits its row, else its one word (a phone strip with four stations is 96 px a card).
+	local nameWords: { PanelQuiet.Candidate } = {}
+	for _, key in ipairs({ "STATION_", "STATION_SHORT_" }) do
+		local text = Builder.text(key .. job)
+		table.insert(nameWords, { text = text, px = floorPx(text) })
+	end
+	local nameFit = PanelQuiet.FirstFit(nameWords, L.NameW * cardPx, slack)
 	Builder.label({
 		parent = card,
 		name = "Name",
-		text = Builder.text("STATION_" .. job),
+		text = if nameFit then nameFit.text else Builder.text("STATION_" .. job),
 		textSize = Theme.TextSize.Label,
-		position = UDim2.fromScale(0.04, 0.05),
-		size = UDim2.fromScale(0.6, 0.25),
+		position = UDim2.fromScale(0.04, L.NameY),
+		size = UDim2.fromScale(L.NameW, L.NameH),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = cardTop,
 	})
-	Builder.label({
-		parent = card,
-		name = "Slots",
-		text = Strings.STATION_SLOTS:format(assigned, station.slots),
-		textSize = Theme.TextSize.Label,
-		position = UDim2.fromScale(0.96, 0.05),
-		size = UDim2.fromScale(0.3, 0.25),
-		anchor = Vector2.new(1, 0),
-		xAlign = Enum.TextXAlignment.Right,
-		zIndex = cardTop,
-	})
-	Builder.label({
-		parent = card,
-		name = "Job",
-		text = Builder.text("JOB_" .. job),
-		textSize = Theme.TextSize.Body,
-		position = UDim2.fromScale(0.04, 0.3),
-		size = UDim2.fromScale(0.46, 0.18),
-		xAlign = Enum.TextXAlignment.Left,
-		zIndex = cardTop,
-	})
+	if L.SlotsW > 0 then
+		Builder.label({
+			parent = card,
+			name = "Slots",
+			text = Strings.STATION_SLOTS:format(assigned, station.slots),
+			textSize = Theme.TextSize.Label,
+			position = UDim2.fromScale(0.96, L.NameY),
+			size = UDim2.fromScale(L.SlotsW, L.NameH),
+			anchor = Vector2.new(1, 0),
+			xAlign = Enum.TextXAlignment.Right,
+			zIndex = cardTop,
+		})
+	end
+	local jobText = Builder.text("JOB_" .. job)
+	local rateText = Strings.HUD_SCRAP_PER_MIN:format(Builder.formatNumber(Economy.stationRate(profile, job) * 60))
+	-- The job word stays beside the rate while both fit the card's row; on a narrower card the rate alone shows.
+	local showJob = not compact or PanelQuiet.JobFits(floorPx(jobText), floorPx(rateText), cardPx * (L.JobW + L.RateW), Panels.AliensStation.JobGapPx, slack)
+	if showJob then
+		Builder.label({
+			parent = card,
+			name = "Job",
+			text = jobText,
+			textSize = Theme.TextSize.Body,
+			position = UDim2.fromScale(0.04, L.JobY),
+			size = UDim2.fromScale(L.JobW, L.JobH),
+			xAlign = Enum.TextXAlignment.Left,
+			zIndex = cardTop,
+		})
+	end
 	Builder.label({
 		parent = card,
 		name = "Rate",
-		text = Strings.HUD_SCRAP_PER_MIN:format(Builder.formatNumber(Economy.stationRate(profile, job) * 60)),
+		text = rateText,
 		textSize = Theme.TextSize.Body,
 		color = Theme.Colors.Featured,
-		position = UDim2.fromScale(0.96, 0.3),
-		size = UDim2.fromScale(0.46, 0.18),
+		position = UDim2.fromScale(0.96, L.JobY),
+		size = UDim2.fromScale(if showJob then L.RateW else L.RateW + L.JobW, L.JobH),
 		anchor = Vector2.new(1, 0),
 		xAlign = Enum.TextXAlignment.Right,
 		zIndex = cardTop,
@@ -713,8 +765,8 @@ local function buildStationCard(parent: Frame, index: number, width: number, job
 	local slots = Builder.frame({
 		parent = card,
 		name = "Slots",
-		position = UDim2.fromScale(SLOTS_X, 0.52),
-		size = UDim2.fromScale(SLOTS_W, 0.44),
+		position = UDim2.fromScale(SLOTS_X, L.RowY),
+		size = UDim2.fromScale(SLOTS_W, L.RowH),
 		zIndex = cardTop,
 	})
 	local layout = Instance.new("UIListLayout")
@@ -889,7 +941,7 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 		text = Strings.ALIENS_SPEED:format(("%.1f"):format(entry.speed)),
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(0.5, 0.5),
-		size = UDim2.fromScale(0.86, 0.75),
+		size = UDim2.fromScale(CORNER_LABEL_W, CORNER_LABEL_H),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(chip),
 	})
@@ -927,7 +979,7 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 				text = name.whole.text,
 				textSize = Theme.TextSize.Body,
 				position = UDim2.fromScale(0.5, 0.5),
-				size = UDim2.fromScale(Builder.BadgeTextFraction, 0.75),
+				size = UDim2.fromScale(Builder.BadgeTextFraction, CORNER_LABEL_H),
 				anchor = Vector2.new(0.5, 0.5),
 				zIndex = Builder.blockTop(pill),
 			})
@@ -981,7 +1033,7 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 			textSize = Theme.TextSize.Body,
 			color = Theme.Colors.Featured,
 			position = UDim2.fromScale(0.5, 0.5),
-			size = UDim2.fromScale(0.86, 0.75),
+			size = UDim2.fromScale(CORNER_LABEL_W, CORNER_LABEL_H),
 			anchor = Vector2.new(0.5, 0.5),
 			zIndex = Builder.blockTop(levelPill),
 		})
@@ -1008,7 +1060,7 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 			textSize = Theme.TextSize.Body,
 			color = Theme.Colors.Featured,
 			position = UDim2.fromScale(0.5, 0.5),
-			size = UDim2.fromScale(0.9, 0.75),
+			size = UDim2.fromScale(0.94, CHIP_LABEL_H),
 			anchor = Vector2.new(0.5, 0.5),
 			zIndex = Builder.blockTop(sizeChip),
 		})
@@ -1043,7 +1095,7 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 			textSize = Theme.TextSize.Body,
 			color = chipColor,
 			position = UDim2.fromScale(0.5, 0.5),
-			size = UDim2.fromScale(0.9, 0.75),
+			size = UDim2.fromScale(0.94, CHIP_LABEL_H),
 			anchor = Vector2.new(0.5, 0.5),
 			zIndex = Builder.blockTop(stageChip),
 		})
@@ -1069,23 +1121,36 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 			text = Strings.ALIENS_ON_DISPLAY,
 			textSize = Theme.TextSize.Body,
 			position = UDim2.fromScale(0.5, 0.5),
-			size = UDim2.fromScale(0.9, 0.75),
+			size = UDim2.fromScale(0.94, CHIP_LABEL_H),
 			anchor = Vector2.new(0.5, 0.5),
 			zIndex = Builder.blockTop(pill),
 		})
 	end
 	if job then
-		Builder.label({
+		local status = Builder.label({
 			parent = card,
 			name = "Status",
 			text = Builder.text("STATION_" .. job),
 			textSize = Theme.TextSize.Body,
 			color = Theme.Colors.White,
 			position = UDim2.fromScale(0.5, STATUS_Y),
-			size = UDim2.fromScale(0.94, STATUS_H),
+			size = UDim2.fromScale(STATUS_W, STATUS_H),
 			anchor = Vector2.new(0.5, 0),
 			zIndex = top,
 		})
+		-- The station's whole name when it fits the line at the floor size ("Picnic Table" on a phone tile), else its one word
+		-- ("Treehouse"): refitted with the card's width like the badges.
+		local words: { PanelQuiet.Candidate } = {}
+		for _, key in ipairs({ "STATION_", "STATION_SHORT_" }) do
+			local text = Builder.text(key .. job)
+			table.insert(words, { text = text, px = floorPx(text) })
+		end
+		table.insert(badgeFits, function(cardPx: number)
+			local fit = PanelQuiet.FirstFit(words, STATUS_W * cardPx, Panels.AliensStation.SlackPx)
+			if fit and status.Text ~= fit.text then
+				status.Text = fit.text
+			end
+		end)
 	end
 
 	-- An invisible button over the whole card, above every chip: a tap selects the tile (the featured card follows), a hold opens
@@ -1448,19 +1513,6 @@ selectTile = function(uid: string)
 	refreshFeatured()
 end
 
--- The panel's px with the open tween taken out, or the usual window's before it is laid out (a disabled gui measures zero).
-local function panelPx(): (number, number)
-	local body = panel
-	local size = if body then FeaturedCard.UnscaledSize(body) else Vector2.zero
-	if size.X > 0 and size.Y > 0 then
-		return size.X, size.Y
-	end
-	local camera = workspace.CurrentCamera
-	local screen = if camera then camera.ViewportSize else Vector2.new(1154, 663)
-	local w = math.min(PANEL_H * screen.Y * PANEL_ASPECT, 0.8 * screen.X)
-	return w, w / PANEL_ASPECT
-end
-
 -- Lays the body out for the panel's shape (FeaturedMath.Mode): at 620 by 330 px or more the card stands left of a three-column grid,
 -- under that it is a strip over a five-column grid. The station strip is the same in both. Runs again when the mode changes.
 local function applyLayout(force: boolean)
@@ -1473,6 +1525,7 @@ local function applyLayout(force: boolean)
 	if not force and mode == layoutMode then
 		return
 	end
+	local changed = layoutMode ~= nil and layoutMode ~= mode
 	layoutMode = mode
 	local f = Panels.Featured
 	local a = f.Aliens
@@ -1487,6 +1540,9 @@ local function applyLayout(force: boolean)
 		FeaturedCard.Place(card, mode, UDim2.fromScale(f.Wide.X, a.StripTop), UDim2.fromScale(f.Wide.W, a.StripH))
 		scroller.Position = UDim2.fromScale(f.Wide.X, a.StripGridTop)
 		scroller.Size = UDim2.fromScale(f.Wide.W, a.Bottom - a.StripGridTop)
+	end
+	if changed and open and State.Has() then
+		rebuildStrip(State.Get()) -- the station cards' rows differ by mode
 	end
 	layoutGrid()
 	task.defer(syncCardViews)
@@ -1626,8 +1682,8 @@ local function build()
 		text = Strings.ALIENS_PERKS_NONE,
 		textSize = Theme.TextSize.Min,
 		color = Theme.Rarity.Common,
-		position = UDim2.fromScale(Theme.Margin, INFO_Y),
-		size = UDim2.fromScale(1 - Theme.Margin * 2, INFO_H),
+		position = UDim2.fromScale(Panels.AliensFooter.PerksInset, INFO_Y), -- clear of the panel's stepped bottom corner
+		size = UDim2.fromScale(1 - Panels.AliensFooter.PerksInset - Theme.Margin, INFO_H),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = top,
 	})
