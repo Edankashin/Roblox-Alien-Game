@@ -632,7 +632,9 @@ def thumb_7():
     tmp = pathlib.Path(bpy.app.tempdir or "/tmp")
     p = at(world, -40.0, 30.0)
     player = at(world, -40.0 - 2.2, 30.0 - 4.2)
-    cam_pos = player + Vector((-2.6, -4.6, 3.6))
+    back = Vector((player.x - p.x, player.y - p.y, 0.0)).normalized()  # from the alien through the player
+    side = Vector((-back.y, back.x, 0.0))
+    cam_pos = player + back * 4.2 + side * 1.6 + Vector((0.0, 0.0, 3.4))  # over the player's shoulder, looking at the alien
     clear_props(p, 5.0)
     _, objs = alien("Sparkfox", p, face=player, yaw=12, frame="glint1", glow=GLOW["Rare"] * 1.4)
     head, mid = head_of(objs)
