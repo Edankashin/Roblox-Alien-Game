@@ -275,7 +275,15 @@ local function sendTap(tapTime: number)
 		return
 	end
 	task.spawn(function()
-		local raw = captureHit:InvokeServer(token, tapTime)
+		local okCall, raw = pcall(function(): any
+			return captureHit:InvokeServer(token, tapTime)
+		end)
+		if not okCall then
+			-- the call itself failed (network): end the capture rather than leave the bar and the HUD stuck
+			Spectacle.ClearFocus()
+			finishCapture()
+			return
+		end
 		if not inCapture or captureToken ~= token then
 			return
 		end

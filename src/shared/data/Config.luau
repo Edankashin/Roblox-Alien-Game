@@ -58,6 +58,7 @@ return {
 
 	-- capture
 	CaptureSweepsPerEncounter = 3,
+	SaveNowCatchTiers = { Legendary = true, Cosmic = true, Secret = true } :: { [string]: boolean }, -- a catch of these tiers is saved at once, not at the next autosave
 	HiddenKindnessAfterMisses = 2,
 	HiddenKindnessZoneBonus = 0.20, -- both zones grow by this fraction of their width (x1.20)
 	LatencyAllowanceSeconds = 0.10, -- a tap may be stamped this far ahead of the server clock

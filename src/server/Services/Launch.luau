@@ -94,6 +94,7 @@ local function teleportLater(player: Player, nextWorld: Worlds.WorldDef, placeLi
 			Flight.End(player.UserId)
 			return
 		end
+		PlayerData.SaveNow(player) -- the launch, outpost and world change are in the store before the player leaves
 		local ok, err = pcall(function(): any
 			return TeleportService:TeleportAsync(nextWorld.placeId, { player }, options)
 		end)
@@ -153,8 +154,8 @@ local function onLaunch(player: Player): (boolean, string?)
 	end
 	local nextId = here + 1
 	local nextWorld: Worlds.WorldDef? = Worlds[nextId]
-	if not nextWorld then
-		return false, "NoNextWorld"
+	if not nextWorld or not nextWorld.built then
+		return false, "NoNextWorld" -- an unbuilt world has no place: launching would strand the profile on a world with no ship
 	end
 	Flight.Begin(player.UserId)
 	local now = os.time()

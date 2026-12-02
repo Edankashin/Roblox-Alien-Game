@@ -157,13 +157,15 @@ end
 -- This player's Warden leaves (or has already left): the cooldown starts, the horn objective reopens so
 -- the finale reads incomplete until the horn is sounded again, and the client hears WardenRetreated.
 -- Idempotent, so Catching's report and the Spawner's removal callback may both arrive for one loss.
-local function retreat(userId: number, notify: boolean)
+local function retreat(userId: number, notify: boolean, startCooldown: boolean?)
 	local summon = summons[userId]
 	if not summon then
 		return
 	end
 	summons[userId] = nil -- cleared first: the removal below calls back into onSpawnRemoved
-	retreatAt[userId] = os.clock()
+	if startCooldown ~= false then
+		retreatAt[userId] = os.clock()
+	end
 	if Spawner.GetSpawn(summon.spawnId) then
 		Spawner.RemoveSpawn(summon.spawnId, "retreat")
 	end
@@ -316,8 +318,8 @@ local function onSoundHorn(player: Player): (boolean, string?)
 	end
 	local step = currentStep(profile)
 	local objective = if step then hornObjective(step) else nil
-	if not objective then
-		return false, "WrongStep"
+	if not objective or objectiveDone(profile, objective) then
+		return false, "WrongStep" -- a horn already sounded on this step would summon a second Warden and a second Core
 	end
 	local needs = objective.condition
 	if needs and not WorldClock.HasCondition(needs) then
@@ -434,7 +436,8 @@ end
 function Quests.Start()
 	-- A player who leaves with their Warden out gives it up: the spawn goes, the cooldown runs, no push.
 	Players.PlayerRemoving:Connect(function(player: Player)
-		retreat(player.UserId, false)
+		-- Leaving mid-fight is not a lost fight: the horn reopens but no cooldown starts, so a rejoin can sound it at once.
+		retreat(player.UserId, false, false)
 	end)
 	if AT_HOME then
 		print(("[%s] Quests: this is the home planet; no Field Notes chain, no shrine"):format(Config.WorkingTitle))

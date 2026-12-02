@@ -445,6 +445,10 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 			if species == WARDEN_SPECIES then
 				grantWardenCore(player)
 			end
+			if Config.SaveNowCatchTiers[tier] then
+				-- A rare catch is written to the store at once, not at the next autosave, so a crash cannot take it.
+				task.spawn(PlayerData.SaveNow, player)
+			end
 			return {
 				outcome = "Caught",
 				hit = hit,
@@ -520,6 +524,14 @@ end
 
 function Catching.Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
+		-- A lure spent on an encounter cut short by leaving goes back to the bag (a played-out miss keeps it spent).
+		local open = encounters[player.UserId]
+		if open and open.lure then
+			local lure: string = open.lure
+			PlayerData.Update(player, function(profile)
+				profile.inventory.lures[lure] = (profile.inventory.lures[lure] or 0) + 1
+			end)
+		end
 		endEncounter(player.UserId)
 		forcedVariants[player.UserId] = nil
 		tapTally[player.UserId] = nil

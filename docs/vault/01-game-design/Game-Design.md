@@ -13,3 +13,4 @@ Notes about what the game is called, who plays it and how it earns its first cli
 - [[Growth-Playbook]]: discovery, retention, rejoin and the first five minutes, every claim sourced. Read it before a launch, event or notification decision.
 - [[Moments]]: the inventory of the 57 player moments and their silent sound slots. Read it before sound, music or toast work.
 - [[Balance-Report]]: the generated economy simulation (30-minute sessions over 30 days, two worlds). Re-read it after any number changes in `src/shared/data`.
+- [[Redesign-Review]]: Ethan's 2026-12 world brief and alien pack checked against the code: conflicts, technical risks, order, where the new aliens fit. Read it before any redesign work.

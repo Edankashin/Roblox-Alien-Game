@@ -2147,7 +2147,10 @@ end
 function Builder.close(target: GuiObject, onDone: (() -> ())?)
 	local scale = scaleOf(target)
 	local tween = TweenService:Create(scale, TweenInfo.new(Theme.Tween.Close, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.85 })
-	tween.Completed:Once(function()
+	tween.Completed:Once(function(state: Enum.PlaybackState)
+		if state ~= Enum.PlaybackState.Completed then
+			return -- cancelled by a reopen (Builder.open tweens the same scale): the window stays up
+		end
 		target.Visible = false
 		if onDone then
 			onDone()

@@ -230,8 +230,12 @@ local function collectBank(player: Player)
 		warn(("[%s] Social: reading %s's referral bank failed: %s"):format(Config.WorkingTitle, player.Name, tostring(err)))
 		return
 	end
-	if count > 0 and not (player.Parent == Players and creditInviter(player, count)) then
-		addToBank(player.UserId, count)
+	if count > 0 then
+		if player.Parent == Players and creditInviter(player, count) then
+			PlayerData.SaveNow(player) -- the bank is already 0 in the store: make the credit durable too
+		else
+			addToBank(player.UserId, count)
+		end
 	end
 end
 

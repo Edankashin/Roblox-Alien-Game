@@ -1,0 +1,37 @@
+species_id,original_name,proposed_name,world,tier,original_concept,concept_image,image_status
+Mossbop,Moop,Moop,1,Common,"moss ball, eyes",concepts/Mossbop--Moop.png,contact sheet crop; preliminary
+Pebblet,Pebblet,Clod,1,Common,pebble with legs,concepts/Pebblet--Clod.jpg,full sheet
+Glimmo,Glim,Gloop,1,Common,jelly firefly,concepts/Glimmo--Gloop.png,contact sheet crop; preliminary
+Twiglet,Twiglo,Sticks,1,Common,"stick bug, leaf hat",concepts/Twiglet--Sticks.png,contact sheet crop; preliminary
+Puffpuff,Dandel,Pip,1,Common,"dandelion puff, face",concepts/Puffpuff--Pip.png,contact sheet crop; preliminary
+Snailbyte,Snibble,Gus,1,Uncommon,"snail, metal shell",concepts/Snailbyte--Gus.jpg,full sheet
+Buzzlebee,Buzzik,Bix,1,Uncommon,"bee, tiny backpack",concepts/Buzzlebee--Bix.png,contact sheet crop; preliminary
+Lanternewt,Lantrin,Lumi,1,Uncommon,"newt, glowing tail",concepts/Lanternewt--Lumi.png,contact sheet crop; preliminary
+Rocklobber,Boulden,Boris,1,Rare,"crab, boulder claws",concepts/Rocklobber--Boris.png,contact sheet crop; preliminary
+Zapfinch,Zirrit,Zapfinch,1,Rare,"bird, antenna crest",concepts/Zapfinch--Zapfinch.jpg,full sheet
+Sparkfox,Vixa,Vixa,1,Rare,"fox, glowing paintbrush tail",concepts/Sparkfox--Vixa.jpg,full sheet
+Thunderhog,Voltus,Ruckus,1,Epic,"hedgehog, lightning quills",concepts/Thunderhog--Ruckus.jpg,full sheet
+Gloomoth,Iridia,Iris,1,Epic,"moth, crystal wings",concepts/Gloomoth--Iris.jpg,full sheet
+Gaiabloom,Gaira,Alora,1,Legendary,"stag, tree antlers, flowers bloom where it steps",concepts/Gaiabloom--Alora.jpg,full sheet
+Radish,Raddis,Ra,1,Cosmic,"radiant radish, sun disk; echo of Ra",concepts/Radish--Ra.jpg,full sheet
+Panpipe,Syrinx,Puck,1,Secret,"goat, reed pipes",concepts/Panpipe--Puck.png,contact sheet crop; preliminary
+Wisplet,Wispkin,Wick,1,Rare,"will-o'-the-wisp, a floating lantern flame with a shy face",concepts/Wisplet--Wick.jpg,full sheet
+Spookum,Grin,Boo,1,Epic,"round ghost, pumpkin grin, drifts an inch off the ground",concepts/Spookum--Boo.png,contact sheet crop; preliminary
+Nebulyn,Cosmoo,Murmur,1,Legendary,a small nebula cloud with two bright eyes and a trailing tail of stars,concepts/Nebulyn--Murmur.png,contact sheet crop; preliminary
+Flufflet,Mitt,Mitt,2,Common,"snowball, knitted scarf, mitten ears",concepts/Flufflet--Mitt.png,contact sheet crop; preliminary
+Snowbun,Flurra,Mochi,2,Common,"snow bunny, snowball tail that keeps growing",concepts/Snowbun--Mochi.png,contact sheet crop; preliminary
+Pengoo,Pengoo,Waddles,2,Uncommon,"round penguin, tiny backpack, belly-slides everywhere",concepts/Pengoo--Waddles.png,contact sheet crop; preliminary
+Reindazzle,Blinkar,Rudy,2,Rare,"reindeer, icicle antlers, nose blinks",concepts/Reindazzle--Rudy.png,contact sheet crop; preliminary
+Drippo,Dreep,Drip,2,Common,"icicle drop, stubby legs, drips when nervous",concepts/Drippo--Drip.png,contact sheet crop; preliminary
+Chipmole,Digling,Doug,2,Common,"mole, ice-pick claws, chips the floor",concepts/Chipmole--Doug.png,contact sheet crop; preliminary
+Flapsicle,Eekle,Fidget,2,Uncommon,"bat, icicle wings, hangs upside down from nothing",concepts/Flapsicle--Fidget.png,contact sheet crop; preliminary
+Shellberg,Floe,Floe,2,Rare,"tortoise, iceberg shell, nine-tenths hidden",concepts/Shellberg--Floe.png,contact sheet crop; preliminary
+Shimmerlynx,Aurelyx,Vesper,2,Epic,"lynx, glowing aurora crest, purrs in colours",concepts/Shimmerlynx--Vesper.png,contact sheet crop; preliminary
+Kettlepuff,Kettlet,Kip,2,Common,"kettle, steam puff ring, whistles when excited",concepts/Kettlepuff--Kip.png,contact sheet crop; preliminary
+Toastoad,Soakum,Bert,2,Uncommon,"toad, pebble backpack, soaks till it wrinkles",concepts/Toastoad--Bert.png,contact sheet crop; preliminary
+Emberchin,Sizz,Sizz,2,Uncommon,"sea urchin, ember quills, hops between pools",concepts/Emberchin--Sizz.png,contact sheet crop; preliminary
+Capybubble,Snorzo,Naps,2,Rare,"capybara, tangerine hat, snores bubbles",concepts/Capybubble--Naps.png,contact sheet crop; preliminary
+Frostfang,Sabrek,Tundra,2,Epic,"sabre-tooth cub, icicle fangs, quill ruff, sneezes snowflakes",concepts/Frostfang--Tundra.png,contact sheet crop; preliminary
+Skaddle,Skadra,Ezekiel,2,Legendary,"snow owl, tiny skis, frosty crest; echo of Skadi",concepts/Skaddle--Ezekiel.png,contact sheet crop; preliminary
+Fenripup,Fenrir,Fenrir,2,Cosmic,"puppy, glowing moon on its forehead; echo of Fenrir",concepts/Fenripup--Fenrir.png,contact sheet crop; preliminary
+Bob,,Bob,TBD,"Secret (collector, proposed)",simple orange cyclops,concepts/Bob--Bob.jpg,full sheet; simplify accessories in final

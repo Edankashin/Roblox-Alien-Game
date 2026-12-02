@@ -58,7 +58,13 @@ local function onRedeem(player: Player, code: any): (boolean, string?)
 	if used then
 		return false, "Used"
 	end
-	Gifts.GrantRewards(player, def.rewards)
+	if not Gifts.GrantRewards(player, def.rewards) then
+		-- The profile went away between the mark and the payout: unmark, so the code is not burned with nothing paid.
+		PlayerData.Update(player, function(profile)
+			profile.codes[key] = nil
+		end)
+		return false, "NoProfile"
+	end
 	Analytics.Event(player, AnalyticsData.Events.Code, 1, { id = key })
 	return true, nil
 end

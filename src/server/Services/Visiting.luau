@@ -410,6 +410,7 @@ local function drainInbox(player: Player)
 		end
 		Mail.Send(player, Strings.MAIL_FROM_VISITORS, Strings.MAIL_WAVES_TEXT:format(inbox.waves.count), rewards)
 	end
+	PlayerData.SaveNow(player) -- the store's inbox is already empty: make the delivered letters durable too
 	log(("%s collects %d visitor(s) and %d wave(s) left while away"):format(player.Name, #inbox.visitors, inbox.waves.count))
 end
 
