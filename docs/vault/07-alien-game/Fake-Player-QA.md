@@ -26,7 +26,7 @@ Safe as built (the agents checked): Robux receipts (idempotent, saved before Gra
 
 ## Open, need a call (in [[Decide-Now]] or the next build)
 
-- **The T3 Scrap wall (bored player, the worst quit point).** After the first catch a new player holds about 60 Scrap; T3 asks for the Hull Frame at 300 (`data/Modules`). Nothing grants Scrap in the tutorial, and the Welcome Pack's 300 opens only after T6. About 4 minutes of grind right after the first catch, made worse by B59's harder catch. Options: Hull Frame to 60, a 300 Scrap welcome grant at T2, or the Welcome Pack at T2.
+- **Answered: the T3 Scrap wall** ([[Decisions]] B60, the Hull Frame now 60 Scrap). Was: After the first catch a new player holds about 60 Scrap; T3 asks for the Hull Frame at 300 (`data/Modules`). Nothing grants Scrap in the tutorial, and the Welcome Pack's 300 opens only after T6. About 4 minutes of grind right after the first catch, made worse by B59's harder catch. Options: Hull Frame to 60, a 300 Scrap welcome grant at T2, or the Welcome Pack at T2.
 - **A failed first catch** (bored): about 1 in 3 blind first tries fail all three sweeps, then a 20 s wait. Option: the T2 trainee cannot flee.
 - **Dead waits** (bored, speedrunner): the Hull Frame's 60 s assembly at T6; the 6.2 s module camera pan, unskippable, five times; the 4.5 s crash opener replays on every rejoin until the first plate.
 - **Kid**: Fuse All has no confirm and eats seated workers; Release's double-tap confirm falls to a mash (no minimum gap); the quick reveal card sits on the Catch button for 1.6 s and a tap opens Aliens; Scrap buys in the Shop have no confirm; silent taps while a Fuse is pending.
