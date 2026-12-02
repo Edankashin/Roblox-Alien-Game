@@ -32,3 +32,36 @@ Safe as built (the agents checked): Robux receipts (idempotent, saved before Gra
 - **Kid**: Fuse All has no confirm and eats seated workers; Release's double-tap confirm falls to a mash (no minimum gap); the quick reveal card sits on the Catch button for 1.6 s and a tap opens Aliens; Scrap buys in the Shop have no confirm; silent taps while a Fuse is pending.
 - **Exploiter**: a bot can stamp every tap at the zone centre (the server only logs suspicion); the Peddler's free 500 Scrap bundle can be farmed by hopping servers (no per-profile cap); any remote call counts as activity, so an AFK bot keeps full income; no server check on teleporting to spawns and nodes.
 - **Leave audit, needs Studio**: a crash still loses up to 180 s of ordinary progress (autosave), a same-server fast rejoin race, and BindToClose with a lock held elsewhere silently stops saving.
+
+## Round 2 (Mac session, 2026-12-02): four Sonnet players on the current tree
+
+Four agents again by reading the code (speedrunner, exploiter, little kid, bored quitter), told to skip what round 1 fixed. Log: [[2026-12-02]].
+
+**Fixed in this round**
+
+| Who | What happened | Fix |
+|---|---|---|
+| Kid | Reroll sits under Claim on a daily card; a tap swapped a finished, unclaimed quest and threw the reward away | the server refuses a finished quest (`Done`), toast "That one is done. Claim it!" (`Services/DailyQuests`) |
+| Kid | the action button turns from Build to Launch the moment the ship completes; a mashed tap flew the player away | Launch asks first, the second tap 0.4 to 4 s later launches (`Config.ConfirmTapMin/MaxSeconds`) |
+| Kid | Fuse all fired on one tap, permanent | the same tap-again confirm, saying how many spare aliens go. Seen in Studio: a double tap only asks; a second tap a second later fused 8 |
+| Kid | Release's second tap had no minimum gap, so a double tap released | `Storage.ConfirmMinGapSeconds` 0.5 |
+| Kid | the quick reveal card landed on the Catch button and its tap opened Aliens | the card sits above Catch (`Reveal.QuickBottom` 0.62) |
+| Kid | five taps on a Scrap buy bought two or three; a second tap could ask for a Robux prompt again under the opening dialog | `Shop.TapCooldownSeconds` 0.6, `Shop.PromptHoldSeconds` 2 |
+| Speedrunner | a capture call that failed on the client left the server's encounter open: every retry refused `Busy` for 30 s, silently | the client cancels on the failure branch and on `Busy`, and toasts ("Try again!", "Someone else is catching that one") |
+| Speedrunner | the first-gift pop needed the tutorial to pass through step 6 exactly; a Hull Frame done early jumps 5 to 7 and the pop never came | the pop fires on any jump past its step |
+| Speedrunner | a crash opener refused while another sequence ran never called back, and the HUD stayed hidden all session | `CameraDirector.CrashLanding` calls `onDone` on that branch |
+| Bored | a failed first catch (about one in three) left 20 s with nothing to do | `Config.TutorialSpawnRespawnSeconds` 5 |
+| Exploiter | polling `GetProfile` counted as play, so a bot never rested | `Get*` and `Mark*` remotes are not activity (`Afk.PassiveRemotePrefixes`). A bot can still fire the activity ping; this only removes the free ride |
+
+**The exploiter found no free-Scrap, free-pass or double-claim hole**: every claim marks and pays inside one update, prices and rewards come from data, receipts are idempotent, Dev is Studio-only and Admin is id-gated.
+
+**Open, for Ethan or a later job**
+
+- **Perfect-timing catch bot (highest value).** The server judges a tap from the client's own time stamp (inside a 0.45 s window), and the zone and ticker are sent at the start, so a script can hit Perfect every time. Fix: judge on the server's arrival time minus a fixed lag, and downgrade Perfect when the suspicion tally trips. It changes how the bar feels on a slow phone, so it needs a Studio feel test first.
+- **The Peddler's free bundle** (500 Scrap, price 0) can be taken once per server: the "bought" book is in memory. Fix: price it above 0, or remember the day in the save (a schema step).
+- **Teleport:** the distance checks use the client's own position. Fix: a server-side speed check that refuses catch, collect and Peddler remotes for 3 s after an impossible move.
+- **Invite farming with alts:** up to 50 inviter rewards (about 25,000 Scrap and 100 spins). Fix: pay both sides only after the invitee's first catch and ten minutes of play.
+- **A receipt that grants in parts** could repeat the first parts on Roblox's retry (not triggerable by a client).
+- **Pacing (the bored player):** the first reward is the first catch at 60 to 90 s; the opener is up to 19 s before any input (Skip appears after 1 s); the Hull Frame builds for 60 s; Thrusters cost 2,000 Scrap, 10 to 15 minutes of a quiet loop with rewards only at 5 and 10 minutes; the ship first flies after 4 to 6 hours. Suggestions: a small Scrap pop on each of the three Wreck Plates, the Hull Frame at 25 to 30 s, the first-join flyover cut to 6 s, a bigger 5-minute playtime gift.
+- **Small:** buttons that are busy do not dim (only Fuse does); taps before the capture bar starts are swallowed and the next one is a miss.
+

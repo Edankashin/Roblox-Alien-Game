@@ -375,7 +375,9 @@ local function buy(kind: "lure" | "gear", id: string)
 	pending = true
 	task.spawn(function()
 		local ok, reason = Net.func("ShopBuy"):InvokeServer(kind, id)
-		pending = false
+		task.delay(Shop.TapCooldownSeconds, function()
+			pending = false
+		end)
 		if ok == true then
 			if kind == "lure" then
 				Toast.Show(Strings.TOAST_CRAFTED:format(scrapName(kind, id)), Theme.Colors.Confirm)
@@ -431,9 +433,13 @@ local function promptPurchase(id: string)
 	pending = true
 	task.spawn(function()
 		local ok, reason = Net.func("PromptPurchase"):InvokeServer(id)
-		pending = false
 		if ok ~= true then
+			pending = false
 			handlePromptRefusal(id, reason)
+		else
+			task.delay(Shop.PromptHoldSeconds, function()
+				pending = false
+			end)
 		end
 	end)
 end

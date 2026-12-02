@@ -93,6 +93,7 @@ local currentName = ""
 local confirmTier = "" -- the tier the confirm view is about
 local armed = false -- the Release button was tapped once and waits for its second tap
 local armToken = 0
+local armedAt = 0 -- os.clock() of the arming tap
 local busy = false -- one request in flight at a time
 
 -- Helpers ----------------------------------------------------------------
@@ -274,10 +275,14 @@ local function onReleaseTapped()
 		return -- the button is grey and says why
 	end
 	if armed then
+		if os.clock() - armedAt < Storage.ConfirmMinGapSeconds then
+			return -- the second half of a double tap: not a confirm
+		end
 		releaseCurrent()
 		return
 	end
 	armed = true
+	armedAt = os.clock()
 	armToken += 1
 	local mine = armToken
 	refreshAlien()

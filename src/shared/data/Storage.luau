@@ -72,6 +72,7 @@ return {
 	ReleaseScrap = ReleaseScrap, -- Scrap for releasing one alien of a tier; also what an overflow catch turns into
 	BulkReleaseTiers = BulkReleaseTiers, -- tiers "Release all unused" may sweep in one tap
 	MaxReleasePerCall = 200, -- uids one ReleaseAliens call may name
+	ConfirmMinGapSeconds = 0.5, -- and not sooner than this after the first: a double tap is one tap, not a confirm (fake-player round 2)
 	ConfirmSeconds = 3, -- the second tap on the Release button must come within this many seconds
 	HoldSeconds = 0.45, -- holding an alien card this long opens its Release panel
 	HoldMovePixels = 12, -- a held finger that drifts further than this is scrolling, not holding

@@ -585,6 +585,7 @@ end
 -- RateLimited answer waits Config.FuseRetryWaitSeconds and asks the same species again, at most Config.FuseRetries
 -- times, so a store with many fusable species never skips a fusion (found in Studio 2026-10-14: ten refusals in
 -- 0.15 s). The mirror is never touched: the server's camp push redraws the cards.
+local fuseAskedAt = -math.huge -- os.clock() of the first Fuse tap, which only asks
 local function fuseAll()
 	if pending then
 		return
@@ -594,6 +595,21 @@ local function fuseAll()
 		Toast.Show(Strings.TOAST_FUSE_NONE, Theme.Rarity.Common)
 		return
 	end
+	-- Two deliberate taps: a fusion is permanent and Fuse sits next to Release in the footer (fake-player round 2, the kid). The
+	-- first tap says how many spare aliens go; the second, inside the confirm window, fuses.
+	local sinceAsk = os.clock() - fuseAskedAt
+	if sinceAsk > Config.ConfirmTapMaxSeconds then
+		local spent = 0
+		for _, candidate in ipairs(candidates) do
+			spent += ((candidate.copies - 1) // Fusion.DuplicatesPerLevel) * Fusion.DuplicatesPerLevel
+		end
+		fuseAskedAt = os.clock()
+		Toast.Show(Strings.TOAST_FUSE_CONFIRM:format(spent), Theme.Colors.Featured)
+		return
+	elseif sinceAsk < Config.ConfirmTapMinSeconds then
+		return
+	end
+	fuseAskedAt = -math.huge
 	pending = true
 	setFuseBusy(true)
 	task.spawn(function()

@@ -880,6 +880,8 @@ local function rerollDaily(row: DailyRow)
 			Toast.Show(Strings.TOAST_DQ_REROLLED, Theme.Colors.Confirm)
 		elseif reason == "NoRerolls" then
 			Toast.Show(Strings.TOAST_DQ_NO_REROLL, Theme.Colors.Select)
+		elseif reason == "Done" then
+			Toast.Show(Strings.TOAST_DQ_CLAIM_FIRST, Theme.Colors.Select)
 		else
 			print(("[%s] RerollDailyQuest refused: %s"):format(Config.WorkingTitle, tostring(reason)))
 			if reason == "NotDealt" or reason == "AlreadyClaimed" then

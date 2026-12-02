@@ -443,9 +443,12 @@ end
 -- The opening for a brand-new profile: wait for the character, dive from above the camp to a seat
 -- behind it, shake at touchdown, and hand the camera back, with CRASH_LINE_1 at the start and
 -- CRASH_LINE_2 at the end. Without a character within ROOT_WAIT_SECONDS it only calls onDone.
--- Ignored (onDone not called) while another sequence runs.
+-- While another sequence runs it only calls onDone.
 function CameraDirector.CrashLanding(onDone: (() -> ())?)
 	if busy then
+		if onDone then
+			onDone() -- the caller has hidden the HUD for this: hand it back, or it stays hidden all session
+		end
 		return
 	end
 	busy = true

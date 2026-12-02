@@ -131,6 +131,13 @@ local function onActivity(player: Player, remote: string)
 	if remote == REJOIN_REMOTE or player.Parent ~= Players then
 		return
 	end
+	-- A read or a settings write is not play: a bot that polled GetProfile every few seconds never rested and kept full income
+	-- and the playtime gifts (fake-player round 2, the exploiter). Only action remotes and movement count.
+	for _, prefix in ipairs(AfkData.PassiveRemotePrefixes) do
+		if remote:sub(1, #prefix) == prefix then
+			return
+		end
+	end
 	local record = recordOf(player)
 	record.lastActive = os.clock()
 	if record.resting then

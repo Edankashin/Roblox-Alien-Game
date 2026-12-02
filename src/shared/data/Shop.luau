@@ -193,6 +193,11 @@ local Shelf = {
 }
 
 return {
+	-- Mashed taps (fake-player round 2, the kid): after a Scrap buy is answered the buy buttons stay shut this long, so five taps
+	-- are one buy, not three; after a Robux prompt is asked they stay shut PromptHoldSeconds, so a second tap cannot ask again
+	-- under the opening dialog.
+	TapCooldownSeconds = 0.6,
+	PromptHoldSeconds = 2,
 	Tabs = { "Featured", "Aliens", "Camp", "Gear", "Boosts", "Home", "Spins" },
 	Items = Items,
 	Grants = Grants,

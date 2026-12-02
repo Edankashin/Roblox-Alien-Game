@@ -297,7 +297,7 @@ end
 
 -- RerollDailyQuest(id) -> (ok, reason). Swaps one unclaimed daily quest for a pool quest not in today's
 -- set, clearing its progress; RerollsPerDay a day. Reasons: RateLimited, NoProfile, NotDealt,
--- AlreadyClaimed, NoRerolls (none left, or no other quest left to deal).
+-- AlreadyClaimed, Done (finished and waiting for its Claim), NoRerolls (none left, or no other quest left to deal).
 local function onReroll(player: Player, id: any): (boolean, string?)
 	if not Net.allow(player, "RerollDailyQuest", REMOTE_RATE_PER_SECOND) then
 		return false, "RateLimited"
@@ -321,6 +321,10 @@ local function onReroll(player: Player, id: any): (boolean, string?)
 			reason = "NotDealt"
 		elseif state.claimed[questId] then
 			reason = "AlreadyClaimed"
+		elseif dailyById[questId] and (state.progress[questId] or 0) >= dailyById[questId].objective.count then
+			-- A finished quest waiting for its Claim is never swapped: Reroll sits under Claim on the card, and a mashed tap threw
+			-- the reward away (fake-player round 2, the kid, 2026-12-02).
+			reason = "Done"
 		elseif state.rerolls >= DailyQuestsData.RerollsPerDay then
 			reason = "NoRerolls"
 		else

@@ -279,7 +279,9 @@ local function sendTap(tapTime: number)
 			return captureHit:InvokeServer(token, tapTime)
 		end)
 		if not okCall then
-			-- the call itself failed (network): end the capture rather than leave the bar and the HUD stuck
+			-- the call itself failed (network): end the capture rather than leave the bar and the HUD stuck, and tell the server, or
+			-- its encounter stays open and every retry is refused Busy for 30 s (fake-player round 2, the speedrunner)
+			captureCancel:FireServer()
 			Spectacle.ClearFocus()
 			finishCapture()
 			return
@@ -410,6 +412,11 @@ local function beginCapture(part: Part)
 			MusicDirector.SetCapture(nil)
 			if reason == "InFlight" then
 				Toast.Show(Strings.TOAST_IN_FLIGHT, Theme.Colors.Select) -- a launch or flight is in progress (Exploit-Review D4)
+			elseif reason == "Busy" then
+				captureCancel:FireServer() -- a stale encounter of ours: drop it so the next tap works, and say so (no silent tap)
+				Toast.Show(Strings.TOAST_CATCH_RETRY, Theme.Colors.Select)
+			elseif reason == "Taken" then
+				Toast.Show(Strings.TOAST_CATCH_TAKEN, Theme.Colors.Select)
 			end
 			Spectacle.ClearFocus()
 			print(("[%s] capture refused: %s"):format(Config.WorkingTitle, tostring(reason)))
@@ -621,6 +628,7 @@ local function decideAction(): Action?
 end
 
 local launching = false -- one Launch request in flight at a time
+local launchAskedAt = -math.huge -- os.clock() of the first Launch tap, which only asks
 local flying = false -- a Star Chart Fly's fade is under way
 local waving = false -- one Wave request in flight at a time
 
@@ -685,6 +693,18 @@ local function performAction()
 		if launching or LaunchSequence.IsPlaying() then
 			return
 		end
+		-- Two deliberate taps: the button reads Build until the ship completes and then Launch, so a mashed Build tap flew the
+		-- player to another world (fake-player round 2, the kid). The first tap asks; the second, ConfirmTapMinSeconds to
+		-- ConfirmTapMaxSeconds later, launches.
+		local sinceAsk = os.clock() - launchAskedAt
+		if sinceAsk > Config.ConfirmTapMaxSeconds then
+			launchAskedAt = os.clock()
+			Toast.Show(Strings.TOAST_LAUNCH_CONFIRM, Theme.Colors.Featured)
+			return
+		elseif sinceAsk < Config.ConfirmTapMinSeconds then
+			return
+		end
+		launchAskedAt = -math.huge
 		launching = true
 		task.spawn(function()
 			local ok, reason = Net.func("Launch"):InvokeServer()
@@ -1606,7 +1626,7 @@ local function start(profile: Types.Profile)
 		local previous = lastTutorialStep
 		lastTutorialStep = step
 		local popAfter = giftPopStep
-		if giftPopSpawned or not popAfter or previous ~= popAfter or step <= popAfter or not welcomeGiftWaiting() then
+		if giftPopSpawned or not popAfter or previous > popAfter or step <= popAfter or not welcomeGiftWaiting() then
 			return
 		end
 		giftPopSpawned = true

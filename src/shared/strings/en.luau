@@ -512,6 +512,8 @@ return {
 	TOAST_VISIT_AWAY = "%s's home can't be reached right now",
 	TOAST_VISIT_NOPLACE = "Visiting opens when the home place is published",
 	TOAST_VISIT_CROWDED = "Lots of visits right now. Try again in a moment",
+	TOAST_CATCH_RETRY = "Try again!",
+	TOAST_CATCH_TAKEN = "Someone else is catching that one",
 	TOAST_IN_FLIGHT = "Hold on, your ship is taking off", -- a catch, pickup, module payment or heater refused while a launch or flight is in progress (Exploit-Review D4)
 	TOAST_VISIT_RETURN = "Back at your own home",
 	AFK_TITLE = "Resting",
@@ -695,6 +697,7 @@ return {
 	TOAST_DQ_NOT_DONE = "Finish the quest first",
 	TOAST_DQ_REROLLED = "New quest dealt",
 	TOAST_DQ_NO_REROLL = "No rerolls left today",
+	TOAST_DQ_CLAIM_FIRST = "That one is done. Claim it!",
 	-- the "What's on" card at the top of the Quests screen (UI/QuestsScreen): one line per timed thing, the time is a Countdown form
 	WHATS_ON_TITLE = "What's on",
 	ON_SHOWER_SOON = "Meteor Shower in %s",
@@ -824,6 +827,8 @@ return {
 	PERK_radar = "+%d%% radar",
 	FUSE_BUTTON = "Fuse",
 	TOAST_FUSED = "%s fused to Lv %d!",
+	TOAST_LAUNCH_CONFIRM = "Ready to fly? Tap Launch again!",
+	TOAST_FUSE_CONFIRM = "Fuse %d spare aliens? Tap Fuse again",
 	TOAST_FUSE_NONE = "Nothing to fuse yet: keep 4 spare copies of one species",
 	-- releasing aliens for Scrap (data/Storage)
 	RELEASE_BUTTON = "Release",

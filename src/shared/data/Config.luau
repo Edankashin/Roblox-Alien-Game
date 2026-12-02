@@ -79,6 +79,8 @@ return {
 	FuseCallGapSeconds = 0.12, -- the client waits this long between FuseSpecies calls, under the server's FuseRatePerSecond
 	FuseRatePerSecond = 10, -- FuseSpecies calls the server allows per player per second (a burst of levels, not a flood)
 	FuseRetryWaitSeconds = 0.6, -- after a RateLimited answer the client waits this long and asks the same species again
+	ConfirmTapMinSeconds = 0.4, -- a tap-again confirm (Launch, Fuse all): the second tap counts from this long after the first (a double tap is one tap)
+	ConfirmTapMaxSeconds = 4, -- to this long after it; later it asks again
 	FuseRetries = 3, -- at most this many such retries per species before it gives up on it
 
 	-- spawning
@@ -222,7 +224,7 @@ return {
 
 	-- tutorial
 	TutorialPollSeconds = 1, -- the server checks position-based steps (the Forest walk) this often
-	TutorialSpawnRespawnSeconds = 20, -- a guaranteed trainee alien that fled comes back after this
+	TutorialSpawnRespawnSeconds = 5, -- a guaranteed trainee alien that fled comes back after this (it was 20: a failed FIRST catch, about one in three, left a new player with nothing to do for 20 s)
 
 	-- announcements
 	AnnounceMinTier = "Rare", -- catches of this tier and above are announced to the whole server

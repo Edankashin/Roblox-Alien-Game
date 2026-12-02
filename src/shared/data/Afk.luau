@@ -7,6 +7,7 @@
 -- same server, which resets Roblox's timer and keeps the rest going. Every number here.
 
 return {
+	PassiveRemotePrefixes = { "Get", "Mark" }, -- remotes that only read or acknowledge: calling them is not play, so they do not end or prevent a rest
 	IdleAfterSeconds = 120, -- no movement and no gameplay action for this long: the player is resting
 	MoveStuds = 3, -- the character must move at least this far between two checks to count as active
 	CheckSeconds = 5, -- how often the server checks every player
