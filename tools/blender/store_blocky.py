@@ -634,7 +634,9 @@ def thumb_7():
     player = at(world, -40.0 - 2.2, 30.0 - 4.2)
     back = Vector((player.x - p.x, player.y - p.y, 0.0)).normalized()  # from the alien through the player
     side = Vector((-back.y, back.x, 0.0))
-    cam_pos = player + back * 7.5 + side * 3.6 + Vector((0.0, 0.0, 6.2))  # behind and above the player's shoulder, looking at the alien
+    turn = math.radians(38)  # the camera swings round the alien so the player stands at the left of the frame, not in front of the lens
+    view = Vector((back.x * math.cos(turn) - back.y * math.sin(turn), back.x * math.sin(turn) + back.y * math.cos(turn), 0.0))
+    cam_pos = p + view * 10.5 + Vector((0.0, 0.0, 4.2))
     clear_props(p, 5.0)
     _, objs = alien("Sparkfox", p, face=player, yaw=12, frame="glint1", glow=GLOW["Rare"] * 1.4)
     head, mid = head_of(objs)

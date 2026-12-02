@@ -1,0 +1,97 @@
+{
+ "id": "Zapfinch",
+ "cell": 0.0625,
+ "tier": "Rare",
+ "note": "Zapfinch (display name Zapfinch, was Zirrit), World 1 Forest, Rare, Spark worker. Approved benchmark: ref/benchmark.png and the sheet ref/sheet.jpg.",
+ "frame": "Integer cells of 0.0625 studs. x = the bird's right (its right wing is +x), y = up (feet on y=0), z = toward its back (it faces -z; the beak points to -z). The body is centred on x=0.",
+ "target": {
+  "height_cells": 54,
+  "height_studs": 3.375,
+  "note": "the crest tip at about y=53; the game's height band is 2 to 3.5 studs"
+ },
+ "palette": {
+  "cyan_light": "2BDCE9",
+  "cyan": "18BFE0",
+  "cyan_mid": "08ACD1",
+  "cyan_dark": "107B93",
+  "yellow": "F3D91F",
+  "gold": "EFBB17",
+  "white": "F4F7FA",
+  "white_shade": "D3DCE3",
+  "eye_green": "3DBE4C",
+  "pupil": "15181F",
+  "eye_white": "FFFFFF",
+  "lash": "2A2F3F",
+  "blush": "FF9EB5"
+ },
+ "palette_rules": "Use only these hexes. Cyan is the main body and feathers; yellow and gold are crest, trim, beak, legs and accents; white is the chest stripe, panels, puff and ring medallions. Vary shades in patterns (rows, scallops, rings, checks of 2-4 cells), not per-cell noise, so faces merge.",
+ "parts": {
+  "body": {
+   "mover": false,
+   "builder": "body+legs",
+   "anchor": "egg body centred (0, 18.5, 0): 17 wide (x -8.5..8.5), 19 tall (y 9..28), 23 deep (z -11..12), a long round body with a rounded rump at the back (z 9..12, y 10..22); the chest bulges forward to z -11 at y 12..24, the underside rounds down to y 7 at the sides; mostly cyan scallop rows; on the front a white chest stripe (about 20% of the front) edged by ONE cell of yellow; a gold crescent low on the belly; on the BACK two white shoulder patches beside the spine (about 15% of the back); small yellow-white check patches on the lower flanks"
+  },
+  "legs": {
+   "mover": false,
+   "builder": "body+legs",
+   "anchor": "two legs with shanks at x=+-4, y 0..9, yellow with a cyan ankle band; three-toed yellow feet, wide, with CYAN toe tips (yellow about 40% of the legs)"
+  },
+  "head": {
+   "mover": false,
+   "builder": "head",
+   "anchor": "rounded block head 11 wide (x -5.5..5.5), 10 tall (y 27..37), 10 deep (z -11..-1), top at y 37; cyan, cyan_light top, white cheek panels; eyes on each side at y 31..35: white sclera, big green iris, black pupil, a short dark lash line that is level or curves UP at the back (happy, never a slanted angry brow), a white shine"
+  },
+  "beak": {
+   "mover": false,
+   "builder": "head",
+   "anchor": "yellow beak 3 wide, 3 tall, 6 deep at y 28..31, from z -11 to z -17, gold underside, a small downward hook"
+  },
+  "crest": {
+   "mover": true,
+   "pivot": [
+    0,
+    37,
+    -4
+   ],
+   "builder": "crest",
+   "anchor": "a crest column on the head top, y 37..54, 6 wide (x -3..3), 3-4 deep, three yellow prongs with gold trim, a SMALL white cap at its base; two antenna stalks from the crest base sweeping UP AND BACK (toward +z) to about y 46, z 10, ending in cyan balls; yellow about 50% of the crest"
+  },
+  "tail": {
+   "mover": true,
+   "pivot": [
+    0,
+    20,
+    4
+   ],
+   "builder": "tail",
+   "anchor": "the fan RISES FROM THE MIDDLE OF THE BACK, not behind the rump: base at y 18 over the back (z 2..6), top y 52, a deep 3D plume: its layers curve back over the rump so the fan spans z -2..18 (the front shell at z -2..3 over the shoulders, the back shell reaching z 14..18 behind the rump at y 14..40); seen from the side it fills the region from above the shoulders to past the rump; front silhouette like a rounded tree crown: about +-10 cells wide at y 20, widest +-19 at y 30..42, narrowing to +-8 at y 50 with feather tips; two or three layered shells; keep the round-2 colours (about 75% cyan, thin yellow tip edging, eye-spot centres, white only on 2-3 ring discs)"
+  },
+  "wingL": {
+   "mover": true,
+   "pivot": [
+    -8,
+    22,
+    2
+   ],
+   "builder": "wings",
+   "anchor": "the LEFT wing FOLDED against the flank: x -14..-8, y 13..24, z -3..7 (about 6 wide, 11 tall, 10 deep), layered cyan feathers pointing back and down, yellow only on the leading edge and one ring medallion (about 65% cyan, 15-20% yellow, about 3% white: one small root disc)"
+  },
+  "wingR": {
+   "mover": true,
+   "pivot": [
+    8,
+    22,
+    2
+   ],
+   "builder": "wings",
+   "anchor": "the mirror of wingL on x positive"
+  }
+ },
+ "budget": "about 12000 cells and under 8000 triangles for the close model; a field model is made later by merging 2x2x2 cells",
+ "references": {
+  "benchmark": "ref/benchmark.png (three-quarter, front-right)",
+  "sheet": "ref/sheet.jpg (exploded parts, palette, turnaround)",
+  "views": "ref/turn_front.png, ref/turn_side.png (faces left), ref/turn_back.png; masks ref/<view>_mask.png"
+ },
+ "round": 4
+}
