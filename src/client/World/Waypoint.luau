@@ -229,12 +229,14 @@ local function placeEdge()
 	local point = camera:WorldToViewportPoint(target)
 	local inFront = point.Z > 0
 	local px, py = point.X / size.X, point.Y / size.Y
-	if inFront and px >= edge.Inset and px <= 1 - edge.Inset and py >= edge.Top and py <= edge.Bottom then
+	-- the rectangle is not centred: its left side stands further in, clear of the left column of buttons
+	local left, right = edge.InsetLeft, 1 - edge.Inset
+	if inFront and px >= left and px <= right and py >= edge.Top and py <= edge.Bottom then
 		screen.Enabled = false
 		return
 	end
 	-- the direction from the rectangle's centre, in pixels (a target behind the camera projects mirrored: flip it)
-	local centreX, centreY = 0.5, (edge.Top + edge.Bottom) / 2
+	local centreX, centreY = (left + right) / 2, (edge.Top + edge.Bottom) / 2
 	local dx, dy = point.X - centreX * size.X, point.Y - centreY * size.Y
 	if not inFront then
 		dx, dy = -dx, -dy
@@ -244,7 +246,7 @@ local function placeEdge()
 	end
 	-- the ray meets the rectangle: the smaller of the two scales that reach a side
 	local sx, sy = dx / size.X, dy / size.Y
-	local halfW, halfH = 0.5 - edge.Inset, (edge.Bottom - edge.Top) / 2
+	local halfW, halfH = (right - left) / 2, (edge.Bottom - edge.Top) / 2
 	local t = math.huge
 	if math.abs(sx) > 1e-9 then
 		t = math.min(t, halfW / math.abs(sx))
