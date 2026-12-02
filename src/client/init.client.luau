@@ -597,9 +597,12 @@ local function decideAction(): Action?
 	if landmarkId and landmarkDistance < bestDistance then
 		best, bestDistance = "Notes", landmarkDistance
 	end
-	-- The horn is offered at the shrine whenever the player holds it; the server judges night and step.
+	-- The horn is offered at the shrine whenever the player holds it; the server judges night and step. It outranks the
+	-- shrine's own Field Notes offer, which stands at the very same distance: a strict "nearer than the best" never let
+	-- it through (job 81, 2026-12-01).
 	local shrineDistance = LandmarkRenderer.DistanceTo("Shrine")
-	if shrineDistance <= Config.ShrineInteractDistance and shrineDistance < bestDistance and (State.Get().inventory.items[Quests.HornItem] or 0) > 0 then
+	local nearerThanBest = shrineDistance < bestDistance or (best == "Notes" and landmarkId == "Shrine")
+	if shrineDistance <= Config.ShrineInteractDistance and nearerThanBest and (State.Get().inventory.items[Quests.HornItem] or 0) > 0 then
 		best = "Horn"
 	end
 	-- The Heater is the lowest priority: offered during a blizzard only when nothing else is in reach.

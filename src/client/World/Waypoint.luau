@@ -224,7 +224,10 @@ local function placeEdge()
 		return
 	end
 	local edge = HudData.Waypoint.Edge
-	local point, inFront = camera:WorldToViewportPoint(target)
+	-- WorldToViewportPoint's second result is "on screen", not "in front": the depth (Z) says which side of the camera it is.
+	-- Reading it as "in front" mirrored the arrow for a target ahead but off to a side (job 81, 2026-12-01).
+	local point = camera:WorldToViewportPoint(target)
+	local inFront = point.Z > 0
 	local px, py = point.X / size.X, point.Y / size.Y
 	if inFront and px >= edge.Inset and px <= 1 - edge.Inset and py >= edge.Top and py <= edge.Bottom then
 		screen.Enabled = false
