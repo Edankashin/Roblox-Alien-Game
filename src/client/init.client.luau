@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local ContextActionService = game:GetService("ContextActionService")
 local TextChatService = game:GetService("TextChatService")
+local StarterGui = game:GetService("StarterGui")
 local SocialService = game:GetService("SocialService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -1385,6 +1386,12 @@ local function start(profile: Types.Profile)
 		if chatInputBar then
 			chatInputBar.Enabled = shown
 		end
+		-- Roblox's own player list stands over the top right on a computer and takes the clicks there: the Star Chart's
+		-- red X (a 0.84-wide panel) could not be tapped under it (job 80, 2026-12-01). It goes with the chat while a
+		-- panel is open and comes back after. SetCoreGuiEnabled can refuse early in a session: the next change retries.
+		pcall(function()
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, shown)
+		end)
 	end
 
 	Hud.Build()
