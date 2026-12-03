@@ -258,6 +258,71 @@ class VerdantCascade(unittest.TestCase):
         self.assertEqual(kinds["water"]["top"], "VerdantWater")
 
 
+class FrostbyteCliffs(unittest.TestCase):
+    """The Frostbyte terrain pass (2026-12-03, toward 02_Frostbyte.jpg): a 44-stud-wide glacier face (x -150 to -104, face about z 100,
+    rim 31 to 35, 25 studs above the packed plateau) cut into uneven columns, a frozen fall at (-126, 100) into a frozen pool, four
+    snow-topped ledges, crystals on the rim, ledges, lake and cave mouth, a glowing arch at the Ice Cave mouth, vents in the Geyser Field."""
+
+    def test_the_face_is_uneven_columns_with_ledges(self):
+        world = gen(2)[0]
+        rims = {world.height(x, 116) for x in range(-148, -104, 2)}
+        self.assertTrue(len(rims) >= 5 and max(rims) - min(rims) <= 5 and 25 <= max(rims) - 10 <= 35)
+        faces = set()
+        for x in range(-148, -106, 2):
+            z = 94
+            while world.height(x, z + 2) < 30 and z < 130:
+                z += 2
+            faces.add(z)
+        self.assertGreaterEqual(len(faces), 4)
+        for x, z in ((-146, 102), (-134, 101), (-118, 100), (-108, 101)):
+            self.assertEqual(world.K[world.index_at(x, z)], "snow")      # four snow-topped ledges
+            self.assertTrue(12 <= world.height(x, z) <= 28)
+        self.assertEqual(world.kit["kinds"]["crystalCliff"]["side"], "Rock")
+
+    def test_the_frozen_fall_and_pool(self):
+        world = gen(2)[0]
+        falls = [f for f in world.falls if f[0] < -100]
+        self.assertEqual(len(falls), 1)
+        self.assertEqual(falls[0][6], "iceFall")
+        self.assertTrue(24 <= falls[0][4] - falls[0][3] <= 26)
+        self.assertEqual(world.K[world.index_at(-126, 91)], "frozen")
+        self.assertIsNone(world.water[world.index_at(-126, 91)])
+        self.assertTrue(world.kit["water"]["iceFall"]["neon"])
+
+    def test_it_is_climbed_on_foot_and_the_world_is_unchanged_where_it_matters(self):
+        world, _, _, _, stats = gen(2)
+        walk = G.reach(world, (0.0, 0.0), G.WALK)
+        for x, z in ((-126, 120), (-140, 110)):
+            self.assertTrue(walk[world.index_at(x, z)], (x, z))
+        hop = G.reach(world, (0.0, 0.0), G.JUMP)
+        self.assertTrue(hop[world.index_at(-108, 108)])
+        self.assertEqual(G.check_world(world, stats), [])
+        for key, cap in world.kit["budgets"].items():
+            self.assertLessEqual(stats[key], cap, key)
+
+    def test_crystals_arch_vents_and_pines(self):
+        world = gen(2)[0]
+        crystals = [p for p in world.props if p[0] in ("CrystalCluster", "CrystalClusterS")]
+        self.assertTrue(12 <= len(crystals) <= 18)
+        self.assertTrue(sum(1 for p in crystals if -152 < p[1] < -104 and 98 < p[3] < 114) >= 7)      # rim and ledges
+        self.assertTrue(any(p[1] > 20 and p[3] < -60 for p in crystals))      # the lake
+        self.assertTrue(any(-100 < p[1] < -70 and -100 < p[3] < -70 for p in crystals))      # the cave mouth
+        recipes = world.kit["recipes"]
+        self.assertIn("light", recipes["CrystalCluster"])
+        self.assertNotIn("light", recipes["CrystalClusterS"])
+        colours = {b["color"] for r in ("CrystalCluster", "CrystalClusterS") for b in recipes[r]["boxes"]}
+        self.assertTrue({"B48CFF", "8B5CF6", "7FE3FF"} <= colours)
+        arch = [p for p in world.props if p[0] == "IceArch"]
+        self.assertEqual(len(arch), 1)
+        self.assertTrue(any(b.get("neon") and b["color"] == "7FE3FF" for b in recipes["IceArch"]["boxes"]))
+        self.assertTrue(4 <= sum(1 for p in world.props if p[0] == "GeyserVent") <= 6)
+        self.assertTrue(any(b["material"] == "Neon" and b["color"] == "FFB347" for b in recipes["GeyserVent"]["boxes"]))
+        self.assertGreaterEqual(sum(1 for p in world.props if p[0] == "CrystalPine"), 20)
+        self.assertTrue(any(b["color"] == "F4F8FF" for b in recipes["CrystalPine"]["boxes"]))
+        floes = [1 for x in range(30, 110, 2) for z in range(-105, -65, 2) if world.K[world.index_at(x, z)] == "ice" and world.height(x, z) == 0]
+        self.assertGreaterEqual(len(floes), 20)      # ice floes: low caps on the frozen lake
+
+
 class NeonNexusPilot(unittest.TestCase):
     """World 3, Neon Nexus: the pilot district (world3.json). Checked like the other worlds (committed Luau, budgets, reach, no traps) plus its
     keepClear, its rooftop parkour (gaps and climbs a jump clears) and that it is still not a playable place."""
