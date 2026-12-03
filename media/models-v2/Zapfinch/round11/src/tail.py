@@ -10,22 +10,23 @@ EYES = []
 
 # (angle from up, length, half width, yellow tip, eye position fraction or None)
 RIGHT = [
-    (160, 19, 5.5, True, None),
-    (140, 24, 6.0, True, 0.74),
-    (115, 26, 6.2, True, 0.65),
-    (90, 30, 6.3, False, 0.65),
-    (62, 30, 6.3, False, 0.65),
-    (36, 31, 6.3, False, 0.65),
-    (20, 37, 6.0, False, 0.65),
+    (160, 19, 5.5, True, 0.78),
+    (140, 24, 6.0, True, 0.78),
+    (115, 26, 6.2, False, 0.78),
+    (90, 30, 6.3, False, 0.78),
+    (62, 30, 6.3, False, 0.78),
+    (36, 31, 6.3, False, 0.78),
+    (20, 33, 6.0, False, 0.78),
 ]
-MIDDLE = (0, 36, 6.2)
+MIDDLE = (0, 35, 6.2)
 
 
 def hw(u, L, H):
-    k = 0.78 * L
+    k = 0.7 * L
     if u < k:
         return min(H, 2.0 + 0.45 * u)
-    return H * max(0.0, 1 - (u - k) / (L - k)) ** 0.6
+    uq = k + 2 * int((u - k) / 2)
+    return max(0.6, H * (1 - (uq - k) / (L - k)))
 
 
 def feather(a, L, H, ytip, idx):
@@ -41,13 +42,11 @@ def feather(a, L, H, ytip, idx):
             if u < 2 or u > L:
                 continue
             h = hw(u, L, H)
-            if u > 0.8 * L:
-                h += 1.3 if int(u) % 3 == 0 else -0.8
             av = abs(v)
             if av > h:
                 continue
             col = CM if (h - av < 1.0 or u > L - 1.6) else body
-            if ytip and u > 0.62 * L and col != CM:
+            if ytip and u > L - 4:
                 col = Y
             thin = u > L - 3
             cells[(x, y)] = (col, thin)
@@ -70,7 +69,7 @@ for i, (a, L, H, yt, ef) in enumerate(RIGHT):
         EYES.append((round(HUB[0] + math.sin(ar) * ue - 0.5), round(HUB[1] + math.cos(ar) * ue - 0.5)))
 a, L, H = MIDDLE
 put(feather(0, L, H, False, len(RIGHT)), True)
-mey = round(HUB[1] + 0.65 * L - 0.5)
+mey = round(HUB[1] + 0.78 * L - 0.5)
 p.mirror_x()
 
 EC = {3: Y, 2: C, 1: Y, 0: CD}

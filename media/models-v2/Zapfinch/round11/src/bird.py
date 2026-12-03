@@ -7,6 +7,8 @@ CL, C, CM, CD = P["cyan_light"], P["cyan"], P["cyan_mid"], P["cyan_dark"]
 Y, G, WH, WS = P["yellow"], P["gold"], P["white"], P["white_shade"]
 EG, PU, EW, LA = P["eye_green"], P["pupil"], P["eye_white"], P["lash"]
 
+def shift(p, dy, dz):
+    p.cells = {(x, y + dy, z + dz): c for (x, y, z), c in p.cells.items()}
 # ---------------- BODY
 body = Part("body")
 CX, CY, CZ = -0.5, 15, -4
@@ -41,6 +43,13 @@ for (x, y, z) in list(body.cells):
     if y <= 8 and z < 0 and u <= 6 and z >= -12:
         if y <= 5 or (y == 6 and u <= 4) or (y == 7 and u <= 2): body.set(x, y, z, Y if y > 5 else G)
     if z < -10 and 9 <= y <= 19 and u <= 5: body.set(x, y, z, CL if (y + z) % 3 else C)
+colmin = {}
+for (x, y, z) in body.cells:
+    colmin[(x, z)] = min(colmin.get((x, z), 999), y)
+for (x, z), y0 in colmin.items():
+    if z >= -2 and (z // 2) % 2 == 0:
+        for k in (0, 1):
+            body.clear(x, y0 + k, z)
 body.save(W + "/parts/body.json")
 
 # ---------------- LEGS
@@ -76,29 +85,29 @@ for (x, y, z) in shape:
     inner = rbox(x, y, z, 3.4, 3.4, 3.8, 3.2) and (x, y + 1, z) in shape
     if inner and (x, y - 1, z) in shape: continue
     if y == 33 and not (-3 <= x <= 2 and -16 <= z <= -9): continue
-    c = CL if y >= 31 else (C if (y + z) % 4 else CM)
+    c = CL if (y >= 33 or (y == 32 and z <= -11)) else (C if (y + z) % 4 else CM)
     if y <= 24: c = CM
     head.set(x, y, z, c)
-head.box((-2, 33, -15), (1, 33, -10), CL)
+
 for (x, y, z) in list(head.cells):
-    if abs(x - HX) >= 4.0 and abs(y - 28) <= 2 and -17 <= z <= -9 and (y <= 26 or z >= -10): head.set(x, y, z, WH)
+    if abs(x - HX) >= 4.0 and 26 <= y <= 29 and z == -11: head.set(x, y, z, WH)
+shift(head, 2, -1)
 head.save(W + "/parts/head.json")
 
 # ---------------- EYES
 eyes = Part("eyes")
 ex = 5
-ECZ, ECY = -13, 28
-for dz in range(-2, 3):
-    for dy in range(-2, 3):
-        z, y = ECZ + dz, ECY + dy
-        r = max(abs(dz), abs(dy))
-        if abs(dz) == 2 and abs(dy) == 2: continue
-        eyes.set(ex, y, z, LA if r == 2 else EG)
-for z in (ECZ - 1, ECZ):
-    for y in (ECY - 1, ECY):
+for z in range(-15, -12):
+    for y in range(26, 29):
+        eyes.set(ex, y, z, EG)
+for z in range(-15, -11): eyes.set(ex, 29, z, LA)
+for y in range(26, 29): eyes.set(ex, y, -12, LA)
+for z in (-15, -14):
+    for y in (27, 28):
         eyes.set(ex, y, z, PU)
-eyes.set(ex, ECY + 1, ECZ - 1, EW)
+eyes.set(ex, 28, -15, EW)
 eyes.mirror_x()
+shift(eyes, 2, -1)
 eyes.save(W + "/parts/eyes.json")
 
 # ---------------- BEAK
@@ -112,15 +121,16 @@ for z in range(-23, -18):
         for x in range(x0, x1 + 1):
             beak.set(x, y, z, G if y == bot else Y)
 beak.set(-1, 25, -23, G); beak.set(0, 25, -23, G)
+shift(beak, 2, -1)
 beak.save(W + "/parts/beak.json")
 
 # ---------------- ANTENNAE
 ant = Part("antennae")
 ant.line((2, 33, -12), (3, 38, -5), Y)
-ant.line((2, 34, -12), (3, 38, -6), Y)
 ant.box((3, 38, -4), (4, 39, -3), CL)
 ant.box((3, 38, -4), (3, 39, -3), C)
 ant.mirror_x()
+shift(ant, 2, -1)
 ant.save(W + "/parts/antennae.json")
 
 # ---------------- WINGS

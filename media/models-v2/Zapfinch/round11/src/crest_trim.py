@@ -7,54 +7,48 @@ HX, HY = 0, 20
 OUT = "/private/tmp/claude-501/-Users-edankashin-Roblox-Alien-Game/c5d11693-c6c8-4fc7-ba48-f15681d330af/scratchpad/zap11/parts/"
 
 crest = Part("crest", mover=False)
-CD_, CM_ = CD, CM
 
-def feather(ang, L, wmax, ring):
+def feather(ang, L, wmax, big, rimw, s0=7):
     a = math.radians(ang)
     dx, dy = math.sin(a), math.cos(a)
     nx, ny = dy, -dx
-    s0 = 7
-    cells = {}
-    R = int(L + 6)
-    sc = L * 0.6
+    sg = 1 if ang >= 0 else -1
+    sc = L * 0.55
     cx, cy = HX + sc * dx, HY + sc * dy
+    R = int(L + 6)
     for x in range(-R, R + 1):
         for y in range(-R, R + 1):
             s = x * dx + y * dy
             t = x * nx + y * ny
             if s < s0 or s > L: continue
-            w = min(wmax, (L - s) * 0.6 + 0.4, s * 0.5)
+            w = min(wmax, (L - s) * 0.7 + 0.4, s * 0.6)
             w = math.floor(w * 2 + 0.5) / 2
             if abs(t) > w: continue
             px, py = HX + x, HY + y
-            rim = abs(t) > w - 0.9 or s > L - 1.2
+            rim = abs(t) > w - rimw or s > L - rimw
             d = abs(px - cx) + abs(py - cy)
-            spine = abs(t) < 0.6 and s < 14 and int(s) % 2 == 0
-            if rim or spine:
-                col = G if s > L - 1.2 or abs(t) > w - 0.9 else Y
+            if rim:
+                col = G if (big and (sg * t > w - 1 or s > L - 1)) else Y
                 zs = range(6, 10)
             else:
-                col = CL if (int(s) // 2) % 2 else C
-                zs = (6, 9)
-            if ring and d <= 3.6:
-                if d >= 2.4: col = Y; zs = range(6, 10)
-                elif d >= 1.5: col = CL; zs = (6, 9)
-                else: col = CD_; zs = (6, 9)
+                col = C; zs = (6, 9)
+                if big and d <= 2:
+                    col = Y if d == 2 else CM
+                    zs = range(6, 10) if d == 2 else (6, 9)
             for z in zs: crest.set(px, py, z, col)
-            cells[(px, py)] = col
 
-angs = [0, 24, 48, 72, 96, 120, 144]
-Ls = {0: 26, 24: 24, 48: 22, 72: 20.5, 96: 19.5, 120: 19, 144: 18}
-for ang in angs:
-    for sg in ((1, -1) if ang else (1,)):
-        feather(sg * ang, Ls[ang], 5.0, ang in (0, 24, 72, 120))
+for ang, L in [(0, 24), (30, 24), (-30, 24), (62, 22), (-62, 22), (95, 20), (-95, 20)]:
+    feather(ang, L, 5.5, True, 2)
+for ang, L in [(125, 21), (-125, 21), (150, 14), (-150, 14)]:
+    feather(ang, L, 3.5, False, 1, s0=6)
 
-# struts
-for ang in (12, 60, -12, -60):
-    a = math.radians(ang)
-    crest.line((HX + 5 * math.sin(a), HY + 5 * math.cos(a), 7), (HX + 14 * math.sin(a), HY + 14 * math.cos(a), 7), Y, 2)
-crest.box((-3, 17, 6), (2, 23, 7), Y)
-crest.box((-1, 19, 6), (0, 21, 7), CL)
+# hub plate
+for x in range(-6, 6):
+    for y in range(14, 27):
+        d = math.hypot(x + 0.5, y - 20)
+        if d <= 4.5:
+            col = CM if d < 1.3 else (G if d > 3.6 and y < 20 else Y)
+            for z in (6, 7, 8, 9): crest.set(x, y, z, col)
 
 # widen toward -z at y 24..40
 for (x, y, z), c in list(crest.cells.items()):
@@ -73,7 +67,7 @@ def medallion(cx, cy):
     for x in (cx, cx + 1):
         for y in (cy, cy + 1):
             for z in (4, 5, 6, 7): crest.set(x, y, z, C)
-for cx, cy in [(13, 30), (12, 14)]:
+for cx, cy in [(7, 31), (14, 18)]:
     medallion(cx, cy)
 crest.cells = {k: v for k, v in crest.cells.items() if k[0] >= 0}
 crest.mirror_x()
