@@ -84,6 +84,7 @@
       {"size": [0.95, 0.95, 0.95], "at": [0, 2.3, 0], "color": "FFC93C", "material": "SmoothPlastic", "neon": true},
       {"size": [0.55, 0.4, 0.55], "at": [0, 3.0, 0], "color": "FF7ACB", "material": "SmoothPlastic", "neon": true}
     ]},
+    "HangingVine": {"boxes": [{"size": [1, 2, 1], "at": [0, 6, 0], "color": "3E9B45", "material": "Grass"}, {"size": [1, 1, 1], "at": [0, 4.5, 0], "color": "7CC443", "material": "Grass"}, {"size": [1, 2, 1], "at": [0, 3, 0], "color": "2E8B3A", "material": "Grass"}, {"size": [1, 1, 1], "at": [0, 1.5, 0], "color": "9BCB3A", "material": "Grass"}, {"size": [1, 1, 1], "at": [0, 0.5, 0], "color": "3E9B45", "material": "Grass"}]},
     "VineArch": {"boxes": [
       {"size": [0.9, 6, 0.9], "at": [-3.6, 3, 0], "color": "6A4A38", "material": "Wood", "collide": true},
       {"size": [0.9, 6, 0.9], "at": [3.6, 3, 0], "color": "5A3F30", "material": "Wood", "collide": true},

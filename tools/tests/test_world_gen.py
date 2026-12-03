@@ -195,6 +195,36 @@ class VerdantCascade(unittest.TestCase):
             self.assertIn(world.height(-90, z), (22, 21, 20, 23))      # the first terrace on each side
         self.assertTrue(any(world.height(-90, z) in (15, 14, 16) for z in (111, 186)))
 
+    def test_the_face_is_broken_up_ledges_vines_and_a_ring_of_rocks(self):
+        world = gen(1)[0]
+        # the wall steps in and out: at least four different east edges along the 60 studs, none more than 4 studs off the fall's line
+        edges = []
+        for z in range(120, 178, 2):
+            x = -78
+            while world.height(x + 2, z) >= 29:
+                x += 2
+            edges.append(x)
+        self.assertGreaterEqual(len(set(edges)), 4)
+        self.assertLessEqual(max(edges) - min(edges), 8)
+        rim = {world.height(-78, z) for z in range(120, 178, 2)}
+        self.assertTrue(rim >= {29, 30, 31})          # the rim rises and falls by 1 to 2 studs
+        ledges = {world.height(x, z) for x, z in ((-74, 127), (-70, 134), (-74, 159), (-70, 166))}
+        self.assertEqual(len(ledges), 4)
+        for x, z in ((-74, 127), (-70, 134), (-74, 159), (-70, 166)):
+            self.assertEqual(world.K[world.index_at(x, z)], "cliff")      # grass-topped
+        vines = [p for p in world.props if p[0] == "HangingVine"]
+        self.assertTrue(10 <= len(vines) <= 14)
+        self.assertTrue(all(0.5 <= p[5] <= 1.5 and 29 <= p[2] + 7 * p[5] <= 31 for p in vines))
+        self.assertTrue(any(abs(p[3] - 148) < 8 for p in vines))       # some beside the fall
+        self.assertTrue(all(not b.get("collide") for b in world.kit["recipes"]["HangingVine"]["boxes"]))
+        ring = [p for p in world.props if p[0] in ("MeadowRock", "MeadowRockB", "Boulder") and -76 < p[1] < -60 and 140 < p[3] < 156]
+        self.assertTrue(4 <= len(ring) <= 6)
+        self.assertEqual(sum(1 for p in world.props if p[0] == "GlowBulb" and -80 < p[1] < -74 and 140 < p[3] < 156), 2)
+        self.assertGreaterEqual(sum(1 for p in world.props if p[0] == "LilyPad" and p[2] == 11.75), 3)
+        stats = gen(1)[4]
+        self.assertLessEqual(stats["groundParts"], 4400)
+        self.assertLessEqual(stats["scatter"], 1000)
+
     def test_the_rise_the_pools_and_the_falls(self):
         world = gen(1)[0]
         self.assertEqual(world.height(-90, 160), 30)

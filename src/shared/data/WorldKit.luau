@@ -274,6 +274,15 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 2.5, 0.5, 2 }, at = { 0, 0.25, 0 }, color = "6E6A78", material = "Slate" },
 		},
 	},
+	HangingVine = {
+		boxes = {
+			{ size = { 1, 2, 1 }, at = { 0, 6, 0 }, color = "3E9B45", material = "Grass" },
+			{ size = { 1, 1, 1 }, at = { 0, 4.5, 0 }, color = "7CC443", material = "Grass" },
+			{ size = { 1, 2, 1 }, at = { 0, 3, 0 }, color = "2E8B3A", material = "Grass" },
+			{ size = { 1, 1, 1 }, at = { 0, 1.5, 0 }, color = "9BCB3A", material = "Grass" },
+			{ size = { 1, 1, 1 }, at = { 0, 0.5, 0 }, color = "3E9B45", material = "Grass" },
+		},
+	},
 	HeaterLamp = {
 		light = { color = "FFB347", range = 20, brightness = 2, at = { 0, 3.6, 0 } },
 		boxes = {
