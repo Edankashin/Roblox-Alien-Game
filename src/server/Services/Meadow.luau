@@ -437,6 +437,16 @@ local function buildShrine(groundY: number, parent: Instance)
 	local glow = basePart("Glow", Enum.PartType.Ball, Vector3.one * (glowRadius * 2), CFrame.new(shrine.x, groundY + height + glowRadius, shrine.z), shrine.glowColor, model)
 	glow.Material = Enum.Material.Neon
 	glow.CanCollide = false
+	local glowLight = shrine.glowLight
+	if glowLight then
+		local point = Instance.new("PointLight")
+		point.Color = Color3.fromHex(shrine.glowColor)
+		point.Range = glowLight.range
+		point.Brightness = glowLight.brightness
+		point.Shadows = false
+		CollectionService:AddTag(point, LightingData.Lamps.Tag) -- the client lights only the nearest few (data/Lighting Lamps)
+		point.Parent = glow
+	end
 
 	local stoneSize = Vector3.new(shrine.stoneHeight * STONE_WIDTH_FACTOR, shrine.stoneHeight, shrine.stoneHeight * STONE_DEPTH_FACTOR)
 	for i = 1, shrine.stoneCount do

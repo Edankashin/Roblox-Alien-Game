@@ -533,6 +533,8 @@ class World:
             self.nospawn[idx] = False
             self.h[idx] = f["floor"]
             self.K[idx] = f.get("kind", self.K[idx])
+            if f.get("rimKind") and d > -self.cell:   # the outer cell of the room wears a trim kind (the Undercity's magenta edge)
+                self.K[idx] = f["rimKind"]
             self.lock[idx] = True
             if old > f["ceiling"]:
                 rows.setdefault((f["ceiling"], old, f.get("roofKind", "stone")), []).append(idx)
@@ -1035,7 +1037,7 @@ def undercity_problems(world: World) -> list[str]:
         problems.append("undercity: the lift spot is not on the floor")
     if len(u["ramps"]) < 2:
         problems.append("undercity: fewer than two ramps")
-    if not any(s[6] == "undercity" and s[4] <= 0.01 for s in world.solids):
+    if not any(s[6] in ("undercity", "street") and s[4] <= 0.01 for s in world.solids):  # the roof deck wears the street above it
         problems.append("undercity: no roof deck")
     out = reach(world, tuple(u["lift"]), WALK)
     for rx, rz in u["ramps"]:

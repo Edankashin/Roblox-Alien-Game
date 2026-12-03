@@ -35,6 +35,7 @@ export type Shrine = {
 	stoneColor: string,
 	pedestalColor: string,
 	glowColor: string,
+	glowLight: { range: number, brightness: number }?, -- a PointLight on the glow ball (a night world's neon shrine); nil = none
 }
 
 -- The imported prop names (ReplicatedStorage.<Config.ModelFolderName>.<Config.PropsFolderName>) a world's

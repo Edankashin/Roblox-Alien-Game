@@ -36,7 +36,7 @@ return {
 	RegionEdgeMargin = 6, -- nodes and region scatter stay this far inside the region edge
 	RegionWallRadius = 4, -- 26 pillars of this radius around the Ice Cave rim leave gaps of about 5 studs
 	-- the Shrine of the Warden Skaddle: a pale stone ring with an ice-blue glow
-	Shrine = { x = 0, z = 155, radius = 10, stoneCount = 8, stoneHeight = 5, stoneColor = "BFD9E6", pedestalColor = "E8F4F8", glowColor = "68C9FE" },
+	Shrine = { x = 0, z = 155, radius = 10, stoneCount = 8, stoneHeight = 5, stoneColor = "BFD9E6", pedestalColor = "E8F4F8", glowColor = "68C9FE", glowLight = nil },
 	-- imported prop names (Shared/Props); the placeholder parts below are the fallback when one is missing
 	Props = { tree = { "SnowPine", "IceSpire" }, rock = { "IceRock", "IceRockB" }, cone = { "GeyserCone" }, shrineStone = "ShrineStone", pedestal = "Pedestal", shrine = nil }, -- no hero shrine: its moss palette is World 1's
 	-- hero set pieces (Look plan L3): the great vent at the Geyser Field's heart (the cones scatter around it),

@@ -183,6 +183,22 @@ local WorldConditions: { [number]: ConditionLooks } = {
 			ColorCorrection = { Saturation = 0.2, TintColor = { 224, 242, 255 } },
 		},
 	},
+	-- Neon Nexus is always night (data/Worlds fixedClock = 0), so this row is its look: a deep blue-violet ambient bright enough that
+	-- the street (1B1F3B), the plaza (2E3566) and the dark towers read as shapes (the first night shot was nearly black), a violet
+	-- sky light from above and violet-magenta fog, bloom with a low threshold so every neon strip and window row glows. Never
+	-- darker than the plain Night row in any channel. Stars stay (the world look's Sky StarCount).
+	[3] = {
+		Night = {
+			Brightness = 2,
+			Ambient = { 96, 84, 168 },
+			OutdoorAmbient = { 128, 112, 208 },
+			ColorShift_Top = { 84, 48, 150 },
+			ExposureCompensation = 0.3,
+			Atmosphere = { Density = 0.3, Offset = 0.25, Color = { 70, 52, 130 }, Decay = { 120, 52, 170 }, Glare = 0, Haze = 1.5 },
+			Bloom = { Intensity = 1.1, Size = 34, Threshold = 0.95 },
+			ColorCorrection = { Saturation = 0.3, TintColor = { 226, 218, 255 } },
+		},
+	},
 	[1] = {
 		Night = {
 			Ambient = { 74, 92, 128 },

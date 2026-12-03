@@ -66,6 +66,48 @@ class World3Wiring(unittest.TestCase):
         self.assertIn("Shortcuts = {", gen)
         self.assertIn("placeGeneratedMarkers(gen, floorTop, scatter)", (ROOT / "src/server/Services/Meadow.luau").read_text())
 
+    def test_world_3_is_always_night(self):
+        row = table("Worlds")[3]
+        self.assertEqual(row["fixedClock"], 0)
+        self.assertNotIn("fixedClock", table("Worlds")[1])
+        clock = (ROOT / "src/server/Services/WorldClock.luau").read_text()
+        self.assertIn("world.fixedClock", clock)
+        self.assertIn("math.huge", clock)   # the phase never ends
+        plain = table("Lighting")["Conditions"]["Night"]
+        night = table("Lighting")["WorldConditions"][3]["Night"]
+        for field in ("Ambient", "OutdoorAmbient"):
+            self.assertTrue(all(a >= b for a, b in zip(night[field], plain[field])))
+            self.assertGreater(night[field][3], night[field][2])   # blue over green: a blue-violet night
+            self.assertGreater(night[field][1], night[field][2])   # red over green: violet
+        self.assertGreater(table("Lighting")["Worlds"][3]["Sky"]["StarCount"], 0)   # the stars stay
+
+    def test_skyline_ground_kinds_and_light_budget(self):
+        world = json.loads((ROOT / "tools/blocky/worlds/world3.json").read_text())
+        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        solids = [b for f in world["features"] if f["type"] == "solid" and f.get("kind") == "tower" for b in f["boxes"]]
+        self.assertTrue(12 <= len(solids) <= 18)
+        for b in solids:
+            cells = (b["x1"] - b["x0"]) / world["cell"]
+            self.assertTrue(2 <= cells <= 5 and cells == (b["z1"] - b["z0"]) / world["cell"])
+            self.assertTrue(20 <= b["y1"] <= 70)
+        self.assertTrue(any(b["y1"] >= 56 and abs(b["x0"]) < 40 and b["z0"] > 60 for b in solids), "a tall cluster round the Data Spire")
+        neon = {"00E5FF", "FF2BD6", "FFE600", "8B5CF6"}
+        skins = [r for n, r in kit["recipes"].items() if n.startswith("TowerSkin")]
+        self.assertGreaterEqual(len(skins), len(solids))
+        for r in skins:
+            self.assertTrue(r["light"]["color"] in neon)
+            self.assertTrue({b["color"] for b in r["boxes"]} <= neon)
+            self.assertTrue(all(b.get("neon") for b in r["boxes"]))
+        kinds = kit["kinds"]
+        self.assertEqual((kinds["street"]["color"], kinds["cityPlaza"]["color"], kinds["plazaEdge"]["color"]), ("1B1F3B", "2E3566", "00E5FF"))
+        self.assertEqual(kinds["underTrim"]["color"], "FF2BD6")
+        used = {f.get("kind") for f in world["features"]} | {world["base"]["kind"]}
+        self.assertTrue({"street", "cityPlaza", "plazaEdge", "underFloor"} <= used)
+        gen = table("WorldGen3")
+        self.assertLessEqual(gen["Stats"]["lights"], kit["budgets"]["lights"])
+        self.assertGreater(gen["Stats"]["lights"], 35)   # the towers add light
+        self.assertLessEqual(gen["Stats"]["placeholderParts"], kit["budgets"]["placeholderParts"])
+
 
 if __name__ == "__main__":
     unittest.main()

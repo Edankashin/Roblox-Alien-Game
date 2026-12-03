@@ -33,7 +33,7 @@ return {
 	RegionEdgeMargin = 6,
 	RegionWallRadius = 4,
 	-- never built at home (the builder skips the shrine on world 0); the row keeps the Layout shape whole
-	Shrine = { x = 0, z = 90, radius = 10, stoneCount = 0, stoneHeight = 5, stoneColor = "9E9E8E", pedestalColor = "C8C4A8", glowColor = "2ECC71" },
+	Shrine = { x = 0, z = 90, radius = 10, stoneCount = 0, stoneHeight = 5, stoneColor = "9E9E8E", pedestalColor = "C8C4A8", glowColor = "2ECC71", glowLight = nil },
 	Props = { tree = {}, rock = {}, cone = {}, shrineStone = "ShrineStone", pedestal = "Pedestal", shrine = nil },
 	Landmarks = {},
 	Seed = 20261006,

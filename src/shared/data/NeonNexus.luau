@@ -33,14 +33,14 @@ return {
 	RegionEdgeMargin = 6,
 	RegionWallRadius = 4,
 	-- the shrine slot just before the Data Spire: a dark metal ring with a violet glow
-	Shrine = { x = 0, z = 56, radius = 6, stoneCount = 8, stoneHeight = 4, stoneColor = "3A4468", pedestalColor = "5C6C9C", glowColor = "C04CE8" },
+	Shrine = { x = 0, z = 56, radius = 6, stoneCount = 8, stoneHeight = 6, stoneColor = "3A4468", pedestalColor = "5C6C9C", glowColor = "FF2BD6", glowLight = { range = 30, brightness = 2 } },
 	-- no imported meshes yet: every piece is the block-built placeholder
 	Props = { tree = {}, rock = {}, cone = {}, shrineStone = "", pedestal = "", shrine = nil },
 	Landmarks = {},
 	Seed = 20261203, -- deterministic, so every server builds the same city
 	FloorSize = 200, -- the pilot district's side (data/WorldGen3: 100 columns of 2 studs)
 	FloorThickness = 1,
-	FloorColor = "1E2A4A", -- night-city asphalt
+	FloorColor = "1B1F3B", -- the street colour (data/WorldKit street)
 	CampPadRadius = 12,
 	CampPadThickness = 0.4,
 	CampPadColor = "FFF4DC",

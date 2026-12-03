@@ -41,7 +41,7 @@ local function snapshot(): Types.ClockState
 end
 
 local function applyLighting(instant: boolean)
-	local target = if isNight then Config.NightClockTime else Config.DayClockTime
+	local target = world.fixedClock or (if isNight then Config.NightClockTime else Config.DayClockTime)
 	if instant then
 		Lighting.ClockTime = target
 		return
@@ -181,7 +181,7 @@ end
 -- phase keeps its normal length from this moment, so the cycle resumes on its own.
 function WorldClock.Force(night: boolean?, state: string?)
 	local now = os.clock()
-	if night ~= nil then
+	if night ~= nil and world.fixedClock == nil then
 		isNight = night
 		phaseEndsAt = now + (if isNight then Config.NightSeconds * nightScale else Config.DaySeconds)
 		applyLighting(false)
@@ -229,8 +229,9 @@ end
 function WorldClock.Init()
 	Net.event("ClockChanged")
 	local now = os.clock()
-	isNight = false
-	phaseEndsAt = now + Config.DaySeconds
+	-- A world with a fixed clock (data/Worlds fixedClock: Neon Nexus, always night) starts in night and never flips
+	isNight = world.fixedClock ~= nil
+	phaseEndsAt = if world.fixedClock ~= nil then math.huge else now + Config.DaySeconds
 	weatherEndsAt = now + rng:NextNumber(Config.WeatherMinSeconds, Config.WeatherMaxSeconds)
 	applyLighting(true)
 
@@ -249,7 +250,7 @@ function WorldClock.Start()
 			task.wait(1)
 			local now = os.clock()
 			local changed = false
-			if now >= phaseEndsAt then
+			if world.fixedClock == nil and now >= phaseEndsAt then
 				isNight = not isNight
 				phaseEndsAt = now + (if isNight then Config.NightSeconds * nightScale else Config.DaySeconds)
 				applyLighting(false)

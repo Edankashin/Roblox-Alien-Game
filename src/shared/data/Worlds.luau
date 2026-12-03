@@ -13,6 +13,7 @@ export type WorldDef = {
 	weather: { normal: { string }, special: SpecialWeather },
 	placeId: number, -- the Roblox place that runs this world (TeleportService); 0 until it is published
 	built: boolean, -- its layout, spawn tables and species exist; false while the world is only designed (the data lint skips its species references)
+	fixedClock: number?, -- ClockTime held all the time (0 is midnight): the world never leaves that hour, no day/night cycle runs; nil = the usual cycle
 	catchVariant: string?, -- data/CatchVariants row every catch in this world runs unless the species says otherwise; nil = Standard
 }
 
@@ -22,7 +23,7 @@ local list: { [number]: WorldDef } = {
 	[0] = { id = 0, name = "Starhaven", biomes = { "Home" }, warden = "", rule = "Home", weather = { normal = { "Clear", "Rain" }, special = { id = "Clear", speciesId = "", chance = 0 } }, placeId = 73774874008460, built = true },
 	[1] = { id = 1, name = "Verdant Wilds", biomes = { "Meadow", "Forest", "Cave" }, warden = "Gaiabloom", rule = "DayNightRain", weather = { normal = { "Clear", "Fog" }, special = { id = "Rain", speciesId = "Thunderhog", chance = 0.34 } } , placeId = 93842567264184, built = true },
 	[2] = { id = 2, name = "Frostbyte", biomes = { "Snowfield", "IceCave", "GeyserField" }, warden = "Skaddle", rule = "Blizzard", weather = { normal = { "Clear", "Snow" }, special = { id = "Blizzard", speciesId = "Frostfang", chance = 0.3 } } , placeId = 112829778258240, built = true },
-	[3] = { id = 3, name = "Neon Nexus", biomes = { "Rooftops", "ServerFarm", "Undercity" }, warden = "Hephaestron", rule = "PowerSurge", weather = { normal = { "Clear", "Smog" }, special = { id = "PowerSurge", speciesId = "Voltwisp", chance = 0.3 } } , placeId = 0, built = false, catchVariant = "Chase" },
+	[3] = { id = 3, name = "Neon Nexus", biomes = { "Rooftops", "ServerFarm", "Undercity" }, warden = "Hephaestron", rule = "PowerSurge", weather = { normal = { "Clear", "Smog" }, special = { id = "PowerSurge", speciesId = "Voltwisp", chance = 0.3 } } , placeId = 0, built = false, catchVariant = "Chase", fixedClock = 0 },
 	[4] = { id = 4, name = "Emberfall", biomes = { "LavaFields", "ObsidianCaves", "AshForest" }, warden = "Vulcanine", rule = "HeatMeter", weather = { normal = { "Clear", "Haze" }, special = { id = "Ashfall", speciesId = "Cinderling", chance = 0.3 } } , placeId = 0, built = false },
 	[5] = { id = 5, name = "Pearlreef", biomes = { "Reef", "KelpForest", "Trench" }, warden = "Poseidolphin", rule = "Tides", weather = { normal = { "Clear", "Mist" }, special = { id = "KingTide", speciesId = "Pearlback", chance = 0.3 } } , placeId = 0, built = false, catchVariant = "Reel" },
 	[6] = { id = 6, name = "Dreamdrift", biomes = { "CandyCliffs", "CloudSea", "MusicBoxHollow" }, warden = "Morpheep", rule = "GravityFlip", weather = { normal = { "Clear", "Drift" }, special = { id = "GravityFlip", speciesId = "Floatling", chance = 0.3 } } , placeId = 0, built = false },
