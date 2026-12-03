@@ -18,6 +18,15 @@ print("mesh bounds", V.reshape(-1, 3).min(0).round(3), V.reshape(-1, 3).max(0).r
 tree = cKDTree(clean)
 # drop the base: triangles whose centre is far from every kept point
 cen = V.mean(1); dc, _ = tree.query(cen); keep = dc < 0.012
+# drop.json in the round folder: leftovers of the picture's base by colour, low on the model: {"hue": [lo, hi], "sat": s, "below": fraction of height}
+dj = os.path.join(rd, "drop.json")
+if os.path.exists(dj):
+    import colorsys
+    dr = json.load(open(dj)); th = tex0.shape[0]; uc = UV.mean(1)
+    col = tex0[np.clip(((1 - uc[:, 1]) * th).astype(int), 0, th - 1), np.clip((uc[:, 0] * th).astype(int), 0, th - 1)] / 255.0
+    hsv = np.array([colorsys.rgb_to_hsv(*c) for c in col]); zlo, zhi = V[keep][..., 2].min(), V[keep][..., 2].max()
+    base = (hsv[:, 0] * 360 >= dr["hue"][0]) & (hsv[:, 0] * 360 <= dr["hue"][1]) & (hsv[:, 1] >= dr["sat"]) & (cen[:, 2] < zlo + dr["below"] * (zhi - zlo))
+    print("base leftovers dropped", int((keep & base).sum())); keep &= ~base
 V, UV = V[keep], UV[keep]; print("triangles kept", keep.sum(), "of", len(keep))
 # warp vertices with ONE smooth screen-space field (the cloud's own warp averaged per screen cell, blurred, filled outward), applied to
 # every vertex by its screen position whatever its depth, so front and back move together and the mesh does not tear
@@ -78,7 +87,7 @@ for t in range(len(Vw)):
     sx, sy, sz = project(P3, az, el, dist, roll); qx = np.round(sx * box[2] + box[0]).astype(int); qy = np.round(-sy * box[2] + box[1]).astype(int)
     ok = (qx >= 0) & (qx < S) & (qy >= 0) & (qy < S)
     vis = np.zeros(len(qx), bool); vis[ok] = (sz[ok] <= zb[qy[ok], qx[ok]] + 0.006) & R[qy[ok], qx[ok]]
-    if facing[t] < 0.3: vis[:] = False
+    if facing[t] < 0.08: vis[:] = False
     ty, tx = (gy[ins] - 0.5).astype(int), (gx[ins] - 0.5).astype(int)
     tex[ty[vis], tx[vis]] = ref[qy[vis], qx[vis]]; painted[ty[vis], tx[vis]] = True
     rest = ~vis
