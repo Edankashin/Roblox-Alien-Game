@@ -95,6 +95,8 @@ Nine references were read (`media/tiktok/NOTES.md`). The three tools Ethan named
 | Tool | Where it came from | Decision | State | Next step and owner |
 |---|---|---|---|---|
 | Free API tiers: NVIDIA NIM (40 requests a minute), Baseten, OpenRouter (50 requests a day), and an unnamed "secret" GitHub repo of copy-paste config snippets for Claude Code and Cursor | TikTok ZPLSQBRMa (milesreevesai), batch 7; not part of Ethan's UI or toolchain asks | Not adopted: the limits are far below a coding session, routing Claude Code through another provider is a tool-stack choice for Ethan, and the repo cannot be vetted because the video never names it | none | None unless Ethan asks; keep provider keys in the shell environment only ([[Handoff]] "Secrets") |
+| `tools/store/finish.py` (thumbnail light and effects in code, no image model) | Mac session, 2026-12-02, after Ethan said to skip ChatGPT | Use for store art until an image model is available | **in use**, verified on the Mac (five thumbnails in `media/store/2026-12-02/finished/`) | Ethan picks the thumbnails |
+| Claude in Chrome (for ChatGPT) | Ethan, 2026-12-02 | Skipped for this job | not connected on the Mac (the extension never showed a browser) | Ethan: sign the extension in to the same claude.ai account as Claude Code if wanted later |
 
 ## The rule from now on
 
