@@ -79,3 +79,5 @@ Sonnet agents driving the running game through the Studio MCP (real mouse clicks
 - **Speedrunner (live).** The opener cannot be skipped (about 12 s until the camera is free); Menu, Shop and Aliens are hidden during the tutorial, so nothing can be opened out of order; dying before or during a catch recovers (the bar stays up for the 5 s the character is dead, then closes).
 - **Open.** The ship's Build button did nothing on two clicks before any plate was collected (no panel, no toast): not reproduced by me, needs a look. The capture bar stays open while the character is dead. Two "Infinite yield possible" warnings at client start (SoundHorn, CodexChanged: the client asks before the server has made them; harmless).
 
+**Real leave-and-rejoin (2026-12-02, real saves):** three worst-moment leaves (reward plus mid-catch plus a buy in flight; right as a catch lands; with the Robux prompt open) and a fast rejoin each time: nothing lost, nothing doubled. Details in [[2026-12-02]].
+

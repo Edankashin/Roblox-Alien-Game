@@ -39,3 +39,7 @@ What the engine taught us, written so it is only learned once. Several of these 
 - **Studio's Edit datamodel can read local files over HTTP:** `HttpService:GetAsync("http://127.0.0.1:PORT/...")` from the MCP's Edit context, with `python3 -m http.server` in `src/`. Setting `script.Source` from it puts changed files into the open place without opening a second Studio.
 - **A 14 px `UITextSizeConstraint` minimum makes text overflow a box shorter than 14 px** (TextFits false, the text draws over its neighbour). On a 375 px tall phone a row that is a small share of a panel is under 14 px, so rows need a pixel floor and the list scrolls ([[UI-Playbook]], "Small phones").
 
+## Real saves from a local place file (2026-12-02)
+
+A local `.rbxl` has PlaceId 0 and DataStore calls fail ("You must publish this place"). In Edit, `game:SetUniverseId(<universe>)` then `game:SetPlaceId(<place>)` (command bar or the Studio MCP) makes Play in that file use the published universe's real DataStore, with the file's own code. It is not saved with the file. Stop Play then Start Play is a true leave and rejoin (wait about 6 s between them: Start is ignored while the old server is still closing). Set both back to 0 afterwards. The universe id comes from `https://apis.roblox.com/universes/v1/places/<placeId>/universe`.
+
