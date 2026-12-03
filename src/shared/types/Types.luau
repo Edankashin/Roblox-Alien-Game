@@ -112,6 +112,10 @@ export type WorldBuild = { edgeWallHeight: number, edgeWallThickness: number, ba
 export type WorldBudget = { groundParts: number, textures: number, scatter: number, placeholderParts: number, lights: number, fxEmitters: number }
 -- A beautiful place: rare-alien luck (a multiplier on the tier odds of a spawn inside its radius) and a name.
 export type WorldSpot = { id: string, x: number, y: number, z: number, radius: number, luck: number }
+-- A Power Node's shortcut (B67), data only until the mechanics exist: the node that opens it, the prop it shows (a PowerBridge, a LiftPad) in its closed (absent) state, where it stands, its length and the height a lift reaches.
+export type WorldShortcut = { id: string, kind: string, prop: string, state: string, nodeX: number, nodeZ: number, x: number, y: number, z: number, yaw: number, span: number, toY: number }
+-- A step of a quest that the world's layout marks (the hoverboard's rooftop route end, B68): the route it ends and the roof top it is on.
+export type WorldQuestStep = { id: string, route: string, x: number, y: number, z: number }
 export type WorldFxSpot = { kind: string, x: number, y: number, z: number, size: number }
 -- The generated rows are flat number arrays (strides in data/WorldKit's header and in Shared/WorldGrid).
 export type WorldGen = {
@@ -133,6 +137,8 @@ export type WorldGen = {
 	Spots: { WorldSpot },
 	Sights: { WorldSight },
 	Fx: { WorldFxSpot },
+	Shortcuts: { WorldShortcut }?,
+	QuestSteps: { WorldQuestStep }?,
 	Stats: { [string]: number },
 }
 

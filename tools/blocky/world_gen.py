@@ -994,6 +994,58 @@ def ring_problems(world: World) -> list[str]:
     return problems
 
 
+def quest_point(world: World, quest: dict) -> tuple[float, float, float]:
+    """(x, z, the roof top) of the last step of the parkour route a quest step names."""
+    route = [r for r in world.desc.get("parkour", []) if r["id"] == quest["route"]][0]
+    name, sx, sz = route["steps"][-1]
+    found = [p for p in world.props if p[0] == name and abs(p[1] - sx) < 0.01 and abs(p[3] - sz) < 0.01][0]
+    return sx, sz, prop_roof(world, found)[0]
+
+
+def shortcut_problems(world: World) -> list[str]:
+    """B67: every PowerNode is paired with exactly one named shortcut, each shortcut's prop has a recipe and is absent (closed), and the
+    B68 quest steps sit on the end of their parkour route."""
+    problems = []
+    nodes = {(p[1], p[3]) for p in world.props if p[0] == "PowerNode"}
+    paired = [tuple(s["node"]) for s in world.desc.get("shortcuts", [])]
+    if world.desc.get("shortcuts") is not None and (set(paired) != nodes or len(paired) != len(set(paired))):
+        problems.append(f"shortcuts: the {len(nodes)} power nodes and the {len(paired)} shortcuts are not paired one to one")
+    ids = [s["id"] for s in world.desc.get("shortcuts", [])]
+    if len(ids) != len(set(ids)):
+        problems.append("shortcuts: an id is used twice")
+    for s in world.desc.get("shortcuts", []):
+        if s["prop"] not in world.kit["recipes"]:
+            problems.append(f"shortcut {s['id']}: {s['prop']} has no recipe")
+        if s.get("state", "closed") != "closed" or any(p[0] == s["prop"] and abs(p[1] - s["x"]) < 0.5 and abs(p[3] - s["z"]) < 0.5 for p in world.props):
+            problems.append(f"shortcut {s['id']}: its prop must be absent (closed) in the pilot")
+    for q in world.desc.get("questSteps", []):
+        if not [r for r in world.desc.get("parkour", []) if r["id"] == q["route"]]:
+            problems.append(f"quest step {q['id']}: no parkour route {q['route']}")
+    return problems
+
+
+def undercity_problems(world: World) -> list[str]:
+    """B66: the Undercity (the `undercity` key {x, z, r, floor, lift, ramps}) is a lower walkable level: its floor is `floor` studs, it has a roof
+    deck, and from its lift spot every ramp top and the camp are reached on foot stepping up one stud at a time (no drop-in only)."""
+    u = world.desc.get("undercity")
+    if not u:
+        return []
+    problems = []
+    if world.height(u["lift"][0], u["lift"][1]) != u["floor"]:
+        problems.append("undercity: the lift spot is not on the floor")
+    if len(u["ramps"]) < 2:
+        problems.append("undercity: fewer than two ramps")
+    if not any(s[6] == "undercity" and s[4] <= 0.01 for s in world.solids):
+        problems.append("undercity: no roof deck")
+    out = reach(world, tuple(u["lift"]), WALK)
+    for rx, rz in u["ramps"]:
+        if world.height(rx, rz) != 0 or not out[world.index_at(rx, rz)]:
+            problems.append(f"undercity: the ramp top at ({rx}, {rz}) is not reached up one stud at a time from the lift")
+    if not out[world.index_at(0.0, 0.0)]:
+        problems.append("undercity: the camp is not reached on foot from the Undercity")
+    return problems
+
+
 def counts(world: World, caps, bodies, waters) -> dict:
     kit = world.kit
     textures = 0
@@ -1108,6 +1160,21 @@ def emit_world(world: World, caps, bodies, waters, stats) -> str:
         y += e.get("lift", 0)
         out.append(f"\t\t{{ kind = {lua_str(e['kind'])}, x = {num(e['x'])}, y = {num(y)}, z = {num(e['z'])}, size = {num(e.get('size', 8))} }},")
     out.append("\t},")
+    if d.get("shortcuts"):
+        out.append("\t-- the Power Node shortcuts (B67), data only: node, the prop in its closed (absent) state, where it would stand")
+        out.append("\tShortcuts = {")
+        for s in d["shortcuts"]:
+            out.append(f"\t\t{{ id = {lua_str(s['id'])}, kind = {lua_str(s['kind'])}, prop = {lua_str(s['prop'])}, state = {lua_str(s.get('state', 'closed'))}, "
+                       f"nodeX = {num(s['node'][0])}, nodeZ = {num(s['node'][1])}, x = {num(s['x'])}, y = {num(s['y'])}, z = {num(s['z'])}, "
+                       f"yaw = {num(s.get('yaw', 0))}, span = {num(s.get('span', 0))}, toY = {num(s.get('toY', 0))} }},")
+        out.append("\t},")
+    if d.get("questSteps"):
+        out.append("\t-- quest steps the layout marks (B68): the roof top the end of a parkour route stands on")
+        out.append("\tQuestSteps = {")
+        for q in d["questSteps"]:
+            x, z, y = quest_point(world, q)
+            out.append(f"\t\t{{ id = {lua_str(q['id'])}, route = {lua_str(q['route'])}, x = {num(x)}, y = {num(y)}, z = {num(z)} }},")
+        out.append("\t},")
     out.append("\tStats = { " + ", ".join(f"{k} = {num(v)}" for k, v in sorted(stats.items())) + " },")
     out.append("}")
     out.append("")
@@ -1219,6 +1286,8 @@ def check_world(world: World, stats: dict) -> list[str]:
             problems.append(f"{name} at ({x}, {z}) is not reachable on foot from the camp")
     problems += parkour_problems(world)
     problems += ring_problems(world)
+    problems += shortcut_problems(world)
+    problems += undercity_problems(world)
     t = traps(world)
     if t:
         problems.append(f"{t} columns are traps (no way back to camp with a jump)")

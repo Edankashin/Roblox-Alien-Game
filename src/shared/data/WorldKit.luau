@@ -395,6 +395,16 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 1.1, 0.25, 1.1 }, at = { 0, 4, 0 }, color = "4A3A2E", material = "Wood" },
 		},
 	},
+	LiftPad = {
+		boxes = {
+			{ size = { 4, 0.5, 4 }, at = { 0, 0.25, 0 }, color = "3A4468", material = "Metal", collide = true },
+			{ size = { 4, 0.25, 0.5 }, at = { 0, 0.625, 1.75 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 4, 0.25, 0.5 }, at = { 0, 0.625, -1.75 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 0.5, 0.25, 3 }, at = { 1.75, 0.625, 0 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 0.5, 0.25, 3 }, at = { -1.75, 0.625, 0 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 0.5, 3, 0.5 }, at = { 0, 2, 0 }, color = "FFC93C", material = "Metal" },
+		},
+	},
 	LilyPad = {
 		boxes = {
 			{ size = { 1.75, 0.1, 1.75 }, at = { 0, 0.05, 0 }, color = "4CA843", material = "SmoothPlastic" },
@@ -498,6 +508,14 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 0.4, 2.6, 0.4 }, at = { 0, 1.3, 0 }, color = "2E2648", material = "Wood", collide = true },
 			{ size = { 0.9, 0.9, 0.9 }, at = { 0, 3.05, 0 }, color = "FF7A1A", material = "SmoothPlastic", neon = true },
 			{ size = { 1.1, 0.25, 1.1 }, at = { 0, 3.6, 0 }, color = "2E2648", material = "Wood" },
+		},
+	},
+	PowerBridge = {
+		boxes = {
+			{ size = { 12, 0.5, 4 }, at = { 0, 0.25, 0 }, color = "3A4468", material = "Metal", collide = true },
+			{ size = { 12, 0.5, 0.25 }, at = { 0, 0.75, 1.875 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 12, 0.5, 0.25 }, at = { 0, 0.75, -1.875 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 11, 0.25, 0.5 }, at = { 0, 0.625, 0 }, color = "3FE6F5", material = "Neon", neon = true },
 		},
 	},
 	PowerNode = {

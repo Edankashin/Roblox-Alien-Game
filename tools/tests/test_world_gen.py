@@ -205,7 +205,7 @@ class NeonNexusPilot(unittest.TestCase):
             self.assertIn(name, world.kit["recipes"])
             self.assertTrue(-half < x < half and -half < z < half)
             self.assertTrue(0.5 <= scale <= 1.5)
-        loose = {"ServerTower", "CityBlock", "NeonConduit", "GardenPod", "HoloPlant", "RooftopLedge", "HoverStop", "DataSpire", "PowerNode", "HoverRail", "HoverPylon"}
+        loose = {"ServerTower", "CityBlock", "NeonConduit", "GardenPod", "HoloPlant", "RooftopLedge", "HoverStop", "DataSpire", "PowerNode", "HoverRail", "HoverPylon", "LiftPad"}
         self.assertTrue(loose <= {p[0] for p in world.props})
         for p in world.props:
             if p[0] == "HoloPlant":     # a scattered plant never stands where a keepClear circle says nothing may
@@ -256,6 +256,41 @@ class NeonNexusPilot(unittest.TestCase):
         world = G.generate(3)[0]
         world.desc["ring"]["stops"] = world.desc["ring"]["stops"][:3]
         self.assertTrue(G.ring_problems(world))
+
+    def test_the_undercity_is_a_lower_level_walked_to_by_ramps(self):
+        world = gen(3)[0]
+        u = world.desc["undercity"]
+        self.assertEqual(world.height(*u["lift"]), u["floor"])
+        self.assertLess(u["floor"], -4)
+        self.assertGreaterEqual(len(u["ramps"]), 2)
+        out = G.reach(world, tuple(u["lift"]), G.WALK)       # up one stud a step: only the ramps lead out
+        for rx, rz in u["ramps"]:
+            self.assertEqual(world.height(rx, rz), 0)
+            self.assertTrue(out[world.index_at(rx, rz)])
+        self.assertTrue(out[world.index_at(0.0, 0.0)])
+        self.assertEqual(G.undercity_problems(world), [])
+        broken = G.generate(3)[0]
+        broken.desc["undercity"]["ramps"] = [u["ramps"][0]]
+        self.assertTrue(G.undercity_problems(broken))
+
+    def test_every_power_node_has_a_named_closed_shortcut_and_the_route_end_is_a_quest_step(self):
+        world = gen(3)[0]
+        nodes = {(p[1], p[3]) for p in world.props if p[0] == "PowerNode"}
+        self.assertEqual(len(nodes), 4)
+        self.assertEqual({tuple(s["node"]) for s in world.desc["shortcuts"]}, nodes)
+        for s in world.desc["shortcuts"]:
+            self.assertEqual(s["state"], "closed")
+            self.assertFalse(any(p[0] == s["prop"] and abs(p[1] - s["x"]) < 0.5 and abs(p[3] - s["z"]) < 0.5 for p in world.props))
+        self.assertEqual(G.shortcut_problems(world), [])
+        x, z, y = G.quest_point(world, world.desc["questSteps"][0])
+        self.assertEqual([x, z], world.desc["parkour"][0]["steps"][-1][1:])
+        self.assertIn(["HoverboardQuestStep", x, z], world.desc["landmarks"])
+        luau = (ROOT / "src/shared/data/WorldGen3.luau").read_text()
+        self.assertIn("Shortcuts = {", luau)
+        self.assertIn('id = "HoverboardQuestStep"', luau)
+        broken = G.generate(3)[0]
+        broken.desc["shortcuts"].pop()
+        self.assertTrue(G.shortcut_problems(broken))
 
     def test_it_is_not_reachable_by_players_yet(self):
         worlds = (ROOT / "src/shared/data/Worlds.luau").read_text()
