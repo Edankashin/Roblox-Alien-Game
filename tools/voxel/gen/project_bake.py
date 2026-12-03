@@ -44,6 +44,10 @@ def warp_pts(Pf):
     dxy = np.stack([ndi.map_coordinates(fld[..., k], [iy, ix], order=1) for k in range(2)], 1)
     return unproject(vx + dxy[:, 0], vy + dxy[:, 1], vz, az, el, dist, roll)
 Vw = warp_pts(V.reshape(-1, 3)).reshape(-1, 3, 3)
+# strays: a triangle whose centre lands outside the picture's outline (grown 6 px) is not part of the creature as seen: drop it
+cxs, cys, _ = project(Vw.mean(1), az, el, dist, roll); qx_ = np.clip(np.round(cxs * box[2] + box[0]).astype(int), 0, S - 1); qy_ = np.clip(np.round(-cys * box[2] + box[1]).astype(int), 0, S - 1)
+inside = ndi.binary_dilation(R, iterations=6)[qy_, qx_]; print("strays dropped", int((~inside).sum()))
+V, UV, Vw = V[inside], UV[inside], Vw[inside]
 MIRROR = np.array([-1.0, 1.0, 1.0])   # the creature's left-right plane is x = 0 in the generator's frame
 n0 = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]); n0 /= np.linalg.norm(n0, axis=1, keepdims=True) + 1e-12
 # depth and triangle-id buffers of the warped MESH at the reference resolution times SS (triangle rasteriser, nearest wins)
@@ -105,6 +109,10 @@ for t in range(len(Vw)):
             okt = rest & ok; okt[okt] = R[qy[okt], qx[okt]] & (sz[okt] <= zb[qy[okt], qx[okt]] + 0.07)   # only the back of thin pieces
             tex[ty[okt], tx[okt]] = ref[qy[okt], qx[okt]]; through[ty[okt], tx[okt]] = True
 print("texels repainted", int(painted.sum()), "mirror", int(mirrored.sum()), "through", int(through.sum()))
+# seams: a texel just outside a painted patch takes its nearest painted neighbour (within 3 texels), so no line of old colour shows
+done = painted | mirrored | through
+idx = ndi.distance_transform_edt(~done, return_distances=True, return_indices=True); nearp = (idx[0] <= 3) & ~done
+tex[nearp] = tex[idx[1][0][nearp], idx[1][1][nearp]]; painted |= nearp
 # texels nothing reached keep the generator's colour, pulled most of the way to the nearest colour of the picture's palette
 pj = os.path.join(rd, "palette.json")
 if os.path.exists(pj):
