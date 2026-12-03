@@ -119,7 +119,7 @@ if os.path.exists(pj):
     pal = np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for h in json.load(open(pj))], float)
     left = ~(painted | mirrored | through); c = tex[left].astype(float)
     near = pal[np.argmin(((c[:, None] - pal[None]) ** 2).sum(-1), 1)]; tex[left] = (0.25 * c + 0.75 * near).astype(np.uint8)
-Image.fromarray(tex).save(out + "_tex.png"); np.savez_compressed(out + ".npz", V=Vw, UV=UV)
+Image.fromarray(tex).save(out + "_tex.png"); Image.fromarray((painted * 255).astype(np.uint8)).save(out + "_seen.png")   # texels the hero picture itself painted; np.savez_compressed(out + ".npz", V=Vw, UV=UV)
 # look at the fitted pose: per pixel, the nearest triangle's texel
 X, Y, Z = scr; ys, xs = np.where(idS >= 0); t = idS[ys, xs]; gx, gy = xs + 0.5, ys + 0.5
 den = (Y[t, 1] - Y[t, 2]) * (X[t, 0] - X[t, 2]) + (X[t, 2] - X[t, 1]) * (Y[t, 0] - Y[t, 2])
