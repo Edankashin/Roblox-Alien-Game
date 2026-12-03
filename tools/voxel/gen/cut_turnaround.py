@@ -1,5 +1,5 @@
 """Cut the five Turnaround figures (Front, 3/4 Right, Side, Back, 3/4 Left) from a 1254 px concept sheet of the standard layout, drop the
-panel background and the ground shadow, upscale 4x. python3 -I cut_turnaround.py SHEET.jpg OUTDIR [auto]  -> OUTDIR/turn_<name>.png, turn_contact.jpg"""
+panel background and the ground shadow, upscale 4x. python3 -I cut_turnaround.py SHEET.jpg OUTDIR [auto | x0,x1,x2,x3,x4,x5]  -> OUTDIR/turn_<name>.png, turn_contact.jpg"""
 import sys, os, numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
@@ -20,6 +20,8 @@ while x < len(cols):
 if len(gaps) >= 4 and len(sys.argv) > 3 and sys.argv[3] == 'auto':   # opt-in: the fixed boxes suit most sheets
     cuts = sorted(c for _, c in sorted(gaps, reverse=True)[:4]); edges = [0] + cuts + [len(cols)]
     boxes = {n: (5 + edges[i], 975, 5 + edges[i + 1], 1152) for i, n in enumerate(boxes)}
+if len(sys.argv) > 3 and ',' in sys.argv[3]:   # six x edges read off the sheet by hand, for sheets whose figures crowd each other
+    e = [int(v) for v in sys.argv[3].split(',')]; boxes = {n: (e[i], 975, e[i + 1], 1152) for i, n in enumerate(boxes)}
 ims = []
 for n, (x0, y0, x1, y1) in boxes.items():
     c = A[y0:y1, x0:x1]; bg = np.median(np.concatenate([c[0], c[-1], c[:, 0], c[:, -1]]), 0)
