@@ -274,11 +274,56 @@ describe("WorldGrid world 6 preview", function()
 	end)
 end)
 
+-- World 4 (Emberfall, preview): the 240 stud pilot district; the camp is flat, the volcano rim stands high and the cave floor is sunk.
+describe("WorldGrid world 4 preview", function()
+	local grid = WorldGrid.For(4)
+	assert(grid, "no grid for world 4")
+	it("is a 240 stud district with whole rows under the budget", function()
+		expect(grid.count * grid.cell).toEqual(240)
+		for name, stride in pairs(WorldGrid.Stride) do
+			expect(#((grid.gen :: any)[name] :: { number }) % stride).toEqual(0)
+		end
+		local counts = WorldGrid.Counts(grid.gen, WorldKit.Recipes)
+		for key, value in pairs(counts) do
+			expect(value).toEqual(grid.gen.Stats[key])
+			expect(value <= (WorldKit.Budget :: any)[key]).toEqual(true)
+		end
+	end)
+	it("keeps the camp at floor level, reaches the caldera rim and has its layout", function()
+		expect(WorldGrid.SurfaceAt(grid, 0, 0)).toEqual(0)
+		expect(WorldGrid.SurfaceAt(grid, -42, 72) >= 18).toEqual(true)
+		expect(WorldGrid.SurfaceAt(grid, -88, -32) < 0).toEqual(true)
+		expect(Layouts[4].WorldId).toEqual(4)
+	end)
+end)
+
+-- World 7 (The Eclipse, preview): the 240 stud pilot district; the camp is flat, the gate dais stands 12 up and the arena 3.
+describe("WorldGrid world 7 preview", function()
+	local grid = WorldGrid.For(7)
+	assert(grid, "no grid for world 7")
+	it("is a 240 stud district with whole rows under the budget", function()
+		expect(grid.count * grid.cell).toEqual(240)
+		for name, stride in pairs(WorldGrid.Stride) do
+			expect(#((grid.gen :: any)[name] :: { number }) % stride).toEqual(0)
+		end
+		local counts = WorldGrid.Counts(grid.gen, WorldKit.Recipes)
+		for key, value in pairs(counts) do
+			expect(value).toEqual(grid.gen.Stats[key])
+			expect(value <= (WorldKit.Budget :: any)[key]).toEqual(true)
+		end
+	end)
+	it("keeps the camp at floor level, raises the gate dais and has its layout", function()
+		expect(WorldGrid.SurfaceAt(grid, 0, 0)).toEqual(0)
+		expect(WorldGrid.SurfaceAt(grid, 0, 84) >= 12).toEqual(true)
+		expect(Layouts[7].WorldId).toEqual(7)
+	end)
+end)
+
 describe("WorldGrid without a generated world", function()
 	it("has no grid for the home planet or an unbuilt world", function()
 		expect(WorldGrid.For(0) == nil).toEqual(true)
-		expect(WorldGrid.For(4) == nil).toEqual(true)
-		expect(WorldGrid.For(7) == nil).toEqual(true)
+		expect(WorldGrid.For(8) == nil).toEqual(true)
+		expect(WorldGrid.For(9) == nil).toEqual(true)
 	end)
 end)
 

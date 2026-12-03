@@ -134,6 +134,43 @@ local Worlds: { [number]: Look } = {
 		SunRays = { Intensity = 0.1, Spread = 0.6 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 12, StarCount = 3000 },
 	},
+	-- Emberfall, the ancient volcanic frontier (preview, 2026-12-03): a warm dark red-orange dusk as the concept picture ember_earlier.jpg.
+	-- A smoky orange haze (Atmosphere Color D66234 over a deep red Decay 6E2828, Density 0.42, Haze 2.8) tints the sky and the far
+	-- ridges, a warm brown-red ambient (Ambient 78463C, OutdoorAmbient AA6E5A) keeps the basalt readable and never black, an orange
+	-- ColorShift_Top lights the tops, bloom up (Intensity 1.1, Threshold 0.9) so the lava, the lanterns and the crater glow, a warm
+	-- TintColor and saturation up so the orange stays clean against the dark rock, a red-orange sun glare and a thin scatter of stars.
+	[4] = {
+		Brightness = 1.5,
+		Ambient = { 120, 70, 60 },
+		OutdoorAmbient = { 170, 110, 90 },
+		ColorShift_Top = { 90, 40, 10 },
+		ExposureCompensation = -0.1,
+		EnvironmentSpecularScale = 0.8,
+		ShadowSoftness = 0.45,
+		Atmosphere = { Density = 0.42, Offset = 0.12, Color = { 214, 98, 52 }, Decay = { 110, 40, 40 }, Glare = 0.3, Haze = 2.8 },
+		Bloom = { Intensity = 1.1, Size = 36, Threshold = 0.9 },
+		ColorCorrection = { Contrast = 0.12, Saturation = 0.2, TintColor = { 255, 228, 214 } },
+		SunRays = { Intensity = 0.2, Spread = 0.6 },
+		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 14, StarCount = 800 },
+	},
+	-- The Eclipse, the void hub (preview, 2026-12-03): always night (data/Worlds fixedClock = 0, WorldConditions[7].Night below is the
+	-- look it wears), as the concept picture 07_The_Eclipse.jpg: a violet-black void with a readable violet ambient so the grey
+	-- stone, the gold trim and the paths read as shapes, a violet haze over a magenta horizon, bloom with a low threshold so the
+	-- gate's gold ring, the magenta core, the crystals and the braziers glow, and a dense sky of stars.
+	[7] = {
+		Brightness = 1.3,
+		Ambient = { 70, 56, 120 },
+		OutdoorAmbient = { 100, 84, 160 },
+		ColorShift_Top = { 60, 30, 110 },
+		ExposureCompensation = -0.1,
+		EnvironmentSpecularScale = 1,
+		ShadowSoftness = 0.4,
+		Atmosphere = { Density = 0.35, Offset = 0.1, Color = { 60, 34, 110 }, Decay = { 170, 70, 200 }, Glare = 0, Haze = 2.2 },
+		Bloom = { Intensity = 1.3, Size = 36, Threshold = 0.85 },
+		ColorCorrection = { Contrast = 0.12, Saturation = 0.25, TintColor = { 232, 220, 255 } },
+		SunRays = { Intensity = 0, Spread = 0.4 },
+		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 8, StarCount = 5000 },
+	},
 	-- Frostbyte, block cells: crisp, cold and still colourful (not grey). A cold blue sky over a pale haze (78A8D6 over DDE8F2), cool
 	-- light on the tops, the exposure eased a touch so the snow never clips white, bloom a little stronger so snow and ice glow
 	-- softly, saturation kept above zero so the pines, the heater's orange and the aliens hold their colour.
@@ -237,6 +274,33 @@ local WorldConditions: { [number]: ConditionLooks } = {
 			Atmosphere = { Density = 0.38, Offset = 0.1, Color = { 70, 44, 130 }, Decay = { 150, 54, 180 }, Glare = 0, Haze = 2.4 },
 			Bloom = { Intensity = 1.1, Size = 34, Threshold = 0.95 },
 			ColorCorrection = { Saturation = 0.3, TintColor = { 226, 218, 255 } },
+		},
+	},
+	-- Emberfall's night keeps the warm glow: a dusky red-brown ambient (never darker than the plain Night row in any channel) so the
+	-- basalt reads against the lava, orange fog, bloom with a low threshold for the lava, the vents and the lanterns.
+	[4] = {
+		Night = {
+			Ambient = { 96, 64, 90 },
+			OutdoorAmbient = { 132, 98, 132 },
+			ColorShift_Top = { 70, 30, 20 },
+			Atmosphere = { Density = 0.38, Offset = 0.1, Color = { 120, 54, 54 }, Decay = { 90, 36, 70 }, Glare = 0, Haze = 2 },
+			Bloom = { Intensity = 1.2, Size = 34, Threshold = 0.9 },
+			ColorCorrection = { Saturation = 0.2, TintColor = { 255, 226, 226 } },
+		},
+	},
+	-- The Eclipse is always night (data/Worlds fixedClock = 0), so this row is its look: a readable violet ambient (never darker than
+	-- the plain Night row in any channel) so the stone and the gold trim read as shapes, a violet sky light from above, violet fog
+	-- over a magenta horizon, and bloom with a low threshold so the gate, the crystals and the braziers glow. Stars stay.
+	[7] = {
+		Night = {
+			Brightness = 2,
+			Ambient = { 88, 72, 150 },
+			OutdoorAmbient = { 120, 100, 196 },
+			ColorShift_Top = { 80, 44, 140 },
+			ExposureCompensation = 0.25,
+			Atmosphere = { Density = 0.34, Offset = 0.1, Color = { 64, 40, 120 }, Decay = { 160, 64, 190 }, Glare = 0, Haze = 2.2 },
+			Bloom = { Intensity = 1.3, Size = 36, Threshold = 0.9 },
+			ColorCorrection = { Saturation = 0.3, TintColor = { 230, 220, 255 } },
 		},
 	},
 	[1] = {

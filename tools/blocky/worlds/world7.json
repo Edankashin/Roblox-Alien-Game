@@ -1,0 +1,1709 @@
+{
+ "_doc": "World 7, The Eclipse, PILOT district in block cells (tools/blocky/world_gen.py): 240 by 240 studs, +Z north, the camp at the origin, toward the concept picture 07_The_Eclipse.jpg (the Void Hub: ruined arches and rings of grey stone with gold trim over a violet-black void, floating islands, purple crystals, glowing gold paths). The Eclipse Gate stands on a three-tier dais north of the camp (centre (0, 80), tiers 4, 8 and 12 studs, climbed by a stair road), a ring path of gold runs round it at 34 studs, and the Final Arena (Nyxling's Domain, (0, -80), a gold-ringed floor with a glowing core inside a broken stone wall 9 studs up) lies south. The Crystal Fields (hill to 10, west) and the Ruin Hill (three tiers to 12, east) have their own roads. Eight FLOATING isles (`float` features) stand over two void pits (-9) to the north-west and north-east, reached by stairs and bridges (`link` features) from the camp's ground. Endgame logic, the Nyxling fight, the eclipse weather and the all-Warden gate are NOT built. Not a playable place: data/Worlds.luau keeps World 7 unbuilt and only the local preview place (world7.project.json) loads WorldGen7.",
+ "world": 7,
+ "seed": 20261207,
+ "size": 240,
+ "cell": 2,
+ "chunk": 40,
+ "edgeIgnore": 6,
+ "pilot": true,
+ "shrine": [
+  14,
+  40
+ ],
+ "landmarks": [
+  [
+   "EclipseGate",
+   0,
+   72
+  ],
+  [
+   "FinalArena",
+   0,
+   -80
+  ],
+  [
+   "CrystalFields",
+   -72,
+   -14
+  ],
+  [
+   "RuinHill",
+   80,
+   -34
+  ]
+ ],
+ "keepClear": [
+  [
+   0,
+   0,
+   24
+  ],
+  [
+   14,
+   40,
+   10
+  ],
+  [
+   0,
+   80,
+   20
+  ],
+  [
+   0,
+   -80,
+   12
+  ]
+ ],
+ "base": {
+  "kind": "voidGround"
+ },
+ "features": [
+  {
+   "type": "base",
+   "height": 0.0,
+   "amp": 1.4,
+   "scale": 50,
+   "octaves": 2
+  },
+  {
+   "type": "edge",
+   "width": 14,
+   "height": 12,
+   "kind": "voidRim",
+   "kindFrom": 0.12,
+   "terrace": 2
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": 0,
+    "r": 15
+   },
+   "h": 0,
+   "blend": 10,
+   "kind": "voidGround"
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": 14,
+    "z": 40,
+    "r": 8
+   },
+   "h": 0,
+   "blend": 6,
+   "kind": "voidGround"
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": 80,
+    "r": 28,
+    "wobble": 2
+   },
+   "h": 4,
+   "kind": "voidStone",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": 80,
+    "r": 21,
+    "wobble": 1.5
+   },
+   "h": 8,
+   "kind": "eclipseStone",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": 80,
+    "r": 15,
+    "wobble": 0.5
+   },
+   "h": 12,
+   "kind": "daisIvory",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": -80,
+    "r": 30,
+    "wobble": 1
+   },
+   "h": 3,
+   "kind": "arenaFloor",
+   "lock": true
+  },
+  {
+   "type": "paint",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": -80,
+    "r": 22
+   },
+   "kind": "arenaGold"
+  },
+  {
+   "type": "paint",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": -80,
+    "r": 19
+   },
+   "kind": "arenaFloor"
+  },
+  {
+   "type": "paint",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": -80,
+    "r": 12
+   },
+   "kind": "arenaGold"
+  },
+  {
+   "type": "paint",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": -80,
+    "r": 10
+   },
+   "kind": "arenaFloor"
+  },
+  {
+   "type": "paint",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": -80,
+    "r": 4
+   },
+   "kind": "arenaGlow"
+  },
+  {
+   "type": "ring",
+   "x": 0,
+   "z": -80,
+   "r": 34,
+   "thick": 3,
+   "h": 9,
+   "jag": 2,
+   "wobble": 1,
+   "kind": "eclipseStone",
+   "gaps": [
+    [
+     70,
+     110
+    ],
+    [
+     160,
+     200
+    ],
+    [
+     250,
+     290
+    ],
+    [
+     340,
+     360
+    ],
+    [
+     0,
+     20
+    ]
+   ]
+  },
+  {
+   "type": "hill",
+   "shape": {
+    "type": "circle",
+    "x": -72,
+    "z": -14,
+    "r": 30,
+    "wobble": 2
+   },
+   "h": 9,
+   "terrace": 2,
+   "kind": "crystalBed"
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": -72,
+    "z": -14,
+    "r": 8,
+    "wobble": 1
+   },
+   "h": 10,
+   "kind": "voidStone",
+   "lock": true
+  },
+  {
+   "type": "bumps",
+   "shape": {
+    "type": "rect",
+    "x0": -100,
+    "z0": -40,
+    "x1": -44,
+    "z1": 14
+   },
+   "count": 10,
+   "r": [
+    2,
+    4
+   ],
+   "h": [
+    1,
+    2
+   ],
+   "seed": 3,
+   "kind": "voidStone"
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": 80,
+    "z": -34,
+    "r": 22,
+    "wobble": 2
+   },
+   "h": 4,
+   "kind": "eclipseStone",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": 80,
+    "z": -34,
+    "r": 14,
+    "wobble": 1.5
+   },
+   "h": 8,
+   "kind": "voidStone",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": 80,
+    "z": -34,
+    "r": 7,
+    "wobble": 1
+   },
+   "h": 12,
+   "kind": "eclipseStone",
+   "lock": true
+  },
+  {
+   "type": "hill",
+   "shape": {
+    "type": "circle",
+    "x": -66,
+    "z": 62,
+    "r": 26,
+    "wobble": 2
+   },
+   "h": -9,
+   "kind": "voidDeep"
+  },
+  {
+   "type": "hill",
+   "shape": {
+    "type": "circle",
+    "x": 66,
+    "z": 66,
+    "r": 24,
+    "wobble": 2
+   },
+   "h": -9,
+   "kind": "voidDeep"
+  },
+  {
+   "type": "float",
+   "id": "WestOne",
+   "x": -52,
+   "z": 56,
+   "r": 7,
+   "top": 8,
+   "kind": "islandStone",
+   "under": [
+    "islandTrim",
+    "voidStone",
+    "voidDeep"
+   ],
+   "tiers": 3,
+   "tier": 1.6
+  },
+  {
+   "type": "float",
+   "id": "WestTwo",
+   "x": -72,
+   "z": 72,
+   "r": 8,
+   "top": 14,
+   "kind": "islandStone",
+   "under": [
+    "islandTrim",
+    "voidStone",
+    "voidDeep"
+   ],
+   "tiers": 4,
+   "tier": 1.6
+  },
+  {
+   "type": "float",
+   "id": "WestThree",
+   "x": -92,
+   "z": 90,
+   "r": 6,
+   "top": 20,
+   "kind": "islandStone",
+   "under": [
+    "islandTrim",
+    "voidStone",
+    "voidDeep"
+   ],
+   "tiers": 4,
+   "tier": 1.6
+  },
+  {
+   "type": "float",
+   "id": "WestNorth",
+   "x": -72,
+   "z": 96,
+   "r": 5,
+   "top": 14,
+   "kind": "islandStone",
+   "under": [
+    "islandTrim",
+    "voidStone",
+    "voidDeep"
+   ],
+   "tiers": 3,
+   "tier": 1.6
+  },
+  {
+   "type": "float",
+   "id": "EastOne",
+   "x": 54,
+   "z": 52,
+   "r": 7,
+   "top": 8,
+   "kind": "islandStone",
+   "under": [
+    "islandTrim",
+    "voidStone",
+    "voidDeep"
+   ],
+   "tiers": 3,
+   "tier": 1.6
+  },
+  {
+   "type": "float",
+   "id": "EastTwo",
+   "x": 76,
+   "z": 70,
+   "r": 8,
+   "top": 12,
+   "kind": "islandStone",
+   "under": [
+    "islandTrim",
+    "voidStone",
+    "voidDeep"
+   ],
+   "tiers": 4,
+   "tier": 1.6
+  },
+  {
+   "type": "float",
+   "id": "EastThree",
+   "x": 96,
+   "z": 94,
+   "r": 6,
+   "top": 20,
+   "kind": "islandStone",
+   "under": [
+    "islandTrim",
+    "voidStone",
+    "voidDeep"
+   ],
+   "tiers": 4,
+   "tier": 1.6
+  },
+  {
+   "type": "float",
+   "id": "EastNorth",
+   "x": 76,
+   "z": 94,
+   "r": 5,
+   "top": 12,
+   "kind": "islandStone",
+   "under": [
+    "islandTrim",
+    "voidStone",
+    "voidDeep"
+   ],
+   "tiers": 3,
+   "tier": 1.6
+  },
+  {
+   "type": "path",
+   "pts": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     40
+    ],
+    [
+     0,
+     54
+    ],
+    [
+     0,
+     78
+    ]
+   ],
+   "width": 6,
+   "kind": "gatePath",
+   "slope": 0.5
+  },
+  {
+   "type": "path",
+   "pts": [
+    [
+     0.0,
+     46.0
+    ],
+    [
+     8.8,
+     47.2
+    ],
+    [
+     17.0,
+     50.6
+    ],
+    [
+     24.0,
+     56.0
+    ],
+    [
+     29.4,
+     63.0
+    ],
+    [
+     32.8,
+     71.2
+    ],
+    [
+     34.0,
+     80.0
+    ],
+    [
+     32.8,
+     88.8
+    ],
+    [
+     29.4,
+     97.0
+    ],
+    [
+     24.0,
+     104.0
+    ],
+    [
+     17.0,
+     109.4
+    ],
+    [
+     8.8,
+     112.8
+    ],
+    [
+     0.0,
+     114.0
+    ],
+    [
+     -8.8,
+     112.8
+    ],
+    [
+     -17.0,
+     109.4
+    ],
+    [
+     -24.0,
+     104.0
+    ],
+    [
+     -29.4,
+     97.0
+    ],
+    [
+     -32.8,
+     88.8
+    ],
+    [
+     -34.0,
+     80.0
+    ],
+    [
+     -32.8,
+     71.2
+    ],
+    [
+     -29.4,
+     63.0
+    ],
+    [
+     -24.0,
+     56.0
+    ],
+    [
+     -17.0,
+     50.6
+    ],
+    [
+     -8.8,
+     47.2
+    ],
+    [
+     -0.0,
+     46.0
+    ]
+   ],
+   "width": 4,
+   "kind": "gatePath",
+   "slope": 0.5
+  },
+  {
+   "type": "path",
+   "pts": [
+    [
+     0,
+     -14
+    ],
+    [
+     0,
+     -46
+    ],
+    [
+     0,
+     -62
+    ]
+   ],
+   "width": 6,
+   "kind": "gatePath",
+   "slope": 0.5
+  },
+  {
+   "type": "path",
+   "pts": [
+    [
+     -12,
+     -4
+    ],
+    [
+     -40,
+     -8
+    ],
+    [
+     -60,
+     -12
+    ],
+    [
+     -72,
+     -14
+    ]
+   ],
+   "width": 5,
+   "kind": "gatePath",
+   "slope": 0.5
+  },
+  {
+   "type": "path",
+   "pts": [
+    [
+     12,
+     -6
+    ],
+    [
+     44,
+     -18
+    ],
+    [
+     66,
+     -28
+    ],
+    [
+     80,
+     -34
+    ]
+   ],
+   "width": 5,
+   "kind": "gatePath",
+   "slope": 0.5
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     -28,
+     40,
+     0
+    ],
+    [
+     -45.5,
+     52,
+     8
+    ]
+   ],
+   "width": 5,
+   "kind": "islandTrim"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     -56,
+     60,
+     8
+    ],
+    [
+     -66,
+     66,
+     14
+    ]
+   ],
+   "width": 5,
+   "kind": "islandTrim"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     -77,
+     78,
+     14
+    ],
+    [
+     -88,
+     85,
+     20
+    ]
+   ],
+   "width": 5,
+   "kind": "islandTrim"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     -72,
+     78,
+     14
+    ],
+    [
+     -72,
+     92,
+     14
+    ]
+   ],
+   "width": 5,
+   "kind": "islandTrim"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     30,
+     36,
+     0
+    ],
+    [
+     48,
+     47,
+     8
+    ]
+   ],
+   "width": 5,
+   "kind": "islandTrim"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     60,
+     56,
+     8
+    ],
+    [
+     70,
+     62,
+     12
+    ]
+   ],
+   "width": 5,
+   "kind": "islandTrim"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     76,
+     78,
+     12
+    ],
+    [
+     76,
+     90,
+     12
+    ]
+   ],
+   "width": 5,
+   "kind": "islandTrim"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     82,
+     78,
+     12
+    ],
+    [
+     92,
+     90,
+     20
+    ]
+   ],
+   "width": 5,
+   "kind": "islandTrim"
+  },
+  {
+   "type": "along",
+   "pts": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     40
+    ],
+    [
+     0,
+     54
+    ],
+    [
+     0,
+     78
+    ]
+   ],
+   "names": [
+    "RuneColumn"
+   ],
+   "every": 8,
+   "start": 10,
+   "end": 8,
+   "offset": 4.4,
+   "side": 0
+  },
+  {
+   "type": "along",
+   "pts": [
+    [
+     0,
+     -14
+    ],
+    [
+     0,
+     -46
+    ]
+   ],
+   "names": [
+    "RuneColumn"
+   ],
+   "every": 8,
+   "start": 10,
+   "end": 4,
+   "offset": 4.4,
+   "side": 0
+  },
+  {
+   "type": "along",
+   "pts": [
+    [
+     0.0,
+     46.0
+    ],
+    [
+     8.8,
+     47.2
+    ],
+    [
+     17.0,
+     50.6
+    ],
+    [
+     24.0,
+     56.0
+    ],
+    [
+     29.4,
+     63.0
+    ],
+    [
+     32.8,
+     71.2
+    ],
+    [
+     34.0,
+     80.0
+    ],
+    [
+     32.8,
+     88.8
+    ],
+    [
+     29.4,
+     97.0
+    ],
+    [
+     24.0,
+     104.0
+    ],
+    [
+     17.0,
+     109.4
+    ],
+    [
+     8.8,
+     112.8
+    ],
+    [
+     0.0,
+     114.0
+    ],
+    [
+     -8.8,
+     112.8
+    ],
+    [
+     -17.0,
+     109.4
+    ],
+    [
+     -24.0,
+     104.0
+    ],
+    [
+     -29.4,
+     97.0
+    ],
+    [
+     -32.8,
+     88.8
+    ],
+    [
+     -34.0,
+     80.0
+    ],
+    [
+     -32.8,
+     71.2
+    ],
+    [
+     -29.4,
+     63.0
+    ],
+    [
+     -24.0,
+     56.0
+    ],
+    [
+     -17.0,
+     50.6
+    ],
+    [
+     -8.8,
+     47.2
+    ],
+    [
+     -0.0,
+     46.0
+    ]
+   ],
+   "names": [
+    "GoldBrazier"
+   ],
+   "every": 14,
+   "start": 7,
+   "end": 0,
+   "offset": 3.2,
+   "side": 0
+  },
+  {
+   "type": "along",
+   "pts": [
+    [
+     -12,
+     -4
+    ],
+    [
+     -40,
+     -8
+    ],
+    [
+     -60,
+     -12
+    ],
+    [
+     -72,
+     -14
+    ]
+   ],
+   "names": [
+    "GoldBrazier"
+   ],
+   "every": 16,
+   "start": 10,
+   "end": 8,
+   "offset": 3.4,
+   "side": 0
+  },
+  {
+   "type": "along",
+   "pts": [
+    [
+     12,
+     -6
+    ],
+    [
+     44,
+     -18
+    ],
+    [
+     66,
+     -28
+    ],
+    [
+     80,
+     -34
+    ]
+   ],
+   "names": [
+    "GoldBrazier"
+   ],
+   "every": 16,
+   "start": 10,
+   "end": 8,
+   "offset": 3.4,
+   "side": 0
+  },
+  {
+   "type": "prop",
+   "items": [
+    [
+     "EclipseGate",
+     0,
+     87,
+     0,
+     1.0
+    ],
+    [
+     "CrystalPedestal",
+     -10,
+     74,
+     0,
+     1.0
+    ],
+    [
+     "CrystalPedestal",
+     10,
+     74,
+     0,
+     1.0
+    ],
+    [
+     "CrystalPedestal",
+     -10,
+     90,
+     0,
+     1.0
+    ],
+    [
+     "CrystalPedestal",
+     10,
+     90,
+     0,
+     1.0
+    ],
+    [
+     "GoldBrazier",
+     -12,
+     80,
+     0,
+     1.0
+    ],
+    [
+     "GoldBrazier",
+     12,
+     80,
+     0,
+     1.0
+    ],
+    [
+     "EclipseArchway",
+     0,
+     48,
+     0,
+     1.0
+    ],
+    [
+     "EclipseArchway",
+     34,
+     80,
+     90,
+     1.0
+    ],
+    [
+     "EclipseArchway",
+     -34,
+     80,
+     90,
+     1.0
+    ],
+    [
+     "EclipseArchway",
+     0,
+     113.5,
+     0,
+     1.0
+    ],
+    [
+     "EclipseArchway",
+     0,
+     -48,
+     0,
+     1.0
+    ],
+    [
+     "EclipseArchway",
+     -40,
+     -8,
+     90,
+     0.9
+    ],
+    [
+     "EclipseArchway",
+     44,
+     -18,
+     90,
+     0.9
+    ],
+    [
+     "RuneColumn",
+     24.0,
+     -70.1,
+     0,
+     1.4
+    ],
+    [
+     "RuneColumn",
+     9.9,
+     -56.0,
+     0,
+     1.4
+    ],
+    [
+     "RuneColumn",
+     -9.9,
+     -56.0,
+     0,
+     1.4
+    ],
+    [
+     "RuneColumn",
+     -24.0,
+     -70.1,
+     0,
+     1.4
+    ],
+    [
+     "RuneColumn",
+     -24.0,
+     -89.9,
+     0,
+     1.4
+    ],
+    [
+     "RuneColumn",
+     -9.9,
+     -104.0,
+     0,
+     1.4
+    ],
+    [
+     "RuneColumn",
+     9.9,
+     -104.0,
+     0,
+     1.4
+    ],
+    [
+     "RuneColumn",
+     24.0,
+     -89.9,
+     0,
+     1.4
+    ],
+    [
+     "CrystalPedestal",
+     11.0,
+     -69.0,
+     0,
+     1.3
+    ],
+    [
+     "CrystalPedestal",
+     -11.0,
+     -69.0,
+     0,
+     1.3
+    ],
+    [
+     "CrystalPedestal",
+     -11.0,
+     -91.0,
+     0,
+     1.3
+    ],
+    [
+     "CrystalPedestal",
+     11.0,
+     -91.0,
+     0,
+     1.3
+    ],
+    [
+     "RingRuin",
+     0,
+     -45,
+     0,
+     1.4
+    ],
+    [
+     "RingRuin",
+     -30,
+     -62,
+     40,
+     1.4
+    ],
+    [
+     "RingRuin",
+     31,
+     -62,
+     320,
+     1.4
+    ],
+    [
+     "RingRuin",
+     -32,
+     -98,
+     140,
+     1.4
+    ],
+    [
+     "RingRuin",
+     30,
+     -98,
+     220,
+     1.4
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "items": [
+    [
+     "RingRuin",
+     74,
+     -26,
+     20,
+     1.3
+    ],
+    [
+     "RingRuin",
+     86,
+     -42,
+     200,
+     1.1
+    ],
+    [
+     "VoidCrystal",
+     80,
+     -34,
+     0,
+     1.6
+    ],
+    [
+     "PortalShard",
+     70,
+     -38,
+     0,
+     1.3
+    ]
+   ],
+   "lift": 0
+  },
+  {
+   "type": "prop",
+   "items": [
+    [
+     "VoidCrystal",
+     -72,
+     -14,
+     0,
+     2.2
+    ],
+    [
+     "CrystalPedestal",
+     -66,
+     -10,
+     0,
+     1.2
+    ],
+    [
+     "CrystalPedestal",
+     -78,
+     -18,
+     0,
+     1.2
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 8,
+   "items": [
+    [
+     "VoidCrystal",
+     -52,
+     58,
+     0,
+     1.0
+    ],
+    [
+     "GoldBrazier",
+     -49,
+     53,
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 14,
+   "items": [
+    [
+     "CrystalPedestal",
+     -72,
+     74,
+     0,
+     1.2
+    ],
+    [
+     "VoidRoot",
+     -76,
+     68,
+     0,
+     1.0
+    ],
+    [
+     "PortalShard",
+     -68,
+     76,
+     0,
+     1.2
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 20,
+   "items": [
+    [
+     "EclipseArchway",
+     -92,
+     92,
+     0,
+     0.9
+    ],
+    [
+     "VoidCrystal",
+     -90,
+     86,
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 14,
+   "items": [
+    [
+     "PortalShard",
+     -72,
+     96,
+     0,
+     1.3
+    ],
+    [
+     "VoidCrystal",
+     -74,
+     98,
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 8,
+   "items": [
+    [
+     "VoidCrystal",
+     54,
+     54,
+     0,
+     1.0
+    ],
+    [
+     "GoldBrazier",
+     57,
+     49,
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 12,
+   "items": [
+    [
+     "RuneColumn",
+     78,
+     72,
+     0,
+     1.0
+    ],
+    [
+     "VoidRoot",
+     72,
+     66,
+     0,
+     1.0
+    ],
+    [
+     "PortalShard",
+     80,
+     66,
+     0,
+     1.2
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 20,
+   "items": [
+    [
+     "RingRuin",
+     96,
+     96,
+     0,
+     0.8
+    ],
+    [
+     "VoidCrystal",
+     94,
+     90,
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 12,
+   "items": [
+    [
+     "PortalShard",
+     76,
+     94,
+     0,
+     1.3
+    ],
+    [
+     "VoidCrystal",
+     78,
+     96,
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "VoidRoot"
+   ],
+   "count": 30,
+   "spacing": 9,
+   "on": [
+    "voidGround",
+    "crystalBed",
+    "voidStone"
+   ],
+   "slope": 1,
+   "seed": 41,
+   "avoid": [
+    [
+     0,
+     0,
+     28
+    ],
+    [
+     14,
+     40,
+     10
+    ],
+    [
+     0,
+     80,
+     32
+    ],
+    [
+     0,
+     -80,
+     38
+    ]
+   ],
+   "scale": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "VoidCrystal"
+   ],
+   "count": 14,
+   "spacing": 7,
+   "on": [
+    "voidGround",
+    "crystalBed",
+    "voidStone"
+   ],
+   "slope": 1,
+   "seed": 42,
+   "avoid": [
+    [
+     0,
+     0,
+     28
+    ],
+    [
+     14,
+     40,
+     10
+    ],
+    [
+     0,
+     80,
+     32
+    ],
+    [
+     0,
+     -80,
+     38
+    ]
+   ],
+   "scale": [
+    0.8,
+    1.4
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "VoidCrystal",
+    "PortalShard"
+   ],
+   "count": 22,
+   "spacing": 6,
+   "on": [
+    "crystalBed",
+    "voidStone"
+   ],
+   "slope": 1,
+   "seed": 43,
+   "shape": {
+    "type": "circle",
+    "x": -72,
+    "z": -14,
+    "r": 30
+   },
+   "scale": [
+    0.9,
+    1.6
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "RingRuin"
+   ],
+   "count": 6,
+   "spacing": 14,
+   "on": [
+    "voidGround",
+    "eclipseStone",
+    "voidStone"
+   ],
+   "slope": 1,
+   "seed": 44,
+   "avoid": [
+    [
+     0,
+     0,
+     28
+    ],
+    [
+     14,
+     40,
+     10
+    ],
+    [
+     0,
+     80,
+     32
+    ],
+    [
+     0,
+     -80,
+     38
+    ]
+   ],
+   "scale": [
+    0.9,
+    1.3
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "PortalShard"
+   ],
+   "count": 14,
+   "spacing": 10,
+   "on": [
+    "voidGround",
+    "crystalBed",
+    "voidStone"
+   ],
+   "slope": 1,
+   "seed": 45,
+   "avoid": [
+    [
+     0,
+     0,
+     28
+    ],
+    [
+     14,
+     40,
+     10
+    ],
+    [
+     0,
+     80,
+     32
+    ],
+    [
+     0,
+     -80,
+     38
+    ]
+   ],
+   "scale": [
+    0.9,
+    1.4
+   ]
+  },
+  {
+   "type": "spot",
+   "id": "GateDais",
+   "x": 0,
+   "z": 66,
+   "r": 8,
+   "luck": 2
+  },
+  {
+   "type": "spot",
+   "id": "FinalArena",
+   "x": 0,
+   "z": -80,
+   "r": 10,
+   "luck": 2
+  },
+  {
+   "type": "spot",
+   "id": "CrystalFields",
+   "x": -72,
+   "z": -14,
+   "r": 7,
+   "luck": 1.5
+  },
+  {
+   "type": "spot",
+   "id": "RuinHill",
+   "x": 80,
+   "z": -34,
+   "r": 7,
+   "luck": 1.5
+  }
+ ]
+}

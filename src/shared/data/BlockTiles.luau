@@ -49,6 +49,17 @@ local Ids: { [string]: { id: number } } = {
 	DreamGrass = { id = 0 },
 	DreamWater = { id = 0 },
 	DreamGold = { id = 0 },
+	-- Emberfall (World 4 pilot) and The Eclipse (World 7 pilot): no tile art yet, so id 0 and the kinds' colours and Materials stand in
+	EmberBasalt = { id = 0 },
+	EmberAsh = { id = 0 },
+	EmberLava = { id = 0 },
+	EmberObsidian = { id = 0 },
+	EmberStone = { id = 0 },
+	EmberPath = { id = 0 },
+	EclipseVoid = { id = 0 },
+	EclipseStone = { id = 0 },
+	EclipseGold = { id = 0 },
+	EclipseGlow = { id = 0 },
 }
 
 -- The Roblox Material a face falls back to while its tile id is 0 (a cap uses its kind's own Material, data/WorldKit; a body and a
@@ -86,6 +97,16 @@ local FallbackMaterial: { [string]: string } = {
 	DreamGrass = "Grass",
 	DreamWater = "SmoothPlastic",
 	DreamGold = "SmoothPlastic",
+	EmberBasalt = "Slate",
+	EmberAsh = "Concrete",
+	EmberLava = "Neon",
+	EmberObsidian = "Slate",
+	EmberStone = "Slate",
+	EmberPath = "SmoothPlastic",
+	EclipseVoid = "SmoothPlastic",
+	EclipseStone = "Slate",
+	EclipseGold = "SmoothPlastic",
+	EclipseGlow = "Neon",
 }
 
 return {

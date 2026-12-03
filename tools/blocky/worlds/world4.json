@@ -1,0 +1,1537 @@
+{
+ "_doc": "World 4, Emberfall, PILOT district in block cells (tools/blocky/world_gen.py): 240 by 240 studs, +Z north, the camp at the origin, toward the concept picture ember_earlier.jpg (World 4, Cinderreach: lava fields, obsidian caves, an ash forest, cooling vent stations, ruin gates, magma bridges; warm glow against dark basalt). The Volcano is a terraced cone to 30 studs at (-52, 72) with a lava crater (bed 21, lava 22.5) and a lava flow in falls down its south-east face, climbed by a spiral road to the rim; the Obsidian Caves (-88, -32) are a rim of obsidian with a gap toward the camp, a sunk floor, a roof with a skylight, violet columns and a cyan coolant stream, under obsidian spires to 16; the Lava Fields (east and south, around (70, -20)) have four lava lakes, a river along x 60 and crust ground; the Ash Forest (north-east, (72, 74)) is ash-grey ground with bare black trees. Six cooling vent stations stand on flat pads, bright cyan so they read from far away. Lava is a glowing water kind (Neon orange) that can be waded: the heat meter, eruption platforms, ashfall and overheating are NOT built. Not a playable place: data/Worlds.luau keeps World 4 unbuilt and only the local preview place (world4.project.json) loads WorldGen4.",
+ "world": 4,
+ "seed": 20261204,
+ "size": 240,
+ "cell": 2,
+ "chunk": 40,
+ "edgeIgnore": 6,
+ "pilot": true,
+ "shrine": [
+  12,
+  34
+ ],
+ "landmarks": [
+  [
+   "Caldera",
+   -42,
+   72
+  ],
+  [
+   "ObsidianCaves",
+   -88,
+   -32
+  ],
+  [
+   "AshForest",
+   72,
+   74
+  ],
+  [
+   "LavaFields",
+   84,
+   -14
+  ],
+  [
+   "CoolingVent",
+   24,
+   26
+  ]
+ ],
+ "keepClear": [
+  [
+   0,
+   0,
+   24
+  ],
+  [
+   12,
+   34,
+   10
+  ],
+  [
+   -88,
+   -32,
+   8
+  ]
+ ],
+ "base": {
+  "kind": "emberBasalt"
+ },
+ "features": [
+  {
+   "type": "base",
+   "height": 0.0,
+   "amp": 1.0,
+   "scale": 50,
+   "octaves": 2
+  },
+  {
+   "type": "edge",
+   "width": 14,
+   "height": 12,
+   "kind": "emberCliff",
+   "kindFrom": 0.12,
+   "terrace": 2
+  },
+  {
+   "type": "paint",
+   "shape": {
+    "type": "circle",
+    "x": 70,
+    "z": -20,
+    "r": 56
+   },
+   "kind": "emberCrust",
+   "noise": 0.5,
+   "noiseScale": 9
+  },
+  {
+   "type": "paint",
+   "shape": {
+    "type": "circle",
+    "x": 72,
+    "z": 74,
+    "r": 44
+   },
+   "kind": "emberAsh"
+  },
+  {
+   "type": "paint",
+   "shape": {
+    "type": "circle",
+    "x": -88,
+    "z": -32,
+    "r": 34
+   },
+   "kind": "emberObsidian",
+   "noise": 0.35,
+   "noiseScale": 7
+  },
+  {
+   "type": "hill",
+   "shape": {
+    "type": "circle",
+    "x": -52,
+    "z": 72,
+    "r": 40,
+    "wobble": 2
+   },
+   "h": 30,
+   "profile": "cone",
+   "terrace": 2,
+   "kind": "volcanoRock"
+  },
+  {
+   "type": "basin",
+   "shape": {
+    "type": "circle",
+    "x": -52,
+    "z": 72,
+    "r": 6
+   },
+   "bed": 21,
+   "water": 22.5,
+   "waterKind": "lavaGlow",
+   "kind": "emberCrust",
+   "shore": 2,
+   "shoreKind": "emberCrust",
+   "shoreH": 24
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": -100,
+    "z": 14,
+    "r": 7,
+    "wobble": 1.5
+   },
+   "h": 16,
+   "kind": "emberObsidian",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": -72,
+    "z": 16,
+    "r": 6,
+    "wobble": 1.5
+   },
+   "h": 12,
+   "kind": "emberObsidian",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": -114,
+    "z": -8,
+    "r": 5,
+    "wobble": 1.5
+   },
+   "h": 14,
+   "kind": "emberObsidian",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": -62,
+    "z": -52,
+    "r": 5,
+    "wobble": 1.5
+   },
+   "h": 10,
+   "kind": "emberObsidian",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "circle",
+    "x": -104,
+    "z": -64,
+    "r": 6,
+    "wobble": 1.5
+   },
+   "h": 12,
+   "kind": "emberObsidian",
+   "lock": true
+  },
+  {
+   "type": "plateau",
+   "shape": {
+    "type": "ellipse",
+    "x": -88,
+    "z": 24,
+    "rx": 26,
+    "rz": 8,
+    "wobble": 2
+   },
+   "h": 8,
+   "kind": "emberObsidian",
+   "lock": true
+  },
+  {
+   "type": "ring",
+   "x": -88,
+   "z": -32,
+   "r": 24,
+   "thick": 6,
+   "h": 12,
+   "jag": 3,
+   "wobble": 1.5,
+   "kind": "emberObsidian",
+   "gaps": [
+    [
+     0,
+     45
+    ]
+   ]
+  },
+  {
+   "type": "carve",
+   "shape": {
+    "type": "circle",
+    "x": -88,
+    "z": -32,
+    "r": 17
+   },
+   "h": -2,
+   "kind": "emberCaveFloor",
+   "dry": true
+  },
+  {
+   "type": "basin",
+   "shape": {
+    "type": "circle",
+    "x": 86,
+    "z": -44,
+    "r": 16,
+    "wobble": 1.5
+   },
+   "bed": -3,
+   "water": -1.25,
+   "waterKind": "lavaGlow",
+   "kind": "emberScorch",
+   "shore": 3,
+   "shoreKind": "emberCrust",
+   "shoreH": 0
+  },
+  {
+   "type": "basin",
+   "shape": {
+    "type": "circle",
+    "x": 40,
+    "z": -82,
+    "r": 13,
+    "wobble": 1.5
+   },
+   "bed": -3,
+   "water": -1.25,
+   "waterKind": "lavaGlow",
+   "kind": "emberScorch",
+   "shore": 3,
+   "shoreKind": "emberCrust",
+   "shoreH": 0
+  },
+  {
+   "type": "basin",
+   "shape": {
+    "type": "circle",
+    "x": 104,
+    "z": 14,
+    "r": 10,
+    "wobble": 1.2
+   },
+   "bed": -3,
+   "water": -1.25,
+   "waterKind": "lavaGlow",
+   "kind": "emberScorch",
+   "shore": 3,
+   "shoreKind": "emberCrust",
+   "shoreH": 0
+  },
+  {
+   "type": "basin",
+   "shape": {
+    "type": "circle",
+    "x": 100,
+    "z": -84,
+    "r": 11,
+    "wobble": 1.2
+   },
+   "bed": -3,
+   "water": -1.25,
+   "waterKind": "lavaGlow",
+   "kind": "emberScorch",
+   "shore": 3,
+   "shoreKind": "emberCrust",
+   "shoreH": 0
+  },
+  {
+   "type": "basin",
+   "shape": {
+    "type": "circle",
+    "x": -6,
+    "z": 34,
+    "r": 6,
+    "wobble": 1
+   },
+   "bed": -3,
+   "water": -1.25,
+   "waterKind": "lavaGlow",
+   "kind": "emberScorch",
+   "shore": 2,
+   "shoreKind": "emberCrust",
+   "shoreH": 0
+  },
+  {
+   "type": "bumps",
+   "shape": {
+    "type": "rect",
+    "x0": 30,
+    "z0": -70,
+    "x1": 110,
+    "z1": 30
+   },
+   "count": 16,
+   "r": [
+    2,
+    4
+   ],
+   "h": [
+    1,
+    3
+   ],
+   "seed": 5,
+   "kind": "emberBasalt"
+  },
+  {
+   "type": "bumps",
+   "shape": {
+    "type": "rect",
+    "x0": 30,
+    "z0": 44,
+    "x1": 110,
+    "z1": 104
+   },
+   "count": 16,
+   "r": [
+    2,
+    5
+   ],
+   "h": [
+    1,
+    2
+   ],
+   "seed": 6,
+   "kind": "emberAsh"
+  },
+  {
+   "type": "river",
+   "pts": [
+    [
+     -46.0,
+     72.0
+    ],
+    [
+     -42.0,
+     69.0
+    ],
+    [
+     -38.0,
+     66.0
+    ],
+    [
+     -34.0,
+     63.0
+    ],
+    [
+     -30.0,
+     60.0
+    ],
+    [
+     -26.0,
+     58.0
+    ],
+    [
+     -22.0,
+     56.0
+    ],
+    [
+     -18.0,
+     53.0
+    ],
+    [
+     -14.0,
+     50.0
+    ],
+    [
+     -11.0,
+     46.0
+    ],
+    [
+     -8.0,
+     42.0
+    ],
+    [
+     -6,
+     36
+    ]
+   ],
+   "width": 4,
+   "levels": [
+    21.75,
+    18.75,
+    14.75,
+    11.75,
+    7.75,
+    4.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75
+   ],
+   "depth": 1,
+   "bank": 1.0,
+   "kind": "emberScorch",
+   "waterKind": "lavaGlow"
+  },
+  {
+   "type": "river",
+   "pts": [
+    [
+     60,
+     44
+    ],
+    [
+     60,
+     16
+    ],
+    [
+     60,
+     -14
+    ],
+    [
+     60,
+     -44
+    ],
+    [
+     60,
+     -66
+    ]
+   ],
+   "width": 4,
+   "levels": [
+    1.75,
+    0.75,
+    0.75,
+    -0.25
+   ],
+   "depth": 1,
+   "bank": 1.0,
+   "kind": "emberScorch",
+   "waterKind": "lavaGlow"
+  },
+  {
+   "type": "river",
+   "pts": [
+    [
+     -100,
+     -32
+    ],
+    [
+     -84,
+     -36
+    ],
+    [
+     -72,
+     -28
+    ]
+   ],
+   "width": 3,
+   "levels": [
+    -1.25,
+    -1.25
+   ],
+   "depth": 1,
+   "bank": 1.0,
+   "kind": "emberCaveFloor",
+   "waterKind": "coolant"
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": 0,
+    "z": 0,
+    "r": 15
+   },
+   "h": 0,
+   "blend": 10,
+   "kind": "emberBasalt"
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": 12,
+    "z": 34,
+    "r": 8
+   },
+   "h": 0,
+   "blend": 6,
+   "kind": "emberBasalt"
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": 24,
+    "z": 16,
+    "r": 9
+   },
+   "h": 0,
+   "blend": 6,
+   "kind": "emberVent"
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": -52,
+    "z": -6,
+    "r": 9
+   },
+   "h": 0,
+   "blend": 6,
+   "kind": "emberVent"
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": -36,
+    "z": 44,
+    "r": 9
+   },
+   "h": 0,
+   "blend": 6,
+   "kind": "emberVent"
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": 44,
+    "z": 62,
+    "r": 9
+   },
+   "h": 0,
+   "blend": 6,
+   "kind": "emberVent"
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": 34,
+    "z": -58,
+    "r": 9
+   },
+   "h": 0,
+   "blend": 6,
+   "kind": "emberVent"
+  },
+  {
+   "type": "flat",
+   "shape": {
+    "type": "circle",
+    "x": 104,
+    "z": -30,
+    "r": 9
+   },
+   "h": 0,
+   "blend": 6,
+   "kind": "emberVent"
+  },
+  {
+   "type": "path",
+   "pts": [
+    [
+     -12,
+     6
+    ],
+    [
+     -16,
+     24
+    ],
+    [
+     -22,
+     40
+    ],
+    [
+     -24,
+     48
+    ],
+    [
+     -20,
+     56
+    ],
+    [
+     -18,
+     65
+    ],
+    [
+     -18,
+     73
+    ],
+    [
+     -20,
+     81
+    ],
+    [
+     -24,
+     88
+    ],
+    [
+     -29,
+     94
+    ],
+    [
+     -36,
+     98
+    ],
+    [
+     -43,
+     100
+    ],
+    [
+     -50,
+     101
+    ],
+    [
+     -57,
+     100
+    ],
+    [
+     -63,
+     97
+    ],
+    [
+     -68,
+     93
+    ],
+    [
+     -72,
+     88
+    ],
+    [
+     -74,
+     82
+    ],
+    [
+     -75,
+     76
+    ],
+    [
+     -75,
+     70
+    ],
+    [
+     -73,
+     65
+    ],
+    [
+     -70,
+     61
+    ],
+    [
+     -66,
+     58
+    ],
+    [
+     -62,
+     56
+    ],
+    [
+     -57,
+     55
+    ],
+    [
+     -53,
+     55
+    ],
+    [
+     -49,
+     56
+    ],
+    [
+     -45,
+     58
+    ],
+    [
+     -43,
+     61
+    ],
+    [
+     -41,
+     64
+    ],
+    [
+     -40,
+     67
+    ],
+    [
+     -40,
+     70
+    ],
+    [
+     -41,
+     73
+    ],
+    [
+     -43,
+     75
+    ]
+   ],
+   "width": 5,
+   "kind": "emberPath",
+   "slope": 0.45
+  },
+  {
+   "type": "path",
+   "pts": [
+    [
+     -12,
+     -4
+    ],
+    [
+     -36,
+     -10
+    ],
+    [
+     -56,
+     -16
+    ],
+    [
+     -68,
+     -24
+    ],
+    [
+     -76,
+     -30
+    ],
+    [
+     -88,
+     -32
+    ]
+   ],
+   "width": 5,
+   "kind": "emberPath",
+   "slope": 0.45
+  },
+  {
+   "type": "path",
+   "pts": [
+    [
+     0,
+     -12
+    ],
+    [
+     14,
+     -10
+    ],
+    [
+     36,
+     -10
+    ],
+    [
+     60,
+     -12
+    ],
+    [
+     84,
+     -14
+    ],
+    [
+     104,
+     -10
+    ]
+   ],
+   "width": 5,
+   "kind": "emberPath",
+   "slope": 0.45
+  },
+  {
+   "type": "path",
+   "pts": [
+    [
+     12,
+     12
+    ],
+    [
+     26,
+     30
+    ],
+    [
+     40,
+     48
+    ],
+    [
+     56,
+     62
+    ],
+    [
+     72,
+     74
+    ]
+   ],
+   "width": 5,
+   "kind": "emberPath",
+   "slope": 0.45
+  },
+  {
+   "type": "roof",
+   "shape": {
+    "type": "circle",
+    "x": -88,
+    "z": -32,
+    "r": 21
+   },
+   "y0": 6,
+   "y1": 8,
+   "kind": "emberObsidian",
+   "holes": [
+    [
+     -88,
+     -32,
+     5
+    ]
+   ]
+  },
+  {
+   "type": "along",
+   "pts": [
+    [
+     -12,
+     -4
+    ],
+    [
+     -36,
+     -10
+    ],
+    [
+     -56,
+     -16
+    ],
+    [
+     -68,
+     -24
+    ],
+    [
+     -76,
+     -30
+    ],
+    [
+     -88,
+     -32
+    ]
+   ],
+   "names": [
+    "EmberLantern"
+   ],
+   "every": 14,
+   "start": 10,
+   "end": 6,
+   "offset": 3.4,
+   "side": 0
+  },
+  {
+   "type": "along",
+   "pts": [
+    [
+     12,
+     12
+    ],
+    [
+     26,
+     30
+    ],
+    [
+     40,
+     48
+    ],
+    [
+     56,
+     62
+    ],
+    [
+     72,
+     74
+    ]
+   ],
+   "names": [
+    "EmberLantern"
+   ],
+   "every": 16,
+   "start": 8,
+   "end": 6,
+   "offset": 3.4,
+   "side": 0
+  },
+  {
+   "type": "along",
+   "pts": [
+    [
+     0,
+     -12
+    ],
+    [
+     14,
+     -10
+    ],
+    [
+     36,
+     -10
+    ],
+    [
+     60,
+     -12
+    ],
+    [
+     84,
+     -14
+    ],
+    [
+     104,
+     -10
+    ]
+   ],
+   "names": [
+    "EmberLantern"
+   ],
+   "every": 16,
+   "start": 8,
+   "end": 6,
+   "offset": 3.4,
+   "side": 0
+  },
+  {
+   "type": "along",
+   "pts": [
+    [
+     -12,
+     6
+    ],
+    [
+     -16,
+     24
+    ],
+    [
+     -22,
+     40
+    ]
+   ],
+   "names": [
+    "EmberLantern"
+   ],
+   "every": 14,
+   "start": 6,
+   "end": 0,
+   "offset": 3.4,
+   "side": 0
+  },
+  {
+   "type": "prop",
+   "items": [
+    [
+     "CoolingVentStation",
+     24,
+     16,
+     0,
+     1.0
+    ],
+    [
+     "CoolingVentStation",
+     -52,
+     -6,
+     0,
+     1.0
+    ],
+    [
+     "CoolingVentStation",
+     -36,
+     44,
+     0,
+     1.0
+    ],
+    [
+     "CoolingVentStation",
+     44,
+     62,
+     0,
+     1.0
+    ],
+    [
+     "CoolingVentStation",
+     34,
+     -58,
+     0,
+     1.0
+    ],
+    [
+     "CoolingVentStation",
+     104,
+     -30,
+     0,
+     1.0
+    ],
+    [
+     "RuinGate",
+     -62,
+     -20,
+     70,
+     1.0
+    ],
+    [
+     "RuinGate",
+     34,
+     36,
+     40,
+     1.0
+    ],
+    [
+     "RuinGate",
+     -20,
+     44,
+     300,
+     1.0
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "items": [
+    [
+     "MagmaBridge",
+     59.1,
+     -11.9,
+     5,
+     1.0
+    ],
+    [
+     "MagmaBridge",
+     -21.1,
+     53.9,
+     -63,
+     1.0
+    ],
+    [
+     "MagmaBridge",
+     -40.3,
+     66.2,
+     -72,
+     1.0
+    ]
+   ],
+   "lift": 0
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "AshTree"
+   ],
+   "count": 64,
+   "spacing": 6,
+   "on": [
+    "emberAsh"
+   ],
+   "slope": 1,
+   "seed": 51,
+   "avoid": [
+    [
+     0,
+     0,
+     26
+    ],
+    [
+     12,
+     34,
+     10
+    ],
+    [
+     24,
+     16,
+     11
+    ],
+    [
+     -52,
+     -6,
+     11
+    ],
+    [
+     -36,
+     44,
+     11
+    ],
+    [
+     44,
+     62,
+     11
+    ],
+    [
+     34,
+     -58,
+     11
+    ],
+    [
+     104,
+     -30,
+     11
+    ]
+   ],
+   "shape": {
+    "type": "circle",
+    "x": 72,
+    "z": 74,
+    "r": 42
+   },
+   "scale": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "EmberShrub"
+   ],
+   "count": 26,
+   "spacing": 7,
+   "on": [
+    "emberAsh",
+    "emberCrust",
+    "emberBasalt"
+   ],
+   "slope": 1,
+   "seed": 52,
+   "avoid": [
+    [
+     0,
+     0,
+     26
+    ],
+    [
+     12,
+     34,
+     10
+    ],
+    [
+     24,
+     16,
+     11
+    ],
+    [
+     -52,
+     -6,
+     11
+    ],
+    [
+     -36,
+     44,
+     11
+    ],
+    [
+     44,
+     62,
+     11
+    ],
+    [
+     34,
+     -58,
+     11
+    ],
+    [
+     104,
+     -30,
+     11
+    ]
+   ],
+   "scale": [
+    0.9,
+    1.3
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "AshTree"
+   ],
+   "count": 10,
+   "spacing": 10,
+   "on": [
+    "emberBasalt"
+   ],
+   "slope": 1,
+   "seed": 53,
+   "avoid": [
+    [
+     0,
+     0,
+     26
+    ],
+    [
+     12,
+     34,
+     10
+    ],
+    [
+     24,
+     16,
+     11
+    ],
+    [
+     -52,
+     -6,
+     11
+    ],
+    [
+     -36,
+     44,
+     11
+    ],
+    [
+     44,
+     62,
+     11
+    ],
+    [
+     34,
+     -58,
+     11
+    ],
+    [
+     104,
+     -30,
+     11
+    ]
+   ],
+   "scale": [
+    0.8,
+    1.2
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "BasaltColumns"
+   ],
+   "count": 22,
+   "spacing": 11,
+   "on": [
+    "emberCrust",
+    "emberBasalt",
+    "volcanoRock"
+   ],
+   "slope": 1,
+   "seed": 54,
+   "avoid": [
+    [
+     0,
+     0,
+     26
+    ],
+    [
+     12,
+     34,
+     10
+    ],
+    [
+     24,
+     16,
+     11
+    ],
+    [
+     -52,
+     -6,
+     11
+    ],
+    [
+     -36,
+     44,
+     11
+    ],
+    [
+     44,
+     62,
+     11
+    ],
+    [
+     34,
+     -58,
+     11
+    ],
+    [
+     104,
+     -30,
+     11
+    ]
+   ],
+   "scale": [
+    0.8,
+    1.5
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "LavaPool"
+   ],
+   "count": 10,
+   "spacing": 14,
+   "on": [
+    "emberCrust"
+   ],
+   "slope": 1,
+   "seed": 55,
+   "avoid": [
+    [
+     0,
+     0,
+     26
+    ],
+    [
+     12,
+     34,
+     10
+    ],
+    [
+     24,
+     16,
+     11
+    ],
+    [
+     -52,
+     -6,
+     11
+    ],
+    [
+     -36,
+     44,
+     11
+    ],
+    [
+     44,
+     62,
+     11
+    ],
+    [
+     34,
+     -58,
+     11
+    ],
+    [
+     104,
+     -30,
+     11
+    ]
+   ],
+   "scale": [
+    1.0,
+    1.6
+   ]
+  },
+  {
+   "type": "scatter",
+   "names": [
+    "ObsidianColumn"
+   ],
+   "count": 12,
+   "spacing": 8,
+   "on": [
+    "emberObsidian",
+    "emberCaveFloor"
+   ],
+   "slope": 2,
+   "seed": 56,
+   "shape": {
+    "type": "circle",
+    "x": -88,
+    "z": -32,
+    "r": 30
+   },
+   "avoid": [
+    [
+     -88,
+     -32,
+     5
+    ]
+   ],
+   "scale": [
+    1.0,
+    1.6
+   ]
+  },
+  {
+   "type": "prop",
+   "items": [
+    [
+     "ObsidianColumn",
+     -88,
+     -32,
+     0,
+     1.8
+    ],
+    [
+     "ObsidianColumn",
+     -82,
+     -26,
+     0,
+     1.1
+    ],
+    [
+     "ObsidianColumn",
+     -94,
+     -38,
+     0,
+     1.2
+    ],
+    [
+     "ObsidianColumn",
+     -78,
+     -34,
+     0,
+     1.0
+    ],
+    [
+     "ObsidianColumn",
+     -98,
+     -28,
+     0,
+     1.2
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "items": [
+    [
+     "LavaPool",
+     72,
+     70,
+     0,
+     1.4
+    ],
+    [
+     "LavaPool",
+     58,
+     84,
+     0,
+     1.2
+    ],
+    [
+     "EmberLantern",
+     66,
+     66,
+     0,
+     1.0
+    ],
+    [
+     "EmberLantern",
+     78,
+     78,
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "type": "spot",
+   "id": "Volcano",
+   "x": -42,
+   "z": 72,
+   "r": 7,
+   "luck": 2
+  },
+  {
+   "type": "spot",
+   "id": "ObsidianCaves",
+   "x": -88,
+   "z": -32,
+   "r": 8,
+   "luck": 2
+  },
+  {
+   "type": "spot",
+   "id": "AshForest",
+   "x": 72,
+   "z": 74,
+   "r": 8,
+   "luck": 1.5
+  },
+  {
+   "type": "spot",
+   "id": "LavaFields",
+   "x": 84,
+   "z": -14,
+   "r": 8,
+   "luck": 1.5
+  },
+  {
+   "type": "spot",
+   "id": "CoolingVent",
+   "x": 24,
+   "z": 26,
+   "r": 6,
+   "luck": 1
+  }
+ ]
+}

@@ -27,7 +27,7 @@ local list: { [number]: WorldDef } = {
 	[4] = { id = 4, name = "Emberfall", biomes = { "LavaFields", "ObsidianCaves", "AshForest" }, warden = "Vulcanine", rule = "HeatMeter", weather = { normal = { "Clear", "Haze" }, special = { id = "Ashfall", speciesId = "Cinderling", chance = 0.3 } } , placeId = 0, built = false },
 	[5] = { id = 5, name = "Pearlreef", biomes = { "Reef", "KelpForest", "Trench" }, warden = "Poseidolphin", rule = "Tides", weather = { normal = { "Clear", "Mist" }, special = { id = "KingTide", speciesId = "Pearlback", chance = 0.3 } } , placeId = 0, built = false, catchVariant = "Reel" },
 	[6] = { id = 6, name = "Dreamdrift", biomes = { "CandyCliffs", "CloudSea", "MusicBoxHollow" }, warden = "Morpheep", rule = "GravityFlip", weather = { normal = { "Clear", "Drift" }, special = { id = "GravityFlip", speciesId = "Floatling", chance = 0.3 } } , placeId = 0, built = false },
-	[7] = { id = 7, name = "The Eclipse", biomes = { "Gate" }, warden = "Nyxling", rule = "Endgame", weather = { normal = { "Clear" }, special = { id = "Eclipse", speciesId = "Shadeling", chance = 0.25 } } , placeId = 0, built = false },
+	[7] = { id = 7, name = "The Eclipse", biomes = { "Gate" }, warden = "Nyxling", rule = "Endgame", weather = { normal = { "Clear" }, special = { id = "Eclipse", speciesId = "Shadeling", chance = 0.25 } } , placeId = 0, built = false, fixedClock = 0 },
 }
 
 return list
