@@ -203,6 +203,7 @@ local tokenHeld = false -- a Companion Token is held: the token button shows and
 local cardCount = 0
 local open = false
 local pending = false -- one server request in flight at a time
+local bayAskedAt = -math.huge -- os.clock() of the last asking tap on the storage bay
 local bayBusy = false -- a BuyStorageBay request is in flight
 
 -- The cards' model views (SpeciesThumb): one entry per card drawn, its view made only while the card is within a window's height
@@ -607,6 +608,7 @@ local function fuseAll()
 		Toast.Show(Strings.TOAST_FUSE_CONFIRM:format(spent), Theme.Colors.Featured)
 		return
 	elseif sinceAsk < Config.ConfirmTapMinSeconds then
+		fuseAskedAt = os.clock() -- still mashing: the wait starts again, so only a tap after a pause confirms
 		return
 	end
 	fuseAskedAt = -math.huge
@@ -1397,6 +1399,17 @@ local function buyStorageBay()
 		ScrapGap.Show(row.scrap, profile.scrap, Theme.Rarity.Common)
 		return
 	end
+	-- Ask first: the bay is the dearest Scrap buy on this screen and one stray tap spent 2,500 (the live kid).
+	local sinceAsk = os.clock() - bayAskedAt
+	if sinceAsk > Config.ConfirmTapMaxSeconds then
+		bayAskedAt = os.clock()
+		Toast.Show(Strings.TOAST_STORAGE_BAY_CONFIRM:format(Builder.formatNumber(row.scrap)), Theme.Colors.Featured)
+		return
+	elseif sinceAsk < Config.ConfirmTapMinSeconds then
+		bayAskedAt = os.clock()
+		return
+	end
+	bayAskedAt = -math.huge
 	bayBusy = true
 	local before = State.GetStorageCap()
 	task.spawn(function()
@@ -1630,6 +1643,9 @@ local function build()
 	backdrop.ZIndex = 1
 	backdrop.Parent = root
 	backdrop.Activated:Connect(function()
+		if Builder.strayTap() then
+			return -- the tail of a mash on a button that just moved or vanished, not a tap on the dim
+		end
 		Builder.playSound(Sounds.Click)
 		AliensScreen.Close()
 	end)

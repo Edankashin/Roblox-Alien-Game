@@ -19,6 +19,7 @@ Panels.SettingsHeadingWeight = 0.7
 Panels.SettingsGap = 0.01
 -- The Settings list scrolls when its rows would be shorter than `SettingsMinRowPx` (the 44 px tap floor plus room, UI Playbook phone
 -- rules); `SettingsBarPx` is the scroll bar's thickness (a thickness, not a Size). The footer hint is one more item of heading weight.
+Panels.StrayTapSeconds = 0.45 -- a tap on a panel's dim this soon after another tap is the tail of a mash and does not close the panel (Builder.strayTap)
 Panels.SettingsMinRowPx = 48
 Panels.SettingsFitRowPx = 36 -- a list whose rows are at least this tall without scrolling stays whole (iPad: 41 px rows); under it the list scrolls at SettingsMinRowPx
 Panels.SettingsBarPx = 6

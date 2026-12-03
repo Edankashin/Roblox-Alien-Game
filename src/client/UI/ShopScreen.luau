@@ -512,6 +512,9 @@ local function buildDetail(parent: Frame)
 	dim.ZIndex = DETAIL_Z
 	dim.Parent = layer
 	dim.Activated:Connect(function()
+		if Builder.strayTap() then
+			return -- the tail of a mash on a button that just moved or vanished, not a tap on the dim
+		end
 		Builder.playSound(Sounds.Click)
 		hideDetail()
 	end)

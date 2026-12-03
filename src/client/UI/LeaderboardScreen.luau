@@ -440,6 +440,9 @@ local function build()
 	backdrop.ZIndex = 1
 	backdrop.Parent = root
 	backdrop.Activated:Connect(function()
+		if Builder.strayTap() then
+			return -- the tail of a mash on a button that just moved or vanished, not a tap on the dim
+		end
 		Builder.playSound(Sounds.Click)
 		LeaderboardScreen.Close()
 	end)

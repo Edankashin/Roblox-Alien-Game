@@ -710,3 +710,9 @@ Checked in Studio's device emulator at iPhone SE (666 x 374) and Galaxy A16 (685
 - Before and after shots: `media/studio/2026-12-02/qa-<panel>-iphonese.png` and `...-fixed.png`.
 - **A floor that makes a phone scroll must not make a tablet scroll.** A list that fits whole with rows of `SettingsFitRowPx` (36 px) or more keeps its shares; only under that does it switch to the scrolling floor (48 px). Check iPad after every phone fix.
 
+## Mashing (the live kid, 2026-12-02)
+
+- A panel's dim closes the panel only on a lone tap: a tap within `Panels.StrayTapSeconds` of the one before is the tail of a mash (`Builder.strayTap`).
+- A permanent or dear action (Launch, Fuse all, a storage bay) asks first with a toast and confirms on a second tap after a pause; taps during the pause restart it (`Config.ConfirmTapMinSeconds`, `ConfirmTapMaxSeconds`). Never a confirm that fast tapping can pass.
+- A buy button stays shut for `Shop.TapCooldownSeconds` after its answer.
+

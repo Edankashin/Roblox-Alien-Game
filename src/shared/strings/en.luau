@@ -795,6 +795,7 @@ return {
 	STORAGE_BAY_NEEDS_WORLD = "+%s storage: reach World %d", -- the next level waits for a world
 	STORAGE_BAY_MAX = "Storage Bay maxed out",
 	TOAST_STORAGE_GAINED = "+%s alien storage", -- a finished ship module (or the Storage Bay) raised the cap
+	TOAST_STORAGE_BAY_CONFIRM = "Spend %s Scrap? Tap again",
 	TOAST_STORAGE_BAY_BOUGHT = "Storage Bay upgraded: +%s alien storage",
 	TOAST_STORAGE_BAY_NEEDS_WORLD = "The next Storage Bay level needs World %d",
 	TOAST_STORAGE_BAY_MAX = "The Storage Bay is fully upgraded",

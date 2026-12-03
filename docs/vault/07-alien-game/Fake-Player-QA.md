@@ -69,3 +69,13 @@ Four agents again by reading the code (speedrunner, exploiter, little kid, bored
 
 No certain loss on a normal leave (audit plus a live mid-catch leave in Studio). Fixed: crash window (autosave 90 s, `PlayerData.SaveSoon` after spins, Peddler buys, codes and claims) and the lure refund order (`PlayerData.OnReleasing`). Open: the ten-minute lock after a server crash; the true rejoin tests on the published place. Details in [[2026-12-02]].
 
+## Round 3 (2026-12-02): the four players LIVE in Studio
+
+Sonnet agents driving the running game through the Studio MCP (real mouse clicks, remotes fired from the client), one at a time.
+
+- **Hacker (live).** 29 remotes fuzzed with negative, zero, fractional, NaN, huge, string and table arguments; 30-call parallel bursts on ShopBuy, Spin, every claim, Release and Fuse; made-up and replayed capture tokens. Nothing for nothing, every burst paid once, no server error.
+- **Kid (live), fixed.** (1) The second tap of a mash on Claim, Pay or a menu row landed on the panel's dim and closed the panel: every dim now ignores a tap within `Panels.StrayTapSeconds` (0.45) of the tap before it (`Builder.strayTap`). (2) Tap-again confirms were beaten by mashing (14 aliens fused): a tap inside `Config.ConfirmTapMinSeconds` (0.8) now restarts the wait, so only a tap after a pause confirms; the storage bay (2,500 Scrap) got the same ask. (3) Six fast taps bought three lures: `Shop.TapCooldownSeconds` 1.2. Re-checked live with real clicks: 8 fast clicks on Fuse only ask; Quests stays open under 4 fast Claims and 3 fast menu taps; one tap outside after a pause still closes; the bay asks, then spends.
+- **Bored player (live).** First input at about 7 s (5 s crash cinematic), first plate soon after, first catch and first Scrap (a Rare, +480) at about 77 s, then income ticking. No stretch over 10 s without a hint apart from the opener.
+- **Speedrunner (live).** The opener cannot be skipped (about 12 s until the camera is free); Menu, Shop and Aliens are hidden during the tutorial, so nothing can be opened out of order; dying before or during a catch recovers (the bar stays up for the 5 s the character is dead, then closes).
+- **Open.** The ship's Build button did nothing on two clicks before any plate was collected (no panel, no toast): not reproduced by me, needs a look. The capture bar stays open while the character is dead. Two "Infinite yield possible" warnings at client start (SoundHorn, CodexChanged: the client asks before the server has made them; harmless).
+

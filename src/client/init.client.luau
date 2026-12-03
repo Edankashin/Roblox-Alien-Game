@@ -702,6 +702,7 @@ local function performAction()
 			Toast.Show(Strings.TOAST_LAUNCH_CONFIRM, Theme.Colors.Featured)
 			return
 		elseif sinceAsk < Config.ConfirmTapMinSeconds then
+			launchAskedAt = os.clock() -- still mashing: the wait starts again, so only a tap after a pause confirms
 			return
 		end
 		launchAskedAt = -math.huge

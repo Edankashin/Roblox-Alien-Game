@@ -80,7 +80,7 @@ return {
 	FuseCallGapSeconds = 0.12, -- the client waits this long between FuseSpecies calls, under the server's FuseRatePerSecond
 	FuseRatePerSecond = 10, -- FuseSpecies calls the server allows per player per second (a burst of levels, not a flood)
 	FuseRetryWaitSeconds = 0.6, -- after a RateLimited answer the client waits this long and asks the same species again
-	ConfirmTapMinSeconds = 0.4, -- a tap-again confirm (Launch, Fuse all): the second tap counts from this long after the first (a double tap is one tap)
+	ConfirmTapMinSeconds = 0.8, -- a tap-again confirm (Launch, Fuse all, a storage bay): the confirming tap must come this long after the LAST tap, so mashing never confirms (the live kid fused 14 aliens at 0.4)
 	ConfirmTapMaxSeconds = 4, -- to this long after it; later it asks again
 	FuseRetries = 3, -- at most this many such retries per species before it gives up on it
 

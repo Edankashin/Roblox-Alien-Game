@@ -14,6 +14,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local UserInputService = game:GetService("UserInputService")
 local Theme = require(Shared:WaitForChild("Theme"))
 local BadgeFit = require(Shared:WaitForChild("BadgeFit"))
 local BlockMath = require(Shared:WaitForChild("BlockMath"))
@@ -2296,6 +2297,20 @@ end
 -- Keeps a full-size tap strip (`tap`, a child sized to its parent) at least Theme.TapMin px tall on a short screen, where a thin HUD
 -- plate (the ship bar is 22 px at iPhone SE) is too small to hit. `anchorY` says which edge stays put: 0 grows it downward, 1 upward,
 -- 0.5 both ways. The plate's look does not change; only the invisible strip does. Scale only, recomputed when the parent resizes.
+-- True when the tap being handled came within Panels.StrayTapSeconds of the tap before it. A panel's dim asks this before it
+-- closes: the second tap of a mash on Claim or Pay lands on the dim once the button has moved or gone, and the panel vanished
+-- under a child's finger (the live kid, 2026-12-02). A lone, deliberate tap outside the panel still closes it.
+local lastTapAt, previousTapAt = -math.huge, -math.huge
+UserInputService.InputBegan:Connect(function(input: InputObject)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		previousTapAt = lastTapAt
+		lastTapAt = os.clock()
+	end
+end)
+function Builder.strayTap(): boolean
+	return lastTapAt - previousTapAt < Panels.StrayTapSeconds
+end
+
 function Builder.growTap(tap: GuiObject, anchorY: number)
 	local parent = tap.Parent
 	if not parent or not parent:IsA("GuiObject") then
