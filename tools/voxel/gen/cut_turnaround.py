@@ -1,11 +1,25 @@
 """Cut the five Turnaround figures (Front, 3/4 Right, Side, Back, 3/4 Left) from a 1254 px concept sheet of the standard layout, drop the
-panel background and the ground shadow, upscale 4x. python3 -I cut_turnaround.py SHEET.jpg OUTDIR  -> OUTDIR/turn_<name>.png, turn_contact.jpg"""
+panel background and the ground shadow, upscale 4x. python3 -I cut_turnaround.py SHEET.jpg OUTDIR [auto]  -> OUTDIR/turn_<name>.png, turn_contact.jpg"""
 import sys, os, numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 sheet, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
 A = np.array(Image.open(sheet).convert("RGB")).astype(int)
 boxes = {"front": (12, 975, 152, 1152), "q3right": (160, 975, 300, 1152), "side": (288, 975, 408, 1152), "back": (402, 975, 522, 1152), "q3left": (516, 975, 650, 1152)}
+# figure boxes from the sheet itself: columns of the row strip with no figure pixels are gaps; the four widest gaps split the five figures
+strip = A[975:1152, 5:655]; sbg = np.median(np.concatenate([strip[0], strip[-1]]), 0); sfg = np.sqrt(((strip - sbg) ** 2).sum(-1)) > 40
+cols = ndi.binary_opening(sfg, iterations=1)[:150].sum(0) > 1   # upper part only, so ground shadows do not bridge the gaps
+gaps = []; x = 0
+while x < len(cols):
+    if not cols[x]:
+        e = x
+        while e < len(cols) and not cols[e]: e += 1
+        if x > 20 and e < len(cols) - 20: gaps.append((e - x, (x + e) // 2))
+        x = e
+    else: x += 1
+if len(gaps) >= 4 and len(sys.argv) > 3 and sys.argv[3] == 'auto':   # opt-in: the fixed boxes suit most sheets
+    cuts = sorted(c for _, c in sorted(gaps, reverse=True)[:4]); edges = [0] + cuts + [len(cols)]
+    boxes = {n: (5 + edges[i], 975, 5 + edges[i + 1], 1152) for i, n in enumerate(boxes)}
 ims = []
 for n, (x0, y0, x1, y1) in boxes.items():
     c = A[y0:y1, x0:x1]; bg = np.median(np.concatenate([c[0], c[-1], c[:, 0], c[:, -1]]), 0)
