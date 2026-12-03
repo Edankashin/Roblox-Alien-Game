@@ -478,6 +478,24 @@ function CameraDirector.CrashLanding(onDone: (() -> ())?)
 
 		cam.CameraType = Enum.CameraType.Scriptable
 		cam.CFrame = CFrame.lookAt(start, at)
+		-- Skip (Ethan, 2026-12-02): the button appears after Cinematics.SkipAfterSeconds and hands the camera straight back.
+		CinematicBars.Show(false, function()
+			if generation ~= mine then
+				return
+			end
+			generation += 1
+			local tween = activeTween
+			activeTween = nil
+			if tween then
+				tween:Cancel()
+			end
+			release()
+		end)
+		task.delay(Cinematics.SkipAfterSeconds, function()
+			if generation == mine then
+				CinematicBars.ShowSkip()
+			end
+		end)
 		Toast.Banner(Strings.CRASH_LINE_1, Theme.Colors.Close, Config.CrashLineSeconds, "crash")
 		if not glide(mine, cam, seatCFrame, seconds, Enum.EasingDirection.In) then
 			return

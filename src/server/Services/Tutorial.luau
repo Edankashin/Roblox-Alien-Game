@@ -263,6 +263,12 @@ end
 -- All of these are no-ops once the tutorial is done or when the current step's trigger is another kind.
 
 -- Materials reports a collected node. Counts a collect step for that material.
+-- True while the profile's current step asks for this material (Materials pays a material's tutorialScrap only then).
+function Tutorial.WantsMaterial(profile: Types.Profile, materialId: string): boolean
+	local step = TutorialData.Steps[profile.tutorialStep]
+	return step ~= nil and step.trigger.kind == "collect" and step.trigger.material == materialId
+end
+
 function Tutorial.OnCollect(player: Player, materialId: string)
 	report(player, function(trigger: TutorialData.Trigger): boolean
 		return trigger.kind == "collect" and trigger.material == materialId

@@ -195,9 +195,17 @@ local function onCollectMaterial(player: Player, nodeId: any): (boolean, string?
 	end
 	local def = node.def
 	local materialId = node.materialId
+	local scrapPop = 0
 	PlayerData.Update(player, function(p)
 		p.inventory.keyMaterials[materialId] = (p.inventory.keyMaterials[materialId] or 0) + def.dropCount
+		if def.tutorialScrap and Tutorial.WantsMaterial(p, materialId) then
+			scrapPop = def.tutorialScrap
+			p.scrap += scrapPop
+		end
 	end)
+	if scrapPop > 0 then
+		Net.event("ScrapChanged"):FireClient(player, profile.scrap)
+	end
 	take(node)
 	Net.event("InventoryChanged"):FireClient(player, profile.inventory)
 	Net.event("MaterialCollected"):FireClient(player, materialId, def.dropCount)

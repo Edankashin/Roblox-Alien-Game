@@ -11,11 +11,12 @@ export type KeyMaterialDef = {
 	nodes: number,
 	color: string,
 	shape: "Ball" | "Block" | "Cylinder",
+	tutorialScrap: number?, -- Scrap paid with each pickup while the player is still on the tutorial step that asks for it (Ethan, 2026-12-02: the first reward at about 20 s, not at the first catch); nothing after that, so a node is not a Scrap farm
 	glows: boolean?, -- Neon material, so a node reads in a dark cave or under the canopy
 }
 
 local list: { [string]: KeyMaterialDef } = {
-	WreckPlate = { name = "Wreck Plate", world = 1, biome = "Meadow", condition = "Any", dropCount = 1, respawnSeconds = 30, nodes = 6, color = "8A9BA8", shape = "Block" },
+	WreckPlate = { name = "Wreck Plate", world = 1, biome = "Meadow", condition = "Any", dropCount = 1, respawnSeconds = 30, nodes = 6, color = "8A9BA8", shape = "Block", tutorialScrap = 20 },
 	-- Glowroot: a deep green, not 9BE564: the pale lime Neon bloomed to a flat pale-yellow disc at night (Mac job 58, 2026-10-22)
 	Glowroot = { name = "Glowroot", world = 1, biome = "Forest", condition = "Any", dropCount = 1, respawnSeconds = 120, nodes = 4, color = "2FB85A", shape = "Cylinder", glows = true },
 	CaveCrystal = { name = "Cave Crystal", world = 1, biome = "Cave", condition = "Night", dropCount = 1, respawnSeconds = 180, nodes = 3, color = "68C9FE", shape = "Ball", glows = true },

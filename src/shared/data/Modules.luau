@@ -9,7 +9,7 @@ local Worlds: { [number]: { ModuleDef } } = {
 	-- one session a day launches on about day 5 at 30 min, day 6 at 45 min, day 10 at 20 min. Freebies are under 3% of the
 	-- Scrap; the gates resting and offline time cannot pay are the night crystals, the rain shards and the Warden.
 	[1] = {
-		{ id = "HullFrame", name = "Hull Frame", scrap = 60, keyMaterial = "WreckPlate", keyCount = 3, assemblySeconds = 60, job = "Build", weight = 0.10 },
+		{ id = "HullFrame", name = "Hull Frame", scrap = 60, keyMaterial = "WreckPlate", keyCount = 3, assemblySeconds = 30, job = "Build", weight = 0.10 },
 		{ id = "Thrusters", name = "Thrusters", scrap = 2000, keyMaterial = "Glowroot", keyCount = 4, assemblySeconds = 420, job = "Build", weight = 0.15, unlocksSlots = 2 },
 		{ id = "LifePod", name = "Life Pod", scrap = 45000, keyMaterial = "CaveCrystal", keyCount = 9, assemblySeconds = 3600, job = "Spark", weight = 0.20 },
 		{ id = "NavArray", name = "Nav Array", scrap = 180000, keyMaterial = "StormShard", keyCount = 12, assemblySeconds = 7200, job = "Spark", weight = 0.25, unlocksSlots = 3 },
