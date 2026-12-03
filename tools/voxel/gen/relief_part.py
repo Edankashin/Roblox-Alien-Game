@@ -22,12 +22,19 @@ strip_h = int(np.ceil((by1 - by0) * 2.0)) + 8; strip = np.zeros((strip_h, T, 3),
 crop = np.array(Image.fromarray(ref[by0:by1, bx0:bx1]).resize((int((bx1 - bx0) * S2), int((by1 - by0) * S2)), Image.NEAREST)); strip[4:4 + crop.shape[0], 4:4 + crop.shape[1]] = crop
 Hn = tex.shape[0] + strip_h
 def uv_of(sx, sy): return [(4 + (sx - bx0) * S2) / T, 1 - (tex.shape[0] + 4 + (sy - by0) * S2) / Hn]
+# depth per blob: the median depth of the old triangles under it; a blob with none borrows the depth of the nearest blob that has some
+blobs = []
 for k in range(1, n + 1):
     m = lab == k
     if m.sum() < 60: continue
-    # the depth the old part had here: median depth of old triangles under this blob, else of all old part triangles
     ys, xs = np.where(m); sel = inbox & (px.mean(1) >= xs.min()) & (px.mean(1) <= xs.max()) & (py.mean(1) >= ys.min()) & (py.mean(1) <= ys.max())
-    z0 = float(np.median(zz[sel])) if sel.sum() > 5 else float(np.median(zz[inbox])) if inbox.any() else 0.0
+    blobs.append([m, ys, xs, float(np.median(zz[sel])) if sel.sum() > 20 else None, (xs.mean(), ys.mean())])
+known = [bl for bl in blobs if bl[3] is not None]
+for bl in blobs:
+    if bl[3] is None:
+        bl[3] = min(known, key=lambda o: (o[4][0] - bl[4][0]) ** 2 + (o[4][1] - bl[4][1]) ** 2)[3] if known else float(np.median(zz[inbox])) if inbox.any() else 0.0
+for m, ys, xs, z0, _ in blobs:
+    print("blob", int(m.sum()), "px at depth %.3f" % z0)
     for gy in range(ys.min(), ys.max() + 1, cell):
         for gx in range(xs.min(), xs.max() + 1, cell):
             if not m[min(gy + cell // 2, R.shape[0] - 1), min(gx + cell // 2, R.shape[1] - 1)]: continue
