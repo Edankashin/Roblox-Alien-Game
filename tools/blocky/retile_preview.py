@@ -29,7 +29,7 @@ CROPS = {"GrassTop": (0, 330, 60, 370), "GrassSide": (440, 110, 560, 190), "Dirt
          "Stone": (80, 427, 165, 467), "Rock": (633, 173, 733, 267), "Water": (830, 380, 930, 430)}
 # colours read off those crops (median-cut of each crop, then nudged to the nearest clean hex)
 SAMPLED = {
-    "grass": {"base": "4A9A38", "dark": "2F6B2E", "lime": "A8E03C", "lime2": "82A628", "flowerY": "F8D840", "flowerP": "FC81D1"},
+    "grass": {"base": "4A9A38", "soft": "58A840", "shade": "3E8A32", "dark": "2F6B2E", "lime": "A8E03C", "lime2": "82A628", "flowerY": "F8D840"},
     "earth": {"base": "9A5A3A", "dark": "5E3A38", "deep": "83482F", "orange": "C8683A", "purple": "7A6AA8"},
     "brick": {"base": "FBB074", "light": "FFC692", "dark": "E28E50", "mortar": "8A4A2E"},
     "stone": {"base": "8C86B8", "light": "A8A2D2", "dim": "7C76A8", "joint": "55507F"},
@@ -58,22 +58,16 @@ def pick(seed, c, r, table):
 
 # each painter: (column, row from the top) -> (hex, shade steps, grout weight)
 def grass_top(c, r):
+    """Round 3, calm: a mid emerald base (about 60 percent), soft clumps a shade lighter or darker, no flower cell (see below)."""
     g = SAMPLED["grass"]
     c, r = c % N, r % N
-    # clumps: a cell and its neighbour to the west and north share a draw, so the light and dark cells come in twos and threes
-    v = 0.5 * h(501, c, r) + 0.25 * h(501, c - 1, r) + 0.25 * h(501, c, r - 1)
-    col = g["lime"] if v > 0.63 else (g["dark"] if v < 0.36 else g["base"])
-    if col == g["lime"] and h(503, c, r) < 0.3:
-        col = g["lime2"]
-    cells = sorted(((h(505, a, b), a, b) for a in range(N) for b in range(N)))
-    if (c, r) == cells[0][1:]:
-        col = g["flowerY"]
-    elif (c, r) == cells[1][1:]:
-        col = g["flowerP"]
+    v = 0.65 * W.pnoise(501, c, r, 4) + 0.35 * h(503, c, r)
+    col = g["soft"] if v > 0.705 else (g["shade"] if v < 0.54 else g["base"])
+    # no flower cell: one in 64 repeated every 2 studs reads as a polka-dot grid at 8 x 8 (the checked repetition), so the flowers are props
     return col, 0.0, 0.6
 
 
-def earth_cell(c, r, dim=False):
+def earth_cell(c, r, purple=True):
     e = SAMPLED["earth"]
     c, r = c % N, r % N
     x = 0.6 * h(511, c // 2, r // 2) + 0.4 * h(513, c, r)      # blocks of two cells with their own shade, a little noise on top
@@ -81,7 +75,7 @@ def earth_cell(c, r, dim=False):
         return e["dark"]
     if x < 0.34:
         return e["deep"]
-    if x > 0.90 and h(515, c, r) < 0.5:
+    if purple and x > 0.90 and h(515, c, r) < 0.5:
         return e["purple"]
     if x > 0.74:
         return e["orange"]
@@ -100,7 +94,7 @@ def grass_side(c, r):
         return (g["base"] if h(529, c, r) < 0.7 else g["lime2"]), 0.0, 0.6
     if r <= depth + hang:
         return (g["dark"] if r == depth + hang else g["base"]), 0.0, 0.6
-    return earth_cell(c, r), 0.0, 0.8
+    return earth_cell(c, r, False), 0.0, 0.8
 
 
 def dirt(c, r):
@@ -218,6 +212,12 @@ def sheet():
             out.paste(img, (x, y + label))
             draw.text((x, y + 4), "%s %s" % (key, name), fill=(20, 20, 20))
     out.save(OUT / "sheet.jpg", quality=72, optimize=True)
+    img = Image.open(OUT / "GrassTop.png").convert("RGB")      # the repetition check: GrassTop 8 x 8, 16 studs a side
+    big = Image.new("RGB", (SIZE * 8, SIZE * 8))
+    for a in range(8):
+        for b in range(8):
+            big.paste(img, (a * SIZE, b * SIZE))
+    big.resize((SIZE * 8 * 2, SIZE * 8 * 2), Image.NEAREST).save(OUT / "GrassTop_8x8.jpg", quality=80)
 
 
 def main() -> int:

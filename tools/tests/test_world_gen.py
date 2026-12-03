@@ -180,6 +180,31 @@ class Worlds(unittest.TestCase):
         self.assertGreaterEqual(len(gen(1)[0].falls), 1)
 
 
+class VerdantCascade(unittest.TestCase):
+    """B64's terrain pass: the waterfall terrace on the east face of World 1's plateau north of the river (camera at (-50, 124) looking west):
+    a rise of 12 studs, three stepped pools (water at 11.75, 7.75 and 3.75) joined by water faces, ending in the river by the pond, climbable
+    by a ramp path, everything still reachable."""
+
+    def test_the_rise_the_pools_and_the_falls(self):
+        world = gen(1)[0]
+        self.assertEqual(world.height(-90, 124), 12)
+        levels = sorted({world.water[world.index_at(x, 120)] for x in (-88, -68, -60)}, reverse=True)
+        self.assertEqual(levels, [11.75, 7.75, 3.75])
+        falls = [f for f in world.falls if -80 < f[0] < -50 and f[1] > 110]
+        self.assertEqual(sorted((f[3], f[4]) for f in falls), [(-0.25, 3.75), (3.75, 7.75), (7.75, 11.75)])
+        self.assertTrue(any(p[0] == "LilyPad" and p[2] in (11.75, 7.75, 3.75) for p in world.props))
+
+    def test_the_top_is_climbed_by_a_ramp_on_foot_and_the_fringe_is_planted(self):
+        world = gen(1)[0]
+        walk = G.reach(world, (0.0, 0.0), G.WALK)
+        for x, z in ((-90, 120), (-96, 124), (-100, 124)):
+            self.assertTrue(walk[world.index_at(x, z)], (x, z))
+        self.assertEqual(G.check_world(world, gen(1)[4]), [])
+        edge = [p for p in world.props if p[0] in ("SpiralFern", "Bush", "VineArch") and -112 < p[1] < -72 and 110 < p[3] < 130]
+        self.assertGreaterEqual(len(edge), 8)
+        self.assertLessEqual(gen(1)[4]["scatter"], world.kit["budgets"]["scatter"])
+
+
 class NeonNexusPilot(unittest.TestCase):
     """World 3, Neon Nexus: the pilot district (world3.json). Checked like the other worlds (committed Luau, budgets, reach, no traps) plus its
     keepClear, its rooftop parkour (gaps and climbs a jump clears) and that it is still not a playable place."""
