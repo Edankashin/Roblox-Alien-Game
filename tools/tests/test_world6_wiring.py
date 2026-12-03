@@ -20,8 +20,8 @@ G = importlib.util.module_from_spec(_G)
 _G.loader.exec_module(G)  # type: ignore[union-attr]
 
 DATA = ROOT / "src/shared/data"
-FAMILY = {"LollipopTree", "LollipopTreeB", "CandyCaneArch", "CloudPuff", "MusicBox", "StarLamp", "GumdropRock", "GumdropRockMint", "GumdropRockLilac", "RibbonPost", "MoonSwing"}
-NOTES = ("LollipopTree", "CandyCaneArch", "CloudPuff", "MusicBox", "StarLamp", "GumdropRock", "RibbonPost", "MoonSwing")
+FAMILY = {"SkyCrescent", "SkyStar", "RainbowArc", "LollipopTree", "LollipopTreeB", "CandyCaneArch", "CloudPuff", "MusicBox", "StarLamp", "GumdropRock", "GumdropRockMint", "GumdropRockLilac", "RibbonPost", "MoonSwing"}
+NOTES = ("SkyCrescent", "SkyStar", "RainbowArc", "LollipopTree", "CandyCaneArch", "CloudPuff", "MusicBox", "StarLamp", "GumdropRock", "RibbonPost", "MoonSwing")
 _cache: list = []
 
 
@@ -57,14 +57,12 @@ class Dreamdrift(unittest.TestCase):
         self.assertIsNotNone(world.water[world.index_at(-20, -50)])            # mist between the pads
         self.assertEqual(h(8 + 40, -72), -2)                                    # the sea's outer ring...
         self.assertLessEqual(min(h(8 + d, -72 - 20) for d in range(-4, 6, 2)), -5)   # ...and the drop in its middle
-        top = lambda x, z: max(h(x + dx, z + dz) for dx in range(-6, 8, 2) for dz in range(-6, 8, 2))
-        self.assertEqual([top(10, 74), top(58, 82), top(-24, 78)], [8, 6, 10])  # the three floating islands (a stair path is cut into each)
-        self.assertIsNotNone(world.water[world.index_at(24, 66)])   # in a mist moat
+        self.assertIsNotNone(world.water[world.index_at(24, 66)])   # the mist pool under Moon Isle
         self.assertEqual(h(80, 18), -1)                                         # the music box mound
         self.assertLessEqual(h(80, 18 + 30), -3)                                # in its bowl
         self.assertGreaterEqual(len(world.falls), 3)                            # the candy cascade
         names = {n for n, _, _ in world.desc["landmarks"]}
-        self.assertTrue({"CandySummit", "MoonIsle", "SkyGarden", "StarIsle", "CloudPlaza", "MusicBox"} <= names)
+        self.assertTrue({"CandySummit", "CloudPlaza", "MusicBox"} <= names)
 
     def test_every_island_and_region_is_reachable_on_foot(self):
         world = gen()[0]
@@ -73,8 +71,33 @@ class Dreamdrift(unittest.TestCase):
             self.assertTrue(walk[world.index_at(x, z)], name)
         for s in world.spots:
             self.assertTrue(walk[world.index_at(s["x"], s["z"])], s["id"])
+        self.assertEqual(G.float_problems(world), [])
         paths = [f for f in world.desc["features"] if f["type"] == "path"]
-        self.assertGreaterEqual(len(paths), 6)
+        self.assertGreaterEqual(len(paths), 5)
+
+    def test_floating_isles_hang_in_the_air_and_are_reachable(self):
+        world = gen()[0]
+        tops = {f["id"]: f["top"] for f in world.floats}
+        self.assertGreaterEqual(len(tops), 7)                                   # three isles and five small cloud isles
+        self.assertTrue(all(10 <= v <= 24 for v in tops.values()), tops)
+        self.assertEqual((tops["MoonIsle"], tops["SkyGarden"], tops["StarIsle"]), (14, 18, 22))
+        for f in world.floats:
+            under = [s for s in world.solids[f["solid"] + 1:] if abs((s[0] + s[3]) / 2 - f["x"]) < 0.01 and abs((s[2] + s[5]) / 2 - f["z"]) < 0.01 and s[7] == 0][:5]
+            self.assertGreaterEqual(len(under), 3)
+            self.assertGreaterEqual(min(s[1] for s in under), 4)                  # air from the lowest tier down to the ground
+        self.assertEqual(G.float_problems(world), [])
+        links = [f for f in world.desc["features"] if f["type"] == "link"]
+        self.assertGreaterEqual(len(links), 8)
+        sky = {p[0] for p in world.props}
+        self.assertTrue({"RainbowArc", "SkyCrescent", "SkyStar"} <= sky)
+        self.assertGreaterEqual(sum(1 for p in world.props if p[0] == "SkyStar"), 6)
+        self.assertEqual(sum(1 for p in world.props if p[0] == "RainbowArc"), 2)
+        recipes = world.kit["recipes"]
+        for name in ("SkyCrescent", "SkyStar"):
+            self.assertTrue(any(b.get("neon") for b in recipes[name]["boxes"]))
+        for name in ("SkyCrescent", "SkyStar", "RainbowArc"):
+            self.assertFalse(any(b.get("collide") for b in recipes[name]["boxes"]))
+        self.assertEqual(len({b["color"] for b in recipes["RainbowArc"]["boxes"]}), 5)
 
     def test_prop_kit_is_the_picture_kit(self):
         world = gen()[0]
@@ -99,7 +122,7 @@ class Dreamdrift(unittest.TestCase):
         kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
         kinds = kit["kinds"]
         ids = table("BlockTiles")["Ids"]
-        for name in ("cloudGround", "cloudBank", "cloudPuff", "candyPink", "candyMint", "dreamPath", "islandGrass", "boxPlum", "boxGold", "dreamLav", "noteGlow", "cloudMist", "candyFall"):
+        for name in ("cloudGround", "cloudBank", "cloudPuff", "candyPink", "candyMint", "dreamPath", "islandMint", "islandPeach", "boxPlum", "boxGold", "dreamLav", "noteGlow", "cloudMist", "candyFall"):
             for face in ("top", "side", "body"):
                 key = kinds[name][face]
                 self.assertTrue(key.startswith("Dream"), (name, key))
@@ -109,6 +132,17 @@ class Dreamdrift(unittest.TestCase):
             c = kinds[name]["color"]
             r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
             self.assertGreaterEqual(min(r, g, b), 150, name)        # light, pastel tops
+        # round 2: regions read apart from above: a mid lavender floor, white-pink pads, a deep violet-blue mist bed, cream-gold paths, a deep violet hollow
+        lum = lambda c: sum(int(c[i:i + 2], 16) for i in (0, 2, 4)) / 3
+        self.assertLess(lum(kinds["cloudGround"]["color"]), 205)
+        self.assertGreater(lum(kinds["cloudPuff"]["color"]), 235)
+        self.assertLess(lum(kinds["cloudBed"]["color"]), 150)
+        self.assertLess(lum(kinds["boxPlum"]["color"]), 120)
+        pr, pg, pb = (int(kinds["dreamPath"]["color"][i:i + 2], 16) for i in (0, 2, 4))
+        self.assertTrue(pr > pb + 50 and pg > pb + 40)                          # warm cream-gold
+        self.assertNotIn("islandGrass", kinds)                                  # no Verdant green and brown on the isles
+        for name in ("islandMint", "islandPeach"):
+            self.assertNotEqual(kinds[name]["sideColor"], kinds[name]["color"])      # candy-striped sides
         self.assertIn("cloudMist", kit["water"])
         self.assertIn("candyFall", kit["water"])
 
@@ -147,9 +181,11 @@ class Dreamdrift(unittest.TestCase):
         c = look["Atmosphere"]["Color"]
         r, g, b = c[1], c[2], c[3]   # the table reader numbers array items from 1
         self.assertTrue(r > 200 and b > g and r > g)                    # a pink-lavender haze
+        self.assertLess(look["Brightness"], 1.6)                        # eased in round 2: the floor no longer bleaches
+        self.assertLess(look["Bloom"]["Intensity"], 0.9)
         amb = look["OutdoorAmbient"]
         self.assertTrue(amb[3] > amb[2] and amb[1] > amb[2])            # lavender ambient
-        self.assertGreater(look["Bloom"]["Intensity"], 0.9)             # gentle glow
+        self.assertGreater(look["Bloom"]["Intensity"], 0.4)             # gentle glow
         self.assertGreater(look["Brightness"], 1.2)
 
     def test_mechanics_are_not_built(self):

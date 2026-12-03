@@ -1,5 +1,5 @@
 {
- "_doc": "World 6, Dreamdrift, PILOT district in block cells (tools/blocky/world_gen.py): 240 by 240 studs, +Z north, the camp at the origin, toward the concept picture 06_Dreamdrift.jpg and the pack's pastel palette. Candy Cliffs (north-west: a four-tier layer cake of pink, rose, mint and butter tiers 4 studs apart topping at 16 at (-84, 70), a cascade of aqua falls down its south-east face, a smaller peach and violet stack in the south-west at (-86, -42)), the Cloud Sea (south, centre (8, -72): three rings of pale mist down to -9, cloud pads standing out of it, a raised Cloud Plaza at (8, -72) joined to the shore by land strips), Music Box Hollow (east, (80, 18): a bowl in two steps to -6 round a mound, the Music Box tower with its glowing clef, dome, winding key and three gold gears on the rim), and three floating islands in mist moats (Moon Isle (10, 74) top 8 with a standing crescent and an observatory dome, Sky Garden (58, 82) top 6, Star Isle (-24, 78) top 10) joined by land strips (ribbon bridges) and stair paths so every one is reachable on foot. Paths run from the camp to each. Gravity flips, cloud bounce pads, musical puzzles and the cloud glider are NOT built: this is ground, water and props only. Not a playable place: data/Worlds.luau keeps World 6 unbuilt and only the local preview place (world6.project.json) loads WorldGen6.",
+ "_doc": "World 6, Dreamdrift, PILOT district in block cells (tools/blocky/world_gen.py): 240 by 240 studs, +Z north, the camp at the origin, toward the concept picture 06_Dreamdrift.jpg. Candy Cliffs (north-west: a four-tier layer cake topping at 16 at (-84, 70), aqua falls down its south-east face, a smaller stack at (-86, -42)), the Cloud Sea (south, centre (8, -72): rings of deep violet-blue mist, white-pink cloud pads, a Cloud Plaza joined by a cream causeway), Music Box Hollow (east, (80, 18): a deep violet bowl round a mound with the Music Box tower, key and gears), and eight FLOATING isles raised 10 to 22 studs with nothing under them (`float` features: Moon Isle (10, 76) top 14, Sky Garden (58, 84) top 18, Star Isle (-24, 80) top 22, Cloud Isles A (36, 76) 14, B (58, 52) 12, C (-52, 92) 20, D (96, 40) 16, E (-12, 50) 10), reached by cloud-step stairs and ribbon bridges (`link` features) from a stair road at (10, 34); rainbow arcs between two pairs of isles, a big crescent moon and stars hung high. Gravity flips, cloud bounce pads, musical puzzles and the cloud glider are NOT built. Not a playable place: data/Worlds.luau keeps World 6 unbuilt and only the local preview place (world6.project.json) loads WorldGen6.",
  "world": 6,
  "seed": 20261206,
  "size": 240,
@@ -16,21 +16,6 @@
    "CandySummit",
    -84,
    70
-  ],
-  [
-   "MoonIsle",
-   10,
-   74
-  ],
-  [
-   "SkyGarden",
-   58,
-   82
-  ],
-  [
-   "StarIsle",
-   -24,
-   78
   ],
   [
    "CloudPads",
@@ -63,16 +48,6 @@
    80,
    18,
    14
-  ],
-  [
-   2,
-   82,
-   12
-  ],
-  [
-   18,
-   68,
-   7
   ]
  ],
  "base": {
@@ -579,82 +554,260 @@
    "shoreH": 0
   },
   {
-   "type": "carve",
-   "shape": {
-    "type": "circle",
-    "x": 10,
-    "z": 74,
-    "r": 12,
-    "wobble": 1.5
-   },
-   "h": 8,
-   "kind": "islandGrass",
-   "dry": true
+   "type": "float",
+   "id": "MoonIsle",
+   "x": 10,
+   "z": 76,
+   "r": 11,
+   "top": 14,
+   "kind": "islandMint",
+   "under": [
+    "dreamPink",
+    "dreamViolet"
+   ],
+   "tiers": 5,
+   "tier": 1.6
   },
   {
-   "type": "carve",
-   "shape": {
-    "type": "circle",
-    "x": 58,
-    "z": 82,
-    "r": 10,
-    "wobble": 1.5
-   },
-   "h": 6,
-   "kind": "islandGrass",
-   "dry": true
+   "type": "float",
+   "id": "SkyGarden",
+   "x": 58,
+   "z": 84,
+   "r": 9,
+   "top": 18,
+   "kind": "islandPeach",
+   "under": [
+    "dreamViolet",
+    "dreamPink"
+   ],
+   "tiers": 5,
+   "tier": 1.6
   },
   {
-   "type": "carve",
-   "shape": {
-    "type": "circle",
-    "x": -24,
-    "z": 78,
-    "r": 8,
-    "wobble": 1.5
-   },
-   "h": 10,
-   "kind": "islandGrass",
-   "dry": true
+   "type": "float",
+   "id": "StarIsle",
+   "x": -24,
+   "z": 80,
+   "r": 7,
+   "top": 22,
+   "kind": "islandMint",
+   "under": [
+    "dreamViolet",
+    "dreamPink"
+   ],
+   "tiers": 5,
+   "tier": 1.6
   },
   {
-   "type": "carve",
-   "shape": {
-    "type": "rect",
-    "x0": 7,
-    "z0": 46,
-    "x1": 13,
-    "z1": 62
-   },
-   "h": 0,
-   "kind": "dreamPath",
-   "dry": true
+   "type": "float",
+   "id": "CloudIsleA",
+   "x": 36,
+   "z": 76,
+   "r": 5,
+   "top": 14,
+   "kind": "cloudPuff",
+   "under": [
+    "cloudPink",
+    "cloudPuff"
+   ],
+   "tiers": 3,
+   "tier": 1.6
   },
   {
-   "type": "carve",
-   "shape": {
-    "type": "rect",
-    "x0": 22,
-    "z0": 71,
-    "x1": 48,
-    "z1": 77
-   },
-   "h": 0,
-   "kind": "dreamPath",
-   "dry": true
+   "type": "float",
+   "id": "CloudIsleB",
+   "x": 58,
+   "z": 52,
+   "r": 5,
+   "top": 12,
+   "kind": "cloudPink",
+   "under": [
+    "cloudPuff",
+    "cloudPink"
+   ],
+   "tiers": 3,
+   "tier": 1.6
   },
   {
-   "type": "carve",
-   "shape": {
-    "type": "rect",
-    "x0": -16,
-    "z0": 75,
-    "x1": -2,
-    "z1": 81
-   },
-   "h": 0,
-   "kind": "dreamPath",
-   "dry": true
+   "type": "float",
+   "id": "CloudIsleC",
+   "x": -52,
+   "z": 92,
+   "r": 5,
+   "top": 20,
+   "kind": "cloudPuff",
+   "under": [
+    "cloudPink",
+    "cloudPuff"
+   ],
+   "tiers": 3,
+   "tier": 1.6
+  },
+  {
+   "type": "float",
+   "id": "CloudIsleD",
+   "x": 96,
+   "z": 40,
+   "r": 5,
+   "top": 16,
+   "kind": "cloudPink",
+   "under": [
+    "cloudPuff",
+    "cloudPink"
+   ],
+   "tiers": 3,
+   "tier": 1.6
+  },
+  {
+   "type": "float",
+   "id": "CloudIsleE",
+   "x": -12,
+   "z": 50,
+   "r": 5,
+   "top": 12,
+   "kind": "cloudPuff",
+   "under": [
+    "cloudPink",
+    "cloudPuff"
+   ],
+   "tiers": 3,
+   "tier": 1.6
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     10,
+     34,
+     0
+    ],
+    [
+     10,
+     62,
+     14
+    ]
+   ],
+   "width": 5,
+   "kind": "dreamPath"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     21,
+     76,
+     14
+    ],
+    [
+     31,
+     76,
+     14
+    ]
+   ],
+   "width": 5,
+   "kind": "dreamPath"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     41,
+     76,
+     14
+    ],
+    [
+     49,
+     84,
+     18
+    ]
+   ],
+   "width": 5,
+   "kind": "dreamPath"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     -1,
+     76,
+     14
+    ],
+    [
+     -17,
+     80,
+     22
+    ]
+   ],
+   "width": 5,
+   "kind": "dreamPath"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     58,
+     75,
+     18
+    ],
+    [
+     58,
+     57,
+     12
+    ]
+   ],
+   "width": 5,
+   "kind": "dreamPath"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     63,
+     52,
+     12
+    ],
+    [
+     91,
+     40,
+     16
+    ]
+   ],
+   "width": 5,
+   "kind": "dreamPath"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     -31,
+     80,
+     22
+    ],
+    [
+     -47,
+     90,
+     20
+    ]
+   ],
+   "width": 5,
+   "kind": "dreamPath"
+  },
+  {
+   "type": "link",
+   "pts": [
+    [
+     -12,
+     55,
+     12
+    ],
+    [
+     -3,
+     72,
+     14
+    ]
+   ],
+   "width": 5,
+   "kind": "dreamPath"
   },
   {
    "type": "river",
@@ -736,20 +889,12 @@
      14
     ],
     [
-     2,
-     40
-    ],
-    [
-     8,
-     56
+     4,
+     26
     ],
     [
      10,
-     66
-    ],
-    [
-     10,
-     74
+     34
     ]
    ],
    "width": 5,
@@ -798,54 +943,6 @@
     [
      8,
      -26
-    ]
-   ],
-   "width": 5,
-   "kind": "dreamPath",
-   "slope": 0.45
-  },
-  {
-   "type": "path",
-   "pts": [
-    [
-     10,
-     74
-    ],
-    [
-     26,
-     74
-    ],
-    [
-     44,
-     76
-    ],
-    [
-     58,
-     82
-    ]
-   ],
-   "width": 5,
-   "kind": "dreamPath",
-   "slope": 0.45
-  },
-  {
-   "type": "path",
-   "pts": [
-    [
-     10,
-     74
-    ],
-    [
-     -4,
-     78
-    ],
-    [
-     -14,
-     78
-    ],
-    [
-     -24,
-     78
     ]
    ],
    "width": 5,
@@ -1716,49 +1813,9 @@
      "onGround": true
     },
     {
-     "x0": -1.6,
+     "x0": 0.1,
      "z0": 81.2,
-     "x1": 5.6,
-     "z1": 82.8,
-     "y0": 10.0,
-     "y1": 11.5,
-     "kind": "dreamGold",
-     "walk": false
-    },
-    {
-     "x0": -3.95,
-     "z0": 81.2,
-     "x1": 7.95,
-     "z1": 82.8,
-     "y0": 11.5,
-     "y1": 13.0,
-     "kind": "dreamGold",
-     "walk": false
-    },
-    {
-     "x0": -5.31,
-     "z0": 81.2,
-     "x1": 0.94,
-     "z1": 82.8,
-     "y0": 13.0,
-     "y1": 14.5,
-     "kind": "dreamGold",
-     "walk": false
-    },
-    {
-     "x0": -6.18,
-     "z0": 81.2,
-     "x1": -0.64,
-     "z1": 82.8,
-     "y0": 14.5,
-     "y1": 16.0,
-     "kind": "dreamGold",
-     "walk": false
-    },
-    {
-     "x0": -6.71,
-     "z0": 81.2,
-     "x1": -1.54,
+     "x1": 5.9,
      "z1": 82.8,
      "y0": 16.0,
      "y1": 17.5,
@@ -1766,9 +1823,9 @@
      "walk": false
     },
     {
-     "x0": -6.97,
+     "x0": -1.68,
      "z0": 81.2,
-     "x1": -2.04,
+     "x1": 3.17,
      "z1": 82.8,
      "y0": 17.5,
      "y1": 19.0,
@@ -1776,9 +1833,9 @@
      "walk": false
     },
     {
-     "x0": -6.97,
+     "x0": -2.56,
      "z0": 81.2,
-     "x1": -2.2,
+     "x1": 1.34,
      "z1": 82.8,
      "y0": 19.0,
      "y1": 20.5,
@@ -1786,9 +1843,9 @@
      "walk": false
     },
     {
-     "x0": -6.71,
+     "x0": -2.95,
      "z0": 81.2,
-     "x1": -2.06,
+     "x1": 0.59,
      "z1": 82.8,
      "y0": 20.5,
      "y1": 22.0,
@@ -1796,9 +1853,9 @@
      "walk": false
     },
     {
-     "x0": -6.18,
+     "x0": -2.95,
      "z0": 81.2,
-     "x1": -1.59,
+     "x1": 0.4,
      "z1": 82.8,
      "y0": 22.0,
      "y1": 23.5,
@@ -1806,9 +1863,9 @@
      "walk": false
     },
     {
-     "x0": -5.31,
+     "x0": -2.56,
      "z0": 81.2,
-     "x1": -0.71,
+     "x1": 0.69,
      "z1": 82.8,
      "y0": 23.5,
      "y1": 25.0,
@@ -1816,9 +1873,9 @@
      "walk": false
     },
     {
-     "x0": -3.95,
+     "x0": -1.68,
      "z0": 81.2,
-     "x1": 0.8,
+     "x1": 1.58,
      "z1": 82.8,
      "y0": 25.0,
      "y1": 26.5,
@@ -1826,9 +1883,9 @@
      "walk": false
     },
     {
-     "x0": -1.6,
+     "x0": 0.1,
      "z0": 81.2,
-     "x1": 5.6,
+     "x1": 4.01,
      "z1": 82.8,
      "y0": 26.5,
      "y1": 28.0,
@@ -1836,142 +1893,142 @@
      "walk": false
     },
     {
-     "x0": -1.0,
+     "x0": 0.0,
      "z0": 79.0,
-     "x1": 5.0,
+     "x1": 6.0,
      "z1": 85.0,
-     "y0": 8,
-     "y1": 10.0,
+     "y0": 14,
+     "y1": 16.0,
      "kind": "dreamLav",
      "walk": false
     },
     {
-     "x0": 6.8,
+     "x0": 7.8,
      "z0": 81.6,
-     "x1": 9.2,
+     "x1": 10.2,
      "z1": 82.4,
-     "y0": 19.6,
-     "y1": 20.4,
+     "y0": 22.6,
+     "y1": 23.4,
      "kind": "starGlow",
      "walk": false
     },
     {
-     "x0": 7.6,
+     "x0": 8.6,
      "z0": 81.6,
-     "x1": 8.4,
+     "x1": 9.4,
      "z1": 82.4,
-     "y0": 18.8,
-     "y1": 21.2,
+     "y0": 21.8,
+     "y1": 24.2,
      "kind": "starGlow",
      "walk": false
     },
     {
-     "x0": -4.2,
+     "x0": -3.2,
      "z0": 81.6,
-     "x1": -1.8,
+     "x1": -0.8,
      "z1": 82.4,
-     "y0": 24.6,
-     "y1": 25.4,
+     "y0": 25.6,
+     "y1": 26.4,
      "kind": "starGlow",
      "walk": false
     },
     {
-     "x0": -3.4,
+     "x0": -2.4,
      "z0": 81.6,
-     "x1": -2.6,
+     "x1": -1.6,
      "z1": 82.4,
-     "y0": 23.8,
-     "y1": 26.2,
+     "y0": 24.8,
+     "y1": 27.2,
      "kind": "starGlow",
      "walk": false
     },
     {
-     "x0": 3.8,
+     "x0": 4.8,
      "z0": 81.6,
-     "x1": 6.2,
+     "x1": 7.2,
      "z1": 82.4,
-     "y0": 28.1,
-     "y1": 28.9,
+     "y0": 28.6,
+     "y1": 29.4,
      "kind": "starGlow",
      "walk": false
     },
     {
-     "x0": 4.6,
+     "x0": 5.6,
      "z0": 81.6,
-     "x1": 5.4,
+     "x1": 6.4,
      "z1": 82.4,
-     "y0": 27.3,
-     "y1": 29.7,
+     "y0": 27.8,
+     "y1": 30.2,
      "kind": "starGlow",
      "walk": false
     },
     {
-     "x0": 14.5,
-     "z0": 64.5,
-     "x1": 21.5,
-     "z1": 71.5,
-     "y0": 8,
-     "y1": 13,
+     "x0": 12.5,
+     "z0": 66.5,
+     "x1": 19.5,
+     "z1": 73.5,
+     "y0": 14,
+     "y1": 19,
      "kind": "dreamCream",
      "walk": false
     },
     {
-     "x0": 14.2,
-     "z0": 64.2,
-     "x1": 21.8,
-     "z1": 71.8,
-     "y0": 13,
-     "y1": 13.8,
+     "x0": 12.2,
+     "z0": 66.2,
+     "x1": 19.8,
+     "z1": 73.8,
+     "y0": 19,
+     "y1": 19.8,
      "kind": "dreamGold",
      "walk": false
     },
     {
-     "x0": 14.9,
-     "z0": 64.9,
-     "x1": 21.1,
-     "z1": 71.1,
-     "y0": 13.8,
-     "y1": 15.0,
+     "x0": 12.9,
+     "z0": 66.9,
+     "x1": 19.1,
+     "z1": 73.1,
+     "y0": 19.8,
+     "y1": 21.0,
      "kind": "dreamLav",
      "walk": false
     },
     {
-     "x0": 15.6,
-     "z0": 65.6,
-     "x1": 20.4,
-     "z1": 70.4,
-     "y0": 15.0,
-     "y1": 16.2,
+     "x0": 13.6,
+     "z0": 67.6,
+     "x1": 18.4,
+     "z1": 72.4,
+     "y0": 21.0,
+     "y1": 22.2,
      "kind": "dreamViolet",
      "walk": false
     },
     {
-     "x0": 16.4,
-     "z0": 66.4,
-     "x1": 19.6,
-     "z1": 69.6,
-     "y0": 16.2,
-     "y1": 17.4,
+     "x0": 14.4,
+     "z0": 68.4,
+     "x1": 17.6,
+     "z1": 71.6,
+     "y0": 22.2,
+     "y1": 23.4,
      "kind": "dreamLav",
      "walk": false
     },
     {
-     "x0": 17.2,
-     "z0": 67.2,
-     "x1": 18.8,
-     "z1": 68.8,
-     "y0": 17.4,
-     "y1": 18.6,
+     "x0": 15.2,
+     "z0": 69.2,
+     "x1": 16.8,
+     "z1": 70.8,
+     "y0": 23.4,
+     "y1": 24.6,
      "kind": "dreamGold",
      "walk": false
     },
     {
-     "x0": 17.3,
-     "z0": 71.5,
-     "x1": 18.7,
-     "z1": 71.9,
-     "y0": 14.2,
-     "y1": 17.0,
+     "x0": 15.3,
+     "z0": 73.5,
+     "x1": 16.7,
+     "z1": 73.9,
+     "y0": 20.2,
+     "y1": 23.0,
      "kind": "noteGlow",
      "walk": false
     }
@@ -2003,16 +2060,9 @@
     ],
     [
      "CandyCaneArch",
-     1.4,
-     32.4,
-     356,
-     1.0
-    ],
-    [
-     "CandyCaneArch",
-     37.1,
-     75.2,
-     276,
+     4.6,
+     26.8,
+     323,
      1.0
     ],
     [
@@ -2056,27 +2106,6 @@
      -15,
      200,
      1.0
-    ],
-    [
-     "MoonSwing",
-     16,
-     78,
-     0,
-     1.0
-    ],
-    [
-     "MoonSwing",
-     58,
-     84,
-     0,
-     1.0
-    ],
-    [
-     "MoonSwing",
-     -24,
-     80,
-     90,
-     0.9
     ],
     [
      "MoonSwing",
@@ -2169,20 +2198,12 @@
      14
     ],
     [
-     2,
-     40
-    ],
-    [
-     8,
-     56
+     4,
+     26
     ],
     [
      10,
-     66
-    ],
-    [
-     10,
-     74
+     34
     ]
    ],
    "names": [
@@ -2192,69 +2213,6 @@
    "start": 10,
    "end": 8,
    "offset": 3.6,
-   "side": 0
-  },
-  {
-   "type": "along",
-   "pts": [
-    [
-     10,
-     46
-    ],
-    [
-     10,
-     62
-    ]
-   ],
-   "names": [
-    "RibbonPost"
-   ],
-   "every": 4,
-   "start": 0,
-   "end": 0,
-   "offset": 2.2,
-   "side": 0
-  },
-  {
-   "type": "along",
-   "pts": [
-    [
-     22,
-     74
-    ],
-    [
-     48,
-     74
-    ]
-   ],
-   "names": [
-    "RibbonPost"
-   ],
-   "every": 4,
-   "start": 0,
-   "end": 0,
-   "offset": 2.2,
-   "side": 0
-  },
-  {
-   "type": "along",
-   "pts": [
-    [
-     -16,
-     78
-    ],
-    [
-     -2,
-     78
-    ]
-   ],
-   "names": [
-    "RibbonPost"
-   ],
-   "every": 4,
-   "start": 0,
-   "end": 0,
-   "offset": 2.2,
    "side": 0
   },
   {
@@ -2345,24 +2303,6 @@
     "LollipopTreeB"
    ],
    "count": 22,
-   "spacing": 5,
-   "on": [
-    "islandGrass"
-   ],
-   "slope": 1,
-   "seed": 33,
-   "scale": [
-    0.8,
-    1.3
-   ]
-  },
-  {
-   "type": "scatter",
-   "names": [
-    "LollipopTree",
-    "LollipopTreeB"
-   ],
-   "count": 22,
    "spacing": 9,
    "on": [
     "cloudGround",
@@ -2405,7 +2345,6 @@
     "candyMint",
     "candyYellow",
     "candyViolet",
-    "islandGrass",
     "boxPlum",
     "boxViolet"
    ],
@@ -2445,7 +2384,6 @@
     "candyMint",
     "candyYellow",
     "candyViolet",
-    "islandGrass",
     "boxPlum",
     "boxViolet"
    ],
@@ -2485,7 +2423,6 @@
     "candyMint",
     "candyYellow",
     "candyViolet",
-    "islandGrass",
     "boxPlum",
     "boxViolet"
    ],
@@ -2587,19 +2524,346 @@
    ]
   },
   {
+   "type": "prop",
+   "onSolid": 14,
+   "items": [
+    [
+     "LollipopTree",
+     4,
+     70,
+     0,
+     1.0
+    ],
+    [
+     "LollipopTreeB",
+     16,
+     82,
+     0,
+     0.9
+    ],
+    [
+     "MoonSwing",
+     6,
+     70,
+     0,
+     0.9
+    ],
+    [
+     "StarLamp",
+     18,
+     76,
+     0,
+     1.0
+    ],
+    [
+     "GumdropRockLilac",
+     6,
+     76,
+     40,
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 18,
+   "items": [
+    [
+     "LollipopTree",
+     54,
+     88,
+     0,
+     1.2
+    ],
+    [
+     "LollipopTreeB",
+     62,
+     80,
+     0,
+     1.0
+    ],
+    [
+     "MoonSwing",
+     60,
+     88,
+     0,
+     1.0
+    ],
+    [
+     "GumdropRock",
+     54,
+     80,
+     20,
+     0.8
+    ],
+    [
+     "StarLamp",
+     64,
+     90,
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 22,
+   "items": [
+    [
+     "LollipopTree",
+     -26,
+     82,
+     0,
+     1.0
+    ],
+    [
+     "MoonSwing",
+     -22,
+     78,
+     90,
+     0.8
+    ],
+    [
+     "GumdropRockMint",
+     -28,
+     76,
+     70,
+     0.7
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 14,
+   "items": [
+    [
+     "CloudPuff",
+     36,
+     76,
+     0,
+     0.8
+    ],
+    [
+     "StarLamp",
+     36,
+     78,
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 12,
+   "items": [
+    [
+     "CloudPuff",
+     58,
+     52,
+     0,
+     0.8
+    ],
+    [
+     "LollipopTreeB",
+     58,
+     54,
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 20,
+   "items": [
+    [
+     "CloudPuff",
+     -52,
+     92,
+     0,
+     0.8
+    ],
+    [
+     "StarLamp",
+     -52,
+     94,
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 16,
+   "items": [
+    [
+     "CloudPuff",
+     96,
+     40,
+     0,
+     0.8
+    ],
+    [
+     "GumdropRock",
+     96,
+     42,
+     0,
+     0.6
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 12,
+   "items": [
+    [
+     "CloudPuff",
+     -12,
+     50,
+     0,
+     0.8
+    ],
+    [
+     "GumdropRockLilac",
+     -12,
+     52,
+     0,
+     0.6
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 14,
+   "items": [
+    [
+     "RainbowArc",
+     26,
+     66,
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 12,
+   "items": [
+    [
+     "RainbowArc",
+     62,
+     68,
+     90,
+     1.25
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 52,
+   "items": [
+    [
+     "SkyCrescent",
+     -24,
+     24,
+     0,
+     2.6
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 30,
+   "items": [
+    [
+     "SkyStar",
+     -66,
+     10,
+     0,
+     1.8
+    ],
+    [
+     "SkyStar",
+     44,
+     -26,
+     0,
+     2.2
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 36,
+   "items": [
+    [
+     "SkyStar",
+     72,
+     60,
+     0,
+     2.0
+    ],
+    [
+     "SkyStar",
+     -34,
+     -54,
+     0,
+     2.4
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 42,
+   "items": [
+    [
+     "SkyStar",
+     6,
+     20,
+     0,
+     2.0
+    ],
+    [
+     "SkyStar",
+     90,
+     -40,
+     0,
+     2.6
+    ]
+   ]
+  },
+  {
+   "type": "prop",
+   "onSolid": 48,
+   "items": [
+    [
+     "SkyStar",
+     -90,
+     60,
+     0,
+     2.2
+    ],
+    [
+     "SkyStar",
+     30,
+     96,
+     0,
+     2.4
+    ],
+    [
+     "SkyStar",
+     -8,
+     -90,
+     0,
+     2.0
+    ]
+   ]
+  },
+  {
    "type": "spot",
    "id": "CandySummit",
    "x": -84,
    "z": 70,
    "r": 7,
-   "luck": 2
-  },
-  {
-   "type": "spot",
-   "id": "MoonIsle",
-   "x": 10,
-   "z": 74,
-   "r": 8,
    "luck": 2
   },
   {

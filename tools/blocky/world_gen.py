@@ -193,6 +193,7 @@ class World:
         self.spots: list[dict] = []
         self.sights: list[dict] = []
         self.fx: list[dict] = []
+        self.floats: list[dict] = []     # floating slabs: {id, x, z, r, top} (the walkable top slab is the solid at `solid`)
         self.h: list[int] = []
 
     # grid helpers
@@ -568,6 +569,39 @@ class World:
                 if b.get("blocks", True):
                     self.nospawn[idx] = True
 
+    def f_float(self, f):
+        """A floating slab: a walkable top slab `slab` thick (default 1.5) over `r` studs each way of (x, z), its top `top` studs up, and
+        `tiers` stacked bands under it, each shrinking and `tier` thick (kinds from `under`, in turn), with nothing under the last: it hangs
+        in the air. Reach it with `link` features (a float no link reaches fails the check)."""
+        x, z, r, top = f["x"], f["z"], f["r"], f["top"]
+        slab, n, step = f.get("slab", 1.5), f.get("tiers", 5), f.get("tier", 2.0)
+        boxes = [{"x0": x - r, "z0": z - r, "x1": x + r, "z1": z + r, "y0": top - slab, "y1": top, "kind": f["kind"], "walk": True}]
+        y = top - slab
+        for i in range(n):
+            half = max(1.0, r * (1 - (i + 1) / (n + 1)))
+            boxes.append({"x0": x - half, "z0": z - half, "x1": x + half, "z1": z + half, "y0": y - step, "y1": y, "kind": f["under"][i % len(f["under"])], "walk": False})
+            y -= step
+        self.floats.append({"id": f["id"], "x": x, "z": z, "r": r, "top": top, "solid": len(self.solids)})
+        self.f_solid({"boxes": boxes})
+
+    def f_link(self, f):
+        """Stairs or a bridge through points [x, z, y]: between two points at one height on a line along an axis, one deck box; otherwise
+        a tread every 2 studs, `width` square, the height rounded to whole studs (so a rise of at most half the run is a step of 1 a tread).
+        Treads are thin and hang in the air; a link ending at y 0 on the ground starts flush with it."""
+        pts, w, kind = f["pts"], f.get("width", 5.0), f.get("kind", "dreamPath")
+        boxes = []
+        for (ax, az, ay), (bx, bz, by) in zip(pts, pts[1:]):
+            if ay == by and (ax == bx or az == bz):
+                boxes.append({"x0": min(ax, bx) - w / 2, "z0": min(az, bz) - w / 2, "x1": max(ax, bx) + w / 2, "z1": max(az, bz) + w / 2, "y0": ay - 1, "y1": ay, "kind": kind, "walk": True})
+                continue
+            n = max(1, math.ceil(math.hypot(bx - ax, bz - az) / 2))
+            for k in range(n + 1):
+                u = k / n
+                y = int(math.floor(ay + (by - ay) * u + 0.5))
+                px, pz = ax + (bx - ax) * u, az + (bz - az) * u
+                boxes.append({"x0": px - w / 2, "z0": pz - w / 2, "x1": px + w / 2, "z1": pz + w / 2, "y0": y - 1, "y1": y, "kind": kind, "walk": True})
+        self.f_solid({"boxes": boxes})
+
     def f_prop(self, f):
         """Fixed props: [name, x, z, yaw, scale] each, standing on the ground (or the water top for a lily pad), y + `lift`."""
         for row in f["items"]:
@@ -716,7 +750,7 @@ class World:
     # --- the build ---------------------------------------------------------------------------------------------------------------
 
     def run(self):
-        late = {"path", "under", "roof", "solid", "prop", "scatter", "hang", "spot", "fx", "along", "sight"}
+        late = {"path", "under", "roof", "solid", "prop", "scatter", "hang", "spot", "fx", "along", "sight", "float", "link"}
         feats = self.desc["features"]
         for f in feats:
             if f["type"] not in late:
@@ -843,6 +877,27 @@ def reach(world: World, start: tuple[float, float], climb: int) -> list[bool]:
                     seen[nb] = True
                     q.append(nb)
     return seen
+
+
+def float_problems(world: World) -> list[str]:
+    """Every floating slab's top must be walkable from the camp: from a reachable ground column (the tread at most WALK above it) up a
+    chain of walkable solids whose footprints touch and whose tops differ by at most WALK."""
+    walk = reach(world, (0.0, 0.0), WALK)
+    decks = [(i, s) for i, s in enumerate(world.solids) if s[7] == 1]
+    seen: set[int] = set()
+    queue: deque[int] = deque()
+    for i, s in decks:
+        top = s[4]
+        if any(walk[idx] and top - world.h[idx] <= WALK for idx, _, _ in world.cells_in(s[0] - 1.0, s[2] - 1.0, s[3] + 1.0, s[5] + 1.0)):
+            seen.add(i)
+            queue.append(i)
+    while queue:
+        a = world.solids[queue.popleft()]
+        for i, s in decks:
+            if i not in seen and abs(s[4] - a[4]) <= WALK and s[0] <= a[3] + 0.5 and a[0] <= s[3] + 0.5 and s[2] <= a[5] + 0.5 and a[2] <= s[5] + 0.5:
+                seen.add(i)
+                queue.append(i)
+    return [f"floating slab {f['id']} at ({f['x']}, {f['z']}) top {f['top']} is not reachable on foot from the camp" for f in world.floats if f["solid"] not in seen]
 
 
 def traps(world: World) -> int:
@@ -1359,6 +1414,7 @@ def check_world(world: World, stats: dict) -> list[str]:
         if not walk[world.index_at(x, z)]:
             problems.append(f"{name} at ({x}, {z}) is not reachable on foot from the camp")
     problems += parkour_problems(world)
+    problems += float_problems(world)
     problems += ring_problems(world)
     problems += shortcut_problems(world)
     problems += undercity_problems(world)
