@@ -11,8 +11,8 @@ def shift(p, dy, dz):
     p.cells = {(x, y + dy, z + dz): c for (x, y, z), c in p.cells.items()}
 # ---------------- BODY
 body = Part("body")
-CX, CY, CZ = -0.5, 15, -4
-RX, RY, RZ = 10, 10.5, 13
+CX, CY, CZ = -0.5, 14.5, -5
+RX, RY, RZ = 10, 10.5, 14
 def scallop(x, y, z):
     ang = math.atan2(x - CX, z - CZ)
     arc = ang * 9.0
@@ -42,7 +42,7 @@ for (x, y, z) in list(body.cells):
     # yellow crescent at the belly front
     if y <= 8 and z < 0 and u <= 6 and z >= -12:
         if y <= 5 or (y == 6 and u <= 4) or (y == 7 and u <= 2): body.set(x, y, z, Y if y > 5 else G)
-    if z < -10 and 9 <= y <= 19 and u <= 5: body.set(x, y, z, CL if (y + z) % 3 else C)
+    if z < -11 and 8 <= y <= 20 and u <= 7 and y % 2 == 0 and ((x // 2) + (y // 2)) % 2 == 0: body.set(x, y, z, CL)
 colmin = {}
 for (x, y, z) in body.cells:
     colmin[(x, z)] = min(colmin.get((x, z), 999), y)
@@ -97,30 +97,32 @@ head.save(W + "/parts/head.json")
 # ---------------- EYES
 eyes = Part("eyes")
 ex = 5
-for z in range(-15, -12):
-    for y in range(26, 29):
+for z in range(-16, -11):
+    for y in range(26, 31):
+        if abs(z + 14) == 2 and abs(y - 28) == 2: continue
         eyes.set(ex, y, z, EG)
-for z in range(-15, -11): eyes.set(ex, 29, z, LA)
-for y in range(26, 29): eyes.set(ex, y, -12, LA)
-for z in (-15, -14):
-    for y in (27, 28):
+for z in range(-15, -12):
+    for y in range(27, 30):
         eyes.set(ex, y, z, PU)
-eyes.set(ex, 28, -15, EW)
+eyes.set(ex, 29, -15, EW)
+for z in range(-16, -10): eyes.set(ex, 31, z, LA)
+for y in range(26, 31): eyes.set(ex, y, -11, LA)
 eyes.mirror_x()
 shift(eyes, 2, -1)
 eyes.save(W + "/parts/eyes.json")
 
 # ---------------- BEAK
 beak = Part("beak")
-for z in range(-23, -18):
-    if z <= -22: x0, x1 = -1, 0
+for z in range(-24, -18):
+    if z <= -23: x0, x1 = -1, 0
     else: x0, x1 = -2, 1
-    t = (-19 - z) / 4.0
+    t = (-19 - z) / 5.0
     top = 29 - int(t * 1.2); bot = 26 + int(t * 1.0)
     for y in range(bot, top + 1):
         for x in range(x0, x1 + 1):
             beak.set(x, y, z, G if y == bot else Y)
-beak.set(-1, 25, -23, G); beak.set(0, 25, -23, G)
+beak.set(-1, 25, -24, G); beak.set(0, 25, -24, G)
+beak.set(-1, 24, -24, G); beak.set(0, 24, -24, G)
 shift(beak, 2, -1)
 beak.save(W + "/parts/beak.json")
 

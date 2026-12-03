@@ -10,13 +10,13 @@ EYES = []
 
 # (angle from up, length, half width, yellow tip, eye position fraction or None)
 RIGHT = [
-    (160, 19, 5.5, True, 0.78),
-    (140, 24, 6.0, True, 0.78),
-    (115, 26, 6.2, False, 0.78),
+    (160, 24, 5.5, True, 0.68),
+    (140, 30, 6.0, True, 0.78),
+    (115, 32, 6.2, True, 0.68),
     (90, 30, 6.3, False, 0.78),
-    (62, 30, 6.3, False, 0.78),
-    (36, 31, 6.3, False, 0.78),
-    (20, 33, 6.0, False, 0.78),
+    (62, 30, 6.3, False, 0.68),
+    (36, 31, 6.3, False, 0.8),
+    (20, 33, 6.0, False, 0.62),
 ]
 MIDDLE = (0, 35, 6.2)
 
@@ -46,8 +46,8 @@ def feather(a, L, H, ytip, idx):
             if av > h:
                 continue
             col = CM if (h - av < 1.0 or u > L - 1.6) else body
-            if ytip and u > L - 4:
-                col = Y
+            if ytip and u > 0.55 * L:
+                col = "EFBB17" if (h - av < 1.0 or u > L - 1.6) else Y
             thin = u > L - 3
             cells[(x, y)] = (col, thin)
     return cells

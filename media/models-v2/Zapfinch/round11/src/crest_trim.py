@@ -38,7 +38,7 @@ def feather(ang, L, wmax, big, rimw, s0=7):
             for z in zs: crest.set(px, py, z, col)
 
 for ang, L in [(0, 24), (30, 24), (-30, 24), (62, 22), (-62, 22), (95, 20), (-95, 20)]:
-    feather(ang, L, 5.5, True, 2)
+    feather(ang, L, 5.5, True, 2 if abs(ang) <= 30 else 1)
 for ang, L in [(125, 21), (-125, 21), (150, 14), (-150, 14)]:
     feather(ang, L, 3.5, False, 1, s0=6)
 
@@ -75,24 +75,17 @@ crest.save(OUT.replace("parts/", "parts_flat/") + "crest.json")
 
 # ---- trim
 trim = Part("trim", mover=False)
-trim.box((0, 22, 3), (3, 40, 6), C)
-trim.box((3, 22, 3), (3, 40, 6), C)
-for y in range(22, 41):
-    trim.set(3, y, 3, Y)          # 1-cell yellow edge line on the -z face edge
-trim.box((0, 22, 3), (3, 22, 6), Y)
-trim.box((0, 40, 3), (3, 40, 6), Y)
-trim.box((3, 22, 6), (3, 40, 6), Y)
-for cy in (27, 35):
-    for x in range(0, 4):
-        for y in range(cy - 5, cy + 6):
-            d = abs(x + 0.5) + abs(y - cy)
-            if 3 <= d <= 4: trim.set(x, y, 3, Y)
-            elif d < 3: trim.set(x, y, 3, CL)
-for y in range(24, 39):
+trim.box((0, 22, 3), (2, 33, 6), C)
+trim.box((0, 34, 3), (1, 34, 6), C)
+trim.box((0, 35, 3), (0, 36, 5), C)
+trim.box((0, 22, 3), (2, 22, 6), Y)
+for x in range(0, 3):
+    for y in range(23, 34):
+        d = abs(x + 0.5) + abs(y - 28)
+        if 3 <= d <= 4: trim.set(x, y, 3, Y)
+        elif d < 3: trim.set(x, y, 3, CL)
+for y in range(24, 34):
     trim.set(0 if y % 4 < 2 else 1, y, 3, WH if y % 2 == 0 else WS)
-trim.box((0, 41, 3), (2, 42, 6), C)
-trim.box((0, 43, 4), (1, 43, 5), C)
-trim.set(0, 44, 4, Y)
 trim.cells = {k: v for k, v in trim.cells.items() if k[0] >= 0}
 trim.mirror_x()
 trim.save(OUT + "trim.json")
