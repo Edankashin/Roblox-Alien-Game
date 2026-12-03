@@ -12,7 +12,7 @@ for path in glob.glob(W + "/parts/*.json"):
         for x, y, z, c in d["cells"]:
             if y > 2: cells.append([x, y + LIFT, z, c])
             else: cells.append([x, y, z, c])
-            if y == 2: cells += [[x, y + k, z, c] for k in range(1, LIFT + 1)]
+            if y == 2: cells += [[x, y + k, z, "18BFE0"] for k in range(1, LIFT + 1)]
         d["cells"] = cells
     else:
         d["cells"] = [[x, y + LIFT, z, c] for x, y, z, c in d["cells"]]

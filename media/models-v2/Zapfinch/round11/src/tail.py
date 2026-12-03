@@ -8,29 +8,30 @@ p = Part("tail", mover=False)
 HUB = (0.0, 20.0)
 EYES = []
 
-# (angle from up, length, max half width, yellow tip, eye)
+# (angle from up, length, half width, yellow tip, eye position fraction or None)
 RIGHT = [
-    (160, 18, 4.2, True, False),
-    (142, 23, 4.4, True, False),
-    (121, 24, 4.4, True, True),
-    (90, 30, 4.0, False, True),
-    (62, 30, 3.8, False, True),
-    (36, 31, 3.8, False, True),
-    (13, 37, 3.8, False, True),
+    (160, 19, 5.5, True, None),
+    (140, 24, 6.0, True, 0.74),
+    (115, 26, 6.2, True, 0.65),
+    (90, 30, 6.3, False, 0.65),
+    (62, 30, 6.3, False, 0.65),
+    (36, 31, 6.3, False, 0.65),
+    (20, 37, 6.0, False, 0.65),
 ]
-MIDDLE = (0, 36, 3.8)
+MIDDLE = (0, 36, 6.2)
 
 
 def hw(u, L, H):
-    k = 0.55 * L
+    k = 0.78 * L
     if u < k:
-        return max(0.8, H * (u / k) ** 1.4)
-    return H * max(0.0, 1 - (u - k) / (L - k)) ** 1.1
+        return min(H, 2.0 + 0.45 * u)
+    return H * max(0.0, 1 - (u - k) / (L - k)) ** 0.6
 
 
-def feather(a, L, H, ytip):
+def feather(a, L, H, ytip, idx):
     ar = math.radians(a)
     dx, dy = math.sin(ar), math.cos(ar)
+    body = CL if idx % 2 == 0 else C
     cells = {}
     for x in range(-34, 35):
         for y in range(0, 58):
@@ -40,70 +41,55 @@ def feather(a, L, H, ytip):
             if u < 2 or u > L:
                 continue
             h = hw(u, L, H)
-            if u > 0.6 * L:
-                h += 0.5 if int(u) % 2 == 0 else -0.5
+            if u > 0.8 * L:
+                h += 1.3 if int(u) % 3 == 0 else -0.8
             av = abs(v)
             if av > h:
                 continue
-            if av < 0.9:
-                col = CL
-            elif h - av < 1.5:
-                col = CM
-            else:
-                col = C
-            if ytip and u > 0.55 * L and av >= 0.9:
-                col = Y if h - av < 2.0 else C
-            cells[(x, y)] = (col, (av < 0.6, 0.2 * L < u < 0.5 * L))
-    ue = 0.62 * L
-    eye = (round(HUB[0] + dx * ue - 0.5), round(HUB[1] + dy * ue - 0.5))
-    return cells, eye
+            col = CM if (h - av < 1.0 or u > L - 1.6) else body
+            if ytip and u > 0.62 * L and col != CM:
+                col = Y
+            thin = u > L - 3
+            cells[(x, y)] = (col, thin)
+    return cells
 
 
-for a, L, H, yt, has_eye in RIGHT:
-    cells, e = feather(a, L, H, yt)
-    for (x, y), (col, spine) in cells.items():
-        if x < 0:
+def put(cells, mirror_half):
+    for (x, y), (col, thin) in cells.items():
+        if mirror_half and x < 0:
             continue
-        for z in (11, 12):
+        for z in ((11,) if thin else (10, 11, 12)):
             p.set(x, y, z, col)
-        if spine[0]:
-            for z in (10, 13):
-                p.set(x, y, z, Y if spine[1] else CL)
-    if has_eye:
-        EYES.append(e)
 
+
+for i, (a, L, H, yt, ef) in enumerate(RIGHT):
+    put(feather(a, L, H, yt, i), True)
+    if ef:
+        ar = math.radians(a)
+        ue = ef * L
+        EYES.append((round(HUB[0] + math.sin(ar) * ue - 0.5), round(HUB[1] + math.cos(ar) * ue - 0.5)))
 a, L, H = MIDDLE
-cells, _ = feather(0, L, H, False)
-for (x, y), (col, spine) in cells.items():
-    if x < 0:
-        continue
-    for z in (11, 12):
-        p.set(x, y, z, col)
-    if spine[0]:
-        for z in (10, 13):
-            p.set(x, y, z, Y if spine[1] else CL)
-mey = round(HUB[1] + 0.74 * L - 0.5)
-
+put(feather(0, L, H, False, len(RIGHT)), True)
+mey = round(HUB[1] + 0.65 * L - 0.5)
 p.mirror_x()
 
-# side eyes: 5 across (right side, mirrored by hand)
+EC = {3: Y, 2: C, 1: Y, 0: CD}
 for ex, ey in EYES:
-    for dx in range(-2, 3):
-        for dy in range(-2, 3):
-            d = max(abs(dx), abs(dy))
-            if abs(dx) == 2 and abs(dy) == 2:
+    for dx in range(-3, 4):
+        for dy in range(-3, 4):
+            if abs(dx) == 3 and abs(dy) == 3:
                 continue
-            col = {2: Y, 1: C, 0: CD}[d]
+            col = EC[max(abs(dx), abs(dy))]
             for z in (10, 11, 12, 13):
                 for X in (ex + dx, -1 - (ex + dx)):
                     p.set(X, ey + dy, z, col)
-# middle eye: 6 across, symmetric about x=-0.5
-for x in range(-3, 3):
-    for dy in range(-3, 3):
-        d = max(int(abs(x + 0.5)), int(abs(dy + 0.5)))
-        if d == 2 and abs(x + 0.5) > 2 and abs(dy + 0.5) > 2:
+for x in range(-4, 4):  # 8 wide, symmetric about x=-0.5
+    for dy in range(-3, 4):
+        ax = int(abs(x + 0.5) - 0.5 + 0.5)  # 0..3 (cell offset from centre pair)
+        d = max(ax, abs(dy))
+        if ax == 3 and abs(dy) == 3:
             continue
-        col = {2: Y, 1: C, 0: CD}[d]
+        col = EC[d] if d else CD
         for z in (10, 11, 12, 13):
             p.set(x, mey + dy, z, col)
 p.save(W + "/parts_flat/tail.json")

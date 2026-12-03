@@ -23,7 +23,7 @@ def feather(ang, L, wmax, ring):
             s = x * dx + y * dy
             t = x * nx + y * ny
             if s < s0 or s > L: continue
-            w = min(wmax, (L - s) * 0.6 + 0.4, s * 0.3)
+            w = min(wmax, (L - s) * 0.6 + 0.4, s * 0.5)
             w = math.floor(w * 2 + 0.5) / 2
             if abs(t) > w: continue
             px, py = HX + x, HY + y
@@ -31,10 +31,10 @@ def feather(ang, L, wmax, ring):
             d = abs(px - cx) + abs(py - cy)
             spine = abs(t) < 0.6 and s < 14 and int(s) % 2 == 0
             if rim or spine:
-                col = G if ((px + py) // 4) % 3 == 0 else Y
+                col = G if s > L - 1.2 or abs(t) > w - 0.9 else Y
                 zs = range(6, 10)
             else:
-                col = CM if abs(t) > w - 2.0 else (CL if (int(s) // 3) % 2 and abs(t) < 1 else C)
+                col = CL if (int(s) // 2) % 2 else C
                 zs = (6, 9)
             if ring and d <= 3.6:
                 if d >= 2.4: col = Y; zs = range(6, 10)
@@ -47,17 +47,9 @@ angs = [0, 24, 48, 72, 96, 120, 144]
 Ls = {0: 26, 24: 24, 48: 22, 72: 20.5, 96: 19.5, 120: 19, 144: 18}
 for ang in angs:
     for sg in ((1, -1) if ang else (1,)):
-        feather(sg * ang, Ls[ang], 4.6, ang in (0, 24, 72, 120))
+        feather(sg * ang, Ls[ang], 5.0, ang in (0, 24, 72, 120))
 
 # struts
-for r in (11,):
-    for k in range(0, 181, 2):
-        a = math.radians(k)
-        x = round(HX + r * math.cos(a)); y = round(HY + r * math.sin(a))
-        for dx in range(1):
-            for dy in range(1):
-                for z in (6, 7):
-                    crest.set(x + dx, y + dy, z, Y)
 for ang in (12, 60, -12, -60):
     a = math.radians(ang)
     crest.line((HX + 5 * math.sin(a), HY + 5 * math.cos(a), 7), (HX + 14 * math.sin(a), HY + 14 * math.cos(a), 7), Y, 2)
@@ -89,24 +81,24 @@ crest.save(OUT.replace("parts/", "parts_flat/") + "crest.json")
 
 # ---- trim
 trim = Part("trim", mover=False)
-trim.box((0, 22, 2), (3, 46, 6), C)
-trim.box((3, 22, 2), (3, 46, 6), Y)
-trim.box((0, 22, 2), (3, 22, 6), Y)
-trim.box((0, 46, 2), (3, 46, 6), Y)
-for cy in (28, 39):
+trim.box((0, 22, 3), (3, 40, 6), C)
+trim.box((3, 22, 3), (3, 40, 6), C)
+for y in range(22, 41):
+    trim.set(3, y, 3, Y)          # 1-cell yellow edge line on the -z face edge
+trim.box((0, 22, 3), (3, 22, 6), Y)
+trim.box((0, 40, 3), (3, 40, 6), Y)
+trim.box((3, 22, 6), (3, 40, 6), Y)
+for cy in (27, 35):
     for x in range(0, 4):
         for y in range(cy - 5, cy + 6):
             d = abs(x + 0.5) + abs(y - cy)
-            if 3 <= d <= 4: trim.set(x, y, 2, Y)
-            elif d < 3: trim.set(x, y, 2, CL)
-for y in range(24, 45):
-    xx = 0 if y % 4 < 2 else 1
-    if abs(y - 28) > 5 and abs(y - 39) > 5 or True:
-        trim.set(xx, y, 2, WH if y % 2 == 0 else WS)
-# finial
-trim.box((0, 47, 3), (2, 48, 5), Y)
-trim.box((0, 49, 3), (1, 50, 5), C)
-trim.box((0, 51, 3), (0, 52, 4), Y)
+            if 3 <= d <= 4: trim.set(x, y, 3, Y)
+            elif d < 3: trim.set(x, y, 3, CL)
+for y in range(24, 39):
+    trim.set(0 if y % 4 < 2 else 1, y, 3, WH if y % 2 == 0 else WS)
+trim.box((0, 41, 3), (2, 42, 6), C)
+trim.box((0, 43, 4), (1, 43, 5), C)
+trim.set(0, 44, 4, Y)
 trim.cells = {k: v for k, v in trim.cells.items() if k[0] >= 0}
 trim.mirror_x()
 trim.save(OUT + "trim.json")
