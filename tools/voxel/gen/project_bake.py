@@ -74,7 +74,7 @@ for t in range(len(Vw)):
     sx, sy, sz = project(P3, az, el, dist, roll); qx = np.round(sx * box[2] + box[0]).astype(int); qy = np.round(-sy * box[2] + box[1]).astype(int)
     ok = (qx >= 0) & (qx < S) & (qy >= 0) & (qy < S)
     vis = np.zeros(len(qx), bool); vis[ok] = (sz[ok] <= zb[qy[ok], qx[ok]] + 0.006) & R[qy[ok], qx[ok]]
-    if facing[t] < -0.2: vis[:] = False
+    if facing[t] < 0.3: vis[:] = False
     ty, tx = (gy[ins] - 0.5).astype(int), (gx[ins] - 0.5).astype(int)
     tex[ty[vis], tx[vis]] = ref[qy[vis], qx[vis]]; painted[ty[vis], tx[vis]] = True
 print("texels repainted", int(painted.sum()))
