@@ -83,6 +83,16 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 2.5, 0.5, 2 }, at = { -0.5, 6.25, 0.25 }, color = "6FBF4A", material = "Grass" },
 		},
 	},
+	BroadleafTree = {
+		boxes = {
+			{ size = { 1.6, 9, 1.6 }, at = { 0, 4.5, 0 }, color = "6A4A38", material = "Wood", collide = true },
+			{ size = { 9, 0.5, 5.5 }, at = { 3.6, 9.4, 0 }, color = "2E8B3A", material = "Grass", roll = -8 },
+			{ size = { 8.5, 0.12, 0.9 }, at = { 3.6, 9.78, 0 }, color = "FF7ACB", material = "SmoothPlastic", roll = -8 },
+			{ size = { 5.5, 0.5, 8.5 }, at = { -1.5, 11.2, 3.4 }, color = "4FA83A", material = "Grass" },
+			{ size = { 7, 0.5, 4.5 }, at = { -3.2, 12.8, -2.2 }, color = "9BCB3A", material = "Grass", roll = 7 },
+			{ size = { 1.2, 0.6, 1.2 }, at = { 0, 0.3, 0 }, color = "5A3F30", material = "Wood" },
+		},
+	},
 	Bush = {
 		boxes = {
 			{ size = { 3, 1.75, 3 }, at = { 0, 0.875, 0 }, color = "4E9B3A", material = "Grass" },
@@ -152,6 +162,16 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 3.5, 1.5, 3.5 }, at = { 0, 2.25, 0 }, color = "9C6644", material = "Sandstone", collide = true },
 			{ size = { 2, 1, 2 }, at = { 0, 3.5, 0 }, color = "C98B5A", material = "Sandstone", collide = true },
 			{ size = { 1, 0.2, 1 }, at = { 0, 4.05, 0 }, color = "E8F4F8", material = "Neon", neon = true },
+		},
+	},
+	GlowBulb = {
+		light = { color = "FFD36B", range = 10, brightness = 0.9, at = { 0, 2.3, 0 } },
+		boxes = {
+			{ size = { 0.3, 1.8, 0.3 }, at = { 0, 0.9, 0 }, color = "3E9B45", material = "Grass" },
+			{ size = { 1.3, 0.2, 0.55 }, at = { 0.7, 0.8, 0 }, color = "2E8B3A", material = "Grass", roll = 22 },
+			{ size = { 1.1, 0.2, 0.5 }, at = { -0.6, 0.6, 0.2 }, color = "4FA83A", material = "Grass", roll = -25 },
+			{ size = { 0.95, 0.95, 0.95 }, at = { 0, 2.3, 0 }, color = "FFC93C", material = "SmoothPlastic", neon = true },
+			{ size = { 0.55, 0.4, 0.55 }, at = { 0, 3, 0 }, color = "FF7ACB", material = "SmoothPlastic", neon = true },
 		},
 	},
 	GlowFern = {
@@ -397,6 +417,14 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 0.35, 0.6, 0.35 }, at = { 0.25, 2.6, 0.3 }, color = "7A4A2D", material = "SmoothPlastic" },
 		},
 	},
+	RootLedge = {
+		boxes = {
+			{ size = { 4, 3.5, 3.5 }, at = { 0, 1.75, 0 }, color = "6A4A38", material = "Wood", collide = true },
+			{ size = { 4.2, 0.35, 3.7 }, at = { 0, 3.67, 0 }, color = "4FA83A", material = "Grass", collide = true },
+			{ size = { 1.2, 1.4, 4.4 }, at = { 1.9, 0.7, 0 }, color = "5A3F30", material = "Wood", collide = true, roll = -12 },
+			{ size = { 1, 1, 4 }, at = { -2, 0.5, 0.2 }, color = "7A5A44", material = "Wood", collide = true, roll = 14 },
+		},
+	},
 	SightPost = {
 		boxes = {
 			{ size = { 1, 0.4, 1 }, at = { 0, 0.2, 0 }, color = "8E8E86", material = "Slate", collide = true },
@@ -459,6 +487,15 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 3.2, 0.5, 3.2 }, at = { 0, 6.75, 0 }, color = "F2F6FA", material = "Snow" },
 		},
 	},
+	SpiralFern = {
+		boxes = {
+			{ size = { 0.45, 1.3, 0.45 }, at = { 0, 0.65, 0 }, color = "3FA84A", material = "Grass" },
+			{ size = { 0.4, 0.9, 0.4 }, at = { 0, 1.65, 0.25 }, color = "4FB83F", material = "Grass" },
+			{ size = { 0.4, 0.4, 1.1 }, at = { 0, 2.2, 0.75 }, color = "9BCB3A", material = "Grass" },
+			{ size = { 0.4, 0.9, 0.4 }, at = { 0, 1.8, 1.45 }, color = "9BCB3A", material = "Grass" },
+			{ size = { 0.4, 0.4, 0.5 }, at = { 0, 1.35, 1.1 }, color = "BDE04A", material = "SmoothPlastic" },
+		},
+	},
 	StarIsland = {
 		light = { color = "C8E8FF", range = 48, brightness = 2, at = { 0, 12, 0 } },
 		boxes = {
@@ -479,6 +516,17 @@ local Recipes: { [string]: Types.PropRecipe } = {
 		boxes = {
 			{ size = { 2.4, 0.7, 2.4 }, at = { 0, 0.35, 0 }, color = "8A96B8", material = "Slate", collide = true },
 			{ size = { 1.4, 0.15, 1.2 }, at = { 0.3, 0.75, -0.2 }, color = "4FA383", material = "Grass" },
+		},
+	},
+	VineArch = {
+		boxes = {
+			{ size = { 0.9, 6, 0.9 }, at = { -3.6, 3, 0 }, color = "6A4A38", material = "Wood", collide = true },
+			{ size = { 0.9, 6, 0.9 }, at = { 3.6, 3, 0 }, color = "5A3F30", material = "Wood", collide = true },
+			{ size = { 8.4, 0.8, 1 }, at = { 0, 6.4, 0 }, color = "2E8B3A", material = "Grass" },
+			{ size = { 0.3, 3.2, 0.3 }, at = { -1.8, 4.4, 0 }, color = "4FA83A", material = "Grass" },
+			{ size = { 0.3, 2.4, 0.3 }, at = { 0.4, 4.8, 0.1 }, color = "9BCB3A", material = "Grass" },
+			{ size = { 0.3, 3.6, 0.3 }, at = { 2.2, 4.2, -0.1 }, color = "3E9B45", material = "Grass" },
+			{ size = { 0.5, 0.5, 0.5 }, at = { 2.2, 2.2, -0.1 }, color = "FF7ACB", material = "SmoothPlastic", neon = true },
 		},
 	},
 }

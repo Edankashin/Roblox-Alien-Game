@@ -810,6 +810,17 @@ Ethan, 2026-10-21: "Make sure the worlds look amazing too. They should all inhab
 - **Seamless by construction**: every hash is on the cell's place modulo the tile, every lattice wraps on 8 cells, every row or column pattern has a period that divides 8 (crystal's six-cell band would not, so the tiles use ice's eight). `seamless()` paints each cell one tile over in every direction and compares.
 - **The block edge is in the pattern**: a field of GrassTop reads as 2-stud blocks, like the dioramas. On terrain the tile goes on a `MaterialVariant` with `StudsPerTile = 2` (the "In the game" route b); on block-built ground it is the same pattern the atlas paints.
 
+## Verdant re-dress (B64)
+
+Decision B64 ([[Decisions]], [[Redesign-Review]] item 5): World 1 drops its blossom groves (blossoms belong to Starhaven) and takes the design pack's Verdant look (`media/redesign-2026-12/design/START_HERE.md`: broad striped leaves, spiral ferns, luminous bulbs, hanging vines, root-and-ledge parkour). Done in `tools/blocky/worlds/world1.json` and `kit.json` (the generated `WorldGen1.luau` and `WorldKit.luau` are regenerated, never hand-edited). Five new props, each a block-built recipe in the kit today and a spec note for the mesh later (not exported yet):
+
+- [[BroadleafTree]]: the canopy tree that replaces [[BlossomTree]] in every World 1 scatter and the two fixed trees by the Shrine.
+- [[SpiralFern]] and [[GlowBulb]]: the understory (the bulb carries a small light; the kit allows 72 lights a world).
+- [[VineArch]]: four gateways over the main paths (camp road north, east road, cave road, Starhollow road).
+- [[RootLedge]]: three runs of four ledges, 8 studs apart, 3.6 to 4.3 studs up: to the Moon Pool (Starhollow), to the Lily Pond, and to the Giant Glowcaps. Every one is optional; the paths still reach each place on foot.
+
+[[BlossomTree]] stays in the kit for Starhaven. The falling `Petals` effect over the Shrine rise is gone from World 1. The small [[FlowerPatch]] props stay.
+
 ## Starhollow Forest (2026-10-21)
 
 [[Decisions]] B48: World 1's Forest region becomes the Starhollow Forest, rebuilt in block cells from the layout and mood of the forest TikTok ZPLYSA3uR (`media/tiktok/NOTES.md`, "the Moonlit Forest"): our own models and name, the reference's lessons kept (the light comes from the props, a pale path leads to a floating landmark, water is the centrepiece with a viewpoint, the map is a list of named sights). The player-facing name is "Starhollow Forest" (`BIOME_Forest` in `src/shared/strings`); the biome id stays `Forest`. The sheet: `media/studio/2026-10-21/starhollow_props_v1.jpg`; the mood: `starhollow_vignette_v1.jpg` (`tools/blender/starhollow_vignette.py`).
