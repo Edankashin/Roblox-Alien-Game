@@ -573,7 +573,7 @@ class World:
             yaw = row[3] if len(row) > 3 else 0.0
             scale = row[4] if len(row) > 4 else 1.0
             y = self.top(x, z) + f.get("lift", 0.0)
-            if f.get("onSolid"):
+            if f.get("onSolid") is not None:
                 y = f["onSolid"]
             self.props.append((name, x, y, z, yaw, scale))
 
@@ -681,9 +681,10 @@ class World:
             side = f.get("side", 0) or (1 if k % 2 == 0 else -1)
             x, z = px - dz * f["offset"] * side, pz + dx * f["offset"] * side
             idx = self.index_at(x, z)
-            if self.water[idx] is None and (idx not in self.path_cells or f.get("onPath")):
+            if (self.water[idx] is None or f.get("onSolid") is not None) and (idx not in self.path_cells or f.get("onPath")):
                 yaw = math.degrees(math.atan2(-dz, dx)) if f.get("parallel") else f.get("yaw", 0.0)
-                self.props.append((names[k % len(names)], round(x, 2), float(self.h[idx]), round(z, 2), round(yaw, 1), f.get("scaleOne", 1.0)))
+                y = float(f["onSolid"]) if f.get("onSolid") is not None else float(self.h[idx])   # onSolid: an absolute height (an elevated track)
+                self.props.append((names[k % len(names)], round(x, 2), y, round(z, 2), round(yaw, 1), f.get("scaleOne", 1.0)))
             s += f["every"]
             k += 1
 
@@ -918,6 +919,81 @@ def parkour_problems(world: World) -> list[str]:
     return problems
 
 
+def _near_ring(pts, x0, z0, x1, z1, reach):
+    """True when a footprint rectangle comes within  studs of the polyline."""
+    for a, b in zip(pts, pts[1:]):
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        for s in range(int(length) + 1):
+            px, pz = a[0] + (b[0] - a[0]) * s / length, a[1] + (b[1] - a[1]) * s / length
+            if math.hypot(max(0.0, x0 - px, px - x1), max(0.0, z0 - pz, pz - z1)) < reach:
+                return True
+    return False
+
+
+def prop_boxes(world: World, prop: tuple):
+    """(top, bottom, x0, z0, x1, z1) of each colliding box of a placed prop, in studs (yaws of 90 and 270 swap the axes)."""
+    name, x, y, z, yaw, scale = prop
+    swap = round(yaw) % 180 == 90
+    for b in world.kit["recipes"][name]["boxes"]:
+        if b.get("collide"):
+            hx, hz = b["size"][0] / 2 * scale, b["size"][2] / 2 * scale
+            cx, cz = b["at"][0] * scale, b["at"][2] * scale
+            if swap:
+                hx, hz, cx, cz = hz, hx, cz, cx
+            yield (y + (b["at"][1] + b["size"][1] / 2) * scale, y + (b["at"][1] - b["size"][1] / 2) * scale, x + cx - hx, z + cz - hz, x + cx + hx, z + cz + hz)
+
+
+def ring_problems(world: World) -> list[str]:
+    """The ring key of the description (a raised closed track {pts, height, stops: [[prop, x, z], ...]}): the polyline closes, rail pieces
+    and pylons stand at the height and every 10 and 20 studs, there are four stops on ground at that height reached on foot from the camp,
+    each beside the track, and nothing under it is blocked: no colliding box reaches the beam, none stands in a pylon, and the ground stays well under it."""
+    ring = world.desc.get("ring")
+    if not ring:
+        return []
+    pts, height, problems = ring["pts"], ring["height"], []
+    if pts[0] != pts[-1]:
+        problems.append("ring: the polyline does not close")
+    length = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+    rails = [p for p in world.props if p[0] == "HoverRail"]
+    pylons = [p for p in world.props if p[0] == "HoverPylon"]
+    if len(rails) != round(length / 10):
+        problems.append(f"ring: {len(rails)} rail pieces for {length:.0f} studs of track")
+    if len(pylons) < length / 20:
+        problems.append(f"ring: {len(pylons)} pylons for {length:.0f} studs of track")
+    if any(abs(p[2] - height) > 0.01 for p in rails):
+        problems.append(f"ring: a rail piece is not {height} studs up")
+    if any(abs(p[2]) > 0.01 for p in pylons):
+        problems.append("ring: a pylon does not stand at the ground datum")
+    if len(ring["stops"]) != 4:
+        problems.append(f"ring: {len(ring['stops'])} stops, four wanted")
+    walk = reach(world, (0.0, 0.0), WALK)
+    for name, sx, sz in ring["stops"]:
+        found = [p for p in world.props if p[0] == name and abs(p[1] - sx) < 0.01 and abs(p[3] - sz) < 0.01]
+        if not found:
+            problems.append(f"ring: no {name} at ({sx}, {sz})")
+            continue
+        if abs(found[0][2] - height) > 0.01 or world.height(sx, sz) != height:
+            problems.append(f"ring: the stop at ({sx}, {sz}) does not stand on ground {height} studs up")
+        if not walk[world.index_at(sx, sz)]:
+            problems.append(f"ring: the stop at ({sx}, {sz}) is not reachable on foot")
+        if not _near_ring(pts, *prop_roof(world, found[0])[1], 3.0):
+            problems.append(f"ring: the stop at ({sx}, {sz}) is not beside the track")
+    for p in world.props:
+        if p[0] in ("HoverRail", "HoverPylon", "HoverStop"):
+            continue
+        for top, bottom, x0, z0, x1, z1 in prop_boxes(world, p):
+            if top > height - 0.5 and _near_ring(pts, x0, z0, x1, z1, 1.25):
+                problems.append(f"ring: {p[0]} at ({p[1]}, {p[3]}) reaches the track")
+            if any(x0 < q[1] + 1.25 and q[1] - 1.25 < x1 and z0 < q[3] + 1.25 and q[3] - 1.25 < z1 for q in pylons):
+                problems.append(f"ring: {p[0]} at ({p[1]}, {p[3]}) stands in a pylon")
+    for idx, x, z in world.cells_in(-world.size / 2, -world.size / 2, world.size / 2, world.size / 2):
+        if world.h[idx] > height - 6 and idx not in world.path_cells and _near_ring(pts, x - 1, z - 1, x + 1, z + 1, 1.25) \
+                and not any(abs(x - s[1]) < 8 and abs(z - s[2]) < 8 for s in ring["stops"]):
+            problems.append(f"ring: the ground under the track at ({x}, {z}) is {world.h[idx]} studs up")
+            break
+    return problems
+
+
 def counts(world: World, caps, bodies, waters) -> dict:
     kit = world.kit
     textures = 0
@@ -1142,6 +1218,7 @@ def check_world(world: World, stats: dict) -> list[str]:
         if not walk[world.index_at(x, z)]:
             problems.append(f"{name} at ({x}, {z}) is not reachable on foot from the camp")
     problems += parkour_problems(world)
+    problems += ring_problems(world)
     t = traps(world)
     if t:
         problems.append(f"{t} columns are traps (no way back to camp with a jump)")

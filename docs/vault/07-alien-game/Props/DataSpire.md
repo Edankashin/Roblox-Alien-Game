@@ -11,7 +11,7 @@ blocks: 10
 tris: 120
 budget: 600
 collision: Box
-footprint: [14, 14, 50]
+footprint: [12, 12, 50]
 palette: ["#3A4468", "#141B33", "#5C6C9C", "#C04CE8", "#3FE6F5"]
 roles: [body, second, trim, accent, glow]
 ---
@@ -20,7 +20,7 @@ roles: [body, second, trim, accent, glow]
 The landmark of Neon Nexus, seen from everywhere: a dark plinth under three stepped tiers narrowing to a steel top, a cyan needle, one long cyan core strip down the front and a magenta halo floating round the top. 50 studs tall, a walk-around base; the halo and needle never collide.
 
 - **Cells**: `glow`, `metal`, `stone` (`metal` is the steel and slate, `stone` the concrete, `glow` the lit parts)
-- **Footprint**: [14, 14, 50] studs (W x D x H), the pivot at the bottom centre; the front faces -Z here and +Z in the game (the landmark contract).
+- **Footprint**: [12, 12, 50] studs (W x D x H), the pivot at the bottom centre; the front faces -Z here and +Z in the game (the landmark contract).
 - **Budget**: 600 triangles (the estimate before culling is 120, not yet measured: the mesh is not exported); collision `Box` once a mesh exists (in the game today the block-built recipe in `tools/blocky/worlds/kit.json` stands in, and `src/shared/data/Props.luau` needs a row only when the mesh is exported). Neon parts: 6; one small light in the recipe.
 
 Rules: [[Blocky-Style]] "Environment" and its "Neon Nexus pilot kit" section (the pack's Neon palette: navy 1E2A4A, slate 3A4468, steel 5C6C9C, cyan 3FE6F5, magenta C04CE8, pink FF7ACB, yellow FFC93C). Spec: `media/redesign-2026-12/design/START_HERE.md`, "World 3: Neon Nexus"; background in [[Redesign-Review]]. Built and exported by `tools/blocky/export_models.py --props` (not run yet).
@@ -29,7 +29,7 @@ Rules: [[Blocky-Style]] "Environment" and its "Neon Nexus pilot kit" section (th
 
 ```yaml
 parts:
-  - {name: Plinth, slot: BodyDark, size: [14, 2, 14], at: [0, 1, 0], material: stone}
+  - {name: Plinth, slot: BodyDark, size: [12, 2, 12], at: [0, 1, 0], material: stone}
   - {name: TierLow, slot: Body, size: [10, 14, 10], at: [0, 9, 0], material: metal}
   - {name: TierMid, slot: Body, size: [6.5, 16, 6.5], at: [0, 24, 0], material: metal}
   - {name: TierTop, slot: Trim, size: [3.5, 10, 3.5], at: [0, 37, 0], material: metal}

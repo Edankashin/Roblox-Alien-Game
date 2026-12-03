@@ -205,7 +205,7 @@ class NeonNexusPilot(unittest.TestCase):
             self.assertIn(name, world.kit["recipes"])
             self.assertTrue(-half < x < half and -half < z < half)
             self.assertTrue(0.5 <= scale <= 1.5)
-        loose = {"ServerTower", "CityBlock", "NeonConduit", "GardenPod", "HoloPlant", "RooftopLedge", "HoverStop", "DataSpire", "PowerNode", "HoverRail"}
+        loose = {"ServerTower", "CityBlock", "NeonConduit", "GardenPod", "HoloPlant", "RooftopLedge", "HoverStop", "DataSpire", "PowerNode", "HoverRail", "HoverPylon"}
         self.assertTrue(loose <= {p[0] for p in world.props})
         for p in world.props:
             if p[0] == "HoloPlant":     # a scattered plant never stands where a keepClear circle says nothing may
@@ -232,6 +232,30 @@ class NeonNexusPilot(unittest.TestCase):
         world.props[moved] = (p[0], p[1], p[2] + 9.0, p[3], p[4], p[5])
         steps[3] = [n, x, z]
         self.assertTrue(G.parkour_problems(world))
+
+    def test_the_hover_ring_is_raised_closed_has_four_reachable_stops_and_leaves_the_ground_free(self):
+        world = gen(3)[0]
+        ring = world.desc["ring"]
+        self.assertEqual(ring["pts"][0], ring["pts"][-1])
+        self.assertEqual(len(ring["stops"]), 4)
+        self.assertGreaterEqual(ring["height"], 12)
+        self.assertLessEqual(ring["height"], 14)
+        rails = [p for p in world.props if p[0] == "HoverRail"]
+        self.assertEqual(len(rails), 66)
+        self.assertTrue(all(abs(p[2] - ring["height"]) < 0.01 for p in rails))
+        walk = G.reach(world, (0.0, 0.0), G.WALK)
+        for name, x, z in ring["stops"]:
+            self.assertTrue(walk[world.index_at(x, z)], f"{name} at ({x}, {z}) is not reachable on foot")
+            self.assertEqual(world.height(x, z), ring["height"])
+        self.assertEqual(G.ring_problems(world), [])
+
+    def test_a_blocked_ring_is_caught(self):
+        world = G.generate(3)[0]
+        world.props.append(("DataSpire", 20.0, 0.0, 80.0, 0.0, 1.0))      # a tower standing across the beam
+        self.assertTrue(G.ring_problems(world))
+        world = G.generate(3)[0]
+        world.desc["ring"]["stops"] = world.desc["ring"]["stops"][:3]
+        self.assertTrue(G.ring_problems(world))
 
     def test_it_is_not_reachable_by_players_yet(self):
         worlds = (ROOT / "src/shared/data/Worlds.luau").read_text()

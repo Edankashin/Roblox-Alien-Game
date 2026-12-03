@@ -153,7 +153,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	DataSpire = {
 		light = { color = "9FF4FF", range = 40, brightness = 1.2, at = { 0, 40, 0 } },
 		boxes = {
-			{ size = { 14, 2, 14 }, at = { 0, 1, 0 }, color = "141B33", material = "Concrete", collide = true },
+			{ size = { 12, 2, 12 }, at = { 0, 1, 0 }, color = "141B33", material = "Concrete", collide = true },
 			{ size = { 10, 14, 10 }, at = { 0, 9, 0 }, color = "3A4468", material = "Metal", collide = true },
 			{ size = { 6.5, 16, 6.5 }, at = { 0, 24, 0 }, color = "3A4468", material = "Metal", collide = true },
 			{ size = { 3.5, 10, 3.5 }, at = { 0, 37, 0 }, color = "5C6C9C", material = "Metal", collide = true },
@@ -292,28 +292,32 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 0.5, 0.5, 0.5 }, at = { 0, 2.75, 0 }, color = "FF7ACB", material = "SmoothPlastic" },
 		},
 	},
+	HoverPylon = {
+		boxes = {
+			{ size = { 2, 1, 2 }, at = { 0, 0.5, 0 }, color = "141B33", material = "Concrete", collide = true },
+			{ size = { 1, 10, 1.25 }, at = { 0, 6, 0 }, color = "3A4468", material = "Metal", collide = true },
+			{ size = { 0.25, 6, 0.25 }, at = { 0, 6, -0.75 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 2.5, 1, 3 }, at = { 0, 11.5, 0 }, color = "5C6C9C", material = "Metal" },
+		},
+	},
 	HoverRail = {
 		boxes = {
-			{ size = { 10, 0.5, 2.5 }, at = { 0, 1.25, 0 }, color = "3A4468", material = "Metal" },
-			{ size = { 10, 0.25, 0.25 }, at = { 0, 1.625, 0.875 }, color = "FFC93C", material = "SmoothPlastic" },
-			{ size = { 10, 0.25, 0.25 }, at = { 0, 1.625, -0.875 }, color = "FFC93C", material = "SmoothPlastic" },
-			{ size = { 9.5, 0.25, 0.5 }, at = { 0, 1.625, 0 }, color = "3FE6F5", material = "Neon", neon = true },
-			{ size = { 0.75, 1, 1.5 }, at = { -4, 0.5, 0 }, color = "121830", material = "Concrete" },
-			{ size = { 0.75, 1, 1.5 }, at = { 4, 0.5, 0 }, color = "121830", material = "Concrete" },
+			{ size = { 10, 0.5, 2.5 }, at = { 0, 0.25, 0 }, color = "3A4468", material = "Metal" },
+			{ size = { 10, 0.25, 0.25 }, at = { 0, 0.625, 0.875 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 10, 0.25, 0.25 }, at = { 0, 0.625, -0.875 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 9.5, 0.25, 0.5 }, at = { 0, 0.625, 0 }, color = "3FE6F5", material = "Neon", neon = true },
 		},
 	},
 	HoverStop = {
 		light = { color = "5FF0FF", range = 14, brightness = 0.9, at = { 0, 3.5, 0 } },
 		boxes = {
-			{ size = { 12, 1, 6 }, at = { 0, 0.5, 0 }, color = "4A5A8C", material = "Metal", collide = true },
-			{ size = { 12, 0.25, 0.25 }, at = { 0, 0.625, -3.125 }, color = "3FE6F5", material = "Neon", neon = true },
-			{ size = { 3, 0.5, 1.5 }, at = { 0, 0.25, -3.75 }, color = "1E2A4A", material = "Metal", collide = true },
-			{ size = { 3, 0.5, 1.5 }, at = { 0, 0.25, 3.75 }, color = "1E2A4A", material = "Metal", collide = true },
-			{ size = { 0.5, 3.5, 0.5 }, at = { 4.5, 2.75, 0 }, color = "FFC93C", material = "Metal" },
-			{ size = { 0.5, 3.5, 0.5 }, at = { -4.5, 2.75, 0 }, color = "FFC93C", material = "Metal" },
-			{ size = { 11, 0.5, 4 }, at = { 0, 4.75, 0 }, color = "1E2A4A", material = "Metal" },
-			{ size = { 3, 1, 0.25 }, at = { 0, 3.75, -2 }, color = "C04CE8", material = "Neon", neon = true },
-			{ size = { 3, 0.5, 1 }, at = { 0, 1.25, -1.75 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 12, 0.5, 6 }, at = { 0, 0.25, 0 }, color = "4A5A8C", material = "Metal", collide = true },
+			{ size = { 12, 0.25, 0.25 }, at = { 0, 0.375, -3.125 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 0.5, 3.5, 0.5 }, at = { 4.5, 2.25, 0 }, color = "FFC93C", material = "Metal" },
+			{ size = { 0.5, 3.5, 0.5 }, at = { -4.5, 2.25, 0 }, color = "FFC93C", material = "Metal" },
+			{ size = { 11, 0.5, 4 }, at = { 0, 4.25, 0 }, color = "1E2A4A", material = "Metal" },
+			{ size = { 3, 1, 0.25 }, at = { 0, 3.25, -2 }, color = "C04CE8", material = "Neon", neon = true },
+			{ size = { 3, 0.5, 1 }, at = { 0, 0.75, -1.75 }, color = "FFC93C", material = "SmoothPlastic" },
 		},
 	},
 	IceCrystalCluster = {
