@@ -72,41 +72,49 @@ legs.save(W + "/parts/legs.json")
 
 # ---------------- HEAD
 head = Part("head")
-HX, HY, HZ = -0.5, 28, -12.5
+HX, HY, HZ = -0.5, 27.5, -12.5
 def rbox(x, y, z, rx, ry, rz, n=4):
     return (abs(x - HX) / rx) ** n + (abs(y - HY) / ry) ** n + (abs(z - HZ) / rz) ** n <= 1
 shape = set()
 for x in range(-7, 7):
     for y in range(21, 36):
         for z in range(-20, -4):
-            if rbox(x, y, z, 5.4, 5.4, 5.8, 3.2) and y <= 33 and -18 <= z <= -7:
+            if rbox(x, y, z, 4.6, 4.6, 5.6, 3.2) and y <= 31 and -18 <= z <= -7:
+                if y > 31 - max(0, (-14 - z)) * 0.8: continue     # wedge slope to the beak
                 shape.add((x, y, z))
 for (x, y, z) in shape:
-    inner = rbox(x, y, z, 3.4, 3.4, 3.8, 3.2) and (x, y + 1, z) in shape
-    if inner and (x, y - 1, z) in shape: continue
-    if y == 33 and not (-3 <= x <= 2 and -16 <= z <= -9): continue
-    c = CL if (y >= 33 or (y == 32 and z <= -11)) else (C if (y + z) % 4 else CM)
-    if y <= 24: c = CM
+    nb = [(x+2,y,z),(x-2,y,z),(x,y+2,z),(x,y-2,z),(x,y,z+2),(x,y,z-2)]
+    if all(n in shape for n in nb): continue
+    top = max(yy for (xx, yy, zz) in shape if xx == x and zz == z)
+    if y >= top - 0 and y >= 30: c = CL
+    elif y == top and top >= 28: c = CL
+    else: c = CM if y <= 24 else (C if (y + z) % 4 else CM)
     head.set(x, y, z, c)
-
+# lighter flat cap and brow
 for (x, y, z) in list(head.cells):
-    if abs(x - HX) >= 4.0 and 26 <= y <= 29 and z == -11: head.set(x, y, z, WH)
+    if y == 31: head.set(x, y, z, CL)
+for z in range(-17, -10):
+    for x in (5, -6):
+        head.set(x, 30, z, CL)       # brow ridge overhanging the eye
+for y in range(25, 29):
+    for x in (4, -5): head.set(x, y, -10, WS)
 shift(head, 2, -1)
 head.save(W + "/parts/head.json")
 
 # ---------------- EYES
 eyes = Part("eyes")
 ex = 5
-for z in range(-16, -11):
-    for y in range(26, 31):
-        if abs(z + 14) == 2 and abs(y - 28) == 2: continue
+for z in range(-16, -10):
+    for y in range(24, 30):
+        if abs(z + 13.5) > 2 and abs(y - 26.5) > 2: continue
+        eyes.set(ex, y, z, LA)
+for z in range(-15, -11):
+    for y in range(25, 29):
         eyes.set(ex, y, z, EG)
-for z in range(-15, -12):
-    for y in range(27, 30):
+for z in (-14, -13):
+    for y in (26, 27):
         eyes.set(ex, y, z, PU)
-eyes.set(ex, 29, -15, EW)
-for z in range(-16, -10): eyes.set(ex, 31, z, LA)
-for y in range(26, 31): eyes.set(ex, y, -11, LA)
+eyes.set(ex, 27, -14, EW)
 eyes.mirror_x()
 shift(eyes, 2, -1)
 eyes.save(W + "/parts/eyes.json")
@@ -114,23 +122,21 @@ eyes.save(W + "/parts/eyes.json")
 # ---------------- BEAK
 beak = Part("beak")
 for z in range(-24, -18):
-    if z <= -23: x0, x1 = -1, 0
-    else: x0, x1 = -2, 1
+    x0, x1 = (-1, 0) if z <= -23 else (-2, 1)
     t = (-19 - z) / 5.0
-    top = 29 - int(t * 1.2); bot = 26 + int(t * 1.0)
+    top = 28 - int(t * 1.2); bot = 25 + int(t * 1.0)
     for y in range(bot, top + 1):
         for x in range(x0, x1 + 1):
             beak.set(x, y, z, G if y == bot else Y)
-beak.set(-1, 25, -24, G); beak.set(0, 25, -24, G)
-beak.set(-1, 24, -24, G); beak.set(0, 24, -24, G)
+for y in (24, 23):
+    beak.set(-1, y, -24, G); beak.set(0, y, -24, G)
 shift(beak, 2, -1)
 beak.save(W + "/parts/beak.json")
 
 # ---------------- ANTENNAE
 ant = Part("antennae")
-ant.line((2, 33, -12), (3, 38, -5), Y)
-ant.box((3, 38, -4), (4, 39, -3), CL)
-ant.box((3, 38, -4), (3, 39, -3), C)
+ant.line((2, 31, -11), (3, 37, -3), Y)
+ant.box((3, 37, -3), (4, 38, -2), CL)
 ant.mirror_x()
 shift(ant, 2, -1)
 ant.save(W + "/parts/antennae.json")
