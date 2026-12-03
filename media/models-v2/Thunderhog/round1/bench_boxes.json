@@ -1,0 +1,22 @@
+{
+ "_note": "boxes in px of benchmark_clean.png (570x550). z: list of [zc, half, shape] in cells (z + toward viewer). shape ell = rounded profile, flat = constant. Priority = order.",
+ "parts": [
+  {"name":"snout","box":[478,262,550,328],"z":[[0,4,"ell"]]},
+  {"name":"tusks","box":[370,250,465,350],"z":[[7,2,"flat"],[-7,2,"flat"]]},
+  {"name":"eye_brow","box":[395,222,500,285],"z":null},
+  {"name":"ear","box":[300,140,370,225],"z":[[6,3,"flat"]]},
+  {"name":"far_ear","box":[468,136,502,182],"z":[[-6,3,"flat"]]},
+  {"name":"emblem","box":[415,140,500,225],"z":[[0,5,"ell"]]},
+  {"name":"shoulder_disc","box":[215,332,322,422],"z":[[11,2,"flat"],[-11,2,"flat"]]},
+  {"name":"flank_bolt","box":[418,385,478,468],"z":[[11,2,"flat"],[-11,2,"flat"]]},
+  {"name":"leg_rear","box":[90,425,205,550],"z":[[8,4,"flat"],[-8,4,"flat"]]},
+  {"name":"leg_mid","box":[205,485,375,550],"z":[[8,4,"flat"],[-8,4,"flat"]]},
+  {"name":"leg_front","box":[395,470,530,550],"z":[[8,4,"flat"],[-8,4,"flat"]]},
+  {"name":"tail","box":[25,295,105,395],"z":[[0,3,"flat"]]},
+  {"name":"head","box":[335,200,535,350],"z":[[0,8,"ell"]]},
+  {"name":"body","box":[205,335,505,505],"z":[[0,10,"ell"]]},
+  {"name":"mane","box":[90,10,420,265],"z":[[0,9,"ell"]]},
+  {"name":"back_spikes","box":[10,200,250,430],"z":[[0,8,"ell"]]}
+ ],
+ "fallback":[[0,4,"flat"]]
+}
