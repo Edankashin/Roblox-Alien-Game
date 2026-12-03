@@ -12,9 +12,9 @@ bx0, by0, bx1, by1 = [int(v) for v in boxs.split(",")]
 pose = json.load(open(f"{rd}/pose_full.json")); az, el, roll, dist = pose["az"], pose["el"], pose["roll"], pose["dist"]; cx, cy, sc = pose["cx"], pose["cy"], pose["s"]
 ref = np.array(Image.open(refp).convert("RGB")); R = np.array(Image.open(maskp).convert("L")) > 127
 d = np.load(pre + ".npz"); V, UV = d["V"], d["UV"]; tex = np.array(Image.open(pre + "_tex.png").convert("RGB")); T = tex.shape[1]
-# old triangles of the part: every corner projects inside the box
+# old triangles of the part: the centre projects inside the box
 x, y, z = project(V.reshape(-1, 3), az, el, dist, roll); px = (x * sc + cx).reshape(-1, 3); py = (-y * sc + cy).reshape(-1, 3); zz = z.reshape(-1, 3)
-inbox = ((px >= bx0) & (px <= bx1) & (py >= by0) & (py <= by1)).all(1)
+inbox = (px.mean(1) >= bx0) & (px.mean(1) <= bx1) & (py.mean(1) >= by0) & (py.mean(1) <= by1)   # by centre, so shards that poke out go too
 print("old triangles removed", int(inbox.sum()))
 part = np.zeros_like(R); part[by0:by1, bx0:bx1] = R[by0:by1, bx0:bx1]
 lab, n = ndi.label(part); newV, newUV = [], []
