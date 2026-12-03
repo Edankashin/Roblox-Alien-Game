@@ -20,3 +20,15 @@ Elevation 0/5/10 and H 80/96/112 changed these by only a few points.
 - About 43 percent of shell cubes are seen by no view well enough (w < 0.35) and take their nearest seen colour.
 - 3/4 azimuth settled near 35 degrees, not 45; the sheet's "3/4" figures are less turned than nominal.
 - Next step: depth carving driven by photo-consistency with a proper surface constraint, and per-part (head, tusks, badges) repaint.
+
+---
+# Round 3b (supersedes the numbers above): `hull_patch.py`, final = tag bH
+
+cubes.npz now stores only the SURFACE cubes (ijk int16, col uint8 palette index, palette hex, size, origin, solid_fill=True: fill the enclosed interior to get the solid model; checked equal to the solid hull). Solid cubes 243,773; stored surface cubes 37,807. Grid 110x102x124.
+
+Steps done (rounds bA to bH, each looked at: turn_compare_b*.jpg, face_compare_b*.jpg, fits_b*.json):
+1. Landmarks read by eye on the cut-outs (snout face centre, both eyes, both shoulder discs, ground line), solved in 3D (snout 0,49,50; eyes +-9.5,57,34; discs +-23,33,1 cubes) with per-view offsets/azimuths (3/4 views +-10 deg, hero az/scale +-8 deg/7 percent) plus a soft prior toward the silhouette fit. Residuals (full-res px) in fits.json: snout 2.6 to 11.7, eyes 3.6 to 16.8, discs 1.3 to 8.6. 3/4 azimuths settled at +-28, hero at -47.
+2. Smoothed surface normals (gaussian sigma 2) give the view weight n.v; each shell cube gets ONE view label (max weight x bias front 1.5, side 1.2, q3 1.3; hero only where n.v >= 0.5), labels smoothed by 3 majority-vote passes over a 5-cube neighbourhood; a face override forces the Front label inside a 24-cube sphere around the snout/eyes. Colours are never averaged.
+3. Colour-agreement carving (6 sweeps, outside in, delta E over 35 after palette snap between views seeing the cube at n.v >= 0.4, removal only if every silhouette stays covered): removed about 40k cubes, 285k to 244k, opens gaps under chin/between legs.
+Numbers (own figure only): overlap front 0.924, 3/4R 0.867, side 0.923, back 0.932, 3/4L 0.922, hero 0.872. Delta E front 35.9, 3/4R 30.6, side 19.2, back 13.9, 3/4L 37.1, hero 32.1 (target 12 still NOT met; best earlier face-readable runs: bF front 28.9 with 3/4R overlap 0.852).
+Honest differences: 3/4R overlap and the hero are below target because landmark alignment fights the silhouette fit; front face now shows brow, tusks, snout with two nostrils, but the eyes are only a dark/brown smudge (yellow iris lost to palette snap and hull depth); crown and pink ears are weak; 3/4 views and the hero still speckled where labels switch; legs and flanks seen only by grazing views are noisy.
