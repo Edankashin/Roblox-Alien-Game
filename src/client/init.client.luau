@@ -85,6 +85,7 @@ local LightingDirector = require(script:WaitForChild("World"):WaitForChild("Ligh
 local LampDirector = require(script:WaitForChild("World"):WaitForChild("LampDirector"))
 local WeatherFx = require(script:WaitForChild("World"):WaitForChild("WeatherFx"))
 local WorldFx = require(script:WaitForChild("World"):WaitForChild("WorldFx"))
+local ShortcutRenderer = require(script:WaitForChild("World"):WaitForChild("ShortcutRenderer"))
 local HoverTrainRenderer = require(script:WaitForChild("World"):WaitForChild("HoverTrainRenderer"))
 local CameraDirector = require(script:WaitForChild("World"):WaitForChild("CameraDirector"))
 local LaunchSequence = require(script:WaitForChild("World"):WaitForChild("LaunchSequence"))
@@ -99,6 +100,7 @@ local Quests = require(Shared:WaitForChild("data"):WaitForChild("Quests"))
 local Social = require(Shared:WaitForChild("data"):WaitForChild("Social"))
 local Weekly = require(Shared:WaitForChild("data"):WaitForChild("Weekly"))
 local WeeklyMath = require(Shared:WaitForChild("WeeklyMath"))
+local ShortcutData = require(Shared:WaitForChild("data"):WaitForChild("Shortcuts"))
 local Overlays = require(Shared:WaitForChild("data"):WaitForChild("Overlays"))
 
 local ACTION_POLL_SECONDS = 0.1 -- how often the contextual button re-decides its verb
@@ -119,7 +121,7 @@ local capturePart: Part? = nil -- the wild part the current catch is for
 local capturePosition: Vector3? = nil -- where it stood when the catch began: the server removes the part before the result lands, so the burst plays here
 local cinematic = false -- the crash-landing opener or a cinematic moment (playCinematic) is running: the HUD, hint and radar stay hidden
 
-type Action = "Catch" | "Collect" | "Build" | "Launch" | "Trade" | "Horn" | "Heater" | "Decorate" | "Spin" | "Mail" | "Wave" | "Notes"
+type Action = "Catch" | "Collect" | "Build" | "Launch" | "Trade" | "Horn" | "Heater" | "Decorate" | "Spin" | "Mail" | "Wave" | "Notes" | "Power"
 local currentAction: Action? = nil
 local ACTION_TEXT: { [string]: string } = {
 	Catch = Strings.ACTION_CATCH,
@@ -134,6 +136,7 @@ local ACTION_TEXT: { [string]: string } = {
 	Mail = Strings.ACTION_MAIL,
 	Wave = Strings.ACTION_WAVE,
 	Notes = Strings.ACTION_NOTES,
+	Power = Strings.ACTION_POWER,
 }
 local soundHorn = Net.func("SoundHorn")
 local horning = false
@@ -622,6 +625,11 @@ local function decideAction(): Action?
 	if shrineDistance <= Config.ShrineInteractDistance and nearerThanBest and (State.Get().inventory.items[Quests.HornItem] or 0) > 0 then
 		best = "Horn"
 	end
+	-- A Power Node whose shortcut is still closed offers Power up from NodeRadiusStuds (B67, data/Shortcuts).
+	local powerId, powerDistance = ShortcutRenderer.Nearest(ShortcutData.NodeRadiusStuds)
+	if powerId and powerDistance < bestDistance then
+		best, bestDistance = "Power", powerDistance
+	end
 	-- The Heater is the lowest priority: offered during a blizzard only when nothing else is in reach.
 	if best == nil and blizzardActive() then
 		best = "Heater"
@@ -687,6 +695,8 @@ local function performAction()
 		tryCatchNearest()
 	elseif action == "Collect" then
 		tryCollectNearest()
+	elseif action == "Power" then
+		ShortcutRenderer.Request()
 	elseif action == "Build" then
 		Screens.Open("Ship")
 	elseif action == "Launch" then
@@ -2064,6 +2074,7 @@ local function start(profile: Types.Profile)
 	LightingDirector.Start()
 	LampDirector.Start() -- the nearest few lantern, glowcap and crystal lights lit and lifted at night (data/Lighting Lamps)
 	WeatherFx.Start()
+	ShortcutRenderer.Start() -- the Power Node shortcuts as this player sees them (nothing in a world without any)
 	HoverTrainRenderer.Start() -- the hover train and its stop labels, where the world has a ring (nothing elsewhere)
 	WorldFx.Start() -- the generated world's ambient effects at their places (mist, sparkle, petals, butterflies, steam, aurora)
 

@@ -18,6 +18,7 @@ return {
 	ACTION_SPIN = "Spin",
 	ACTION_MAIL = "Mail",
 	ACTION_WAVE = "Wave",
+	ACTION_POWER = "Power up", -- at a Power Node whose shortcut is still closed (Neon Nexus, B67)
 	ACTION_NOTES = "Field Notes", -- at a landmark that opens them (data/Landmarks `opens`: the Shrine)
 	TOAST_HEATER_PLACED = "Heater lit: %ds of clear air around it",
 	TOAST_HEATER_NOT_ENOUGH = "A Heater costs %s Scrap",
@@ -346,6 +347,13 @@ return {
 	STATION_Spark = "Glow Flower",
 	STATION_Tinker = "Gadget Nook",
 	-- the four stops of the hover train (decision B69; data/WorldGen<id> Ring stop ids)
+	-- the Power Node shortcuts (B67; data/Shortcuts Ids)
+	SHORTCUT_CoolantBridge = "Coolant Bridge",
+	SHORTCUT_FarmLift = "Farm Lift",
+	SHORTCUT_SkyBridge = "Sky Bridge",
+	SHORTCUT_SpireLift = "Spire Lift",
+	TOAST_SHORTCUT_OPENED = "%s powered up!",
+	TOAST_SHORTCUT_TOO_FAR = "Step closer to the power node.",
 	HOVER_STOP_South = "Dockside Stop",
 	HOVER_STOP_West = "Server Farm Stop",
 	HOVER_STOP_North = "Data Spire Stop",

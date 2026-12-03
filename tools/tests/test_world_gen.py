@@ -376,7 +376,7 @@ class NeonNexusPilot(unittest.TestCase):
         # the preview wiring (2026-12-03): only the grid loader and the layout's comment name it, and the world's own project file
         # (world3.project.json) is the only place that runs it; built = false keeps players and the species lint out
         for path in list((ROOT / "src").rglob("*.luau")) + list((ROOT / "tests").rglob("*.luau")):
-            if path.name not in ("WorldGen3.luau", "WorldGrid.luau", "NeonNexus.luau", "HoverTrainMath.spec.luau"):
+            if path.name not in ("WorldGen3.luau", "WorldGrid.luau", "NeonNexus.luau", "HoverTrainMath.spec.luau", "ShortcutMath.spec.luau"):
                 self.assertNotIn("WorldGen3", path.read_text(encoding="utf-8"), f"{path.relative_to(ROOT)} requires the unbuilt World 3 pilot")
 
 

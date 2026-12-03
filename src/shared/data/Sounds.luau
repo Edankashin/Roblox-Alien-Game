@@ -21,6 +21,7 @@ return {
 	HornCall = "rbxassetid://1846987124", -- the Warden's Horn is sounded
 	WardenAppear = "rbxassetid://0",
 	Mount = "rbxassetid://0", -- the player hops onto a mount
+	ShortcutPowerUp = "rbxassetid://0", -- a Power Node is switched on and its shortcut firms up (World/ShortcutRenderer); silent until the sound pass
 	HoverTrainHum = "rbxassetid://0", -- the hover train's soft hum, looped on its first car (World/HoverTrainRenderer); silent until the sound pass
 	HoverTrainChime = "rbxassetid://0", -- the train reaches a stop near the player; silent until the sound pass
 	Dismount = "rbxassetid://1841354575",

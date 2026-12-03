@@ -698,31 +698,14 @@ local function placeGeneratedProps(gen: Types.WorldGen, floorTop: number, parent
 	print(("[%s] world %d: %d props (%d meshes, %d block placeholders)"):format(Config.WorkingTitle, gen.World, meshes + placeholders, meshes, placeholders))
 end
 
--- The layout markers of a generated world (data/WorldGen<id> Shortcuts and QuestSteps), static and placeholder only (data/WorldMarkers):
--- a closed shortcut as a see-through, non-colliding ghost of its prop's recipe, a quest step as a thin glowing pillar. A world that
--- lists none draws none. Nothing here opens, moves or checks anything; the mechanics do not exist yet.
+-- The layout markers of a generated world (data/WorldGen<id> QuestSteps), static and placeholder only (data/WorldMarkers): a quest step
+-- as a thin glowing pillar. A world that lists none draws none. The Power Node shortcuts are not drawn here any more: each player sees
+-- their own ghost or solid prop (World/ShortcutRenderer, B67), so the server draws none.
 local function placeGeneratedMarkers(gen: Types.WorldGen, floorTop: number, parent: Instance)
 	local folder = Instance.new("Folder")
 	folder.Name = "Markers"
 	folder.Parent = parent
-	local ghosts, pillars = 0, 0
-	for _, shortcut in ipairs(gen.Shortcuts or {}) do
-		local recipe = WorldKit.Recipes[shortcut.prop]
-		if recipe then
-			local cframe = CFrame.new(shortcut.x, floorTop + shortcut.y, shortcut.z) * CFrame.Angles(0, math.rad(shortcut.yaw), 0)
-			local model = buildRecipe("Shortcut_" .. shortcut.id, recipe, cframe, 1, folder)
-			for _, part in ipairs(model:GetDescendants()) do
-				if part:IsA("BasePart") then
-					part.CanCollide = false
-					part.CanQuery = false
-					part.Transparency = WorldMarkers.GhostTransparency
-				elseif part:IsA("PointLight") then
-					part.Enabled = false
-				end
-			end
-			ghosts += 1
-		end
-	end
+	local pillars = 0
 	local pillar = WorldMarkers.QuestPillar
 	for _, step in ipairs(gen.QuestSteps or {}) do
 		local part = Instance.new("Part")
@@ -740,8 +723,8 @@ local function placeGeneratedMarkers(gen: Types.WorldGen, floorTop: number, pare
 		part.Parent = folder
 		pillars += 1
 	end
-	if ghosts + pillars > 0 then
-		print(("[%s] world %d: %d shortcut ghosts, %d quest pillars (placeholders, no mechanics)"):format(Config.WorkingTitle, gen.World, ghosts, pillars))
+	if pillars > 0 then
+		print(("[%s] world %d: %d quest pillars (placeholders, no mechanics)"):format(Config.WorkingTitle, gen.World, pillars))
 	end
 end
 

@@ -27,7 +27,7 @@ FAMILIES = {
     'PERK_': 'Companions.PerkCap', 'OFFER_': '@offers', 'PEDDLER_KIND_': '@offer_kinds',
     'LANDMARK_': '@landmarks', 'LANDMARK_LEGEND_': '@landmarks', 'GIFT_LABEL_': '@gift_labels', 'GIFT_TILE_': '@gift_tiles',
     'SEGMENT_SHORT_': '@segments', 'REVEAL_WORD_': 'Tiers.Tiers',
-    'HOVER_STOP_': '@hover_stops', 'COND_SHORT_': '@Condition', # optional override; consumer falls back to COND_PHRASE_
+    'HOVER_STOP_': '@hover_stops', 'SHORTCUT_': '@shortcuts', 'COND_SHORT_': '@Condition', # optional override; consumer falls back to COND_PHRASE_
     'FLAVOUR_': '@species', 'FLAVOUR_TIER_': 'Tiers.Tiers', # the featured card's one flavour line (FeaturedMath.FlavourKey)
 }
 
@@ -70,6 +70,7 @@ def family_ids(tables, source, types):
         'offer_kinds': {r['kind'] for r in tables['Peddler']['Pool'].values()},
         'gift_labels': {re.sub(r'\s+', '', r['label']) for r in tables['Gifts'].values() if r['reward']['kind'] not in ('lure','powerUp') or r.get('also')},
         'gift_tiles': {re.sub(r'\s+', '', r['label']) for r in tables['Gifts'].values()},
+        'shortcuts': set(tables['Shortcuts']['Ids'].values()),
         'hover_stops': {r['id'] for t in tables.values() if isinstance(t, dict) and isinstance(t.get('Ring'), dict) for r in t['Ring']['Stops'].values()},
         'landmarks': {'Shrine'} | {r['landmarkId'] for layout in tables['Layouts'].values() for r in (layout.get('Landmarks') or {}).values() if r.get('landmarkId')},
     }

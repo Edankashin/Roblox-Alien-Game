@@ -169,6 +169,33 @@ class World3Wiring(unittest.TestCase):
         self.assertIn('HoverTrainHum = "rbxassetid://0"', sounds)   # no new upload: a silent keyed id
         self.assertIn('HoverTrainChime = "rbxassetid://0"', sounds)
 
+    def test_power_node_shortcuts_wiring(self):
+        data = table("Shortcuts")
+        gen = table("WorldGen3")
+        self.assertEqual(list(data["Ids"].values()), [s["id"] for s in gen["Shortcuts"].values()])
+        self.assertNotIn("scrap", json.dumps(data).lower())   # B67 names no price
+        self.assertIs(data["SurgeOpensAll"], True)
+        strings = lint_data.TableReader().read(ROOT / "src/shared/strings/en.luau")
+        for sid in data["Ids"].values():
+            self.assertIn("SHORTCUT_" + sid, strings)
+        for key in ("ACTION_POWER", "TOAST_SHORTCUT_OPENED", "TOAST_SHORTCUT_TOO_FAR"):
+            self.assertIn(key, strings)
+        service = (ROOT / "src/server/Services/Shortcuts.luau").read_text()
+        self.assertIn("Net.allow(player, \"OpenShortcut\"", service)
+        self.assertIn("ShortcutMath.CanOpen", service)
+        self.assertIn("FireClient(player, shortcutId)", service)      # per-player: never FireAllClients
+        self.assertNotIn("FireAllClients", service)
+        self.assertNotIn("PlayerData", service)                       # session state: nothing saved, no schema change
+        self.assertNotIn("Scrap", service.replace("nothing\n-- here touches Scrap", "").replace("touches Scrap", ""))
+        self.assertRegex((ROOT / "src/server/init.server.luau").read_text(), r'"HoverTrain", "Shortcuts",')
+        client = (ROOT / "src/client/World/ShortcutRenderer.luau").read_text()
+        self.assertIn("AssemblyLinearVelocity", client)               # a lift carries its rider, as the train's decks do
+        self.assertIn('ShortcutRenderer.Start()', (ROOT / "src/client/init.client.luau").read_text())
+        self.assertIn('"Power"', (ROOT / "src/client/init.client.luau").read_text())
+        meadow = (ROOT / "src/server/Services/Meadow.luau").read_text()
+        self.assertNotIn("Shortcut_", meadow)                         # the ghosts are drawn per player on the client now
+        self.assertIn('ShortcutPowerUp = "rbxassetid://0"', (DATA / "Sounds.luau").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
