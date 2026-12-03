@@ -63,15 +63,18 @@ local Worlds: { [number]: Look } = {
 	-- Verdant Crash Site, block cells (2026-10-21 worlds pass): the dioramas' warm toy light. A clear blue sky over a pale warm horizon
 	-- (Blocky-Style E3: day blue 62B3EC over D8EEF5), warm sun on the tops (ColorShift_Top), soft but present shadows so every block
 	-- edge reads, saturation lifted so the greens and the petals pop, a little bloom on the lanterns and the water, gentle sun rays.
+	-- 2026-12-03 (B64): eased so the ground lands on the Verdant concept picture's rich emerald: at Brightness 2.3 and
+	-- Saturation 0.26 a 4E9E3C grass tile rendered near-neon and a muted slate rock royal blue (seen in Play).
 	[1] = {
-		Brightness = 2.3,
+		Brightness = 1.7,
+		EnvironmentDiffuseScale = 0.6,
 		OutdoorAmbient = { 140, 136, 122 },
 		ColorShift_Top = { 36, 26, 8 },
 		EnvironmentSpecularScale = 0.6,
 		ShadowSoftness = 0.35,
 		Atmosphere = { Density = 0.27, Offset = 0.2, Color = { 216, 236, 244 }, Decay = { 98, 170, 230 }, Glare = 0.3, Haze = 1 },
 		Bloom = { Intensity = 0.65, Size = 26, Threshold = 1.4 },
-		ColorCorrection = { Contrast = 0.12, Saturation = 0.26, TintColor = { 255, 248, 232 } },
+		ColorCorrection = { Contrast = 0.06, Saturation = 0.08, TintColor = { 255, 248, 232 } },
 		SunRays = { Intensity = 0.12, Spread = 0.5 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 16, StarCount = 3000 },
 	},

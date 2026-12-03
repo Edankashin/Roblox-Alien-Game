@@ -27,22 +27,22 @@
     "uploadedAt": "2026-10-21T20:30:16Z"
   },
   "GrassSide": {
-    "assetId": 88376355474670,
+    "assetId": 110368167168171,
     "file": "assets/textures/blocky_tiles/GrassSide.png",
     "format": "png",
-    "imageId": 129693947068696,
+    "imageId": 85402672218901,
     "kind": "tile",
-    "sha256": "9c9f63b1f7b9f6661ec78710b70aefbe0aebe6c8ac16410983e88adaec5f7d6e",
-    "uploadedAt": "2026-12-03T14:46:25Z"
+    "sha256": "50a93471cffff15d0af98f0528b780317f7551d0873f516a9a0a6ef156abcf6d",
+    "uploadedAt": "2026-12-03T14:59:59Z"
   },
   "GrassTop": {
-    "assetId": 103608620859016,
+    "assetId": 82126780896970,
     "file": "assets/textures/blocky_tiles/GrassTop.png",
     "format": "png",
-    "imageId": 107449264437837,
+    "imageId": 122157621634042,
     "kind": "tile",
-    "sha256": "22e5159a095e32009342283d1e1ddacdf69738fd991530e5d73acaa27b79c655",
-    "uploadedAt": "2026-12-03T14:46:28Z"
+    "sha256": "8ad36570118ca6755ddf1eff47e77a57f076a1cf380f9810ab7d4d801f154963",
+    "uploadedAt": "2026-12-03T15:00:02Z"
   },
   "Ice": {
     "assetId": 111724295514551,
@@ -126,13 +126,13 @@
     "uploadedAt": "2026-10-21T20:30:48Z"
   },
   "Stone": {
-    "assetId": 115486886565066,
+    "assetId": 112822202472680,
     "file": "assets/textures/blocky_tiles/Stone.png",
     "format": "png",
-    "imageId": 122161393840279,
+    "imageId": 78423019219887,
     "kind": "tile",
-    "sha256": "467a9982c28371e54700d99f132b636ff5c50ee49a4cdc3c51bd90c144abcd87",
-    "uploadedAt": "2026-12-03T14:46:33Z"
+    "sha256": "b075b1dbc803d390b15678d33a2bacfb2525ac9d8b32a6be45bcc7a2cc1f832f",
+    "uploadedAt": "2026-12-03T15:00:05Z"
   },
   "VerdantDirt": {
     "assetId": 108204008455782,
@@ -144,13 +144,13 @@
     "uploadedAt": "2026-12-03T14:46:36Z"
   },
   "VerdantRock": {
-    "assetId": 83034804231356,
+    "assetId": 96215797924693,
     "file": "assets/textures/blocky_tiles/VerdantRock.png",
     "format": "png",
-    "imageId": 95513384495066,
+    "imageId": 76520921202683,
     "kind": "tile",
-    "sha256": "b8af454f9d614e972a11e96befe129ccf31ba899d28dcb6a4ed3d50280acd323",
-    "uploadedAt": "2026-12-03T14:46:39Z"
+    "sha256": "88dd700d2f979508a0634a65ea94634d0381df3dd2f8d66890b458f0fc65f771",
+    "uploadedAt": "2026-12-03T15:09:24Z"
   },
   "VerdantWater": {
     "assetId": 128588115673620,

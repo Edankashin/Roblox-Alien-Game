@@ -27,6 +27,9 @@ local Streaming = {
 	-- Enum.StreamingIntegrityMode name: the client pauses if the character is ever outside the loaded area (a fast mount
 	-- or a long fall past the minimum radius), so nobody falls through ground that has not arrived yet
 	IntegrityMode = "PauseOutsideLoadedArea",
+	-- ground parts the server makes between yields while it builds the generated world at boot (Services/Meadow): without a yield a
+	-- slow server ran past the script timeout part-way through the ground (seen in Studio, 2026-12-03) and the world never finished
+	GroundBuildYieldEvery = 300,
 	-- server containers (Workspace.World.<name>) made as Persistent Models; Shared/WorldContainer.Get
 	Persistent = { "Wild", "Materials", "Heaters", "Sightings" } :: { string },
 

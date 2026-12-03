@@ -29,11 +29,11 @@ CROPS = {"GrassTop": (0, 330, 60, 370), "GrassSide": (440, 110, 560, 190), "Dirt
          "Stone": (80, 427, 165, 467), "Rock": (633, 173, 733, 267), "Water": (830, 380, 930, 430)}
 # colours read off those crops (median-cut of each crop, then nudged to the nearest clean hex)
 SAMPLED = {
-    "grass": {"base": "4A9A38", "soft": "58A840", "shade": "3E8A32", "dark": "2F6B2E", "lime": "A8E03C", "lime2": "82A628", "flowerY": "F8D840"},
+    "grass": {"base": "4E9E3C", "soft": "5FB446", "shade": "3F8A34", "dark": "2F6B2E", "lime": "6CB840", "lime2": "5A9E34", "flowerY": "F8D840"},
     "earth": {"base": "9A5A3A", "dark": "5E3A38", "deep": "83482F", "orange": "C8683A", "purple": "7A6AA8"},
     "brick": {"base": "FBB074", "light": "FFC692", "dark": "E28E50", "mortar": "8A4A2E"},
-    "stone": {"base": "8C86B8", "light": "A8A2D2", "dim": "7C76A8", "joint": "55507F"},
-    "rock": {"base": "4E5A9A", "mid": "5A62A4", "dim": "46508C", "dark": "2E3A66", "lit": "9C98D0", "crack": "242A50"},
+    "stone": {"base": "B2AEC6", "light": "C4C0D8", "dim": "A4A0BA", "joint": "8884A2"},
+    "rock": {"base": "5E5F8E", "mid": "68699A", "dim": "56577F", "dark": "4A4B73", "lit": "7F7FAE", "crack": "3E3F66"},
     "water": {"base": "3BC8E8", "deep": "1EA8D0", "spark": "D8FAFF", "bright": "8CF0FF"},
 }
 
@@ -140,10 +140,10 @@ def rock(c, r):
             idx, top = n, (bounds[n - 1] if n else 0)
             break
     if r == top:
-        col = k["lit"] if C.rand(553, colgrp, idx) < 0.6 else k["mid"]
+        col = k["lit"] if C.rand(553, colgrp, idx) < 0.35 else k["mid"]
     else:
-        col = pick(555, colgrp, idx, [(0.30, k["base"]), (0.25, k["mid"]), (0.25, k["dim"]), (0.20, k["dark"])])
-    if c in (1, 4, 6) and C.rand(557, c, idx) < 0.45 and r != top:
+        col = pick(555, colgrp, idx, [(0.38, k["base"]), (0.30, k["mid"]), (0.24, k["dim"]), (0.08, k["dark"])])
+    if c in (1, 4, 6) and C.rand(557, c, idx) < 0.25 and r != top:
         col = k["crack"]                                     # a dark violet crack down part of a slab
     return col, 0.0, 0.5
 

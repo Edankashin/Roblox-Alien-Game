@@ -561,7 +561,16 @@ local SIDE_FACES: { { bit: number, face: Enum.NormalId } } = {
 	{ bit = 8, face = Enum.NormalId.Front },
 }
 
+-- Counts the ground parts made since the last yield: the boot build yields every StreamingData.GroundBuildYieldEvery parts so a slow
+-- server never runs into the script timeout half-way through the ground.
+local groundPartsSinceYield = 0
+
 local function groundPart(name: string, size: Vector3, position: Vector3, hex: string, material: Enum.Material, parent: Instance): Part
+	groundPartsSinceYield += 1
+	if groundPartsSinceYield >= StreamingData.GroundBuildYieldEvery then
+		groundPartsSinceYield = 0
+		task.wait()
+	end
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Size = size

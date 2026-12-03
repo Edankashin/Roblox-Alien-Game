@@ -181,22 +181,31 @@ class Worlds(unittest.TestCase):
 
 
 class VerdantCascade(unittest.TestCase):
-    """B64's terrain pass, raised (2026-12-03): the waterfall cliff on the east face of World 1's plateau north of the river (camera at about
-    (-40, 22, 124) looking west): the top stands at 30, a stream there (29.75) drops 18 studs in one fall into a large pool (11.75), then two
-    smaller pools (7.75, 3.75) and the river by the pond (-0.25); the rock faces are VerdantRock, a two-leg switchback ramp climbs it on
-    foot, and everything is still reachable."""
+    """B64's terrain pass, a cliff face (2026-12-03): the high ground (30 studs) runs 60 studs along the east face of World 1's plateau north of
+    the river (x -102 to -74, z 118 to 178), stepping down in terraces (22, 15) to the north and the south; the stream on top (29.75) drops one
+    18-stud fall at (-74, 148) into a large pool (11.75), then two smaller pools (7.75, 3.75) and the river (-0.25) by the pond. Camera about
+    (-40, 24, 148) looking west. The faces are VerdantRock, a two-leg switchback ramp climbs it on foot, everything is still reachable."""
+
+    def test_a_cliff_face_not_a_tower(self):
+        world = gen(1)[0]
+        high = [z for z in range(100, 200, 2) if world.height(-90, z) >= 29]
+        self.assertGreaterEqual(max(high) - min(high) + 2, 60)
+        self.assertTrue(all(world.height(-100, z) >= 29 for z in range(120, 176, 2)))      # and 28 studs deep
+        for z in (116, 180):
+            self.assertIn(world.height(-90, z), (22, 21, 20, 23))      # the first terrace on each side
+        self.assertTrue(any(world.height(-90, z) in (15, 14, 16) for z in (111, 186)))
 
     def test_the_rise_the_pools_and_the_falls(self):
         world = gen(1)[0]
-        self.assertEqual(world.height(-90, 124), 30)
-        self.assertEqual(world.K[world.index_at(-90, 126)], "verdantCliff")
-        levels = sorted({world.water[world.index_at(x, 120)] for x in (-90, -68, -58, -52)}, reverse=True)
+        self.assertEqual(world.height(-90, 160), 30)
+        self.assertEqual(world.K[world.index_at(-90, 160)], "verdantCliff")
+        levels = sorted({world.water[world.index_at(x, 148)] for x in (-90, -68, -58, -52)}, reverse=True)
         self.assertEqual(levels, [29.75, 11.75, 7.75, 3.75])
-        falls = [f for f in world.falls if -80 < f[0] < -45 and f[1] > 110]
+        falls = [f for f in world.falls if -80 < f[0] < -45 and f[1] > 130]
         self.assertEqual(sorted((f[3], f[4]) for f in falls), [(-0.25, 3.75), (3.75, 7.75), (7.75, 11.75), (11.75, 29.75)])
         tall = max(falls, key=lambda f: f[4] - f[3])
         self.assertTrue(16 <= tall[4] - tall[3] <= 20)
-        big = sum(1 for x in range(-74, -62, 2) for z in range(114, 126, 2) if world.water[world.index_at(x, z)] == 11.75)
+        big = sum(1 for x in range(-74, -62, 2) for z in range(142, 154, 2) if world.water[world.index_at(x, z)] == 11.75)
         self.assertGreaterEqual(big, 20)
         self.assertTrue(any(p[0] == "LilyPad" and p[2] in (11.75, 7.75, 3.75) for p in world.props))
         self.assertEqual(world.kit["kinds"]["verdantCliff"]["side"], "VerdantRock")
@@ -204,10 +213,10 @@ class VerdantCascade(unittest.TestCase):
     def test_the_top_is_climbed_by_a_ramp_on_foot_and_the_fringe_is_planted(self):
         world = gen(1)[0]
         walk = G.reach(world, (0.0, 0.0), G.WALK)
-        for x, z in ((-90, 114), (-96, 124), (-100, 125), (-122, 122), (-66, 120)):
+        for x, z in ((-90, 125), (-90, 170), (-100, 125), (-124, 122), (-66, 148), (-90, 180)):
             self.assertTrue(walk[world.index_at(x, z)], (x, z))
         self.assertEqual(G.check_world(world, gen(1)[4]), [])
-        edge = [p for p in world.props if p[0] in ("SpiralFern", "Bush", "VineArch") and -112 < p[1] < -72 and 110 < p[3] < 130]
+        edge = [p for p in world.props if p[0] in ("SpiralFern", "Bush", "VineArch") and -112 < p[1] < -72 and 110 < p[3] < 180]
         self.assertGreaterEqual(len(edge), 6)
         self.assertLessEqual(gen(1)[4]["scatter"], world.kit["budgets"]["scatter"])
 

@@ -9,11 +9,11 @@
 -- (B48): the pale lavender path, the moonlit grass and the glowing water.
 
 local Ids: { [string]: { id: number } } = {
-	GrassTop = { id = 107449264437837 },
-	GrassSide = { id = 129693947068696 },
+	GrassTop = { id = 122157621634042 },
+	GrassSide = { id = 85402672218901 },
 	Dirt = { id = 87039096831974 },
 	Path = { id = 114301958058578 },
-	Stone = { id = 122161393840279 },
+	Stone = { id = 78423019219887 },
 	Sand = { id = 92025485252134 },
 	Water = { id = 97411225063277 },
 	WoodPlank = { id = 74331885950873 },
@@ -28,7 +28,7 @@ local Ids: { [string]: { id: number } } = {
 	GlowWater = { id = 99487710748544 },
 	-- Neon Nexus (World 3 pilot kit): no tile art yet, so id 0 and the kinds' plain colours and Materials stand in
 	-- World 1 Verdant's own earth, rock and water (B64, 2026-12-03): the Frostbyte world keeps Dirt, Rock and Water
-	VerdantRock = { id = 95513384495066 },
+	VerdantRock = { id = 76520921202683 },
 	VerdantDirt = { id = 116761899453514 },
 	VerdantWater = { id = 100345459618776 },
 	CityDeck = { id = 0 },
