@@ -35,6 +35,13 @@ local Ids: { [string]: { id: number } } = {
 	CityWalk = { id = 0 },
 	CityRoof = { id = 0 },
 	CityUnder = { id = 0 },
+	-- Pearlreef (World 5 pilot): no tile art yet, so id 0 and the kinds' colours and Materials stand in (tint on: one key serves every coral colour)
+	ReefSand = { id = 0 },
+	ReefRock = { id = 0 },
+	ReefKelp = { id = 0 },
+	ReefPearl = { id = 0 },
+	ReefWater = { id = 0 },
+	ReefDeep = { id = 0 },
 }
 
 -- The Roblox Material a face falls back to while its tile id is 0 (a cap uses its kind's own Material, data/WorldKit; a body and a
@@ -60,6 +67,12 @@ local FallbackMaterial: { [string]: string } = {
 	MoonPath = "SmoothPlastic",
 	MoonGrass = "Grass",
 	GlowWater = "Neon",
+	ReefSand = "Sand",
+	ReefRock = "Slate",
+	ReefKelp = "Sand",
+	ReefPearl = "SmoothPlastic",
+	ReefWater = "SmoothPlastic",
+	ReefDeep = "SmoothPlastic",
 }
 
 return {

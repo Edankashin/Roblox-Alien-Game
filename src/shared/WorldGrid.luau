@@ -1,5 +1,5 @@
 --!strict
--- ReplicatedStorage.Shared.WorldGrid: the ground of a generated world (data/WorldGen1, WorldGen2, WorldGen3, written by
+-- ReplicatedStorage.Shared.WorldGrid: the ground of a generated world (data/WorldGen1, WorldGen2, WorldGen3, WorldGen5, written by
 -- tools/blocky/world_gen.py) as a grid you can ask "how high is the ground here, is there water, may an alien spawn here". Pure: it
 -- reads the generated rows and never touches an Instance, so the server (Services/Meadow's surface heights, the Spawner) and the
 -- client (World/WorldFx) share one answer and the headless specs run it. A world with no generated ground (the home planet, a world
@@ -45,6 +45,9 @@ local loaders: { [number]: () -> Types.WorldGen } = {
 	end,
 	[3] = function(): Types.WorldGen
 		return require(script.Parent.data.WorldGen3) :: Types.WorldGen
+	end,
+	[5] = function(): Types.WorldGen
+		return require(script.Parent.data.WorldGen5) :: Types.WorldGen
 	end,
 }
 local cache: { [number]: Grid } = {}

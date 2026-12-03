@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """World generator: a hand-authored, seeded world description -> a block-cell height map, greedy-merged into Parts, emitted as Luau data.
 
-    python3 -I tools/blocky/world_gen.py                # the worlds (1, 2 and the World 3 pilot district) and the kit, written into src/shared/data/
+    python3 -I tools/blocky/world_gen.py                # the worlds (1, 2, the World 3 pilot district and the World 5 Pearlreef pilot) and the kit, written into src/shared/data/
     python3 -I tools/blocky/world_gen.py --check        # regenerate in memory and fail if the committed files differ
     python3 -I tools/blocky/world_gen.py --report       # counts against the budget, reachability, one line each
 
@@ -1311,7 +1311,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="fail if the committed Luau differs from a fresh generation")
     ap.add_argument("--report", action="store_true", help="print the counts and checks only")
-    ap.add_argument("--worlds", default="1,2,3")
+    ap.add_argument("--worlds", default="1,2,3,5")
     args = ap.parse_args(argv)
     kit = json.loads((WORLDS / "kit.json").read_text())
     outputs = {OUT / "WorldKit.luau": emit_kit(kit)}

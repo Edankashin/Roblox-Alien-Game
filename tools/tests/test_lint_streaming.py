@@ -17,7 +17,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import lint_data  # noqa: E402
 
-NAMES = ("Streaming", "Config", "Worlds", "WorldGen1", "WorldGen2", "WorldGen3")
+NAMES = ("Streaming", "Config", "Worlds", "WorldGen1", "WorldGen2", "WorldGen3", "WorldGen5")
 
 
 class StreamingLint(unittest.TestCase):

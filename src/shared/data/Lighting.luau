@@ -95,6 +95,25 @@ local Worlds: { [number]: Look } = {
 		SunRays = { Intensity = 0, Spread = 0.4 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 8, StarCount = 2500 },
 	},
+	-- Pearlreef, the living ocean (preview, 2026-12-03): bright turquoise underwater daylight, as the concept picture 05_Pearlreef.jpg:
+	-- a turquoise-blue haze that thickens with distance (Atmosphere Color 38C8E0 over a deeper Decay 1E7EC8), light shafts from above
+	-- (SunRays, wide and fairly strong), cool aqua ambient so shadows stay turquoise not grey, bloom up so the pearl, the beacon and the
+	-- neon coral tips glow, saturation up so the pinks, violets and golds stay candy-bright, no stars. There is no real water volume:
+	-- the whole place is lit as if under the surface.
+	[5] = {
+		Brightness = 2.1,
+		Ambient = { 70, 150, 170 },
+		OutdoorAmbient = { 120, 196, 214 },
+		ColorShift_Top = { 40, 120, 130 },
+		ExposureCompensation = 0,
+		EnvironmentSpecularScale = 0.8,
+		ShadowSoftness = 0.5,
+		Atmosphere = { Density = 0.42, Offset = 0.05, Color = { 56, 200, 224 }, Decay = { 30, 126, 200 }, Glare = 0.2, Haze = 2.2 },
+		Bloom = { Intensity = 0.95, Size = 30, Threshold = 1.1 },
+		ColorCorrection = { Contrast = 0.1, Saturation = 0.22, TintColor = { 200, 245, 255 } },
+		SunRays = { Intensity = 0.3, Spread = 0.9 },
+		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 12, StarCount = 0 },
+	},
 	-- Frostbyte, block cells: crisp, cold and still colourful (not grey). A cold blue sky over a pale haze (78A8D6 over DDE8F2), cool
 	-- light on the tops, the exposure eased a touch so the snow never clips white, bloom a little stronger so snow and ice glow
 	-- softly, saturation kept above zero so the pines, the heater's orange and the aliens hold their colour.

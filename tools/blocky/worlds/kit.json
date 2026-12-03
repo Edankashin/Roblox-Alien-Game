@@ -52,7 +52,37 @@
     "tower0": {"top": "CityRoof", "side": "CityDeck", "body": "CityDeck", "color": "2A2F5C", "sideColor": "2A2F5C", "bodyColor": "2A2F5C", "material": "Concrete", "spawn": false},
     "tower1": {"top": "CityRoof", "side": "CityDeck", "body": "CityDeck", "color": "30356A", "sideColor": "30356A", "bodyColor": "30356A", "material": "Concrete", "spawn": false},
     "tower2": {"top": "CityRoof", "side": "CityDeck", "body": "CityDeck", "color": "363B72", "sideColor": "363B72", "bodyColor": "363B72", "material": "Concrete", "spawn": false},
-    "tower3": {"top": "CityRoof", "side": "CityDeck", "body": "CityDeck", "color": "3A3F78", "sideColor": "3A3F78", "bodyColor": "3A3F78", "material": "Concrete", "spawn": false}
+    "tower3": {"top": "CityRoof", "side": "CityDeck", "body": "CityDeck", "color": "3A3F78", "sideColor": "3A3F78", "bodyColor": "3A3F78", "material": "Concrete", "spawn": false},
+    "reefSand": {"top": "ReefSand", "side": "ReefSand", "body": "ReefRock", "color": "EBDDB0", "sideColor": "CDBE90", "bodyColor": "5C8AA8", "material": "Sand", "spawn": true},
+    "coralTop": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "3FC4B8", "sideColor": "2E86B0", "bodyColor": "245A8A", "material": "Slate", "spawn": true},
+    "coralPink": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "F06BA8", "sideColor": "C94C8E", "bodyColor": "6A4A8C", "material": "Slate", "spawn": true},
+    "coralViolet": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "B070E8", "sideColor": "8250C8", "bodyColor": "4A3A8C", "material": "Slate", "spawn": true},
+    "coralGold": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "F5B84A", "sideColor": "D08A30", "bodyColor": "8C5A3C", "material": "Slate", "spawn": true},
+    "coralRock": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "6D7FD0", "sideColor": "4F5FB0", "bodyColor": "34408A", "material": "Slate", "spawn": true},
+    "kelpBed": {"top": "ReefKelp", "side": "ReefKelp", "body": "ReefRock", "color": "238C7C", "sideColor": "176B66", "bodyColor": "0F4A5A", "material": "Sand", "spawn": true},
+    "reefPath": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefRock", "color": "E4D6C4", "sideColor": "B6C8C4", "bodyColor": "7A98A8", "material": "Cobblestone", "spawn": true},
+    "templePath": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefRock", "color": "F3E4EE", "sideColor": "D9C0D4", "bodyColor": "9A86A8", "material": "Cobblestone", "spawn": true},
+    "templeFloor": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefRock", "color": "F3E4EE", "sideColor": "D9C0D4", "bodyColor": "9A86A8", "material": "Marble", "spawn": true},
+    "poolBed": {"top": "ReefSand", "side": "ReefSand", "body": "ReefRock", "color": "9FE0D8", "sideColor": "6FB8B8", "bodyColor": "4A8AA8", "material": "Sand", "spawn": false},
+    "poolRim": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "7BC4D8", "sideColor": "5A9CC0", "bodyColor": "3E6C9C", "material": "Slate", "spawn": true},
+    "lagoonBed": {"top": "ReefSand", "side": "ReefSand", "body": "ReefRock", "color": "BDE6D0", "sideColor": "8CC4B4", "bodyColor": "4A8AA8", "material": "Sand", "spawn": false},
+    "trenchRim": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "4A4FA0", "sideColor": "363B84", "bodyColor": "262A66", "material": "Slate", "spawn": true},
+    "trenchStone": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "34387A", "sideColor": "2A2D66", "bodyColor": "1E2050", "material": "Slate", "spawn": false},
+    "trenchFloor": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "20224E", "sideColor": "1A1C40", "bodyColor": "141632", "material": "Slate", "spawn": false},
+    "tidePool": {"top": "ReefWater", "side": "ReefWater", "body": "ReefWater", "color": "7FE8E0", "sideColor": "7FE8E0", "bodyColor": "7FE8E0", "material": "SmoothPlastic", "spawn": false},
+    "lagoon": {"top": "ReefWater", "side": "ReefWater", "body": "ReefWater", "color": "38D6E0", "sideColor": "38D6E0", "bodyColor": "38D6E0", "material": "SmoothPlastic", "spawn": false},
+    "deepSea": {"top": "ReefDeep", "side": "ReefDeep", "body": "ReefDeep", "color": "1E3A9A", "sideColor": "1E3A9A", "bodyColor": "1E3A9A", "material": "SmoothPlastic", "spawn": false},
+    "templePearl": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "F7E9F2", "sideColor": "D9C0D4", "bodyColor": "D9C0D4", "material": "SmoothPlastic", "spawn": false},
+    "templeGold": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "F2C14E", "sideColor": "D09A30", "bodyColor": "D09A30", "material": "SmoothPlastic", "spawn": false},
+    "templeAqua": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "5ED6E0", "sideColor": "3CB0C8", "bodyColor": "3CB0C8", "material": "SmoothPlastic", "spawn": false},
+    "pearlGlow": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "FFE9F6", "sideColor": "FFE9F6", "bodyColor": "FFE9F6", "material": "Neon", "spawn": false, "tint": false},
+    "deepStone": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "2B2455", "sideColor": "221C46", "bodyColor": "1A1536", "material": "Slate", "spawn": false},
+    "beaconGlow": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "D14CF0", "sideColor": "D14CF0", "bodyColor": "D14CF0", "material": "Neon", "spawn": false, "tint": false},
+    "ruinStone": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "8FA0B8", "sideColor": "7084A0", "bodyColor": "5A6C88", "material": "Slate", "spawn": false},
+    "reefAwning": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "F2C14E", "sideColor": "D09A30", "bodyColor": "D09A30", "material": "SmoothPlastic", "spawn": false},
+    "reefBlue": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "2D5FD0", "sideColor": "244CAA", "bodyColor": "244CAA", "material": "SmoothPlastic", "spawn": false},
+    "reefHutWall": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "7FD8E8", "sideColor": "5EB6C8", "bodyColor": "5EB6C8", "material": "SmoothPlastic", "spawn": false},
+    "reefLamp": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "FFD36B", "sideColor": "FFD36B", "bodyColor": "FFD36B", "material": "Neon", "spawn": false, "tint": false}
   },
   "water": {
     "water": {"transparency": 0.3, "reflectance": 0.12},
@@ -60,7 +90,10 @@
     "openIce": {"transparency": 0.2, "reflectance": 0.15},
     "glowWater": {"transparency": 0.35, "reflectance": 0.0, "neon": true},
     "iceFall": {"transparency": 0.3, "reflectance": 0.1, "neon": true},
-    "coolant": {"transparency": 0.3, "reflectance": 0.0, "neon": true}
+    "coolant": {"transparency": 0.3, "reflectance": 0.0, "neon": true},
+    "tidePool": {"transparency": 0.35, "reflectance": 0.05},
+    "lagoon": {"transparency": 0.3, "reflectance": 0.1},
+    "deepSea": {"transparency": 0.15, "reflectance": 0.08}
   },
   "recipes": {
     "MeadowTree": {"boxes": [
@@ -1945,6 +1978,101 @@
       {"size": [6.25, 0.3, 0.25], "at": [0, 64.15, 3.0], "color": "FF2BD6", "material": "Neon", "neon": true},
       {"size": [0.25, 0.3, 6], "at": [3.0, 64.15, 0], "color": "FF2BD6", "material": "Neon", "neon": true},
       {"size": [0.4, 3, 0.4], "at": [0, 65.8, 0], "color": "FFE600", "material": "Neon", "neon": true}
+    ]},
+    "CoralFanPink": {"boxes": [
+      {"size": [1.6, 0.9, 1.4], "at": [0, 0.45, 0], "color": "C94C8E", "material": "Slate"},
+      {"size": [0.9, 3.4, 0.8], "at": [0, 2.4, 0], "color": "F06BA8", "material": "SmoothPlastic"},
+      {"size": [0.7, 3.0, 0.7], "at": [1.1, 2.9, 0], "color": "F06BA8", "material": "SmoothPlastic", "roll": -22},
+      {"size": [0.7, 2.6, 0.7], "at": [-1.1, 2.7, 0], "color": "F06BA8", "material": "SmoothPlastic", "roll": 24},
+      {"size": [0.6, 2.0, 0.6], "at": [2.0, 3.7, 0], "color": "FFB3D9", "material": "SmoothPlastic", "roll": -42},
+      {"size": [0.6, 2.0, 0.6], "at": [-2.0, 3.5, 0], "color": "FFB3D9", "material": "SmoothPlastic", "roll": 44},
+      {"size": [0.8, 0.8, 0.8], "at": [0, 4.4, 0], "color": "FFB3D9", "material": "SmoothPlastic"}
+    ]},
+    "CoralFanViolet": {"boxes": [
+      {"size": [1.6, 0.9, 1.4], "at": [0, 0.45, 0], "color": "6A4AA8", "material": "Slate"},
+      {"size": [0.9, 3.4, 0.8], "at": [0, 2.4, 0], "color": "B070E8", "material": "SmoothPlastic"},
+      {"size": [0.7, 3.0, 0.7], "at": [1.1, 2.9, 0], "color": "B070E8", "material": "SmoothPlastic", "roll": -22},
+      {"size": [0.7, 2.6, 0.7], "at": [-1.1, 2.7, 0], "color": "B070E8", "material": "SmoothPlastic", "roll": 24},
+      {"size": [0.6, 2.0, 0.6], "at": [2.0, 3.7, 0], "color": "E0BCFF", "material": "SmoothPlastic", "roll": -42},
+      {"size": [0.6, 2.0, 0.6], "at": [-2.0, 3.5, 0], "color": "E0BCFF", "material": "SmoothPlastic", "roll": 44},
+      {"size": [0.8, 0.8, 0.8], "at": [0, 4.4, 0], "color": "E0BCFF", "material": "SmoothPlastic"}
+    ]},
+    "CoralFanGold": {"boxes": [
+      {"size": [1.6, 0.9, 1.4], "at": [0, 0.45, 0], "color": "B8742C", "material": "Slate"},
+      {"size": [0.9, 3.4, 0.8], "at": [0, 2.4, 0], "color": "F5B84A", "material": "SmoothPlastic"},
+      {"size": [0.7, 3.0, 0.7], "at": [1.1, 2.9, 0], "color": "F5B84A", "material": "SmoothPlastic", "roll": -22},
+      {"size": [0.7, 2.6, 0.7], "at": [-1.1, 2.7, 0], "color": "F5B84A", "material": "SmoothPlastic", "roll": 24},
+      {"size": [0.6, 2.0, 0.6], "at": [2.0, 3.7, 0], "color": "FFE08A", "material": "SmoothPlastic", "roll": -42},
+      {"size": [0.6, 2.0, 0.6], "at": [-2.0, 3.5, 0], "color": "FFE08A", "material": "SmoothPlastic", "roll": 44},
+      {"size": [0.8, 0.8, 0.8], "at": [0, 4.4, 0], "color": "FFE08A", "material": "SmoothPlastic"}
+    ]},
+    "KelpStalk": {"boxes": [
+      {"size": [0.9, 2.2, 0.7], "at": [0.35, 1.1, 0], "color": "3FA83A", "material": "SmoothPlastic"},
+      {"size": [0.9, 2.2, 0.7], "at": [-0.35, 3.2, 0], "color": "6FC03A", "material": "SmoothPlastic"},
+      {"size": [0.9, 2.2, 0.7], "at": [0.35, 5.300000000000001, 0], "color": "9AD94A", "material": "SmoothPlastic"},
+      {"size": [0.9, 2.2, 0.7], "at": [-0.35, 7.4, 0], "color": "3FA83A", "material": "SmoothPlastic"},
+      {"size": [0.9, 2.2, 0.7], "at": [0.35, 9.5, 0], "color": "6FC03A", "material": "SmoothPlastic"},
+      {"size": [0.9, 2.2, 0.7], "at": [-0.35, 11.6, 0], "color": "9AD94A", "material": "SmoothPlastic"},
+      {"size": [1.7, 0.3, 0.6], "at": [1.1, 4.4, 0], "color": "6FC03A", "material": "SmoothPlastic", "roll": 20},
+      {"size": [1.5, 0.3, 0.6], "at": [-1.0, 8.2, 0], "color": "9AD94A", "material": "SmoothPlastic", "roll": -22},
+      {"size": [1.3, 0.3, 0.5], "at": [0.9, 10.6, 0], "color": "6FC03A", "material": "SmoothPlastic", "roll": 18}
+    ]},
+    "GiantClam": {"light": {"color": "FFD6F0", "range": 16, "brightness": 1.6, "at": [0, 2.6, 0.3]}, "boxes": [
+      {"size": [5.2, 1.4, 4.4], "at": [0, 0.7, 0], "color": "D9A8D8", "material": "SmoothPlastic", "collide": true},
+      {"size": [4.6, 0.5, 3.8], "at": [0, 1.55, 0], "color": "FF8FC8", "material": "Neon", "neon": true},
+      {"size": [5.0, 0.9, 2.2], "at": [0, 2.4, -2.0], "color": "F2C6E8", "material": "SmoothPlastic", "roll": -35},
+      {"size": [5.4, 0.5, 0.8], "at": [0, 1.7, 2.1], "color": "F7E9F2", "material": "SmoothPlastic"},
+      {"size": [0.9, 1.3, 0.9], "at": [-2.1, 0.7, 2.3], "color": "F2C6E8", "material": "SmoothPlastic"},
+      {"size": [0.9, 1.3, 0.9], "at": [2.1, 0.7, 2.3], "color": "F2C6E8", "material": "SmoothPlastic"},
+      {"size": [1.4, 1.4, 1.4], "at": [0, 2.4, 0.3], "color": "FFFFFF", "material": "Neon", "neon": true},
+      {"size": [0.7, 0.7, 0.7], "at": [0, 3.4, 0.3], "color": "FFE9F6", "material": "Neon", "neon": true}
+    ]},
+    "BubbleVent": {"light": {"color": "7FE8FF", "range": 14, "brightness": 1.2, "at": [0, 2.0, 0]}, "boxes": [
+      {"size": [3.4, 0.8, 3.4], "at": [0, 0.4, 0], "color": "3A4A8C", "material": "Slate"},
+      {"size": [2.2, 0.9, 2.2], "at": [0, 1.0, 0], "color": "5C6CB0", "material": "Slate"},
+      {"size": [1.2, 0.3, 1.2], "at": [0, 1.5, 0], "color": "7FE8FF", "material": "Neon", "neon": true},
+      {"size": [0.7, 0.7, 0.7], "at": [0.2, 2.4, 0.1], "color": "FFFFFF", "material": "Neon", "neon": true},
+      {"size": [0.55, 0.55, 0.55], "at": [-0.4, 3.9, -0.1], "color": "BFF4FF", "material": "Neon", "neon": true},
+      {"size": [0.8, 0.8, 0.8], "at": [0.5, 5.6, 0.1], "color": "FFFFFF", "material": "Neon", "neon": true},
+      {"size": [0.5, 0.5, 0.5], "at": [-0.2, 7.4, -0.1], "color": "BFF4FF", "material": "Neon", "neon": true},
+      {"size": [0.65, 0.65, 0.65], "at": [0.3, 9.2, 0.1], "color": "FFFFFF", "material": "Neon", "neon": true}
+    ]},
+    "ShellArch": {"boxes": [
+      {"size": [2, 7, 2], "at": [-5, 3.5, 0], "color": "F2C6D8", "material": "SmoothPlastic", "collide": true},
+      {"size": [2, 7, 2], "at": [5, 3.5, 0], "color": "F2C6D8", "material": "SmoothPlastic", "collide": true},
+      {"size": [2.4, 0.5, 2.4], "at": [-5, 0.25, 0], "color": "E8B8D4", "material": "SmoothPlastic"},
+      {"size": [2.4, 0.5, 2.4], "at": [5, 0.25, 0], "color": "E8B8D4", "material": "SmoothPlastic"},
+      {"size": [2.6, 1.4, 2.0], "at": [-4.2, 7.7, 0], "color": "F7D9E6", "material": "SmoothPlastic"},
+      {"size": [2.6, 1.4, 2.0], "at": [4.2, 7.7, 0], "color": "F7D9E6", "material": "SmoothPlastic"},
+      {"size": [2.4, 1.4, 2.0], "at": [-2.4, 8.8, 0], "color": "E8B8D4", "material": "SmoothPlastic"},
+      {"size": [2.4, 1.4, 2.0], "at": [2.4, 8.8, 0], "color": "E8B8D4", "material": "SmoothPlastic"},
+      {"size": [3.2, 1.4, 2.0], "at": [0, 9.6, 0], "color": "F7D9E6", "material": "SmoothPlastic"},
+      {"size": [0.5, 2.4, 0.6], "at": [-5, 4.5, 1.1], "color": "FFD36B", "material": "Neon", "neon": true},
+      {"size": [0.5, 2.4, 0.6], "at": [5, 4.5, 1.1], "color": "FFD36B", "material": "Neon", "neon": true},
+      {"size": [1.1, 1.1, 1.1], "at": [0, 10.9, 0], "color": "FFFFFF", "material": "Neon", "neon": true}
+    ]},
+    "Anemone": {"light": {"color": "FF8FD0", "range": 10, "brightness": 0.8, "at": [0, 3.2, 0]}, "boxes": [
+      {"size": [1.8, 0.8, 1.8], "at": [0, 0.4, 0], "color": "6A4AA8", "material": "Slate"},
+      {"size": [0.4, 2.8, 0.4], "at": [0, 2.2, 0], "color": "FF7AC8", "material": "SmoothPlastic"},
+      {"size": [0.55, 0.55, 0.55], "at": [0.0, 3.7499999999999996, 0], "color": "FFE15A", "material": "Neon", "neon": true},
+      {"size": [0.4, 2.2, 0.4], "at": [0.7, 1.9000000000000001, 0.3], "color": "FFA0D8", "material": "SmoothPlastic", "roll": -18},
+      {"size": [0.55, 0.55, 0.55], "at": [0.36999999999999994, 3.15, 0.3], "color": "FFE15A", "material": "Neon", "neon": true},
+      {"size": [0.4, 2.4, 0.4], "at": [-0.7, 2.0, 0.2], "color": "FF7AC8", "material": "SmoothPlastic", "roll": 20},
+      {"size": [0.55, 0.55, 0.55], "at": [-0.33999999999999997, 3.35, 0.2], "color": "FFE15A", "material": "Neon", "neon": true},
+      {"size": [0.4, 2.0, 0.4], "at": [0.2, 1.8, -0.7], "color": "FFA0D8", "material": "SmoothPlastic", "roll": 12},
+      {"size": [0.55, 0.55, 0.55], "at": [0.5, 2.9499999999999997, -0.7], "color": "FFE15A", "material": "Neon", "neon": true},
+      {"size": [0.4, 2.0, 0.4], "at": [-0.3, 1.8, 0.8], "color": "FF7AC8", "material": "SmoothPlastic", "roll": -12},
+      {"size": [0.55, 0.55, 0.55], "at": [-0.6, 2.9499999999999997, 0.8], "color": "FFE15A", "material": "Neon", "neon": true}
+    ]},
+    "SeaStarRock": {"boxes": [
+      {"size": [3.0, 1.6, 2.6], "at": [0, 0.8, 0], "color": "7A86C8", "material": "Slate", "collide": true},
+      {"size": [1.8, 1.2, 1.8], "at": [1.6, 0.6, 1.0], "color": "5C6AB0", "material": "Slate"},
+      {"size": [0.9, 0.3, 0.9], "at": [-0.2, 1.75, 0], "color": "FF8A3C", "material": "SmoothPlastic"},
+      {"size": [1.6, 0.25, 0.4], "at": [-0.2, 1.7, 0], "color": "FF8A3C", "material": "SmoothPlastic"},
+      {"size": [0.4, 0.25, 1.6], "at": [-0.2, 1.7, 0], "color": "FF8A3C", "material": "SmoothPlastic"},
+      {"size": [0.5, 0.3, 0.5], "at": [-1.1, 1.72, 0], "color": "FFC86B", "material": "SmoothPlastic"},
+      {"size": [0.5, 0.3, 0.5], "at": [0.7, 1.72, 0], "color": "FFC86B", "material": "SmoothPlastic"},
+      {"size": [0.7, 0.2, 0.7], "at": [1.6, 1.3, 1.0], "color": "FF7AC8", "material": "SmoothPlastic"}
     ]}
   },
   "build": {"edgeWallHeight": 240, "edgeWallThickness": 2, "baseThickness": 1, "fallThickness": 1, "fallTransparency": 0.3, "fallColor": "CFEFFF", "decorShadowBelow": 1.5},

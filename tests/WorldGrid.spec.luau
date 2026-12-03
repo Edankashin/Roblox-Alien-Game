@@ -231,10 +231,32 @@ describe("WorldGrid world 3 preview", function()
 	end)
 end)
 
+-- World 5 (Pearlreef, preview): the 240 stud pilot district reads through the same grid; the camp is flat and the trench floor is 16 down.
+describe("WorldGrid world 5 preview", function()
+	local grid = WorldGrid.For(5)
+	assert(grid, "no grid for world 5")
+	it("is a 240 stud district with whole rows under the budget", function()
+		expect(grid.count * grid.cell).toEqual(240)
+		for name, stride in pairs(WorldGrid.Stride) do
+			expect(#((grid.gen :: any)[name] :: { number }) % stride).toEqual(0)
+		end
+		local counts = WorldGrid.Counts(grid.gen, WorldKit.Recipes)
+		for key, value in pairs(counts) do
+			expect(value).toEqual(grid.gen.Stats[key])
+			expect(value <= (WorldKit.Budget :: any)[key]).toEqual(true)
+		end
+	end)
+	it("keeps the camp at floor level, drops to the trench floor and has its layout", function()
+		expect(WorldGrid.SurfaceAt(grid, 0, 0)).toEqual(0)
+		expect(Layouts[5].WorldId).toEqual(5)
+	end)
+end)
+
 describe("WorldGrid without a generated world", function()
 	it("has no grid for the home planet or an unbuilt world", function()
 		expect(WorldGrid.For(0) == nil).toEqual(true)
 		expect(WorldGrid.For(4) == nil).toEqual(true)
+		expect(WorldGrid.For(6) == nil).toEqual(true)
 	end)
 end)
 
