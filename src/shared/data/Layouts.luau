@@ -140,6 +140,7 @@ local Meadow = require(script.Parent.Meadow)
 local Frostbyte = require(script.Parent.Frostbyte)
 local NeonNexus = require(script.Parent.NeonNexus)
 local Pearlreef = require(script.Parent.Pearlreef)
+local Dreamdrift = require(script.Parent.Dreamdrift)
 local Home = require(script.Parent.Home)
 
 local list: { [number]: Layout } = {
@@ -148,6 +149,7 @@ local list: { [number]: Layout } = {
 	[2] = Frostbyte,
 	[3] = NeonNexus, -- preview only: the world is not built (data/Worlds), a local place (world3.project.json) loads it
 	[5] = Pearlreef, -- preview only: the world is not built (data/Worlds), a local place (world5.project.json) loads it
+	[6] = Dreamdrift, -- preview only: the world is not built (data/Worlds), a local place (world6.project.json) loads it
 }
 
 return list

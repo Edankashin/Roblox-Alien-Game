@@ -42,6 +42,13 @@ local Ids: { [string]: { id: number } } = {
 	ReefPearl = { id = 0 },
 	ReefWater = { id = 0 },
 	ReefDeep = { id = 0 },
+	-- Dreamdrift (World 6 pilot): no tile art yet, so id 0 and the kinds' pastel colours and Materials stand in (tint on: a few keys serve every candy colour)
+	DreamCloud = { id = 0 },
+	DreamCandy = { id = 0 },
+	DreamStone = { id = 0 },
+	DreamGrass = { id = 0 },
+	DreamWater = { id = 0 },
+	DreamGold = { id = 0 },
 }
 
 -- The Roblox Material a face falls back to while its tile id is 0 (a cap uses its kind's own Material, data/WorldKit; a body and a
@@ -73,6 +80,12 @@ local FallbackMaterial: { [string]: string } = {
 	ReefPearl = "SmoothPlastic",
 	ReefWater = "SmoothPlastic",
 	ReefDeep = "SmoothPlastic",
+	DreamCloud = "SmoothPlastic",
+	DreamCandy = "SmoothPlastic",
+	DreamStone = "SmoothPlastic",
+	DreamGrass = "Grass",
+	DreamWater = "SmoothPlastic",
+	DreamGold = "SmoothPlastic",
 }
 
 return {

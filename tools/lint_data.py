@@ -1226,7 +1226,7 @@ def lint_source_size(root=ROOT, limit=SOURCE_LIMIT):
     return failures
 
 
-STREAMING_PROJECTS = ('default.project.json', 'home.project.json', 'world2.project.json', 'world3.project.json', 'world5.project.json')
+STREAMING_PROJECTS = ('default.project.json', 'home.project.json', 'world2.project.json', 'world3.project.json', 'world5.project.json', 'world6.project.json')
 STREAMING_CONTAINER_FILES = ('Meadow', 'Spawner', 'Materials', 'Heaters', 'Sightings')
 
 
@@ -1248,7 +1248,7 @@ def lint_streaming(tables, root=ROOT):
     if high < low:
         failures.append(f'Streaming.TargetRadius {high} is under MinRadius {low}')
     enabled = data.get('Enabled') or {}
-    for world, gen in ((1, 'WorldGen1'), (2, 'WorldGen2'), (3, 'WorldGen3'), (5, 'WorldGen5')):
+    for world, gen in ((1, 'WorldGen1'), (2, 'WorldGen2'), (3, 'WorldGen3'), (5, 'WorldGen5'), (6, 'WorldGen6')):
         grid = tables.get(gen) or {}
         if enabled.get(world) and 'Count' in grid and 'Cell' in grid:
             corner = math.ceil(grid['Count'] * grid['Cell'] / 2 * math.sqrt(2))
@@ -1372,7 +1372,7 @@ def lint(root: Path = ROOT) -> list[str]:
         return failures + [f'en.luau: parse failure: {exc}']
     required = {'Species', 'Worlds', 'Spawns', 'KeyMaterials', 'Modules', 'Quests',
                 'Tutorial', 'Layouts', 'Sizes', 'Spins', 'Icons', 'CatchVariants', 'Growth', 'Tiers', 'Props', 'ModelAssets',
-                'Radar', 'Mounts', 'HomeBuild', 'Home', 'Weekly', 'Seasons', 'Shop', 'Settings', 'Codes', 'Lures', 'PowerUps', 'Textures', 'Effects', 'Sounds', 'Reveal', 'Streaming', 'Config', 'WorldGen1', 'WorldGen2', 'WorldGen3', 'WorldGen5'}
+                'Radar', 'Mounts', 'HomeBuild', 'Home', 'Weekly', 'Seasons', 'Shop', 'Settings', 'Codes', 'Lures', 'PowerUps', 'Textures', 'Effects', 'Sounds', 'Reveal', 'Streaming', 'Config', 'WorldGen1', 'WorldGen2', 'WorldGen3', 'WorldGen5', 'WorldGen6'}
     for name in sorted(required - tables.keys()):
         failures.append(f'{name}.luau: required table unavailable')
     if not required <= tables.keys():

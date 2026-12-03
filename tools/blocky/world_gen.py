@@ -1372,7 +1372,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="fail if the committed Luau differs from a fresh generation")
     ap.add_argument("--report", action="store_true", help="print the counts and checks only")
-    ap.add_argument("--worlds", default="1,2,3,5")
+    ap.add_argument("--worlds", default="1,2,3,5,6")
     args = ap.parse_args(argv)
     kit = json.loads((WORLDS / "kit.json").read_text())
     outputs = {OUT / name: text for name, text in emit_kit(kit).items()}

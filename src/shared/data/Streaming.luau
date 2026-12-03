@@ -18,7 +18,8 @@ local Streaming = {
 	-- by world id (data/Worlds): the home planet is one 200 x 200 stud floor and a handful of parts, so it does not stream
 	-- World 3 is the 200 stud pilot district (a 141 stud farthest corner, under TargetRadius), so it loads whole: streaming off
 	-- World 5 is the 240 stud Pearlreef pilot (a 170 stud farthest corner, under TargetRadius): streaming off too
-	Enabled = { [0] = false, [1] = true, [2] = true, [3] = false, [5] = false } :: { [number]: boolean },
+	-- World 6 is the 240 stud Dreamdrift pilot (the same 170 stud farthest corner): streaming off too
+	Enabled = { [0] = false, [1] = true, [2] = true, [3] = false, [5] = false, [6] = false } :: { [number]: boolean },
 	-- studs around the character that are always loaded (the engine never shrinks below this to save memory): Config.SpawnRadius (90)
 	-- is where wild aliens are placed around a player, and the camp, its plot and the ship stand inside it
 	MinRadius = 128,

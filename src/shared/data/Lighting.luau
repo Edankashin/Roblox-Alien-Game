@@ -114,6 +114,26 @@ local Worlds: { [number]: Look } = {
 		SunRays = { Intensity = 0.35, Spread = 1 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 10, StarCount = 0 },
 	},
+	-- Dreamdrift, the dream toybox (preview, 2026-12-03): a soft pastel dusk as the concept picture 06_Dreamdrift.jpg. A pink-lavender
+	-- haze (Atmosphere Color F6C4E8 over a lavender Decay 966ED2, Density 0.45, Haze 2.6) tints the sky and the far islands, a lavender
+	-- ambient (Ambient 8C6EAA, OutdoorAmbient BEA0D7) keeps the shadows violet and never black, a warm plum ColorShift_Top lights the
+	-- tops, the exposure eased so the white clouds never clip, bloom up (Intensity 1.1, Size 36, Threshold 0.95) for the gentle
+	-- glow round the gold, star and clef lights, a soft pink TintColor and saturation up a little so the pastels stay clean, faint sun
+	-- rays and a thin scatter of stars (StarCount 3000) for the dusk. Day and night: the plain Night condition merges over it.
+	[6] = {
+		Brightness = 1.7,
+		Ambient = { 140, 110, 170 },
+		OutdoorAmbient = { 190, 160, 215 },
+		ColorShift_Top = { 60, 30, 70 },
+		ExposureCompensation = -0.1,
+		EnvironmentSpecularScale = 0.7,
+		ShadowSoftness = 0.55,
+		Atmosphere = { Density = 0.45, Offset = 0.15, Color = { 246, 196, 232 }, Decay = { 150, 110, 210 }, Glare = 0.2, Haze = 2.6 },
+		Bloom = { Intensity = 1.1, Size = 36, Threshold = 0.95 },
+		ColorCorrection = { Contrast = 0.05, Saturation = 0.16, TintColor = { 255, 232, 246 } },
+		SunRays = { Intensity = 0.12, Spread = 0.6 },
+		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 12, StarCount = 3000 },
+	},
 	-- Frostbyte, block cells: crisp, cold and still colourful (not grey). A cold blue sky over a pale haze (78A8D6 over DDE8F2), cool
 	-- light on the tops, the exposure eased a touch so the snow never clips white, bloom a little stronger so snow and ice glow
 	-- softly, saturation kept above zero so the pines, the heater's orange and the aliens hold their colour.

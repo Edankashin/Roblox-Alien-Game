@@ -8,11 +8,27 @@ local Types = require(script.Parent.Parent.types.Types)
 
 local Kinds: { [string]: Types.GroundKind } = {
 	bed = { top = "Sand", side = "Sand", body = "VerdantDirt", color = "C2AE78", sideColor = "B09C68", bodyColor = "8A5A3B", material = "Sand", spawn = false, tint = true },
+	boxGold = { top = "DreamGold", side = "DreamGold", body = "DreamGold", color = "F5D36A", sideColor = "D8A840", bodyColor = "A87E30", material = "SmoothPlastic", spawn = true, tint = true },
+	boxPlum = { top = "DreamStone", side = "DreamStone", body = "DreamStone", color = "8C70C8", sideColor = "6B52A8", bodyColor = "4B3A88", material = "SmoothPlastic", spawn = true, tint = true },
+	boxViolet = { top = "DreamStone", side = "DreamStone", body = "DreamStone", color = "B09AF0", sideColor = "8C74D4", bodyColor = "6850B0", material = "SmoothPlastic", spawn = true, tint = true },
 	campDeck = { top = "WoodPlank", side = "WoodPlank", body = "WoodPlank", color = "C08A55", sideColor = "9A6A3E", bodyColor = "7B4A2D", material = "WoodPlanks", spawn = false, tint = true },
+	candyFall = { top = "DreamWater", side = "DreamWater", body = "DreamWater", color = "A8F0FF", sideColor = "A8F0FF", bodyColor = "A8F0FF", material = "Neon", spawn = false, tint = false },
+	candyMint = { top = "DreamCandy", side = "DreamCandy", body = "DreamCandy", color = "B6F0D8", sideColor = "6FCFB0", bodyColor = "4AA890", material = "SmoothPlastic", spawn = true, tint = true },
+	candyPeach = { top = "DreamCandy", side = "DreamCandy", body = "DreamCandy", color = "FFD2B4", sideColor = "F09C84", bodyColor = "D07C68", material = "SmoothPlastic", spawn = true, tint = true },
+	candyPink = { top = "DreamCandy", side = "DreamCandy", body = "DreamCandy", color = "FFC4DC", sideColor = "E8709C", bodyColor = "C85484", material = "SmoothPlastic", spawn = true, tint = true },
+	candyRose = { top = "DreamCandy", side = "DreamCandy", body = "DreamCandy", color = "F7A0C4", sideColor = "D9608C", bodyColor = "B04570", material = "SmoothPlastic", spawn = true, tint = true },
+	candyViolet = { top = "DreamCandy", side = "DreamCandy", body = "DreamCandy", color = "D2B6F5", sideColor = "A07CDC", bodyColor = "7A58B8", material = "SmoothPlastic", spawn = true, tint = true },
+	candyYellow = { top = "DreamCandy", side = "DreamCandy", body = "DreamCandy", color = "FFEFA0", sideColor = "F2C860", bodyColor = "D0A040", material = "SmoothPlastic", spawn = true, tint = true },
 	cave = { top = "Stone", side = "VerdantRock", body = "VerdantRock", color = "5E5478", sideColor = "4E4668", bodyColor = "463E5C", material = "Slate", spawn = true, tint = true },
 	cityDeck = { top = "CityDeck", side = "CityDeck", body = "CityDeck", color = "2A3558", sideColor = "202A48", bodyColor = "1A2240", material = "Concrete", spawn = true, tint = true },
 	cityPlaza = { top = "CityWalk", side = "CityDeck", body = "CityDeck", color = "2E3566", sideColor = "232A52", bodyColor = "1A2040", material = "Concrete", spawn = true, tint = true },
 	cliff = { top = "GrassTop", side = "GrassSide", body = "VerdantRock", color = "5DBE45", sideColor = "7A4A38", bodyColor = "6B5A78", material = "Grass", spawn = true, tint = true },
+	cloudBank = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "FFFFFF", sideColor = "E8DDF6", bodyColor = "C8B8E8", material = "SmoothPlastic", spawn = false, tint = true },
+	cloudBed = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "F0E4F8", sideColor = "D8C8EC", bodyColor = "B8A4D8", material = "SmoothPlastic", spawn = false, tint = true },
+	cloudGround = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "F4ECFA", sideColor = "DCD0F0", bodyColor = "B8A8DC", material = "SmoothPlastic", spawn = true, tint = true },
+	cloudMist = { top = "DreamWater", side = "DreamWater", body = "DreamWater", color = "F3E6FA", sideColor = "F3E6FA", bodyColor = "F3E6FA", material = "SmoothPlastic", spawn = false, tint = true },
+	cloudPink = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "FFD3E8", sideColor = "F4B4D8", bodyColor = "DC94C4", material = "SmoothPlastic", spawn = true, tint = true },
+	cloudPuff = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "FFF7FC", sideColor = "F6DCEE", bodyColor = "DCBCE4", material = "SmoothPlastic", spawn = true, tint = true },
 	coolant = { top = "GlowWater", side = "GlowWater", body = "GlowWater", color = "3FE6F5", sideColor = "3FE6F5", bodyColor = "3FE6F5", material = "Neon", spawn = false, tint = false },
 	coralGold = { top = "ReefRock", side = "ReefRock", body = "ReefRock", color = "F5B84A", sideColor = "D08A30", bodyColor = "8C5A3C", material = "Slate", spawn = true, tint = true },
 	coralPink = { top = "ReefRock", side = "ReefRock", body = "ReefRock", color = "F06BA8", sideColor = "C94C8E", bodyColor = "6A4A8C", material = "Slate", spawn = true, tint = true },
@@ -24,6 +40,12 @@ local Kinds: { [string]: Types.GroundKind } = {
 	crystalCliff = { top = "Snow", side = "Rock", body = "Rock", color = "F4F8FF", sideColor = "7C86C8", bodyColor = "5C63A8", material = "Slate", spawn = false, tint = true },
 	deepSea = { top = "ReefDeep", side = "ReefDeep", body = "ReefDeep", color = "1E3A9A", sideColor = "1E3A9A", bodyColor = "1E3A9A", material = "SmoothPlastic", spawn = false, tint = true },
 	dirt = { top = "VerdantDirt", side = "VerdantDirt", body = "VerdantDirt", color = "8A5A3B", sideColor = "8A5A3B", bodyColor = "7A4E33", material = "Ground", spawn = true, tint = true },
+	dreamCream = { top = "DreamStone", side = "DreamStone", body = "DreamStone", color = "FFF1DA", sideColor = "EAD8C0", bodyColor = "EAD8C0", material = "SmoothPlastic", spawn = false, tint = true },
+	dreamGold = { top = "DreamGold", side = "DreamGold", body = "DreamGold", color = "F5C842", sideColor = "D8A030", bodyColor = "D8A030", material = "SmoothPlastic", spawn = false, tint = true },
+	dreamLav = { top = "DreamStone", side = "DreamStone", body = "DreamStone", color = "C8B0F0", sideColor = "9E86D8", bodyColor = "9E86D8", material = "SmoothPlastic", spawn = false, tint = true },
+	dreamPath = { top = "DreamStone", side = "DreamStone", body = "DreamStone", color = "EFE0FA", sideColor = "C7A8E8", bodyColor = "9C80D8", material = "SmoothPlastic", spawn = true, tint = true },
+	dreamPink = { top = "DreamStone", side = "DreamStone", body = "DreamStone", color = "F58CB8", sideColor = "D86C98", bodyColor = "D86C98", material = "SmoothPlastic", spawn = false, tint = true },
+	dreamViolet = { top = "DreamStone", side = "DreamStone", body = "DreamStone", color = "7C5CC8", sideColor = "5E44A8", bodyColor = "5E44A8", material = "SmoothPlastic", spawn = false, tint = true },
 	edge = { top = "GrassTop", side = "GrassSide", body = "VerdantDirt", color = "4CB044", sideColor = "7A4A38", bodyColor = "6E4232", material = "Grass", spawn = false, tint = true },
 	edgeSnow = { top = "Snow", side = "SnowSide", body = "PackedSnow", color = "E2EBF4", sideColor = "B9CADA", bodyColor = "AFC1D3", material = "Snow", spawn = false, tint = true },
 	forest = { top = "GrassTop", side = "GrassSide", body = "VerdantDirt", color = "2F8A3A", sideColor = "6E4232", bodyColor = "603A2A", material = "Grass", spawn = true, tint = true },
@@ -34,6 +56,7 @@ local Kinds: { [string]: Types.GroundKind } = {
 	grass = { top = "GrassTop", side = "GrassSide", body = "VerdantDirt", color = "5DBE45", sideColor = "7A4A38", bodyColor = "7A4A38", material = "Grass", spawn = true, tint = true },
 	ice = { top = "Ice", side = "Ice", body = "Ice", color = "9FD8FF", sideColor = "6FB8F0", bodyColor = "6FB8F0", material = "Ice", spawn = true, tint = true },
 	iceFall = { top = "FrozenWater", side = "Ice", body = "Ice", color = "9FE3FF", sideColor = "9FE3FF", bodyColor = "9FE3FF", material = "Neon", spawn = false, tint = true },
+	islandGrass = { top = "DreamGrass", side = "DreamGrass", body = "DreamGrass", color = "9AD65C", sideColor = "7A5A48", bodyColor = "5C4438", material = "Grass", spawn = true, tint = true },
 	kelpBed = { top = "ReefKelp", side = "ReefKelp", body = "ReefRock", color = "238C7C", sideColor = "176B66", bodyColor = "0F4A5A", material = "Sand", spawn = true, tint = true },
 	lagoon = { top = "ReefWater", side = "ReefWater", body = "ReefWater", color = "38D6E0", sideColor = "38D6E0", bodyColor = "38D6E0", material = "SmoothPlastic", spawn = false, tint = true },
 	lagoonBed = { top = "ReefSand", side = "ReefSand", body = "ReefRock", color = "BDE6D0", sideColor = "8CC4B4", bodyColor = "4A8AA8", material = "Sand", spawn = false, tint = true },
@@ -45,6 +68,7 @@ local Kinds: { [string]: Types.GroundKind } = {
 	moonGrass = { top = "MoonGrass", side = "GrassSide", body = "Dirt", color = "3F8A74", sideColor = "4A3A6A", bodyColor = "3E3260", material = "Grass", spawn = true, tint = true },
 	moonPath = { top = "MoonPath", side = "MoonPath", body = "Dirt", color = "D2C2F4", sideColor = "A894D6", bodyColor = "3E3260", material = "SmoothPlastic", spawn = true, tint = false },
 	moonStone = { top = "Stone", side = "Rock", body = "Rock", color = "8A96B8", sideColor = "6E7A9E", bodyColor = "5B4F86", material = "Slate", spawn = false, tint = true },
+	noteGlow = { top = "DreamGold", side = "DreamGold", body = "DreamGold", color = "FFE08A", sideColor = "FFE08A", bodyColor = "FFE08A", material = "Neon", spawn = false, tint = false },
 	openIce = { top = "Water", side = "Water", body = "Water", color = "2C6FD6", sideColor = "2C6FD6", bodyColor = "2C6FD6", material = "SmoothPlastic", spawn = false, tint = true },
 	packed = { top = "PackedSnow", side = "PackedSnow", body = "PackedSnow", color = "CFDCF2", sideColor = "C4D6F2", bodyColor = "B4C6E6", material = "Sand", spawn = true, tint = true },
 	path = { top = "Path", side = "VerdantDirt", body = "VerdantDirt", color = "E0A878", sideColor = "7A4A38", bodyColor = "7A4A38", material = "Cobblestone", spawn = true, tint = true },
@@ -67,6 +91,7 @@ local Kinds: { [string]: Types.GroundKind } = {
 	shellViolet = { top = "ReefRock", side = "ReefRock", body = "ReefRock", color = "9A78E0", sideColor = "7A5AC0", bodyColor = "5A4296", material = "Slate", spawn = false, tint = true },
 	snow = { top = "Snow", side = "SnowSide", body = "PackedSnow", color = "F4F8FF", sideColor = "C4D6F2", bodyColor = "C4D6F2", material = "Snow", spawn = true, tint = true },
 	snowB = { top = "Snow", side = "SnowSide", body = "PackedSnow", color = "E4EEFF", sideColor = "C4D6F2", bodyColor = "B4C6E6", material = "Snow", spawn = true, tint = true },
+	starGlow = { top = "DreamGold", side = "DreamGold", body = "DreamGold", color = "FFF2A8", sideColor = "FFF2A8", bodyColor = "FFF2A8", material = "Neon", spawn = false, tint = false },
 	stone = { top = "Stone", side = "VerdantRock", body = "VerdantRock", color = "9C98B2", sideColor = "86829E", bodyColor = "6B5A78", material = "Slate", spawn = true, tint = true },
 	street = { top = "CityDeck", side = "CityDeck", body = "CityDeck", color = "1B1F3B", sideColor = "141830", bodyColor = "0F1226", material = "Asphalt", spawn = true, tint = true },
 	templeAqua = { top = "ReefPearl", side = "ReefPearl", body = "ReefPearl", color = "5ED6E0", sideColor = "3CB0C8", bodyColor = "3CB0C8", material = "SmoothPlastic", spawn = false, tint = true },
@@ -93,6 +118,8 @@ local Kinds: { [string]: Types.GroundKind } = {
 }
 
 local Water: { [string]: Types.WaterLook } = {
+	candyFall = { transparency = 0.3, reflectance = 0.1, neon = true },
+	cloudMist = { transparency = 0.4, reflectance = 0, neon = false },
 	coolant = { transparency = 0.3, reflectance = 0, neon = true },
 	deepSea = { transparency = 0.15, reflectance = 0.08, neon = false },
 	glowWater = { transparency = 0.35, reflectance = 0, neon = true },
@@ -793,6 +820,17 @@ local Core: { [string]: Types.PropRecipe } = {
 
 -- recipe name -> group module, loaded on first use
 local GroupOf: { [string]: string } = {
+	CandyCaneArch = "Dream",
+	CloudPuff = "Dream",
+	GumdropRock = "Dream",
+	GumdropRockLilac = "Dream",
+	GumdropRockMint = "Dream",
+	LollipopTree = "Dream",
+	LollipopTreeB = "Dream",
+	MoonSwing = "Dream",
+	MusicBox = "Dream",
+	RibbonPost = "Dream",
+	StarLamp = "Dream",
 	Anemone = "Reef",
 	BrainCoral = "Reef",
 	BubbleVent = "Reef",
@@ -826,6 +864,9 @@ local GroupOf: { [string]: string } = {
 	TowerSkin5c70 = "Towers",
 }
 local Loaders: { [string]: () -> { [string]: Types.PropRecipe } } = {
+	Dream = function()
+		return require(script.Parent.WorldKitDream)
+	end,
 	Reef = function()
 		return require(script.Parent.WorldKitReef)
 	end,
