@@ -373,10 +373,10 @@ class NeonNexusPilot(unittest.TestCase):
     def test_it_is_not_reachable_by_players_yet(self):
         worlds = (ROOT / "src/shared/data/Worlds.luau").read_text()
         self.assertRegex(worlds, r"\[3\] = \{ id = 3, name = \"Neon Nexus\".*built = false")
-        grid = (ROOT / "src/shared/WorldGrid.luau").read_text()
-        self.assertNotIn("WorldGen3", grid)
+        # the preview wiring (2026-12-03): only the grid loader and the layout's comment name it, and the world's own project file
+        # (world3.project.json) is the only place that runs it; built = false keeps players and the species lint out
         for path in list((ROOT / "src").rglob("*.luau")) + list((ROOT / "tests").rglob("*.luau")):
-            if path.name != "WorldGen3.luau":
+            if path.name not in ("WorldGen3.luau", "WorldGrid.luau", "NeonNexus.luau"):
                 self.assertNotIn("WorldGen3", path.read_text(encoding="utf-8"), f"{path.relative_to(ROOT)} requires the unbuilt World 3 pilot")
 
 

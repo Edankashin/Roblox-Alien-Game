@@ -210,10 +210,31 @@ describe("the Starhollow Forest", function()
 	end)
 end)
 
+-- World 3 (Neon Nexus, preview): the pilot district reads through the same grid; the camp stays the old floor top and the shrine slot is flat.
+describe("WorldGrid world 3 preview", function()
+	local grid = WorldGrid.For(3)
+	assert(grid, "no grid for world 3")
+	it("is a 200 stud district with whole rows under the budget", function()
+		expect(grid.count * grid.cell).toEqual(200)
+		for name, stride in pairs(WorldGrid.Stride) do
+			expect(#((grid.gen :: any)[name] :: { number }) % stride).toEqual(0)
+		end
+		local counts = WorldGrid.Counts(grid.gen, WorldKit.Recipes)
+		for key, value in pairs(counts) do
+			expect(value).toEqual(grid.gen.Stats[key])
+			expect(value <= (WorldKit.Budget :: any)[key]).toEqual(true)
+		end
+	end)
+	it("keeps the camp at floor level and has its layout", function()
+		expect(WorldGrid.SurfaceAt(grid, 0, 0)).toEqual(0)
+		expect(Layouts[3].WorldId).toEqual(3)
+	end)
+end)
+
 describe("WorldGrid without a generated world", function()
 	it("has no grid for the home planet or an unbuilt world", function()
 		expect(WorldGrid.For(0) == nil).toEqual(true)
-		expect(WorldGrid.For(3) == nil).toEqual(true)
+		expect(WorldGrid.For(4) == nil).toEqual(true)
 	end)
 end)
 

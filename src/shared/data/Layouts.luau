@@ -137,12 +137,14 @@ export type Layout = {
 
 local Meadow = require(script.Parent.Meadow)
 local Frostbyte = require(script.Parent.Frostbyte)
+local NeonNexus = require(script.Parent.NeonNexus)
 local Home = require(script.Parent.Home)
 
 local list: { [number]: Layout } = {
 	[0] = Home, -- the home planet (section 10): no regions, no scatter, a plot for the house grid
 	[1] = Meadow,
 	[2] = Frostbyte,
+	[3] = NeonNexus, -- preview only: the world is not built (data/Worlds), a local place (world3.project.json) loads it
 }
 
 return list

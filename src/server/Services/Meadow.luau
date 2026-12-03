@@ -54,6 +54,7 @@ local Biomes = require(Shared.Biomes)
 local Props = require(Shared.Props)
 local Types = require(Shared.types.Types)
 local WorldGrid = require(Shared.WorldGrid)
+local WorldMarkers = require(Shared.data.WorldMarkers)
 local WorldContainer = require(Shared.WorldContainer)
 local StreamingData = require(Shared.data.Streaming)
 local StreamingMath = require(Shared.StreamingMath)
@@ -687,6 +688,53 @@ local function placeGeneratedProps(gen: Types.WorldGen, floorTop: number, parent
 	print(("[%s] world %d: %d props (%d meshes, %d block placeholders)"):format(Config.WorkingTitle, gen.World, meshes + placeholders, meshes, placeholders))
 end
 
+-- The layout markers of a generated world (data/WorldGen<id> Shortcuts and QuestSteps), static and placeholder only (data/WorldMarkers):
+-- a closed shortcut as a see-through, non-colliding ghost of its prop's recipe, a quest step as a thin glowing pillar. A world that
+-- lists none draws none. Nothing here opens, moves or checks anything; the mechanics do not exist yet.
+local function placeGeneratedMarkers(gen: Types.WorldGen, floorTop: number, parent: Instance)
+	local folder = Instance.new("Folder")
+	folder.Name = "Markers"
+	folder.Parent = parent
+	local ghosts, pillars = 0, 0
+	for _, shortcut in ipairs(gen.Shortcuts or {}) do
+		local recipe = WorldKit.Recipes[shortcut.prop]
+		if recipe then
+			local cframe = CFrame.new(shortcut.x, floorTop + shortcut.y, shortcut.z) * CFrame.Angles(0, math.rad(shortcut.yaw), 0)
+			local model = buildRecipe("Shortcut_" .. shortcut.id, recipe, cframe, 1, folder)
+			for _, part in ipairs(model:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.CanCollide = false
+					part.CanQuery = false
+					part.Transparency = WorldMarkers.GhostTransparency
+				elseif part:IsA("PointLight") then
+					part.Enabled = false
+				end
+			end
+			ghosts += 1
+		end
+	end
+	local pillar = WorldMarkers.QuestPillar
+	for _, step in ipairs(gen.QuestSteps or {}) do
+		local part = Instance.new("Part")
+		part.Name = "QuestStep_" .. step.id
+		part.Size = Vector3.new(pillar.size[1], pillar.size[2], pillar.size[3])
+		part.CFrame = CFrame.new(step.x, floorTop + step.y + pillar.size[2] / 2, step.z)
+		part.Color = Color3.fromHex(pillar.color)
+		part.Material = Enum.Material.Neon
+		part.Transparency = WorldMarkers.QuestPillarTransparency
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Parent = folder
+		pillars += 1
+	end
+	if ghosts + pillars > 0 then
+		print(("[%s] world %d: %d shortcut ghosts, %d quest pillars (placeholders, no mechanics)"):format(Config.WorkingTitle, gen.World, ghosts, pillars))
+	end
+end
+
 -- The generated ground of this world (data/WorldGen<id>, Shared/WorldGrid): caps, bodies, water, falls and solids as plain Parts in
 -- streaming chunks under World/Ground, the base slab under everything and invisible walls at the map edge. A face wears its block-cell
 -- tile (data/BlockTiles) when that id is real, else the kind's colour and a fitting Material. The cap under the camp is MeadowFloor.
@@ -885,6 +933,7 @@ local function buildGenerated(gen: Types.WorldGen, world: Instance, landmarks: I
 	scatter.Name = SCATTER_FOLDER
 	scatter.Parent = world
 	placeGeneratedProps(gen, floorTop, scatter)
+	placeGeneratedMarkers(gen, floorTop, scatter)
 	if not Place.IsHome() then
 		buildShrine(floorTop + surfaceLift(shrineFlat()), landmarks)
 		placeLandmarks(floorTop, landmarks)

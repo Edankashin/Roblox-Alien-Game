@@ -78,6 +78,23 @@ local Worlds: { [number]: Look } = {
 		SunRays = { Intensity = 0.12, Spread = 0.5 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 16, StarCount = 3000 },
 	},
+	-- Neon Nexus, the night city (preview): a deep navy sky over a violet-blue haze, dim blue ambient so the cyan, magenta and amber
+	-- neon (data/WorldKit recipes) is what lights the streets, bloom raised so the neon glows, saturation up, the exposure
+	-- eased down. It applies day and night: the city is a night place, and the plain Night condition row merges over it.
+	[3] = {
+		Brightness = 1.2,
+		Ambient = { 38, 44, 78 },
+		OutdoorAmbient = { 58, 66, 112 },
+		ColorShift_Top = { 40, 20, 80 },
+		ExposureCompensation = -0.2,
+		EnvironmentSpecularScale = 1,
+		ShadowSoftness = 0.4,
+		Atmosphere = { Density = 0.4, Offset = 0.2, Color = { 30, 36, 74 }, Decay = { 92, 40, 140 }, Glare = 0, Haze = 1.8 },
+		Bloom = { Intensity = 1.2, Size = 34, Threshold = 0.9 },
+		ColorCorrection = { Contrast = 0.12, Saturation = 0.25, TintColor = { 220, 226, 255 } },
+		SunRays = { Intensity = 0, Spread = 0.4 },
+		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 8, StarCount = 2500 },
+	},
 	-- Frostbyte, block cells: crisp, cold and still colourful (not grey). A cold blue sky over a pale haze (78A8D6 over DDE8F2), cool
 	-- light on the tops, the exposure eased a touch so the snow never clips white, bloom a little stronger so snow and ice glow
 	-- softly, saturation kept above zero so the pines, the heater's orange and the aliens hold their colour.
