@@ -256,6 +256,7 @@ local function onPeddlerBuy(player: Player, index: any): (boolean, string?, Type
 	end
 
 	mine[index] = true -- once per offer per visit
+	PlayerData.SaveSoon(player)
 	Analytics.Event(player, AnalyticsData.Events.PeddlerBuy, 1, { kind = kind })
 	Analytics.Economy(player, "Sink", offer.scrap, profile.scrap, "Shop", AnalyticsData.Economy.Sinks.Peddler)
 

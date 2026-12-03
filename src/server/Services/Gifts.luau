@@ -306,6 +306,7 @@ local function onSpin(player: Player): (boolean, string?, Types.SpinResult?)
 		end
 		scrapChanged, inventoryChanged = applyReward(p, segment.reward)
 	end)
+	PlayerData.SaveSoon(player)
 
 	if scrapChanged then
 		pushScrap(player, profile)
@@ -376,6 +377,7 @@ function Gifts.GrantRewards(player: Player, rewards: { any }): boolean
 	if not ok then
 		return false
 	end
+	PlayerData.SaveSoon(player) -- every claim pays through here (gifts, quests, codes, mail)
 	if scrapChanged then
 		pushScrap(player, profile)
 	end

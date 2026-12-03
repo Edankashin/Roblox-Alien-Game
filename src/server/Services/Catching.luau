@@ -14,7 +14,6 @@
 -- and can put the whole encounter on a clock: a tap stamped after the deadline loses the alien. The control
 -- (tap or release) is the client's business; the server judges whichever timestamp arrives the same way.
 
-local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -523,13 +522,15 @@ function Catching.Init()
 end
 
 function Catching.Start()
-	Players.PlayerRemoving:Connect(function(player: Player)
+	PlayerData.OnReleasing(function(player: Player)
+		-- Before the leave save, whatever order the services started in (the leave tests, 2026-12-02).
 		-- A lure spent on an encounter cut short by leaving goes back to the bag (a played-out miss keeps it spent).
 		local open = encounters[player.UserId]
 		if open and open.lure then
 			local lure: string = open.lure
 			PlayerData.Update(player, function(profile)
 				profile.inventory.lures[lure] = (profile.inventory.lures[lure] or 0) + 1
+				print(("[%s] %s left mid-catch: lure %s returned (now %d)"):format(Config.WorkingTitle, player.Name, lure, profile.inventory.lures[lure]))
 			end)
 		end
 		endEncounter(player.UserId)

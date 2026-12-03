@@ -65,3 +65,7 @@ Four agents again by reading the code (speedrunner, exploiter, little kid, bored
 - **Pacing (the bored player):** the first reward is the first catch at 60 to 90 s; the opener is up to 19 s before any input (Skip appears after 1 s); the Hull Frame builds for 60 s; Thrusters cost 2,000 Scrap, 10 to 15 minutes of a quiet loop with rewards only at 5 and 10 minutes; the ship first flies after 4 to 6 hours. Suggestions: a small Scrap pop on each of the three Wreck Plates, the Hull Frame at 25 to 30 s, the first-join flyover cut to 6 s, a bigger 5-minute playtime gift.
 - **Small:** buttons that are busy do not dim (only Fuse does); taps before the capture bar starts are swallowed and the next one is a miss.
 
+## Leaving at the worst moment (2026-12-02)
+
+No certain loss on a normal leave (audit plus a live mid-catch leave in Studio). Fixed: crash window (autosave 90 s, `PlayerData.SaveSoon` after spins, Peddler buys, codes and claims) and the lure refund order (`PlayerData.OnReleasing`). Open: the ten-minute lock after a server crash; the true rejoin tests on the published place. Details in [[2026-12-02]].
+

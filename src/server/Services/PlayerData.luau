@@ -230,7 +230,17 @@ local function onPlayerAdded(player: Player)
 	print(("[%s] profile loaded for %s (scrap=%d, memoryOnly=%s)"):format(Config.WorkingTitle, player.Name, profile.scrap, tostring(memoryOnly)))
 end
 
+local releasingCallbacks: { (Player) -> () } = {}
+
 local function onPlayerRemoving(player: Player)
+	-- Last words first: a service that owes the leaving player something (Catching's lure refund) writes it here, before the
+	-- leave save starts, and never depends on the order PlayerRemoving handlers were connected in. Callbacks must not yield.
+	for _, callback in ipairs(releasingCallbacks) do
+		local ok, err = (pcall :: any)(callback, player)
+		if not ok then
+			warn(("[%s] a leave callback failed for %s: %s"):format(Config.WorkingTitle, player.Name, tostring(err)))
+		end
+	end
 	release(player)
 	AlienSync.Forget(player)
 	Net.forget(player)
@@ -243,6 +253,29 @@ end
 -- granted only after this succeeds.
 function PlayerData.SaveNow(player: Player): boolean
 	return save(player, false)
+end
+
+-- Asks for a save Config.SaveSoonSeconds from now, once however many times it is called in that time. For a reward that
+-- should not wait for the autosave (a spin, a Peddler buy, a code): a server crash then loses seconds, not minutes
+-- (the leave tests, 2026-12-02). Does not yield.
+-- Registers a callback run when a player leaves, before the leave save (see onPlayerRemoving). It must not yield.
+function PlayerData.OnReleasing(callback: (Player) -> ())
+	table.insert(releasingCallbacks, callback)
+end
+
+local saveSoonPending: { [number]: boolean } = {}
+function PlayerData.SaveSoon(player: Player)
+	local userId = player.UserId
+	if memoryOnly or saveSoonPending[userId] or not profiles[userId] then
+		return
+	end
+	saveSoonPending[userId] = true
+	task.delay(Config.SaveSoonSeconds, function()
+		saveSoonPending[userId] = nil
+		if player.Parent == Players and not releasing[userId] then
+			save(player, false)
+		end
+	end)
 end
 
 function PlayerData.Get(player: Player): Types.Profile?

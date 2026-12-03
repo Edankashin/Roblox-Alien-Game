@@ -65,6 +65,7 @@ local function onRedeem(player: Player, code: any): (boolean, string?)
 		end)
 		return false, "NoProfile"
 	end
+	PlayerData.SaveSoon(player)
 	Analytics.Event(player, AnalyticsData.Events.Code, 1, { id = key })
 	return true, nil
 end

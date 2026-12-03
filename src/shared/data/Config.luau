@@ -44,7 +44,8 @@ return {
 	CompanionSlots = 3,
 
 	-- saves
-	AutosaveSeconds = 180,
+	AutosaveSeconds = 90, -- was 180: a server crash loses at most this much unsaved play (the lock, SessionLockSeconds, must stay several times longer)
+	SaveSoonSeconds = 8, -- PlayerData.SaveSoon: a spin, a Peddler buy, a code and a claim are written this soon after, calls in between share the one save
 	SessionLockSeconds = 600,
 	LoadRetries = 6, -- profile load attempts on join (a held lock or a DataStore error) before the player is asked to rejoin
 	LoadRetrySeconds = 5, -- pause between two load attempts
