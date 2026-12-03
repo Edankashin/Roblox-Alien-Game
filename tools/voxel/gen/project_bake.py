@@ -29,10 +29,14 @@ acc = np.zeros((G, G, 2)); cnt = np.zeros((G, G)); np.add.at(acc, (gy0[front], g
 have = cnt > 0; fld = np.zeros((G, G, 2)); fld[have] = acc[have] / cnt[have][:, None]
 idx = ndi.distance_transform_edt(~have, return_distances=False, return_indices=True); fld = fld[idx[0], idx[1]]
 fld = np.stack([ndi.gaussian_filter(fld[..., k], 2.0) for k in range(2)], -1)
-Vf = V.reshape(-1, 3); vx, vy, vz = project(Vf, az, el, dist, roll)
-ix = np.clip((vx * box[2] + box[0]) * G / S, 0, G - 1.001); iy = np.clip((-vy * box[2] + box[1]) * G / S, 0, G - 1.001)
-dxy = np.stack([ndi.map_coordinates(fld[..., k], [iy, ix], order=1) for k in range(2)], 1)
-Vw = unproject(vx + dxy[:, 0], vy + dxy[:, 1], vz, az, el, dist, roll).reshape(-1, 3, 3)
+def warp_pts(Pf):
+    vx, vy, vz = project(Pf, az, el, dist, roll)
+    ix = np.clip((vx * box[2] + box[0]) * G / S, 0, G - 1.001); iy = np.clip((-vy * box[2] + box[1]) * G / S, 0, G - 1.001)
+    dxy = np.stack([ndi.map_coordinates(fld[..., k], [iy, ix], order=1) for k in range(2)], 1)
+    return unproject(vx + dxy[:, 0], vy + dxy[:, 1], vz, az, el, dist, roll)
+Vw = warp_pts(V.reshape(-1, 3)).reshape(-1, 3, 3)
+MIRROR = np.array([-1.0, 1.0, 1.0])   # the creature's left-right plane is x = 0 in the generator's frame
+n0 = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]); n0 /= np.linalg.norm(n0, axis=1, keepdims=True) + 1e-12
 # depth and triangle-id buffers of the warped MESH at the reference resolution times SS (triangle rasteriser, nearest wins)
 SS = 2; W = S * SS
 def raster(Vt):
@@ -54,7 +58,7 @@ def raster(Vt):
 zbS, idS, scr = raster(Vw)
 zb = ndi.minimum_filter(zbS, 3)[SS // 2::SS, SS // 2::SS]
 # texture: start from the generator's, resized
-tex = np.array(Image.fromarray(tex0).resize((T, T), Image.LANCZOS)).astype(np.uint8); painted = np.zeros((T, T), bool)
+tex = np.array(Image.fromarray(tex0).resize((T, T), Image.LANCZOS)).astype(np.uint8); painted = np.zeros((T, T), bool); mirrored = np.zeros((T, T), bool); through = np.zeros((T, T), bool)
 n = np.cross(Vw[:, 1] - Vw[:, 0], Vw[:, 2] - Vw[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
 from zap_splat import cam_basis
 _, _, f = cam_basis(az, el); facing = -(n @ f)
@@ -77,7 +81,27 @@ for t in range(len(Vw)):
     if facing[t] < 0.3: vis[:] = False
     ty, tx = (gy[ins] - 0.5).astype(int), (gx[ins] - 0.5).astype(int)
     tex[ty[vis], tx[vis]] = ref[qy[vis], qx[vis]]; painted[ty[vis], tx[vis]] = True
-print("texels repainted", int(painted.sum()))
+    rest = ~vis
+    if rest.any():
+        # second choice: the mirror twin of this texel, if the camera sees the twin (far side gets the near side's design)
+        if -((n0[t] * MIRROR) @ f) > 0.3:
+            P0 = w0[ins][:, None] * V[t, 0] + w1[ins][:, None] * V[t, 1] + w2[ins][:, None] * V[t, 2]
+            mx_, my_, mz_ = project(warp_pts(P0[rest] * MIRROR), az, el, dist, roll)
+            ax_ = np.round(mx_ * box[2] + box[0]).astype(int); ay_ = np.round(-my_ * box[2] + box[1]).astype(int)
+            okm = (ax_ >= 0) & (ax_ < S) & (ay_ >= 0) & (ay_ < S); vm = np.zeros(len(ax_), bool)
+            vm[okm] = (mz_[okm] <= zb[ay_[okm], ax_[okm]] + 0.012) & R[ay_[okm], ax_[okm]]
+            ri = np.where(rest)[0][vm]; tex[ty[ri], tx[ri]] = ref[ay_[vm], ax_[vm]]; mirrored[ty[ri], tx[ri]] = True
+        # third choice, faces turned away from the camera (the back of the fan): the picture straight through
+        elif facing[t] < -0.3:
+            okt = rest & ok; okt[okt] = R[qy[okt], qx[okt]] & (sz[okt] <= zb[qy[okt], qx[okt]] + 0.07)   # only the back of thin pieces
+            tex[ty[okt], tx[okt]] = ref[qy[okt], qx[okt]]; through[ty[okt], tx[okt]] = True
+print("texels repainted", int(painted.sum()), "mirror", int(mirrored.sum()), "through", int(through.sum()))
+# texels nothing reached keep the generator's colour, pulled most of the way to the nearest colour of the picture's palette
+pj = os.path.join(rd, "palette.json")
+if os.path.exists(pj):
+    pal = np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for h in json.load(open(pj))], float)
+    left = ~(painted | mirrored | through); c = tex[left].astype(float)
+    near = pal[np.argmin(((c[:, None] - pal[None]) ** 2).sum(-1), 1)]; tex[left] = (0.25 * c + 0.75 * near).astype(np.uint8)
 Image.fromarray(tex).save(out + "_tex.png"); np.savez_compressed(out + ".npz", V=Vw, UV=UV)
 # look at the fitted pose: per pixel, the nearest triangle's texel
 X, Y, Z = scr; ys, xs = np.where(idS >= 0); t = idS[ys, xs]; gx, gy = xs + 0.5, ys + 0.5

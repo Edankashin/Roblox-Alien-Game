@@ -1,4 +1,4 @@
-# blender -b --python render_lit4.py -- MODEL.glb OUT_PREFIX [az,az,...]   lit Eevee views, Standard colour, 640 px, transparent
+# blender -b --python render_lit4.py -- MODEL.glb OUT_PREFIX [az,az,...] [flat]   lit Eevee views, Standard colour, 640 px, transparent
 import bpy, sys, math, mathutils, numpy as np
 a = sys.argv[sys.argv.index("--") + 1:]; azs = [float(v) for v in a[2].split(",")] if len(a) > 2 else [300, 30, 120, 210]
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=a[0])
@@ -8,7 +8,11 @@ ctr = mathutils.Vector(((mn + mx) / 2).tolist()); size = float((mx - mn).max());
 for m in bpy.data.materials:
     if m.use_nodes:
         for n in m.node_tree.nodes:
-            if n.type == "TEX_IMAGE": n.interpolation = "Closest"
+            if n.type == "TEX_IMAGE":
+                n.interpolation = "Closest"
+                if len(a) > 3 and a[3] == "flat":   # the texture already carries the picture's light: show it unlit
+                    out = next(x for x in m.node_tree.nodes if x.type == "OUTPUT_MATERIAL"); em = m.node_tree.nodes.new("ShaderNodeEmission")
+                    m.node_tree.links.new(n.outputs["Color"], em.inputs["Color"]); m.node_tree.links.new(em.outputs[0], out.inputs["Surface"])
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 83
 for e in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
     try: sc.render.engine = e; break
