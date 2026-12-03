@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """World generator: a hand-authored, seeded world description -> a block-cell height map, greedy-merged into Parts, emitted as Luau data.
 
-    python3 -I tools/blocky/world_gen.py                # both worlds and the kit, written into src/shared/data/
+    python3 -I tools/blocky/world_gen.py                # the worlds (1, 2 and the World 3 pilot district) and the kit, written into src/shared/data/
     python3 -I tools/blocky/world_gen.py --check        # regenerate in memory and fail if the committed files differ
     python3 -I tools/blocky/world_gen.py --report       # counts against the budget, reachability, one line each
 
-Inputs: tools/blocky/worlds/world1.json, world2.json (the description of each world: features applied in order) and kit.json (the
+Inputs: tools/blocky/worlds/world1.json, world2.json, world3.json (the Neon Nexus pilot district, not a playable place yet: nothing loads WorldGen3) (the description of each world: features applied in order) and kit.json (the
 ground kinds, the placeholder recipes of every scatter prop, the budgets). Outputs: src/shared/data/WorldGen1.luau, WorldGen2.luau and
 WorldKit.luau. The Luau builder (ServerScriptService.Server.Services.Meadow) reads the generated tables; Shared/WorldGrid answers
 "how high is the ground here" from them. Standard library only, deterministic (a hash noise of its own, never Python's `hash`).
@@ -32,6 +32,8 @@ FACE_BITS = {"xp": 1, "xn": 2, "zp": 4, "zn": 8}   # +X, -X, +Z, -Z faces of a m
 JUMP = 6            # studs an avatar climbs with a jump (Roblox's default jump is about 7.2): no column is a trap deeper than this
 WALK = 1            # studs an avatar walks up without a jump: the main places are reachable at this
 SEPARATION_TRIES = 30
+PARKOUR_GAP = 8     # studs: the widest horizontal gap between two parkour roofs (a jump clears about 12 running; 8 is comfortable on a phone)
+PARKOUR_RISE = 5    # studs: the highest climb from one parkour roof to the next (a jump rises about 7 studs)
 
 
 # --- noise ------------------------------------------------------------------------------------------------------------------------------
@@ -878,6 +880,44 @@ def must_reach(world: World) -> list[tuple[str, float, float]]:
     return pts
 
 
+def prop_roof(world: World, prop: tuple) -> tuple[float, tuple[float, float, float, float]]:
+    """(the top of a placed prop's colliding boxes in studs, its footprint x0, z0, x1, z1): what a jump lands on. Yaws of 90 and 270 swap the axes."""
+    name, x, y, z, yaw, scale = prop
+    boxes = [b for b in world.kit["recipes"][name]["boxes"] if b.get("collide")]
+    hx = max(abs(b["at"][0]) + b["size"][0] / 2 for b in boxes) * scale
+    hz = max(abs(b["at"][2]) + b["size"][2] / 2 for b in boxes) * scale
+    if round(yaw) % 180 == 90:
+        hx, hz = hz, hx
+    return y + max(b["at"][1] + b["size"][1] / 2 for b in boxes) * scale, (x - hx, z - hz, x + hx, z + hz)
+
+
+def parkour_problems(world: World) -> list[str]:
+    """Each `parkour` route of the description ({id, steps: [[prop, x, z], ...]}): every step is a placed prop with a colliding roof, the
+    gap from one roof's footprint to the next is under PARKOUR_GAP studs, and no climb (the first from the ground it stands on) is PARKOUR_RISE or more."""
+    problems = []
+    for route in world.desc.get("parkour", []):
+        prev = None
+        for name, sx, sz in route["steps"]:
+            found = [p for p in world.props if p[0] == name and abs(p[1] - sx) < 0.01 and abs(p[3] - sz) < 0.01]
+            if not found:
+                problems.append(f"parkour {route['id']}: no {name} at ({sx}, {sz})")
+                prev = None
+                continue
+            roof, box = prop_roof(world, found[0])
+            if prev is None:
+                rise = roof - world.top(sx, sz)
+            else:
+                gx = max(0.0, box[0] - prev[1][2], prev[1][0] - box[2])
+                gz = max(0.0, box[1] - prev[1][3], prev[1][1] - box[3])
+                gap, rise = math.hypot(gx, gz), roof - prev[0]
+                if gap >= PARKOUR_GAP:
+                    problems.append(f"parkour {route['id']}: the gap to {name} at ({sx}, {sz}) is {gap:.1f} studs (under {PARKOUR_GAP})")
+            if rise >= PARKOUR_RISE:
+                problems.append(f"parkour {route['id']}: the climb to {name} at ({sx}, {sz}) is {rise:.1f} studs (under {PARKOUR_RISE})")
+            prev = (roof, box)
+    return problems
+
+
 def counts(world: World, caps, bodies, waters) -> dict:
     kit = world.kit
     textures = 0
@@ -1101,6 +1141,7 @@ def check_world(world: World, stats: dict) -> list[str]:
     for name, x, z in must_reach(world):
         if not walk[world.index_at(x, z)]:
             problems.append(f"{name} at ({x}, {z}) is not reachable on foot from the camp")
+    problems += parkour_problems(world)
     t = traps(world)
     if t:
         problems.append(f"{t} columns are traps (no way back to camp with a jump)")
@@ -1111,7 +1152,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="fail if the committed Luau differs from a fresh generation")
     ap.add_argument("--report", action="store_true", help="print the counts and checks only")
-    ap.add_argument("--worlds", default="1,2")
+    ap.add_argument("--worlds", default="1,2,3")
     args = ap.parse_args(argv)
     kit = json.loads((WORLDS / "kit.json").read_text())
     outputs = {OUT / "WorldKit.luau": emit_kit(kit)}

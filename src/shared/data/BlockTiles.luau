@@ -26,6 +26,11 @@ local Ids: { [string]: { id: number } } = {
 	MoonPath = { id = 83599135331067 },
 	MoonGrass = { id = 111155293601459 },
 	GlowWater = { id = 99487710748544 },
+	-- Neon Nexus (World 3 pilot kit): no tile art yet, so id 0 and the kinds' plain colours and Materials stand in
+	CityDeck = { id = 0 },
+	CityWalk = { id = 0 },
+	CityRoof = { id = 0 },
+	CityUnder = { id = 0 },
 }
 
 -- The Roblox Material a face falls back to while its tile id is 0 (a cap uses its kind's own Material, data/WorldKit; a body and a

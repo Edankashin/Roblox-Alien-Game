@@ -180,5 +180,68 @@ class Worlds(unittest.TestCase):
         self.assertGreaterEqual(len(gen(1)[0].falls), 1)
 
 
+class NeonNexusPilot(unittest.TestCase):
+    """World 3, Neon Nexus: the pilot district (world3.json). Checked like the other worlds (committed Luau, budgets, reach, no traps) plus its
+    keepClear, its rooftop parkour (gaps and climbs a jump clears) and that it is still not a playable place."""
+
+    def test_deterministic_and_committed(self):
+        world, caps, bodies, waters, stats = gen(3)
+        again = G.generate(3)
+        self.assertEqual(caps, again[1])
+        self.assertEqual(world.props, again[0].props)
+        self.assertEqual((ROOT / "src/shared/data/WorldGen3.luau").read_text(), G.emit_world(world, caps, bodies, waters, stats))
+
+    def test_checks_pass_and_it_is_a_quarter_world(self):
+        world, caps, bodies, waters, stats = gen(3)
+        self.assertEqual(G.check_world(world, stats), [])
+        self.assertLessEqual(world.size * world.size * 4, gen(1)[0].size * gen(1)[0].size + 1)
+        for key, cap in world.kit["budgets"].items():
+            self.assertLessEqual(stats[key], cap)
+
+    def test_props_are_known_stand_on_the_ground_and_keep_clear(self):
+        world = gen(3)[0]
+        half = world.size / 2
+        for name, x, y, z, yaw, scale in world.props:
+            self.assertIn(name, world.kit["recipes"])
+            self.assertTrue(-half < x < half and -half < z < half)
+            self.assertTrue(0.5 <= scale <= 1.5)
+        loose = {"ServerTower", "CityBlock", "NeonConduit", "GardenPod", "HoloPlant", "RooftopLedge", "HoverStop", "DataSpire", "PowerNode", "HoverRail"}
+        self.assertTrue(loose <= {p[0] for p in world.props})
+        for p in world.props:
+            if p[0] == "HoloPlant":     # a scattered plant never stands where a keepClear circle says nothing may
+                for kx, kz, r in world.desc["keepClear"]:
+                    self.assertGreater((p[1] - kx) ** 2 + (p[3] - kz) ** 2, r * r)
+        self.assertEqual({k for k in world.K}, {k for k in world.K if k in world.kit["kinds"]})
+
+    def test_the_rooftop_parkour_is_jumpable(self):
+        world = gen(3)[0]
+        routes = world.desc["parkour"]
+        self.assertTrue(routes)
+        for route in routes:
+            self.assertTrue(6 <= len(route["steps"]) <= 10)
+        self.assertEqual(G.parkour_problems(world), [])
+
+    def test_a_broken_route_is_caught(self):
+        world = G.generate(3)[0]
+        steps = world.desc["parkour"][0]["steps"]
+        n, x, z = steps[3]
+        moved = [i for i, p in enumerate(world.props) if p[0] == n and abs(p[1] - x) < 0.01 and abs(p[3] - z) < 0.01][0]
+        p = world.props[moved]
+        world.props[moved] = (p[0], p[1] + 9.0, p[2], p[3], p[4], p[5])
+        self.assertTrue(G.parkour_problems(world))
+        world.props[moved] = (p[0], p[1], p[2] + 9.0, p[3], p[4], p[5])
+        steps[3] = [n, x, z]
+        self.assertTrue(G.parkour_problems(world))
+
+    def test_it_is_not_reachable_by_players_yet(self):
+        worlds = (ROOT / "src/shared/data/Worlds.luau").read_text()
+        self.assertRegex(worlds, r"\[3\] = \{ id = 3, name = \"Neon Nexus\".*built = false")
+        grid = (ROOT / "src/shared/WorldGrid.luau").read_text()
+        self.assertNotIn("WorldGen3", grid)
+        for path in list((ROOT / "src").rglob("*.luau")) + list((ROOT / "tests").rglob("*.luau")):
+            if path.name != "WorldGen3.luau":
+                self.assertNotIn("WorldGen3", path.read_text(encoding="utf-8"), f"{path.relative_to(ROOT)} requires the unbuilt World 3 pilot")
+
+
 if __name__ == "__main__":
     unittest.main()

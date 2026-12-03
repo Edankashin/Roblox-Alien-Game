@@ -35,3 +35,4 @@ One note per day. Each session appends a heading and short bullets; anything las
 - [[2026-11-14]]: coordinator catch-up after the playtest release; the analyzer and transcript export refused again; [[Now]] corrected.
 - [[2026-12-02]]: the B59 publish attempt; the Mac unreachable, so no Studio check and no publish; the analyzer now runs in the cloud and one definitions-drift error fixed in `Visiting`. Then the Mac ran jobs 80, 81 and 82 in Studio (four fixes: the edge arrow, the horn, the Menu's three rows, the Star Chart's X) and the publish dry run passed; the `--apply` waits on Ethan.
 - [[2026-12-02]] (later): the redesign packs reviewed ([[Redesign-Review]]); fake-player and leave audits, ten fixes ([[Fake-Player-QA]]).
+- [[2026-12-03]]: the Neon Nexus pilot kit (World 3 block recipes, ten prop notes, the pilot district in the generator, not yet reachable by players).

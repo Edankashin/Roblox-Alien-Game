@@ -9,7 +9,9 @@ local Kinds: { [string]: Types.GroundKind } = {
 	bed = { top = "Sand", side = "Sand", body = "Dirt", color = "C2AE78", sideColor = "B09C68", bodyColor = "8A5A3B", material = "Sand", spawn = false, tint = true },
 	campDeck = { top = "WoodPlank", side = "WoodPlank", body = "WoodPlank", color = "C08A55", sideColor = "9A6A3E", bodyColor = "7B4A2D", material = "WoodPlanks", spawn = false, tint = true },
 	cave = { top = "Stone", side = "Rock", body = "Rock", color = "6E6A78", sideColor = "5E5A68", bodyColor = "55515E", material = "Slate", spawn = true, tint = true },
+	cityDeck = { top = "CityDeck", side = "CityDeck", body = "CityDeck", color = "2A3558", sideColor = "202A48", bodyColor = "1A2240", material = "Concrete", spawn = true, tint = true },
 	cliff = { top = "GrassTop", side = "GrassSide", body = "Rock", color = "6FBF4A", sideColor = "8A5A3B", bodyColor = "8A8478", material = "Grass", spawn = true, tint = true },
+	coolant = { top = "GlowWater", side = "GlowWater", body = "GlowWater", color = "3FE6F5", sideColor = "3FE6F5", bodyColor = "3FE6F5", material = "Neon", spawn = false, tint = false },
 	cracked = { top = "FrozenWater", side = "Ice", body = "Ice", color = "98CBEE", sideColor = "86BCE0", bodyColor = "7DB2D8", material = "Glacier", spawn = true, tint = true },
 	crystal = { top = "Ice", side = "Ice", body = "Ice", color = "7FE3F0", sideColor = "7FE3F0", bodyColor = "7FE3F0", material = "Neon", spawn = false, tint = true },
 	dirt = { top = "Dirt", side = "Dirt", body = "Dirt", color = "8A5A3B", sideColor = "8A5A3B", bodyColor = "7A4E33", material = "Ground", spawn = true, tint = true },
@@ -22,6 +24,7 @@ local Kinds: { [string]: Types.GroundKind } = {
 	glowWater = { top = "GlowWater", side = "GlowWater", body = "GlowWater", color = "6FE6FF", sideColor = "6FE6FF", bodyColor = "6FE6FF", material = "Neon", spawn = false, tint = false },
 	grass = { top = "GrassTop", side = "GrassSide", body = "Dirt", color = "6FBF4A", sideColor = "8A5A3B", bodyColor = "8A5A3B", material = "Grass", spawn = true, tint = true },
 	ice = { top = "Ice", side = "Ice", body = "Ice", color = "BFEBFA", sideColor = "A6DDF2", bodyColor = "9FD3E8", material = "Ice", spawn = true, tint = true },
+	litWalk = { top = "CityWalk", side = "CityDeck", body = "CityDeck", color = "55648F", sideColor = "3A4468", bodyColor = "202A48", material = "Metal", spawn = true, tint = true },
 	lush = { top = "GrassTop", side = "GrassSide", body = "Dirt", color = "5FB043", sideColor = "8A5A3B", bodyColor = "7E5236", material = "Grass", spawn = true, tint = true },
 	meadowB = { top = "GrassTop", side = "GrassSide", body = "Dirt", color = "86C955", sideColor = "8A5A3B", bodyColor = "8A5A3B", material = "Grass", spawn = true, tint = true },
 	moonCliff = { top = "MoonGrass", side = "GrassSide", body = "Rock", color = "3F8A74", sideColor = "4A3A6A", bodyColor = "5B4F86", material = "Grass", spawn = true, tint = true },
@@ -33,17 +36,20 @@ local Kinds: { [string]: Types.GroundKind } = {
 	path = { top = "Path", side = "Dirt", body = "Dirt", color = "C9B48A", sideColor = "8A5A3B", bodyColor = "8A5A3B", material = "Cobblestone", spawn = true, tint = true },
 	plaza = { top = "Path", side = "Dirt", body = "Dirt", color = "D8C79C", sideColor = "8A5A3B", bodyColor = "8A5A3B", material = "Cobblestone", spawn = true, tint = true },
 	rock = { top = "Rock", side = "Rock", body = "Rock", color = "A9B7C0", sideColor = "93A1AB", bodyColor = "8796A0", material = "Slate", spawn = true, tint = true },
+	rooftop = { top = "CityRoof", side = "CityDeck", body = "CityDeck", color = "6C76A8", sideColor = "3A4468", bodyColor = "202A48", material = "Slate", spawn = true, tint = true },
 	sand = { top = "Sand", side = "Sand", body = "Dirt", color = "E3CF94", sideColor = "CDB57A", bodyColor = "8A5A3B", material = "Sand", spawn = true, tint = true },
 	snow = { top = "Snow", side = "SnowSide", body = "PackedSnow", color = "F2F6FA", sideColor = "B9CADA", bodyColor = "B9CADA", material = "Snow", spawn = true, tint = true },
 	snowB = { top = "Snow", side = "SnowSide", body = "PackedSnow", color = "E6EEF6", sideColor = "B9CADA", bodyColor = "AFC1D3", material = "Snow", spawn = true, tint = true },
 	stone = { top = "Stone", side = "Rock", body = "Rock", color = "9E9E8E", sideColor = "86867A", bodyColor = "7C7C72", material = "Slate", spawn = true, tint = true },
 	trail = { top = "PackedSnow", side = "SnowSide", body = "PackedSnow", color = "DCE5EE", sideColor = "B9CADA", bodyColor = "B9CADA", material = "Sand", spawn = true, tint = true },
+	undercity = { top = "CityUnder", side = "CityDeck", body = "CityDeck", color = "1F2742", sideColor = "182038", bodyColor = "121830", material = "Asphalt", spawn = true, tint = true },
 	warm = { top = "Water", side = "Water", body = "Water", color = "6FD3DA", sideColor = "6FD3DA", bodyColor = "6FD3DA", material = "SmoothPlastic", spawn = false, tint = true },
 	water = { top = "Water", side = "Water", body = "Water", color = "3FA2E6", sideColor = "3FA2E6", bodyColor = "3FA2E6", material = "SmoothPlastic", spawn = false, tint = true },
 	wood = { top = "WoodPlank", side = "WoodPlank", body = "WoodPlank", color = "A8743F", sideColor = "8C5E32", bodyColor = "7B4A2D", material = "WoodPlanks", spawn = false, tint = true },
 }
 
 local Water: { [string]: Types.WaterLook } = {
+	coolant = { transparency = 0.3, reflectance = 0, neon = true },
 	glowWater = { transparency = 0.35, reflectance = 0, neon = true },
 	openIce = { transparency = 0.2, reflectance = 0.15, neon = false },
 	warm = { transparency = 0.25, reflectance = 0.1, neon = false },
@@ -134,6 +140,31 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 0.35, 0.5, 0.35 }, at = { -0.35, 1, 0.3 }, color = "FF7A1A", material = "Neon", neon = true },
 		},
 	},
+	CityBlock = {
+		boxes = {
+			{ size = { 8, 5.5, 8 }, at = { 0, 2.75, 0 }, color = "3A4468", material = "Concrete", collide = true },
+			{ size = { 8.5, 0.5, 8.5 }, at = { 0, 5.75, 0 }, color = "5C6C9C", material = "Concrete", collide = true },
+			{ size = { 8.25, 0.25, 0.25 }, at = { 0, 4.5, -4.125 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 1.5, 1, 0.25 }, at = { -2, 3, -4.125 }, color = "FFC93C", material = "Neon", neon = true },
+			{ size = { 1.5, 1, 0.25 }, at = { 2, 3, -4.125 }, color = "FFC93C", material = "Neon", neon = true },
+			{ size = { 1.5, 2.25, 0.25 }, at = { 0, 1.125, -4.125 }, color = "FFC93C", material = "SmoothPlastic" },
+		},
+	},
+	DataSpire = {
+		light = { color = "9FF4FF", range = 40, brightness = 1.2, at = { 0, 40, 0 } },
+		boxes = {
+			{ size = { 14, 2, 14 }, at = { 0, 1, 0 }, color = "141B33", material = "Concrete", collide = true },
+			{ size = { 10, 14, 10 }, at = { 0, 9, 0 }, color = "3A4468", material = "Metal", collide = true },
+			{ size = { 6.5, 16, 6.5 }, at = { 0, 24, 0 }, color = "3A4468", material = "Metal", collide = true },
+			{ size = { 3.5, 10, 3.5 }, at = { 0, 37, 0 }, color = "5C6C9C", material = "Metal", collide = true },
+			{ size = { 1, 8, 1 }, at = { 0, 46, 0 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 1.5, 22, 0.25 }, at = { 0, 14, -5.125 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 9, 0.5, 1 }, at = { 0, 40, 3.5 }, color = "C04CE8", material = "Neon", neon = true },
+			{ size = { 9, 0.5, 1 }, at = { 0, 40, -3.5 }, color = "C04CE8", material = "Neon", neon = true },
+			{ size = { 1, 0.5, 6 }, at = { 3.5, 40, 0 }, color = "C04CE8", material = "Neon", neon = true },
+			{ size = { 1, 0.5, 6 }, at = { -3.5, 40, 0 }, color = "C04CE8", material = "Neon", neon = true },
+		},
+	},
 	Fence = {
 		boxes = {
 			{ size = { 0.4, 2, 0.4 }, at = { -2, 1, 0 }, color = "8C5E32", material = "Wood", collide = true },
@@ -154,6 +185,18 @@ local Recipes: { [string]: Types.PropRecipe } = {
 		boxes = {
 			{ size = { 5, 1.25, 1.25 }, at = { 0, 0.625, 0 }, color = "4A3A2E", material = "Wood", collide = true },
 			{ size = { 4, 0.3, 1.1 }, at = { 0.25, 1.4, 0 }, color = "F2F6FA", material = "Snow" },
+		},
+	},
+	GardenPod = {
+		boxes = {
+			{ size = { 6, 1, 5 }, at = { 0, 0.5, 0 }, color = "3A4468", material = "Metal", collide = true },
+			{ size = { 5.5, 0.25, 4.5 }, at = { 0, 1.125, 0 }, color = "2F8F5A", material = "Grass" },
+			{ size = { 0.25, 2.25, 0.25 }, at = { 2.625, 2.375, 2.125 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 0.25, 2.25, 0.25 }, at = { -2.625, 2.375, 2.125 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 0.25, 2.25, 0.25 }, at = { 2.625, 2.375, -2.125 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 0.25, 2.25, 0.25 }, at = { -2.625, 2.375, -2.125 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 6, 0.25, 5 }, at = { 0, 3.625, 0 }, color = "BFEFFF", material = "Glass" },
+			{ size = { 0.75, 1.5, 0.75 }, at = { 0, 1.75, 0 }, color = "FF7ACB", material = "SmoothPlastic" },
 		},
 	},
 	GeyserCone = {
@@ -237,6 +280,40 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 0.5, 2.5, 0.5 }, at = { 0, 1.75, 0 }, color = "5A4A3E", material = "Metal", collide = true },
 			{ size = { 1.25, 1.25, 1.25 }, at = { 0, 3.6, 0 }, color = "FFB347", material = "Neon", neon = true },
 			{ size = { 1.5, 0.3, 1.5 }, at = { 0, 4.35, 0 }, color = "5A4A3E", material = "Metal" },
+		},
+	},
+	HoloPlant = {
+		light = { color = "5FF0FF", range = 8, brightness = 0.7, at = { 0, 2.25, 0 } },
+		boxes = {
+			{ size = { 1.5, 0.75, 1.5 }, at = { 0, 0.375, 0 }, color = "5C6C9C", material = "Metal" },
+			{ size = { 0.25, 1.25, 0.25 }, at = { 0, 1.375, 0 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 1.75, 0.25, 0.5 }, at = { 0, 1.875, 0 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 0.5, 0.25, 1.75 }, at = { 0, 2.25, 0 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 0.5, 0.5, 0.5 }, at = { 0, 2.75, 0 }, color = "FF7ACB", material = "SmoothPlastic" },
+		},
+	},
+	HoverRail = {
+		boxes = {
+			{ size = { 10, 0.5, 2.5 }, at = { 0, 1.25, 0 }, color = "3A4468", material = "Metal" },
+			{ size = { 10, 0.25, 0.25 }, at = { 0, 1.625, 0.875 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 10, 0.25, 0.25 }, at = { 0, 1.625, -0.875 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 9.5, 0.25, 0.5 }, at = { 0, 1.625, 0 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 0.75, 1, 1.5 }, at = { -4, 0.5, 0 }, color = "121830", material = "Concrete" },
+			{ size = { 0.75, 1, 1.5 }, at = { 4, 0.5, 0 }, color = "121830", material = "Concrete" },
+		},
+	},
+	HoverStop = {
+		light = { color = "5FF0FF", range = 14, brightness = 0.9, at = { 0, 3.5, 0 } },
+		boxes = {
+			{ size = { 12, 1, 6 }, at = { 0, 0.5, 0 }, color = "4A5A8C", material = "Metal", collide = true },
+			{ size = { 12, 0.25, 0.25 }, at = { 0, 0.625, -3.125 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 3, 0.5, 1.5 }, at = { 0, 0.25, -3.75 }, color = "1E2A4A", material = "Metal", collide = true },
+			{ size = { 3, 0.5, 1.5 }, at = { 0, 0.25, 3.75 }, color = "1E2A4A", material = "Metal", collide = true },
+			{ size = { 0.5, 3.5, 0.5 }, at = { 4.5, 2.75, 0 }, color = "FFC93C", material = "Metal" },
+			{ size = { 0.5, 3.5, 0.5 }, at = { -4.5, 2.75, 0 }, color = "FFC93C", material = "Metal" },
+			{ size = { 11, 0.5, 4 }, at = { 0, 4.75, 0 }, color = "1E2A4A", material = "Metal" },
+			{ size = { 3, 1, 0.25 }, at = { 0, 3.75, -2 }, color = "C04CE8", material = "Neon", neon = true },
+			{ size = { 3, 0.5, 1 }, at = { 0, 1.25, -1.75 }, color = "FFC93C", material = "SmoothPlastic" },
 		},
 	},
 	IceCrystalCluster = {
@@ -402,12 +479,31 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 0.25, 0.1, 0.25 }, at = { 0.35, 1.55, 0.3 }, color = "FFFFFF", material = "SmoothPlastic" },
 		},
 	},
+	NeonConduit = {
+		boxes = {
+			{ size = { 6, 0.75, 0.75 }, at = { 0, 0.375, 0 }, color = "2A3558", material = "Metal" },
+			{ size = { 5.5, 0.25, 0.25 }, at = { 0, 0.875, 0 }, color = "C04CE8", material = "Neon", neon = true },
+			{ size = { 0.5, 1, 1 }, at = { -2.5, 0.5, 0 }, color = "FFC93C", material = "Metal" },
+			{ size = { 0.5, 1, 1 }, at = { 2.5, 0.5, 0 }, color = "FFC93C", material = "Metal" },
+			{ size = { 0.75, 1.25, 0.75 }, at = { 3.125, 0.625, 0 }, color = "2A3558", material = "Metal" },
+		},
+	},
 	PathLantern = {
 		light = { color = "FFC46B", range = 14, brightness = 1.2, at = { 0, 3.05, 0 } },
 		boxes = {
 			{ size = { 0.4, 2.6, 0.4 }, at = { 0, 1.3, 0 }, color = "2E2648", material = "Wood", collide = true },
 			{ size = { 0.9, 0.9, 0.9 }, at = { 0, 3.05, 0 }, color = "FF7A1A", material = "SmoothPlastic", neon = true },
 			{ size = { 1.1, 0.25, 1.1 }, at = { 0, 3.6, 0 }, color = "2E2648", material = "Wood" },
+		},
+	},
+	PowerNode = {
+		light = { color = "FFD36B", range = 10, brightness = 0.9, at = { 0, 4.25, 0 } },
+		boxes = {
+			{ size = { 3.5, 1, 3.5 }, at = { 0, 0.5, 0 }, color = "1E2A4A", material = "Concrete", collide = true },
+			{ size = { 1.25, 2.5, 1.25 }, at = { 0, 2.25, 0 }, color = "5C6C9C", material = "Metal", collide = true },
+			{ size = { 0.25, 1.5, 1 }, at = { -0.875, 2, 0 }, color = "C04CE8", material = "SmoothPlastic" },
+			{ size = { 0.25, 1.5, 1 }, at = { 0.875, 2, 0 }, color = "C04CE8", material = "SmoothPlastic" },
+			{ size = { 1.5, 1.5, 1.5 }, at = { 0, 4.25, 0 }, color = "FFC93C", material = "Neon", neon = true },
 		},
 	},
 	Reeds = {
@@ -417,12 +513,30 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			{ size = { 0.35, 0.6, 0.35 }, at = { 0.25, 2.6, 0.3 }, color = "7A4A2D", material = "SmoothPlastic" },
 		},
 	},
+	RooftopLedge = {
+		boxes = {
+			{ size = { 4, 2.25, 4 }, at = { 0, 1.125, 0 }, color = "5C6C9C", material = "Concrete", collide = true },
+			{ size = { 4.25, 0.25, 4.25 }, at = { 0, 2.375, 0 }, color = "FFC93C", material = "SmoothPlastic", collide = true },
+			{ size = { 3, 0.5, 0.25 }, at = { 0, 1.5, -2.125 }, color = "FFC93C", material = "SmoothPlastic" },
+			{ size = { 3, 0.25, 0.25 }, at = { 0, 0.5, -2.125 }, color = "C04CE8", material = "Neon", neon = true },
+		},
+	},
 	RootLedge = {
 		boxes = {
 			{ size = { 4, 3.5, 3.5 }, at = { 0, 1.75, 0 }, color = "6A4A38", material = "Wood", collide = true },
 			{ size = { 4.2, 0.35, 3.7 }, at = { 0, 3.67, 0 }, color = "4FA83A", material = "Grass", collide = true },
 			{ size = { 1.2, 1.4, 4.4 }, at = { 1.9, 0.7, 0 }, color = "5A3F30", material = "Wood", collide = true, roll = -12 },
 			{ size = { 1, 1, 4 }, at = { -2, 0.5, 0.2 }, color = "7A5A44", material = "Wood", collide = true, roll = 14 },
+		},
+	},
+	ServerTower = {
+		boxes = {
+			{ size = { 4.5, 1, 4.5 }, at = { 0, 0.5, 0 }, color = "0F1428", material = "Concrete", collide = true },
+			{ size = { 4, 9.5, 4 }, at = { 0, 5.75, 0 }, color = "2A3558", material = "Metal", collide = true },
+			{ size = { 0.5, 5, 0.25 }, at = { -0.75, 5.5, -2.125 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 0.5, 3, 0.25 }, at = { 0.75, 4.5, -2.125 }, color = "3FE6F5", material = "Neon", neon = true },
+			{ size = { 3.5, 0.5, 3.5 }, at = { 0, 10.75, 0 }, color = "5C6C9C", material = "Metal" },
+			{ size = { 0.25, 1, 0.25 }, at = { 0, 11.5, 0 }, color = "5C6C9C", material = "Metal" },
 		},
 	},
 	SightPost = {
