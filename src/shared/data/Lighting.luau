@@ -95,24 +95,24 @@ local Worlds: { [number]: Look } = {
 		SunRays = { Intensity = 0, Spread = 0.4 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 8, StarCount = 2500 },
 	},
-	-- Pearlreef, the living ocean (preview, 2026-12-03): bright turquoise underwater daylight, as the concept picture 05_Pearlreef.jpg:
-	-- a turquoise-blue haze that thickens with distance (Atmosphere Color 38C8E0 over a deeper Decay 1E7EC8), light shafts from above
-	-- (SunRays, wide and fairly strong), cool aqua ambient so shadows stay turquoise not grey, bloom up so the pearl, the beacon and the
-	-- neon coral tips glow, saturation up so the pinks, violets and golds stay candy-bright, no stars. There is no real water volume:
-	-- the whole place is lit as if under the surface.
+	-- Pearlreef, the living ocean (preview, 2026-12-03): bright turquoise underwater daylight, as the concept picture 05_Pearlreef.jpg.
+	-- There is no water volume and no ceiling part (the look data cannot place one), so the feeling is built from the light alone:
+	-- a thick near haze (Density 0.7, Offset 0, Haze 4.5) in turquoise 2FB8CC that also fills the sky, a deep-blue Decay 1670B8 so the
+	-- far reef sinks into blue-green, aqua ambient so shadows stay turquoise, a green-aqua ColorShift_Top and an aqua TintColor as a
+	-- soft caustic-like wash, wide strong sun rays for the light shafts, bloom up for the pearl and coral tips, saturation up for the candy colours, no stars.
 	[5] = {
-		Brightness = 2.1,
-		Ambient = { 70, 150, 170 },
-		OutdoorAmbient = { 120, 196, 214 },
-		ColorShift_Top = { 40, 120, 130 },
-		ExposureCompensation = 0,
+		Brightness = 2.0,
+		Ambient = { 60, 140, 160 },
+		OutdoorAmbient = { 110, 190, 206 },
+		ColorShift_Top = { 30, 130, 120 },
+		ExposureCompensation = -0.1,
 		EnvironmentSpecularScale = 0.8,
-		ShadowSoftness = 0.5,
-		Atmosphere = { Density = 0.42, Offset = 0.05, Color = { 56, 200, 224 }, Decay = { 30, 126, 200 }, Glare = 0.2, Haze = 2.2 },
+		ShadowSoftness = 0.6,
+		Atmosphere = { Density = 0.7, Offset = 0, Color = { 47, 184, 204 }, Decay = { 22, 112, 184 }, Glare = 0.1, Haze = 4.5 },
 		Bloom = { Intensity = 0.95, Size = 30, Threshold = 1.1 },
-		ColorCorrection = { Contrast = 0.1, Saturation = 0.22, TintColor = { 200, 245, 255 } },
-		SunRays = { Intensity = 0.3, Spread = 0.9 },
-		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 12, StarCount = 0 },
+		ColorCorrection = { Contrast = 0.1, Saturation = 0.24, TintColor = { 180, 244, 240 } },
+		SunRays = { Intensity = 0.35, Spread = 1 },
+		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 10, StarCount = 0 },
 	},
 	-- Frostbyte, block cells: crisp, cold and still colourful (not grey). A cold blue sky over a pale haze (78A8D6 over DDE8F2), cool
 	-- light on the tops, the exposure eased a touch so the snow never clips white, bloom a little stronger so snow and ice glow

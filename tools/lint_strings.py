@@ -88,7 +88,7 @@ def family_ids(tables, source, types):
 
 def audit(root=ROOT):
     reader=TableReader()
-    tables={p.stem:reader.read(p) for p in sorted((root/'src/shared/data').glob('*.luau'))}
+    tables={p.stem:reader.read(p) for p in sorted((root/'src/shared/data').glob('*.luau')) if not p.stem.startswith('WorldKit')}   # generated recipe code, no strings
     strings=reader.read(root/'src/shared/strings/en.luau')
     files=sorted((root/'src/client').rglob('*.luau'))+sorted((root/'src/server').rglob('*.luau'))
     source='\n'.join(uncomment(p.read_text()) for p in files)

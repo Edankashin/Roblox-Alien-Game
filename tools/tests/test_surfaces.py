@@ -86,7 +86,7 @@ class GeneratedTable(unittest.TestCase):
 
     def test_data_lint_is_clean(self):
         tables = lint_data.TableReader()
-        loaded = {f.stem: tables.read(f) for f in (ROOT / "src/shared/data").glob("*.luau")}
+        loaded = {f.stem: tables.read(f) for f in (ROOT / "src/shared/data").glob("*.luau") if not f.stem.startswith("WorldKit")}
         self.assertEqual(lint_data.lint_surfaces(loaded), [])
 
 

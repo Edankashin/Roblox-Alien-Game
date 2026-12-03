@@ -150,6 +150,39 @@ class Pearlreef(unittest.TestCase):
             self.assertNotIn(word, meadow)
         self.assertEqual(table("Worlds")[5]["rule"], "Tides")
 
+    def test_second_look_beacon_rim_coral_and_haze(self):
+        world, _, _, _, stats = gen()
+        kit = world.kit
+        # the beacon is a pearl-shell lantern in the reef palette, not a dark neon post
+        beacon = [s for f in world.desc["features"] if f["type"] == "solid" and f.get("kind") == "shellViolet" for s in f["boxes"]]
+        self.assertTrue({"shellViolet", "shellPink", "templePearl", "pearlGlow", "lanternAqua"} <= {b["kind"] for b in beacon})
+        self.assertNotIn("beaconGlow", kit["kinds"])
+        self.assertTrue(kit["recipes"]["PearlLantern"]["light"]["range"] >= 40)
+        self.assertTrue(any(p[0] == "PearlLantern" for p in world.props))
+        # a rock rim of uneven height with coral on top
+        n, h = world.n, world.h
+        rim = [h[j * n + i] for j in range(n) for i in range(n) if min(i, j, n - 1 - i, n - 1 - j) < 4]
+        self.assertGreaterEqual(max(rim), 10)
+        self.assertGreaterEqual(len(set(rim)), 5)
+        on_rim = [p for p in world.props if world.K[world.index_at(p[1], p[3])] == "coralRock" and p[0] in ("CoralFanPink", "CoralFanViolet", "CoralFanGold", "TubeCoral", "BrainCoral")]
+        self.assertGreaterEqual(len(on_rim), 15)
+        # three more coral shapes, placed
+        used = {p[0] for p in world.props}
+        self.assertTrue({"BrainCoral", "TubeCoral", "TableCoral"} <= used)
+        for note in ("BrainCoral", "TubeCoral", "TableCoral", "PearlLantern"):
+            self.assertIn("world: 5", (ROOT / f"docs/vault/07-alien-game/Props/{note}.md").read_text())
+        self.assertLessEqual(stats["placeholderParts"], kit["budgets"]["placeholderParts"])
+        look = table("Lighting")["Worlds"][5]
+        self.assertGreaterEqual(look["Atmosphere"]["Density"], 0.6)       # a near, thick haze
+        self.assertGreaterEqual(look["Atmosphere"]["Haze"], 4)
+
+    def test_world_5_recipes_live_in_their_own_module(self):
+        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        reef = (DATA / "WorldKitReef.luau").read_text()
+        for name in kit["groups"]["Reef"]:
+            self.assertIn(f"\t{name} = {{", reef)
+        self.assertNotIn("\tGiantClam = {", (DATA / "WorldKit.luau").read_text().split("local GroupOf")[0])
+
 
 if __name__ == "__main__":
     unittest.main()

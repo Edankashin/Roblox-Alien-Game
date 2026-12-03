@@ -1213,6 +1213,19 @@ def lint_reveal(tables, root=ROOT):
     return failures
 
 
+SOURCE_LIMIT = 180000   # Studio refuses a script-assigned Source of 200,000 characters or more; keep a margin
+
+
+def lint_source_size(root=ROOT, limit=SOURCE_LIMIT):
+    """Every .luau file under src/ stays under `limit` characters (a live Rojo sync assigns each file's text to a script's Source)."""
+    failures = []
+    for path in sorted((Path(root) / 'src').rglob('*.luau')):
+        size = len(path.read_text(encoding='utf-8'))
+        if size >= limit:
+            failures.append(f'{path.relative_to(root)}: {size} characters, at or over {limit} (Studio refuses a Source of 200000): split the module')
+    return failures
+
+
 STREAMING_PROJECTS = ('default.project.json', 'home.project.json', 'world2.project.json', 'world3.project.json', 'world5.project.json')
 STREAMING_CONTAINER_FILES = ('Meadow', 'Spawner', 'Materials', 'Heaters', 'Sightings')
 
@@ -1347,6 +1360,8 @@ def lint(root: Path = ROOT) -> list[str]:
     reader = TableReader()
     tables, failures = {}, []
     for file in sorted(data.glob('*.luau')):
+        if file.stem.startswith('WorldKit'):
+            continue   # generated code (recipes are built by a box helper, not plain tables); tools/tests/test_world_gen.py holds it
         try:
             tables[file.stem] = reader.read(file)
         except (OSError, ParseError) as exc:
@@ -1438,6 +1453,7 @@ def lint(root: Path = ROOT) -> list[str]:
     failures.extend(lint_music(tables))
     failures.extend(lint_asset_ids(tables, root))
     failures.extend(lint_streaming(tables, root))
+    failures.extend(lint_source_size(root))
     failures.extend(lint_cinematics(tables))
     failures.extend(lint_surfaces(tables))
     failures.extend(lint_props(tables, block_cell_props(root), block_cell_prop_slots(root), block_cell_prop_origins(root)))

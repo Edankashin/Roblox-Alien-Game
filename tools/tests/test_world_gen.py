@@ -81,7 +81,8 @@ class Worlds(unittest.TestCase):
             self.assertEqual(committed, G.emit_world(world, caps, bodies, waters, stats), "run python3 -I tools/blocky/world_gen.py")
         import json
         kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
-        self.assertEqual((ROOT / "src/shared/data/WorldKit.luau").read_text(), G.emit_kit(kit))
+        for name, text in G.emit_kit(kit).items():
+            self.assertEqual((ROOT / "src/shared/data" / name).read_text(), text, name)
 
     def test_checks_pass(self):
         for wid in WORLDS:
