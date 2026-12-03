@@ -143,6 +143,32 @@ class World3Wiring(unittest.TestCase):
         self.assertEqual([strings["STATION_W3_" + j] for j in ("Gather", "Build", "Spark")], ["Vending Table", "Charging Bench", "Signal Lamp"])
         self.assertNotIn(1, table("StationSkins"))
 
+    def test_hover_train_wiring(self):
+        data = table("HoverTrain")
+        for key in ("SpeedStudsPerSecond", "DwellSeconds", "CarCount", "CarLengthStuds", "CarWidthStuds", "BoardingRadiusStuds"):
+            self.assertGreater(data[key], 0)
+        gen = table("WorldGen3")
+        self.assertEqual(len(gen["Ring"]["Stops"]), 4)
+        pts = gen["Ring"]["Points"]
+        self.assertEqual((pts[1], pts[2]), (pts[len(pts) - 1], pts[len(pts)]))   # a closed ring
+        self.assertNotIn("Height", data)   # the ring's height and path are the generated world's, never copied into the train's data
+        strings = lint_data.TableReader().read(ROOT / "src/shared/strings/en.luau")
+        for stop in gen["Ring"]["Stops"].values():
+            self.assertIn("HOVER_STOP_" + stop["id"], strings)
+        service = (ROOT / "src/server/Services/HoverTrain.luau").read_text()
+        self.assertIn("grid.gen.Ring", service)
+        self.assertIn("if ring == nil then", service)   # a world without a ring runs no train
+        self.assertIn("SetAttribute(\"StartTime\"", service)
+        self.assertNotIn("Scrap", service.replace("Nothing here touches Scrap", ""))
+        self.assertRegex((ROOT / "src/server/init.server.luau").read_text(), r'"Sightings", "HoverTrain",')
+        renderer = (ROOT / "src/client/World/HoverTrainRenderer.luau").read_text()
+        self.assertIn("PreSimulation", renderer)
+        self.assertNotIn("Offset", renderer.replace("StudsOffset", ""))   # Scale, never Offset
+        self.assertIn("HoverTrainRenderer.Start()", (ROOT / "src/client/init.client.luau").read_text())
+        sounds = (DATA / "Sounds.luau").read_text()
+        self.assertIn('HoverTrainHum = "rbxassetid://0"', sounds)   # no new upload: a silent keyed id
+        self.assertIn('HoverTrainChime = "rbxassetid://0"', sounds)
+
 
 if __name__ == "__main__":
     unittest.main()

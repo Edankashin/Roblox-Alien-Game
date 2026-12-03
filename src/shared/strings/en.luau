@@ -345,6 +345,11 @@ return {
 	STATION_Build = "Treehouse Bench",
 	STATION_Spark = "Glow Flower",
 	STATION_Tinker = "Gadget Nook",
+	-- the four stops of the hover train (decision B69; data/WorldGen<id> Ring stop ids)
+	HOVER_STOP_South = "Dockside Stop",
+	HOVER_STOP_West = "Server Farm Stop",
+	HOVER_STOP_North = "Data Spire Stop",
+	HOVER_STOP_East = "Rooftops Stop",
 	-- World 3 (Neon Nexus) station skins (data/Camp WorldStations)
 	STATION_W3_Gather = "Vending Table",
 	STATION_W3_Build = "Charging Bench",

@@ -116,6 +116,9 @@ export type WorldSpot = { id: string, x: number, y: number, z: number, radius: n
 export type WorldShortcut = { id: string, kind: string, prop: string, state: string, nodeX: number, nodeZ: number, x: number, y: number, z: number, yaw: number, span: number, toY: number }
 -- A step of a quest that the world's layout marks (the hoverboard's rooftop route end, B68): the route it ends and the roof top it is on.
 export type WorldQuestStep = { id: string, route: string, x: number, y: number, z: number }
+-- The hover ring (B69): a closed track at `Height` studs, its corners as flat x, z numbers (first = last), and four stops.
+export type WorldRingStop = { id: string, x: number, z: number }
+export type WorldRing = { Height: number, Points: { number }, Stops: { WorldRingStop } }
 export type WorldFxSpot = { kind: string, x: number, y: number, z: number, size: number }
 -- The generated rows are flat number arrays (strides in data/WorldKit's header and in Shared/WorldGrid).
 export type WorldGen = {
@@ -137,6 +140,7 @@ export type WorldGen = {
 	Spots: { WorldSpot },
 	Sights: { WorldSight },
 	Fx: { WorldFxSpot },
+	Ring: WorldRing?,
 	Shortcuts: { WorldShortcut }?,
 	QuestSteps: { WorldQuestStep }?,
 	Stats: { [string]: number },

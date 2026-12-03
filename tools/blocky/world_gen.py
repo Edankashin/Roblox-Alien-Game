@@ -969,7 +969,7 @@ def ring_problems(world: World) -> list[str]:
     if len(ring["stops"]) != 4:
         problems.append(f"ring: {len(ring['stops'])} stops, four wanted")
     walk = reach(world, (0.0, 0.0), WALK)
-    for name, sx, sz in ring["stops"]:
+    for name, sx, sz, *_ in ring["stops"]:   # a stop may carry its id as a fourth entry
         found = [p for p in world.props if p[0] == name and abs(p[1] - sx) < 0.01 and abs(p[3] - sz) < 0.01]
         if not found:
             problems.append(f"ring: no {name} at ({sx}, {sz})")
@@ -1162,6 +1162,17 @@ def emit_world(world: World, caps, bodies, waters, stats) -> str:
         y += e.get("lift", 0)
         out.append(f"\t\t{{ kind = {lua_str(e['kind'])}, x = {num(e['x'])}, y = {num(y)}, z = {num(e['z'])}, size = {num(e.get('size', 8))} }},")
     out.append("\t},")
+    if d.get("ring"):
+        r = d["ring"]
+        out.append("\t-- the hover ring (B69): the closed track's corners (x, z flat), its height, and the four stops by id (their names are strings HOVER_STOP_<id>); the train reads this")
+        out.append("\tRing = {")
+        out.append(f"\t\tHeight = {num(r['height'])},")
+        out.append("\t\tPoints = { " + ", ".join(f"{num(p[0])}, {num(p[1])}" for p in r["pts"]) + " },")
+        out.append("\t\tStops = {")
+        for s in r["stops"]:
+            out.append(f"\t\t\t{{ id = {lua_str(s[3])}, x = {num(s[1])}, z = {num(s[2])} }},")
+        out.append("\t\t},")
+        out.append("\t},")
     if d.get("shortcuts"):
         out.append("\t-- the Power Node shortcuts (B67), data only: node, the prop in its closed (absent) state, where it would stand")
         out.append("\tShortcuts = {")

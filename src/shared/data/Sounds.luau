@@ -21,6 +21,8 @@ return {
 	HornCall = "rbxassetid://1846987124", -- the Warden's Horn is sounded
 	WardenAppear = "rbxassetid://0",
 	Mount = "rbxassetid://0", -- the player hops onto a mount
+	HoverTrainHum = "rbxassetid://0", -- the hover train's soft hum, looped on its first car (World/HoverTrainRenderer); silent until the sound pass
+	HoverTrainChime = "rbxassetid://0", -- the train reaches a stop near the player; silent until the sound pass
 	Dismount = "rbxassetid://1841354575",
 	Launch = "rbxassetid://12222065", -- reserved for the launch sequence (World 2)
 	-- looping ambiences, crossfaded by the client as the conditions change

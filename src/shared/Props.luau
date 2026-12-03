@@ -120,6 +120,11 @@ end
 -- of its bounding box, or, for a row with `origin` (a sign arm, the camp flag), the point that far from it in the spec note's axes, turned
 -- so the note's axes are the model's (the arm's local +X, which the layout yaws at its sight). Returns the placed Model, or nil when the
 -- prop was never imported, so the caller builds its placeholder.
+-- A hex colour from block-built placeholder data (a recipe's box colour) as a Color3; the one place client world renderers turn those into colours.
+function Props.Colour(hex: string): Color3
+	return Color3.fromHex(hex)
+end
+
 function Props.Place(name: string, cframe: CFrame, scale: number, parent: Instance, collide: boolean): Model?
 	local source = Props.Find(name)
 	if not source then

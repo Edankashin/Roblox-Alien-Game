@@ -11,7 +11,7 @@
   "landmarks": [["DataSpire", 0, 72], ["HoverStopSouth", 0, -75.25], ["HoverStopWest", -75.25, -50], ["HoverStopNorth", 40, 75.25], ["HoverStopEast", 85.25, -22], ["ServerFarm", -66, 0], ["UndercityLift", 24, -50], ["HoverboardQuestStep", 78.42, 36.31]],
   "keepClear": [[0, 72, 12]],
   "base": {"kind": "street"},
-  "ring": {"pts": [[-80, -80], [90, -80], [90, 80], [-80, 80], [-80, -80]], "height": 12, "stops": [["HoverStop", 0, -75.25], ["HoverStop", -75.25, -50], ["HoverStop", 40, 75.25], ["HoverStop", 85.25, -22]]},
+  "ring": {"pts": [[-80, -80], [90, -80], [90, 80], [-80, 80], [-80, -80]], "height": 12, "stops": [["HoverStop", 0, -75.25, "South"], ["HoverStop", -75.25, -50, "West"], ["HoverStop", 40, 75.25, "North"], ["HoverStop", 85.25, -22, "East"]]},
   "undercity": {"x": 24, "z": -44, "r": 14, "floor": -8, "lift": [24, -50], "ramps": [[-12, -44], [60, -44]]},
   "shortcuts": [{"id": "CoolantBridge", "node": [-20, -14], "kind": "bridge", "prop": "PowerBridge", "state": "closed", "x": -58, "z": -35, "y": 0.0, "yaw": 90, "span": 12, "toY": 0}, {"id": "FarmLift", "node": [-40, 14], "kind": "lift", "prop": "LiftPad", "state": "closed", "x": -68, "z": -42, "y": 0.0, "yaw": 0, "span": 0, "toY": 12}, {"id": "SkyBridge", "node": [46, 20], "kind": "bridge", "prop": "PowerBridge", "state": "closed", "x": 66, "z": 52, "y": 6.0, "yaw": 0, "span": 12, "toY": 6}, {"id": "SpireLift", "node": [14, 70], "kind": "lift", "prop": "LiftPad", "state": "closed", "x": 31, "z": 75.25, "y": 0.0, "yaw": 0, "span": 0, "toY": 12}],
   "questSteps": [{"id": "HoverboardQuestStep", "route": "Rooftops"}],

@@ -173,6 +173,17 @@ local gen: Types.WorldGen = {
 	-- ambient effects at a place (client only; their look is data/WorldFx by kind)
 	Fx = {
 	},
+	-- the hover ring (B69): the closed track's corners (x, z flat), its height, and the four stops by id (their names are strings HOVER_STOP_<id>); the train reads this
+	Ring = {
+		Height = 12,
+		Points = { -80, -80, 90, -80, 90, 80, -80, 80, -80, -80 },
+		Stops = {
+			{ id = "South", x = 0, z = -75.25 },
+			{ id = "West", x = -75.25, z = -50 },
+			{ id = "North", x = 40, z = 75.25 },
+			{ id = "East", x = 85.25, z = -22 },
+		},
+	},
 	-- the Power Node shortcuts (B67), data only: node, the prop in its closed (absent) state, where it would stand
 	Shortcuts = {
 		{ id = "CoolantBridge", kind = "bridge", prop = "PowerBridge", state = "closed", nodeX = -20, nodeZ = -14, x = -58, y = 0, z = -35, yaw = 90, span = 12, toY = 0 },
