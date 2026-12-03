@@ -24,7 +24,7 @@ def feather(ang, L, wmax, big, rimw, s0=7):
             s = x * dx + y * dy
             t = x * nx + y * ny
             if s < s0 or s > L: continue
-            w = min(wmax, (L - s) * 0.7 + 0.4, s * 0.6)
+            w = min(wmax, (L - s) * (0.4 if ang == 0 else 0.7) + 0.4, s * 0.6)
             w = math.floor(w * 2 + 0.5) / 2
             if abs(t) > w: continue
             px, py = HX + x, HY + y
@@ -42,8 +42,8 @@ def feather(ang, L, wmax, big, rimw, s0=7):
                     zs = range(6, 10) if d == 2 else (6, 9)
             for z in zs: crest.set(px, py, z, col)
 
-for ang, L in [(0, 25), (30, 25), (-30, 25), (62, 22), (-62, 22), (95, 16), (-95, 16)]:
-    feather(ang, L, 5.5, True, 2 if abs(ang) <= 30 else 1)
+for ang, L in [(0, 26), (30, 25), (-30, 25), (62, 22), (-62, 22), (95, 16), (-95, 16)]:
+    feather(ang, L, 3.5 if ang == 0 else 5.5, True, 2 if abs(ang) <= 30 else 1)
 for ang, L in [(125, 24), (-125, 24), (150, 18), (-150, 18)]:
     feather(ang, L, 3.5, False, 1, s0=6)
 
@@ -78,17 +78,17 @@ crest.cells = {k: v for k, v in crest.cells.items() if k[0] >= 0}
 crest.mirror_x()
 crest.save(OUT.replace("parts/", "parts_flat/") + "crest.json")
 
-# ---- trim
+# ---- trim: yellow arch
 trim = Part("trim", mover=False)
-trim.box((0, 22, 3), (4, 44, 6), C)
-trim.box((0, 24, 3), (2, 42, 3), WH)
-trim.box((3, 22, 3), (4, 44, 3), Y)
-trim.box((0, 22, 3), (4, 23, 3), Y)
-trim.box((0, 43, 3), (4, 44, 3), Y)
-trim.box((0, 22, 4), (4, 22, 6), Y)
-for y in range(25, 42):
-    trim.set(0 if y % 4 < 2 else 1, y, 3, WS)
-    trim.set(2, y, 3, WS) if y % 6 == 0 else None
+trim.box((0, 22, 4), (2, 42, 6), CL)
+trim.box((3, 22, 4), (4, 42, 6), Y)
+trim.box((4, 22, 4), (4, 42, 6), G)
+trim.box((0, 22, 4), (4, 23, 6), Y)
+trim.box((0, 41, 4), (4, 42, 6), Y)
+for x, y in [(4, 42), (4, 41), (3, 42)]:
+    for z in range(4, 7): trim.clear(x, y, z)
+for y in range(25, 40):
+    trim.set(0 if y % 4 < 2 else 1, y, 4, WH)
 trim.cells = {k: v for k, v in trim.cells.items() if k[0] >= 0}
 trim.mirror_x()
 trim.save(OUT + "trim.json")

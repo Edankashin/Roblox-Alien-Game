@@ -44,6 +44,8 @@ for (x, y, z) in list(body.cells):
     if z < -11 and 8 <= y <= 20 and u <= 7 and y % 2 == 0 and ((x // 2) + (y // 2)) % 2 == 0: body.set(x, y, z, C)
 for (x, y, z) in list(body.cells):
     if abs(x - CX) >= 9 and y == 11: body.set(x, y, z, CM)
+for (x, y, z) in list(body.cells):
+    if abs(x - CX) >= 4.5 and -17 <= z <= -9 and 15 <= y <= 24 and (z + 12) <= -((24 - y) // 3): body.set(x, y, z, CM)
 colmin = {}
 for (x, y, z) in body.cells:
     colmin[(x, z)] = min(colmin.get((x, z), 999), y)
@@ -81,69 +83,69 @@ head = Part("head")
 HX, HY, HZ = -0.5, 28.5, -12.5
 def rbox(x, y, z, rx, ry, rz, n=4):
     return (abs(x - HX) / rx) ** n + (abs(y - HY) / ry) ** n + (abs(z - HZ) / rz) ** n <= 1
+TOP = 34
 shape = set()
-for x in range(-8, 8):
-    for y in range(21, 38):
-        for z in range(-20, -4):
-            if rbox(x, y, z, 5.6, 5.6, 5.6, 3.2) and y <= 33 and -18 <= z <= -7:
-                if y > 33 - max(0, (-14 - z)) * 0.8: continue     # wedge slope to the beak
+for x in range(-9, 9):
+    for y in range(18, 40):
+        for z in range(-24, -2):
+            if rbox(x, y, z, 6.6, 6.6, 6.6, 3.2) and y <= TOP and -19 <= z <= -6:
+                if y > TOP - max(0, (-14 - z)) * 0.8: continue
                 shape.add((x, y, z))
 for (x, y, z) in shape:
     nb = [(x+2,y,z),(x-2,y,z),(x,y+2,z),(x,y-2,z),(x,y,z+2),(x,y,z-2)]
     if all(n in shape for n in nb): continue
-    top = max(yy for (xx, yy, zz) in shape if xx == x and zz == z)
-    if y >= top - 1 and y >= 31: c = CL
-    else: c = C if y % 3 == 0 else CL
+    c = C if y % 3 == 0 else CL
+    # darker cheek / neck plate, stepped, low on the side faces toward the front
+    if abs(x - HX) >= 4.5 and z <= -10 and y <= 27 - (-10 - z) // 2 and y >= 23:
+        c = CM
     head.set(x, y, z, c)
-# lighter flat cap and brow
 for (x, y, z) in list(head.cells):
-    if y == 33: head.set(x, y, z, CL)
-for z in range(-17, -10):
+    if y == TOP: head.set(x, y, z, CL)
+for z in range(-18, -9):
+    for x in (7, -8):
+        head.set(x, TOP - 1, z, CL)       # brow ridge
+for y in range(28, 33):
     for x in (6, -7):
-        head.set(x, 32, z, CL)       # brow ridge overhanging the eye
-for y in range(25, 30):
-    for x in (5, -6): head.set(x, y, -8, WS)
-shift(head, 3, 2)
+        for z in (-8, -7): head.set(x, y, z, P["steel"])
+shift(head, 0, 2)
 head.save(W + "/parts/head.json")
 
 # ---------------- EYES
 eyes = Part("eyes")
-ex = 6
-for z in range(-14, -8):
-    for y in range(24, 31):
-        if abs(z + 11.5) > 2 and abs(y - 27) > 2: continue
+ex = 7
+for z in range(-14, -9):
+    for y in range(28, 33):
+        if abs(z + 11.5) > 1.6 and abs(y - 30) > 1.6: continue
         eyes.set(ex, y, z, LA)
-for z in range(-13, -9):
-    for y in range(25, 30):
+for z in (-13, -12, -11):
+    for y in (29, 30, 31):
         eyes.set(ex, y, z, EG)
-for z in (-12, -11):
-    for y in (26, 27):
-        eyes.set(ex, y, z, PU)
-eyes.set(ex, 27, -12, EW)
+eyes.set(ex, 30, -12, PU)
+eyes.set(ex, 31, -13, EW)
 eyes.mirror_x()
-shift(eyes, 3, 2)
+shift(eyes, 0, 2)
 eyes.save(W + "/parts/eyes.json")
 
 # ---------------- BEAK
 beak = Part("beak")
-for z in range(-24, -18):
-    x0, x1 = (-1, 0) if z <= -23 else (-2, 1)
-    t = (-19 - z) / 5.0
-    top = 28 - int(t * 1.2); bot = 25 + int(t * 1.0)
+for z in range(-25, -19):
+    x0, x1 = (-1, 0) if z <= -24 else (-2, 1)
+    t = (-20 - z) / 5.0
+    top = 29 - int(t * 1.5); bot = 26 + int(t * 1.0)
     for y in range(bot, top + 1):
         for x in range(x0, x1 + 1):
             beak.set(x, y, z, G if y == bot else Y)
-for y in (24, 23):
-    beak.set(-1, y, -24, G); beak.set(0, y, -24, G)
-shift(beak, 3, 2)
+for y in (bot - 1, bot - 2):
+    beak.set(-1, y, -25, G); beak.set(0, y, -25, G)
+shift(beak, 0, 2)
 beak.save(W + "/parts/beak.json")
 
 # ---------------- ANTENNAE
 ant = Part("antennae")
-ant.line((2, 33, -11), (3, 39, -3), Y)
-ant.box((3, 39, -3), (4, 40, -2), CL)
+ant.line((2, 34, -11), (3, 40, -3), Y)
+ant.box((3, 40, -3), (4, 41, -2), CL)
 ant.mirror_x()
-shift(ant, 3, 2)
+shift(ant, 0, 2)
 ant.save(W + "/parts/antennae.json")
 
 # ---------------- WINGS
