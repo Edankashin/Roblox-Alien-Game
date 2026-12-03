@@ -1,0 +1,42 @@
+import sys
+sys.path.insert(0,"/Users/edankashin/Roblox-Alien-Game/tools/voxel")
+from vox import Part
+P="/private/tmp/claude-501/-Users-edankashin-Roblox-Alien-Game/c5d11693-c6c8-4fc7-ba48-f15681d330af/scratchpad/trial/Sparkfox/parts/"
+O,OL,OD,CR,CS,W,I,CY,Y,PK="F2791A","FF9A2E","D4560F","F9E3CB","EBC9A8","F6F4FA","2A1A24","22E4F2","FFDE1A","E88A8A"
+
+def S(p,path,dy=-4):
+    p.cells={(x,y+dy,z):c for (x,y,z),c in p.cells.items()}
+    p.save(path)
+b=Part("body")
+b.ellipsoid((-0.5,23,-1),(6.5,7.5,12),O,shell=2)
+b.paint_where(lambda x,y,z:y>=28,OL)
+b.paint_where(lambda x,y,z:y>=26 and (z//3)%2==0 and y<28,OD)
+b.paint_where(lambda x,y,z:y<=19 and -4<=x<=3,CR)
+b.paint_where(lambda x,y,z:z<-8 and y>=18,CR)
+b.paint_where(lambda x,y,z:z>7 and y<22,OD)
+S(b,P+"body.json")
+n=Part("neck")
+n.ellipsoid((-0.5,31,-11),(4.5,6,4.5),O)
+n.paint_where(lambda x,y,z:z<-12 and y<31,CR)
+S(n,P+"neck.json")
+h=Part("head")
+h.ellipsoid((-0.5,37,-14),(8.5,6.5,7),O)
+h.paint_where(lambda x,y,z:y>=40,OL)
+h.paint_where(lambda x,y,z:y>=41 and (x//2)%2==0,O)
+h.paint_where(lambda x,y,z:y<=34 and z<-16 and abs(x+0.5)>4.5,CR)
+S(h,P+"head.json")
+m=Part("muzzle")
+m.box((-3,33,-21),(2,35,-18),CR)
+m.box((-2,36,-20),(1,36,-18),CR)
+m.box((-3,33,-22),(2,33,-22),CR)
+m.box((-1,35,-22),(0,36,-22),I)
+m.box((-1,34,-22),(0,34,-22),PK)
+m.box((-2,32,-21),(1,32,-21),I); m.set(-3,33,-21,I); m.set(2,33,-21,I)
+S(m,P+"muzzle.json")
+e=Part("eyes")
+e.box((2,36,-21),(4,37,-20),CY)
+e.box((3,36,-21),(3,36,-21),I)
+e.box((2,38,-21),(5,38,-20),I)
+e.box((6,39,-19),(7,39,-18),I)
+e.mirror_x()
+S(e,P+"eyes.json")

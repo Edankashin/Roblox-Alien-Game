@@ -1,0 +1,4 @@
+Round 0 (az 135 el 12, first builds from 3 Sonnet subagents + antler/tail rework): IoU 0.56; antlers sideways and too small, mantle too green and bulky, tail too long, head too high
+Round 1 (IoU 0.555): palette retuned to the sheet's family medians (olive greens, peach ivory, orange-brown tan); ears scaled 0.75; antlers rebuilt to arch up and BACK (z -12..24) like the hero; mantle edge raised, ivory strips longer. Still off: green share ~34% vs 19%, tail thin.
+Round 2 (IoU 0.542): tail blades widened (10 wide, 3 thick), 9 more blossoms, one vine dropped. Still off: tail and mantle sit too high (61% extra in the left-middle grid cells).
+Round 3 (IoU 0.569): tail plume lowered to y 22..41 as in the hero, flowers moved with it. Still off: face pale and eye small, neck/head too chunky, antler tines thinner than the hero.
