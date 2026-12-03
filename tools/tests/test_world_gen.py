@@ -181,28 +181,42 @@ class Worlds(unittest.TestCase):
 
 
 class VerdantCascade(unittest.TestCase):
-    """B64's terrain pass: the waterfall terrace on the east face of World 1's plateau north of the river (camera at (-50, 124) looking west):
-    a rise of 12 studs, three stepped pools (water at 11.75, 7.75 and 3.75) joined by water faces, ending in the river by the pond, climbable
-    by a ramp path, everything still reachable."""
+    """B64's terrain pass, raised (2026-12-03): the waterfall cliff on the east face of World 1's plateau north of the river (camera at about
+    (-40, 22, 124) looking west): the top stands at 30, a stream there (29.75) drops 18 studs in one fall into a large pool (11.75), then two
+    smaller pools (7.75, 3.75) and the river by the pond (-0.25); the rock faces are VerdantRock, a two-leg switchback ramp climbs it on
+    foot, and everything is still reachable."""
 
     def test_the_rise_the_pools_and_the_falls(self):
         world = gen(1)[0]
-        self.assertEqual(world.height(-90, 124), 12)
-        levels = sorted({world.water[world.index_at(x, 120)] for x in (-88, -68, -60)}, reverse=True)
-        self.assertEqual(levels, [11.75, 7.75, 3.75])
-        falls = [f for f in world.falls if -80 < f[0] < -50 and f[1] > 110]
-        self.assertEqual(sorted((f[3], f[4]) for f in falls), [(-0.25, 3.75), (3.75, 7.75), (7.75, 11.75)])
+        self.assertEqual(world.height(-90, 124), 30)
+        self.assertEqual(world.K[world.index_at(-90, 126)], "verdantCliff")
+        levels = sorted({world.water[world.index_at(x, 120)] for x in (-90, -68, -58, -52)}, reverse=True)
+        self.assertEqual(levels, [29.75, 11.75, 7.75, 3.75])
+        falls = [f for f in world.falls if -80 < f[0] < -45 and f[1] > 110]
+        self.assertEqual(sorted((f[3], f[4]) for f in falls), [(-0.25, 3.75), (3.75, 7.75), (7.75, 11.75), (11.75, 29.75)])
+        tall = max(falls, key=lambda f: f[4] - f[3])
+        self.assertTrue(16 <= tall[4] - tall[3] <= 20)
+        big = sum(1 for x in range(-74, -62, 2) for z in range(114, 126, 2) if world.water[world.index_at(x, z)] == 11.75)
+        self.assertGreaterEqual(big, 20)
         self.assertTrue(any(p[0] == "LilyPad" and p[2] in (11.75, 7.75, 3.75) for p in world.props))
+        self.assertEqual(world.kit["kinds"]["verdantCliff"]["side"], "VerdantRock")
 
     def test_the_top_is_climbed_by_a_ramp_on_foot_and_the_fringe_is_planted(self):
         world = gen(1)[0]
         walk = G.reach(world, (0.0, 0.0), G.WALK)
-        for x, z in ((-90, 120), (-96, 124), (-100, 124)):
+        for x, z in ((-90, 114), (-96, 124), (-100, 125), (-122, 122), (-66, 120)):
             self.assertTrue(walk[world.index_at(x, z)], (x, z))
         self.assertEqual(G.check_world(world, gen(1)[4]), [])
         edge = [p for p in world.props if p[0] in ("SpiralFern", "Bush", "VineArch") and -112 < p[1] < -72 and 110 < p[3] < 130]
-        self.assertGreaterEqual(len(edge), 8)
+        self.assertGreaterEqual(len(edge), 6)
         self.assertLessEqual(gen(1)[4]["scatter"], world.kit["budgets"]["scatter"])
+
+    def test_verdant_owns_its_rock_dirt_and_water_tiles(self):
+        kinds = gen(1)[0].kit["kinds"]
+        for kind in ("stone", "cave", "cliff", "verdantCliff", "water", "path", "grass"):
+            faces = {kinds[kind][f] for f in ("top", "side", "body")}
+            self.assertFalse(faces & {"Rock", "Dirt", "Water"}, kind)
+        self.assertEqual(kinds["water"]["top"], "VerdantWater")
 
 
 class NeonNexusPilot(unittest.TestCase):

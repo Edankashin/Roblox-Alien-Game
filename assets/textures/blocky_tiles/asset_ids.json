@@ -27,22 +27,22 @@
     "uploadedAt": "2026-10-21T20:30:16Z"
   },
   "GrassSide": {
-    "assetId": 135264617201047,
+    "assetId": 88376355474670,
     "file": "assets/textures/blocky_tiles/GrassSide.png",
     "format": "png",
-    "imageId": 93929327563572,
+    "imageId": 129693947068696,
     "kind": "tile",
-    "sha256": "42061a2674e8ef8e2654d548f3a10fbbd94fa7de33fe253b8cec0959af37e8b3",
-    "uploadedAt": "2026-10-21T20:30:19Z"
+    "sha256": "9c9f63b1f7b9f6661ec78710b70aefbe0aebe6c8ac16410983e88adaec5f7d6e",
+    "uploadedAt": "2026-12-03T14:46:25Z"
   },
   "GrassTop": {
-    "assetId": 127833672158490,
+    "assetId": 103608620859016,
     "file": "assets/textures/blocky_tiles/GrassTop.png",
     "format": "png",
-    "imageId": 72071000941144,
+    "imageId": 107449264437837,
     "kind": "tile",
-    "sha256": "1fba38127a1dfe2da7a414ee91d66b07150915c1ff7315a11df36ac909a3c7a8",
-    "uploadedAt": "2026-10-21T20:30:22Z"
+    "sha256": "22e5159a095e32009342283d1e1ddacdf69738fd991530e5d73acaa27b79c655",
+    "uploadedAt": "2026-12-03T14:46:28Z"
   },
   "Ice": {
     "assetId": 111724295514551,
@@ -81,13 +81,13 @@
     "uploadedAt": "2026-10-21T20:30:33Z"
   },
   "Path": {
-    "assetId": 77924580527337,
+    "assetId": 109010596251138,
     "file": "assets/textures/blocky_tiles/Path.png",
     "format": "png",
-    "imageId": 128350674031844,
+    "imageId": 114301958058578,
     "kind": "tile",
-    "sha256": "4884bf91fb0ff1f51d9032778f708aa3543717200eb9cbdb95c74ec8eee8a76f",
-    "uploadedAt": "2026-10-21T20:30:36Z"
+    "sha256": "adf641e19ff4ad23d64a77f2a413b263bd5fcca9a392f928735af4f7d0a39d6a",
+    "uploadedAt": "2026-12-03T14:46:30Z"
   },
   "Rock": {
     "assetId": 132890123446724,
@@ -126,13 +126,40 @@
     "uploadedAt": "2026-10-21T20:30:48Z"
   },
   "Stone": {
-    "assetId": 91293290202888,
+    "assetId": 115486886565066,
     "file": "assets/textures/blocky_tiles/Stone.png",
     "format": "png",
-    "imageId": 73817659093323,
+    "imageId": 122161393840279,
     "kind": "tile",
-    "sha256": "1c3440491395403aaec4c938534149d34ba138adf68ce9278588344a22f54cf8",
-    "uploadedAt": "2026-10-21T20:30:51Z"
+    "sha256": "467a9982c28371e54700d99f132b636ff5c50ee49a4cdc3c51bd90c144abcd87",
+    "uploadedAt": "2026-12-03T14:46:33Z"
+  },
+  "VerdantDirt": {
+    "assetId": 108204008455782,
+    "file": "assets/textures/blocky_tiles/VerdantDirt.png",
+    "format": "png",
+    "imageId": 116761899453514,
+    "kind": "tile",
+    "sha256": "75e819dfaab28bec934e49cf3b96063a5c3960166554c825ac30960ce3cde7f5",
+    "uploadedAt": "2026-12-03T14:46:36Z"
+  },
+  "VerdantRock": {
+    "assetId": 83034804231356,
+    "file": "assets/textures/blocky_tiles/VerdantRock.png",
+    "format": "png",
+    "imageId": 95513384495066,
+    "kind": "tile",
+    "sha256": "b8af454f9d614e972a11e96befe129ccf31ba899d28dcb6a4ed3d50280acd323",
+    "uploadedAt": "2026-12-03T14:46:39Z"
+  },
+  "VerdantWater": {
+    "assetId": 128588115673620,
+    "file": "assets/textures/blocky_tiles/VerdantWater.png",
+    "format": "png",
+    "imageId": 100345459618776,
+    "kind": "tile",
+    "sha256": "96d21384f39a234f900a756c803b0dee86d7f3284afb87ce2617869dcf8fc574",
+    "uploadedAt": "2026-12-03T14:46:42Z"
   },
   "Water": {
     "assetId": 76270045570804,

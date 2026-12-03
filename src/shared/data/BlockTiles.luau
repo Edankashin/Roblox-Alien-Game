@@ -9,11 +9,11 @@
 -- (B48): the pale lavender path, the moonlit grass and the glowing water.
 
 local Ids: { [string]: { id: number } } = {
-	GrassTop = { id = 72071000941144 },
-	GrassSide = { id = 93929327563572 },
+	GrassTop = { id = 107449264437837 },
+	GrassSide = { id = 129693947068696 },
 	Dirt = { id = 87039096831974 },
-	Path = { id = 128350674031844 },
-	Stone = { id = 73817659093323 },
+	Path = { id = 114301958058578 },
+	Stone = { id = 122161393840279 },
 	Sand = { id = 92025485252134 },
 	Water = { id = 97411225063277 },
 	WoodPlank = { id = 74331885950873 },
@@ -27,6 +27,10 @@ local Ids: { [string]: { id: number } } = {
 	MoonGrass = { id = 111155293601459 },
 	GlowWater = { id = 99487710748544 },
 	-- Neon Nexus (World 3 pilot kit): no tile art yet, so id 0 and the kinds' plain colours and Materials stand in
+	-- World 1 Verdant's own earth, rock and water (B64, 2026-12-03): the Frostbyte world keeps Dirt, Rock and Water
+	VerdantRock = { id = 95513384495066 },
+	VerdantDirt = { id = 116761899453514 },
+	VerdantWater = { id = 100345459618776 },
 	CityDeck = { id = 0 },
 	CityWalk = { id = 0 },
 	CityRoof = { id = 0 },
@@ -50,6 +54,9 @@ local FallbackMaterial: { [string]: string } = {
 	Ice = "Ice",
 	FrozenWater = "Ice",
 	Rock = "Slate",
+	VerdantRock = "Slate",
+	VerdantDirt = "Ground",
+	VerdantWater = "SmoothPlastic",
 	MoonPath = "SmoothPlastic",
 	MoonGrass = "Grass",
 	GlowWater = "Neon",

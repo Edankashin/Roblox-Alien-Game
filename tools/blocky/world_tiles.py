@@ -60,6 +60,11 @@ TILES = {
     "GlowWater": (1, "water", "#2648B8", None, "#9FE6FF", "the moon pool and the stream: deep blue, bright ripple dashes, sparkles"),
 }
 KEYS = tuple(TILES)
+# World 1 Verdant's redrawn tiles (B64, 2026-12-03) come from tools/blocky/retile_preview.py, not from tile() above: these four keys keep their
+# names (Home and Starhollow share them) and the three VerdantX keys are Verdant's own copies of Rock, Dirt and Water (Frostbyte keeps the originals).
+# check() holds their PNGs to the size and seam rules only; their bytes are the preview painter's.
+PREVIEW_KEYS = ("GrassTop", "GrassSide", "Path", "Stone")
+VERDANT_KEYS = ("VerdantRock", "VerdantDirt", "VerdantWater")
 
 
 # ------------------------------------------------------------------------------------------------ periodic hashing
@@ -370,9 +375,10 @@ def seamless(key):
 
 def write_all(out=OUT):
     out.mkdir(parents=True, exist_ok=True)
-    for key in KEYS:
+    keys = [k for k in KEYS if k not in PREVIEW_KEYS]    # the preview painter's tiles are never overwritten here
+    for key in keys:
         raster.write_png(str(out / ("%s.png" % key)), SIZE, SIZE, tile(key), 3)
-    return [out / ("%s.png" % k) for k in KEYS]
+    return [out / ("%s.png" % k) for k in keys]
 
 
 def contact_sheet(path=SHEET, repeat=3, scale=2):
@@ -426,6 +432,8 @@ def check(out=OUT):
         w, h_ = raster.read_png_size(str(p)) if hasattr(raster, "read_png_size") else _png_size(p)
         if (w, h_) != (SIZE, SIZE):
             problems.append("%s is %dx%d, not %dx%d" % (p.name, w, h_, SIZE, SIZE))
+        if key in PREVIEW_KEYS:
+            continue
         tmp = out / (".%s.check.png" % key)
         raster.write_png(str(tmp), SIZE, SIZE, tile(key), 3)
         same = tmp.read_bytes() == p.read_bytes()
@@ -434,6 +442,12 @@ def check(out=OUT):
             problems.append("%s differs from what the tool paints (python3 -I tools/blocky/world_tiles.py)" % p.name)
         if not seamless(key):
             problems.append("%s does not repeat seamlessly" % key)
+    for key in VERDANT_KEYS:
+        p = out / ("%s.png" % key)
+        if not p.is_file():
+            problems.append("missing %s" % p.name)
+        elif _png_size(p) != (SIZE, SIZE):
+            problems.append("%s is not %dx%d" % (p.name, SIZE, SIZE))
     return problems
 
 

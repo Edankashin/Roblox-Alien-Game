@@ -27,7 +27,7 @@ class WorldTiles(unittest.TestCase):
 
     def test_no_other_png_in_the_folder(self):
         names = {p.stem for p in W.OUT.glob("*.png")}
-        self.assertEqual(names, set(KEYS))
+        self.assertEqual(names, set(KEYS) | set(W.VERDANT_KEYS))
 
     def test_a_tile_that_does_not_wrap_is_caught(self):
         saved = dict(W.RAW)
