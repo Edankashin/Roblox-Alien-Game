@@ -1333,9 +1333,10 @@ end
 
 -- Adds a button beside the Shop (Decide-Now B53a, Ethan 2026-10-22: the Starter Pack offer stays in view, never only a Menu row).
 -- Hidden until SetSideButtonVisible(id, true). Call after AddMenuButton("Shop"); without the Shop it does nothing.
-function Hud.AddSideButton(id: string, color: Color3, onClick: () -> ())
+-- `besideId` names the left-column button to stand beside (default the Shop); a second side button goes beside Aliens.
+function Hud.AddSideButton(id: string, color: Color3, onClick: () -> (), besideId: string?)
 	local root = menuGui
-	local shop = menuButtons.Shop
+	local shop = menuButtons[besideId or "Shop"]
 	local shopSlot = if shop then shop.Parent else nil
 	if not root or menuButtons[id] or not shopSlot or not shopSlot:IsA("Frame") then
 		return
@@ -1344,6 +1345,16 @@ function Hud.AddSideButton(id: string, color: Color3, onClick: () -> ())
 	local slot = button.Parent
 	if slot and slot:IsA("Frame") then
 		slot.Visible = false
+	end
+end
+
+-- Replaces the label under a side button (the Ride button reads "Hop off" while ridden).
+function Hud.SetSideButtonLabel(id: string, text: string)
+	local button = menuButtons[id]
+	local slot = if button then button.Parent else nil
+	local label = if slot then slot:FindFirstChild("Label") else nil
+	if label and label:IsA("TextLabel") then
+		label.Text = text
 	end
 end
 

@@ -120,7 +120,13 @@ end
 
 -- Each character's own HipHeight, read once before the first change, by UserId. It remembers the Humanoid it
 -- was read from, so a respawned character reads its own value again. Cleared when the player leaves.
-local baseHips: { [number]: { humanoid: Humanoid, hip: number } } = {}
+local baseHips: { [number]: { humanoid: Humanoid, hip: number, lifted: boolean } } = {}
+
+-- The dedicated-slot mount (data/Mounts Slot) this player rides right now, or nil. Companions holds the runtime state.
+local function slotMountRow(player: Player): Mounts.SlotMount?
+	local id = Companions.SlotRiding(player)
+	return if id then Mounts.Slot[id] else nil
+end
 
 -- Gear.BaseWalkSpeed times the best speedMultiplier among the gear this player owns or the mount this
 -- player rides (none -> 1), times an active Speed Burst (none -> 1).
@@ -134,6 +140,11 @@ local function walkSpeedFor(player: Player): number
 				best = row.speedMultiplier
 			end
 		end
+	end
+	local slotRow = slotMountRow(player)
+	if slotRow then
+		local traversal = Mounts.Traversals[slotRow.traversal]
+		best = math.max(best, slotRow.speed * (if traversal then traversal.speedScale else 1))
 	end
 	local _, mountDef = Companions.Riding(player)
 	if mountDef and mountDef.ride then
@@ -151,7 +162,7 @@ local function baseHipFor(player: Player, humanoid: Humanoid): number
 	if entry and entry.humanoid == humanoid then
 		return entry.hip
 	end
-	baseHips[player.UserId] = { humanoid = humanoid, hip = humanoid.HipHeight }
+	baseHips[player.UserId] = { humanoid = humanoid, hip = humanoid.HipHeight, lifted = false }
 	return humanoid.HipHeight
 end
 
@@ -162,14 +173,35 @@ local function applyHipAndJump(player: Player, humanoid: Humanoid)
 	local _, mountDef = Companions.Riding(player)
 	local lift = 0
 	local jumpScale = 1
-	if mountDef then
+	local slotRow = slotMountRow(player)
+	if slotRow then
+		lift = slotRow.seatStuds
+		local traversal = Mounts.Traversals[slotRow.traversal]
+		if traversal then
+			jumpScale = traversal.jumpScale
+		end
+	elseif mountDef then
 		lift = Mounts.SeatStuds[mountDef.id] or Mounts.DefaultSeatStuds
 		local traversal = if mountDef.ride then Mounts.Traversals[mountDef.ride] else nil
 		if traversal then
 			jumpScale = traversal.jumpScale
 		end
 	end
-	humanoid.HipHeight = base + lift
+	-- The avatar's scale settles after the Humanoid appears (HipHeight 2, then 2.89 on a scaled avatar; found live
+	-- 2026-12-02: a dismount put the hips back to the early 2 and sank the feet). So while nothing here has lifted the
+	-- hips, the character's own value is read again and never written; only a lift, and the way back from one, write.
+	local entry = baseHips[player.UserId]
+	if entry and entry.humanoid == humanoid then
+		if not entry.lifted then
+			entry.hip = humanoid.HipHeight -- still the character's own: nothing here has changed it
+		end
+		if lift > 0 or entry.lifted then
+			humanoid.HipHeight = entry.hip + lift
+			entry.lifted = lift > 0
+		end
+	else
+		humanoid.HipHeight = base + lift
+	end
 	if humanoid.UseJumpPower then
 		humanoid.JumpPower = Mounts.BaseJumpPower * jumpScale
 	else

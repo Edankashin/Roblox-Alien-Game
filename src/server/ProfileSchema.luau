@@ -2,13 +2,14 @@
 -- ServerScriptService.Server.ProfileSchema: serialized save defaults and migrations.
 -- Dependencies are data tables supplied by PlayerData; no services, yields or persistence.
 local ProfileSchema = {}
-local SCHEMA_VERSION = 18
+local SCHEMA_VERSION = 19
 
 function ProfileSchema.new(
 	Config: { StationStartSlots: number },
 	SettingsData: { Order: { { key: string, kind: "level" | "toggle", levels: { number }?, levelKeys: { string }?, default: number } } },
 	Jobs: { Order: { string } },
-	CinematicsData: { ArrivalPrefix: string, SeenKeys: { [string]: boolean } }
+	CinematicsData: { ArrivalPrefix: string, SeenKeys: { [string]: boolean } },
+	MountsData: { Slot: { [string]: any } } -- rows read for grantOnModule (data/Mounts)
 )
 	-- Every preference at its data default (data/Settings.luau).
 	local function defaultSettings(): { [string]: number }
@@ -67,6 +68,7 @@ function ProfileSchema.new(
 			gifts = { daysPlayed = 0, claimed = {}, lastPlayDay = 0 },
 			playtime = defaultPlaytime(),
 			storage = defaultStorage(),
+			mounts = { owned = {}, active = nil },
 			seen = defaultSeen(),
 			spins = { free = 1, banked = 0, lastFree = 0 },
 			luck = { pity = 0 },
@@ -276,6 +278,33 @@ function ProfileSchema.new(
 				end
 			end
 			data.seen = seen
+			return data
+		end,
+		-- v19: the dedicated mount slot (data/Mounts Slot). A saved block keeps the true flags of known mounts; a profile that
+		-- already finished a module a mount is granted on is given that mount, since its moment is long past
+		[19] = function(data)
+			local saved = if type(data.mounts) == "table" then data.mounts else {}
+			local savedOwned = if type(saved.owned) == "table" then saved.owned else {}
+			local owned: { [string]: boolean } = {}
+			for id in pairs(MountsData.Slot) do
+				if savedOwned[id] == true then
+					owned[id] = true
+				end
+			end
+			local worlds = if type(data.modules) == "table" then data.modules else {}
+			for id, row in pairs(MountsData.Slot) do
+				local moduleId = row.grantOnModule
+				if moduleId ~= nil then
+					for _, modules in pairs(worlds) do
+						local progress = if type(modules) == "table" then modules[moduleId] else nil
+						if type(progress) == "table" and progress.completedAt ~= nil then
+							owned[id] = true
+						end
+					end
+				end
+			end
+			local active = if type(saved.active) == "string" and owned[saved.active] then saved.active else nil
+			data.mounts = { owned = owned, active = active }
 			return data
 		end,
 	}

@@ -5,8 +5,9 @@ local Settings = require(Shared.data.Settings)
 local Jobs = require(Shared.data.Jobs)
 local Sizes = require(Shared.data.Sizes)
 local Cinematics = require(Shared.data.Cinematics)
+local MountsData = require(Shared.data.Mounts)
 local F = require(script.Parent.Fixtures)
-local Schema = require(script.Parent.Parent.src.server.ProfileSchema).new(Config, Settings, Jobs, Cinematics)
+local Schema = require(script.Parent.Parent.src.server.ProfileSchema).new(Config, Settings, Jobs, Cinematics, MountsData)
 
 local function clone(value)
 	if type(value) ~= "table" then return value end
@@ -50,7 +51,7 @@ local shape = {
 		fieldNotes = "table", progress = "table" },
 	gifts = { daysPlayed = "number", claimed = "table", lastPlayDay = "number" },
 	playtime = { day = "number", seconds = "number", claimed = "table" }, storage = { bayLevel = "number" },
-	seen = "table",
+	seen = "table", mounts = { owned = "table" },
 	spins = { free = "number", banked = "number", lastFree = "number" }, luck = { pity = "number" },
 	purchases = "table", shop = { receipts = "table" }, buffs = "table",
 	inventory = { keyMaterials = "table", lures = "table", powerUps = "table", items = "table" },
@@ -78,6 +79,7 @@ local seasonVersion = waveVersion + F.one -- v15
 local playtimeVersion = seasonVersion + F.one -- v16
 local storageVersion = playtimeVersion + F.one -- v17
 local seenVersion = storageVersion + F.one -- v18
+local mountsVersion = seenVersion + F.one -- v19
 
 -- The seen key of a world's first arrival, spelled the way data/Cinematics names it.
 local function arrivalKey(worldId)
@@ -250,6 +252,24 @@ describe("ProfileSchema", function()
 		local profile = Schema.migrate(saved)
 		expect(profile.version).toEqual(Schema.SCHEMA_VERSION)
 		same(profile.seen, { [arrivalKey(F.one)] = true })
+	end)
+	it("v19 gives the Starter mount to a profile whose Hull Frame is done, and only to it", function()
+		local done = Schema.template()
+		done.version = seenVersion
+		done.mounts = nil
+		done.modules = { [tostring(F.one)] = { HullFrame = { completedAt = F.tick } } }
+		local migrated = Schema.migrations[mountsVersion](done)
+		same(migrated.mounts.owned, { Starter = true })
+		expect(migrated.mounts.active).toEqual(nil)
+		local fresh = Schema.template()
+		fresh.mounts = nil
+		fresh.modules = { [tostring(F.one)] = { HullFrame = { started = true } } }
+		same(Schema.migrations[mountsVersion](fresh).mounts.owned, {})
+		local damaged = { mounts = { owned = "x", active = "Nope" }, modules = "x" }
+		local repaired = Schema.migrations[mountsVersion](damaged)
+		same(repaired.mounts.owned, {})
+		expect(repaired.mounts.active).toEqual(nil)
+		same(Schema.template().mounts.owned, {})
 	end)
 	it("a new profile has watched nothing", function()
 		same(Schema.template().seen, {})

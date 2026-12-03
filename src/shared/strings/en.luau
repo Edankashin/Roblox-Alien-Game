@@ -817,6 +817,14 @@ return {
 	TOAST_MOUNT_ON = "Riding %s!",
 	TOAST_MOUNT_OFF = "You hop off %s",
 	TOAST_MOUNT_FOLLOW_FIRST = "%s must follow you before you can ride it",
+	MOUNT_Starter = "Scout", -- PLACEHOLDER NAME for the owner to settle (decision B63): the starter mount's model and name are not made yet
+	MENU_Ride = "Ride", -- the HUD button for the owned slot mount; reads MENU_HopOff while ridden
+	MENU_HopOff = "Hop off",
+	MENU_GLYPH_Ride = "R",
+	TOAST_MOUNT_SLOT_ON = "Riding %s!",
+	TOAST_MOUNT_SLOT_OFF = "You hop off %s",
+	TOAST_MOUNT_SLOT_FAILED = "Could not ride right now",
+	TOAST_MOUNT_GRANTED = "You earned a mount: %s! Tap Ride beside Aliens",
 	RIDE_Sprint = "Sprint",
 	RIDE_Hover = "Hover",
 	RIDE_Glide = "Glide",

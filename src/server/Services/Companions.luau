@@ -41,6 +41,7 @@ local UNKNOWN_TRAVERSAL = "Unknown" -- the analytics traversal field when the re
 
 local listeners: { (Player) -> () } = {} -- Buffs: re-send luck and buffs when a list changes; Shop: re-apply movement
 local riding: { [number]: string } = {} -- UserId -> the uid that player rides (runtime only, never saved)
+local slotRiding: { [number]: string? } = {} -- UserId -> the dedicated-slot mount (data/Mounts Slot) that player rides (runtime only)
 
 -- Helpers ----------------------------------------------------------------
 
@@ -102,7 +103,7 @@ local function snapshotOf(player: Player, profile: Types.Profile): Types.Compani
 			})
 		end
 	end
-	return { userId = player.UserId, rows = rows, riding = carried }
+	return { userId = player.UserId, rows = rows, riding = carried, slotMount = slotRiding[player.UserId] }
 end
 
 local function broadcast(player: Player, profile: Types.Profile)
@@ -162,6 +163,22 @@ function Companions.Riding(player: Player): (string?, Types.SpeciesDef?)
 	end
 	riding[player.UserId] = nil
 	return nil, nil
+end
+
+-- The dedicated-slot mount this player rides (data/Mounts Slot), or nil. Runtime only; Mounts owns the rules, this only holds
+-- the state so the one CompanionsChanged snapshot carries it to every client and Shop reads it with the companion mount.
+function Companions.SlotRiding(player: Player): string?
+	return slotRiding[player.UserId]
+end
+
+-- Sets or clears the slot mount (Mounts calls it after validating) and pushes. A slot mount and a companion mount are
+-- exclusive: setting one ends the companion ride (that dismount is logged by SetRiding, which Mounts calls first).
+function Companions.SetSlotRiding(player: Player, mountId: string?)
+	if slotRiding[player.UserId] == mountId then
+		return
+	end
+	slotRiding[player.UserId] = mountId
+	Companions.Push(player)
 end
 
 -- Server-side hook: `callback` runs with the owner after their list or their mount changes (Buffs re-sends
@@ -292,6 +309,11 @@ function Companions.SetRiding(player: Player, uid: string?): (boolean, string?)
 	if current == uid then
 		return true, nil
 	end
+	local hadSlot = slotRiding[player.UserId]
+	slotRiding[player.UserId] = nil -- one mount at a time: a companion ride ends the slot mount (the push below says it)
+	if hadSlot then
+		Analytics.Event(player, AnalyticsData.Events.Mount, 1, { action = "dismount", species = hadSlot :: string, traversal = UNKNOWN_TRAVERSAL })
+	end
 	riding[player.UserId] = uid
 	traversal = def.ride
 	Analytics.Event(player, AnalyticsData.Events.Mount, 1, { action = "mount", species = def.id, traversal = traversal })
@@ -398,6 +420,7 @@ function Companions.Start()
 	-- An empty snapshot on leave, so every client clears that player's followers.
 	Players.PlayerRemoving:Connect(function(player: Player)
 		riding[player.UserId] = nil
+		slotRiding[player.UserId] = nil
 		local empty: Types.CompanionsSnapshot = { userId = player.UserId, rows = {} }
 		Net.event("CompanionsChanged"):FireAllClients(empty)
 	end)

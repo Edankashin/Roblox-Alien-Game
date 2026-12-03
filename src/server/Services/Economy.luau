@@ -67,6 +67,7 @@ local Tutorial = require(script.Parent.Tutorial)
 local Spawner = require(script.Parent.Spawner)
 local Monetization = require(script.Parent.Monetization)
 local Companions = require(script.Parent.Companions)
+local Mounts = require(script.Parent.Mounts)
 local Flight = require(script.Parent.Parent.Flight)
 
 local EconomyService = {}
@@ -178,6 +179,7 @@ local function announceCompleted(player: Player, worldId: number, completed: { s
 	for _, moduleId in ipairs(completed) do
 		Net.event("ModuleCompleted"):FireClient(player, worldId, moduleId)
 		Tutorial.OnModuleComplete(player, moduleId)
+		Mounts.OnModuleComplete(player, moduleId) -- a module can grant a mount (data/Mounts Slot grantOnModule)
 		reportModuleComplete(player, worldId, moduleId)
 	end
 	pushStorageAfterModules(player, completed)
@@ -703,6 +705,7 @@ local function onLoaded(player: Player, _profile: Types.Profile)
 	end
 	for _, moduleId in ipairs(completedAway) do
 		Tutorial.OnModuleComplete(player, moduleId)
+		Mounts.OnModuleComplete(player, moduleId)
 		reportModuleComplete(player, live.world.current, moduleId)
 	end
 end

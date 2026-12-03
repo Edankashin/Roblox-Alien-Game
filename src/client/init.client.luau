@@ -33,6 +33,7 @@ local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
 local ShopData = require(Shared:WaitForChild("data"):WaitForChild("Shop"))
+local MountsData = require(Shared:WaitForChild("data"):WaitForChild("Mounts"))
 local ShelfMath = require(Shared:WaitForChild("ShelfMath"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local State = require(script:WaitForChild("State"))
@@ -1594,6 +1595,65 @@ local function start(profile: Types.Profile)
 	end
 	State.OnChanged("purchases", refreshOfferButton)
 	refreshOfferButton()
+
+	-- The dedicated mount slot (decision B63): a Ride / Hop off button beside Aliens, hidden until a slot mount is owned. A tap only
+	-- asks (SetSlotMount); the server judges, and CompanionsChanged brings back what is ridden. One request in flight at a time.
+	local rideId = "Ride"
+	local ridePending = false
+	local function firstOwnedMount(): string?
+		local owned = State.GetMounts()
+		for id in pairs(MountsData.Slot) do
+			if owned[id] then
+				return id
+			end
+		end
+		return nil
+	end
+	Hud.AddSideButton(rideId, Theme.Colors.Confirm, function()
+		if ridePending or inCapture or Reveal.IsOpen() then
+			return
+		end
+		local riding = State.GetSlotRiding()
+		local target = if riding then nil else firstOwnedMount()
+		local id = riding or target
+		if not id then
+			return
+		end
+		ridePending = true
+		task.spawn(function()
+			local ok = Net.func("SetSlotMount"):InvokeServer(target)
+			ridePending = false
+			local name = Builder.text(MountsData.Slot[id].nameKey)
+			if ok == true then
+				if target then
+					Builder.playSound(Sounds.Mount)
+					Toast.Show(Strings.TOAST_MOUNT_SLOT_ON:format(name), Theme.Colors.Featured)
+				else
+					Builder.playSound(Sounds.Dismount)
+					Toast.Show(Strings.TOAST_MOUNT_SLOT_OFF:format(name), Theme.Rarity.Common)
+				end
+			else
+				Toast.Show(Strings.TOAST_MOUNT_SLOT_FAILED, Theme.Colors.Close)
+			end
+		end)
+	end, "Aliens")
+	local function refreshRideButton()
+		Hud.SetSideButtonVisible(rideId, firstOwnedMount() ~= nil)
+		Hud.SetSideButtonLabel(rideId, if State.GetSlotRiding() then Strings.MENU_HopOff else Strings.MENU_Ride)
+	end
+	State.OnChanged("mounts", refreshRideButton)
+	State.OnChanged("profile", refreshRideButton)
+	refreshRideButton()
+	-- The one-time grant moment: the server fires MountGranted the first time a mount is earned (the Hull Frame finishing).
+	task.spawn(function()
+		Net.event("MountGranted").OnClientEvent:Connect(function(mountId: string)
+			local row = MountsData.Slot[mountId]
+			if row then
+				Builder.playSound(Sounds.Mount)
+				Toast.Show(Strings.TOAST_MOUNT_GRANTED:format(Builder.text(row.nameKey)), Theme.Rarity.Legendary)
+			end
+		end)
+	end)
 
 	-- The Earn faster chip (Decision B51, Decide-Now 48c): a tap on it, on the "Need N more Scrap" toast of any Scrap screen, opens
 	-- the Shop on the Boosts shelf at Scrap Magnet (UI/ScrapGap decides when it shows). Never during a catch or the Reveal, and it

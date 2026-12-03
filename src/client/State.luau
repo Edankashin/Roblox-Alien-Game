@@ -33,7 +33,7 @@ local State = {}
 export type DailyQuestsSnapshot = { daily: Types.PeriodQuests, weekly: Types.PeriodQuests, dailyResetsAt: number, weeklyResetsAt: number }
 
 -- "profile" fires once when the whole profile arrives; every topic listener also runs then.
-export type Topic = "scrap" | "stations" | "modules" | "inventory" | "gear" | "rate" | "clock" | "biome" | "codex" | "buffs" | "peddler" | "luck" | "quests" | "tutorial" | "gifts" | "shower" | "rush" | "settings" | "purchases" | "serverLuck" | "world" | "outposts" | "friends" | "companions" | "weekly" | "season" | "home" | "mail" | "visit" | "storage" | "profile"
+export type Topic = "scrap" | "stations" | "modules" | "inventory" | "gear" | "rate" | "clock" | "biome" | "codex" | "buffs" | "peddler" | "luck" | "quests" | "tutorial" | "gifts" | "shower" | "rush" | "settings" | "purchases" | "serverLuck" | "world" | "outposts" | "friends" | "companions" | "weekly" | "season" | "home" | "mail" | "visit" | "storage" | "mounts" | "profile"
 
 local profile: Types.Profile? = nil
 local rate: Types.CampState = { ratePerSecond = 0, assemblySpeed = {} }
@@ -80,6 +80,7 @@ local storagePushed: Types.StorageState? = nil -- the server's last StorageChang
 -- and the snapshot is pulled once (one pull in flight at a time) to catch up.
 local aliensSeq = 0
 local pullingAliens = false
+local slotRiding: string? = nil -- the id of the dedicated-slot mount (data/Mounts Slot) the local player rides (CompanionsChanged); nil on foot
 local riding: string? = nil -- the uid of the follower the local player rides (CompanionsChanged); nil on foot. Never saved: a rejoin starts on foot
 
 -- Every data/Settings key with its value in `source`, or the data default where it is missing.
@@ -347,6 +348,17 @@ end
 -- Aliens screen labels the ridden card and its Ride button from it; the server alone decides who may ride.
 function State.GetRiding(): string?
 	return riding
+end
+
+-- The dedicated mount slot: the mounts the profile owns (id -> true) and the id the local player rides now, nil on foot. The
+-- server alone decides who may ride; the HUD's Ride button only asks.
+function State.GetMounts(): { [string]: boolean }
+	local p = profile
+	return if p then p.mounts.owned else {}
+end
+
+function State.GetSlotRiding(): string?
+	return slotRiding
 end
 
 -- The weekly rotation's shift as the server last said (WeeklyChanged, seeded by GetWeekly); 0 until it does and
@@ -913,7 +925,18 @@ function State.Start()
 				end
 				profile.companions = uids
 				riding = snapshot.riding
+				slotRiding = snapshot.slotMount
 				fire("companions")
+				fire("mounts")
+			end
+		end)
+	end)
+	task.spawn(function()
+		-- The mount slot's owned mounts and remembered pick (MountsChanged, on load and on a grant or a pick).
+		Net.event("MountsChanged").OnClientEvent:Connect(function(mounts: Types.MountsState)
+			if profile and type(mounts) == "table" and type(mounts.owned) == "table" then
+				profile.mounts = mounts
+				fire("mounts")
 			end
 		end)
 	end)

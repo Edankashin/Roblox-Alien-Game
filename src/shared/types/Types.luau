@@ -260,6 +260,9 @@ export type ModuleProgress = {
 	updatedAt: number, -- os.time() of the last progress write; both sides extrapolate from here
 }
 
+-- The mount slot on the profile: owned[id] = true once granted; `active` is the remembered pick (a rejoin starts on foot anyway).
+export type MountsState = { owned: { [string]: boolean }, active: string? }
+
 export type OutpostState = { level: number, lastCollect: number }
 -- Resting in the game (data/Afk): whether the player is resting, since when (os.time) and the Scrap earned since then.
 export type AfkState = { resting: boolean, since: number, earned: number }
@@ -292,6 +295,7 @@ export type Profile = {
 	gifts: { daysPlayed: number, claimed: { [string]: boolean }, lastPlayDay: number },
 	playtime: PlaytimeProgress, -- today's active play and the playtime gifts claimed (data/Playtime)
 	seen: { [string]: boolean }, -- first-time moments watched (data/Cinematics SeenKeys): the arrival in each world, once per profile
+	mounts: MountsState, -- the dedicated mount slot (data/Mounts Slot): the mounts earned and the one picked to ride
 	storage: { bayLevel: number }, -- Storage Bay levels bought with Scrap (data/Storage); the alien cap is StorageMath.CapFor over this, the modules finished and the pass
 	spins: { free: number, banked: number, lastFree: number },
 	luck: { pity: number },
@@ -431,7 +435,7 @@ export type CatchRushState = { active: boolean, secondsLeft: number, nextInSecon
 -- A player's companions as every client draws them (CompanionsChanged to all clients, GetAllCompanions for a
 -- late joiner): the owner and one row per following alien.
 export type CompanionRow = { uid: string, species: string, size: string, overlay: Overlay, level: number, workedSeconds: number }
-export type CompanionsSnapshot = { userId: number, rows: { CompanionRow }, riding: string? } -- riding: the uid of the row the owner rides, nil on foot
+export type CompanionsSnapshot = { userId: number, rows: { CompanionRow }, riding: string?, slotMount: string? } -- riding: the uid of the row the owner rides, nil on foot; slotMount: the id of the dedicated-slot mount (data/Mounts Slot) the owner rides, nil when none
 
 -- One fusion (FuseSpecies remote, data/Fusion): the kept copy's new level and what was consumed.
 export type FuseResult = { species: string, uid: string, level: number, consumed: number }

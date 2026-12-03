@@ -33,7 +33,33 @@ local SeatStuds: { [string]: number } = {
 	Fenripup = 2.4,
 }
 
+-- The dedicated mount slot (decision B63): mounts that are not companions, so riding one costs no companion slot. A mount here
+-- is a record, not a Species row: its model does not exist yet, so the client draws a placeholder block from this row.
+export type SlotMount = {
+	nameKey: string, -- strings key for the mount's name
+	traversal: string, -- a key of Traversals (its jumpScale applies; speedScale does too)
+	speed: number, -- WalkSpeed multiplier over Gear.BaseWalkSpeed while ridden (the Epic companion mount is 1.6)
+	seatStuds: number, -- how far the rider's hips are lifted, as SeatStuds
+	grantOnModule: string?, -- the ship module id whose completion grants it to everyone (data/Modules)
+	placeholderTier: string, -- a Theme.Rarity key: the placeholder block's colour until a model arrives
+	placeholderSize: { x: number, y: number, z: number }, -- studs
+}
+
+local Slot: { [string]: SlotMount } = {
+	-- Starter: every player's first mount, earned when the Hull Frame finishes. Slower than an Epic's 1.6 on purpose.
+	Starter = {
+		nameKey = "MOUNT_Starter",
+		traversal = "Sprint",
+		speed = 1.3,
+		seatStuds = 2.0,
+		grantOnModule = "HullFrame",
+		placeholderTier = "Uncommon", -- the Uncommon green
+		placeholderSize = { x = 2.2, y = 1.4, z = 3.2 },
+	},
+}
+
 return {
+	Slot = Slot,
 	Traversals = Traversals,
 	SpeedByTier = SpeedByTier,
 	SeatStuds = SeatStuds,

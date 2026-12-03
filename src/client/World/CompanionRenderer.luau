@@ -48,6 +48,7 @@ local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Companions = require(Shared:WaitForChild("data"):WaitForChild("Companions"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
+local MountsData = require(Shared:WaitForChild("data"):WaitForChild("Mounts"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Models = require(script.Parent:WaitForChild("Models"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
@@ -94,6 +95,8 @@ type Owner = {
 	riding: string?, -- the uid of the follower the owner rides (it leaves the arc), nil on foot
 }
 
+type SlotRide = { mountId: string, part: Part } -- the placeholder block under a rider of a dedicated-slot mount (data/Mounts Slot)
+
 type Candidate = { owner: Owner?, distance: number } -- one other owner in range of the camera, nearest first once sorted
 
 local localPlayer = Players.LocalPlayer
@@ -102,6 +105,7 @@ local rng = Random.new()
 local running = false
 local folder: Folder? = nil
 local owners: { [number]: Owner } = {}
+local slotRides: { [number]: SlotRide } = {} -- UserId -> the slot mount drawn under that rider (the snapshot's slotMount)
 local eventSeen: { [number]: boolean } = {} -- owners a pushed snapshot has already described
 local lastEvaluate = -math.huge
 local rayParams = RaycastParams.new()
@@ -339,9 +343,36 @@ local function destroyFollower(follower: Follower)
 	end
 end
 
+local function clearSlotRide(userId: number)
+	local ride = slotRides[userId]
+	if ride then
+		ride.part:Destroy()
+		slotRides[userId] = nil
+	end
+end
+
+-- Draws, changes or removes the slot mount under an owner from a snapshot's `slotMount`. The part is a placeholder block
+-- built from the data row (no model exists yet), anchored and moved with the rider each frame by placeSlotRides.
+local function applySlotRide(userId: number, mountId: any)
+	local row = if type(mountId) == "string" then MountsData.Slot[mountId] else nil
+	local current = slotRides[userId]
+	if not row or type(mountId) ~= "string" then
+		clearSlotRide(userId)
+		return
+	end
+	if current and current.mountId == mountId then
+		return
+	end
+	clearSlotRide(userId)
+	local size = row.placeholderSize
+	local part = newPart("SlotMount_" .. mountId, Enum.PartType.Block, Vector3.new(size.x, size.y, size.z), Theme.Rarity[row.placeholderTier] or Theme.Rarity.Common)
+	slotRides[userId] = { mountId = mountId, part = part }
+end
+
 local function clearOwner(userId: number)
 	local owner = owners[userId]
 	eventSeen[userId] = nil
+	clearSlotRide(userId)
 	if not owner then
 		return
 	end
@@ -371,6 +402,7 @@ end
 -- per frame, so a riding change never rebuilds a model, and a uid that matches no follower leaves everyone in the arc.
 local function apply(snapshot: Types.CompanionsSnapshot)
 	local userId = snapshot.userId
+	applySlotRide(userId, snapshot.slotMount)
 	local riding: string? = snapshot.riding
 	if type(riding) ~= "string" then
 		riding = nil
@@ -522,7 +554,36 @@ local function place(follower: Follower, bob: number, idle: boolean)
 	end
 end
 
+-- Puts every slot mount under its rider: the rider's hips are lifted by the server (Shop), so the block rests on the ground
+-- under the lifted character, facing the rider's flat look direction, with no lerp and no bob. Far riders are not drawn.
+local function placeSlotRides()
+	local parent = folder
+	if not parent then
+		return
+	end
+	local camera = Workspace.CurrentCamera
+	for userId, ride in pairs(slotRides) do
+		local root = rootOf(userId)
+		local near = root ~= nil
+			and (userId == localPlayer.UserId or (camera ~= nil and (root.Position - camera.CFrame.Position).Magnitude <= Companions.RenderDistance))
+		if root and near then
+			local character = root.Parent
+			local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+			local hipHeight = if humanoid then humanoid.HipHeight else 0
+			local look = root.CFrame.LookVector
+			local flat = Vector3.new(look.X, 0, look.Z)
+			local facing = if flat.Magnitude > 0 then flat.Unit else Vector3.zAxis
+			local ground = root.Position - Vector3.new(0, root.Size.Y / 2 + hipHeight, 0)
+			ride.part.CFrame = CFrame.lookAt(ground, ground + facing) * CFrame.new(0, ride.part.Size.Y / 2, 0)
+			ride.part.Parent = parent
+		else
+			ride.part.Parent = nil
+		end
+	end
+end
+
 local function onRender(dt: number)
+	placeSlotRides()
 	local now = os.clock()
 	if now - lastEvaluate >= EVALUATE_SECONDS then
 		evaluate(now)
