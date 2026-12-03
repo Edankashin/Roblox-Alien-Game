@@ -84,21 +84,30 @@ class World3Wiring(unittest.TestCase):
     def test_skyline_ground_kinds_and_light_budget(self):
         world = json.loads((ROOT / "tools/blocky/worlds/world3.json").read_text())
         kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
-        solids = [b for f in world["features"] if f["type"] == "solid" and f.get("kind") == "tower" for b in f["boxes"]]
+        solids = [b for f in world["features"] if f["type"] == "solid" and str(f.get("kind", "")).startswith("tower") for b in f["boxes"]]
         self.assertTrue(12 <= len(solids) <= 18)
         for b in solids:
             cells = (b["x1"] - b["x0"]) / world["cell"]
             self.assertTrue(2 <= cells <= 5 and cells == (b["z1"] - b["z0"]) / world["cell"])
             self.assertTrue(20 <= b["y1"] <= 70)
         self.assertTrue(any(b["y1"] >= 56 and abs(b["x0"]) < 40 and b["z0"] > 60 for b in solids), "a tall cluster round the Data Spire")
-        neon = {"00E5FF", "FF2BD6", "FFE600", "8B5CF6"}
+        neon = {"00E5FF", "FF2BD6", "FFE600", "8B5CF6", "FFD86B"}
         skins = [r for n, r in kit["recipes"].items() if n.startswith("TowerSkin")]
         self.assertGreaterEqual(len(skins), len(solids))
         for r in skins:
             self.assertTrue(r["light"]["color"] in neon)
             self.assertTrue({b["color"] for b in r["boxes"]} <= neon)
             self.assertTrue(all(b.get("neon") for b in r["boxes"]))
+            tallest = max(b["at"][1] + b["size"][1] / 2 for b in r["boxes"])
+            # the roof is the body colour: no neon slab covers it, only a thin rim (0.3 tall) and the antenna
+            self.assertTrue(all(not (b["size"][0] > 1.5 and b["size"][2] > 1.5 and b["size"][1] > 0.3) for b in r["boxes"] if b["at"][1] > tallest - 3.5))
+            windows = [b for b in r["boxes"] if b["size"][1] == 1.2]
+            self.assertTrue({b["color"] for b in windows} <= {"FFD86B", "00E5FF"})
+            self.assertTrue(windows)
         kinds = kit["kinds"]
+        bodies = {kinds[f"tower{i}"]["color"] for i in range(4)}
+        self.assertEqual(bodies, {"2A2F5C", "30356A", "363B72", "3A3F78"})   # visible indigo bodies, varied per tower
+        self.assertGreaterEqual(len({b["kind"] for b in solids}), 3)
         self.assertEqual((kinds["street"]["color"], kinds["cityPlaza"]["color"], kinds["plazaEdge"]["color"]), ("1B1F3B", "2E3566", "00E5FF"))
         self.assertEqual(kinds["underTrim"]["color"], "FF2BD6")
         used = {f.get("kind") for f in world["features"]} | {world["base"]["kind"]}
@@ -107,6 +116,32 @@ class World3Wiring(unittest.TestCase):
         self.assertLessEqual(gen["Stats"]["lights"], kit["budgets"]["lights"])
         self.assertGreater(gen["Stats"]["lights"], 35)   # the towers add light
         self.assertLessEqual(gen["Stats"]["placeholderParts"], kit["budgets"]["placeholderParts"])
+
+    def test_windows_are_a_seeded_third_lit(self):
+        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        r = kit["recipes"]["TowerSkin5c62"]
+        windows = [b for b in r["boxes"] if b["size"][1] == 1.2]
+        cells = 5 * ((62 - 5) // 3) * 4
+        self.assertTrue(0.25 <= len(windows) / cells <= 0.45)
+
+    def test_sky_has_a_city_glow_and_stars(self):
+        lighting = table("Lighting")
+        atmosphere = lighting["WorldConditions"][3]["Night"]["Atmosphere"]
+        self.assertGreater(atmosphere["Haze"], 1.5)
+        self.assertGreater(atmosphere["Decay"][1], atmosphere["Decay"][2] + 60)   # a magenta-violet horizon, not black
+        self.assertGreater(lighting["Worlds"][3]["Sky"]["StarCount"], 0)
+
+    def test_world_3_stations_have_their_own_names_and_skins(self):
+        skins = table("StationSkins")[3]
+        strings = lint_data.TableReader().read(ROOT / "src/shared/strings/en.luau")
+        for job in ("Gather", "Build", "Spark"):
+            variant = skins[job]["variant"]
+            self.assertTrue(len(skins[job]["boxes"]) >= 4)
+            for prefix in ("STATION_", "STATION_SHORT_", "STATION_HINT_"):
+                self.assertIn(prefix + variant, strings)
+            self.assertNotEqual(strings["STATION_" + variant], strings["STATION_" + job])
+        self.assertEqual([strings["STATION_W3_" + j] for j in ("Gather", "Build", "Spark")], ["Vending Table", "Charging Bench", "Signal Lamp"])
+        self.assertNotIn(1, table("StationSkins"))
 
 
 if __name__ == "__main__":

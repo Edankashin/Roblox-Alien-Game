@@ -40,9 +40,12 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local Economy = require(Shared:WaitForChild("Economy"))
 local Growth = require(Shared:WaitForChild("Growth"))
 local Props = require(Shared:WaitForChild("Props"))
+local Place = require(Shared:WaitForChild("Place"))
+local StationNames = require(Shared:WaitForChild("StationNames"))
 local LaunchLatch = require(Shared:WaitForChild("LaunchLatch"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Camp = require(Shared:WaitForChild("data"):WaitForChild("Camp"))
+local StationSkins = require(Shared:WaitForChild("data"):WaitForChild("StationSkins"))
 local Jobs = require(Shared:WaitForChild("data"):WaitForChild("Jobs"))
 local Modules = require(Shared:WaitForChild("data"):WaitForChild("Modules"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
@@ -345,7 +348,7 @@ end
 local function detailText(profile: Types.Profile, job: string): (string, Color3)
 	local perMinute = Economy.stationRate(profile, job) * 60
 	if perMinute <= 0 then
-		return Builder.text("STATION_HINT_" .. job), Theme.Colors.White
+		return Builder.text("STATION_HINT_" .. StationNames.Variant(Place.WorldId(), job)), Theme.Colors.White
 	end
 	return Builder.text("STATION_RATE"):format(Builder.formatNumber(perMinute)), Theme.Colors.Featured
 end
@@ -360,6 +363,19 @@ local function refreshStationRates()
 		record.rateLabel.Text = text
 		record.rateLabel.TextColor3 = color
 		record.rateLabel.Visible = true
+	end
+end
+
+-- A world's own station skin (data/StationSkins): its block recipe built over the invisible station block, feet on the ground, as
+-- plain non-colliding parts (the block keeps the collision and the nameplate). Neon boxes glow; nothing here is replicated.
+local function buildStationSkin(station: Part, skin: StationSkins.StationSkin, feet: Vector3)
+	for index, box in ipairs(skin.boxes) do
+		local part = newPart("Skin" .. index, Enum.PartType.Block, Vector3.new(box.size[1], box.size[2], box.size[3]),
+			CFrame.new(feet.X + box.at[1], feet.Y + box.at[2], feet.Z + box.at[3]), box.color, station)
+		part.Material = if box.neon then Enum.Material.Neon else (Enum.Material :: any)[box.material]
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
 	end
 end
 
@@ -378,11 +394,16 @@ local function buildStations(parent: Folder, world: number)
 		end
 		-- The imported model stands on the ground under the block's centre; the block stays as its invisible
 		-- anchor (collision and nameplate), and is the visible placeholder when the mesh was never imported.
-		local propName = Camp.Props.stations[job]
-		if propName and Props.Place(propName, CFrame.new(centre.X, centre.Y - layout.size.Y / 2, centre.Z), 1, part, false) then
+		local skins = StationSkins[Place.WorldId()]
+		local skin = if skins then skins[job] else nil
+		local propName = if skin then nil else Camp.Props.stations[job]
+		if skin then
+			buildStationSkin(part, skin, Vector3.new(centre.X, centre.Y - layout.size.Y / 2, centre.Z))
+			part.Transparency = 1
+		elseif propName and Props.Place(propName, CFrame.new(centre.X, centre.Y - layout.size.Y / 2, centre.Z), 1, part, false) then
 			part.Transparency = 1
 		end
-		local _, rateLabel = buildPlate(part, 0, Builder.text("STATION_" .. job), Builder.text("STATION_HINT_" .. job), Theme.Colors.White)
+		local _, rateLabel = buildPlate(part, 0, Builder.text("STATION_" .. StationNames.Variant(Place.WorldId(), job)), Builder.text("STATION_HINT_" .. StationNames.Variant(Place.WorldId(), job)), Theme.Colors.White)
 		stations[job] = { job = job, part = part, rateLabel = rateLabel }
 	end
 	refreshStationRates()

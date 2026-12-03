@@ -345,17 +345,27 @@ return {
 	STATION_Build = "Treehouse Bench",
 	STATION_Spark = "Glow Flower",
 	STATION_Tinker = "Gadget Nook",
+	-- World 3 (Neon Nexus) station skins (data/Camp WorldStations)
+	STATION_W3_Gather = "Vending Table",
+	STATION_W3_Build = "Charging Bench",
+	STATION_W3_Spark = "Signal Lamp",
 	-- One word of each name, for a card too narrow for the whole (an Aliens station card on a phone with four stations).
 	STATION_SHORT_Gather = "Picnic",
 	STATION_SHORT_Build = "Treehouse",
 	STATION_SHORT_Spark = "Glow",
 	STATION_SHORT_Tinker = "Gadget",
+	STATION_SHORT_W3_Gather = "Vending",
+	STATION_SHORT_W3_Build = "Charging",
+	STATION_SHORT_W3_Spark = "Signal",
 	-- The station plate's second line (World/CampRenderer): what the station is for while nobody works there (playtest 1, 2026-11-05:
 	-- a bare name and "+540/min" read as "costs 540 minutes to unlock"), then its Scrap rate with the word Scrap in it.
 	STATION_HINT_Gather = "Aliens here gather Scrap",
 	STATION_HINT_Build = "Aliens here build ship parts",
 	STATION_HINT_Spark = "Aliens here spark ship parts",
 	STATION_HINT_Tinker = "Aliens here tinker with gadgets",
+	STATION_HINT_W3_Gather = "Aliens here gather Scrap",
+	STATION_HINT_W3_Build = "Aliens here build ship parts",
+	STATION_HINT_W3_Spark = "Aliens here spark ship parts",
 	STATION_RATE = "+%s Scrap/min",
 	JOB_Gather = "Gather",
 	JOB_Build = "Build",

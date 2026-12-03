@@ -52,6 +52,7 @@ local Growth = require(Shared:WaitForChild("Growth"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local BadgeFit = require(Shared:WaitForChild("BadgeFit"))
 local Place = require(Shared:WaitForChild("Place"))
+local StationNames = require(Shared:WaitForChild("StationNames"))
 local Companions = require(Shared:WaitForChild("data"):WaitForChild("Companions"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Fusion = require(Shared:WaitForChild("data"):WaitForChild("Fusion"))
@@ -724,14 +725,14 @@ local function buildStationCard(parent: Frame, index: number, width: number, job
 	-- The station's name: the whole when it fits its row, else its one word (a phone strip with four stations is 96 px a card).
 	local nameWords: { PanelQuiet.Candidate } = {}
 	for _, key in ipairs({ "STATION_", "STATION_SHORT_" }) do
-		local text = Builder.text(key .. job)
+		local text = Builder.text(key .. StationNames.Variant(Place.WorldId(), job))
 		table.insert(nameWords, { text = text, px = floorPx(text) })
 	end
 	local nameFit = PanelQuiet.FirstFit(nameWords, L.NameW * cardPx, slack)
 	Builder.label({
 		parent = card,
 		name = "Name",
-		text = if nameFit then nameFit.text else Builder.text("STATION_" .. job),
+		text = if nameFit then nameFit.text else Builder.text("STATION_" .. StationNames.Variant(Place.WorldId(), job)),
 		textSize = Theme.TextSize.Label,
 		position = UDim2.fromScale(0.04, L.NameY),
 		size = UDim2.fromScale(L.NameW, L.NameH),
@@ -1148,7 +1149,7 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 		local status = Builder.label({
 			parent = card,
 			name = "Status",
-			text = Builder.text("STATION_" .. job),
+			text = Builder.text("STATION_" .. StationNames.Variant(Place.WorldId(), job)),
 			textSize = Theme.TextSize.Body,
 			color = Theme.Colors.White,
 			position = UDim2.fromScale(0.5, STATUS_Y),
@@ -1160,7 +1161,7 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 		-- ("Treehouse"): refitted with the card's width like the badges.
 		local words: { PanelQuiet.Candidate } = {}
 		for _, key in ipairs({ "STATION_", "STATION_SHORT_" }) do
-			local text = Builder.text(key .. job)
+			local text = Builder.text(key .. StationNames.Variant(Place.WorldId(), job))
 			table.insert(words, { text = text, px = floorPx(text) })
 		end
 		table.insert(badgeFits, function(cardPx: number)

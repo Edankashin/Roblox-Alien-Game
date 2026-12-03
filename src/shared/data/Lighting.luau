@@ -89,7 +89,7 @@ local Worlds: { [number]: Look } = {
 		ExposureCompensation = -0.2,
 		EnvironmentSpecularScale = 1,
 		ShadowSoftness = 0.4,
-		Atmosphere = { Density = 0.4, Offset = 0.2, Color = { 30, 36, 74 }, Decay = { 92, 40, 140 }, Glare = 0, Haze = 1.8 },
+		Atmosphere = { Density = 0.38, Offset = 0.1, Color = { 70, 44, 130 }, Decay = { 150, 54, 180 }, Glare = 0, Haze = 2.4 },
 		Bloom = { Intensity = 1.2, Size = 34, Threshold = 0.9 },
 		ColorCorrection = { Contrast = 0.12, Saturation = 0.25, TintColor = { 220, 226, 255 } },
 		SunRays = { Intensity = 0, Spread = 0.4 },
@@ -194,7 +194,8 @@ local WorldConditions: { [number]: ConditionLooks } = {
 			OutdoorAmbient = { 128, 112, 208 },
 			ColorShift_Top = { 84, 48, 150 },
 			ExposureCompensation = 0.3,
-			Atmosphere = { Density = 0.3, Offset = 0.25, Color = { 70, 52, 130 }, Decay = { 120, 52, 170 }, Glare = 0, Haze = 1.5 },
+			-- the city glow: a dark violet fog over a magenta-violet horizon (Decay) instead of a pure black sky; the stars stay above it
+			Atmosphere = { Density = 0.38, Offset = 0.1, Color = { 70, 44, 130 }, Decay = { 150, 54, 180 }, Glare = 0, Haze = 2.4 },
 			Bloom = { Intensity = 1.1, Size = 34, Threshold = 0.95 },
 			ColorCorrection = { Saturation = 0.3, TintColor = { 226, 218, 255 } },
 		},
