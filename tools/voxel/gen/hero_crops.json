@@ -1,0 +1,1092 @@
+{
+ "Bob": {
+  "file": "media/redesign-2026-12/alien/concepts/Bob--Bob.jpg",
+  "box": [
+   20,
+   225,
+   538,
+   810
+  ],
+  "note": "grass/pedestal base under feet, not separable",
+  "tol": 40,
+  "erase": [
+   [
+    542,
+    100,
+    700,
+    950
+   ]
+  ],
+  "margin": 2
+ },
+ "Buzzlebee": {
+  "file": "media/redesign-2026-12/alien/concepts/Buzzlebee--Bix.jpg",
+  "box": [
+   35,
+   28,
+   200,
+   174
+  ],
+  "note": "small source (310px sheet)",
+  "erase": [
+   [
+    30,
+    25,
+    112,
+    66
+   ]
+  ]
+ },
+ "Capybubble": {
+  "file": "media/redesign-2026-12/alien/concepts/Capybubble--Naps.jpg",
+  "box": [
+   10,
+   38,
+   138,
+   147
+  ],
+  "note": "small source; bubbles near body kept",
+  "erase": [
+   [
+    0,
+    25,
+    60,
+    62
+   ],
+   [
+    60,
+    25,
+    150,
+    62
+   ]
+  ]
+ },
+ "Chipmole": {
+  "file": "media/redesign-2026-12/alien/concepts/Chipmole--Doug.jpg",
+  "box": [
+   58,
+   40,
+   202,
+   128
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    25,
+    28,
+    94,
+    72
+   ]
+  ]
+ },
+ "Drippo": {
+  "file": "media/redesign-2026-12/alien/concepts/Drippo--Drip.jpg",
+  "box": [
+   78,
+   18,
+   195,
+   135
+  ],
+  "note": "small source; floating crystals kept",
+  "erase": [
+   [
+    0,
+    0,
+    100,
+    48
+   ],
+   [
+    0,
+    48,
+    86,
+    70
+   ]
+  ]
+ },
+ "Emberchin": {
+  "file": "media/redesign-2026-12/alien/concepts/Emberchin--Sizz.jpg",
+  "box": [
+   20,
+   43,
+   148,
+   149
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    20,
+    43,
+    70,
+    54
+   ]
+  ]
+ },
+ "Fenripup": {
+  "file": "media/redesign-2026-12/alien/concepts/Fenripup--Fenrir.jpg",
+  "box": [
+   35,
+   25,
+   160,
+   148
+  ],
+  "note": "small source; moon halo erased, left crescent partly",
+  "erase": [
+   [
+    115,
+    0,
+    175,
+    58
+   ],
+   [
+    0,
+    0,
+    72,
+    56
+   ]
+  ]
+ },
+ "Flapsicle": {
+  "file": "media/redesign-2026-12/alien/concepts/Flapsicle--Fidget.jpg",
+  "box": [
+   62,
+   35,
+   212,
+   130
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    25,
+    105,
+    70
+   ]
+  ]
+ },
+ "Flufflet": {
+  "file": "media/redesign-2026-12/alien/concepts/Flufflet--Mitt.jpg",
+  "box": [
+   72,
+   35,
+   185,
+   140
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    30,
+    28,
+    92,
+    68
+   ]
+  ]
+ },
+ "Frostfang": {
+  "file": "media/redesign-2026-12/alien/concepts/Frostfang--Tundra.jpg",
+  "box": [
+   0,
+   28,
+   124,
+   148
+  ],
+  "note": "small source; tusk cut by sheet edge",
+  "erase": [
+   [
+    0,
+    25,
+    45,
+    55
+   ]
+  ]
+ },
+ "Gaiabloom": {
+  "file": "media/redesign-2026-12/alien/concepts/Gaiabloom--Alora.jpg",
+  "box": [
+   25,
+   112,
+   495,
+   865
+  ],
+  "note": "grass/dirt base under feet, not separable",
+  "erase": [
+   [
+    355,
+    100,
+    640,
+    172
+   ],
+   [
+    538,
+    100,
+    700,
+    950
+   ],
+   [
+    400,
+    100,
+    520,
+    130
+   ]
+  ],
+  "tol": 40,
+  "margin": 2
+ },
+ "Glimmo": {
+  "file": "media/redesign-2026-12/alien/concepts/Glimmo--Gloop.jpg",
+  "box": [
+   36,
+   28,
+   185,
+   170
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    30,
+    28,
+    95,
+    68
+   ],
+   [
+    0,
+    0,
+    100,
+    28
+   ]
+  ]
+ },
+ "Gloomoth": {
+  "file": "media/redesign-2026-12/alien/concepts/Gloomoth--Iris.jpg",
+  "box": [
+   20,
+   205,
+   560,
+   880
+  ],
+  "note": "grass/dirt base under feet, not separable",
+  "tol": 40,
+  "erase": [
+   [
+    521,
+    100,
+    700,
+    300
+   ],
+   [
+    521,
+    575,
+    700,
+    950
+   ],
+   [
+    20,
+    200,
+    100,
+    250
+   ]
+  ],
+  "margin": 2
+ },
+ "Kettlepuff": {
+  "file": "media/redesign-2026-12/alien/concepts/Kettlepuff--Kip.jpg",
+  "box": [
+   75,
+   18,
+   200,
+   134
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    0,
+    110,
+    70
+   ]
+  ]
+ },
+ "Lanternewt": {
+  "file": "media/redesign-2026-12/alien/concepts/Lanternewt--Lumi.jpg",
+  "box": [
+   33,
+   28,
+   203,
+   160
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    0,
+    128,
+    62
+   ]
+  ]
+ },
+ "Mossbop": {
+  "file": "media/redesign-2026-12/alien/concepts/Mossbop--Moop.jpg",
+  "box": [
+   48,
+   32,
+   185,
+   175
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    0,
+    125,
+    68
+   ]
+  ]
+ },
+ "Nebulyn": {
+  "file": "media/redesign-2026-12/alien/concepts/Nebulyn--Murmur.jpg",
+  "box": [
+   32,
+   35,
+   200,
+   150
+  ],
+  "note": "small source; ring and sparkles included",
+  "erase": [
+   [
+    38,
+    28,
+    115,
+    60
+   ]
+  ]
+ },
+ "Panpipe": {
+  "file": "media/redesign-2026-12/alien/concepts/Panpipe--Puck.jpg",
+  "box": [
+   55,
+   10,
+   200,
+   150
+  ],
+  "note": "small source; busy VFX/chime gantry included",
+  "erase": [
+   [
+    30,
+    0,
+    98,
+    62
+   ]
+  ]
+ },
+ "Pebblet": {
+  "file": "media/redesign-2026-12/alien/concepts/Pebblet--Clod.jpg",
+  "box": [
+   35,
+   195,
+   530,
+   895
+  ],
+  "note": "grass/dirt base under feet, not separable",
+  "tol": 40,
+  "erase": [
+   [
+    538,
+    100,
+    700,
+    950
+   ],
+   [
+    400,
+    190,
+    560,
+    215
+   ],
+   [
+    0,
+    195,
+    70,
+    400
+   ]
+  ],
+  "margin": 2
+ },
+ "Pengoo": {
+  "file": "media/redesign-2026-12/alien/concepts/Pengoo--Waddles.jpg",
+  "box": [
+   80,
+   28,
+   198,
+   140
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    0,
+    108,
+    56
+   ]
+  ]
+ },
+ "Puffpuff": {
+  "file": "media/redesign-2026-12/alien/concepts/Puffpuff--Pip.jpg",
+  "box": [
+   52,
+   50,
+   155,
+   175
+  ],
+  "note": "small source; seeds around",
+  "erase": [
+   [
+    0,
+    0,
+    92,
+    68
+   ]
+  ]
+ },
+ "Radish": {
+  "file": "media/redesign-2026-12/alien/concepts/Radish--Ra.jpg",
+  "box": [
+   35,
+   88,
+   520,
+   885
+  ],
+  "note": "grass/dirt base under feet, not separable",
+  "tol": 40,
+  "erase": [
+   [
+    380,
+    0,
+    520,
+    96
+   ],
+   [
+    538,
+    100,
+    700,
+    950
+   ],
+   [
+    380,
+    88,
+    540,
+    172
+   ]
+  ],
+  "margin": 2
+ },
+ "Reindazzle": {
+  "file": "media/redesign-2026-12/alien/concepts/Reindazzle--Rudy.jpg",
+  "box": [
+   98,
+   8,
+   190,
+   140
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    28,
+    0,
+    98,
+    70
+   ]
+  ]
+ },
+ "Rocklobber": {
+  "file": "media/redesign-2026-12/alien/concepts/Rocklobber--Boris.jpg",
+  "box": [
+   18,
+   20,
+   205,
+   157
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    0,
+    94,
+    64
+   ],
+   [
+    0,
+    0,
+    100,
+    40
+   ],
+   [
+    196,
+    0,
+    260,
+    40
+   ]
+  ]
+ },
+ "Shellberg": {
+  "file": "media/redesign-2026-12/alien/concepts/Shellberg--Floe.jpg",
+  "box": [
+   62,
+   18,
+   200,
+   138
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    0,
+    98,
+    70
+   ]
+  ]
+ },
+ "Shimmerlynx": {
+  "file": "media/redesign-2026-12/alien/concepts/Shimmerlynx--Vesper.jpg",
+  "box": [
+   68,
+   14,
+   205,
+   134
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    0,
+    102,
+    66
+   ],
+   [
+    195,
+    0,
+    260,
+    35
+   ],
+   [
+    0,
+    0,
+    112,
+    45
+   ]
+  ]
+ },
+ "Skaddle": {
+  "file": "media/redesign-2026-12/alien/concepts/Skaddle--Ezekiel.jpg",
+  "box": [
+   0,
+   15,
+   130,
+   148
+  ],
+  "note": "small source; left wing cut by sheet edge",
+  "erase": [
+   [
+    0,
+    0,
+    68,
+    55
+   ]
+  ]
+ },
+ "Snailbyte": {
+  "file": "media/redesign-2026-12/alien/concepts/Snailbyte--Gus.jpg",
+  "box": [
+   20,
+   190,
+   542,
+   865
+  ],
+  "note": "grass/dirt base under feet, not separable",
+  "tol": 40,
+  "erase": [
+   [
+    546,
+    100,
+    700,
+    950
+   ]
+  ],
+  "margin": 2
+ },
+ "Snowbun": {
+  "file": "media/redesign-2026-12/alien/concepts/Snowbun--Mochi.jpg",
+  "box": [
+   60,
+   18,
+   205,
+   138
+  ],
+  "note": "small source; white on pale bg",
+  "erase": [
+   [
+    0,
+    0,
+    102,
+    70
+   ],
+   [
+    0,
+    0,
+    106,
+    24
+   ]
+  ]
+ },
+ "Sparkfox": {
+  "file": "media/redesign-2026-12/alien/concepts/Sparkfox--Vixa.jpg",
+  "box": [
+   58,
+   180,
+   520,
+   912
+  ],
+  "note": "grass/dirt base under feet, not separable",
+  "tol": 40,
+  "erase": [
+   [
+    538,
+    100,
+    700,
+    950
+   ],
+   [
+    0,
+    100,
+    90,
+    300
+   ]
+  ],
+  "margin": 2
+ },
+ "Spookum": {
+  "file": "media/redesign-2026-12/alien/concepts/Spookum--Boo.jpg",
+  "box": [
+   28,
+   22,
+   205,
+   155
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    0,
+    98,
+    62
+   ]
+  ]
+ },
+ "Thunderhog": {
+  "file": "media/redesign-2026-12/alien/concepts/Thunderhog--Ruckus.jpg",
+  "box": [
+   10,
+   190,
+   550,
+   905
+  ],
+  "note": "grass/dirt base under feet, not separable",
+  "tol": 40,
+  "erase": [
+   [
+    540,
+    100,
+    700,
+    395
+   ],
+   [
+    540,
+    510,
+    700,
+    950
+   ],
+   [
+    0,
+    100,
+    100,
+    290
+   ]
+  ],
+  "margin": 2
+ },
+ "Toastoad": {
+  "file": "media/redesign-2026-12/alien/concepts/Toastoad--Bert.jpg",
+  "box": [
+   28,
+   35,
+   154,
+   142
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    25,
+    25,
+    95,
+    52
+   ]
+  ]
+ },
+ "Twiglet": {
+  "file": "media/redesign-2026-12/alien/concepts/Twiglet--Sticks.jpg",
+  "box": [
+   30,
+   36,
+   188,
+   172
+  ],
+  "note": "small source",
+  "erase": [
+   [
+    0,
+    0,
+    100,
+    66
+   ]
+  ]
+ },
+ "Wisplet": {
+  "file": "media/redesign-2026-12/alien/concepts/Wisplet--Wick.jpg",
+  "box": [
+   60,
+   65,
+   525,
+   890
+  ],
+  "note": "grass/dirt base under feet, not separable",
+  "tol": 40,
+  "erase": [
+   [
+    380,
+    0,
+    700,
+    175
+   ],
+   [
+    540,
+    100,
+    700,
+    950
+   ],
+   [
+    0,
+    100,
+    140,
+    330
+   ]
+  ],
+  "margin": 2
+ },
+ "Zapfinch": {
+  "file": "media/redesign-2026-12/alien/concepts/Zapfinch--Zapfinch.jpg",
+  "box": [
+   0,
+   185,
+   605,
+   915
+  ],
+  "note": "grass/dirt base under feet, not separable",
+  "tol": 40,
+  "erase": [
+   [
+    545,
+    100,
+    700,
+    425
+   ],
+   [
+    545,
+    545,
+    700,
+    950
+   ],
+   [
+    0,
+    100,
+    150,
+    300
+   ]
+  ],
+  "margin": 2
+ },
+ "Zapfinch-approved": {
+  "file": "media/redesign-2026-12/alien/references/Zapfinch-approved-original.jpg",
+  "box": [
+   130,
+   60,
+   915,
+   985
+  ],
+  "note": "scene background (castle, hills) plus grass base",
+  "tol": 60,
+  "step": 22
+ },
+ "Atlas": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Atlas.jpg",
+  "box": [
+   10,
+   50,
+   292,
+   258
+  ],
+  "note": "small source; floating limbs and small grass pad",
+  "tol": 30
+ },
+ "Kenshi": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Kenshi.jpg",
+  "box": [
+   70,
+   150,
+   700,
+   650
+  ],
+  "note": "sakura/rock props behind, may remain",
+  "erase": [
+   [
+    470,
+    25,
+    715,
+    165
+   ],
+   [
+    0,
+    0,
+    700,
+    125
+   ],
+   [
+    0,
+    0,
+    130,
+    215
+   ],
+   [
+    0,
+    365,
+    88,
+    520
+   ],
+   [
+    605,
+    560,
+    720,
+    660
+   ],
+   [
+    455,
+    120,
+    700,
+    235
+   ]
+  ],
+  "tol": 40
+ },
+ "Kevin": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Kevin.jpg",
+  "box": [
+   62,
+   60,
+   246,
+   236
+  ],
+  "note": "eyeball only; floating shards erased",
+  "erase": [
+   [
+    60,
+    50,
+    100,
+    92
+   ],
+   [
+    50,
+    185,
+    92,
+    235
+   ],
+   [
+    225,
+    40,
+    300,
+    115
+   ],
+   [
+    215,
+    205,
+    300,
+    240
+   ],
+   [
+    0,
+    0,
+    66,
+    250
+   ]
+  ],
+  "tol": 30
+ },
+ "Levi": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Levi.jpg",
+  "box": [
+   25,
+   28,
+   290,
+   255
+  ],
+  "note": "small grass base under body",
+  "erase": [
+   [
+    20,
+    20,
+    215,
+    48
+   ]
+  ],
+  "tol": 30
+ },
+ "Nobody": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Nobody.jpg",
+  "box": [
+   35,
+   50,
+   712,
+   715
+  ],
+  "note": "floating shards, ring; label erased",
+  "erase": [
+   [
+    0,
+    0,
+    420,
+    78
+   ],
+   [
+    0,
+    0,
+    335,
+    140
+   ],
+   [
+    40,
+    640,
+    185,
+    710
+   ]
+  ],
+  "tol": 60,
+  "step": 22,
+  "margin": 1
+ },
+ "Opal": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Opal.jpg",
+  "box": [
+   25,
+   44,
+   288,
+   258
+  ],
+  "note": "small grass pad under tentacles",
+  "tol": 30,
+  "erase": [
+   [
+    0,
+    0,
+    290,
+    46
+   ]
+  ]
+ },
+ "Otis": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Otis.jpg",
+  "box": [
+   110,
+   20,
+   745,
+   582
+  ],
+  "note": "ruin arch/rocks in bg near edges",
+  "erase": [
+   [
+    60,
+    20,
+    245,
+    185
+   ],
+   [
+    0,
+    190,
+    225,
+    395
+   ],
+   [
+    0,
+    520,
+    150,
+    600
+   ],
+   [
+    245,
+    20,
+    320,
+    100
+   ],
+   [
+    0,
+    515,
+    135,
+    600
+   ]
+  ],
+  "tol": 40
+ },
+ "Sol": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Sol.jpg",
+  "box": [
+   10,
+   44,
+   290,
+   255
+  ],
+  "note": "wings + embers",
+  "tol": 30,
+  "erase": [
+   [
+    0,
+    0,
+    290,
+    44
+   ]
+  ]
+ },
+ "Sora": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Sora.jpg",
+  "box": [
+   22,
+   42,
+   295,
+   242
+  ],
+  "note": "clouds included",
+  "tol": 30,
+  "erase": [
+   [
+    0,
+    0,
+    300,
+    48
+   ]
+  ]
+ },
+ "Yuki": {
+  "file": "media/redesign-2026-12/alien/expansion/concepts/Yuki.jpg",
+  "box": [
+   28,
+   50,
+   285,
+   258
+  ],
+  "note": "grass pad under feet, not separable",
+  "tol": 30
+ }
+}
