@@ -1,0 +1,422 @@
+{
+ "parts": {
+  "head": {
+   "box_iou": 0.953,
+   "colours": [
+    {
+     "ref": "31BAD9",
+     "share": 0.314,
+     "de": 7.7
+    },
+    {
+     "ref": "2AA4C9",
+     "share": 0.233,
+     "de": 1.9
+    },
+    {
+     "ref": "57E9EB",
+     "share": 0.191,
+     "de": 0.8
+    },
+    {
+     "ref": "F1E13C",
+     "share": 0.152,
+     "de": 1.2
+    }
+   ],
+   "colour_max_de": 7.7,
+   "size_ref": {
+    "w": 0.235,
+    "h": 0.214,
+    "cx": 0.833,
+    "cy": 0.444
+   },
+   "size_model": {
+    "w": 0.234,
+    "h": 0.212,
+    "cx": 0.831,
+    "cy": 0.449
+   },
+   "size_diff_pct": {
+    "w": 0.2,
+    "h": 0.2,
+    "cx": 0.3,
+    "cy": 0.5
+   }
+  },
+  "beak": {
+   "box_iou": 0.788,
+   "colours": [
+    {
+     "ref": "F2E538",
+     "share": 0.363,
+     "de": 3.2
+    },
+    {
+     "ref": "F2E13E",
+     "share": 0.319,
+     "de": 3.7
+    },
+    {
+     "ref": "FBF546",
+     "share": 0.18,
+     "de": 5.7
+    },
+    {
+     "ref": "32B5D7",
+     "share": 0.08,
+     "de": 5.0
+    }
+   ],
+   "colour_max_de": 5.7,
+   "size_ref": {
+    "w": 0.093,
+    "h": 0.076,
+    "cx": 0.953,
+    "cy": 0.489
+   },
+   "size_model": {
+    "w": 0.096,
+    "h": 0.083,
+    "cx": 0.952,
+    "cy": 0.492
+   },
+   "size_diff_pct": {
+    "w": 0.3,
+    "h": 0.7,
+    "cx": 0.2,
+    "cy": 0.3
+   }
+  },
+  "eyes": {
+   "box_iou": 1.0,
+   "colours": [
+    {
+     "ref": "DEDAE3",
+     "share": 0.781,
+     "de": 5.2
+    },
+    {
+     "ref": "1C1C1B",
+     "share": 0.076,
+     "de": 12.0
+    },
+    {
+     "ref": "66BC51",
+     "share": 0.049,
+     "de": 9.7
+    },
+    {
+     "ref": "7EC26A",
+     "share": 0.038,
+     "de": 20.5
+    }
+   ],
+   "colour_max_de": 20.5,
+   "size_ref": {
+    "w": 0.039,
+    "h": 0.047,
+    "cx": 0.776,
+    "cy": 0.473
+   },
+   "size_model": {
+    "w": 0.041,
+    "h": 0.042,
+    "cx": 0.773,
+    "cy": 0.475
+   },
+   "size_diff_pct": {
+    "w": 0.2,
+    "h": 0.4,
+    "cx": 0.4,
+    "cy": 0.3
+   }
+  },
+  "body": {
+   "box_iou": 0.979,
+   "colours": [
+    {
+     "ref": "34BDDA",
+     "share": 0.229,
+     "de": 3.7
+    },
+    {
+     "ref": "E2E2E8",
+     "share": 0.213,
+     "de": 4.9
+    },
+    {
+     "ref": "3FCEE3",
+     "share": 0.19,
+     "de": 0.7
+    },
+    {
+     "ref": "28AAD1",
+     "share": 0.181,
+     "de": 3.2
+    }
+   ],
+   "colour_max_de": 4.9,
+   "size_ref": {
+    "w": 0.429,
+    "h": 0.356,
+    "cx": 0.711,
+    "cy": 0.678
+   },
+   "size_model": {
+    "w": 0.426,
+    "h": 0.352,
+    "cx": 0.709,
+    "cy": 0.681
+   },
+   "size_diff_pct": {
+    "w": 0.3,
+    "h": 0.3,
+    "cx": 0.2,
+    "cy": 0.3
+   }
+  },
+  "legs": {
+   "box_iou": 0.75,
+   "colours": [
+    {
+     "ref": "24A6C7",
+     "share": 0.569,
+     "de": 2.3
+    },
+    {
+     "ref": "EDCE38",
+     "share": 0.153,
+     "de": 12.7
+    },
+    {
+     "ref": "DFD655",
+     "share": 0.114,
+     "de": 8.4
+    },
+    {
+     "ref": "E2B92D",
+     "share": 0.084,
+     "de": 10.0
+    }
+   ],
+   "colour_max_de": 12.7,
+   "size_ref": {
+    "w": 0.266,
+    "h": 0.158,
+    "cx": 0.596,
+    "cy": 0.91
+   },
+   "size_model": {
+    "w": 0.264,
+    "h": 0.156,
+    "cx": 0.594,
+    "cy": 0.911
+   },
+   "size_diff_pct": {
+    "w": 0.2,
+    "h": 0.1,
+    "cx": 0.1,
+    "cy": 0.1
+   }
+  },
+  "crest": {
+   "box_iou": 0.96,
+   "colours": [
+    {
+     "ref": "3CC4DC",
+     "share": 0.299,
+     "de": 3.2
+    },
+    {
+     "ref": "F0C033",
+     "share": 0.205,
+     "de": 7.3
+    },
+    {
+     "ref": "FBDE3C",
+     "share": 0.201,
+     "de": 6.8
+    },
+    {
+     "ref": "FAF5F4",
+     "share": 0.14,
+     "de": 9.2
+    }
+   ],
+   "colour_max_de": 9.2,
+   "size_ref": {
+    "w": 0.406,
+    "h": 0.66,
+    "cx": 0.528,
+    "cy": 0.33
+   },
+   "size_model": {
+    "w": 0.403,
+    "h": 0.654,
+    "cx": 0.528,
+    "cy": 0.336
+   },
+   "size_diff_pct": {
+    "w": 0.3,
+    "h": 0.6,
+    "cx": 0.1,
+    "cy": 0.6
+   }
+  },
+  "tail": {
+   "box_iou": 0.945,
+   "colours": [
+    {
+     "ref": "F4C938",
+     "share": 0.367,
+     "de": 8.8
+    },
+    {
+     "ref": "46D6EE",
+     "share": 0.197,
+     "de": 8.6
+    },
+    {
+     "ref": "5BE8E8",
+     "share": 0.128,
+     "de": 5.2
+    },
+    {
+     "ref": "3ECAD5",
+     "share": 0.127,
+     "de": 7.4
+    }
+   ],
+   "colour_max_de": 8.8,
+   "size_ref": {
+    "w": 0.408,
+    "h": 0.495,
+    "cx": 0.204,
+    "cy": 0.6
+   },
+   "size_model": {
+    "w": 0.408,
+    "h": 0.49,
+    "cx": 0.204,
+    "cy": 0.604
+   },
+   "size_diff_pct": {
+    "w": 0.0,
+    "h": 0.5,
+    "cx": 0.0,
+    "cy": 0.4
+   }
+  },
+  "wingR": {
+   "box_iou": 0.981,
+   "colours": [
+    {
+     "ref": "F3C735",
+     "share": 0.431,
+     "de": 7.6
+    },
+    {
+     "ref": "EEEAEE",
+     "share": 0.145,
+     "de": 5.0
+    },
+    {
+     "ref": "44D5E8",
+     "share": 0.136,
+     "de": 14.0
+    },
+    {
+     "ref": "30B8D6",
+     "share": 0.113,
+     "de": 4.1
+    }
+   ],
+   "colour_max_de": 14.0,
+   "size_ref": {
+    "w": 0.336,
+    "h": 0.414,
+    "cx": 0.38,
+    "cy": 0.64
+   },
+   "size_model": {
+    "w": 0.334,
+    "h": 0.411,
+    "cx": 0.38,
+    "cy": 0.644
+   },
+   "size_diff_pct": {
+    "w": 0.2,
+    "h": 0.4,
+    "cx": 0.0,
+    "cy": 0.3
+   }
+  },
+  "trim": {
+   "box_iou": 1.0,
+   "colours": [
+    {
+     "ref": "DCDDE5",
+     "share": 0.245,
+     "de": 3.6
+    },
+    {
+     "ref": "F7F2F1",
+     "share": 0.231,
+     "de": 10.9
+    },
+    {
+     "ref": "F6C935",
+     "share": 0.185,
+     "de": 5.0
+    },
+    {
+     "ref": "2CB2DA",
+     "share": 0.13,
+     "de": 12.3
+    }
+   ],
+   "colour_max_de": 12.3,
+   "size_ref": {
+    "w": 0.22,
+    "h": 0.404,
+    "cx": 0.606,
+    "cy": 0.459
+   },
+   "size_model": {
+    "w": 0.218,
+    "h": 0.4,
+    "cx": 0.605,
+    "cy": 0.464
+   },
+   "size_diff_pct": {
+    "w": 0.1,
+    "h": 0.4,
+    "cx": 0.1,
+    "cy": 0.5
+   }
+  }
+ },
+ "shape_whole_frame_iou": 0.9353,
+ "shape_whole_normalised_iou": 0.9453,
+ "whole_bbox_ref": [
+  136,
+  66,
+  910,
+  814
+ ],
+ "whole_bbox_model": [
+  134,
+  59,
+  913,
+  814
+ ],
+ "colour_worst_de": 20.5,
+ "size_worst_pct": 0.7,
+ "pass": {
+  "colour": false,
+  "shape_whole": true,
+  "shape_parts": false,
+  "size": true
+ }
+}
