@@ -1,0 +1,16 @@
+## Board builds e (ORIGINAL sheets as target; folder `<Folder>/orig1/`; contact sheet `board_batch_e.jpg`)
+Tool `tools/voxel/gen/board_voxel.py` on `media/alien-production-v4/aliens/<Name>/approved_source.png`, then `recolor_views.py OUT/mesh.npz 000000 OUT/<Folder> 0.0 front:0:.. right:90:.. back:180:.. left:270:.. hero:35:..` (strength 0). All use `left=mirror round=2.6 pal=32`; side figures face image-left so they sit in the right slot.
+- Sparkfox (Vixa), N=30: `front:12,975,148,1148 right:262,975,395,1148 back:398,975,520,1148 bg=40 keep=0.1`. FAIR. Agrees: ear shape with cyan inner, gold crest gem, chest trim, cream ruff, body colours. Differs: the cyan tail swirl was NOT cut cleanly (sits beside the figure and becomes cyan wings beside the head in the front view; the brush tail is raised beside the body so front reads as arms); tiny source (about 175 px tall) so face and trim are speckle.
+- Otis (Otis), N=28: `front:30,668,245,905 right:248,668,438,905 back:443,668,655,905 bg=40`. FAIR. Agrees: dome, top light, dish, cyan reactor tubes, 8 purple legs with cyan stripes. Differs: cracked dome is just a purple blob, alien face smeared, dish thin and noisy, legs fused.
+- Kettlepuff (Kip), N=18: `front:30,134,72,168 right:87,134,125,168 back:154,134,192,168 bg=30`. FAIR. Agrees: red kettle, yellow face panel, handle, lid, feet. Differs: spout lost, face reduced to a few cubes, white steam knob on lid kept as a white cube. Source figures are about 35 px tall.
+- Emberchin (Sizz), N=18: `front:2,150,46,186 right:57,150,94,186 back:104,150,142,186 bg=40`. POOR. Agrees: dark purple body, ember eyes. Differs: spines fuse into one flat yellow crown in the views, side snout and ember nose lost. Source about 33 px tall.
+- Levi (Levi), N=24: `front:25,372,83,440 right:92,372,224,440 back:232,372,291,440 bg=40`. FAIR. Agrees: long dark-purple body, cyan fins, cream belly, curled tail in the side. Differs: front is a tall narrow slab (front figure taller than wide), fins are slabs, glowing eyes lost. No grass base in the turnaround.
+Pitfall: all figures are 33 to 175 px tall; the cut-outs are source-limited and nothing was upscaled with new detail.
+
+### Part 2: hero and generator inputs (`orig1/hero.png`, `gen_front.png`, `gen_side.png`, `gen_back.png`)
+`gen_*` are the turnaround figures with background removed (border-connected flood on the panel colour) and only RESIZED (Lanczos) to 512 px tall for a generator input; no detail was added. Hero = large main figure on the sheet, flood-cut, largest parts kept.
+- Sparkfox hero: grass block removed (green and brown colour mask); swirl kept (attached in the cut); small pink bits of the panel sky and a green fleck may remain near the feet. Mostly clean.
+- Otis hero: label chip text and arch partly remain at the left edge (lavender arch touches the leg); a few grey rubble cubes remain at bottom right. Not fully clean.
+- Kettlepuff hero: cut at y=51 so most steam is gone; a white steam block over the lid and the lid shadow ellipse under the feet remain.
+- Emberchin hero: clean; sparks not in box; floor shadow thin strip under the feet remains.
+- Levi hero: grass removed by colour; a tiny green fleck at the bottom; label above excluded. Clean otherwise.
