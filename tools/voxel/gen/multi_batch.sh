@@ -13,7 +13,8 @@ for ID in "$@"; do
   GLB=$(ls "$O"/*.glb 2>/dev/null | head -1)
   [ -z "$GLB" ] && { echo "$ID: FAILED: $(tail -1 "$O/gen.log")"; continue; }
   blender -b --python $G/zap_export.py -- "$GLB" "$O/m.npz" "$O/m_tex.png" > /dev/null 2>&1
-  python3 -I $G/recolor_views.py "$O/m.npz" 000000 "$O/$ID" 0.0 front:90:$B/view_front.png right:180:$B/view_right.png back:270:$B/view_back.png left:0:$B/view_left.png hero:125:$B/hero.png > /dev/null 2>&1
+  F=$(python3 -I $G/facing.py "$O/m.npz" "$B/gen_front.png" 2>/dev/null); F=${F:-90}   # the generator keeps no fixed facing
+  python3 -I $G/recolor_views.py "$O/m.npz" 000000 "$O/$ID" 0.0 front:$F:$B/view_front.png right:$(( (F+90)%360 )):$B/view_right.png back:$(( (F+180)%360 )):$B/view_back.png left:$(( (F+270)%360 )):$B/view_left.png hero:$(( (F+35)%360 )):$B/hero.png > /dev/null 2>&1
   rm -f "$O/m_tex.png"
   echo "$ID: ok"
 done
