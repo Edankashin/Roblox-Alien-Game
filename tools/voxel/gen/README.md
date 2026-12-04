@@ -8,3 +8,7 @@ A free way to get an alien's shape from its concept sheet, found when the Blende
 4. `render_glb.py` renders any GLB from four sides for a look.
 
 Use a clean cut-out as the input picture: the first run was given the hero crop with the sheet's panel edge in it and grew a slab beside the head.
+
+## Cube rebuild from a generated model plus the reference picture (Zapfinch round 12, 2026-12-03)
+
+`zap_round.sh` runs a full round; see `media/models-v2/Zapfinch/round12/README.md` for the order of `zap_*.py` scripts (export, sample, clean the base by colour, fit camera, flow-warp onto the reference, voxelise, carve and fill, paint cubes from the reference through the camera, Cycles render, three checks, GLB export with `zap_glb.py`).
