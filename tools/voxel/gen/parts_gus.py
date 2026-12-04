@@ -2,7 +2,7 @@
 Axes (world u): x = left-right (0..32, centre 16), y = depth (face at y=0, tail at y~41), z = up.
 python3 -I parts_gus.py [OUTDIR]  -> OUTDIR/cubes.npz (occ[z,x,y] top row first, rgb) and mesh.npz (V, UV, tex)."""
 import sys, os, numpy as np
-OUT = sys.argv[1] if len(sys.argv) > 1 else "media/models-v2/Snailbyte/parts1"
+OUT = sys.argv[1] if len(sys.argv) > 1 else "media/models-v2/Snailbyte/parts2"
 os.makedirs(OUT, exist_ok=True)
 C = 0.5                                   # cell size in u
 NX, NY, NZ = 64, 90, 90
@@ -12,13 +12,13 @@ X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
 occ = np.zeros((NX, NY, NZ), bool); rgb = np.zeros((NX, NY, NZ, 3), np.uint8)
 
 def hx(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.uint8)
-MINT, MINT_L, MINT_D = hx("#92eab2"), hx("#b4f6bc"), hx("#79d99f")
-CREAM, CREAM_L, CREAM_D = hx("#fbe9c4"), hx("#fff6da"), hx("#efd8aa")
-TEAL, TEAL_D = hx("#12aaac"), hx("#0b7f82")
-STEEL, STEEL_L, STEEL_D = hx("#8b8aa4"), hx("#b6b4cf"), hx("#6c6b86")
-LIME, LIME_P = hx("#d4f42a"), hx("#f4ffc4")
-PINK, BLACK, BOLT, BOLT_D = hx("#f58aa2"), hx("#1a1a1c"), hx("#d3cbbb"), hx("#8d8795")
-EYE, STALK = hx("#f3e2bc"), hx("#8fe3a8")
+MINT, MINT_L, MINT_D = hx("#7dd689"), hx("#bcf4b1"), hx("#4eb66e")
+CREAM, CREAM_L, CREAM_D = hx("#fce5bb"), hx("#fff1d2"), hx("#e3bb81")
+TEAL, TEAL_D, TEAL_L = hx("#038d8b"), hx("#09605c"), hx("#11b0ab")
+GREY, GREY_L, GREY_D = hx("#8a838d"), hx("#a69aaa"), hx("#5a555e")
+LIME, LIME_P = hx("#e1f606"), hx("#f6fa46")
+PINK, BLACK, BOLT, BOLT_D = hx("#fb8c9e"), hx("#181716"), hx("#e3d9c6"), hx("#9a9298")
+EYE, STALK = hx("#f7e5c4"), hx("#7dd689")
 
 def put(mask, color, add=True):
     """set cells in mask to colour (solid when add)."""
@@ -64,6 +64,11 @@ def body():
     soleh = np.where(((np.floor(X / 2.0) * 7 + np.floor(Y / 2.0) * 5) % 4 == 0), 2.8, 1.6)
     paint(m & (Z < soleh) & (Z < 3) & (Y > 4), CREAM)
     paint(m & (Z < 1.6), CREAM)
+    # layered cream skirt, wider than the body, scalloped along the length
+    scal = 0.45 * (np.floor(Y / 1.5) % 2)
+    for k, (z0, z1, ex_, col) in enumerate([(0.0, 0.5, -0.8, CREAM_D), (0.5, 1.0, 0.0, CREAM), (1.0, 1.5, 0.5, CREAM_L), (1.5, 2.2, 0.9, CREAM), (2.2, 2.8, 0.4, CREAM_D)]):
+        sk = (Z >= z0) & (Z < z1) & (Y >= YF - (0.0 if z0 > 3 else 0.0)) & (DX <= HW + ex_ + scal) & (np.where(Y > 29, (np.clip(Y - 29, 0, None) / (12.0 + ex_)) ** 2.6 + (DX / np.maximum(HW + ex_ + scal, .1)) ** 2.6 <= 1.0, True)) & (Y >= 5.0)
+        put(sk, col)
     # flank markings
     side = m & (DX >= HW - 1.0)
     for (y, z, w) in [(9.5, 10, 2), (11.4, 8.4, 2), (13.9, 6.6, 2.4), (17.5, 5.0, 2.4)]:
@@ -84,10 +89,10 @@ def face():
     for ex in (CX - 4.7, CX + 4.7):          # eye slits: 2 u wide, 1 u tall
         paint(front & (np.abs(X - ex) <= 1.2) & (np.abs(Z - 19.2) <= .6), BLACK)
     # open mouth (black), tongue raised
-    mouth = front & (X >= 12.6) & (X < 19.9) & (Z >= 16.0) & (Z < 18.2)
+    mouth = front & (X >= 12.2) & (X < 20.3) & (Z >= 15.6) & (Z < 18.4)
     paint(mouth, BLACK)
-    paint(front & (X >= 12.6) & (X < 19.9) & (Z >= 14.8) & (Z < 16.0) & ((X < 13.6) | (X >= 18.9)), BLACK)
-    tong = (Y >= -0.5) & (Y < 1.0) & (((X >= 13.2) & (X < 19.3) & (Z >= 15.0) & (Z < 17.0)) | ((X >= 14.2) & (X < 18.3) & (Z >= 14.0) & (Z < 15.0)))
+    paint(front & (X >= 12.2) & (X < 20.3) & (Z >= 14.6) & (Z < 15.6) & ((X < 13.4) | (X >= 19.1)), BLACK)
+    tong = (Y >= -0.5) & (Y < 1.0) & (((X >= 13.0) & (X < 19.5) & (Z >= 15.0) & (Z < 17.2)) | ((X >= 14.0) & (X < 18.5) & (Z >= 14.0) & (Z < 15.0)))
     put(tong & (Y < YF.min() + 0.01) | (tong & (Y >= -0.5) & (Y < 0)), PINK)
     paint(tong & (Y >= 0), PINK)
     for cx in (9.6, 22.4):                   # cheeks
@@ -98,7 +103,7 @@ face()
 def eyes():
     for sgn in (-1, 1):
         sx = CX + sgn * 7.0; ey = 4.8 if sgn == -1 else 7.6
-        stalk = seg((CX + sgn * 3.6, 6.6, 20.5), (CX + sgn * 5.6, ey - .4, 27.2), 2.5, 2.5)
+        stalk = seg((CX + sgn * 3.4, 6.4, 20.5), (CX + sgn * 6.0, ey - .6, 27.2), 1.6, 1.6)
         put(stalk & ~(Z > 26.6), STALK)
         # eyeball: rounded cream cube 7.6 x 6.4 x 7.4
         ball = ell(sx, ey, 29.9, 4.3, 3.5, 4.1, 4.2)
@@ -116,24 +121,43 @@ eyes()
 
 # ---------------------------------------------------------------- shell
 SY, SZ, R = 27.3, 17.2, 14.3
-dy, dz = Y - SY, Z - SZ; RR = np.hypot(dy, dz); ANG = np.degrees(np.arctan2(dy, dz))     # 0 = up, +90 = tail side
+dy, dz = Y - SY, Z - SZ; RR = np.hypot(dy, dz); ANG = np.degrees(np.arctan2(dy, dz))     # 0 = up, +90 = tail side, +-180 = down
 def hx_surf(r): return np.minimum(13.8, 15.4 * np.sqrt(np.clip(1 - (r / (R + .1)) ** 2, 0, None)))
 HS = hx_surf(RR)
+SGN = np.sign(X - CX)
 def shell():
     m = (RR <= R) & (DX <= HS) & (Z > 1.5)
-    put(m, STEEL)
-    face_ = m & (DX >= HS - 1.0)                     # the side faces
-    # peripheral colours: steel bands
-    paint(m & (DX < 12), STEEL_D)
-    paint(m & (DX < 9.5) & (DX >= 3.8), STEEL_D)
-    paint(m & (DX >= 9.5) & (DX < 12) & (RR > 11), TEAL)
-    # side face rings
-    paint(face_ & (RR < 13.0), STEEL_L)
-    paint(face_ & (RR >= 13.0), STEEL)
-    paint(face_ & (RR < 9.8) & (RR >= 8.4), TEAL_D)
-    return m
-SHELL = shell()
-# spiral decal (cols 2..17, rows 1..12 of the reference grid at 1 u), lime cubes raised half a unit
+    put(m, GREY_D)
+    paint(m & (DX >= 3.8) & (DX < 6.6), GREY)
+    paint(m & (DX >= 6.6) & (DX < 9.4) & (Z > SZ + 1), GREY_L)
+    paint(m & (DX >= 9.4) & (DX < 12.2), TEAL_D)
+    paint(m & (DX >= 9.4) & (DX < 12.2) & (RR > 10.5) & (np.floor(Z / 2) % 2 == 0), TEAL)
+    face_ = m & (DX >= HS - 1.0)
+    paint(face_ & (RR >= 9.4) & (RR < 12.8), hx("#b7acbb"))
+    paint(face_ & (RR >= 12.8), GREY)
+    paint(face_ & (RR < 9.4) & (RR >= 8.0), TEAL_D)
+    paint(face_ & (RR >= 9.4) & (RR < 12.8) & (ANG > -170) & (ANG < 30) & (RR < 11.4), hx("#cfc3d2"))
+shell()
+# eight-ish armour plates: five bolted plates and four lime light strips, one cube proud of the ring
+def plate(by, bz, a0=-3.4, a1=3.8, w=2.8):
+    r0 = np.hypot(by - SY, bz - SZ); a1 = min(a1, R + .1 - r0)
+    for sgn in (-1, 1):
+        yy = by if sgn == -1 else 2 * SY - by
+        ay, az = yy - SY, bz - SZ; nrm = np.hypot(ay, az); ay, az = ay / nrm, az / nrm
+        a = (Y - SY) * ay + (Z - SZ) * az; t = -(Y - SY) * az + (Z - SZ) * ay
+        side = (SGN == sgn) & (Z > 3)
+        pm = side & (a >= r0 + a0) & (a <= r0 + a1) & (np.abs(t) <= w) & (DX <= HS + 1.5) & (DX >= HS - 1.0)
+        put(pm, GREY); paint(pm & (DX > HS + 0.4), GREY_L)
+        edge = pm & ((np.abs(t) >= w - .5) | (a >= r0 + a1 - .5) | (a <= r0 + a0 + .5)); paint(edge, GREY_D); paint(edge & (DX > HS + 1.0), GREY)
+        d = np.hypot(a - r0, t); bm = side & (d <= 1.6) & (DX >= HS - 0.5) & (DX <= HS + 2.6 - 0.8 * (d / 1.6) ** 2)
+        put(bm, BOLT); paint(bm & (DX >= HS + 1.6) & (d <= 0.6), hx("#4a4650")); paint(bm & (d > 1.2), BOLT_D)
+for p_ in [(25.9, 25.9), (17.3, 20.0), (38.0, 20.0), (20.5, 10.2), (39.1, 11.4)]: plate(*p_)
+def lime_panel(by, bz, w, h):
+    for sgn in (-1, 1):
+        yy = by if sgn == -1 else 2 * SY - by
+        pm = (np.abs(Y - yy) <= w / 2) & (np.abs(Z - bz) <= h / 2) & (SGN == sgn) & (DX >= HS - 1.0) & (DX <= HS + .5) & (RR > 9.5) & (RR <= R)
+        put(pm, LIME); paint(pm & (np.abs(Y - yy) <= w / 2 - .5) & (np.abs(Z - bz) <= h / 2 - .5) & (DX > HS - .4), LIME_P)
+for p_ in [(34.1, 27.7, 2.6, 1.8), (39.4, 15.9, 1.4, 4.2), (28.6, 7.3, 5.0, 1.8), (17.7, 25.9, 1.8, 1.8)]: lime_panel(*p_)
 SPI = [   # reference disc read at half-unit cubes: y = 17.28 + .5 (i + 2), z = 24 - .5 j.  D dark rim, T teal, c light teal, L lime
     ".................DDDDDDDD...........",
     ".........DDDDDDDDDDDDDDTDDD.........",
@@ -169,79 +193,64 @@ def spiral():
         i = np.floor((ym - 17.28) / 0.5).astype(int) - 2; j = np.floor((24.0 - Z) / 0.5).astype(int)
         ok = (i >= 0) & (i < SPA.shape[1]) & (j >= 0) & (j < SPA.shape[0])
         ch = np.full(X.shape, ".", dtype="<U1"); ch[ok] = SPA[j[ok], i[ok]]
-        disc = ok & (ch != ".") & (np.sign(X - CX) == sgn)
+        disc = ok & (ch != ".") & (SGN == sgn)
         occ[disc & (DX > HS - 1.6)] = False
-        for c, col in (("D", TEAL_D), ("T", TEAL), ("c", hx("#27c4c4")), ("L", LIME)):
+        for c, col in (("D", TEAL_D), ("T", TEAL), ("c", TEAL_L), ("L", LIME)):
             put(disc & (ch == c) & (DX >= HS - 2.6) & (DX <= HS - 1.6), col)
         put(disc & (ch == "L") & (DX > HS - 1.6) & (DX <= HS - 1.0), LIME)
+        # glowing centre of the spiral
+        cen = disc & (ch == "L") & (np.hypot(Y - (SY - 0.0), Z - SZ) < 2.2) & (DX > HS - 1.6)
+        paint(cen, LIME_P)
 spiral()
 
-# plates with bolts
-def plate(by, bz, a0=-3.0, a1=3.5, w=2.3):
-    ddy, ddz = by - SY, bz - SZ; r0 = np.hypot(ddy, ddz); a1 = min(a1, R + .1 - r0); uy, uz = ddy / r0, ddz / r0
-    for sgn in (-1, 1):
-        yy = by if sgn == -1 else 2 * SY - by
-        ay, az = (yy - SY), (bz - SZ)
-        ay, az = ay / np.hypot(ay, az), az / np.hypot(ay, az)
-        a = (Y - SY) * ay + (Z - SZ) * az; t = -(Y - SY) * az + (Z - SZ) * ay
-        pm = (a >= r0 + a0) & (a <= r0 + a1) & (np.abs(t) <= w) & (np.abs(X - CX) <= HS + 1.0) & (np.sign(X - CX) == sgn) & (RR <= R + .5) & (Z > 3)
-        put(pm & (np.abs(X - CX) >= HS - 1.0) | pm & (np.abs(X - CX) <= HS + 1.5) & (np.abs(X - CX) >= HS - 1.0), STEEL_L)
-        # raise: add cells outward
-        outer = (a >= r0 + a0) & (a <= r0 + a1) & (np.abs(t) <= w) & (np.sign(X - CX) == sgn) & (np.abs(X - CX) <= HS + 1.0) & (np.abs(X - CX) >= HS - 1.5) & (Z > 3)
-        put(outer, STEEL_L); paint(outer & (np.abs(t) >= w - .6), STEEL)
-        bolt = (np.hypot(a - r0, t) <= 1.5) & (np.sign(X - CX) == sgn) & (np.abs(X - CX) <= HS + 1.5) & (np.abs(X - CX) >= HS - 1.0)
-        put(bolt & (np.abs(X - CX) >= HS + 0.4) | bolt & (np.abs(X - CX) >= HS - 1.0), BOLT)
-        paint(bolt & (np.hypot(a - r0, t) <= .6), BOLT_D)
-for p in [(25.9, 25.9), (17.3, 20.0), (38.0, 20.0), (20.5, 10.2), (39.1, 11.4)]: plate(*p)
-# lime light panels on the side rim
-def lime_panel(by, bz, w, h):
-    for sgn in (-1, 1):
-        yy = by if sgn == -1 else 2 * SY - by
-        pm = (np.abs(Y - yy) <= w / 2) & (np.abs(Z - bz) <= h / 2) & (np.sign(X - CX) == sgn) & (np.abs(X - CX) >= HS - 1.0) & occ & (RR > 9.5)
-        paint(pm, LIME)
-for p in [(34.1, 27.7, 2.4, 1.6), (39.1, 15.9, 1.2, 4.0), (28.6, 7.7, 5.0, 1.6), (17.7, 25.9, 1.6, 1.6)]: lime_panel(*p)
-
-# belt (rear/top/front strap) with lime strips, crossbars
+# belt over the shell (rear, top, front strap) with lime strips and crossbars
 def belt():
-    ring = (np.abs(X - CX) <= 3.8) & (RR <= R + .6) & (RR >= R - 3.0) & (Z > 3)
-    put(ring, STEEL)
-    paint(ring & (np.abs(X - CX) >= 2.2), STEEL_D)
+    ring = (DX <= 3.8) & (RR <= R + .6) & (RR >= R - 3.0) & (Z > 3)
+    put(ring, GREY); paint(ring & (DX >= 2.2), GREY_D)
     rear = (Y > SY + 2)
     for z0, z1 in [(22.3, 28.6), (8.6, 16.4)]:
-        paint(ring & rear & (Z >= z0) & (Z < z1) & (np.abs(X - CX) < 2.2) & (RR > R - 2.2), LIME)
+        lm = ring & rear & (Z >= z0) & (Z < z1) & (DX < 2.2) & (RR > R - 2.2)
+        paint(lm, LIME); paint(lm & (DX < 0.8), LIME_P)
     for z0, z1, hw_ in [(28.2, 31.1, 4.7), (17.3, 21.8, 7.3), (5.5, 9.5, 4.5)]:
-        pm = (np.abs(X - CX) <= hw_) & (Z >= z0) & (Z < z1) & (Y > SY) & (RR <= R + .9) & (RR >= R - 2.0)
-        put(pm, STEEL_L); paint(pm & ((Z < z0 + .6) | (np.abs(X - CX) > hw_ - .6)), STEEL)
+        pm = (DX <= hw_) & (Z >= z0) & (Z < z1) & (Y > SY) & (RR <= R + .9) & (RR >= R - 2.0)
+        put(pm, GREY_L); paint(pm & ((Z < z0 + .6) | (DX > hw_ - .6)), GREY)
     for bx, bz in [(CX - 3.4, 19.5), (CX + 3.4, 19.5), (CX - 1.8, 7.5), (CX + 1.8, 7.5)]:
         bm = (np.hypot(X - bx, Z - bz) <= 1.0) & (Y > SY) & (RR <= R + 1.4) & (RR >= R - .4)
-        put(bm, BOLT)
+        put(bm, BOLT); paint(bm & (np.hypot(X - bx, Z - bz) <= .4) & (RR > R + .6), hx("#4a4650"))
 belt()
-
-# front straps on the shell shoulders (seen above the head in the front view)
 def straps():
     for sgn in (-1, 1):
-        pm = (np.sign(X - CX) == sgn) & (DX >= 3.8) & (DX <= 12.5) & (Z >= 20.0 + 0.0 * DX) & (Z < 23.6) & (Y > SY - 14.6) & (Y < SY - 10.5) & (RR <= R + .6) & (RR >= R - 2.4)
-        put(pm, hx("#7d7c96")); paint(pm & (Z >= 22.8), STEEL_L); paint(pm & (Z < 20.8), STEEL_D)
+        pm = (SGN == sgn) & (DX >= 3.8) & (DX <= 12.5) & (Z >= 20.0) & (Z < 23.6) & (Y > SY - 14.6) & (Y < SY - 10.5) & (RR <= R + .6) & (RR >= R - 2.4)
+        put(pm, GREY); paint(pm & (Z >= 22.8), GREY_L); paint(pm & (Z < 20.8), GREY_D)
 straps()
 
-# cap + beacon
+# turret on top: three stepped rings with a teal band, stem and beacon
 def cap():
     cy = 23.2
-    low = (np.abs((X - CX) / 5.7) ** 2.4 + np.abs((Y - cy) / 7.3) ** 2.4 <= 1) & (Z >= 30.7) & (Z < 33.8)
-    put(low, STEEL_L); paint(low & (Z < 32.0), STEEL); paint(low & (Z < 31.8) & (Z >= 30.9) & (np.abs(X - CX) < 3.2), TEAL)
-    paint(low & (Z >= 33.0), STEEL_L)
-    up = (np.abs((X - CX) / 3.4) ** 2.2 + np.abs((Y - cy) / 3.4) ** 2.2 <= 1) & (Z >= 33.8) & (Z < 35.6)
-    put(up, STEEL_D)
-    put((np.abs(X - CX) <= .75) & (np.abs(Y - cy) <= .75) & (Z >= 35.6) & (Z < 38.0), hx("#5fc84b"))
-    bm = (np.abs(X - CX) <= 2.0) & (np.abs(Y - cy) <= 2.0) & (Z >= 38.0) & (Z < 41.8)
+    r1 = np.abs((X - CX) / 5.7) ** 2.4 + np.abs((Y - cy) / 7.3) ** 2.4
+    low = (r1 <= 1) & (Z >= 30.7) & (Z < 32.4)
+    put(low, GREY); paint(low & (Z >= 31.9), GREY_L); paint(low & (r1 > .62) & (Z >= 31.0) & (Z < 31.9), TEAL)
+    r2 = np.abs((X - CX) / 4.4) ** 2.3 + np.abs((Y - cy) / 5.4) ** 2.3
+    mid = (r2 <= 1) & (Z >= 32.4) & (Z < 34.0)
+    put(mid, GREY_L); paint(mid & (Z < 33.0), GREY)
+    r3 = np.abs((X - CX) / 3.0) ** 2.2 + np.abs((Y - cy) / 3.2) ** 2.2
+    up = (r3 <= 1) & (Z >= 34.0) & (Z < 35.6)
+    put(up, GREY_D); paint(up & (Z >= 35.0), GREY)
+    put((DX <= .75) & (np.abs(Y - cy) <= .75) & (Z >= 35.6) & (Z < 38.0), hx("#5fc84b"))
+    bm = (DX <= 2.0) & (np.abs(Y - cy) <= 2.0) & (Z >= 38.0) & (Z < 41.8)
     put(bm, LIME)
     for sx_ in (-1, 1):
         paint(bm & (np.abs(Z - 39.9) <= .8) & (np.abs(Y - cy) <= .8) & (sx_ * (X - CX) >= 1.5), LIME_P)
-        paint(bm & (np.abs(Z - 39.9) <= .8) & (np.abs(X - CX) <= .8) & (sx_ * (Y - cy) >= 1.5), LIME_P)
+        paint(bm & (np.abs(Z - 39.9) <= .8) & (DX <= .8) & (sx_ * (Y - cy) >= 1.5), LIME_P)
 cap()
 
 # ---------------------------------------------------------------- finish: shading noise, export
 rng = np.random.RandomState(3)
+for base, alts in ((MINT, [(MINT_D, .06), (hx("#90e19c"), .28)]), (MINT_L, [(hx("#a5ecab"), .30), (hx("#8ee59b"), .12)])):
+    hit = occ & (rgb == base).all(-1); r_ = rng.rand(*occ.shape); lo = 0
+    for col, pr in alts:
+        rgb[hit & (r_ >= lo) & (r_ < lo + pr)] = col; lo += pr
+hit = occ & ((rgb == CREAM).all(-1)); r_ = rng.rand(*occ.shape); rgb[hit & (r_ < .18)] = hx("#f0cf99")
 n = (rng.rand(*occ.shape) - .5) * 8
 rgb = np.clip(rgb.astype(float) + n[..., None], 0, 255).astype(np.uint8)
 # arrays as [z(top row first), x, y]
