@@ -1,0 +1,63 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "F4F1E8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Puffpuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "floatR",
+    "hex": "F4F1E8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Puffpuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "leafL",
+    "hex": "4E9E3C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Puffpuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "leafR",
+    "hex": "4E9E3C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Puffpuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "seeds",
+    "hex": "F4F1E8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Puffpuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "FacePlate",
+    "hex": "F4F1E8",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Puffpuff_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

@@ -1,0 +1,129 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "4B3D8F",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "Glow",
+    "hex": "AEB8FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 3,
+    "name": "aura",
+    "hex": "AEB8FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "breathL",
+    "hex": "1E1A47",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "chain",
+    "hex": "E6EDFA",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "earL",
+    "hex": "4B3D8F",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "earR",
+    "hex": "4B3D8F",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 8,
+    "name": "halo",
+    "hex": "1E1A47",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 9,
+    "name": "mane",
+    "hex": "1E1A47",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 10,
+    "name": "phases",
+    "hex": "1E1A47",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 11,
+    "name": "stars",
+    "hex": "AEB8FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 12,
+    "name": "tail",
+    "hex": "4B3D8F",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 13,
+    "name": "FacePlate",
+    "hex": "4B3D8F",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Fenripup_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

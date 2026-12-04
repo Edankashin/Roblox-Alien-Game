@@ -1,0 +1,129 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "6B4EC2",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Nebulyn_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "Glow",
+    "hex": "FFF3B0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 3,
+    "name": "comet",
+    "hex": "FFF3B0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 4,
+    "name": "fallenR",
+    "hex": "FFF3B0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 5,
+    "name": "orbiters",
+    "hex": "FFD98A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Nebulyn_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "planetL",
+    "hex": "E66BD2",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Nebulyn_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "puffL",
+    "hex": "6B4EC2",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Nebulyn_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 8,
+    "name": "rings",
+    "hex": "2E2166",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Nebulyn_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 9,
+    "name": "starL",
+    "hex": "FFF3B0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 10,
+    "name": "starR",
+    "hex": "FFF3B0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 11,
+    "name": "tailR",
+    "hex": "6B4EC2",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Nebulyn_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 12,
+    "name": "twinkleR",
+    "hex": "FFF3B0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 13,
+    "name": "twinkle2R",
+    "hex": "FFF3B0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 14,
+    "name": "FacePlate",
+    "hex": "6B4EC2",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Nebulyn_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

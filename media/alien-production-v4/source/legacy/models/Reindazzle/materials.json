@@ -1,0 +1,99 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "A8805A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Reindazzle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "Glow",
+    "hex": "E0202C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 3,
+    "name": "chimeL",
+    "hex": "A8E4FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Reindazzle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "chimeR",
+    "hex": "A8E4FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Reindazzle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "earL",
+    "hex": "A8805A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Reindazzle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "earR",
+    "hex": "A8805A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Reindazzle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "lanterns",
+    "hex": "E0202C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Reindazzle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 8,
+    "name": "noseL",
+    "hex": "E0202C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 9,
+    "name": "tail",
+    "hex": "A8E4FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Reindazzle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 10,
+    "name": "FacePlate",
+    "hex": "A8805A",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Reindazzle_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

@@ -1,0 +1,118 @@
+{
+  "status": "provisional reconstructed geometry; not owner approved",
+  "grid_studs_proposed": 0.125,
+  "axis": "Z up, front -Y",
+  "voxel_bounds": {
+    "min": [
+      -13,
+      -10,
+      -1
+    ],
+    "max": [
+      13,
+      12,
+      24
+    ]
+  },
+  "cells": 3083,
+  "triangles": 8032,
+  "components": [
+    "body",
+    "spine_07",
+    "spine_29",
+    "spine_06",
+    "spine_08",
+    "spine_30",
+    "spine_15",
+    "spine_14",
+    "spine_28",
+    "spine_05",
+    "foot_1",
+    "spine_20",
+    "spine_19",
+    "foot_3",
+    "spine_13",
+    "spine_31",
+    "face",
+    "spine_24",
+    "spine_04",
+    "spine_21",
+    "spine_18",
+    "spine_27",
+    "spine_12",
+    "spine_23",
+    "spine_32",
+    "spine_03",
+    "foot_2",
+    "spine_22",
+    "spine_17",
+    "foot_4",
+    "spine_26",
+    "spine_11",
+    "spine_33",
+    "spine_16",
+    "spine_02",
+    "spine_09",
+    "spine_25",
+    "spine_10",
+    "spine_01"
+  ],
+  "palette_rgb": {
+    "plum": [
+      88,
+      32,
+      85
+    ],
+    "plum_light": [
+      122,
+      46,
+      102
+    ],
+    "deep": [
+      50,
+      22,
+      55
+    ],
+    "red": [
+      202,
+      45,
+      47
+    ],
+    "orange": [
+      247,
+      95,
+      24
+    ],
+    "gold": [
+      255,
+      170,
+      30
+    ],
+    "yellow": [
+      255,
+      225,
+      66
+    ],
+    "eye": [
+      255,
+      194,
+      44
+    ],
+    "eye_core": [
+      255,
+      239,
+      137
+    ],
+    "mouth": [
+      52,
+      18,
+      49
+    ],
+    "foot": [
+      64,
+      24,
+      68
+    ]
+  },
+  "notes": "Geometry render angles and components derived from same occupied-cell set. Core color and spine placement inferred from low-resolution original. No rig, collision or animation verified."
+}

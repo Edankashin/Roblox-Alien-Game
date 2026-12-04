@@ -1,0 +1,63 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "FFC83D",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Buzzlebee_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "antenna",
+    "hex": "FF6B9A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Buzzlebee_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "stinger",
+    "hex": "4A2F1F",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Buzzlebee_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "wingL",
+    "hex": "FF6B9A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Buzzlebee_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "wingR",
+    "hex": "FF6B9A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Buzzlebee_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "FacePlate",
+    "hex": "FFC83D",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Buzzlebee_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

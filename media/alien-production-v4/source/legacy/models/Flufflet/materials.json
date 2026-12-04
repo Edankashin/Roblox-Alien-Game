@@ -1,0 +1,63 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "F2F6FA",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flufflet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "ball",
+    "hex": "9CC3E0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flufflet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "earL",
+    "hex": "F0614A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flufflet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "earR",
+    "hex": "F0614A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flufflet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "scarfR",
+    "hex": "9CC3E0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flufflet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "FacePlate",
+    "hex": "F2F6FA",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flufflet_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

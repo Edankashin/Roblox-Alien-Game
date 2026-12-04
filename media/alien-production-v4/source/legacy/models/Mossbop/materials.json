@@ -1,0 +1,43 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "6CCB5F",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Mossbop_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "floatR",
+    "hex": "FFD45C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Mossbop_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "sproutR",
+    "hex": "FFD45C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Mossbop_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "FacePlate",
+    "hex": "6CCB5F",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Mossbop_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

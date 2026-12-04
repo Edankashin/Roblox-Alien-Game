@@ -1,0 +1,109 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "4F9BD8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Frostfang_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "Glow",
+    "hex": "2ED3F7",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 3,
+    "name": "crownL",
+    "hex": "2ED3F7",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 4,
+    "name": "earL",
+    "hex": "4F9BD8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Frostfang_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "earR",
+    "hex": "4F9BD8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Frostfang_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "flurry",
+    "hex": "22406B",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Frostfang_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "pawL",
+    "hex": "F2F7FB",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Frostfang_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 8,
+    "name": "pawR",
+    "hex": "F2F7FB",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Frostfang_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 9,
+    "name": "ruff",
+    "hex": "22406B",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Frostfang_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 10,
+    "name": "tailR",
+    "hex": "4F9BD8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Frostfang_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 11,
+    "name": "FacePlate",
+    "hex": "4F9BD8",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Frostfang_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

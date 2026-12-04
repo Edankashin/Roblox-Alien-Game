@@ -1,0 +1,63 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "B4A9E6",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snowbun_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "earL",
+    "hex": "B4A9E6",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snowbun_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "earR",
+    "hex": "B4A9E6",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snowbun_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "nose",
+    "hex": "F0407F",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snowbun_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "tail",
+    "hex": "CFE2F3",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snowbun_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "FacePlate",
+    "hex": "B4A9E6",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snowbun_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

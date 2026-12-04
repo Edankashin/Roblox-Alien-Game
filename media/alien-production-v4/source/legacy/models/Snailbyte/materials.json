@@ -1,0 +1,53 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "9FD9A6",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snailbyte_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "dishR",
+    "hex": "C9803E",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snailbyte_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "feelerL",
+    "hex": "9FD9A6",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snailbyte_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "feelerR",
+    "hex": "9FD9A6",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snailbyte_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "FacePlate",
+    "hex": "9FD9A6",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Snailbyte_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

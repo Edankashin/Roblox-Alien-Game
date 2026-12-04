@@ -1,0 +1,73 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "E8713A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Toastoad_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "belly",
+    "hex": "FFC94D",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Toastoad_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "bumpL",
+    "hex": "E8713A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Toastoad_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "bumpR",
+    "hex": "E8713A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Toastoad_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "pebbleR",
+    "hex": "6E4A3C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Toastoad_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "stoneL",
+    "hex": "6E4A3C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Toastoad_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "FacePlate",
+    "hex": "E8713A",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Toastoad_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

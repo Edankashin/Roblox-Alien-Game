@@ -1,0 +1,63 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "F5EDE0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Kettlepuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "floatR",
+    "hex": "F5EDE0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Kettlepuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "handle",
+    "hex": "C8743A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Kettlepuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "lid",
+    "hex": "C8743A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Kettlepuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "wispR",
+    "hex": "F5EDE0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Kettlepuff_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "FacePlate",
+    "hex": "F5EDE0",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Kettlepuff_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

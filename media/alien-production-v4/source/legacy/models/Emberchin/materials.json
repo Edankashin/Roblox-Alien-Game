@@ -1,0 +1,73 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "73365A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Emberchin_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "cinderR",
+    "hex": "FF8C2E",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Emberchin_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "ember",
+    "hex": "FF8C2E",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Emberchin_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "pool",
+    "hex": "C8DCE4",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Emberchin_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "quillL",
+    "hex": "FF8C2E",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Emberchin_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "quillR",
+    "hex": "FF8C2E",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Emberchin_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "FacePlate",
+    "hex": "73365A",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Emberchin_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

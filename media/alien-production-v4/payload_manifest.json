@@ -1,0 +1,3083 @@
+{
+  "roster_count": 46,
+  "archives": [
+    "Catch-an-Alien-v4-00-Control.zip",
+    "Catch-an-Alien-v4-01-Visuals.zip",
+    "Catch-an-Alien-v4-02-Visuals.zip",
+    "Catch-an-Alien-v4-03-Visuals.zip",
+    "Catch-an-Alien-v4-04-Visuals.zip",
+    "Catch-an-Alien-v4-05-Visuals.zip"
+  ],
+  "files": [
+    {
+      "path": "ALL_46_ANIMATION_VFX.md",
+      "bytes": 28385,
+      "sha256": "c63376f8a9aeaf5d9186459c2e7e7ec9c43e05dfb2e870776dc8f5fd0af02d01"
+    },
+    {
+      "path": "COLLECTION_AND_SHIP_FEATURES.md",
+      "bytes": 8020,
+      "sha256": "18056ecc278815abe3f1dd23cfbcb474e97add548b1afaeadf29c5cae3dcb3ec"
+    },
+    {
+      "path": "FILE_CHECKLIST.md",
+      "bytes": 1602,
+      "sha256": "102b7d2dffd7ead6fb8f8f9f297b8a0a125eb827f7b3d449b72124ab43f76dec"
+    },
+    {
+      "path": "MASTER_CLAUDE_CODE_PROMPT.md",
+      "bytes": 20344,
+      "sha256": "40d5e8afb30bd2400bcc5d7ed2b8b1ca99871ef26e90a506941f122c944bb0e6"
+    },
+    {
+      "path": "READ_FIRST.md",
+      "bytes": 1368,
+      "sha256": "2965784eafb46be981fad161376dcb7b09850ef93557caee35bc99dba069f036"
+    },
+    {
+      "path": "aliens/Alora/PROPOSAL.md",
+      "bytes": 2659,
+      "sha256": "291aa88d38848bc85204c81b6d996a22a8f73540c0fea074f8c07e649ce9aebf"
+    },
+    {
+      "path": "aliens/Alora/approved_source.png",
+      "bytes": 2280038,
+      "sha256": "16b4eb8f7dff1379429bbcc9da25fb260e9fc1c2f18343153ca86739bfe07941"
+    },
+    {
+      "path": "aliens/Alora/candidate_board.png",
+      "bytes": 2186171,
+      "sha256": "6f2af30c824efcbacf9cc63fb8430091c8e5538ca37e415a18d3391a47be0095"
+    },
+    {
+      "path": "aliens/Atlas/PROPOSAL.md",
+      "bytes": 2106,
+      "sha256": "c22618e2cd467646f3529d069b563ad7f5767c36c9319bb9d8a44afb1d218a19"
+    },
+    {
+      "path": "aliens/Atlas/approved_source.png",
+      "bytes": 244238,
+      "sha256": "fcdb198ec8507c6c10aefd064d55be36896c970ce5825e721b3eedbe4d2b42a5"
+    },
+    {
+      "path": "aliens/Atlas/candidate_board.png",
+      "bytes": 2157472,
+      "sha256": "39ada06526b9d0ac7601214397b100f747189a317b0b93b4dfbf9ec15101663f"
+    },
+    {
+      "path": "aliens/Bert/PROPOSAL.md",
+      "bytes": 2298,
+      "sha256": "aea9f957bc4962a8f85da3b421a644d19c01bccfeafdd6e6ebfaf823a620413a"
+    },
+    {
+      "path": "aliens/Bert/approved_source.png",
+      "bytes": 79819,
+      "sha256": "1f8f0ee48db9482b48cdc2f8a1e5e8968a413cc5c15e9b88b9a0fdb1d3bb9366"
+    },
+    {
+      "path": "aliens/Bert/candidate_board.png",
+      "bytes": 1693428,
+      "sha256": "0f3c4203df8145e6d561c8869ac8386a7e8358c5a9153be28378435d5594b151"
+    },
+    {
+      "path": "aliens/Bix/PROPOSAL.md",
+      "bytes": 2282,
+      "sha256": "cfa9f7e5ec31fa8d8b4ab27e00c42b303a8abe77510a03b8b50f6d6ba97b4f48"
+    },
+    {
+      "path": "aliens/Bix/approved_source.png",
+      "bytes": 105759,
+      "sha256": "54a7355c53328154b0ae0e8a0a192ebff3fc81aa8ea4bac1c637dd6e32553e03"
+    },
+    {
+      "path": "aliens/Bix/candidate_board.png",
+      "bytes": 1666008,
+      "sha256": "15ad21a7d2923e1259cf4174715ac57c5b5c15ee90db3a9414b1063dd4c97184"
+    },
+    {
+      "path": "aliens/Bob/PROPOSAL.md",
+      "bytes": 2061,
+      "sha256": "4eda8cf452c0992fa60c013f19e6abd42857c7d0f2c34678475b0b6d5d1fe157"
+    },
+    {
+      "path": "aliens/Bob/approved_source.png",
+      "bytes": 2026041,
+      "sha256": "725c0a60e39e0c463940db9a91ca02baff7a94c503cc99fe6d96e69aba5f59ce"
+    },
+    {
+      "path": "aliens/Bob/candidate_board.png",
+      "bytes": 1969567,
+      "sha256": "2c6c84703140e2e50679180b05923df140faea7e3ea8f2f6ddacd69e3b94524f"
+    },
+    {
+      "path": "aliens/Boo/PROPOSAL.md",
+      "bytes": 2888,
+      "sha256": "8b83e1f314bbdb3b937ed5c42d767d68a3d08d62e4c33208be46951ed88e6276"
+    },
+    {
+      "path": "aliens/Boo/approved_source.png",
+      "bytes": 98945,
+      "sha256": "e5494af72c22b09383e18238a4419fa24b4c9b53de807093ef54faca61ed5164"
+    },
+    {
+      "path": "aliens/Boo/candidate_board.png",
+      "bytes": 1856419,
+      "sha256": "fbe36162785e684e56619901bb2c04817b3c458ecd21a2906700d51ffb19734e"
+    },
+    {
+      "path": "aliens/Boris/PROPOSAL.md",
+      "bytes": 2312,
+      "sha256": "dd2e910b68135e548be07d2b6addf2579c49a04c01fc8a66e04219fa646dcdd6"
+    },
+    {
+      "path": "aliens/Boris/approved_source.png",
+      "bytes": 100237,
+      "sha256": "86bae03fbd34f23d137e667afe2641b5e8b951ebb7f014f6e395c4b85f8d396b"
+    },
+    {
+      "path": "aliens/Boris/candidate_board.png",
+      "bytes": 1743585,
+      "sha256": "89de240f1fa59f4f2b168b1b4aa630ded20d910d73bb44b17c80b3e9b617226e"
+    },
+    {
+      "path": "aliens/Clod/PROPOSAL.md",
+      "bytes": 2224,
+      "sha256": "8588467f04aacb72d545b30b7283a1a34166468de70c483cc685f82a7b4046c7"
+    },
+    {
+      "path": "aliens/Clod/approved_source.png",
+      "bytes": 2078611,
+      "sha256": "e13d1667b23edcde39cb8a580b5c5033faa0a392f2dfa8003b0515f38d39c01e"
+    },
+    {
+      "path": "aliens/Clod/candidate_board.png",
+      "bytes": 2005407,
+      "sha256": "7ce9d5a7d8dd55487804d858871dd578e2194ee8b18c7a57f5c679418a8a4e98"
+    },
+    {
+      "path": "aliens/Doug/PROPOSAL.md",
+      "bytes": 2197,
+      "sha256": "9a935707118bdb982d33759ca379f634f047f069304e3d9adaec5ec48d189d9c"
+    },
+    {
+      "path": "aliens/Doug/approved_source.png",
+      "bytes": 81943,
+      "sha256": "8fad4e85edb75fccfc9c5ec4a7c4fd1a6a7f2fc016e01001ebab995f19a61757"
+    },
+    {
+      "path": "aliens/Doug/candidate_board.png",
+      "bytes": 1505206,
+      "sha256": "8636080b639b01e77fbe876bd3dd307dbc7beeed1181ff3549f4ada60c5d2fec"
+    },
+    {
+      "path": "aliens/Drip/PROPOSAL.md",
+      "bytes": 2231,
+      "sha256": "66c3150131b2ff15adc01d3b46fa3d6d38282b6e9b7bec5e8f3103f34969e40d"
+    },
+    {
+      "path": "aliens/Drip/approved_source.png",
+      "bytes": 78735,
+      "sha256": "891fb6025faaf1654661fcbecc5fd4db44ab88ebffb816940fe6b95da9ff6338"
+    },
+    {
+      "path": "aliens/Drip/candidate_board.png",
+      "bytes": 1740182,
+      "sha256": "139dd5a0a611df9ecdaa0bf62c41a6717741f992ce81f033ae47d23904eddb89"
+    },
+    {
+      "path": "aliens/Ezekiel/PROPOSAL.md",
+      "bytes": 2743,
+      "sha256": "577150bc0843265e48b8f588fc61f3dff19eeeb7532dd46cc118b0accc1ffbd9"
+    },
+    {
+      "path": "aliens/Ezekiel/approved_source.png",
+      "bytes": 86895,
+      "sha256": "e9b7ae2c3b69b3a213b34d85b7804b2bd4a7cd0e97ae2110a4de713445314a56"
+    },
+    {
+      "path": "aliens/Ezekiel/candidate_board.png",
+      "bytes": 2139373,
+      "sha256": "83acf6428460f099e5d010154c157d4507e512defbae315643120e1b2dd1dc15"
+    },
+    {
+      "path": "aliens/Fenrir/PROPOSAL.md",
+      "bytes": 3249,
+      "sha256": "5fa2afe6656827d81372094a3e61b394932d72d5ebc9fd4057134ea8bb999a2e"
+    },
+    {
+      "path": "aliens/Fenrir/approved_source.png",
+      "bytes": 97493,
+      "sha256": "e472ca92a3a423ea9f19d5cb5624cdd3280504917bd825bea57c0188ae16bfdd"
+    },
+    {
+      "path": "aliens/Fenrir/candidate_board.png",
+      "bytes": 2149447,
+      "sha256": "24e8066b73afb9b22e6be81ddfa61e747c5d4c00daf566b1dfd2ad67010e90a4"
+    },
+    {
+      "path": "aliens/Fidget/PROPOSAL.md",
+      "bytes": 2302,
+      "sha256": "af53308b6bed517a1cb0498c6b57d0c363a55b050b002245d975060a1c2bafa6"
+    },
+    {
+      "path": "aliens/Fidget/approved_source.png",
+      "bytes": 84306,
+      "sha256": "ba4bc0a412337e68e80a42af80d88fc70ec052c413fcfe36fd2a37fdc4f81143"
+    },
+    {
+      "path": "aliens/Fidget/candidate_board.png",
+      "bytes": 1577245,
+      "sha256": "12bea498f410a7e78a4c35fff270191168f2767cbfa9672012c753ecda84628e"
+    },
+    {
+      "path": "aliens/Floe/PROPOSAL.md",
+      "bytes": 2549,
+      "sha256": "a8d7b31ab9c502d3dc42c2957438f74455738299ef2f2d71de5940fb14855634"
+    },
+    {
+      "path": "aliens/Floe/approved_source.png",
+      "bytes": 85962,
+      "sha256": "b50ad67a584721e632885ea456dbe21512c3db68ab35ce2f683aec4193628853"
+    },
+    {
+      "path": "aliens/Floe/candidate_board.png",
+      "bytes": 1631986,
+      "sha256": "ef0010b4d526fc2fc22747d49d1bff7cea6556bec12b2972623201e5f9943802"
+    },
+    {
+      "path": "aliens/Gloop/PROPOSAL.md",
+      "bytes": 2252,
+      "sha256": "80403c5c9317609f0db7e807f50b55daa1dff4d76322a013185166f0abfa25b7"
+    },
+    {
+      "path": "aliens/Gloop/approved_source.png",
+      "bytes": 100522,
+      "sha256": "74ec2e1711a79b327d7eeaa07a137eeae804d4117b7ea7eb0e48b4b10fed2c2b"
+    },
+    {
+      "path": "aliens/Gloop/candidate_board.png",
+      "bytes": 1876820,
+      "sha256": "de03716b09a5b8c605cc7160dd11f1fc6631b8ed9b051077c43b7daaaf7dab60"
+    },
+    {
+      "path": "aliens/Gus/PROPOSAL.md",
+      "bytes": 2324,
+      "sha256": "18e7f761272ad8889c24fc33440766e8ecee523f6b2455087b5d9c8427b2e8e6"
+    },
+    {
+      "path": "aliens/Gus/approved_source.png",
+      "bytes": 2174907,
+      "sha256": "ab7ad6a5ed64390e6d505bcc9c019bcbacb89f8d905a40a6fef36afcddbfa598"
+    },
+    {
+      "path": "aliens/Gus/candidate_board.png",
+      "bytes": 2062568,
+      "sha256": "200a3768a164346943e2b6376fd6fccdf17a9aca1592280fd774d3036ddf088c"
+    },
+    {
+      "path": "aliens/Iris/PROPOSAL.md",
+      "bytes": 2525,
+      "sha256": "389753a1895341b373bf3a3fd63e757a68010c742718ee271aac754f27920013"
+    },
+    {
+      "path": "aliens/Iris/approved_source.png",
+      "bytes": 2272470,
+      "sha256": "861f2ce50fa1ee303381aa60847cd32b8105b296b7e3850373e2285d03a09bfa"
+    },
+    {
+      "path": "aliens/Iris/candidate_board.png",
+      "bytes": 2250684,
+      "sha256": "ad4fbfa53be9db067d27be07a36c4381fdc1fea3b4a419bfcb962967b9752c2c"
+    },
+    {
+      "path": "aliens/Kenshi/PROPOSAL.md",
+      "bytes": 2079,
+      "sha256": "ef534f9521ff37b45428e2cbec725958b4b40cf3121f88cf058069e428404791"
+    },
+    {
+      "path": "aliens/Kenshi/approved_source.png",
+      "bytes": 2171573,
+      "sha256": "856201ea723da87e21e073a0bc945d5af09845f6ad7f8d16630049c632058b95"
+    },
+    {
+      "path": "aliens/Kenshi/candidate_board.png",
+      "bytes": 2121984,
+      "sha256": "ffb5dc7abd054ddb5b1046be404b38d19aff59de17f1c36f6d1c28faf59ab23a"
+    },
+    {
+      "path": "aliens/Kevin/PROPOSAL.md",
+      "bytes": 2101,
+      "sha256": "2ba6436ead4baaafaedeec67f6ebcdf5a9712040467c9ad08a30615d0383cf9b"
+    },
+    {
+      "path": "aliens/Kevin/approved_source.png",
+      "bytes": 197712,
+      "sha256": "80243786559dca7b7d4ab2c8c67a5c45a6fc51ef8091bf534e2aac8e0f2efcb5"
+    },
+    {
+      "path": "aliens/Kevin/candidate_board.png",
+      "bytes": 1943419,
+      "sha256": "a5ae800344c50227640d0e2e039b3b77ba0db39057a5a048e309bbf7a674e247"
+    },
+    {
+      "path": "aliens/Kip/PROPOSAL.md",
+      "bytes": 2186,
+      "sha256": "245b2f8ebd413f8dca307bdc8a4c3519483c6405d94aba1ff2fdd3aa26e044ed"
+    },
+    {
+      "path": "aliens/Kip/approved_source.png",
+      "bytes": 82416,
+      "sha256": "e4af7d9d0dc9c8716dfeaec1534a89d5c289b2312c4a9e42f7d82cbefae2c11f"
+    },
+    {
+      "path": "aliens/Kip/candidate_board.png",
+      "bytes": 1572247,
+      "sha256": "5094ed14a251c0639e0100c4d4381b199366d95f8fe28591b7c173f4b0e59ee6"
+    },
+    {
+      "path": "aliens/Levi/PROPOSAL.md",
+      "bytes": 2119,
+      "sha256": "216e7662f34bd7bcba9522868b19b51a80fc93a195506593704791be793b71c9"
+    },
+    {
+      "path": "aliens/Levi/approved_source.png",
+      "bytes": 233880,
+      "sha256": "b794e967e21876cc8892aaff73cf394b347f138759ac6791fdf3e080f1acb8c6"
+    },
+    {
+      "path": "aliens/Levi/candidate_board.png",
+      "bytes": 2102119,
+      "sha256": "87fd953a430ece637dbe4ce2d2c626dc8a1fd1330abe261ca778ac35a90be478"
+    },
+    {
+      "path": "aliens/Lumi/PROPOSAL.md",
+      "bytes": 2378,
+      "sha256": "92cfb93614f4e148a9428a4bcc9fe4693d6e2caf4731468df9552fc621dfc0ec"
+    },
+    {
+      "path": "aliens/Lumi/approved_source.png",
+      "bytes": 96058,
+      "sha256": "77f527c59733b7f29729a93e6d8aee5c0926e51df4202b6df69ed1582bf88690"
+    },
+    {
+      "path": "aliens/Lumi/candidate_board.png",
+      "bytes": 1870123,
+      "sha256": "f56c25b6e11b8ea65ae3f5547a22fbd9ba989cc597327178c60b0dffed4e16f5"
+    },
+    {
+      "path": "aliens/Mitt/PROPOSAL.md",
+      "bytes": 2209,
+      "sha256": "10a8bf0267305a3d40a539e20d4ec4f4d48528eb2bc438cced3b7d2c82d8c730"
+    },
+    {
+      "path": "aliens/Mitt/approved_source.png",
+      "bytes": 81322,
+      "sha256": "321304e417e89231b6ec3dc6fab598f167588329a19f3464f30460240f0cccf2"
+    },
+    {
+      "path": "aliens/Mitt/candidate_board.png",
+      "bytes": 1872059,
+      "sha256": "47f4c26f67b7eea6d39acd5d06fc46b7e064f68f775acb898803af9f382c6541"
+    },
+    {
+      "path": "aliens/Mochi/PROPOSAL.md",
+      "bytes": 2221,
+      "sha256": "4ed7c0af775b74b28db599e90d76dd589984e98c1cb19f89ec1cd9e8ddceb7ad"
+    },
+    {
+      "path": "aliens/Mochi/approved_source.png",
+      "bytes": 80761,
+      "sha256": "2c2d463ae8b879cf8f4ae4dd9a0ad871e20165061abd8c4c83be6f76e995452d"
+    },
+    {
+      "path": "aliens/Mochi/candidate_board.png",
+      "bytes": 1821773,
+      "sha256": "9c2edf758adf91f3f34dabfceccf1345934b7ba1b9cf16546c73d86eeadf09d4"
+    },
+    {
+      "path": "aliens/Moop/PROPOSAL.md",
+      "bytes": 2114,
+      "sha256": "4bc87b6ed4e96c21be36bbc701816d962391e8b32d7275106920008de7880fb7"
+    },
+    {
+      "path": "aliens/Moop/approved_source.png",
+      "bytes": 102618,
+      "sha256": "ded2f64386116f56f174dc4616bb5cf0d2f158d2042504bd9b3055793f263299"
+    },
+    {
+      "path": "aliens/Moop/candidate_board.png",
+      "bytes": 1844415,
+      "sha256": "3eb7a4bcb3c1f086b3e63e028343dc54b15a8bf94de6b6c23b21af5f6942c792"
+    },
+    {
+      "path": "aliens/Murmur/PROPOSAL.md",
+      "bytes": 2982,
+      "sha256": "aa97042ddabeda4ff4bf072f0008b1046c7ee2a5a9760afac6ca2983333484bf"
+    },
+    {
+      "path": "aliens/Murmur/approved_source.png",
+      "bytes": 102847,
+      "sha256": "9e65c877fd69824f8d230c58adf180ab4a9018e072fc220bf72d4668761be8b8"
+    },
+    {
+      "path": "aliens/Murmur/candidate_board.png",
+      "bytes": 1879238,
+      "sha256": "5e277a6bdf92d73f8aea53937b134e1d1c25ee58e4a0e1a61d23faadb7469655"
+    },
+    {
+      "path": "aliens/Naps/PROPOSAL.md",
+      "bytes": 2479,
+      "sha256": "23c81fc2791563c1320e9a036a773800a691a0f52af7342a1f7d1a0b296b2fda"
+    },
+    {
+      "path": "aliens/Naps/approved_source.png",
+      "bytes": 81045,
+      "sha256": "b8ebbb7a98d209c360abf02c900b36f59033e298adc014ecab75deba03f0ffcf"
+    },
+    {
+      "path": "aliens/Naps/candidate_board.png",
+      "bytes": 1575623,
+      "sha256": "d26888c90c36d8fd16e60348c82964881b43bed35f5f586b1a43a9226168267d"
+    },
+    {
+      "path": "aliens/Nobody/PROPOSAL.md",
+      "bytes": 2156,
+      "sha256": "c24742cb78bab09d956898991d54358068e004dde9ecb82c7d0daf96d975111a"
+    },
+    {
+      "path": "aliens/Nobody/approved_source.png",
+      "bytes": 2095818,
+      "sha256": "116f4d7e2ee19abe54334e45af31b2728e39f328f696f05a314bec7e45d28ce7"
+    },
+    {
+      "path": "aliens/Nobody/candidate_board.png",
+      "bytes": 1986564,
+      "sha256": "0b1559089315b224acf3f91c282fda70538538e57946defe722dc7bfb3cdc735"
+    },
+    {
+      "path": "aliens/Opal/PROPOSAL.md",
+      "bytes": 2111,
+      "sha256": "c8e70b846c8a20eac0667043bae813a128612553606bd1fb54b6a04498a92540"
+    },
+    {
+      "path": "aliens/Opal/approved_source.png",
+      "bytes": 220649,
+      "sha256": "4a52f0176fb2bf0f8b61124f891505065e41d2e5e2b977838128d6db98596e5f"
+    },
+    {
+      "path": "aliens/Opal/candidate_board.png",
+      "bytes": 2004422,
+      "sha256": "1849d011a14bac12b9aee50dd08f3eb41f5dd0b5f507ee0d01f9e52c4fec2626"
+    },
+    {
+      "path": "aliens/Otis/PROPOSAL.md",
+      "bytes": 2087,
+      "sha256": "77311c521b617ec8439a72c49a860f349a5d01611218ecf34d4f88a1b05001c2"
+    },
+    {
+      "path": "aliens/Otis/approved_source.png",
+      "bytes": 1962519,
+      "sha256": "acd936f71e1cc54fed88226688ca0b75dffa4343e157eb78c6457f4f00d98742"
+    },
+    {
+      "path": "aliens/Otis/candidate_board.png",
+      "bytes": 1851069,
+      "sha256": "f2049e8c7c2a2f185512e5c618031933a4329a0ffe6962ecdddf47a6c2fd60c9"
+    },
+    {
+      "path": "aliens/Pip/PROPOSAL.md",
+      "bytes": 2308,
+      "sha256": "821f981f66c8208186d6470d1f9042d71fec41c21bcb6b88756beb11851742a8"
+    },
+    {
+      "path": "aliens/Pip/approved_source.png",
+      "bytes": 96551,
+      "sha256": "e61bd05bd38bf1fd2d1c9eee596c3722810045fa687bd3c042f8a03aabf578d1"
+    },
+    {
+      "path": "aliens/Pip/candidate_board.png",
+      "bytes": 1800394,
+      "sha256": "eff1077e872e8894cfbf765b8375f71757c18cd46290020d5861ab9337aa012f"
+    },
+    {
+      "path": "aliens/Puck/PROPOSAL.md",
+      "bytes": 2687,
+      "sha256": "c5f3e0cc5bf15d05b858a55b8b644ada1ce55928580cc772c72ab075bf17566a"
+    },
+    {
+      "path": "aliens/Puck/approved_source.png",
+      "bytes": 109766,
+      "sha256": "db13963a6c93e751d88d2a29173d879eedc0f31092764bd714a87f29078a9449"
+    },
+    {
+      "path": "aliens/Puck/candidate_board.png",
+      "bytes": 1915285,
+      "sha256": "0334763a96fad30e722c78b432e50efd58d66c91fdfffcfc0d1f30f4274a6704"
+    },
+    {
+      "path": "aliens/Ra/PROPOSAL.md",
+      "bytes": 2528,
+      "sha256": "d640b1fb33ed9e228023fa24b9fb2204e1fc7187ba9ddd7f362c7ed9b784fd87"
+    },
+    {
+      "path": "aliens/Ra/approved_source.png",
+      "bytes": 2221232,
+      "sha256": "f9085ac4b539d7d5354daa73e716d5fd6ed00149adf30b1c49d55e53b116d425"
+    },
+    {
+      "path": "aliens/Ra/candidate_board.png",
+      "bytes": 2254711,
+      "sha256": "a0b23cc2f330e009b73b5035a5fc39b8edf736fa1b954aadb46990e0319fd18a"
+    },
+    {
+      "path": "aliens/Ruckus/PROPOSAL.md",
+      "bytes": 2510,
+      "sha256": "eecfee2bd025eab6f260bc9ed763aa407ed0d85a98230902d9ad63386b1f11c8"
+    },
+    {
+      "path": "aliens/Ruckus/approved_source.png",
+      "bytes": 2241340,
+      "sha256": "3f4cf926437334740aeed890479dd69d1c3eb666518e5f17e03e4936943a0178"
+    },
+    {
+      "path": "aliens/Ruckus/candidate_board.png",
+      "bytes": 2265203,
+      "sha256": "1df148bb4760e7ac362d9fdbd7b7472c8c1eb13b9ac2cfa769ffaba5aeba81d1"
+    },
+    {
+      "path": "aliens/Rudy/PROPOSAL.md",
+      "bytes": 2505,
+      "sha256": "34fe810547edaff0150f1021220d52e90e799799e3770428767a3613f2970757"
+    },
+    {
+      "path": "aliens/Rudy/approved_source.png",
+      "bytes": 87283,
+      "sha256": "16ee79240540945fbbb6adab4be64ce95a3e8db2c775296ca5acde06ffc5fa3d"
+    },
+    {
+      "path": "aliens/Rudy/candidate_board.png",
+      "bytes": 1683042,
+      "sha256": "0cdcd35cd46fbe421ea3bf3032ed0d3b6b297d6216224d5359ee41bbd90db06c"
+    },
+    {
+      "path": "aliens/Sizz/PROPOSAL.md",
+      "bytes": 2586,
+      "sha256": "16f1e9a0849524a071ca96517e2d959fa5cd51662e642a01c17c4cd3cce70aa9"
+    },
+    {
+      "path": "aliens/Sizz/approved_source.png",
+      "bytes": 81491,
+      "sha256": "1e6b54211d2c482f8ac6db00573c208ffc67675f30486e878ef3a95e753d207f"
+    },
+    {
+      "path": "aliens/Sizz/candidate_board.png",
+      "bytes": 325101,
+      "sha256": "9c4246e1abb903470e496ac35e1907a18d2f4bdbcb629efa8d1e3ec234e74620"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/back.png",
+      "bytes": 21733,
+      "sha256": "ada7d6518e88095a251b78ff609f4d7c3eeff1bf72620397e71e4fba345eef71"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/body_component.png",
+      "bytes": 65328,
+      "sha256": "02eca020f23ecc8abb67f5c4a27fc46655aca252b7d4976a7526f9b0e71a4dd3"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/build_geometry.py",
+      "bytes": 6675,
+      "sha256": "8ed8f538ded0f3f54afcc0612616195110b8155b8a9b1762e9512025cf1fefcb"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/face_component.png",
+      "bytes": 24030,
+      "sha256": "4e3d899e665d460cdae0df0822c96eb529b2e7657480793839e6c441ed938f37"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/feet_component.png",
+      "bytes": 18417,
+      "sha256": "ab23786a11a3a3530a7ca8107ee086992fdb1de5b362068da7cd685f65493170"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/front.png",
+      "bytes": 21508,
+      "sha256": "c668dc520307a91b4a321bfbb58f2354e300e92f1dc1f3424630804041397a39"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/geometry_spec.json",
+      "bytes": 1723,
+      "sha256": "a93d2ede3dd5aa378f6b75fc22f6df846c24c3750beed9217fc3c9c4639483a5"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/hero.png",
+      "bytes": 161923,
+      "sha256": "1d19bfd261b9115d41a02586dec6d3bb8cb67449dc27568b5e27244f02af660c"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/side.png",
+      "bytes": 20890,
+      "sha256": "65cf18554ec9be2166a3bb1d20574f66f0bbcffb05f24ea59ab98bbde9e40b07"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/sizz_candidate.glb",
+      "bytes": 339040,
+      "sha256": "858ce1c5c1c055e4cfada7e1c77e0064c4ef5f96ae272f7c362c05de6f199033"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/spine_example_component.png",
+      "bytes": 29304,
+      "sha256": "7f6ea7c5f6b28d3c18a19c76ad0b014eeca4ce5d4187c556bd3b6e719a33cb59"
+    },
+    {
+      "path": "aliens/Sizz/geometry_candidate/top.png",
+      "bytes": 25436,
+      "sha256": "c62b1c28f7cc166e1e97599780a062785ac8bd553abb72e922683454b3e56ea0"
+    },
+    {
+      "path": "aliens/Sol/PROPOSAL.md",
+      "bytes": 2085,
+      "sha256": "fb5b00b80827f1ec6e65739e30f63fd48749c6d44fe78ae7eaf1fd0d8f76ed78"
+    },
+    {
+      "path": "aliens/Sol/approved_source.png",
+      "bytes": 238459,
+      "sha256": "567170ab32fb4dd9111ad0ad23ef7795806a7e687fbc69e2802233ededfc98d1"
+    },
+    {
+      "path": "aliens/Sol/candidate_board.png",
+      "bytes": 1917928,
+      "sha256": "b3c51d1870c77cffc62189bda3dabcec443f56eb0f94d190153e63f07dbb0994"
+    },
+    {
+      "path": "aliens/Sora/PROPOSAL.md",
+      "bytes": 2025,
+      "sha256": "422336ca9979777660ce13ba3e8fd35c2c05b45ffdaa0cc896e13a2fd744da45"
+    },
+    {
+      "path": "aliens/Sora/approved_source.png",
+      "bytes": 234270,
+      "sha256": "beb87f979e13fb5a0ae8296d8a82c0e0e56ac4a5df61bc82b51f82c8c61ee78d"
+    },
+    {
+      "path": "aliens/Sora/candidate_board.png",
+      "bytes": 2136320,
+      "sha256": "333daf667db7e6953c5ef66a69da93be190671765322d6be0a69c8f186f84efe"
+    },
+    {
+      "path": "aliens/Sticks/PROPOSAL.md",
+      "bytes": 2203,
+      "sha256": "ec0159ae1cb0522042d1eb70bd7f404a0506bb1b49361d64592b2327de396751"
+    },
+    {
+      "path": "aliens/Sticks/approved_source.png",
+      "bytes": 101689,
+      "sha256": "b78d8f24d12d9e970422d5706b7ec08ea09b24d4347c9d8dd40df5727586d777"
+    },
+    {
+      "path": "aliens/Sticks/candidate_board.png",
+      "bytes": 1893545,
+      "sha256": "b13c0bc0935d5911a29e2980a5d063fe9354b3884697506315d004eafc68305d"
+    },
+    {
+      "path": "aliens/Tundra/PROPOSAL.md",
+      "bytes": 2701,
+      "sha256": "0b57adb317c39de3b7f0cb0590e5eec31d5fee0cf2acfff830595794fc3d04c9"
+    },
+    {
+      "path": "aliens/Tundra/approved_source.png",
+      "bytes": 87280,
+      "sha256": "7e301a61418e2c9ba818419ad1e791e61534a01a9afb92e684f31a247cbb0a09"
+    },
+    {
+      "path": "aliens/Tundra/candidate_board.png",
+      "bytes": 1937071,
+      "sha256": "ae97262a5da2cfd2b3817dd1d36be1778aa7812099455890fa28c5ca88ec207e"
+    },
+    {
+      "path": "aliens/Vesper/PROPOSAL.md",
+      "bytes": 2768,
+      "sha256": "fdfeec93ac4a3ebb6270b0c351b06ce9dc727f5f249a6074e38f876eba57e963"
+    },
+    {
+      "path": "aliens/Vesper/approved_source.png",
+      "bytes": 88226,
+      "sha256": "4670fc4ffb396325988ba1cd2c85510cfae95404cda9c0bdbeb2084d80fca2a3"
+    },
+    {
+      "path": "aliens/Vesper/candidate_board.png",
+      "bytes": 1803593,
+      "sha256": "c8dcddb91bd74ea468e902a3e8fa23dbcfb1cb890bb1c09b335d07cee22f3cfb"
+    },
+    {
+      "path": "aliens/Vixa/PROPOSAL.md",
+      "bytes": 2332,
+      "sha256": "b70ab65125e14bc9307b1d4d1ed18cce632c806a5abfa02e4915b0bc3dda4b32"
+    },
+    {
+      "path": "aliens/Vixa/approved_source.png",
+      "bytes": 2175311,
+      "sha256": "6ce6de41e4804feca976d99df67404046e17393b25505ac922b2988517bc291b"
+    },
+    {
+      "path": "aliens/Vixa/candidate_board.png",
+      "bytes": 1801788,
+      "sha256": "d172c63fe269c95af8a72fe765ab116c0c9af9c594acd53ea71212f08cc3ee8d"
+    },
+    {
+      "path": "aliens/Waddles/PROPOSAL.md",
+      "bytes": 2349,
+      "sha256": "b3aeb9ec9cc977a1c9022bad26894b0276f559ac74a5b9eef55e95cf4516ce2c"
+    },
+    {
+      "path": "aliens/Waddles/approved_source.png",
+      "bytes": 84610,
+      "sha256": "9866311830db1234e6a44dcc90a1eafd9cc2a0af3a816112212cc635020fedab"
+    },
+    {
+      "path": "aliens/Waddles/candidate_board.png",
+      "bytes": 1823434,
+      "sha256": "280a10b3654953eac6cd8bd8cbd2a042e62d164696c120cbf2b72f60cf8f5ea1"
+    },
+    {
+      "path": "aliens/Wick/PROPOSAL.md",
+      "bytes": 2605,
+      "sha256": "b903f36885ed9f8b9697744991ab064a59177ceb9f227c431f966e995ccd183a"
+    },
+    {
+      "path": "aliens/Wick/approved_source.png",
+      "bytes": 2070327,
+      "sha256": "727cf1e37b07b3b460218d10c700bcd54cc3551e7ca05dbb8db36ef3dfab8337"
+    },
+    {
+      "path": "aliens/Wick/candidate_board.png",
+      "bytes": 1986583,
+      "sha256": "ce8ff94fee0fb6049e54b18ddf997b5109b9c94b0c19a9060f32a2054ef77369"
+    },
+    {
+      "path": "aliens/Yuki/PROPOSAL.md",
+      "bytes": 2051,
+      "sha256": "48bd987e1457c3f3c51459e82ffd60376478829cdfd98b77e00a4d4bffbb64d9"
+    },
+    {
+      "path": "aliens/Yuki/approved_source.png",
+      "bytes": 229453,
+      "sha256": "f6b46051ccfb340dde8a59c00c20db3e8eaec8e652ac0070796fde171a24499d"
+    },
+    {
+      "path": "aliens/Yuki/candidate_board.png",
+      "bytes": 2026566,
+      "sha256": "079f8d418164455e4eeb48635c147777607bfebd0cb3f34991d9abc57bc24131"
+    },
+    {
+      "path": "aliens/Zapfinch/PROPOSAL.md",
+      "bytes": 2451,
+      "sha256": "24101cfcce07ffecc5c54659e7ec8dda63704479ec1459b608d627999b5e4722"
+    },
+    {
+      "path": "aliens/Zapfinch/approved_source.png",
+      "bytes": 2178248,
+      "sha256": "3c78a0b0c9609dbc86e189150164154b9fa91c57a752ac03a8b6138ab0878622"
+    },
+    {
+      "path": "aliens/Zapfinch/candidate_board.png",
+      "bytes": 2235337,
+      "sha256": "dc90e448fcff9b133541fd25c67b863e87683b372b55eff4f96a487ea5f5d0d1"
+    },
+    {
+      "path": "roster_audit.csv",
+      "bytes": 15628,
+      "sha256": "33df2775f7697ff1cf4b096c54ee2e69296a41a3486ad45512c1e62030c2b6a0"
+    },
+    {
+      "path": "source/START-HERE.md",
+      "bytes": 2903,
+      "sha256": "844785fae6d9236a7e08a2ca07b523eb27cd01caf920bc65ac870bc949ba4e7f"
+    },
+    {
+      "path": "source/expansion/START-HERE.md",
+      "bytes": 1106,
+      "sha256": "39260ec66304102d913ca31b22a69370139cd6322a72ff177a334a47fd771d0d"
+    },
+    {
+      "path": "source/expansion/roster.csv",
+      "bytes": 1398,
+      "sha256": "d91d50b0fca9ffaa98e4097b31a2920711e6c56b1c9fd3d3a345663b072cfcc2"
+    },
+    {
+      "path": "source/legacy/README.md",
+      "bytes": 9443,
+      "sha256": "1791ed9abf9cc844caaebfc0af28665c27ca2f2d29780d4304bea6d7e8961883"
+    },
+    {
+      "path": "source/legacy/START_HERE.md",
+      "bytes": 4341,
+      "sha256": "8cfe2899ba2d44af0784398de995bed4ba9af1f097b9eef98a002bbfe13b4ee3"
+    },
+    {
+      "path": "source/legacy/design/Blocky-Style.md",
+      "bytes": 154799,
+      "sha256": "f34db1c46b801dcf0a357b06263c71c627c2660425a92d10cb7e0697072c6e16"
+    },
+    {
+      "path": "source/legacy/design/Character-Pipeline.md",
+      "bytes": 54981,
+      "sha256": "f8c4f33d4d34f463cb04809ff3dd0b4fff1207218da371f548319a330d22d7b3"
+    },
+    {
+      "path": "source/legacy/design/Character-References.md",
+      "bytes": 30200,
+      "sha256": "2bb13de02055fc23791480a45a81f78e1d4e21ea44282e59d6fc3d13dfcb4526"
+    },
+    {
+      "path": "source/legacy/design/Creature-Generation.md",
+      "bytes": 7350,
+      "sha256": "6fc2ff9789672810fe97e6a87d7d49821eb78c883bdc5b2b0a8f1510164b1b61"
+    },
+    {
+      "path": "source/legacy/design/GAME_DESIGN.md",
+      "bytes": 88120,
+      "sha256": "184efbd7219d117bce67db7272ea0a76c1672b84fef7f01ee87fefcb148bcf16"
+    },
+    {
+      "path": "source/legacy/design/Hero-Aliens.md",
+      "bytes": 44463,
+      "sha256": "0e30da95a03741b85002fcee184c4c6137f5ed07f70d7d5fe95a692ea855ba1b"
+    },
+    {
+      "path": "source/legacy/design/Roster-Redesign.md",
+      "bytes": 53095,
+      "sha256": "df8d163d68c35fc324e41272f88101097429530f2de68983fc7c75125467b942"
+    },
+    {
+      "path": "source/legacy/design/Species-Effects.md",
+      "bytes": 8052,
+      "sha256": "11539712508470e50785ec387e7a7c94edcd4e6d8b40d47e44ef7d56d2e17522"
+    },
+    {
+      "path": "source/legacy/design/Species-Names.md",
+      "bytes": 51487,
+      "sha256": "35b7e72a9469122a0c857abd96cf4d92d9a546f9e38e4da1e06f0df52ffcc100"
+    },
+    {
+      "path": "source/legacy/game-data/CatchVariants.luau",
+      "bytes": 3517,
+      "sha256": "a80e03a9ff17a4665bf7e0fc248b5547aa67b64f9f0623a8e301fcdc6f7476cd"
+    },
+    {
+      "path": "source/legacy/game-data/Companions.luau",
+      "bytes": 2392,
+      "sha256": "5a8db25c3cda0c8bcdef7258be4640d5d9f50c8c1158e77d041b6bf86def0b50"
+    },
+    {
+      "path": "source/legacy/game-data/Effects.luau",
+      "bytes": 49435,
+      "sha256": "c00db1d3360883365316513901196a99019a13a4a5ce082fb5653a5983fbb3fc"
+    },
+    {
+      "path": "source/legacy/game-data/Fusion.luau",
+      "bytes": 982,
+      "sha256": "3c4d6ac4ca1c083caed93d4aed82d09e674d5ed494a7060c98d0c91792549a3e"
+    },
+    {
+      "path": "source/legacy/game-data/Growth.luau",
+      "bytes": 1801,
+      "sha256": "26ff95729ed609a8bccb876427bbec663913dccabc00c54a6e00c7b9148aa079"
+    },
+    {
+      "path": "source/legacy/game-data/Habitats.luau",
+      "bytes": 2013,
+      "sha256": "f38084e05e268ce942f99143aa7d96892c3a15340b813d179ecfba099a6bebbe"
+    },
+    {
+      "path": "source/legacy/game-data/Jobs.luau",
+      "bytes": 613,
+      "sha256": "01ea5c9f2fece8d0dbc9b459ac32518639916a0ea698c488cf6fe260e8e11bce"
+    },
+    {
+      "path": "source/legacy/game-data/Mounts.luau",
+      "bytes": 2359,
+      "sha256": "8be7de2a7a8754c34b743966a37c7cdfeae4e43ecdd235d0dead2a76611b3583"
+    },
+    {
+      "path": "source/legacy/game-data/Reveal.luau",
+      "bytes": 17900,
+      "sha256": "13fb94dd9e9ab391970dfb9db8e364352d01230e5952dd48a09621bb38dd6218"
+    },
+    {
+      "path": "source/legacy/game-data/Rigs.luau",
+      "bytes": 69942,
+      "sha256": "a5812b0f4f9e703f39498836ce1fbba116c1c530bcdcafa9a5d4591cb9f74290"
+    },
+    {
+      "path": "source/legacy/game-data/Sightings.luau",
+      "bytes": 2777,
+      "sha256": "2602508828b58bf96136ec24e1f4251a32312b81d234c1f6166bdf69e4d14d61"
+    },
+    {
+      "path": "source/legacy/game-data/Sizes.luau",
+      "bytes": 1405,
+      "sha256": "1aee4e69471b8251507a3c7739fde54b1651aac2790a8058d4f4b3f03f109525"
+    },
+    {
+      "path": "source/legacy/game-data/Spawns.luau",
+      "bytes": 1812,
+      "sha256": "0dac22b0a23f1e201b6016211555524dca5e4d2c4366469f9d6eda827e5e97e1"
+    },
+    {
+      "path": "source/legacy/game-data/Species.luau",
+      "bytes": 11167,
+      "sha256": "030856e4d6e2263dd9284ca39f7fa404e8cdc0c8e67d4dc0a4339dd56c231494"
+    },
+    {
+      "path": "source/legacy/game-data/Tiers.luau",
+      "bytes": 1797,
+      "sha256": "18051f38ce3a7e7484baaca441136a47983019a67f1f38595eacf074554dd2bd"
+    },
+    {
+      "path": "source/legacy/game-data/Worlds.luau",
+      "bytes": 3526,
+      "sha256": "e56152ac91bef28536c979f22535c8b46a580591b0be24baf1ee339768b0b868"
+    },
+    {
+      "path": "source/legacy/models/Buzzlebee/Buzzlebee.fbx",
+      "bytes": 59980,
+      "sha256": "0d657d746a2ceca31f8d3411182586d373158077f972dbc37fe5c73134194c98"
+    },
+    {
+      "path": "source/legacy/models/Buzzlebee/Buzzlebee.glb",
+      "bytes": 45080,
+      "sha256": "ff9d31d602ed35eb1a6067a93400ed89648af20c82fa78ebc7e7864d930c9df5"
+    },
+    {
+      "path": "source/legacy/models/Buzzlebee/Buzzlebee.png",
+      "bytes": 68324,
+      "sha256": "acf2f893afeba86e67fa68f6ddcac202286d7e86cb2269d378b0b15722e6b9e9"
+    },
+    {
+      "path": "source/legacy/models/Buzzlebee/Buzzlebee_atlas.png",
+      "bytes": 12872,
+      "sha256": "e786d3098008a0b540cfe7a02e7af69545d5582f45ce0eb1ee95eb8eb8e2138d"
+    },
+    {
+      "path": "source/legacy/models/Buzzlebee/Buzzlebee_face.png",
+      "bytes": 1247,
+      "sha256": "61465160ba2faf30408239135ae9956154ebfa9ef5f659393963c03effbe182d"
+    },
+    {
+      "path": "source/legacy/models/Buzzlebee/Buzzlebee_grey.png",
+      "bytes": 34572,
+      "sha256": "131f39bb064e48a99110b10c9168f043b76740a76dc6f31d5a95b7ff03ef88d5"
+    },
+    {
+      "path": "source/legacy/models/Buzzlebee/materials.json",
+      "bytes": 1193,
+      "sha256": "9c5dbd7c2de157ba4fa88c504da608256f27a028fead7f0b4326b5eb05c508c0"
+    },
+    {
+      "path": "source/legacy/models/Buzzlebee/notes.md",
+      "bytes": 1877,
+      "sha256": "cb03d8089a5048bbd0b4fdd75176903c5d31cc3f85718802c0b743d9f4f583b1"
+    },
+    {
+      "path": "source/legacy/models/Capybubble/Capybubble.fbx",
+      "bytes": 86620,
+      "sha256": "ff6e23442776cdae619fbf23010dc1e6114e1dc6952633628ed2f62330cfd20a"
+    },
+    {
+      "path": "source/legacy/models/Capybubble/Capybubble.glb",
+      "bytes": 97608,
+      "sha256": "d955c9a750cf79f2acdeb1c78829ef6bf1d4e47f3503ed20ae7a26c223e0036b"
+    },
+    {
+      "path": "source/legacy/models/Capybubble/Capybubble.png",
+      "bytes": 55757,
+      "sha256": "cf5f533b645dfbb2e87481855304aca98a23ba185fc7472d6e74584175339533"
+    },
+    {
+      "path": "source/legacy/models/Capybubble/Capybubble_atlas.png",
+      "bytes": 19595,
+      "sha256": "6848ee9b3769f78600a17cf4a5ebbe396debd2c1a526255b906e7a3d981a1615"
+    },
+    {
+      "path": "source/legacy/models/Capybubble/Capybubble_face.png",
+      "bytes": 2259,
+      "sha256": "898e4dd4411623320e116b1dc1ee92d40f396850ec7dd00c4d1c91d13b582df4"
+    },
+    {
+      "path": "source/legacy/models/Capybubble/Capybubble_grey.png",
+      "bytes": 34530,
+      "sha256": "0dec575a297d197e89c52081a708e1a8bec92e2d081536a1f791b52830c21594"
+    },
+    {
+      "path": "source/legacy/models/Capybubble/materials.json",
+      "bytes": 1321,
+      "sha256": "811e15b06c364784add3c9a7026d0e4649a9855149606071f93fc6f21f3a028b"
+    },
+    {
+      "path": "source/legacy/models/Capybubble/notes.md",
+      "bytes": 1950,
+      "sha256": "d02b80ea93b805bc94e1926a30dbd9cb941c5c652127560fbe8039e61b7a4f09"
+    },
+    {
+      "path": "source/legacy/models/Chipmole/Chipmole.fbx",
+      "bytes": 48540,
+      "sha256": "7f064d6731e34adaeb8817970957cdfbe44e1e056b2807db7c9c2b598db8dd88"
+    },
+    {
+      "path": "source/legacy/models/Chipmole/Chipmole.glb",
+      "bytes": 28752,
+      "sha256": "db59de12f351e974acc82c52e22fe145d0e759b514df5b1e4ab0323e4e705fd1"
+    },
+    {
+      "path": "source/legacy/models/Chipmole/Chipmole.png",
+      "bytes": 50951,
+      "sha256": "7405d7532429b45555ee0b0359f234fcae387b3e7cfc59392340e210a6a51fb5"
+    },
+    {
+      "path": "source/legacy/models/Chipmole/Chipmole_atlas.png",
+      "bytes": 9719,
+      "sha256": "ba363153d76bd5f78e4371ecf614b73746f5d313dc8514d8f6edee45ca6e30ef"
+    },
+    {
+      "path": "source/legacy/models/Chipmole/Chipmole_face.png",
+      "bytes": 856,
+      "sha256": "bb3cbaef61768c1547e5dacf93945d07f8453100640e1a18a630f5470e7770e1"
+    },
+    {
+      "path": "source/legacy/models/Chipmole/Chipmole_grey.png",
+      "bytes": 33994,
+      "sha256": "bde8ec3574b21201f822167870bd8b7b9b8de78a5ff963e923fbf570e48b14ae"
+    },
+    {
+      "path": "source/legacy/models/Chipmole/materials.json",
+      "bytes": 992,
+      "sha256": "cb4086654bf3aa94a93c610cea54551233bc0246ae3f802d0aef7fab9eb9d3a5"
+    },
+    {
+      "path": "source/legacy/models/Chipmole/notes.md",
+      "bytes": 1796,
+      "sha256": "b61974756fad1bd42565b7ccbbe53175fc8e37fb734577accf081bb322486a0a"
+    },
+    {
+      "path": "source/legacy/models/Drippo/Drippo.fbx",
+      "bytes": 47356,
+      "sha256": "ffd7f497c21f97102423b2c0d08017bd7043a04eed09114b3c6480c860ff9663"
+    },
+    {
+      "path": "source/legacy/models/Drippo/Drippo.glb",
+      "bytes": 27040,
+      "sha256": "f18a3e0a1c0cab42478dbb6cda90d594460679769dd7af13fcfda3fb0fcbb93c"
+    },
+    {
+      "path": "source/legacy/models/Drippo/Drippo.png",
+      "bytes": 58226,
+      "sha256": "16dcaa6c0ebd9dcc369eef4f976a87ebdae065c1b8eb8bea43bc2ae74bc71966"
+    },
+    {
+      "path": "source/legacy/models/Drippo/Drippo_atlas.png",
+      "bytes": 8225,
+      "sha256": "5ccb953348819bacf3e7d7d7caea744f1a7884ec408b8f1798f3480f8504c3cd"
+    },
+    {
+      "path": "source/legacy/models/Drippo/Drippo_face.png",
+      "bytes": 1121,
+      "sha256": "a0d39e2150f5636746f59f0a3e5112095d8771e817997077557d064d948409c4"
+    },
+    {
+      "path": "source/legacy/models/Drippo/Drippo_grey.png",
+      "bytes": 34837,
+      "sha256": "b8a2dd608cb47512f20836d4e14837781895c7627040e2922d9aefb1d5c94935"
+    },
+    {
+      "path": "source/legacy/models/Drippo/materials.json",
+      "bytes": 981,
+      "sha256": "0843b5c6104b43f8a79c4843233441c04e334268cf3fac0202d422944b1eeb2d"
+    },
+    {
+      "path": "source/legacy/models/Drippo/notes.md",
+      "bytes": 1777,
+      "sha256": "48ee9becae35ad5389a55adbccbd8f14d21928230a77516ac661023d1a853321"
+    },
+    {
+      "path": "source/legacy/models/Emberchin/Emberchin.fbx",
+      "bytes": 58684,
+      "sha256": "5a6be410cdcf42c1e46cc2767fc34289b2075fdc90250c129b199dc1385f6a8b"
+    },
+    {
+      "path": "source/legacy/models/Emberchin/Emberchin.glb",
+      "bytes": 38496,
+      "sha256": "c545070d7bd954d04660c6e33ce97c57bbc4ffe89696831f920a524dfb2d2437"
+    },
+    {
+      "path": "source/legacy/models/Emberchin/Emberchin.png",
+      "bytes": 61103,
+      "sha256": "3e016c02161c25dcaf1f010d931f2adb6e634e2ed33ce8c675ca7b541e078df5"
+    },
+    {
+      "path": "source/legacy/models/Emberchin/Emberchin_atlas.png",
+      "bytes": 11364,
+      "sha256": "3b3db76fe3e33cf451e1059dd26eb8d481017bd890aed03065dc96f6165f40b0"
+    },
+    {
+      "path": "source/legacy/models/Emberchin/Emberchin_face.png",
+      "bytes": 1228,
+      "sha256": "896ee04e0e4d004d2704694a221e7c0633ca4c4687336b792e7663db14655ca1"
+    },
+    {
+      "path": "source/legacy/models/Emberchin/Emberchin_grey.png",
+      "bytes": 34710,
+      "sha256": "756c39c48478102a04e1cc4ee3bceddcf391dd42e4c03856761e370d5db8b09d"
+    },
+    {
+      "path": "source/legacy/models/Emberchin/materials.json",
+      "bytes": 1384,
+      "sha256": "f8a31b054290972e835379b92a296aa1db07efb6160da079e8cf15cd69b81401"
+    },
+    {
+      "path": "source/legacy/models/Emberchin/notes.md",
+      "bytes": 1912,
+      "sha256": "56a78117ee4027436dc05bbcc46de03cbcf9d5963419bf9d6221743f088fb29c"
+    },
+    {
+      "path": "source/legacy/models/Fenripup/Fenripup.fbx",
+      "bytes": 229964,
+      "sha256": "8de01754aa1ee9a4aa83270c2e986695f6754efb96b40b43617634747ae995dc"
+    },
+    {
+      "path": "source/legacy/models/Fenripup/Fenripup.glb",
+      "bytes": 311892,
+      "sha256": "b90e7eaacf778b23f769f1311c75ac63f15230adba7359ba2d4c4039e813de48"
+    },
+    {
+      "path": "source/legacy/models/Fenripup/Fenripup.png",
+      "bytes": 71886,
+      "sha256": "30aa23d14a30c2f1d1936c536bc176c1e2689f773fc551173bc3baa5543820c6"
+    },
+    {
+      "path": "source/legacy/models/Fenripup/Fenripup_atlas.png",
+      "bytes": 113606,
+      "sha256": "e1b4663314712f927b752db7f32b94e8722a070736874f0acb578b11fa56e37e"
+    },
+    {
+      "path": "source/legacy/models/Fenripup/Fenripup_face.png",
+      "bytes": 7278,
+      "sha256": "93b850b02eb1aa85717e51ce18efe553d4510cf215589438e9b60b3bc075a5af"
+    },
+    {
+      "path": "source/legacy/models/Fenripup/Fenripup_grey.png",
+      "bytes": 36461,
+      "sha256": "17f6592e712283d1a28a1de717d619ad643f9d443f0cd5fa28eac580f4f3c0c4"
+    },
+    {
+      "path": "source/legacy/models/Fenripup/materials.json",
+      "bytes": 2398,
+      "sha256": "6fd9adfefcdede1957fd2389b45d8031e941f9e5caf656735bc6e1722cb195ab"
+    },
+    {
+      "path": "source/legacy/models/Fenripup/notes.md",
+      "bytes": 2316,
+      "sha256": "7e8f0db47319a1c9a3892b614caf9ab325a375364da9fe5d49dc7701a68cbce5"
+    },
+    {
+      "path": "source/legacy/models/Flapsicle/Flapsicle.fbx",
+      "bytes": 62188,
+      "sha256": "d43ab74deae7db19695621cadfe9a7a8f83b9b0bedbfec2a812130bd53b1c7f6"
+    },
+    {
+      "path": "source/legacy/models/Flapsicle/Flapsicle.glb",
+      "bytes": 43468,
+      "sha256": "fa29dd6830f277575c4308190f65b67c37d87236f734101be64da8d8934caaed"
+    },
+    {
+      "path": "source/legacy/models/Flapsicle/Flapsicle.png",
+      "bytes": 52170,
+      "sha256": "f9a2f858cc396e671905fd79630f1929bb5d81441d9f976da8b33ed615e03b70"
+    },
+    {
+      "path": "source/legacy/models/Flapsicle/Flapsicle_atlas.png",
+      "bytes": 13471,
+      "sha256": "f7975a89b99d57189549f2efdd71bc139c09b43432e384d3ba9f0d4a7a61ad74"
+    },
+    {
+      "path": "source/legacy/models/Flapsicle/Flapsicle_face.png",
+      "bytes": 1095,
+      "sha256": "646fcaea39e7db3e3bcb3535e4886d8d23c3888e24ffed28da46d59cbc177d4a"
+    },
+    {
+      "path": "source/legacy/models/Flapsicle/Flapsicle_grey.png",
+      "bytes": 34080,
+      "sha256": "01cd79dbb7517d9523ec6e9e0a526d58cb22c39413ad1920a3f1d78059c77ad0"
+    },
+    {
+      "path": "source/legacy/models/Flapsicle/materials.json",
+      "bytes": 1379,
+      "sha256": "e2a526374eb85ab1dc35bb9238389a71da1d65afd052909bd0374d9b940a70d0"
+    },
+    {
+      "path": "source/legacy/models/Flapsicle/notes.md",
+      "bytes": 1919,
+      "sha256": "1896dd49df3c15036ae1d6f27c721f9b966b743d813f59cfa73206b097caef2e"
+    },
+    {
+      "path": "source/legacy/models/Flufflet/Flufflet.fbx",
+      "bytes": 56444,
+      "sha256": "c3708f87d1e7019e03cc1f41411eb8c4703afadc35888e6f4cb71563d621ed40"
+    },
+    {
+      "path": "source/legacy/models/Flufflet/Flufflet.glb",
+      "bytes": 35664,
+      "sha256": "db3f66a3cd085d2390fb0cbe3f31301926b76ce0692129c768c201b04788079f"
+    },
+    {
+      "path": "source/legacy/models/Flufflet/Flufflet.png",
+      "bytes": 60154,
+      "sha256": "b28bd7da70476bd0cb2b50648415964331f4a0906700ee09e61ee915688e7963"
+    },
+    {
+      "path": "source/legacy/models/Flufflet/Flufflet_atlas.png",
+      "bytes": 14659,
+      "sha256": "cb591936b369d99411388c7aa76c698a82fe81a2d2217c6717b33d8c6df19a39"
+    },
+    {
+      "path": "source/legacy/models/Flufflet/Flufflet_face.png",
+      "bytes": 839,
+      "sha256": "4c37b2c43443de177e1ed07dd297269f3f9dd614d23121d390479bb11898e5d5"
+    },
+    {
+      "path": "source/legacy/models/Flufflet/Flufflet_grey.png",
+      "bytes": 34022,
+      "sha256": "07ba37c67f383d24200d1278f8bb0619517fcfed0c3cda4b37d9731949c1b1cd"
+    },
+    {
+      "path": "source/legacy/models/Flufflet/materials.json",
+      "bytes": 1181,
+      "sha256": "56559a67d242869e84bca8fa8c090ea726bcfcdeacaa75c80a4d7eb633523de2"
+    },
+    {
+      "path": "source/legacy/models/Flufflet/notes.md",
+      "bytes": 1849,
+      "sha256": "ee728a03121e6db81792da2f7f712080db2170d43b87e672d2ccdd36a29813d6"
+    },
+    {
+      "path": "source/legacy/models/Frostfang/Frostfang.fbx",
+      "bytes": 121292,
+      "sha256": "f0a9b5165d2bf07a7ff39b271d3729b005bcaa4d796238dceb1e221ea065c0fe"
+    },
+    {
+      "path": "source/legacy/models/Frostfang/Frostfang.glb",
+      "bytes": 165464,
+      "sha256": "2888af48d31f96eddc0a54a08acdb118e2520677c5c0d41db008fb63b02ecce2"
+    },
+    {
+      "path": "source/legacy/models/Frostfang/Frostfang.png",
+      "bytes": 56622,
+      "sha256": "0d39a77fe1bdac1322685d123aafe3fbe1ae1edffecd86ed3ce48c0821c60ffc"
+    },
+    {
+      "path": "source/legacy/models/Frostfang/Frostfang_atlas.png",
+      "bytes": 27259,
+      "sha256": "8f3cea436120a038eb3e9e821702d2f7c8ac60f5673b55fd5c8792a47c6fcbc4"
+    },
+    {
+      "path": "source/legacy/models/Frostfang/Frostfang_face.png",
+      "bytes": 2284,
+      "sha256": "178b55f62322f1e7cd984f3342dcc6b4a77c71d200818e22c3d0a1e102cb66b3"
+    },
+    {
+      "path": "source/legacy/models/Frostfang/Frostfang_grey.png",
+      "bytes": 35056,
+      "sha256": "e503d829466ec3302862422c0615bb8eab8b62230356f71b857dc3cb7d0b7e74"
+    },
+    {
+      "path": "source/legacy/models/Frostfang/materials.json",
+      "bytes": 2023,
+      "sha256": "5998b22af30f9a25b640b190b6e9f86c6adfef094aeee0c2a0016064ac24eefb"
+    },
+    {
+      "path": "source/legacy/models/Frostfang/notes.md",
+      "bytes": 2138,
+      "sha256": "a54c117393816cf2a0c021527446cfee4a91083336f73d267f72968825320c74"
+    },
+    {
+      "path": "source/legacy/models/Gaiabloom/Gaiabloom.fbx",
+      "bytes": 166316,
+      "sha256": "588823f725ae4a3ce215a8b30b18672723dd307f2e042ad9bf51a45ab46a8586"
+    },
+    {
+      "path": "source/legacy/models/Gaiabloom/Gaiabloom.glb",
+      "bytes": 265928,
+      "sha256": "d33aece5b876cd7e2be8dc14414376376f411a848b2157ca4827f819a4aa5577"
+    },
+    {
+      "path": "source/legacy/models/Gaiabloom/Gaiabloom.png",
+      "bytes": 70605,
+      "sha256": "8933a413a57dd0741763de149c2de91c9d94bf9c20456ad41e4c06338b91d9bc"
+    },
+    {
+      "path": "source/legacy/models/Gaiabloom/Gaiabloom_atlas.png",
+      "bytes": 42017,
+      "sha256": "f4f1d6d74f4eb0c0b1456d91ce2077cf0b27e01f2738e690e649db320f5a6c68"
+    },
+    {
+      "path": "source/legacy/models/Gaiabloom/Gaiabloom_face.png",
+      "bytes": 5717,
+      "sha256": "87ba528d09046076dfd7ad223c22cc516038a85b715f3d6d5556285da3f72600"
+    },
+    {
+      "path": "source/legacy/models/Gaiabloom/Gaiabloom_grey.png",
+      "bytes": 35864,
+      "sha256": "630b9950a0a7849410f04eb30655838c29973b17d09100785c3b586a8edfe222"
+    },
+    {
+      "path": "source/legacy/models/Gaiabloom/materials.json",
+      "bytes": 2554,
+      "sha256": "4f7e02f88476c94e6292f3b9b3c97887c31906dbb24127e04239b65e5da8e67c"
+    },
+    {
+      "path": "source/legacy/models/Gaiabloom/notes.md",
+      "bytes": 2340,
+      "sha256": "7fc560b8a9317183fbc46af6a30106149be26c8f7f5c2c8c18becbdbcab4df60"
+    },
+    {
+      "path": "source/legacy/models/Glimmo/Glimmo.fbx",
+      "bytes": 49292,
+      "sha256": "7f867feb60eab177d0af70281cf3bea7d4e78ed944a6ec049118b5e7cca52132"
+    },
+    {
+      "path": "source/legacy/models/Glimmo/Glimmo.glb",
+      "bytes": 26708,
+      "sha256": "cbe79501a36ff4ce88d0e44464f74ffcf508ca3d186c2d18a2134d9a7845393b"
+    },
+    {
+      "path": "source/legacy/models/Glimmo/Glimmo.png",
+      "bytes": 58900,
+      "sha256": "d6b6770c2967f0e67ad49c80c3737cbb32ca035892a759c429435f9a08b3e0dc"
+    },
+    {
+      "path": "source/legacy/models/Glimmo/Glimmo_atlas.png",
+      "bytes": 8046,
+      "sha256": "6d1799c475521eefb20d66533b57c99b984282e3eb6568ac9a4a2ff355b8ef07"
+    },
+    {
+      "path": "source/legacy/models/Glimmo/Glimmo_face.png",
+      "bytes": 1117,
+      "sha256": "3ac9c861deaa7490fffee6eb9d3595d0557b2bd85a08692e8ddb593fea975873"
+    },
+    {
+      "path": "source/legacy/models/Glimmo/Glimmo_grey.png",
+      "bytes": 34348,
+      "sha256": "56c03329f1b8ccd5d82913ee430a9c68fad8f33d64045a7344dffdee319c0c5d"
+    },
+    {
+      "path": "source/legacy/models/Glimmo/materials.json",
+      "bytes": 1172,
+      "sha256": "abea3095a9ade034e6769aa159e43fc9a310ee54469059d31f72b8046501c3a5"
+    },
+    {
+      "path": "source/legacy/models/Glimmo/notes.md",
+      "bytes": 1817,
+      "sha256": "a3ea1c4ab53498ac762d98fe0ffb4cdb880279b88b9dafa0f66c754ba7b3a3c4"
+    },
+    {
+      "path": "source/legacy/models/Gloomoth/Gloomoth.fbx",
+      "bytes": 130668,
+      "sha256": "dc1292399c95a106beb66ccf3a34f10441960e3a2fa8f1822d1ffbce562aba55"
+    },
+    {
+      "path": "source/legacy/models/Gloomoth/Gloomoth.glb",
+      "bytes": 163196,
+      "sha256": "639a5eb2a40f553c643bdd1a3972b07d7791a8b9abcd4411dcfa12fac7738274"
+    },
+    {
+      "path": "source/legacy/models/Gloomoth/Gloomoth.png",
+      "bytes": 56438,
+      "sha256": "f610a828a6119dc704d7eec20a0e9affc87e6d3e0b3a8d2569d15ebd13417a6a"
+    },
+    {
+      "path": "source/legacy/models/Gloomoth/Gloomoth_atlas.png",
+      "bytes": 37998,
+      "sha256": "7fbd616ab843256cb8d86604ca72b6cc75f231714bd29db47b6ab55b8cf9dd25"
+    },
+    {
+      "path": "source/legacy/models/Gloomoth/Gloomoth_face.png",
+      "bytes": 2840,
+      "sha256": "adbbbe54bf5e8a593a8cfc0c872cf7180882614ca5f7c01668028340114654f8"
+    },
+    {
+      "path": "source/legacy/models/Gloomoth/Gloomoth_grey.png",
+      "bytes": 35226,
+      "sha256": "1232af3514e694d093522c2424a4579eb9e5165031cf43607a847d053091944d"
+    },
+    {
+      "path": "source/legacy/models/Gloomoth/materials.json",
+      "bytes": 1848,
+      "sha256": "d77ee90c31bc7f20f200d32aec47f1b803040778744be18b1caf71214b533596"
+    },
+    {
+      "path": "source/legacy/models/Gloomoth/notes.md",
+      "bytes": 2133,
+      "sha256": "bf77432ea7d18380fc40684ed9a9497f1d0bfaf82549c6935a8dbfdb5964a5ed"
+    },
+    {
+      "path": "source/legacy/models/Kettlepuff/Kettlepuff.fbx",
+      "bytes": 54972,
+      "sha256": "d1aebf2bf7887251ed01d47724d0f9893ec5ddcb368ed8504b730b83c6a0a2ad"
+    },
+    {
+      "path": "source/legacy/models/Kettlepuff/Kettlepuff.glb",
+      "bytes": 35096,
+      "sha256": "66a05fcf57c7c51c6203f18be1a8a1da37b7d4d6fa3cd21a6cc3667098d8816c"
+    },
+    {
+      "path": "source/legacy/models/Kettlepuff/Kettlepuff.png",
+      "bytes": 56787,
+      "sha256": "04d651c468cf18c0c3aaf2a80d785db1dd2bd119f7f2752ce685d10d833ce73d"
+    },
+    {
+      "path": "source/legacy/models/Kettlepuff/Kettlepuff_atlas.png",
+      "bytes": 12539,
+      "sha256": "485342e499245413f671b09f70b7e8010dc78044085921c10ad54d196c0b8647"
+    },
+    {
+      "path": "source/legacy/models/Kettlepuff/Kettlepuff_face.png",
+      "bytes": 989,
+      "sha256": "4ff1aa08a53fcee6120a8c4d6e6a87abd6df4bc3e6426b82c9669c00a98f4511"
+    },
+    {
+      "path": "source/legacy/models/Kettlepuff/Kettlepuff_grey.png",
+      "bytes": 34225,
+      "sha256": "31fbebe9c86886f4bedd0f46ebdf6b4f1babcfb61a541740befe6bbe8626e4d5"
+    },
+    {
+      "path": "source/legacy/models/Kettlepuff/materials.json",
+      "bytes": 1195,
+      "sha256": "d5717d01848a04a5fc2fc42d247f191e6fc2d1f81cd83a69087e5e2e95970b75"
+    },
+    {
+      "path": "source/legacy/models/Kettlepuff/notes.md",
+      "bytes": 1872,
+      "sha256": "fa6124b9b3cd1b4c4247eec04553f368a29b52174a2c63ad98f75b2245ac65cf"
+    },
+    {
+      "path": "source/legacy/models/Lanternewt/Lanternewt.fbx",
+      "bytes": 52604,
+      "sha256": "ca754d81c4855d158a3d2aff88d1311f7b6a31d183063ed3e4559188088c6948"
+    },
+    {
+      "path": "source/legacy/models/Lanternewt/Lanternewt.glb",
+      "bytes": 38504,
+      "sha256": "18b4bd1c41f877207b6dfcaab0d95556d557bec19fc57cbc8b968fcb2d49dddf"
+    },
+    {
+      "path": "source/legacy/models/Lanternewt/Lanternewt.png",
+      "bytes": 52295,
+      "sha256": "a58b0b61332b328548bd97ee8aa0328852569199da86a50f73d25fa82f543cc0"
+    },
+    {
+      "path": "source/legacy/models/Lanternewt/Lanternewt_atlas.png",
+      "bytes": 9683,
+      "sha256": "ae1084644a5499d1c5977cbd718cfe2e2410be63153b60eb085f719b9b75e0c4"
+    },
+    {
+      "path": "source/legacy/models/Lanternewt/Lanternewt_face.png",
+      "bytes": 1167,
+      "sha256": "9b11e3ac50292f7a628a855558157d63a4da621fdecc6444a6d7551729c547e6"
+    },
+    {
+      "path": "source/legacy/models/Lanternewt/Lanternewt_grey.png",
+      "bytes": 34314,
+      "sha256": "889939d11c0484299cf2742fc070bf57bc95e271a4cb30cc14e0850d9411b579"
+    },
+    {
+      "path": "source/legacy/models/Lanternewt/materials.json",
+      "bytes": 1001,
+      "sha256": "f97f2e7c208d8caec19b5bd2f97eb3b593798bd1c3b8578c7c57db61182bd739"
+    },
+    {
+      "path": "source/legacy/models/Lanternewt/notes.md",
+      "bytes": 1821,
+      "sha256": "952dc4696324213f3b17574fcaef874ef75646d51a498a36973c2cbbe682b2bc"
+    },
+    {
+      "path": "source/legacy/models/MODELS-README.md",
+      "bytes": 5116,
+      "sha256": "7ba79480c895325d4be01b33bc66601e858ff3fd368a0c21b5d2651004231e94"
+    },
+    {
+      "path": "source/legacy/models/Mossbop/Mossbop.fbx",
+      "bytes": 47900,
+      "sha256": "f775e4723e36b6210032125f8f3e12bb3df7fd0408e8b4ba2bbc87e2464844a6"
+    },
+    {
+      "path": "source/legacy/models/Mossbop/Mossbop.glb",
+      "bytes": 30796,
+      "sha256": "2d6ee9c7fe9927e3179753eb636bf7dc4fe447e63f7fe79fba0103eb4d844658"
+    },
+    {
+      "path": "source/legacy/models/Mossbop/Mossbop.png",
+      "bytes": 64272,
+      "sha256": "6b0ddbb5eded7813bb500dab650a764fa23bb01ffd7c69c69a2a02c3d7fdeb30"
+    },
+    {
+      "path": "source/legacy/models/Mossbop/Mossbop_atlas.png",
+      "bytes": 10423,
+      "sha256": "6f77a50284aac5c677ad8181f39bd89e021b4e40d9005fccebb46ae79033e42b"
+    },
+    {
+      "path": "source/legacy/models/Mossbop/Mossbop_face.png",
+      "bytes": 1100,
+      "sha256": "af2604146f50a370c89c14d76433dacabc125ac046367df8327a5c75a9b9d184"
+    },
+    {
+      "path": "source/legacy/models/Mossbop/Mossbop_grey.png",
+      "bytes": 34443,
+      "sha256": "d7186d87882be863bd8cef87c90e7bad888c095a1747da69fbb9c0985caac34c"
+    },
+    {
+      "path": "source/legacy/models/Mossbop/materials.json",
+      "bytes": 800,
+      "sha256": "9c5825bc336182fc88f7bc1ab04cb6d183ef5d8fa0177bc990430c001c940b4d"
+    },
+    {
+      "path": "source/legacy/models/Mossbop/notes.md",
+      "bytes": 1740,
+      "sha256": "795c88098ffd529782f1cde332900fa897863616bf66f1e0ba953fe3d8e3690d"
+    },
+    {
+      "path": "source/legacy/models/Nebulyn/Nebulyn.fbx",
+      "bytes": 204076,
+      "sha256": "f60956232bab18d81aa4fd23661bfa72f3da661cd78192d4b735b5b424681afd"
+    },
+    {
+      "path": "source/legacy/models/Nebulyn/Nebulyn.glb",
+      "bytes": 258244,
+      "sha256": "5ae69563b0d822cb6648ccad8fc064d2fc1beaa5128c987caed82fb23a4a3f82"
+    },
+    {
+      "path": "source/legacy/models/Nebulyn/Nebulyn.png",
+      "bytes": 67394,
+      "sha256": "87599eff55f814451ceb0b1cea44d2e9c6bfcacf72e1041fa329f90cdf836a09"
+    },
+    {
+      "path": "source/legacy/models/Nebulyn/Nebulyn_atlas.png",
+      "bytes": 92128,
+      "sha256": "f5a761b297343fd5209ae8a424c36dfba06e9c49d72e9b50d3ecb9897a4c5b96"
+    },
+    {
+      "path": "source/legacy/models/Nebulyn/Nebulyn_face.png",
+      "bytes": 7816,
+      "sha256": "33195737d68997656fdac6fddb4bb0502d6e31d9743257c40d8db3735b4c9216"
+    },
+    {
+      "path": "source/legacy/models/Nebulyn/Nebulyn_grey.png",
+      "bytes": 34823,
+      "sha256": "127d1f395f86b85fd41dd3f229dd0a19d68df9f89918ee5adea9bd607720bc28"
+    },
+    {
+      "path": "source/legacy/models/Nebulyn/materials.json",
+      "bytes": 2295,
+      "sha256": "8b4a3cba47888e805d81ab10508629a065e5a33a7626b792ba4f5812d26b317b"
+    },
+    {
+      "path": "source/legacy/models/Nebulyn/notes.md",
+      "bytes": 2342,
+      "sha256": "981cf68695c850993090541bb6805024cfbe2799776b1494a88ee134c12ab258"
+    },
+    {
+      "path": "source/legacy/models/Panpipe/Panpipe.fbx",
+      "bytes": 214716,
+      "sha256": "4c7c5b0a2304412e2e076e3a7aa38d31af308252e05b3abff9edb3ccbc43fe1a"
+    },
+    {
+      "path": "source/legacy/models/Panpipe/Panpipe.glb",
+      "bytes": 296192,
+      "sha256": "668fb6c5280e163f8305144ad8aa7d372d45400c10dbd2fbbb6656e5c29a3e06"
+    },
+    {
+      "path": "source/legacy/models/Panpipe/Panpipe.png",
+      "bytes": 73217,
+      "sha256": "07d2d69623bbba56079664d64a3931c0c6d41460ab9b2984a9c9ec0c79483a02"
+    },
+    {
+      "path": "source/legacy/models/Panpipe/Panpipe_atlas.png",
+      "bytes": 96968,
+      "sha256": "a8adae15a08faa86af424ee986012a03b7bbf8fa52779997ad919543050bba07"
+    },
+    {
+      "path": "source/legacy/models/Panpipe/Panpipe_face.png",
+      "bytes": 7050,
+      "sha256": "3ae9a6410fddc33d3499df11b1bab0f6de1c807fd6a347ca80d1c188e322c0b9"
+    },
+    {
+      "path": "source/legacy/models/Panpipe/Panpipe_grey.png",
+      "bytes": 36452,
+      "sha256": "a135eea0b114619cebe2ec96b04a64213d6546cc1c8a25110bb94540c870230c"
+    },
+    {
+      "path": "source/legacy/models/Panpipe/materials.json",
+      "bytes": 2341,
+      "sha256": "58a0f344673725f99b5b6fd5c13c1fdd4beb8058963e97cbdb3e60915ba17954"
+    },
+    {
+      "path": "source/legacy/models/Panpipe/notes.md",
+      "bytes": 2343,
+      "sha256": "73b0f2c88b8e6eca3067a31cb725ad660e23a605192064480665296a416a0c79"
+    },
+    {
+      "path": "source/legacy/models/Pebblet/Pebblet.fbx",
+      "bytes": 49372,
+      "sha256": "fa060e80a3b52d8cd813af318d106eebc0d4d6fddfaf4e7e368001be527743d3"
+    },
+    {
+      "path": "source/legacy/models/Pebblet/Pebblet.glb",
+      "bytes": 29580,
+      "sha256": "d6ebdf0167f80ee2e72bbe98ae0aa1d58da76724d24534e46b62125ca5e1d381"
+    },
+    {
+      "path": "source/legacy/models/Pebblet/Pebblet.png",
+      "bytes": 58770,
+      "sha256": "928d739a2f901317bbe3b846e8aca73acc6ab683fa775021aed104a649c6504a"
+    },
+    {
+      "path": "source/legacy/models/Pebblet/Pebblet_atlas.png",
+      "bytes": 10583,
+      "sha256": "25023b85813910a5cdaa2dac953aebd46628c277277d851db57e73d5711d57ed"
+    },
+    {
+      "path": "source/legacy/models/Pebblet/Pebblet_face.png",
+      "bytes": 948,
+      "sha256": "da462456fad1bfe72618729da48d77df5f09bfc309fc44d7d8eae8b8db0d04c7"
+    },
+    {
+      "path": "source/legacy/models/Pebblet/Pebblet_grey.png",
+      "bytes": 34397,
+      "sha256": "8bf2cc491ed7baf09b6e1a49e7df7dfd7515fc70c26e24584d1690f7be5eb09e"
+    },
+    {
+      "path": "source/legacy/models/Pebblet/materials.json",
+      "bytes": 986,
+      "sha256": "1279addb25e5a170e4c790dd6e60bc3f42642a9f1beac0e007374ec95c4c29c9"
+    },
+    {
+      "path": "source/legacy/models/Pebblet/notes.md",
+      "bytes": 1790,
+      "sha256": "f4742e223fd1422ef304c30cfa2c9becf108a5df21946ec30a388facee008d7a"
+    },
+    {
+      "path": "source/legacy/models/Pengoo/Pengoo.fbx",
+      "bytes": 59324,
+      "sha256": "247392cb2db809334c5ffbd10dd42e3047e38d2674a9811968d86e4c0750b0d1"
+    },
+    {
+      "path": "source/legacy/models/Pengoo/Pengoo.glb",
+      "bytes": 42932,
+      "sha256": "b579a24851431ec572634fdb1d4de0d3e369957bdb82c5321c57b76d95b9e08f"
+    },
+    {
+      "path": "source/legacy/models/Pengoo/Pengoo.png",
+      "bytes": 54494,
+      "sha256": "37117e9e432ab842b6c758260b98252cb53a4c0181a3789cc26162f7bc8fec34"
+    },
+    {
+      "path": "source/legacy/models/Pengoo/Pengoo_atlas.png",
+      "bytes": 13885,
+      "sha256": "58ad2fd30f6abd3b95d41a7cde699448b8406259f453b88c215fa3e08e6d5d60"
+    },
+    {
+      "path": "source/legacy/models/Pengoo/Pengoo_face.png",
+      "bytes": 1024,
+      "sha256": "61a83b918c8cd4c0f76a845ec60b938fa5a76286d9439810867d87c9a570060e"
+    },
+    {
+      "path": "source/legacy/models/Pengoo/Pengoo_grey.png",
+      "bytes": 34051,
+      "sha256": "ffad4da8caaf4749cf13f65e33b88cd4fa63a5468cf6414b76ae789810ff0ee6"
+    },
+    {
+      "path": "source/legacy/models/Pengoo/materials.json",
+      "bytes": 1169,
+      "sha256": "8e323f5ef18b9ad997b2b80a8e37bbe209f0c4c94bce82c8274408f65519b8b8"
+    },
+    {
+      "path": "source/legacy/models/Pengoo/notes.md",
+      "bytes": 1804,
+      "sha256": "983e11b7119c6cf60b77df9d3e346dd2fdbc21e7f4a1082b37426bbf2e6004d8"
+    },
+    {
+      "path": "source/legacy/models/Puffpuff/Puffpuff.fbx",
+      "bytes": 51788,
+      "sha256": "2f9096d5ce82d82e2db3c79dafd34a8dfc31f57eafc6ba658672ed6aafe1eb28"
+    },
+    {
+      "path": "source/legacy/models/Puffpuff/Puffpuff.glb",
+      "bytes": 29824,
+      "sha256": "ce78c902c6f1c6736399d204ffbdb7b29c43d206c3718fdf332d9265795d054e"
+    },
+    {
+      "path": "source/legacy/models/Puffpuff/Puffpuff.png",
+      "bytes": 56169,
+      "sha256": "76fd7644f86cfb5ba7c6756523852c2948e031a09d83abf09a0c9993e096401a"
+    },
+    {
+      "path": "source/legacy/models/Puffpuff/Puffpuff_atlas.png",
+      "bytes": 9861,
+      "sha256": "1a388fc46eaa4767bdfd6ee6471e2e89089014b87229d9f48e9c2875f665ebcf"
+    },
+    {
+      "path": "source/legacy/models/Puffpuff/Puffpuff_face.png",
+      "bytes": 906,
+      "sha256": "5afbfece214dda382298f8644b71724aae90096a17358c1258229c0a441c56d3"
+    },
+    {
+      "path": "source/legacy/models/Puffpuff/Puffpuff_grey.png",
+      "bytes": 34752,
+      "sha256": "579aee414aa668f1b05795f8541e38a48e514a9a749732a73f0f03f3fd04485d"
+    },
+    {
+      "path": "source/legacy/models/Puffpuff/materials.json",
+      "bytes": 1184,
+      "sha256": "bcfd536b1a35a677f3edfceb5b2a6e360550d661c344924d5673a7e4f0d94735"
+    },
+    {
+      "path": "source/legacy/models/Puffpuff/notes.md",
+      "bytes": 1835,
+      "sha256": "155870813013cb64c240cef59f1eef3a765f02217d01300e137a8693f14d8b5d"
+    },
+    {
+      "path": "source/legacy/models/Radish/Radish.fbx",
+      "bytes": 184188,
+      "sha256": "3c7792bea86677e8e83fb7b4b3b5623dc588e2b91242563ffdec3420edd73a87"
+    },
+    {
+      "path": "source/legacy/models/Radish/Radish.glb",
+      "bytes": 246916,
+      "sha256": "116e7196a4923cfcd8406a6de823bab42a9a83c653ac9f4fbe75b91ba39c985e"
+    },
+    {
+      "path": "source/legacy/models/Radish/Radish.png",
+      "bytes": 75116,
+      "sha256": "e937be16debc2da48a1e6217bc79cef71d0f18cf714b8b9535b03cc0f602cdb4"
+    },
+    {
+      "path": "source/legacy/models/Radish/Radish_atlas.png",
+      "bytes": 76011,
+      "sha256": "bd404c8260889ab05cd0c4db4def802e1cf6c078cb85adc7c5a01237f401493b"
+    },
+    {
+      "path": "source/legacy/models/Radish/Radish_face.png",
+      "bytes": 7871,
+      "sha256": "8981e09dd99ae2de77e3e50744df43b5a535727ed8373d6ff30d9a9a1ada600c"
+    },
+    {
+      "path": "source/legacy/models/Radish/Radish_grey.png",
+      "bytes": 36421,
+      "sha256": "f01f8341d45c1e5bef11b8c708c2b24fff2e10ffd6be7eb331fcaaf4b093ff91"
+    },
+    {
+      "path": "source/legacy/models/Radish/materials.json",
+      "bytes": 2264,
+      "sha256": "7682f00d1fd48155702a3eb70f504a1dea9872a16da46fd718b3e312e589e406"
+    },
+    {
+      "path": "source/legacy/models/Radish/notes.md",
+      "bytes": 2239,
+      "sha256": "ec5255140dde95492c0570fac326b751f1df5a4f703b96b5299a1888fd4dc4ec"
+    },
+    {
+      "path": "source/legacy/models/Reindazzle/Reindazzle.fbx",
+      "bytes": 90700,
+      "sha256": "9c24a9735bebe25b906317bfb9c6007d236bbbedd49ffe8d502c5fd3d3c1959e"
+    },
+    {
+      "path": "source/legacy/models/Reindazzle/Reindazzle.glb",
+      "bytes": 89752,
+      "sha256": "00df39ef1d740fcea6da12179706ae1b3292e14378bb127e0378be3cf515b4c1"
+    },
+    {
+      "path": "source/legacy/models/Reindazzle/Reindazzle.png",
+      "bytes": 53690,
+      "sha256": "a0d07ec8ec86e8d0f32e03284de6c0dc10a693843dbd66a8c5ed4cb6dee0b13d"
+    },
+    {
+      "path": "source/legacy/models/Reindazzle/Reindazzle_atlas.png",
+      "bytes": 18476,
+      "sha256": "359dc9b4d04578ae4e9ea23619c7fde8d228badae885e9671788c4789a35d5fb"
+    },
+    {
+      "path": "source/legacy/models/Reindazzle/Reindazzle_face.png",
+      "bytes": 2299,
+      "sha256": "542e41103e52b6c5053946c250c33ecbd02ecc05823ed37f43d7014cd355b7c9"
+    },
+    {
+      "path": "source/legacy/models/Reindazzle/Reindazzle_grey.png",
+      "bytes": 34990,
+      "sha256": "fa9de4b3fb73442e5556d98cbcb00cc797b94f2fa29fb34515ff32e89eddc29f"
+    },
+    {
+      "path": "source/legacy/models/Reindazzle/materials.json",
+      "bytes": 1843,
+      "sha256": "657571fd13ee68c6dc161fc90fe62d80948ca2bd62557f1e6254c34c4b19b986"
+    },
+    {
+      "path": "source/legacy/models/Reindazzle/notes.md",
+      "bytes": 2094,
+      "sha256": "bb9c6a77c915017319fa6d59aa2e66ea4786a10fa63a86247d9c7f0818cb3e0a"
+    },
+    {
+      "path": "source/legacy/models/Rocklobber/Rocklobber.fbx",
+      "bytes": 111628,
+      "sha256": "76afe353a17403beb8557d9d10c1ba40a52325be4bc66555fe8ecf15ee3cf552"
+    },
+    {
+      "path": "source/legacy/models/Rocklobber/Rocklobber.glb",
+      "bytes": 135884,
+      "sha256": "584c4b57c1275ddaaac3bbe1cfbade77b8f8fb1d1977e9da6558d2ee835ae5e3"
+    },
+    {
+      "path": "source/legacy/models/Rocklobber/Rocklobber.png",
+      "bytes": 54513,
+      "sha256": "915d9c703a29e33ae55988ea9e4a24dbc953fc6cf1ac70af55373fc11765d2f9"
+    },
+    {
+      "path": "source/legacy/models/Rocklobber/Rocklobber_atlas.png",
+      "bytes": 33869,
+      "sha256": "a112cc97c9214b838ce828cd55cce9a932bae3de5c935e39d708cc4532dc149b"
+    },
+    {
+      "path": "source/legacy/models/Rocklobber/Rocklobber_face.png",
+      "bytes": 2669,
+      "sha256": "7e54257f0426938ecfc56775c27f1d02e4b26eb3c1848af56c5b6593fde5ab8f"
+    },
+    {
+      "path": "source/legacy/models/Rocklobber/Rocklobber_grey.png",
+      "bytes": 35023,
+      "sha256": "78a85c0e837c1dee65db94c3f1d4453683c5c3e94279f5c5391779a153820e18"
+    },
+    {
+      "path": "source/legacy/models/Rocklobber/materials.json",
+      "bytes": 1846,
+      "sha256": "8e8e8490c0e01ef32daa856d27944ee700468477ac3c4b0433a12dc8858a3c49"
+    },
+    {
+      "path": "source/legacy/models/Rocklobber/notes.md",
+      "bytes": 2083,
+      "sha256": "3b0e10f13ae2a7fd0603376e0e5f7ba0cf01fef35cb0d748d5bee2236b211801"
+    },
+    {
+      "path": "source/legacy/models/Shellberg/Shellberg.fbx",
+      "bytes": 102668,
+      "sha256": "485ebaec91433f644754671947b9409a1e873bcd28e524135401f0ddd9fc06b0"
+    },
+    {
+      "path": "source/legacy/models/Shellberg/Shellberg.glb",
+      "bytes": 107212,
+      "sha256": "6ee3f7f585fc9f93e20ce783dc465cfe1df6ebaa893da94aa0a26f7a31cd7696"
+    },
+    {
+      "path": "source/legacy/models/Shellberg/Shellberg.png",
+      "bytes": 52887,
+      "sha256": "54017da2f018182807b0a89d79f42575559a7bf3b7964958d23ae6fe440c3065"
+    },
+    {
+      "path": "source/legacy/models/Shellberg/Shellberg_atlas.png",
+      "bytes": 31740,
+      "sha256": "76dab7642fae0998729f243841ed4d73ed45a92a5677c20235cce67675ea1f93"
+    },
+    {
+      "path": "source/legacy/models/Shellberg/Shellberg_face.png",
+      "bytes": 2558,
+      "sha256": "088667fecfd7cd583173a9666012d3e0c58bf307848a2d152e175841eb9a2160"
+    },
+    {
+      "path": "source/legacy/models/Shellberg/Shellberg_grey.png",
+      "bytes": 34285,
+      "sha256": "97c5cb20bc18f8cc4f278c46bd8fd43b04b0dcd2893479d89e6f1d219ecd52b7"
+    },
+    {
+      "path": "source/legacy/models/Shellberg/materials.json",
+      "bytes": 1772,
+      "sha256": "a6b7ffff77710df322d25470231da7c78ab48d0021b8afe209bf529ba622b0b5"
+    },
+    {
+      "path": "source/legacy/models/Shellberg/notes.md",
+      "bytes": 2083,
+      "sha256": "1fbc6106407d2a1242a56eed9c034bdcf8b9d79d3c48d67e4e8b0c8be6c4ae43"
+    },
+    {
+      "path": "source/legacy/models/Shimmerlynx/Shimmerlynx.fbx",
+      "bytes": 120700,
+      "sha256": "d18fd5dfc5c174a79f0b67a9f28d5c9f65eb90dd44effdbd6467745a1c9e72e8"
+    },
+    {
+      "path": "source/legacy/models/Shimmerlynx/Shimmerlynx.glb",
+      "bytes": 141824,
+      "sha256": "67e418d42942d7b62b347a74edd385ac08d3cc32de864e985ea5bcf4d7ff5744"
+    },
+    {
+      "path": "source/legacy/models/Shimmerlynx/Shimmerlynx.png",
+      "bytes": 54910,
+      "sha256": "4862b61e2188ed5f07fbe72a44795ec6d6c9b13eeeff9c7c392ee326ce330640"
+    },
+    {
+      "path": "source/legacy/models/Shimmerlynx/Shimmerlynx_atlas.png",
+      "bytes": 27704,
+      "sha256": "1974f9cfb46d0712090edeb87e354b656bc81c1f3c090ac480b0e80c615f2b37"
+    },
+    {
+      "path": "source/legacy/models/Shimmerlynx/Shimmerlynx_face.png",
+      "bytes": 2957,
+      "sha256": "5c03003ad51f492073ae6f33343061fb4bde1f511e8d7d03246645372d82d593"
+    },
+    {
+      "path": "source/legacy/models/Shimmerlynx/Shimmerlynx_grey.png",
+      "bytes": 35193,
+      "sha256": "988495dc968ddf5e37c9bd8804800f13e796ace0570e688803461c92e8ec2678"
+    },
+    {
+      "path": "source/legacy/models/Shimmerlynx/materials.json",
+      "bytes": 2119,
+      "sha256": "e0a9756b51da13d53a9f4702b8007de5ae6ae9fbe8885667af482b00f7a88485"
+    },
+    {
+      "path": "source/legacy/models/Shimmerlynx/notes.md",
+      "bytes": 2236,
+      "sha256": "63060b4849009f15d92a176bcd91652df97464da3b65338a5b27f5bc5436829f"
+    },
+    {
+      "path": "source/legacy/models/Skaddle/Skaddle.fbx",
+      "bytes": 157948,
+      "sha256": "6bb48e759cd2016a9e04ef128c3963375c65b2deb35abcc25937bf961be935cf"
+    },
+    {
+      "path": "source/legacy/models/Skaddle/Skaddle.glb",
+      "bytes": 228908,
+      "sha256": "cb85180bcd491aa90760c3064d8c18d3110b31fa81ea4f419d5459722351007d"
+    },
+    {
+      "path": "source/legacy/models/Skaddle/Skaddle.png",
+      "bytes": 62358,
+      "sha256": "3719f1f0afa9d986d817a4ba6453765f0c550778dcdd5ab4f943b538ceed1cdd"
+    },
+    {
+      "path": "source/legacy/models/Skaddle/Skaddle_atlas.png",
+      "bytes": 38388,
+      "sha256": "328eaf7b14ab12c4dcbfdf20c434310c973a2cd692fa47f1f3ff7db2390b1b5d"
+    },
+    {
+      "path": "source/legacy/models/Skaddle/Skaddle_face.png",
+      "bytes": 5998,
+      "sha256": "8c02a6277d87b77b7cff20cdc78fe2719909db11c7a0cfe889c21b216d93613c"
+    },
+    {
+      "path": "source/legacy/models/Skaddle/Skaddle_grey.png",
+      "bytes": 34231,
+      "sha256": "7a8ca0a8484d5e12fd6c02c362db9a06d2c20f440bb25a21b318bbadb4d40702"
+    },
+    {
+      "path": "source/legacy/models/Skaddle/materials.json",
+      "bytes": 2592,
+      "sha256": "03a1fcebd0472377038b438538ad4320bd14169f2a5f4e8c0349738736c5846c"
+    },
+    {
+      "path": "source/legacy/models/Skaddle/notes.md",
+      "bytes": 2337,
+      "sha256": "ac1825436cebbf642464abfac93f29d67a82f2d9dbe57ce224c769d99300ef9e"
+    },
+    {
+      "path": "source/legacy/models/Snailbyte/Snailbyte.fbx",
+      "bytes": 60636,
+      "sha256": "45dc7831f7f8ad1093bf7450f1358d572a82a46e1a6e90a98600985e08cb5320"
+    },
+    {
+      "path": "source/legacy/models/Snailbyte/Snailbyte.glb",
+      "bytes": 46632,
+      "sha256": "650c72602565925e3c77ba9765637ad760528b340ba38d05d1be3ee4048f68c6"
+    },
+    {
+      "path": "source/legacy/models/Snailbyte/Snailbyte.png",
+      "bytes": 67058,
+      "sha256": "885dc034df1f2cd9663b9144b0c18c1749235cbd8ed79d5c4de78bd650a8033d"
+    },
+    {
+      "path": "source/legacy/models/Snailbyte/Snailbyte_atlas.png",
+      "bytes": 17668,
+      "sha256": "e15e6d0d9b28bc78e0e60630b43f4900f3f212f6e0ef30b5ee16dbf4437719d8"
+    },
+    {
+      "path": "source/legacy/models/Snailbyte/Snailbyte_face.png",
+      "bytes": 1157,
+      "sha256": "c9ee2879ffdbbd119056f287612fe2917e3277fe96e3292f3f9fd25afc4717fc"
+    },
+    {
+      "path": "source/legacy/models/Snailbyte/Snailbyte_grey.png",
+      "bytes": 34916,
+      "sha256": "a149a587c64a14006e564bf4af16fc925150412f3a47046e2289e601edba7b2d"
+    },
+    {
+      "path": "source/legacy/models/Snailbyte/materials.json",
+      "bytes": 1001,
+      "sha256": "2199279799ea8bc229b9ff2ecc1920055f9df760a183e0a55da605d81b450f8c"
+    },
+    {
+      "path": "source/legacy/models/Snailbyte/notes.md",
+      "bytes": 1835,
+      "sha256": "a466ef9e3893bbc9b99c8122aa75bce2ebbce75ca5c47a1129b9a7a7b1bebdb8"
+    },
+    {
+      "path": "source/legacy/models/Snowbun/Snowbun.fbx",
+      "bytes": 52396,
+      "sha256": "0b82493a609c86c1f28d79a9fbf242a134f2e31f50432195d568a64e29ae45bb"
+    },
+    {
+      "path": "source/legacy/models/Snowbun/Snowbun.glb",
+      "bytes": 30376,
+      "sha256": "95c9c4a4d2dd9a3aeda7989db5387ac841018fad3e9d35a1ffe1d3b1ed714b33"
+    },
+    {
+      "path": "source/legacy/models/Snowbun/Snowbun.png",
+      "bytes": 60667,
+      "sha256": "424311ee4a546135bac503bdf50d68122e9ea30ca141a58012dc9c501acd5a1e"
+    },
+    {
+      "path": "source/legacy/models/Snowbun/Snowbun_atlas.png",
+      "bytes": 11042,
+      "sha256": "a0ab9098604855d01fad0d71ce728d6aab0da2b94a3d033fcd01b15b2003ecd9"
+    },
+    {
+      "path": "source/legacy/models/Snowbun/Snowbun_face.png",
+      "bytes": 816,
+      "sha256": "62e135add9ce5a972e0b0c57ce4ec8d719569ecefb8c7e0a5e03be8d318a04f7"
+    },
+    {
+      "path": "source/legacy/models/Snowbun/Snowbun_grey.png",
+      "bytes": 34245,
+      "sha256": "2f19c46a6b8480f4b66baa7a2a514467935cd8b394c27b73366cab7d82e2fdbf"
+    },
+    {
+      "path": "source/legacy/models/Snowbun/materials.json",
+      "bytes": 1173,
+      "sha256": "e14ac8ce91cdf637bce7590740988d769bc272560d8f306df74f7b87b388df4e"
+    },
+    {
+      "path": "source/legacy/models/Snowbun/notes.md",
+      "bytes": 1839,
+      "sha256": "42ec08978a5403db808c40685060f2e4f6d5a6f7013773e3429d17b7df9002ee"
+    },
+    {
+      "path": "source/legacy/models/Sparkfox/Sparkfox.fbx",
+      "bytes": 94748,
+      "sha256": "5a193e383a693aba5fdebdafa294de22cf61f0077e66c908581c72371cba101d"
+    },
+    {
+      "path": "source/legacy/models/Sparkfox/Sparkfox.glb",
+      "bytes": 109192,
+      "sha256": "b59ae02b561897b85d9556bfc43e1811fa704598192c96cd7a8f2787e4ca64e6"
+    },
+    {
+      "path": "source/legacy/models/Sparkfox/Sparkfox.png",
+      "bytes": 58547,
+      "sha256": "2d9244936ebbc72ab59c1761b6dc6be658ce03337ccd6db3f3bfee8bb0f57d2a"
+    },
+    {
+      "path": "source/legacy/models/Sparkfox/Sparkfox_atlas.png",
+      "bytes": 23263,
+      "sha256": "9c2e4259d1f6a79bc1d268e21283bfa0b4a6a23034accc8a8d6c581a10347d7c"
+    },
+    {
+      "path": "source/legacy/models/Sparkfox/Sparkfox_face.png",
+      "bytes": 2292,
+      "sha256": "b780075a6858f1af839db6e34420db1e76f06c5997097f1a67d9c847dbc2ce1f"
+    },
+    {
+      "path": "source/legacy/models/Sparkfox/Sparkfox_grey.png",
+      "bytes": 35358,
+      "sha256": "459576772cdf6f1e92bdb9ac4942c21426dd57af8cafb7f49fa8817a036c0ef1"
+    },
+    {
+      "path": "source/legacy/models/Sparkfox/materials.json",
+      "bytes": 1507,
+      "sha256": "890dcafd1a1e74c12cc65230dbb47314320f9d4640a50bcb85fbe32d1a5b6ef0"
+    },
+    {
+      "path": "source/legacy/models/Sparkfox/notes.md",
+      "bytes": 1983,
+      "sha256": "6cc9c6d6465d4d0e97180d95493452ca06025f0e35a10b09e64503229326b8be"
+    },
+    {
+      "path": "source/legacy/models/Spookum/Spookum.fbx",
+      "bytes": 121260,
+      "sha256": "85da34396a6d76dc6e24902491aaf12297dfc62dcdef91dd3d7cc2fad556dfba"
+    },
+    {
+      "path": "source/legacy/models/Spookum/Spookum.glb",
+      "bytes": 159668,
+      "sha256": "711b5fa06f2b8115593f0da1acebb2001a4298252bd5742aa36ea58920562d01"
+    },
+    {
+      "path": "source/legacy/models/Spookum/Spookum.png",
+      "bytes": 58827,
+      "sha256": "80df5574eb9eacf17b21ea782b76e3a2ca07c7e983dc7c4cfdbbc0c5e4935fc9"
+    },
+    {
+      "path": "source/legacy/models/Spookum/Spookum_atlas.png",
+      "bytes": 34557,
+      "sha256": "80462a3e914f93634dd1674dcdb6685c80cd8788beaac41054c7dba7591d134b"
+    },
+    {
+      "path": "source/legacy/models/Spookum/Spookum_face.png",
+      "bytes": 2466,
+      "sha256": "4ce0ac9ecb594d7dd351c404eb502b92161d3bda92174d1e7826cc2701ae6166"
+    },
+    {
+      "path": "source/legacy/models/Spookum/Spookum_grey.png",
+      "bytes": 35162,
+      "sha256": "13104830f13dfd64724a5ef889b7ccc608b6470bdcf2593a047750f243cfa52d"
+    },
+    {
+      "path": "source/legacy/models/Spookum/materials.json",
+      "bytes": 1758,
+      "sha256": "c1a9a44a450453bf47e2daae42c50f7e493b93719db32ff7b083dfd7f39f7bb8"
+    },
+    {
+      "path": "source/legacy/models/Spookum/notes.md",
+      "bytes": 2051,
+      "sha256": "e7d007edac1030cf093742e161005532bf921a8ddf4251a77975ae85cc35c892"
+    },
+    {
+      "path": "source/legacy/models/Thunderhog/Thunderhog.fbx",
+      "bytes": 123868,
+      "sha256": "42eeb2bd512ddf08378b1c9c724f578e4bef59af9380ea9b75e4e7fe89553046"
+    },
+    {
+      "path": "source/legacy/models/Thunderhog/Thunderhog.glb",
+      "bytes": 155936,
+      "sha256": "7e8c342b50177fa07a6e010bc1739b3773d511a15f96fd01d2c43f356f81f5ec"
+    },
+    {
+      "path": "source/legacy/models/Thunderhog/Thunderhog.png",
+      "bytes": 57166,
+      "sha256": "c3b19e957c0dc334d2a266d8865f9d889d5dc00e807f71b62884d6bc4c821fa1"
+    },
+    {
+      "path": "source/legacy/models/Thunderhog/Thunderhog_atlas.png",
+      "bytes": 35668,
+      "sha256": "488d27a87675d20fd308ad6ab4653a9fe09b68fa68df785f3dc974ca74581bb8"
+    },
+    {
+      "path": "source/legacy/models/Thunderhog/Thunderhog_face.png",
+      "bytes": 2796,
+      "sha256": "b4e7289d65dd3850077e6a5339b1c1cb67e9994950fdc800e6c099e7bd0aacb2"
+    },
+    {
+      "path": "source/legacy/models/Thunderhog/Thunderhog_grey.png",
+      "bytes": 35291,
+      "sha256": "814471404062c118a16d957ce4ecfb81027c710bdd8b57538cb820d87844055c"
+    },
+    {
+      "path": "source/legacy/models/Thunderhog/materials.json",
+      "bytes": 1854,
+      "sha256": "a53ed44e016a622e467aba719c9660fa5247cbda1971a48fd14830287a44178f"
+    },
+    {
+      "path": "source/legacy/models/Thunderhog/notes.md",
+      "bytes": 2167,
+      "sha256": "168b92bd009efba731ca2b0c0b7f8cd467d5c350ec7ec645ab6a4f600409e0cb"
+    },
+    {
+      "path": "source/legacy/models/Toastoad/Toastoad.fbx",
+      "bytes": 60252,
+      "sha256": "48bccd5d0a79d81dac44f913ef094ceae95272c4ca382a9a6a8524ea985cf081"
+    },
+    {
+      "path": "source/legacy/models/Toastoad/Toastoad.glb",
+      "bytes": 42308,
+      "sha256": "3dc932923d952232cc9f8b0458ca4b891930b866e76a32c4a95c235d1923a416"
+    },
+    {
+      "path": "source/legacy/models/Toastoad/Toastoad.png",
+      "bytes": 58843,
+      "sha256": "e23f4c925b867e1f19762eebeab261fbe73cb1c312ca6704400e3b99f3905916"
+    },
+    {
+      "path": "source/legacy/models/Toastoad/Toastoad_atlas.png",
+      "bytes": 13371,
+      "sha256": "d2c66bf626fa95be8774d002ada70d3fb3910597cfac8fd39261118de416a4f2"
+    },
+    {
+      "path": "source/legacy/models/Toastoad/Toastoad_face.png",
+      "bytes": 994,
+      "sha256": "187598b93e7bf1f710214b912c951e276387522d6b99399868fd962a2d1179aa"
+    },
+    {
+      "path": "source/legacy/models/Toastoad/Toastoad_grey.png",
+      "bytes": 34215,
+      "sha256": "01bdd90a2d1ddb3fa09ffc3cb25a8f2b921121e7aea3e79acb3440ca60f6a1f7"
+    },
+    {
+      "path": "source/legacy/models/Toastoad/materials.json",
+      "bytes": 1377,
+      "sha256": "8ad2b2015d70c1809120d18df591c8b06d1e80780cf4497cb88c6ab58664aa26"
+    },
+    {
+      "path": "source/legacy/models/Toastoad/notes.md",
+      "bytes": 1919,
+      "sha256": "f2059d6a6b6e0726da1b01ea1ce608251f6040755ed6648c3410c30ab3b37a62"
+    },
+    {
+      "path": "source/legacy/models/Twiglet/Twiglet.fbx",
+      "bytes": 47100,
+      "sha256": "2af09f8022c80cf17503e1a85ba2132c9cd283bf2b9dbea1df6c07d8fc59239f"
+    },
+    {
+      "path": "source/legacy/models/Twiglet/Twiglet.glb",
+      "bytes": 27348,
+      "sha256": "16e42c3322bf6fc2f221c44976111165394100b8d4f225998c8162d3fd6944cc"
+    },
+    {
+      "path": "source/legacy/models/Twiglet/Twiglet.png",
+      "bytes": 53804,
+      "sha256": "bf9891dcf1549c5e4cd163f4b5c77ce3ce5404d201cc42b7cd8a1d84b2496881"
+    },
+    {
+      "path": "source/legacy/models/Twiglet/Twiglet_atlas.png",
+      "bytes": 8373,
+      "sha256": "5ffc2feb4106a4d6796ecdd4f501ac93b804bc3bc1fe189c2ce13670fcafb749"
+    },
+    {
+      "path": "source/legacy/models/Twiglet/Twiglet_face.png",
+      "bytes": 839,
+      "sha256": "dd822411477ec6dcdfaf89ebf76c8c4e26e3655d464d2beb16f09e64c67e8191"
+    },
+    {
+      "path": "source/legacy/models/Twiglet/Twiglet_grey.png",
+      "bytes": 34208,
+      "sha256": "e8db4caabe442b4f80401a4a62792191a52687576691daeb7e303ff686124e32"
+    },
+    {
+      "path": "source/legacy/models/Twiglet/materials.json",
+      "bytes": 986,
+      "sha256": "dbc80230f15fa90f5d3b489000f6823ca78c7acf02c7b884f2b52c00eb1f773e"
+    },
+    {
+      "path": "source/legacy/models/Twiglet/notes.md",
+      "bytes": 1780,
+      "sha256": "b00a1ffa3adbf2ca99b24d127f92894a13a6d4a886fc8e9849096873d7b9a222"
+    },
+    {
+      "path": "source/legacy/models/Wisplet/Wisplet.fbx",
+      "bytes": 89804,
+      "sha256": "083510f198a36825a07f17298d72a6e0cfd173c91331bb533e634ea1cea2e3d0"
+    },
+    {
+      "path": "source/legacy/models/Wisplet/Wisplet.glb",
+      "bytes": 93628,
+      "sha256": "79dc3ea22d48e5f5fd693ce2a6e0af9d92613a0186613e3ffc6038405892f6c0"
+    },
+    {
+      "path": "source/legacy/models/Wisplet/Wisplet.png",
+      "bytes": 56804,
+      "sha256": "132d4dc88694b32fb360fc385794ee07a2369527d5ed770b8cf6a39126634a29"
+    },
+    {
+      "path": "source/legacy/models/Wisplet/Wisplet_atlas.png",
+      "bytes": 22910,
+      "sha256": "a6ea2636cc43ce69ec3c8d78c87d91628ae5f4a936f9eabf07dbb390efdf7116"
+    },
+    {
+      "path": "source/legacy/models/Wisplet/Wisplet_face.png",
+      "bytes": 2778,
+      "sha256": "4335d8a1d01ed37fe8929e0ef257a09fa4535ae18fcb64c46fcbadda65edc1be"
+    },
+    {
+      "path": "source/legacy/models/Wisplet/Wisplet_grey.png",
+      "bytes": 34734,
+      "sha256": "7af189b1408c441b1777ad56583c7abaa761777d288dcba5a7cc56f6ae87c9d1"
+    },
+    {
+      "path": "source/legacy/models/Wisplet/materials.json",
+      "bytes": 1628,
+      "sha256": "87d4a78dfd7fa02b66d42732b3f18c86c81caae9941c688641f495f77c697675"
+    },
+    {
+      "path": "source/legacy/models/Wisplet/notes.md",
+      "bytes": 1999,
+      "sha256": "679d2e721c9a786edebac847e2fa6034f6d572e62605a4e7269a529cfc573473"
+    },
+    {
+      "path": "source/legacy/models/Zapfinch/Zapfinch.fbx",
+      "bytes": 96908,
+      "sha256": "4d678d437dbb38585bca4a6c8a779bb51c60d55b43e1c3bd87068a72fbbd54ba"
+    },
+    {
+      "path": "source/legacy/models/Zapfinch/Zapfinch.glb",
+      "bytes": 110032,
+      "sha256": "2470a8294f057509127c9d846f7d011b4a1d3012f76cace5c60d4ac4668e5728"
+    },
+    {
+      "path": "source/legacy/models/Zapfinch/Zapfinch.png",
+      "bytes": 57429,
+      "sha256": "42516502f3a17503c5d55fd5cb92336eb11f0ef38e4e3b867a22a7e941da72c6"
+    },
+    {
+      "path": "source/legacy/models/Zapfinch/Zapfinch_atlas.png",
+      "bytes": 18885,
+      "sha256": "3d2a46e023ebf99f16f8086a7b97c7bb057b1b0c1453f8332a6002476f15e476"
+    },
+    {
+      "path": "source/legacy/models/Zapfinch/Zapfinch_face.png",
+      "bytes": 2261,
+      "sha256": "bd40868ea00399a027c14cb2240f5486ac0dc45cb02ab525f8eeb1c71c08c18b"
+    },
+    {
+      "path": "source/legacy/models/Zapfinch/Zapfinch_grey.png",
+      "bytes": 36137,
+      "sha256": "a96daaf0cf828ccd83ed2f4231b570725f37ed75e1ebc9bcb3a0f8bec29633fa"
+    },
+    {
+      "path": "source/legacy/models/Zapfinch/materials.json",
+      "bytes": 1580,
+      "sha256": "b6401a0a1649ec7f38b169dec06b761142335d10ff7ae4bdce985db2e2627af5"
+    },
+    {
+      "path": "source/legacy/models/Zapfinch/notes.md",
+      "bytes": 2069,
+      "sha256": "08f09b4506f38452aeaf31100a4a28a057c8c4ff9a83dad575f355d9c0085ccc"
+    },
+    {
+      "path": "source/legacy/reference_manifest.csv",
+      "bytes": 9065,
+      "sha256": "081181e39ca35106ab3ab0c9093e41f1e9fb08251dce933d7f8bd3ef1938fd73"
+    },
+    {
+      "path": "source/legacy/renders/Buzzlebee/Buzzlebee_sheet.svg",
+      "bytes": 109627,
+      "sha256": "0786b20763d75db3f980c0732cdbdc577b9b4f256f113ef38f1234601e84af9f"
+    },
+    {
+      "path": "source/legacy/renders/Buzzlebee/Buzzlebee_tq_cells.jpg",
+      "bytes": 44728,
+      "sha256": "46e44627e34715196275208999cd696c4dfa124f098613800e5a79a046bd082b"
+    },
+    {
+      "path": "source/legacy/renders/Capybubble/Capybubble_sheet.svg",
+      "bytes": 157103,
+      "sha256": "755719b9ee5d7d69f7bc5a13d9ace9ad8c427c48ab140ba3c05422aaece6275d"
+    },
+    {
+      "path": "source/legacy/renders/Capybubble/Capybubble_tq_cells.jpg",
+      "bytes": 40613,
+      "sha256": "29f7729c31ef2836b7ef95a763fea75ecbff2cc799d68d14da0f0e2c35c7395f"
+    },
+    {
+      "path": "source/legacy/renders/Chipmole/Chipmole_sheet.svg",
+      "bytes": 85810,
+      "sha256": "31ec4ab18a39fea11d5f8a3117a78fe05c22a2f5f85bad9528879fda97ae2f0d"
+    },
+    {
+      "path": "source/legacy/renders/Chipmole/Chipmole_tq_cells.jpg",
+      "bytes": 30338,
+      "sha256": "aaf09bf71811931991a81e0c02df5a55e0dcde293e1a9ab3f2d41c7f385b334e"
+    },
+    {
+      "path": "source/legacy/renders/Drippo/Drippo_sheet.svg",
+      "bytes": 88511,
+      "sha256": "9c503e7214dee114a28d596ee5b2be8c7318316fdcffad4fc0a2347e18b846f3"
+    },
+    {
+      "path": "source/legacy/renders/Drippo/Drippo_tq_cells.jpg",
+      "bytes": 32469,
+      "sha256": "87155e3eb2bb3f80534ce10b69003824cb9c11d502224d5fae25417f8476dd14"
+    },
+    {
+      "path": "source/legacy/renders/Emberchin/Emberchin_sheet.svg",
+      "bytes": 102364,
+      "sha256": "1cefba54e88fabbb628b690cbac899b7704f9a96820fc2df66dcbc228a5ab081"
+    },
+    {
+      "path": "source/legacy/renders/Emberchin/Emberchin_tq_cells.jpg",
+      "bytes": 34792,
+      "sha256": "380919ca3c99af571b71fe3fa3dd8f4fc78d087c1546f7032019e84c19f7f267"
+    },
+    {
+      "path": "source/legacy/renders/Fenripup/Fenripup_sheet.svg",
+      "bytes": 719910,
+      "sha256": "8f2e973d9ee9c9a961c67e40cacac742754c0eda122c561a077bd4621c41ad63"
+    },
+    {
+      "path": "source/legacy/renders/Fenripup/Fenripup_tq_cells.jpg",
+      "bytes": 38870,
+      "sha256": "deb2f77279b119c7056958947bc3981a9b4005924faf919bb18a442376ec438f"
+    },
+    {
+      "path": "source/legacy/renders/Flapsicle/Flapsicle_sheet.svg",
+      "bytes": 100092,
+      "sha256": "ef0a5fc7a3b6111b817bfd1f58f4e990d229d9b6465f462ed99655444485a439"
+    },
+    {
+      "path": "source/legacy/renders/Flapsicle/Flapsicle_tq_cells.jpg",
+      "bytes": 33916,
+      "sha256": "69355183c234c9f5d97d7f38770f901a2d5ddc0ef67c03c6d66fb591a9d2b0ac"
+    },
+    {
+      "path": "source/legacy/renders/Flufflet/Flufflet_sheet.svg",
+      "bytes": 79396,
+      "sha256": "0eb2002c856a5895b096d2e12efba7fbaa196752612846b10fedb4e119e0c312"
+    },
+    {
+      "path": "source/legacy/renders/Flufflet/Flufflet_tq_cells.jpg",
+      "bytes": 35434,
+      "sha256": "e02c11b007ec0f3892cf0e6dfdcf1e22962b498a873ce495218aa2f251e76eda"
+    },
+    {
+      "path": "source/legacy/renders/Frostfang/Frostfang_sheet.svg",
+      "bytes": 201382,
+      "sha256": "f265459f3770a9c5519e0858de963155700eb4e4d1bc3b5f8d95d2f8616ef8fa"
+    },
+    {
+      "path": "source/legacy/renders/Frostfang/Frostfang_tq_cells.jpg",
+      "bytes": 41045,
+      "sha256": "fa64e14007c954faaebdc529419686545b3f36a0aa60462792f0ce51202de200"
+    },
+    {
+      "path": "source/legacy/renders/Gaiabloom/Gaiabloom_sheet.svg",
+      "bytes": 539474,
+      "sha256": "bca0986f9c5e6c0a0e9693761eceba4f2458c74f21a875c92d84207331062372"
+    },
+    {
+      "path": "source/legacy/renders/Gaiabloom/Gaiabloom_tq_cells.jpg",
+      "bytes": 43413,
+      "sha256": "a5e9736dfe42733b82a48503f32a3b1051f4594008144e8d110ce9497c17d69a"
+    },
+    {
+      "path": "source/legacy/renders/Glimmo/Glimmo_sheet.svg",
+      "bytes": 88006,
+      "sha256": "0a72e9c57d0de959a1f4a853e5ee37ae7f2da4c6230173314d6c0bee7facb24c"
+    },
+    {
+      "path": "source/legacy/renders/Glimmo/Glimmo_tq_cells.jpg",
+      "bytes": 37109,
+      "sha256": "f7ab0cca82fae9d9267249651c4811db51109e9a6c473e2226b6672190fdddb4"
+    },
+    {
+      "path": "source/legacy/renders/Gloomoth/Gloomoth_sheet.svg",
+      "bytes": 201127,
+      "sha256": "58dd9266817317955d0c5c94538f3fd0d489fdfae500360eef0a4b2e4c339d25"
+    },
+    {
+      "path": "source/legacy/renders/Gloomoth/Gloomoth_tq_cells.jpg",
+      "bytes": 34817,
+      "sha256": "090dd0c125b93ed4ea025b3764f6c2a0e3f1924ba01d3dca825ad3831bcfc51e"
+    },
+    {
+      "path": "source/legacy/renders/Kettlepuff/Kettlepuff_sheet.svg",
+      "bytes": 89765,
+      "sha256": "789d609c01df3c11b9455c1acc9186f3f13352bcefd5a8cf98dc64e01015bdd9"
+    },
+    {
+      "path": "source/legacy/renders/Kettlepuff/Kettlepuff_tq_cells.jpg",
+      "bytes": 35427,
+      "sha256": "65a8cb0414bbfa98a4b519930a5626ce829c032c80292f722e3d2ca078559ffc"
+    },
+    {
+      "path": "source/legacy/renders/Lanternewt/Lanternewt_sheet.svg",
+      "bytes": 105190,
+      "sha256": "92895cb678162c90221c27419b57819c2ede043ed187bed255d074b87122aba0"
+    },
+    {
+      "path": "source/legacy/renders/Lanternewt/Lanternewt_tq_cells.jpg",
+      "bytes": 38267,
+      "sha256": "1978be2fc4c67525854fe931f9d692c223c8d7ae01d12fc3e801bc5f49314679"
+    },
+    {
+      "path": "source/legacy/renders/Mossbop/Mossbop_sheet.svg",
+      "bytes": 91363,
+      "sha256": "f5cda1f37e87d4a0cb4f3399d69e4e7f83707e330c978fe7754c90dc403be55a"
+    },
+    {
+      "path": "source/legacy/renders/Mossbop/Mossbop_tq_cells.jpg",
+      "bytes": 44720,
+      "sha256": "24b5855013352958020e50edb8928f4c7847a6e72570cef9873a5d74fa42ae9e"
+    },
+    {
+      "path": "source/legacy/renders/Nebulyn/Nebulyn_sheet.svg",
+      "bytes": 798041,
+      "sha256": "72b1d7364452d9ea19a534d6e5ce247251b5b03fbf0bf966df9464bbb78a75a0"
+    },
+    {
+      "path": "source/legacy/renders/Nebulyn/Nebulyn_tq_cells.jpg",
+      "bytes": 50364,
+      "sha256": "1a12eff7d6bc250c9f93e3260a87020eea42e7bf8c5f5700feb84f597891f0de"
+    },
+    {
+      "path": "source/legacy/renders/Panpipe/Panpipe_sheet.svg",
+      "bytes": 728964,
+      "sha256": "6b9ce7b729cfe939e21e240d30ec378a550f096d3155c6aef18288509276c6de"
+    },
+    {
+      "path": "source/legacy/renders/Panpipe/Panpipe_tq_cells.jpg",
+      "bytes": 44482,
+      "sha256": "1810dea055d6b01a70ab6b2e541ee9c89022a9e91534683e863b42a41c17011c"
+    },
+    {
+      "path": "source/legacy/renders/Pebblet/Pebblet_sheet.svg",
+      "bytes": 86386,
+      "sha256": "bb6d1be9e0a7c5d9690f25760a5f69cfa70370e0c09c98efe74eddf7cecaf871"
+    },
+    {
+      "path": "source/legacy/renders/Pebblet/Pebblet_tq_cells.jpg",
+      "bytes": 37579,
+      "sha256": "6d1cf6547d4988f91acf1d775061cf267174c8c38f4f7a357c2ff36fc4715c00"
+    },
+    {
+      "path": "source/legacy/renders/Pengoo/Pengoo_sheet.svg",
+      "bytes": 102275,
+      "sha256": "cd9921a0ccfc8bf3a0ed6973fc269c28170e91e4d49d530c2aabe3d57b8a73a5"
+    },
+    {
+      "path": "source/legacy/renders/Pengoo/Pengoo_tq_cells.jpg",
+      "bytes": 34361,
+      "sha256": "080e8c4776f57431a8bf56e1ce19aea7f006226bce51ad3515a7b17f7d54d3de"
+    },
+    {
+      "path": "source/legacy/renders/Puffpuff/Puffpuff_sheet.svg",
+      "bytes": 85710,
+      "sha256": "7d0f23895289d94aa82034cff35108a6d0ec6d5448b09d9f3e72e7fd38f3edb5"
+    },
+    {
+      "path": "source/legacy/renders/Puffpuff/Puffpuff_tq_cells.jpg",
+      "bytes": 28157,
+      "sha256": "beaa68b336fd9e816a550fbf2209902d4c78f36408e064558ebb2a94a687d4f7"
+    },
+    {
+      "path": "source/legacy/renders/Radish/Radish_sheet.svg",
+      "bytes": 697112,
+      "sha256": "6ea4b2afc53eb7b61b879366d4c13c528f9b86034459712c0ec0fff1fcda813c"
+    },
+    {
+      "path": "source/legacy/renders/Radish/Radish_tq_cells.jpg",
+      "bytes": 47688,
+      "sha256": "f71cfed7fcd5b555101d9cf315f4aa12f880b14d4f0f17e6b5d3981f482ddffa"
+    },
+    {
+      "path": "source/legacy/renders/Reindazzle/Reindazzle_sheet.svg",
+      "bytes": 149009,
+      "sha256": "bd0b960c13e230a4f99ba13c7dbaabbd5d91b17bfdb129d40a65a77ec1a292e1"
+    },
+    {
+      "path": "source/legacy/renders/Reindazzle/Reindazzle_tq_cells.jpg",
+      "bytes": 33083,
+      "sha256": "8809f6fd469cf2e1ac854b758d9b1b30d066b9c80ee806fca6f503be87457a9d"
+    },
+    {
+      "path": "source/legacy/renders/Rocklobber/Rocklobber_sheet.svg",
+      "bytes": 172885,
+      "sha256": "38fdce4bd4474ae9effad15abaa8b011e8cbd2e154a21d7fec9c951474681f57"
+    },
+    {
+      "path": "source/legacy/renders/Rocklobber/Rocklobber_tq_cells.jpg",
+      "bytes": 35851,
+      "sha256": "ca485e6a5ee11bef88a0595ff26a4fba8325a9dce5ba7514f0adb73f1db7a984"
+    },
+    {
+      "path": "source/legacy/renders/Shellberg/Shellberg_sheet.svg",
+      "bytes": 154601,
+      "sha256": "0b7829461eebe3cc1f25bd4cda89b15ddcf392d53770fdb0d7cfed0fce88ca6d"
+    },
+    {
+      "path": "source/legacy/renders/Shellberg/Shellberg_tq_cells.jpg",
+      "bytes": 38185,
+      "sha256": "dd83e4adce5fca6d04e450009ea9ad3c04db47b1be8a84cd580d4aac7fdb470a"
+    },
+    {
+      "path": "source/legacy/renders/Shimmerlynx/Shimmerlynx_sheet.svg",
+      "bytes": 204678,
+      "sha256": "dd4650524733580e650d6898980f9267f4fd1cff45497294b44347c1185422a9"
+    },
+    {
+      "path": "source/legacy/renders/Shimmerlynx/Shimmerlynx_tq_cells.jpg",
+      "bytes": 43572,
+      "sha256": "6a05f89ba9047c3cbb8881ac3364abe73ef710a57c9282b4648b0ee6a949973e"
+    },
+    {
+      "path": "source/legacy/renders/Skaddle/Skaddle_sheet.svg",
+      "bytes": 527562,
+      "sha256": "36a80307c85827cde2a116b416920db23eb1d84a1c42a902b6bbf8a6f0b25623"
+    },
+    {
+      "path": "source/legacy/renders/Skaddle/Skaddle_tq_cells.jpg",
+      "bytes": 32993,
+      "sha256": "0aac11c2382e40fd22cd9c175477dff519ac866fbd97bcc4bff4d0407f28ba2e"
+    },
+    {
+      "path": "source/legacy/renders/Snailbyte/Snailbyte_sheet.svg",
+      "bytes": 113717,
+      "sha256": "7f0f619ab769d55d88d68a0165ad865f797556256bdced4db49e1f68ab3125de"
+    },
+    {
+      "path": "source/legacy/renders/Snailbyte/Snailbyte_tq_cells.jpg",
+      "bytes": 41241,
+      "sha256": "60e1155528e8f06b390274411ed8c47304304e519bdc1104ae626c94e0e262b2"
+    },
+    {
+      "path": "source/legacy/renders/Snowbun/Snowbun_sheet.svg",
+      "bytes": 80526,
+      "sha256": "23402047d66b9b583db0cd7c61b71989b6debfc9794443110fc64cd1368b329b"
+    },
+    {
+      "path": "source/legacy/renders/Snowbun/Snowbun_tq_cells.jpg",
+      "bytes": 32000,
+      "sha256": "c7f07856555017ea355e1e5652554b1d4a7ecad545c6ca590d8386c777d69cc8"
+    },
+    {
+      "path": "source/legacy/renders/Sparkfox/Sparkfox_sheet.svg",
+      "bytes": 164379,
+      "sha256": "97e1c60af990f9cd2c3b0356ef22dd321cc7d4bd4751ab3dcddc0da946f6bfe5"
+    },
+    {
+      "path": "source/legacy/renders/Sparkfox/Sparkfox_tq_cells.jpg",
+      "bytes": 31337,
+      "sha256": "d7595af1813beafab5cedda130196e3543c61dea60c4596ef20a68aaedebff81"
+    },
+    {
+      "path": "source/legacy/renders/Spookum/Spookum_sheet.svg",
+      "bytes": 262660,
+      "sha256": "2be0ef04bf2ed31501b4822cccf410af5dd57ef39d74f1b981ddbc75832dff68"
+    },
+    {
+      "path": "source/legacy/renders/Spookum/Spookum_tq_cells.jpg",
+      "bytes": 38376,
+      "sha256": "fc08f5901907e50ce84c205730f4cf4dca7d33224d680f7b1e3744ce523bcbcd"
+    },
+    {
+      "path": "source/legacy/renders/Thunderhog/Thunderhog_sheet.svg",
+      "bytes": 225727,
+      "sha256": "661a87e511d85aee502b3cf6e66edd2ebcac4080b245515deaa78e9dcc8ec4ab"
+    },
+    {
+      "path": "source/legacy/renders/Thunderhog/Thunderhog_tq_cells.jpg",
+      "bytes": 46880,
+      "sha256": "463fa600888c016ad030e9298d613805b36f409a14f571487fa71d7f42b88b2c"
+    },
+    {
+      "path": "source/legacy/renders/Toastoad/Toastoad_sheet.svg",
+      "bytes": 97070,
+      "sha256": "564ccc15c5c30f3422cd574a1aa999e36e9e659ab76e15829573dd361c05c8a4"
+    },
+    {
+      "path": "source/legacy/renders/Toastoad/Toastoad_tq_cells.jpg",
+      "bytes": 36617,
+      "sha256": "a2ba066909b4117fb085fe468edc692644c25591b90f7ded1e13d97186afaaa4"
+    },
+    {
+      "path": "source/legacy/renders/Twiglet/Twiglet_sheet.svg",
+      "bytes": 83741,
+      "sha256": "59b9740edbccbd3dc7a1da6a107c430737318338c67060351afcab275485a274"
+    },
+    {
+      "path": "source/legacy/renders/Twiglet/Twiglet_tq_cells.jpg",
+      "bytes": 35273,
+      "sha256": "79359856b4afc8bdf9ff06a0b04a53c1fd4b83571187e03993935e993f1e997a"
+    },
+    {
+      "path": "source/legacy/renders/Wisplet/Wisplet_sheet.svg",
+      "bytes": 178204,
+      "sha256": "749b8f7ead4dccb1b09be90cae95d0c52a0e4675300b2298cc3e533c4ba185d3"
+    },
+    {
+      "path": "source/legacy/renders/Wisplet/Wisplet_tq_cells.jpg",
+      "bytes": 33856,
+      "sha256": "b13f19fa1a4d32f50ff61fd9c5479c327c126ba21812e45c1c01a6f622579508"
+    },
+    {
+      "path": "source/legacy/renders/Zapfinch/Zapfinch_sheet.svg",
+      "bytes": 161796,
+      "sha256": "265991b7f7283c17118aeb8ba0e975ad7ef5270bb5c34dba6a0bfce317d61515"
+    },
+    {
+      "path": "source/legacy/renders/Zapfinch/Zapfinch_tq_cells.jpg",
+      "bytes": 39462,
+      "sha256": "2a4093cefed3070ccb70decff1c000b9c4ef47b029ba155b5095e85cb9103316"
+    },
+    {
+      "path": "source/legacy/roster.csv",
+      "bytes": 25717,
+      "sha256": "e7803be059d6773be49f21782a742df8711ef67900335a10329737126d0a4040"
+    },
+    {
+      "path": "source/legacy/specs/Buzzlebee.md",
+      "bytes": 10037,
+      "sha256": "f4f06486ef4ad3793f25bf51577189e2b8879755f94eaf86486042208c295649"
+    },
+    {
+      "path": "source/legacy/specs/Capybubble.md",
+      "bytes": 20876,
+      "sha256": "4144e6e585c650ddc8101b0e56a9a72f1b1af66938f961cac8d29b202dc30c37"
+    },
+    {
+      "path": "source/legacy/specs/Chipmole.md",
+      "bytes": 8023,
+      "sha256": "26606c5461c599a2bad2543df3e9cde09849510424525a01c04f6111c868b71d"
+    },
+    {
+      "path": "source/legacy/specs/Drippo.md",
+      "bytes": 8106,
+      "sha256": "f8df75451e989a35808aef5d0e2e11868cb00652ff7d24feb78b6dc5597e92ef"
+    },
+    {
+      "path": "source/legacy/specs/Emberchin.md",
+      "bytes": 9526,
+      "sha256": "1bd13bed1d48f9a7c17355130546bd6dedd936d656847080907d7a36809f43e9"
+    },
+    {
+      "path": "source/legacy/specs/Fenripup.md",
+      "bytes": 49581,
+      "sha256": "06969c85fa0eca4399113ed3395f8ab73927ef04450db7250329f3933a9f8a7c"
+    },
+    {
+      "path": "source/legacy/specs/Flapsicle.md",
+      "bytes": 10031,
+      "sha256": "40e4f862a2b48874a5ebadea2a0d6aec152c0853e0243e7580a52bcdc617b46a"
+    },
+    {
+      "path": "source/legacy/specs/Flufflet.md",
+      "bytes": 9600,
+      "sha256": "35ab38bc30c3beabf05fbdfc707f939919ac097d18bbb1d3cf6d45fecda52447"
+    },
+    {
+      "path": "source/legacy/specs/Frostfang.md",
+      "bytes": 31443,
+      "sha256": "0ade46a9fa4d25daff4fea138a568eec1c819382190e9b5a4b7379ef8b23e263"
+    },
+    {
+      "path": "source/legacy/specs/Gaiabloom.md",
+      "bytes": 47698,
+      "sha256": "4abd9b569fa02fe79b664b71e6d3ed07c4d2abf2cfe044ba6d8c6c57172467f1"
+    },
+    {
+      "path": "source/legacy/specs/Glimmo.md",
+      "bytes": 9285,
+      "sha256": "f53f5fe6ddbd2b378cc29920168c2560fafe5b9333d11c7c99ab106fe93cd471"
+    },
+    {
+      "path": "source/legacy/specs/Gloomoth.md",
+      "bytes": 29062,
+      "sha256": "880e2e7d6f2576cf4dfa41216c2e28ce0509dfeedb0edcab84ec666cfc708ae0"
+    },
+    {
+      "path": "source/legacy/specs/Kettlepuff.md",
+      "bytes": 9112,
+      "sha256": "812341afadfb82744a3e6f9a60493a97acdf9ccddbfc4acab1b6c5eff14ae7b8"
+    },
+    {
+      "path": "source/legacy/specs/Lanternewt.md",
+      "bytes": 9461,
+      "sha256": "24ec4f94b04f9e182550763057b724b4daeb324b338d551e209a4fc94d47990a"
+    },
+    {
+      "path": "source/legacy/specs/Mossbop.md",
+      "bytes": 13335,
+      "sha256": "21b40d2db398654991499be9edfc5eccc95c51acec8f9670eb50b187551ecb2a"
+    },
+    {
+      "path": "source/legacy/specs/Nebulyn.md",
+      "bytes": 42821,
+      "sha256": "155f7f14ab0a52671bb89e216a56c868b232aff3be97b1a2b593f156428a4d68"
+    },
+    {
+      "path": "source/legacy/specs/Panpipe.md",
+      "bytes": 46825,
+      "sha256": "08f1bbee216d3d703479014b6502f0649d427d01612bdd30518debebad626f25"
+    },
+    {
+      "path": "source/legacy/specs/Pebblet.md",
+      "bytes": 9907,
+      "sha256": "a1adb0fe2ae627ff1a1eb4fc5576c6cd155cf4e8c273f5b1a6a148013d04c45a"
+    },
+    {
+      "path": "source/legacy/specs/Pengoo.md",
+      "bytes": 10080,
+      "sha256": "b77d44d883a6a39b39544b161ce16cf6840f112d416da93b13700c3c793e3869"
+    },
+    {
+      "path": "source/legacy/specs/Puffpuff.md",
+      "bytes": 9968,
+      "sha256": "d86fee83304baa65726925f66d6c9c0cf48ae9c6e0ffb0a3fc79dfb3be9cb54b"
+    },
+    {
+      "path": "source/legacy/specs/Radish.md",
+      "bytes": 41276,
+      "sha256": "74694933f5f79625d63546c2c37ecfa94ed0b446dc3a44a51709ea7c863dbdde"
+    },
+    {
+      "path": "source/legacy/specs/Reindazzle.md",
+      "bytes": 20052,
+      "sha256": "1d803d01aca988058a2b1b2d0de3e114ecca16e1fefcad2e66bf2773681c1ee0"
+    },
+    {
+      "path": "source/legacy/specs/Rocklobber.md",
+      "bytes": 27865,
+      "sha256": "af892adcb6a13c8c3d65b86772a23a0254b0e75eef63ba25fbdb81c81961119b"
+    },
+    {
+      "path": "source/legacy/specs/Shellberg.md",
+      "bytes": 22566,
+      "sha256": "937fe70c0b1c4654c5e16558eafbc92171d06bd65234a114021497fca605a3c4"
+    },
+    {
+      "path": "source/legacy/specs/Shimmerlynx.md",
+      "bytes": 26584,
+      "sha256": "1a7a30352bee00ac0f594e769725db4b5250791004a44d5cdfd2bde45f678374"
+    },
+    {
+      "path": "source/legacy/specs/Skaddle.md",
+      "bytes": 41799,
+      "sha256": "fe7d944cd66609b85d29838de504c0844c80bba07c8e1ce48fce45b17668e145"
+    },
+    {
+      "path": "source/legacy/specs/Snailbyte.md",
+      "bytes": 13669,
+      "sha256": "05ea29b318c29d9776cc5cadda099172b216f502484f94aabdad8c43f7f216c2"
+    },
+    {
+      "path": "source/legacy/specs/Snowbun.md",
+      "bytes": 8539,
+      "sha256": "1b44b37963917a91268e19b4f343c1c5ea825ecfb0542945120061d1a3169004"
+    },
+    {
+      "path": "source/legacy/specs/Sparkfox.md",
+      "bytes": 24390,
+      "sha256": "cd37ed655c91792019bb4109ab07f35b296cde496d274fb91426565320dc1950"
+    },
+    {
+      "path": "source/legacy/specs/Spookum.md",
+      "bytes": 34588,
+      "sha256": "9a54251fc670bb5097812d2b9e0992eccbcb5be0475f892a021c2b81aae6a174"
+    },
+    {
+      "path": "source/legacy/specs/Thunderhog.md",
+      "bytes": 30625,
+      "sha256": "32099fc08cde112d61b90149167df6205556705964a98274ba54135813b6b846"
+    },
+    {
+      "path": "source/legacy/specs/Toastoad.md",
+      "bytes": 9327,
+      "sha256": "0940c3b7dca4c8a72ff4308d7c1ee40055b6a2540997ab82822f2df01bc7ac0c"
+    },
+    {
+      "path": "source/legacy/specs/Twiglet.md",
+      "bytes": 8705,
+      "sha256": "6b81cb5b8da33de92c1b593ed3d87c635fd9223e112535e5fac0abae6c9829c5"
+    },
+    {
+      "path": "source/legacy/specs/Wisplet.md",
+      "bytes": 24406,
+      "sha256": "3926e34c4bd1171981abdab44e5497603312c1009fc82f0d527130580ee4113e"
+    },
+    {
+      "path": "source/legacy/specs/Zapfinch.md",
+      "bytes": 23757,
+      "sha256": "fc2042eddfd2ce0d64162d0878e78c3718304cc26e3d5c339934ee3666370e23"
+    },
+    {
+      "path": "source/original/roster.csv",
+      "bytes": 25717,
+      "sha256": "e7803be059d6773be49f21782a742df8711ef67900335a10329737126d0a4040"
+    },
+    {
+      "path": "source/original/specs/Buzzlebee.md",
+      "bytes": 10037,
+      "sha256": "f4f06486ef4ad3793f25bf51577189e2b8879755f94eaf86486042208c295649"
+    },
+    {
+      "path": "source/original/specs/Capybubble.md",
+      "bytes": 20876,
+      "sha256": "4144e6e585c650ddc8101b0e56a9a72f1b1af66938f961cac8d29b202dc30c37"
+    },
+    {
+      "path": "source/original/specs/Chipmole.md",
+      "bytes": 8023,
+      "sha256": "26606c5461c599a2bad2543df3e9cde09849510424525a01c04f6111c868b71d"
+    },
+    {
+      "path": "source/original/specs/Drippo.md",
+      "bytes": 8106,
+      "sha256": "f8df75451e989a35808aef5d0e2e11868cb00652ff7d24feb78b6dc5597e92ef"
+    },
+    {
+      "path": "source/original/specs/Emberchin.md",
+      "bytes": 9526,
+      "sha256": "1bd13bed1d48f9a7c17355130546bd6dedd936d656847080907d7a36809f43e9"
+    },
+    {
+      "path": "source/original/specs/Fenripup.md",
+      "bytes": 49581,
+      "sha256": "06969c85fa0eca4399113ed3395f8ab73927ef04450db7250329f3933a9f8a7c"
+    },
+    {
+      "path": "source/original/specs/Flapsicle.md",
+      "bytes": 10031,
+      "sha256": "40e4f862a2b48874a5ebadea2a0d6aec152c0853e0243e7580a52bcdc617b46a"
+    },
+    {
+      "path": "source/original/specs/Flufflet.md",
+      "bytes": 9600,
+      "sha256": "35ab38bc30c3beabf05fbdfc707f939919ac097d18bbb1d3cf6d45fecda52447"
+    },
+    {
+      "path": "source/original/specs/Frostfang.md",
+      "bytes": 31443,
+      "sha256": "0ade46a9fa4d25daff4fea138a568eec1c819382190e9b5a4b7379ef8b23e263"
+    },
+    {
+      "path": "source/original/specs/Gaiabloom.md",
+      "bytes": 47698,
+      "sha256": "4abd9b569fa02fe79b664b71e6d3ed07c4d2abf2cfe044ba6d8c6c57172467f1"
+    },
+    {
+      "path": "source/original/specs/Glimmo.md",
+      "bytes": 9285,
+      "sha256": "f53f5fe6ddbd2b378cc29920168c2560fafe5b9333d11c7c99ab106fe93cd471"
+    },
+    {
+      "path": "source/original/specs/Gloomoth.md",
+      "bytes": 29062,
+      "sha256": "880e2e7d6f2576cf4dfa41216c2e28ce0509dfeedb0edcab84ec666cfc708ae0"
+    },
+    {
+      "path": "source/original/specs/Kettlepuff.md",
+      "bytes": 9112,
+      "sha256": "812341afadfb82744a3e6f9a60493a97acdf9ccddbfc4acab1b6c5eff14ae7b8"
+    },
+    {
+      "path": "source/original/specs/Lanternewt.md",
+      "bytes": 9461,
+      "sha256": "24ec4f94b04f9e182550763057b724b4daeb324b338d551e209a4fc94d47990a"
+    },
+    {
+      "path": "source/original/specs/Mossbop.md",
+      "bytes": 13335,
+      "sha256": "21b40d2db398654991499be9edfc5eccc95c51acec8f9670eb50b187551ecb2a"
+    },
+    {
+      "path": "source/original/specs/Nebulyn.md",
+      "bytes": 42821,
+      "sha256": "155f7f14ab0a52671bb89e216a56c868b232aff3be97b1a2b593f156428a4d68"
+    },
+    {
+      "path": "source/original/specs/Panpipe.md",
+      "bytes": 46825,
+      "sha256": "08f1bbee216d3d703479014b6502f0649d427d01612bdd30518debebad626f25"
+    },
+    {
+      "path": "source/original/specs/Pebblet.md",
+      "bytes": 9907,
+      "sha256": "a1adb0fe2ae627ff1a1eb4fc5576c6cd155cf4e8c273f5b1a6a148013d04c45a"
+    },
+    {
+      "path": "source/original/specs/Pengoo.md",
+      "bytes": 10080,
+      "sha256": "b77d44d883a6a39b39544b161ce16cf6840f112d416da93b13700c3c793e3869"
+    },
+    {
+      "path": "source/original/specs/Puffpuff.md",
+      "bytes": 9968,
+      "sha256": "d86fee83304baa65726925f66d6c9c0cf48ae9c6e0ffb0a3fc79dfb3be9cb54b"
+    },
+    {
+      "path": "source/original/specs/Radish.md",
+      "bytes": 41276,
+      "sha256": "74694933f5f79625d63546c2c37ecfa94ed0b446dc3a44a51709ea7c863dbdde"
+    },
+    {
+      "path": "source/original/specs/Reindazzle.md",
+      "bytes": 20052,
+      "sha256": "1d803d01aca988058a2b1b2d0de3e114ecca16e1fefcad2e66bf2773681c1ee0"
+    },
+    {
+      "path": "source/original/specs/Rocklobber.md",
+      "bytes": 27865,
+      "sha256": "af892adcb6a13c8c3d65b86772a23a0254b0e75eef63ba25fbdb81c81961119b"
+    },
+    {
+      "path": "source/original/specs/Shellberg.md",
+      "bytes": 22566,
+      "sha256": "937fe70c0b1c4654c5e16558eafbc92171d06bd65234a114021497fca605a3c4"
+    },
+    {
+      "path": "source/original/specs/Shimmerlynx.md",
+      "bytes": 26584,
+      "sha256": "1a7a30352bee00ac0f594e769725db4b5250791004a44d5cdfd2bde45f678374"
+    },
+    {
+      "path": "source/original/specs/Skaddle.md",
+      "bytes": 41799,
+      "sha256": "fe7d944cd66609b85d29838de504c0844c80bba07c8e1ce48fce45b17668e145"
+    },
+    {
+      "path": "source/original/specs/Snailbyte.md",
+      "bytes": 13669,
+      "sha256": "05ea29b318c29d9776cc5cadda099172b216f502484f94aabdad8c43f7f216c2"
+    },
+    {
+      "path": "source/original/specs/Snowbun.md",
+      "bytes": 8539,
+      "sha256": "1b44b37963917a91268e19b4f343c1c5ea825ecfb0542945120061d1a3169004"
+    },
+    {
+      "path": "source/original/specs/Sparkfox.md",
+      "bytes": 24390,
+      "sha256": "cd37ed655c91792019bb4109ab07f35b296cde496d274fb91426565320dc1950"
+    },
+    {
+      "path": "source/original/specs/Spookum.md",
+      "bytes": 34588,
+      "sha256": "9a54251fc670bb5097812d2b9e0992eccbcb5be0475f892a021c2b81aae6a174"
+    },
+    {
+      "path": "source/original/specs/Thunderhog.md",
+      "bytes": 30625,
+      "sha256": "32099fc08cde112d61b90149167df6205556705964a98274ba54135813b6b846"
+    },
+    {
+      "path": "source/original/specs/Toastoad.md",
+      "bytes": 9327,
+      "sha256": "0940c3b7dca4c8a72ff4308d7c1ee40055b6a2540997ab82822f2df01bc7ac0c"
+    },
+    {
+      "path": "source/original/specs/Twiglet.md",
+      "bytes": 8705,
+      "sha256": "6b81cb5b8da33de92c1b593ed3d87c635fd9223e112535e5fac0abae6c9829c5"
+    },
+    {
+      "path": "source/original/specs/Wisplet.md",
+      "bytes": 24406,
+      "sha256": "3926e34c4bd1171981abdab44e5497603312c1009fc82f0d527130580ee4113e"
+    },
+    {
+      "path": "source/original/specs/Zapfinch.md",
+      "bytes": 23757,
+      "sha256": "fc2042eddfd2ce0d64162d0878e78c3718304cc26e3d5c339934ee3666370e23"
+    },
+    {
+      "path": "source/references/Zapfinch-approved-original.webp",
+      "bytes": 94934,
+      "sha256": "5e950ac9f538962fdc651e82491047550024e27c178bead386a0ffd0dd693865"
+    },
+    {
+      "path": "source/roster-redesign.csv",
+      "bytes": 4617,
+      "sha256": "f5a3ad39678af45f62006ecb87faa0de475ee5b0a3b1d36a3ddc8ec230742ec3"
+    },
+    {
+      "path": "species_proposals.json",
+      "bytes": 86360,
+      "sha256": "9ff6d661b5a9e4a4825abd6c8b1276e71aac636957e89ebf835bf869fbcec3c9"
+    },
+    {
+      "path": "verify_package.py",
+      "bytes": 962,
+      "sha256": "f23db8a86708456b15c22f5f36e4c1b3883ef10b6ce09e4eac2cb0d9555332d0"
+    }
+  ]
+}

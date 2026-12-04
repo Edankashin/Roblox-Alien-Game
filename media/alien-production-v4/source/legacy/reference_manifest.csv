@@ -1,0 +1,47 @@
+species_id,display_name,tier,concept_path,width,height,status,source_geometry,legacy_sheet,note
+Mossbop,Moop,Common,concepts/Mossbop--Moop.png,307,232,HOLD_LOW_RES,legacy/models/Mossbop/Mossbop.glb,legacy/renders/Mossbop/Mossbop_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Pebblet,Clod,Common,concepts/Pebblet--Clod.png,1254,1254,FULL_SHEET_REVIEW,legacy/models/Pebblet/Pebblet.glb,legacy/renders/Pebblet/Pebblet_sheet.svg,Check hero crop size and clipping before generation
+Glimmo,Gloop,Common,concepts/Glimmo--Gloop.png,306,232,HOLD_LOW_RES,legacy/models/Glimmo/Glimmo.glb,legacy/renders/Glimmo/Glimmo_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Twiglet,Sticks,Common,concepts/Twiglet--Sticks.png,307,232,HOLD_LOW_RES,legacy/models/Twiglet/Twiglet.glb,legacy/renders/Twiglet/Twiglet_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Puffpuff,Pip,Common,concepts/Puffpuff--Pip.png,306,232,HOLD_LOW_RES,legacy/models/Puffpuff/Puffpuff.glb,legacy/renders/Puffpuff/Puffpuff_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Snailbyte,Gus,Uncommon,concepts/Snailbyte--Gus.png,1254,1254,FULL_SHEET_REVIEW,legacy/models/Snailbyte/Snailbyte.glb,legacy/renders/Snailbyte/Snailbyte_sheet.svg,Check hero crop size and clipping before generation
+Buzzlebee,Bix,Uncommon,concepts/Buzzlebee--Bix.png,310,232,HOLD_LOW_RES,legacy/models/Buzzlebee/Buzzlebee.glb,legacy/renders/Buzzlebee/Buzzlebee_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Lanternewt,Lumi,Uncommon,concepts/Lanternewt--Lumi.png,307,211,HOLD_LOW_RES,legacy/models/Lanternewt/Lanternewt.glb,legacy/renders/Lanternewt/Lanternewt_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Rocklobber,Boris,Rare,concepts/Rocklobber--Boris.png,306,211,HOLD_LOW_RES,legacy/models/Rocklobber/Rocklobber.glb,legacy/renders/Rocklobber/Rocklobber_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Zapfinch,Zapfinch,Rare,concepts/Zapfinch--Zapfinch.png,1254,1254,FULL_SHEET_REVIEW,legacy/models/Zapfinch/Zapfinch.glb,legacy/renders/Zapfinch/Zapfinch_sheet.svg,Check hero crop size and clipping before generation
+Sparkfox,Vixa,Rare,concepts/Sparkfox--Vixa.png,1254,1254,FULL_SHEET_REVIEW,legacy/models/Sparkfox/Sparkfox.glb,legacy/renders/Sparkfox/Sparkfox_sheet.svg,Check hero crop size and clipping before generation
+Thunderhog,Ruckus,Epic,concepts/Thunderhog--Ruckus.png,1254,1254,FULL_SHEET_REVIEW,legacy/models/Thunderhog/Thunderhog.glb,legacy/renders/Thunderhog/Thunderhog_sheet.svg,Check hero crop size and clipping before generation
+Gloomoth,Iris,Epic,concepts/Gloomoth--Iris.png,1254,1254,FULL_SHEET_REVIEW,legacy/models/Gloomoth/Gloomoth.glb,legacy/renders/Gloomoth/Gloomoth_sheet.svg,Check hero crop size and clipping before generation
+Gaiabloom,Alora,Legendary,concepts/Gaiabloom--Alora.png,1254,1254,FULL_SHEET_REVIEW,legacy/models/Gaiabloom/Gaiabloom.glb,legacy/renders/Gaiabloom/Gaiabloom_sheet.svg,Check hero crop size and clipping before generation
+Radish,Ra,Cosmic,concepts/Radish--Ra.png,1254,1254,FULL_SHEET_REVIEW,legacy/models/Radish/Radish.glb,legacy/renders/Radish/Radish_sheet.svg,Check hero crop size and clipping before generation
+Panpipe,Puck,Secret,concepts/Panpipe--Puck.png,307,211,HOLD_LOW_RES,legacy/models/Panpipe/Panpipe.glb,legacy/renders/Panpipe/Panpipe_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Wisplet,Wick,Rare,concepts/Wisplet--Wick.png,1254,1254,FULL_SHEET_REVIEW,legacy/models/Wisplet/Wisplet.glb,legacy/renders/Wisplet/Wisplet_sheet.svg,Check hero crop size and clipping before generation
+Spookum,Boo,Epic,concepts/Spookum--Boo.png,306,211,HOLD_LOW_RES,legacy/models/Spookum/Spookum.glb,legacy/renders/Spookum/Spookum_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Nebulyn,Murmur,Legendary,concepts/Nebulyn--Murmur.png,310,211,HOLD_LOW_RES,legacy/models/Nebulyn/Nebulyn.glb,legacy/renders/Nebulyn/Nebulyn_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Flufflet,Mitt,Common,concepts/Flufflet--Mitt.png,307,187,HOLD_LOW_RES,legacy/models/Flufflet/Flufflet.glb,legacy/renders/Flufflet/Flufflet_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Snowbun,Mochi,Common,concepts/Snowbun--Mochi.png,306,187,HOLD_LOW_RES,legacy/models/Snowbun/Snowbun.glb,legacy/renders/Snowbun/Snowbun_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Pengoo,Waddles,Uncommon,concepts/Pengoo--Waddles.png,307,187,HOLD_LOW_RES,legacy/models/Pengoo/Pengoo.glb,legacy/renders/Pengoo/Pengoo_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Reindazzle,Rudy,Rare,concepts/Reindazzle--Rudy.png,306,187,HOLD_LOW_RES,legacy/models/Reindazzle/Reindazzle.glb,legacy/renders/Reindazzle/Reindazzle_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Drippo,Drip,Common,concepts/Drippo--Drip.png,310,187,HOLD_LOW_RES,legacy/models/Drippo/Drippo.glb,legacy/renders/Drippo/Drippo_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Chipmole,Doug,Common,concepts/Chipmole--Doug.png,307,188,HOLD_LOW_RES,legacy/models/Chipmole/Chipmole.glb,legacy/renders/Chipmole/Chipmole_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Flapsicle,Fidget,Uncommon,concepts/Flapsicle--Fidget.png,306,188,HOLD_LOW_RES,legacy/models/Flapsicle/Flapsicle.glb,legacy/renders/Flapsicle/Flapsicle_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Shellberg,Floe,Rare,concepts/Shellberg--Floe.png,307,188,HOLD_LOW_RES,legacy/models/Shellberg/Shellberg.glb,legacy/renders/Shellberg/Shellberg_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Shimmerlynx,Vesper,Epic,concepts/Shimmerlynx--Vesper.png,306,188,HOLD_LOW_RES,legacy/models/Shimmerlynx/Shimmerlynx.glb,legacy/renders/Shimmerlynx/Shimmerlynx_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Kettlepuff,Kip,Common,concepts/Kettlepuff--Kip.png,310,188,HOLD_LOW_RES,legacy/models/Kettlepuff/Kettlepuff.glb,legacy/renders/Kettlepuff/Kettlepuff_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Toastoad,Bert,Uncommon,concepts/Toastoad--Bert.png,249,206,HOLD_LOW_RES,legacy/models/Toastoad/Toastoad.glb,legacy/renders/Toastoad/Toastoad_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Emberchin,Sizz,Uncommon,concepts/Emberchin--Sizz.png,256,206,HOLD_LOW_RES,legacy/models/Emberchin/Emberchin.glb,legacy/renders/Emberchin/Emberchin_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Capybubble,Naps,Rare,concepts/Capybubble--Naps.png,257,206,HOLD_LOW_RES,legacy/models/Capybubble/Capybubble.glb,legacy/renders/Capybubble/Capybubble_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Frostfang,Tundra,Epic,concepts/Frostfang--Tundra.png,256,206,HOLD_LOW_RES,legacy/models/Frostfang/Frostfang.glb,legacy/renders/Frostfang/Frostfang_sheet.svg,"Clipped tusk; reconstructed candidate available, approval required"
+Skaddle,Ezekiel,Legendary,concepts/Skaddle--Ezekiel.png,257,206,HOLD_LOW_RES,legacy/models/Skaddle/Skaddle.glb,legacy/renders/Skaddle/Skaddle_sheet.svg,Clipped wing; replacement still needed
+Fenripup,Fenrir,Cosmic,concepts/Fenripup--Fenrir.png,261,206,HOLD_LOW_RES,legacy/models/Fenripup/Fenripup.glb,legacy/renders/Fenripup/Fenripup_sheet.svg,Do not infer unknown geometry or treat upscale as new detail
+Bob,Bob,"Secret (collector, proposed)",concepts/Bob--Bob.png,1254,1254,FULL_SHEET_REVIEW,none,none,Check hero crop size and clipping before generation
+Otis,Otis,Rare,expansion/concepts/Otis.png,1536,1024,FULL_SHEET_REVIEW,none,none,Check hero crop size and clipping before generation
+Kenshi,Kenshi,Epic,expansion/concepts/Kenshi.png,1536,1024,FULL_SHEET_REVIEW,none,none,Check hero crop size and clipping before generation
+Opal,Opal,Legendary,expansion/concepts/Opal.png,308,512,HOLD_LOW_RES,none,none,Do not infer unknown geometry or treat upscale as new detail
+Nobody,Nobody,Secret,expansion/concepts/Nobody.png,1536,1024,FULL_SHEET_REVIEW,none,none,Check hero crop size and clipping before generation
+Levi,Levi,Cosmic,expansion/concepts/Levi.png,307,512,HOLD_LOW_RES,none,none,Do not infer unknown geometry or treat upscale as new detail
+Kevin,Kevin,Epic,expansion/concepts/Kevin.png,307,512,HOLD_LOW_RES,none,none,Do not infer unknown geometry or treat upscale as new detail
+Atlas,Atlas,Legendary,expansion/concepts/Atlas.png,307,512,HOLD_LOW_RES,none,none,Do not infer unknown geometry or treat upscale as new detail
+Sol,Sol,Cosmic,expansion/concepts/Sol.png,308,512,HOLD_LOW_RES,none,none,Do not infer unknown geometry or treat upscale as new detail
+Yuki,Yuki,Legendary,expansion/concepts/Yuki.png,307,512,HOLD_LOW_RES,none,none,Do not infer unknown geometry or treat upscale as new detail
+Sora,Sora,Cosmic,expansion/concepts/Sora.png,307,512,HOLD_LOW_RES,none,none,Do not infer unknown geometry or treat upscale as new detail

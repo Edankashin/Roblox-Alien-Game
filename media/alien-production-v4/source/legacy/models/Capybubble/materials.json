@@ -1,0 +1,71 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "C49A68",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Capybubble_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "Glow",
+    "hex": "5FDCFF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 3,
+    "name": "earL",
+    "hex": "5C4A2A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Capybubble_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "earR",
+    "hex": "5C4A2A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Capybubble_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "leafL",
+    "hex": "5C4A2A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Capybubble_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "ring",
+    "hex": "5FDCFF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Capybubble_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "FacePlate",
+    "hex": "C49A68",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Capybubble_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

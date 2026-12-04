@@ -1,0 +1,97 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "3FBFB0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Shellberg_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "Glow",
+    "hex": "2ED3F7",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 3,
+    "name": "dripL",
+    "hex": "8CC8F0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Shellberg_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "flagL",
+    "hex": "2ED3F7",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 5,
+    "name": "flags",
+    "hex": "2ED3F7",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Shellberg_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "footL",
+    "hex": "3FBFB0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Shellberg_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "footR",
+    "hex": "3FBFB0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Shellberg_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 8,
+    "name": "shardsR",
+    "hex": "2ED3F7",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 9,
+    "name": "tail",
+    "hex": "3FBFB0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Shellberg_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 10,
+    "name": "FacePlate",
+    "hex": "3FBFB0",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Shellberg_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

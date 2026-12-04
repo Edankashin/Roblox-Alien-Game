@@ -1,0 +1,63 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "2B3F5C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pengoo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "pack",
+    "hex": "FFA63D",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pengoo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "tuft",
+    "hex": "2B3F5C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pengoo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "wingL",
+    "hex": "2B3F5C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pengoo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "wingR",
+    "hex": "2B3F5C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pengoo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "FacePlate",
+    "hex": "F4F7FA",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pengoo_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

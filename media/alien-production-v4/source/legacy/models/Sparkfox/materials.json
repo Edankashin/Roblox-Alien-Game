@@ -1,0 +1,81 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "FF7A30",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Sparkfox_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "earL",
+    "hex": "FF7A30",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Sparkfox_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "earR",
+    "hex": "FF7A30",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Sparkfox_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "floatR",
+    "hex": "FFA53D",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 5,
+    "name": "paints",
+    "hex": "FFF1DD",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Sparkfox_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "paletteL",
+    "hex": "4A2433",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Sparkfox_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "tailR",
+    "hex": "FF7A30",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Sparkfox_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 8,
+    "name": "FacePlate",
+    "hex": "FF7A30",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Sparkfox_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

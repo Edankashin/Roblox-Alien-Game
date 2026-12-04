@@ -1,0 +1,53 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "C4B9A6",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pebblet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "cairnR",
+    "hex": "5A5048",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pebblet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "legL",
+    "hex": "5A5048",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pebblet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "legR",
+    "hex": "5A5048",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pebblet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "FacePlate",
+    "hex": "C4B9A6",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Pebblet_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

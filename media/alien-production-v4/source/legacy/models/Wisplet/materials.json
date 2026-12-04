@@ -1,0 +1,89 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "8FDCFF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Wisplet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "Glow",
+    "hex": "9466FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 3,
+    "name": "floatL",
+    "hex": "8FDCFF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Wisplet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "floatR",
+    "hex": "8FDCFF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Wisplet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "glass",
+    "hex": "9466FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Wisplet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "halo",
+    "hex": "6E6A85",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Wisplet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "tipR",
+    "hex": "9466FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 8,
+    "name": "tongueL",
+    "hex": "8FDCFF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Wisplet_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 9,
+    "name": "FacePlate",
+    "hex": "8FDCFF",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Wisplet_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

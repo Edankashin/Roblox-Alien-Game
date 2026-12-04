@@ -1,0 +1,103 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "8C6FB5",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Gloomoth_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "Glow",
+    "hex": "B832E8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 3,
+    "name": "antennaL",
+    "hex": "B832E8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 4,
+    "name": "antennaR",
+    "hex": "B832E8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 5,
+    "name": "hindwingL",
+    "hex": "B832E8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 6,
+    "name": "hindwingR",
+    "hex": "B832E8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 7,
+    "name": "shard",
+    "hex": "E8C45A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Gloomoth_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 8,
+    "name": "swarm",
+    "hex": "E8C45A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Gloomoth_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 9,
+    "name": "wingL",
+    "hex": "D9C8FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Gloomoth_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 10,
+    "name": "wingR",
+    "hex": "D9C8FF",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Gloomoth_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 11,
+    "name": "FacePlate",
+    "hex": "8C6FB5",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Gloomoth_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

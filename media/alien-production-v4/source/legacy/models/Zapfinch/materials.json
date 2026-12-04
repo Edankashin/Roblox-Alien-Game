@@ -1,0 +1,91 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "4FA8E8",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Zapfinch_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "Glow",
+    "hex": "FFEE55",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 3,
+    "name": "arc",
+    "hex": "FFEE55",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 4,
+    "name": "bolts",
+    "hex": "FFEE55",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Zapfinch_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "crestL",
+    "hex": "FFEE55",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 6,
+    "name": "crestR",
+    "hex": "FFEE55",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 7,
+    "name": "tail",
+    "hex": "23386B",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Zapfinch_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 8,
+    "name": "wingL",
+    "hex": "FFEE55",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 9,
+    "name": "wingR",
+    "hex": "FFEE55",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 1.5
+  },
+  {
+    "slot": 10,
+    "name": "FacePlate",
+    "hex": "4FA8E8",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Zapfinch_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

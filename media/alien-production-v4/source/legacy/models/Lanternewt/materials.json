@@ -1,0 +1,53 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "F26B3A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Lanternewt_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "gillL",
+    "hex": "4A2638",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Lanternewt_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "gillR",
+    "hex": "4A2638",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Lanternewt_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "tail",
+    "hex": "F26B3A",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Lanternewt_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "FacePlate",
+    "hex": "F26B3A",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Lanternewt_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

@@ -1,0 +1,53 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "5B6B85",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Chipmole_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "pickL",
+    "hex": "3FD3F7",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Chipmole_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "pickR",
+    "hex": "3FD3F7",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Chipmole_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "tailR",
+    "hex": "3FD3F7",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Chipmole_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "FacePlate",
+    "hex": "5B6B85",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Chipmole_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

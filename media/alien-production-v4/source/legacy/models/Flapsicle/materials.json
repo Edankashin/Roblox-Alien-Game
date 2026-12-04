@@ -1,0 +1,73 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "3F4C8C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flapsicle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "earL",
+    "hex": "3F4C8C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flapsicle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "earR",
+    "hex": "3F4C8C",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flapsicle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "perch",
+    "hex": "8FC9F0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flapsicle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "wingL",
+    "hex": "8FC9F0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flapsicle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "wingR",
+    "hex": "8FC9F0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flapsicle_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 7,
+    "name": "FacePlate",
+    "hex": "3F4C8C",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Flapsicle_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

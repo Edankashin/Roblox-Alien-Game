@@ -1,0 +1,63 @@
+[
+  {
+    "slot": 1,
+    "name": "Body",
+    "hex": "4FCFC0",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Glimmo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 2,
+    "name": "bulb",
+    "hex": "FFE566",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Glimmo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 3,
+    "name": "tendril",
+    "hex": "2E7F78",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Glimmo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 4,
+    "name": "wingL",
+    "hex": "2E7F78",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Glimmo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 5,
+    "name": "wingR",
+    "hex": "2E7F78",
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Glimmo_atlas.png",
+    "pixelated": true
+  },
+  {
+    "slot": 6,
+    "name": "FacePlate",
+    "hex": "4FCFC0",
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "emission": 0.0,
+    "colorMap": "Glimmo_face.png",
+    "pixelated": true,
+    "alphaMode": "Transparency"
+  }
+]

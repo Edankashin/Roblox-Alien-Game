@@ -43,7 +43,7 @@ One row per roster entry for the v4 production package (`media/alien-production-
 | Frostfang | Tundra | Epic | 2 | 256x206 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Frostfang/board1`); board check: MATCH, smaller mane, no green crystals (B72) |
 | Skaddle | Ezekiel | Legendary | 2 | 257x206 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Skaddle/board1`); board check: MATCH, original wing size, no snow spray (B72) |
 | Fenripup | Fenrir | Cosmic | 2 | 261x206 | 1536x1024 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Fenripup/board1`); board check: MATCH, no extra crystals (B72) |
-| (none) | Bob | Secret | TBD | 1254x1254 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair by eye, pedestal still on; `media/models-v2/Bob/board1`); board approved with exclusions (B71) |
+| (none) | Bob | Secret | TBD | 1254x1254 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair by eye, pedestal still on; `media/models-v2/Bob/board1`); board approved with exclusions (B71); belt kept (B73) |
 | (none) | Otis | Rare | TBD | 1536x1024 | 1536x1024 | SOURCE_AUDITED; board check: CONFLICT: board lacks the dish, top light and cracks; tentacles changed (B72) |
 | (none) | Kenshi | Epic | TBD | 1536x1024 | 1536x1024 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Kenshi/board1`); board check: MATCH, original horn height; emblem and visor to check (B72) |
 | (none) | Opal | Legendary | TBD | 308x512 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair; gold rim band and four lanterns missing by eye; `media/models-v2/Opal/board1`); board approved in part; original governs band and lanterns (B71) |
