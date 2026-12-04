@@ -1,0 +1,12 @@
+
+## Batch A board builds (cube models from the four orthographic figures; each folder holds views jpg, cubes.npz, mesh.npz, view_*.png; the later round is board1b, except Buzzlebee where board1b is also the best)
+Commands: `python3 -I tools/voxel/gen/board_voxel.py <board> <folder>/board1[b] N front:.. right:.. back:.. left:.. round=X pal=K`; recolor_views.py as in the brief. Snowbun board1b used tools/voxel/gen/board_voxel_a.py (copy, background threshold 28 -> 9, because the white creature on a white panel lost its face to the cut).
+- Pebblet (Clod): board1b N=28 round=2.8 pal=36, 7687 cubes; Side Right/Left swapped (board's Side Right faces image-right). Agrees: cairn, moss, wink, tongue, cheek stones, spiral plate, legs. Differs: big eye smeared green/white, thin cheek stones flat, plan boxy. GOOD.
+- Glimmo (Gloop): board1b N=26 round=2.2 pal=40, 5134 cubes. Agrees: gradient, eyes, bulb arc, feet. Differs: wings painted as pale streaks across the body top and sides, antenna a thick slab in front/back, no mouth (correct). FAIR.
+- Puffpuff (Pip): board1b N=26 round=2.4 pal=36, 8410 cubes. Agrees: puff sphere, face, collar, trunk. Differs: puff layering flat, eye cubes stick out as dark ticks at the side edges, hero shows streaks on the far side. FAIR.
+- Buzzlebee (Bix): board1b N=32 pal=40, 13220 cubes. Agrees: stripes, goggles, pack with patch, wings, 6 legs. Differs: wings are slabs, head silhouette widened by the backpack, no antennae (board omits them). GOOD.
+- Lanternewt (Lumi): board1b N=40 round=1.6 pal=40, 16258 cubes. Side views agree well (tail arch, lantern, spots). Differs: dorsal glow cluster larger than the original, hero view cluttered, face crowded by crest. FAIR.
+- Rocklobber (Boris): board1b N=30 round=1.6 pal=48, 19686 cubes. Agrees: silhouette, claws, shell, crystals, legs. Differs: rock tones read grey-lilac, not tan (palette median), legs noisy at the back. FAIR.
+- Spookum (Boo): board1b N=34 round=3 pal=44, 16101 cubes. Agrees: pumpkin face, hat shape, wings, tapered body. Differs: hat band/brim smeared in streaks, flame cubes thin, wings slabs. FAIR (weakest).
+- Flufflet (Mitt): board1b N=30 round=2.2 pal=40, 14364 cubes. Agrees: headband, earmuffs, scarf with snowflake, feet, face. Differs: snowflake blurred, earmuff slabs. GOOD.
+- Snowbun (Mochi): board1b N=24 round=2.6 pal=36 (board_voxel_a.py), 6347 cubes. Agrees: ears with pink panels, tail, face, cheeks. Differs: board shadow leaves a grey foot stub, ears thin slabs, body boxy. GOOD (board1 with the stock tool was POOR: holes in the face).
