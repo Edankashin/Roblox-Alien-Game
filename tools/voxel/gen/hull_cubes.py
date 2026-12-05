@@ -30,7 +30,7 @@ from scipy.spatial import cKDTree
 from PIL import Image
 ID = sys.argv[1]; E = os.environ.get; SRC = E("SRC", "bake4"); DST = E("DST", "hull1"); TALL = int(E("TALL", "100")); NCOL = int(E("NCOL", "48")); DIL = int(E("DIL", "1")); LOOSE = int(E("LOOSE", "5"))
 ELL = E("ELL", "1") == "1"; ELLN = float(E("ELLN", "2.0")); FILL = E("FILL", "1") == "1"; CARVE4 = E("CARVE4", "0") == "1"; WARP = E("WARP", "1") == "1"; NRM = E("NRM", "occ"); MAJ = E("MAJ", "1") == "1"
-HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0")); FACES = E("FACES", "1") == "1"; TOPEXT = E("TOPEXT", "1") == "1"; FBASE = E("FBASE", "1") == "1"; FTH = float(E("FTH", "0")); FTHF = E("FTHF", "0") == "1"; NSIG = float(E("NSIG", "4")); STAIR = float(E("STAIR", "0")); STAIRW = int(E("STAIRW", "7"))
+HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0")); FACES = E("FACES", "1") == "1"; TOPEXT = E("TOPEXT", "1") == "1"; FBASE = E("FBASE", "1") == "1"; FTH = float(E("FTH", "0")); FTHF = E("FTHF", "0") == "1"; NSIG = float(E("NSIG", "4")); FILLT = int(E("FILLT", "1")); STAIR = float(E("STAIR", "0")); STAIRW = int(E("STAIRW", "7"))
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "media", "models-v2", ID); OUT = os.path.join(D, DST); os.makedirs(OUT, exist_ok=True)
 st = json.load(open(os.path.join(D, SRC, "stats.json")))["views"]; V = np.load(os.path.join(D, SRC, "baked.npz"))["V"].astype(float)
 def fig(k):
@@ -109,8 +109,9 @@ if FILL:
         if miss.any() and cov.any():
             first = b.argmax(1); last = b.shape[1] - 1 - b[:, ::-1].argmax(1); mid = ((first + last) // 2)
             _, (ih, iz) = ndi.distance_transform_edt(~cov, return_indices=True); hh, zz = np.where(miss); dm = mid[ih[hh, zz], iz[hh, zz]]
-            for o in (0, 1):
-                dd = np.clip(dm + o, 0, b.shape[1] - 1); ok = al[hh, dd, zz]; b[hh[ok], dd[ok], zz[ok]] = True
+            A_ = al[hh, :, zz]; dist_ = np.abs(np.arange(b.shape[1])[None] - dm[:, None]).astype(np.float32); dist_[~A_] = 1e9; dn = dist_.argmin(1); has = A_.any(1)   # the allowed depth nearest that one (the other figure decides where the part can sit: a wing the side view shows at the rear goes to the rear)
+            for o in range(-FILLT, FILLT + 1):
+                dd = np.clip(dn + o, 0, b.shape[1] - 1); ok = has & al[hh, dd, zz]; b[hh[ok], dd[ok], zz[ok]] = True
 # debris: islands, pits
 nb6 = lambda a: sum(np.roll(a, s, ax) & (np.arange(a.shape[ax]).reshape([-1 if i == ax else 1 for i in range(3)]) != (0 if s == 1 else a.shape[ax] - 1)) for ax in range(3) for s in (1, -1))
 nbc = lambda a: sum(ndi.shift(a.astype(np.int8), sh, order=0, mode="constant") for sh in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)])
