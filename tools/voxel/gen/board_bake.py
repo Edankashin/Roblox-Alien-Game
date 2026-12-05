@@ -182,11 +182,18 @@ for da in (-3, -2, -1, 1, 2, 3):
         if v > best[0]: best = (v, (haz + da) % 360, hel + de)
 _, haz, hel = best; rgbH, alH, stH = prep_figure(hero, haz, hel, dbg); stats["views"]["hero"] = stH; print("hero", stH, flush=True)
 ids_cache = {}
-acc = np.zeros((len(tt), 3)); wsum = np.zeros(len(tt)); seen = np.zeros(len(tt), bool)
+# One view per triangle (BLEND=1 restores the old facing-weighted mix of views). Mixing two figures that do not agree to the pixel gives ghost edges and
+# muddy colour, so every texel of a triangle takes the single view that sees that triangle best; a texel that view cannot use falls back to its own best view.
+cols = []; wts = []
 for k in ("front", "right", "back", "left"):
     rgbW, alW, st = wf[k]; col, wt, face, ok, vis = paint_view(rgbW, alW, az_of[k], st["el"], idbuf(az_of[k], st["el"], W))
-    acc += col * wt[:, None]; wsum += wt; st["texels_painted_share"] = float(ok.mean())
-ortho = acc / np.maximum(wsum, 1e-9)[:, None]
+    cols.append(col); wts.append(wt); st["texels_painted_share"] = float(ok.mean())
+cols = np.stack(cols); wts = np.stack(wts); wsum = wts.sum(0)
+if os.environ.get("BLEND") == "1":
+    ortho = (cols * wts[..., None]).sum(0) / np.maximum(wsum, 1e-9)[:, None]
+else:
+    triw = np.stack([np.bincount(tt, weights=w, minlength=nT) for w in wts]); tbest = triw.argmax(0)[tt]; ar = np.arange(len(tt))
+    pick = np.where(wts[tbest, ar] > 0, tbest, wts.argmax(0)); ortho = cols[pick, ar]
 colH, wtH, faceH, okH, visH = paint_view(rgbH, alH, haz, hel, idbuf(haz, hel, W)); stH["texels_painted_share"] = float(okH.mean())
 good = stH["overlap_after_warp"] > 0.85
 aH = np.clip((faceH - 0.55) / 0.25, 0, 1) * okH * (1.0 if good else 0.0)
@@ -194,7 +201,21 @@ final = aH[:, None] * colH + (1 - aH[:, None]) * ortho
 paintedT = (wsum > 0) | (aH > 0)
 # texels only the hero sees (no ortho view) but with usable facing
 only_h = ~(wsum > 0) & okH & good; final[only_h] = colH[only_h]; paintedT |= only_h
-tex = tex0.copy().astype(np.float32); pm = np.zeros((TH, TW), bool); tex[ty[paintedT], tx[paintedT]] = final[paintedT]; pm[ty[paintedT], tx[paintedT]] = True
+# texels no view could paint (cracks between quills, undersides): take the colour of the nearest painted texel in 3D when one lies within 5% of the model's
+# size; farther ones keep the generator colour pulled to the nearest colour the board itself uses, so no washed or off-palette patches remain.
+from scipy.spatial import cKDTree
+un = ~paintedT; gen = tex0[ty, tx].astype(np.float32)
+if un.any() and paintedT.any():
+    sub = np.where(paintedT)[0][:: max(1, int(paintedT.sum() // 400000))]; dd, ii = cKDTree(pos[sub]).query(pos[un], k=1)
+    near = dd < 0.05 * size; idx = np.where(un)[0]
+    final[idx[near]] = final[sub[ii[near]]]
+    far = idx[~near]
+    if len(far):
+        pal = cv2.kmeans(final[paintedT][:: max(1, int(paintedT.sum() // 60000))].astype(np.float32), 16, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0), 2, cv2.KMEANS_PP_CENTERS)[2]
+        g = gen[far]; final[far] = 0.3 * g + 0.7 * pal[((g[:, None] - pal[None]) ** 2).sum(-1).argmin(1)]
+    stats["texels_filled_near_share"] = float(near.sum() / len(tt)); stats["texels_palette_share"] = float(len(far) / len(tt))
+allT = np.ones(len(tt), bool)
+tex = tex0.copy().astype(np.float32); pm = np.zeros((TH, TW), bool); tex[ty[allT], tx[allT]] = final[allT]; pm[ty[allT], tx[allT]] = True
 # seam closing: unpainted texel (inside a triangle or in the gutter) within R texels of a painted one takes the nearest painted colour
 R = max(2, T // 256)
 dist, (iy, ix) = ndi.distance_transform_edt(~pm, return_indices=True)

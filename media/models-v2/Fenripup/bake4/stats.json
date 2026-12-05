@@ -1,0 +1,76 @@
+{
+ "front_az": 90,
+ "sides_swapped": false,
+ "disc_triangles_removed": 2,
+ "views": {
+  "front": {
+   "az": 90,
+   "el": 10,
+   "fit_scale": 0.6121856614118928,
+   "fit_offset_px_at_256": [
+    50.015673776974864,
+    64.37273968371045
+   ],
+   "overlap_before_warp": 0.7326942231075697,
+   "overlap_after_warp": 0.7555669311492194,
+   "max_warp_px_at_1024": 11.680269241333008,
+   "texels_painted_share": 0.10698468795516551
+  },
+  "right": {
+   "az": 180,
+   "el": 10,
+   "fit_scale": 0.8765207563257759,
+   "fit_offset_px_at_256": [
+    2.1397920056702446,
+    15.210761493450264
+   ],
+   "overlap_before_warp": 0.6286356184346348,
+   "overlap_after_warp": 0.6757797701730016,
+   "max_warp_px_at_1024": 16.231201171875,
+   "texels_painted_share": 0.20124507404641673
+  },
+  "back": {
+   "az": 270,
+   "el": 5,
+   "fit_scale": 0.5835401405606333,
+   "fit_offset_px_at_256": [
+    52.04268358408338,
+    55.12791001393694
+   ],
+   "overlap_before_warp": 0.7526166728235439,
+   "overlap_after_warp": 0.7788632326820604,
+   "max_warp_px_at_1024": 13.259868621826172,
+   "texels_painted_share": 0.12079879928726166
+  },
+  "left": {
+   "az": 0,
+   "el": 10,
+   "fit_scale": 0.8648649126114965,
+   "fit_offset_px_at_256": [
+    32.72501484208814,
+    16.22598579566693
+   ],
+   "overlap_before_warp": 0.6243785674829682,
+   "overlap_after_warp": 0.669665071770335,
+   "max_warp_px_at_1024": 15.349042892456055,
+   "texels_painted_share": 0.1950019592911063
+  },
+  "hero": {
+   "az": 121,
+   "el": 8,
+   "fit_scale": 0.6359739877862659,
+   "fit_offset_px_at_256": [
+    39.75438320934995,
+    54.78996755566945
+   ],
+   "overlap_before_warp": 0.7626984823230107,
+   "overlap_after_warp": 0.8008268919647672,
+   "max_warp_px_at_1024": 14.143653869628906,
+   "texels_painted_share": 0.17661567580756066
+  }
+ },
+ "texels_filled_near_share": 0.45083658033463214,
+ "texels_palette_share": 0.010081846613383807,
+ "texels_painted_share_total": 0.539081573051984,
+ "hero_used": false
+}
