@@ -160,3 +160,56 @@ Third independent rubric review (`media/models-v2/review-faces1/`). **0 of 46 pa
 | Sol | 37 | 47 | 57 | yes: Wings fragmented into detached slices with gaps in front/back; 3/4 is noise | no | Rebuild wings as connected volume; full re-carve |
 | Gaiabloom | 58 | 57 | 46 | yes: 3/4 is a broken doubled box; antlers, face and tail unreadable | no | rebuild; thin antlers/face need new geometry |
 | Nebulyn | 64 | 55 | not reviewed |  |  |  |
+
+## Model review, 2026-12-05, fourth round (Hunyuan depth guide, `hull_hy2/`) and best build per alien
+
+Fourth independent review (`media/models-v2/review-hy1/`). **0 of 46 pass.** Best build per alien (no hard fail first, then score) is recorded in `media/models-v2/best_cubes.json`. Every row stays MODEL_STAGED. See [[2026-12-05]].
+
+| Folder | Round 3 (`hull_faces`) | Round 4 (`hull_hy2`) | Best build | Hard fail on best | Top fault on best |
+|---|---|---|---|---|---|
+| Pengoo | 84 | 91 | `hull_hy2` | no | Polish only: clean back buckles |
+| Flapsicle | 83 | 90 | `hull_hy2` | no | Minor tweak: leg length and ear patches |
+| Toastoad | 84 | 88 | `hull_hy2` | no | polish 3/4 face streaks and top |
+| Pebblet | 81 | 87 | `hull_hy2` | no | Minor patch repair on back emblem and moss |
+| Capybubble | 80 | 86 | `hull_hy2` | no | Minor clean-up pass on surface noise |
+| Drippo | 75 | 84 | `hull_hy2` | no | Small geometry clean-up of spike and arm |
+| Kettlepuff | 79 | 84 | `hull_hy2` | no | Clean voxel noise and 3/4 face projection; geometry is right |
+| Reindazzle | 77 | 84 | `hull_hy2` | no | Clean 3/4 head and back tail |
+| Puffpuff | 80 | 83 | `hull_hy2` | no | Light cleanup of noise and mouth colour |
+| Spookum | 83 | 79 | `hull_faces` | no | Fix 3/4 streaking only |
+| Zapfinch | 82 | 82 | `hull_hy2` | no | clean 3/4 face and crest |
+| Otis | 76 | 81 | `hull_hy2` | no | Clean tentacle curls in 3/4 and back helmet |
+| Rocklobber | 81 | 81 | `hull_hy2` | no | Fix legs and 3/4 claw shapes |
+| Sparkfox | 72 | 81 | `hull_hy2` | no | clean 3/4 and top streaks, restore tail glow shape |
+| Thunderhog | 76 | 81 | `hull_hy2` | no | clean 3/4 (fur noise, legs, tusks) |
+| Glimmo | 69 | 80 | `hull_hy2` | no | Clean lantern stalk geometry, wing edges |
+| Lanternewt | 80 | 77 | `hull_faces` | no | Repair 3/4 smear and belly colour |
+| Moop | 80 | 79 | `hull_faces` | no | Fix 3/4 smear |
+| Twiglet | 80 | 72 | `hull_faces` | no | Fix 3/4 projection fidelity |
+| Shellberg | 77 | 79 | `hull_hy2` | no | re-fit/clean voxel patches (3/4 and top smoothing) |
+| Snowbun | 79 | 68 | `hull_faces` | no | Fix 3/4 and top streaking |
+| Sol | 57 | 79 | `hull_hy2` | no | clean 3/4 and top (feather mush) |
+| Buzzlebee | 78 | 61 | `hull_faces` | no | 3/4 wings/goggles ghosted; clean up translucent wing noise |
+| Flufflet | 78 | 78 | `hull_hy2` | no | Clean noise and back-face leakage |
+| Kenshi | 64 | 78 | `hull_hy2` | no | Clean 3/4 and wing geometry |
+| Snailbyte | 71 | 78 | `hull_hy2` | no | clean 3/4/top; restore eyestalks as stalks |
+| Bob | 77 | 71 | `hull_faces` | yes: antenna bulbs lost (thin sticks, one cut off in side views); eye smeared and unreadable in 3/4 | restore antenna bulbs; fix eye in 3/4 geometry |
+| Chipmole | 76 | 65 | `hull_faces` | no | 3/4 helmet and claws smeared; back view lighter |
+| Frostfang | 72 | 76 | `hull_hy2` | no | Cleanup of 3/4 geometry and crystal separation |
+| Opal | 75 | 76 | `hull_hy2` | no | Fix 3/4 dome rounding and ring continuity |
+| Shimmerlynx | 72 | 76 | `hull_hy2` | no | remove ground fragment and clean 3/4/top geometry |
+| Nobody | 62 | 74 | `hull_hy2` | no | Clean crown/ring voxels, fix 3/4 and top |
+| Skaddle | 74 | 62 | `hull_faces` | no | Fix 3/4 fidelity; re-carve wings |
+| Kevin | 65 | 73 | `hull_hy2` | yes: Ring/tentacle-like purple streaks still fused around body (owner: no tentacles); 3/4 is a smeared cylinder | Remove all ring remnants, re-carve 3/4 body to a sphere, rebuild side band |
+| Wisplet | 73 | 65 | `hull_faces` | no | Re-carve back handle and wisp tails; remove fused planes |
+| Emberchin | 64 | 72 | `hull_hy2` | no | Rebuild spikes as separate cones from the target; clean texture |
+| Sora | 72 | 56 | `hull_faces` | no | Re-carve 3/4 body curve; clean belly patches |
+| Atlas | 71 | 64 | `hull_faces` | no | 3/4 smeared, glow core/moss lost; regenerate with multi-view-consistent carve |
+| Panpipe | 68 | 70 | `hull_hy2` | no | Rebuild rack and 3/4 head projection |
+| Radish | 69 | 48 | `hull_faces` | yes: 3/4 face unreadable, top fragmented, floating pieces mangled | Rebuild 3/4 and top, tidy floating bits |
+| Levi | 67 | 58 | `hull_faces` | yes: 3/4 unreadable (head/horns/crystals fragmented); crystal frills noisy | Rebuild 3/4 geometry; cleaner crystals |
+| Gloomoth | 63 | 66 | `hull_hy2` | no | Rebuild crown, crystals, and body volume |
+| Fenripup | 61 | 59 | `hull_faces` | yes: 3/4 collapses to fur lump with no legs; tail crystal, horn and paws lost | rebuild geometry for legs/tail/ruff |
+| Yuki | 59 | 59 | `hull_hy2` | yes: Nine tails collapse to grey mush in 3/4 and back; head fragmented in side views (ears/snout streaks) | full re-carve of tails and head |
+| Gaiabloom | 46 | 57 | `hull_hy2` | yes: 3/4 view: head and face unreadable, antlers smeared into a bar; halo star missing | Rebuild antlers, head and leaf coat as separate parts |
+| Nebulyn | not reviewed | 53 | `hull_hy2` | yes: Back view is a rectangular box with torn ring; 3/4 mangled; head cube lost | Re-carve silhouette and rebuild ring |

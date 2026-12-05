@@ -1,0 +1,324 @@
+{
+ "Atlas": {
+  "folder": "hull_faces",
+  "total": 71,
+  "hard_fail": false,
+  "faces": 71,
+  "hy": 64
+ },
+ "Bob": {
+  "folder": "hull_faces",
+  "total": 77,
+  "hard_fail": true,
+  "faces": 77,
+  "hy": 71
+ },
+ "Buzzlebee": {
+  "folder": "hull_faces",
+  "total": 78,
+  "hard_fail": false,
+  "faces": 78,
+  "hy": 61
+ },
+ "Capybubble": {
+  "folder": "hull_hy2",
+  "total": 86,
+  "hard_fail": false,
+  "faces": 80,
+  "hy": 86
+ },
+ "Chipmole": {
+  "folder": "hull_faces",
+  "total": 76,
+  "hard_fail": false,
+  "faces": 76,
+  "hy": 65
+ },
+ "Drippo": {
+  "folder": "hull_hy2",
+  "total": 84,
+  "hard_fail": false,
+  "faces": 75,
+  "hy": 84
+ },
+ "Emberchin": {
+  "folder": "hull_hy2",
+  "total": 72,
+  "hard_fail": false,
+  "faces": 64,
+  "hy": 72
+ },
+ "Fenripup": {
+  "folder": "hull_faces",
+  "total": 61,
+  "hard_fail": true,
+  "faces": 61,
+  "hy": 59
+ },
+ "Flapsicle": {
+  "folder": "hull_hy2",
+  "total": 90,
+  "hard_fail": false,
+  "faces": 83,
+  "hy": 90
+ },
+ "Flufflet": {
+  "folder": "hull_hy2",
+  "total": 78,
+  "hard_fail": false,
+  "faces": 78,
+  "hy": 78
+ },
+ "Frostfang": {
+  "folder": "hull_hy2",
+  "total": 76,
+  "hard_fail": false,
+  "faces": 72,
+  "hy": 76
+ },
+ "Gaiabloom": {
+  "folder": "hull_hy2",
+  "total": 57,
+  "hard_fail": true,
+  "faces": 46,
+  "hy": 57
+ },
+ "Glimmo": {
+  "folder": "hull_hy2",
+  "total": 80,
+  "hard_fail": false,
+  "faces": 69,
+  "hy": 80
+ },
+ "Gloomoth": {
+  "folder": "hull_hy2",
+  "total": 66,
+  "hard_fail": false,
+  "faces": 63,
+  "hy": 66
+ },
+ "Kenshi": {
+  "folder": "hull_hy2",
+  "total": 78,
+  "hard_fail": false,
+  "faces": 64,
+  "hy": 78
+ },
+ "Kettlepuff": {
+  "folder": "hull_hy2",
+  "total": 84,
+  "hard_fail": false,
+  "faces": 79,
+  "hy": 84
+ },
+ "Kevin": {
+  "folder": "hull_hy2",
+  "total": 73,
+  "hard_fail": true,
+  "faces": 65,
+  "hy": 73
+ },
+ "Lanternewt": {
+  "folder": "hull_faces",
+  "total": 80,
+  "hard_fail": false,
+  "faces": 80,
+  "hy": 77
+ },
+ "Levi": {
+  "folder": "hull_faces",
+  "total": 67,
+  "hard_fail": true,
+  "faces": 67,
+  "hy": 58
+ },
+ "Moop": {
+  "folder": "hull_faces",
+  "total": 80,
+  "hard_fail": false,
+  "faces": 80,
+  "hy": 79
+ },
+ "Nebulyn": {
+  "folder": "hull_hy2",
+  "total": 53,
+  "hard_fail": true,
+  "faces": -1,
+  "hy": 53
+ },
+ "Nobody": {
+  "folder": "hull_hy2",
+  "total": 74,
+  "hard_fail": false,
+  "faces": 62,
+  "hy": 74
+ },
+ "Opal": {
+  "folder": "hull_hy2",
+  "total": 76,
+  "hard_fail": false,
+  "faces": 75,
+  "hy": 76
+ },
+ "Otis": {
+  "folder": "hull_hy2",
+  "total": 81,
+  "hard_fail": false,
+  "faces": 76,
+  "hy": 81
+ },
+ "Panpipe": {
+  "folder": "hull_hy2",
+  "total": 70,
+  "hard_fail": false,
+  "faces": 68,
+  "hy": 70
+ },
+ "Pebblet": {
+  "folder": "hull_hy2",
+  "total": 87,
+  "hard_fail": false,
+  "faces": 81,
+  "hy": 87
+ },
+ "Pengoo": {
+  "folder": "hull_hy2",
+  "total": 91,
+  "hard_fail": false,
+  "faces": 84,
+  "hy": 91
+ },
+ "Puffpuff": {
+  "folder": "hull_hy2",
+  "total": 83,
+  "hard_fail": false,
+  "faces": 80,
+  "hy": 83
+ },
+ "Radish": {
+  "folder": "hull_faces",
+  "total": 69,
+  "hard_fail": true,
+  "faces": 69,
+  "hy": 48
+ },
+ "Reindazzle": {
+  "folder": "hull_hy2",
+  "total": 84,
+  "hard_fail": false,
+  "faces": 77,
+  "hy": 84
+ },
+ "Rocklobber": {
+  "folder": "hull_hy2",
+  "total": 81,
+  "hard_fail": false,
+  "faces": 81,
+  "hy": 81
+ },
+ "Shellberg": {
+  "folder": "hull_hy2",
+  "total": 79,
+  "hard_fail": false,
+  "faces": 77,
+  "hy": 79
+ },
+ "Shimmerlynx": {
+  "folder": "hull_hy2",
+  "total": 76,
+  "hard_fail": false,
+  "faces": 72,
+  "hy": 76
+ },
+ "Skaddle": {
+  "folder": "hull_faces",
+  "total": 74,
+  "hard_fail": false,
+  "faces": 74,
+  "hy": 62
+ },
+ "Snailbyte": {
+  "folder": "hull_hy2",
+  "total": 78,
+  "hard_fail": false,
+  "faces": 71,
+  "hy": 78
+ },
+ "Snowbun": {
+  "folder": "hull_faces",
+  "total": 79,
+  "hard_fail": false,
+  "faces": 79,
+  "hy": 68
+ },
+ "Sol": {
+  "folder": "hull_hy2",
+  "total": 79,
+  "hard_fail": false,
+  "faces": 57,
+  "hy": 79
+ },
+ "Sora": {
+  "folder": "hull_faces",
+  "total": 72,
+  "hard_fail": false,
+  "faces": 72,
+  "hy": 56
+ },
+ "Sparkfox": {
+  "folder": "hull_hy2",
+  "total": 81,
+  "hard_fail": false,
+  "faces": 72,
+  "hy": 81
+ },
+ "Spookum": {
+  "folder": "hull_faces",
+  "total": 83,
+  "hard_fail": false,
+  "faces": 83,
+  "hy": 79
+ },
+ "Thunderhog": {
+  "folder": "hull_hy2",
+  "total": 81,
+  "hard_fail": false,
+  "faces": 76,
+  "hy": 81
+ },
+ "Toastoad": {
+  "folder": "hull_hy2",
+  "total": 88,
+  "hard_fail": false,
+  "faces": 84,
+  "hy": 88
+ },
+ "Twiglet": {
+  "folder": "hull_faces",
+  "total": 80,
+  "hard_fail": false,
+  "faces": 80,
+  "hy": 72
+ },
+ "Wisplet": {
+  "folder": "hull_faces",
+  "total": 73,
+  "hard_fail": false,
+  "faces": 73,
+  "hy": 65
+ },
+ "Yuki": {
+  "folder": "hull_hy2",
+  "total": 59,
+  "hard_fail": true,
+  "faces": 59,
+  "hy": 59
+ },
+ "Zapfinch": {
+  "folder": "hull_hy2",
+  "total": 82,
+  "hard_fail": false,
+  "faces": 82,
+  "hy": 82
+ }
+}
