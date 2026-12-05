@@ -1,5 +1,5 @@
 """Cube model cut from the board's own four figures, with the generated model only as the depth guide.
-[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=1] [LOOSE=5] [ELL=1] [ELLN=2.0] [FILL=1] [WARP=1] [NRM=occ] [MAJ=1] [HERO=1] [GRAZE=0.35] [HEROUP=0.5] [VBIAS=0.4] [LABMERGE=0] [MINISL=14] [CUTBELOW=0] [FACES=1] [TOPEXT=1] [FBASE=1] [FTH=0] [FTHF=0] [STAIR=0] [STAIRW=7] [TOPRIM=1] [FILLT=1] python3 -I hull_cubes.py ID
+[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=1] [LOOSE=5] [ELL=1] [ELLN=2.0] [FILL=1] [WARP=1] [NRM=occ] [MAJ=1] [HERO=1] [GRAZE=0.35] [HEROUP=0.5] [VBIAS=0.4] [LABMERGE=0] [MINISL=14] [CUTBELOW=0] [FACES=1] [TOPEXT=1] [FBASE=1] [FTH=0] [FTHF=0] [STAIR=0] [STAIRW=7] [TOPRIM=1] [FILLT=1] [HSEARCH=1] [HTOP=0] [HMIN=0.75] python3 -I hull_cubes.py ID
 Why: a generated mesh never has the board's exact outline, and paint cannot fix shape. Here the outline IS the board's: the grid is sized from the figures
 (height = TALL cubes, width from the front figure, depth from the side figure, so proportions are the board's), the generated mesh is stretched into that box
 and a cube stays only where the front and the right figure both have mass on its sight lines (CARVE4=1 also cuts with back and left, within one cube; off by default
@@ -30,7 +30,7 @@ from scipy.spatial import cKDTree
 from PIL import Image
 ID = sys.argv[1]; E = os.environ.get; SRC = E("SRC", "bake4"); DST = E("DST", "hull1"); TALL = int(E("TALL", "100")); NCOL = int(E("NCOL", "48")); DIL = int(E("DIL", "1")); LOOSE = int(E("LOOSE", "5"))
 ELL = E("ELL", "1") == "1"; ELLN = float(E("ELLN", "2.0")); FILL = E("FILL", "1") == "1"; CARVE4 = E("CARVE4", "0") == "1"; WARP = E("WARP", "1") == "1"; NRM = E("NRM", "occ"); MAJ = E("MAJ", "1") == "1"
-HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0")); FACES = E("FACES", "1") == "1"; TOPEXT = E("TOPEXT", "1") == "1"; FBASE = E("FBASE", "1") == "1"; FTH = float(E("FTH", "0")); FTHF = E("FTHF", "0") == "1"; NSIG = float(E("NSIG", "4")); TOPRIM = E("TOPRIM", "1") == "1"; FILLT = int(E("FILLT", "1")); STAIR = float(E("STAIR", "0")); STAIRW = int(E("STAIRW", "7"))
+HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0")); FACES = E("FACES", "1") == "1"; TOPEXT = E("TOPEXT", "1") == "1"; FBASE = E("FBASE", "1") == "1"; FTH = float(E("FTH", "0")); FTHF = E("FTHF", "0") == "1"; NSIG = float(E("NSIG", "4")); TOPRIM = E("TOPRIM", "1") == "1"; HSEARCH = E("HSEARCH", "1") == "1"; HTOP = E("HTOP", "0") == "1"; HMIN = float(E("HMIN", "0.75")); FILLT = int(E("FILLT", "1")); STAIR = float(E("STAIR", "0")); STAIRW = int(E("STAIRW", "7"))
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "media", "models-v2", ID); OUT = os.path.join(D, DST); os.makedirs(OUT, exist_ok=True)
 st = json.load(open(os.path.join(D, SRC, "stats.json")))["views"]; V = np.load(os.path.join(D, SRC, "baked.npz"))["V"].astype(float)
 def fig(k):
@@ -154,21 +154,25 @@ size = np.ptp(P[:, 2]) / TALL
 def world(a):
     b = a if su > 0 else a[::-1]; b = b if sd > 0 else b[:, ::-1]; return b if au == 0 else np.swapaxes(b, 0, 1)
 occw = world(occ); origin = np.array([-occw.shape[0] * size / 2, -occw.shape[1] * size / 2, 0.0])
-hero_used = 0
+hero_used = 0; hero_cam = None; hero_grid = None
 if HERO and "hero" in st:
     try:
         ids = np.arange(occ.size).reshape(occ.shape); idw = world(ids)[occw]; ii = np.argwhere(occw); wpos = np.zeros((occ.size, 3)); wpos[idw] = ii
         sf = np.flatnonzero(surf); Pc = origin + (wpos[sf] + 0.5) * size; ctr = Pc.mean(0); HW = 420
-        X, Y, Z = project(Pc - ctr, st["hero"]["az"], st["hero"]["el"]); s = HW * 0.9 / max(np.ptp(X), np.ptp(Y)); px = np.round(X * s + HW / 2).astype(int); py = np.round(-Y * s + HW / 2).astype(int)
-        rr = max(1, int(np.ceil(size * s * 0.75))); idim = np.full((HW, HW), -1, np.int64); order = np.argsort(-Z)
-        for dx in range(-rr, rr + 1):
-            for dy in range(-rr, rr + 1):
-                qx = px[order] + dx; qy = py[order] + dy; ok = (qx >= 0) & (qx < HW) & (qy >= 0) & (qy < HW); idim[qy[ok], qx[ok]] = order[ok]
-        S = idim >= 0; hf = np.asarray(Image.open(os.path.join(D, "board1", "hero.png")).convert("RGBA"), np.float32) / 255; ys, xs = np.where(hf[..., 3] > 0.5); hf = hf[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        hf = np.asarray(Image.open(os.path.join(D, "board1", "hero.png")).convert("RGBA"), np.float32) / 255; ys, xs = np.where(hf[..., 3] > 0.5); hf = hf[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         sc_ = HW * 0.95 / max(hf.shape[:2]); hf = cv2.resize(hf, (max(8, int(hf.shape[1] * sc_)), max(8, int(hf.shape[0] * sc_))), interpolation=cv2.INTER_AREA); Hc = np.zeros((HW, HW, 4), np.float32); y0 = (HW - hf.shape[0]) // 2; x0 = (HW - hf.shape[1]) // 2; Hc[y0:y0 + hf.shape[0], x0:x0 + hf.shape[1]] = hf
-        Mh, Ch, ioh = fit_fig(Hc[..., 3] > 0.5, Hc[..., :3] * 255, S, k=2, flow=WARP); vis = S & Mh
+        def shot(az_, el_, flow_):
+            X, Y, Z = project(Pc - ctr, az_, el_); s = HW * 0.9 / max(np.ptp(X), np.ptp(Y)); px = np.round(X * s + HW / 2).astype(int); py = np.round(-Y * s + HW / 2).astype(int)
+            rr = max(1, int(np.ceil(size * s * 0.75))); idim = np.full((HW, HW), -1, np.int64); order = np.argsort(-Z)
+            for dx in range(-rr, rr + 1):
+                for dy in range(-rr, rr + 1):
+                    qx = px[order] + dx; qy = py[order] + dy; ok = (qx >= 0) & (qx < HW) & (qy >= 0) & (qy < HW); idim[qy[ok], qx[ok]] = order[ok]
+            S = idim >= 0; Mh, Ch, ioh = fit_fig(Hc[..., 3] > 0.5, Hc[..., :3] * 255, S, k=2, flow=flow_); return idim, S, Mh, Ch, ioh
+        cands = [(st["hero"]["az"], st["hero"]["el"])] + ([(st["front"]["az"] + sg * a_, e_) for sg in (1, -1) for a_ in (20, 30, 40, 50) for e_ in (5, 15, 25)] if HSEARCH else [])   # the hero camera is unknown: take the angle whose model outline fits the figure best
+        haz, hel = max(cands, key=lambda c_: shot(c_[0], c_[1], False)[4]); idim, S, Mh, Ch, ioh = shot(haz, hel, WARP); vis = S & Mh; hero_cam = [float(haz), float(hel)]
         hc = np.zeros((len(sf), 3)); cnt = np.zeros(len(sf)); yy, xx = np.where(vis); np.add.at(hc, idim[yy, xx], Ch[yy, xx]); np.add.at(cnt, idim[yy, xx], 1)
         hseen = cnt > 0; hc[hseen] /= cnt[hseen, None]; hero_used = float(ioh)
+        hero_grid = (sf, hseen.copy(), hc.copy())
         use = hseen & ((~painted[surf]) | (raw[surf] < GRAZE)) & (nrm[surf][:, 2] > HEROUP)
         tmp = col[surf]; tmp[use] = hc[use]; col[surf] = tmp; pt = painted[surf]; pt[use] = True; painted[surf] = pt; rw = raw[surf]; rw[use] = 1.0; raw[surf] = rw; hero_n = int(use.sum())
     except Exception as ex:
@@ -251,7 +255,11 @@ if FACES:                     # each side face of a cube takes the colour of the
             src = rim[:, :, z_] >= 0
             if not src.any(): continue
             _, (i0, i1) = ndi.distance_transform_edt(~src, return_indices=True); lay = rim[:, :, z_][i0, i1]; m_ = occ[:, :, z_]; tb2[:, :, z_][m_] = lay[m_]
-        tbw = world(tb2); fcol[(2, 1)] = tbw; fcol[(2, -1)] = tbw
+        if HTOP and hero_grid is not None and hero_used >= HMIN:      # up-facing faces the hero figure sees take its colour: the one drawing of those surfaces the board has
+            sf_, hs_, hc_ = hero_grid; upx = np.zeros_like(occ); upx[:, :, :-1] = occ[:, :, 1:]; upx = (occ & ~upx).ravel()[sf_] & hs_; cs_ = hc_[upx].astype(np.float32); ix_ = np.zeros(len(cs_), np.int16)
+            for a in range(0, len(cs_), 200000): ix_[a:a + 200000] = ((cs_[a:a + 200000, None] - pal[None]) ** 2).sum(-1).argmin(1)
+            flat_ = tb2.ravel().copy(); flat_[sf_[upx]] = remap[ix_] if LABMERGE > 0 else ix_; tb2 = flat_.reshape(occ.shape)
+        tbw = world(tb2); fcol[(2, 1)] = tbw; fcol[(2, -1)] = world(tb2 if not HTOP else tb2)
     for (ga, gs_), fc in gfc.items():
         key = ((au, ad)[ga], int(gs_ * (su, sd)[ga])); fcol[key] = world(fc); left_.discard(key)
     for key in left_: fcol[key] = colw
@@ -263,5 +271,5 @@ np.savez_compressed(os.path.join(OUT, "cubes.npz"), ijk=ijk, col=colw[occw], pal
 np.savez_compressed(os.path.join(OUT, "cubes_mesh.npz"), V=Vq, Q=Q, qc=qc, palette=pal.astype(np.uint8))
 sheet(Vq, Q, qc, pal, st, os.path.join(D, "board1"), os.path.join(OUT, ID + "_cube_views.jpg"))
 info = dict(source=SRC, cubes_tall=TALL, grid=[int(x) for x in occw.shape], cubes=int(len(ijk)), quads=int(len(Q)), triangles=int(len(Q) * 2), palette_colours=int(len(np.unique(colg[surf]))), outline_agreement=agree, outline_agreement_prefit=pre,
-            figures_mirrored=flipped, hero_fit_iou=hero_used, hero_cubes=hero_n, cut_below_cubes=int(zs0), env={k: E(k) for k in ("DIL", "LOOSE", "ELL", "ELLN", "WARP", "NRM", "MAJ", "HERO", "HEROUP", "VBIAS", "LABMERGE", "NCOL", "TALL", "CUTBELOW") if E(k)})
+            figures_mirrored=flipped, hero_fit_iou=hero_used, hero_camera=hero_cam, hero_cubes=hero_n, cut_below_cubes=int(zs0), env={k: E(k) for k in ("DIL", "LOOSE", "ELL", "ELLN", "WARP", "NRM", "MAJ", "HERO", "HEROUP", "VBIAS", "LABMERGE", "NCOL", "TALL", "CUTBELOW") if E(k)})
 json.dump(info, open(os.path.join(OUT, "stats.json"), "w"), indent=1); print(ID, info)
