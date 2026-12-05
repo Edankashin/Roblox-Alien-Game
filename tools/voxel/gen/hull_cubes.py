@@ -1,5 +1,5 @@
 """Cube model cut from the board's own four figures, with the generated model only as the depth guide.
-[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=1] [LOOSE=5] [ELL=1] [ELLN=2.0] [FILL=1] [WARP=1] [NRM=occ] [MAJ=1] [HERO=1] [GRAZE=0.35] [HEROUP=0.5] [VBIAS=0.4] [LABMERGE=0] [MINISL=14] [CUTBELOW=0] [FACES=1] python3 -I hull_cubes.py ID
+[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=1] [LOOSE=5] [ELL=1] [ELLN=2.0] [FILL=1] [WARP=1] [NRM=occ] [MAJ=1] [HERO=1] [GRAZE=0.35] [HEROUP=0.5] [VBIAS=0.4] [LABMERGE=0] [MINISL=14] [CUTBELOW=0] [FACES=1] [TOPEXT=1] [FBASE=1] [FTH=0] [FTHF=0] python3 -I hull_cubes.py ID
 Why: a generated mesh never has the board's exact outline, and paint cannot fix shape. Here the outline IS the board's: the grid is sized from the figures
 (height = TALL cubes, width from the front figure, depth from the side figure, so proportions are the board's), the generated mesh is stretched into that box
 and a cube stays only where the front and the right figure both have mass on its sight lines (CARVE4=1 also cuts with back and left, within one cube; off by default
@@ -30,7 +30,7 @@ from scipy.spatial import cKDTree
 from PIL import Image
 ID = sys.argv[1]; E = os.environ.get; SRC = E("SRC", "bake4"); DST = E("DST", "hull1"); TALL = int(E("TALL", "100")); NCOL = int(E("NCOL", "48")); DIL = int(E("DIL", "1")); LOOSE = int(E("LOOSE", "5"))
 ELL = E("ELL", "1") == "1"; ELLN = float(E("ELLN", "2.0")); FILL = E("FILL", "1") == "1"; CARVE4 = E("CARVE4", "0") == "1"; WARP = E("WARP", "1") == "1"; NRM = E("NRM", "occ"); MAJ = E("MAJ", "1") == "1"
-HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0")); FACES = E("FACES", "1") == "1"; TOPEXT = E("TOPEXT", "1") == "1"; FBASE = E("FBASE", "1") == "1"
+HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0")); FACES = E("FACES", "1") == "1"; TOPEXT = E("TOPEXT", "1") == "1"; FBASE = E("FBASE", "1") == "1"; FTH = float(E("FTH", "0")); FTHF = E("FTHF", "0") == "1"
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "media", "models-v2", ID); OUT = os.path.join(D, DST); os.makedirs(OUT, exist_ok=True)
 st = json.load(open(os.path.join(D, SRC, "stats.json")))["views"]; V = np.load(os.path.join(D, SRC, "baked.npz"))["V"].astype(float)
 def fig(k):
@@ -207,13 +207,15 @@ if FACES:                     # each side face of a cube takes the colour of the
         for a in range(0, len(hh), 200000): idx_[a:a + 200000] = ((cs_[a:a + 200000, None] - pal[None]) ** 2).sum(-1).argmin(1)
         return hh, first[hh, zz], zz, (remap[idx_] if LABMERGE > 0 else idx_)
     base = colg.copy()        # a side face no figure looks straight at takes the colour its cube shows to a figure that does see the cube (front first), so stair steps do not band
-    if FBASE:
+    if FBASE and FTH <= 0:
         for kk in ("left", "right", "back", "front"):
             hh, dd, zz, ix = seen(views[kk]); to_view(base, views[kk])[hh, dd, zz] = ix
     for kk, v in views.items():
         fc = base.copy(); b = to_view(occ, v); cov = b.any(1); first = b.argmax(1); hh, zz = np.where(cov & v["M"]); cs_ = v["C"][hh, zz].astype(np.float32); idx_ = np.zeros(len(hh), np.int16)
         for a in range(0, len(hh), 200000): idx_[a:a + 200000] = ((cs_[a:a + 200000, None] - pal[None]) ** 2).sum(-1).argmin(1)
         if LABMERGE > 0: idx_ = remap[idx_]
+        if FTH > 0 and (kk != "front" or FTHF):   # the front figure always paints the faces it sees (faces live there; FTHF=1 applies the test to it too). Otherwise only where the surface really faces this figure; a slope turned away keeps its cube colour (the colour of the figure it faces), as a real object would show it foreshortened
+            tdir = np.zeros(3, np.float32); tdir[1 if v["h"] == 0 else 0] = -1.0 if v["near0"] else 1.0; ok_ = to_view(nrm @ tdir, v)[hh, first[hh, zz], zz] > FTH; hh, zz, idx_ = hh[ok_], zz[ok_], idx_[ok_]
         to_view(fc, v)[hh, first[hh, zz], zz] = idx_
         ga = 1 if v["h"] == 0 else 0; gs_ = -1 if v["near0"] else 1; key = ((au, ad)[ga], int(gs_ * (su, sd)[ga])); fcol[key] = world(fc); left_.discard(key)
     for key in left_: fcol[key] = colw

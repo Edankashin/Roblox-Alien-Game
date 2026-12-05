@@ -1,0 +1,25 @@
+{
+ "views": {
+  "front": {
+   "az": 0,
+   "el": 0
+  },
+  "right": {
+   "az": 90,
+   "el": 0
+  },
+  "back": {
+   "az": 180,
+   "el": 0
+  },
+  "left": {
+   "az": 270,
+   "el": 0
+  },
+  "hero": {
+   "az": 32,
+   "el": 8
+  }
+ },
+ "source": "Hunyuan3D-2mv shape"
+}

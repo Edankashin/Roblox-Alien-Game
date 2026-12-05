@@ -15,3 +15,5 @@ docs/vault/.trash/
 
 # Reproducible Rojo place builds
 build/
+media/models-v2/*/hy1/shape.glb
+media/models-v2/*/hy1/baked.npz
