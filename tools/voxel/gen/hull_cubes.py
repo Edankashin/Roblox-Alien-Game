@@ -1,5 +1,5 @@
 """Cube model cut from the board's own four figures, with the generated model only as the depth guide.
-[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=1] [LOOSE=5] [ELL=1] [ELLN=2.0] [FILL=1] [WARP=1] [NRM=occ] [MAJ=1] [HERO=1] [GRAZE=0.35] [HEROUP=0.5] [VBIAS=0.4] [LABMERGE=0] [MINISL=14] [CUTBELOW=0] [FACES=1] [TOPEXT=1] [FBASE=1] [FTH=0] [FTHF=0] [STAIR=0] [STAIRW=7] python3 -I hull_cubes.py ID
+[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=1] [LOOSE=5] [ELL=1] [ELLN=2.0] [FILL=1] [WARP=1] [NRM=occ] [MAJ=1] [HERO=1] [GRAZE=0.35] [HEROUP=0.5] [VBIAS=0.4] [LABMERGE=0] [MINISL=14] [CUTBELOW=0] [FACES=1] [TOPEXT=1] [FBASE=1] [FTH=0] [FTHF=0] [STAIR=0] [STAIRW=7] [TOPRIM=1] [FILLT=1] python3 -I hull_cubes.py ID
 Why: a generated mesh never has the board's exact outline, and paint cannot fix shape. Here the outline IS the board's: the grid is sized from the figures
 (height = TALL cubes, width from the front figure, depth from the side figure, so proportions are the board's), the generated mesh is stretched into that box
 and a cube stays only where the front and the right figure both have mass on its sight lines (CARVE4=1 also cuts with back and left, within one cube; off by default
@@ -30,7 +30,7 @@ from scipy.spatial import cKDTree
 from PIL import Image
 ID = sys.argv[1]; E = os.environ.get; SRC = E("SRC", "bake4"); DST = E("DST", "hull1"); TALL = int(E("TALL", "100")); NCOL = int(E("NCOL", "48")); DIL = int(E("DIL", "1")); LOOSE = int(E("LOOSE", "5"))
 ELL = E("ELL", "1") == "1"; ELLN = float(E("ELLN", "2.0")); FILL = E("FILL", "1") == "1"; CARVE4 = E("CARVE4", "0") == "1"; WARP = E("WARP", "1") == "1"; NRM = E("NRM", "occ"); MAJ = E("MAJ", "1") == "1"
-HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0")); FACES = E("FACES", "1") == "1"; TOPEXT = E("TOPEXT", "1") == "1"; FBASE = E("FBASE", "1") == "1"; FTH = float(E("FTH", "0")); FTHF = E("FTHF", "0") == "1"; NSIG = float(E("NSIG", "4")); FILLT = int(E("FILLT", "1")); STAIR = float(E("STAIR", "0")); STAIRW = int(E("STAIRW", "7"))
+HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0")); FACES = E("FACES", "1") == "1"; TOPEXT = E("TOPEXT", "1") == "1"; FBASE = E("FBASE", "1") == "1"; FTH = float(E("FTH", "0")); FTHF = E("FTHF", "0") == "1"; NSIG = float(E("NSIG", "4")); TOPRIM = E("TOPRIM", "1") == "1"; FILLT = int(E("FILLT", "1")); STAIR = float(E("STAIR", "0")); STAIRW = int(E("STAIRW", "7"))
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "media", "models-v2", ID); OUT = os.path.join(D, DST); os.makedirs(OUT, exist_ok=True)
 st = json.load(open(os.path.join(D, SRC, "stats.json")))["views"]; V = np.load(os.path.join(D, SRC, "baked.npz"))["V"].astype(float)
 def fig(k):
@@ -222,6 +222,7 @@ if FACES:                     # each side face of a cube takes the colour of the
             tdir = np.zeros(3, np.float32); tdir[1 if v["h"] == 0 else 0] = -1.0 if v["near0"] else 1.0; ok_ = to_view(nrmf @ tdir, v)[hh, first[hh, zz], zz] > FTH; hh, zz, idx_ = hh[ok_], zz[ok_], idx_[ok_]
         to_view(fc, v)[hh, first[hh, zz], zz] = idx_
         ga = 1 if v["h"] == 0 else 0; gs_ = -1 if v["near0"] else 1; gfc[(ga, gs_)] = fc
+        if kk == "front": fkey = (ga, gs_)
     if STAIR > 0:             # stair steps on a slanted surface: where a cube shows both a front or back face and a side face, both take the colour of the direction the surface mostly faces
         from scipy.ndimage import uniform_filter       # (counted from the exposed faces around it), so a slope reads as one drawing instead of two interleaved line by line
         def expo(g_, s_):
@@ -238,6 +239,19 @@ if FACES:                     # each side face of a cube takes the colour of the
                 md = both & (nD > STAIR * nU) & ~other_d; new_[ku][md] = gfc[kd][md]          # slope faces front or back: the side face follows it
                 mu = both & (nU > STAIR * nD) & ~other_u; new_[kd][mu] = gfc[ku][mu]          # slope faces a side: the front or back face follows it
         gfc = new_
+    if TOPRIM:                # top and bottom faces: the colour of the nearest side face in the same layer (a top continues its own rim), instead of a figure's colour run through the depth
+        rim = np.full(occ.shape, -1, np.int16); nbs = {(0, 1): (slice(1, None), slice(None)), (0, -1): (slice(None, -1), slice(None)), (1, 1): (slice(None), slice(1, None)), (1, -1): (slice(None), slice(None, -1))}
+        for k_ in sorted(gfc, key=lambda k_: 0 if k_ == fkey else 1, reverse=True):      # the front figure's faces written last, so they win at corners
+            g_, s_ = k_; nb_ = np.zeros_like(occ); a_ = [slice(None)] * 3; b_ = [slice(None)] * 3
+            if s_ == 1: a_[g_] = slice(None, -1); b_[g_] = slice(1, None)
+            else: a_[g_] = slice(1, None); b_[g_] = slice(None, -1)
+            nb_[tuple(a_)] = occ[tuple(b_)]; ex_ = occ & ~nb_; rim[ex_] = gfc[k_][ex_]
+        tb2 = tb.copy()
+        for z_ in range(occ.shape[2]):
+            src = rim[:, :, z_] >= 0
+            if not src.any(): continue
+            _, (i0, i1) = ndi.distance_transform_edt(~src, return_indices=True); lay = rim[:, :, z_][i0, i1]; m_ = occ[:, :, z_]; tb2[:, :, z_][m_] = lay[m_]
+        tbw = world(tb2); fcol[(2, 1)] = tbw; fcol[(2, -1)] = tbw
     for (ga, gs_), fc in gfc.items():
         key = ((au, ad)[ga], int(gs_ * (su, sd)[ga])); fcol[key] = world(fc); left_.discard(key)
     for key in left_: fcol[key] = colw
