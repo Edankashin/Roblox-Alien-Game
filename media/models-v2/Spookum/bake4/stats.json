@@ -1,0 +1,76 @@
+{
+ "front_az": 0,
+ "sides_swapped": false,
+ "disc_triangles_removed": 0,
+ "views": {
+  "front": {
+   "az": 0,
+   "el": 0,
+   "fit_scale": 1.0567622800481393,
+   "fit_offset_px_at_256": [
+    -10.373861004387493,
+    -8.047516961183447
+   ],
+   "overlap_before_warp": 0.7675042028261166,
+   "overlap_after_warp": 0.8120031611733531,
+   "max_warp_px_at_1024": 16.451988220214844,
+   "texels_painted_share": 0.14129641854541333
+  },
+  "right": {
+   "az": 90,
+   "el": 0,
+   "fit_scale": 0.7866463608755556,
+   "fit_offset_px_at_256": [
+    25.020135519557428,
+    23.885456763079773
+   ],
+   "overlap_before_warp": 0.8420052616194096,
+   "overlap_after_warp": 0.8835046133073288,
+   "max_warp_px_at_1024": 14.889274597167969,
+   "texels_painted_share": 0.09532897237392227
+  },
+  "back": {
+   "az": 180,
+   "el": 10,
+   "fit_scale": 1.0685083218806657,
+   "fit_offset_px_at_256": [
+    -6.910338174629686,
+    -14.241559317852222
+   ],
+   "overlap_before_warp": 0.7812458137977227,
+   "overlap_after_warp": 0.8200734394124847,
+   "max_warp_px_at_1024": 17.356124877929688,
+   "texels_painted_share": 0.1351790727293338
+  },
+  "left": {
+   "az": 270,
+   "el": 5,
+   "fit_scale": 0.770057723419133,
+   "fit_offset_px_at_256": [
+    31.05265775000545,
+    28.685975677391482
+   ],
+   "overlap_before_warp": 0.8509921914177233,
+   "overlap_after_warp": 0.8887991779213154,
+   "max_warp_px_at_1024": 14.871140480041504,
+   "texels_painted_share": 0.09468883154293944
+  },
+  "hero": {
+   "az": 46,
+   "el": 8,
+   "fit_scale": 0.8622870771635316,
+   "fit_offset_px_at_256": [
+    5.9267488576734735,
+    20.082974277779
+   ],
+   "overlap_before_warp": 0.8162269256789407,
+   "overlap_after_warp": 0.8733833224296714,
+   "max_warp_px_at_1024": 23.44036102294922,
+   "texels_painted_share": 0.18882154073896257
+  }
+ },
+ "texels_filled_near_share": 0.5126861242806751,
+ "texels_palette_share": 0.004163582654850733,
+ "texels_painted_share_total": 0.48315029306447416,
+ "hero_used": true
+}

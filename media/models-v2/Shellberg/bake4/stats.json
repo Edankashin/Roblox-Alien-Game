@@ -1,0 +1,76 @@
+{
+ "front_az": 180,
+ "sides_swapped": false,
+ "disc_triangles_removed": 0,
+ "views": {
+  "front": {
+   "az": 180,
+   "el": 0,
+   "fit_scale": 0.643545776581174,
+   "fit_offset_px_at_256": [
+    45.09672129870408,
+    47.23460191152708
+   ],
+   "overlap_before_warp": 0.861461983538424,
+   "overlap_after_warp": 0.8939153659961606,
+   "max_warp_px_at_1024": 11.661629676818848,
+   "texels_painted_share": 0.09755868697830397
+  },
+  "right": {
+   "az": 270,
+   "el": 10,
+   "fit_scale": 0.975270046455834,
+   "fit_offset_px_at_256": [
+    -8.213319727940643,
+    4.476019655190925
+   ],
+   "overlap_before_warp": 0.8085038870379184,
+   "overlap_after_warp": 0.8583829229677349,
+   "max_warp_px_at_1024": 18.431991577148438,
+   "texels_painted_share": 0.13364529701825817
+  },
+  "back": {
+   "az": 0,
+   "el": 0,
+   "fit_scale": 0.6318088549950531,
+   "fit_offset_px_at_256": [
+    46.8132322340483,
+    51.285007733178674
+   ],
+   "overlap_before_warp": 0.8383956062245153,
+   "overlap_after_warp": 0.870945945945946,
+   "max_warp_px_at_1024": 9.798815727233887,
+   "texels_painted_share": 0.08974599574075737
+  },
+  "left": {
+   "az": 90,
+   "el": 10,
+   "fit_scale": 0.9707567081386647,
+   "fit_offset_px_at_256": [
+    15.793448659826538,
+    5.538648005477853
+   ],
+   "overlap_before_warp": 0.8068254305762279,
+   "overlap_after_warp": 0.854638102021807,
+   "max_warp_px_at_1024": 16.823040008544922,
+   "texels_painted_share": 0.13490049527974737
+  },
+  "hero": {
+   "az": 222,
+   "el": 8,
+   "fit_scale": 0.8364781748389237,
+   "fit_offset_px_at_256": [
+    24.11320246536104,
+    25.806293121760362
+   ],
+   "overlap_before_warp": 0.8501102535832414,
+   "overlap_after_warp": 0.881430890667861,
+   "max_warp_px_at_1024": 13.004619598388672,
+   "texels_painted_share": 0.18296792512871562
+  }
+ },
+ "texels_filled_near_share": 0.5018916368166105,
+ "texels_palette_share": 0.025442583178983385,
+ "texels_painted_share_total": 0.4726657800044061,
+ "hero_used": true
+}

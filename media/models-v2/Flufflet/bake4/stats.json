@@ -1,0 +1,76 @@
+{
+ "front_az": 0,
+ "sides_swapped": false,
+ "disc_triangles_removed": 6,
+ "views": {
+  "front": {
+   "az": 0,
+   "el": 10,
+   "fit_scale": 1.185748311328193,
+   "fit_offset_px_at_256": [
+    -22.60185695660084,
+    -23.49806152871645
+   ],
+   "overlap_before_warp": 0.920249908122014,
+   "overlap_after_warp": 0.9513662572073202,
+   "max_warp_px_at_1024": 26.142305374145508,
+   "texels_painted_share": 0.14608541512986226
+  },
+  "right": {
+   "az": 90,
+   "el": 0,
+   "fit_scale": 0.9411889225676788,
+   "fit_offset_px_at_256": [
+    9.896128975418819,
+    6.8455046774527375
+   ],
+   "overlap_before_warp": 0.8497934394971929,
+   "overlap_after_warp": 0.8941913976156829,
+   "max_warp_px_at_1024": 21.067955017089844,
+   "texels_painted_share": 0.10374117828399045
+  },
+  "back": {
+   "az": 180,
+   "el": 10,
+   "fit_scale": 1.182306239096202,
+   "fit_offset_px_at_256": [
+    -23.06561075384039,
+    -22.26452868335778
+   ],
+   "overlap_before_warp": 0.9321557407637766,
+   "overlap_after_warp": 0.952743555364416,
+   "max_warp_px_at_1024": 21.829158782958984,
+   "texels_painted_share": 0.15135229612339943
+  },
+  "left": {
+   "az": 270,
+   "el": 0,
+   "fit_scale": 0.9549723326459877,
+   "fit_offset_px_at_256": [
+    4.173599743468046,
+    7.078193994124774
+   ],
+   "overlap_before_warp": 0.8570326471929025,
+   "overlap_after_warp": 0.9111924345084966,
+   "max_warp_px_at_1024": 22.989486694335938,
+   "texels_painted_share": 0.10940992215971022
+  },
+  "hero": {
+   "az": 43,
+   "el": 8,
+   "fit_scale": 1.0395193510473444,
+   "fit_offset_px_at_256": [
+    -14.065651419215229,
+    -3.546091474020642
+   ],
+   "overlap_before_warp": 0.9093560933448573,
+   "overlap_after_warp": 0.9468719238761895,
+   "max_warp_px_at_1024": 20.96862030029297,
+   "texels_painted_share": 0.18317790965241612
+  }
+ },
+ "texels_filled_near_share": 0.4489235029231396,
+ "texels_palette_share": 0.032571537097999495,
+ "texels_painted_share_total": 0.5185049599788609,
+ "hero_used": true
+}

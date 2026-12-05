@@ -1,0 +1,370 @@
+{
+ "Atlas": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.871,
+  "ortho_overlap_min": 0.855,
+  "hero_overlap": 0.804
+ },
+ "Bob": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.894,
+  "ortho_overlap_min": 0.817,
+  "hero_overlap": 0.856
+ },
+ "Buzzlebee": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.822,
+  "ortho_overlap_min": 0.688,
+  "hero_overlap": 0.903
+ },
+ "Capybubble": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.906,
+  "ortho_overlap_min": 0.891,
+  "hero_overlap": 0.888
+ },
+ "Chipmole": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.92,
+  "ortho_overlap_min": 0.891,
+  "hero_overlap": 0.892
+ },
+ "Drippo": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.825,
+  "ortho_overlap_min": 0.745,
+  "hero_overlap": 0.908
+ },
+ "Emberchin": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.768,
+  "ortho_overlap_min": 0.76,
+  "hero_overlap": 0.855
+ },
+ "Fenripup": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.72,
+  "ortho_overlap_min": 0.67,
+  "hero_overlap": 0.801
+ },
+ "Flapsicle": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.888,
+  "ortho_overlap_min": 0.811,
+  "hero_overlap": 0.917
+ },
+ "Flufflet": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.927,
+  "ortho_overlap_min": 0.894,
+  "hero_overlap": 0.947
+ },
+ "Frostfang": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.859,
+  "ortho_overlap_min": 0.834,
+  "hero_overlap": 0.817
+ },
+ "Gaiabloom": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.733,
+  "ortho_overlap_min": 0.694,
+  "hero_overlap": 0.715
+ },
+ "Glimmo": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.752,
+  "ortho_overlap_min": 0.636,
+  "hero_overlap": 0.875
+ },
+ "Gloomoth": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.791,
+  "ortho_overlap_min": 0.732,
+  "hero_overlap": 0.761
+ },
+ "Kenshi": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.807,
+  "ortho_overlap_min": 0.763,
+  "hero_overlap": 0.683
+ },
+ "Kettlepuff": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.931,
+  "ortho_overlap_min": 0.923,
+  "hero_overlap": 0.928
+ },
+ "Kevin": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.834,
+  "ortho_overlap_min": 0.768,
+  "hero_overlap": 0.774
+ },
+ "Lanternewt": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.857,
+  "ortho_overlap_min": 0.852,
+  "hero_overlap": 0.86
+ },
+ "Levi": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.635,
+  "ortho_overlap_min": 0.59,
+  "hero_overlap": 0.699
+ },
+ "Moop": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.879,
+  "ortho_overlap_min": 0.831,
+  "hero_overlap": 0.913
+ },
+ "Nebulyn": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.701,
+  "ortho_overlap_min": 0.654,
+  "hero_overlap": 0.763
+ },
+ "Nobody": {
+  "model": "multi3",
+  "bake": "bake3",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.758,
+  "ortho_overlap_min": 0.733,
+  "hero_overlap": 0.775
+ },
+ "Opal": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.816,
+  "ortho_overlap_min": 0.789,
+  "hero_overlap": 0.847
+ },
+ "Otis": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.884,
+  "ortho_overlap_min": 0.877,
+  "hero_overlap": 0.893
+ },
+ "Panpipe": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.732,
+  "ortho_overlap_min": 0.718,
+  "hero_overlap": 0.792
+ },
+ "Pebblet": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.92,
+  "ortho_overlap_min": 0.871,
+  "hero_overlap": 0.898
+ },
+ "Pengoo": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.888,
+  "ortho_overlap_min": 0.817,
+  "hero_overlap": 0.903
+ },
+ "Puffpuff": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.918,
+  "ortho_overlap_min": 0.894,
+  "hero_overlap": 0.953
+ },
+ "Radish": {
+  "model": "multi3",
+  "bake": "bake3",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.782,
+  "ortho_overlap_min": 0.77,
+  "hero_overlap": 0.813
+ },
+ "Reindazzle": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.848,
+  "ortho_overlap_min": 0.825,
+  "hero_overlap": 0.865
+ },
+ "Rocklobber": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.813,
+  "ortho_overlap_min": 0.759,
+  "hero_overlap": 0.891
+ },
+ "Shellberg": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.869,
+  "ortho_overlap_min": 0.855,
+  "hero_overlap": 0.881
+ },
+ "Shimmerlynx": {
+  "model": "multi3_s7",
+  "bake": "bake4_s7",
+  "seed": 7,
+  "ortho_overlap_mean": 0.859,
+  "ortho_overlap_min": 0.822,
+  "hero_overlap": 0.859
+ },
+ "Skaddle": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.819,
+  "ortho_overlap_min": 0.814,
+  "hero_overlap": 0.667
+ },
+ "Snailbyte": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.914,
+  "ortho_overlap_min": 0.909,
+  "hero_overlap": 0.876
+ },
+ "Snowbun": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.817,
+  "ortho_overlap_min": 0.753,
+  "hero_overlap": 0.916
+ },
+ "Sol": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.606,
+  "ortho_overlap_min": 0.462,
+  "hero_overlap": 0.722
+ },
+ "Sora": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.727,
+  "ortho_overlap_min": 0.669,
+  "hero_overlap": 0.796
+ },
+ "Sparkfox": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.839,
+  "ortho_overlap_min": 0.712,
+  "hero_overlap": 0.791
+ },
+ "Spookum": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.851,
+  "ortho_overlap_min": 0.812,
+  "hero_overlap": 0.873
+ },
+ "Thunderhog": {
+  "model": "multi3_s7",
+  "bake": "bake4_s7",
+  "seed": 7,
+  "ortho_overlap_mean": 0.852,
+  "ortho_overlap_min": 0.836,
+  "hero_overlap": 0.894
+ },
+ "Toastoad": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.937,
+  "ortho_overlap_min": 0.926,
+  "hero_overlap": 0.889
+ },
+ "Twiglet": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.868,
+  "ortho_overlap_min": 0.804,
+  "hero_overlap": 0.7
+ },
+ "Wisplet": {
+  "model": "multi3",
+  "bake": "bake3",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.793,
+  "ortho_overlap_min": 0.727,
+  "hero_overlap": 0.762
+ },
+ "Yuki": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.648,
+  "ortho_overlap_min": 0.594,
+  "hero_overlap": 0.845
+ },
+ "Zapfinch": {
+  "model": "multi3",
+  "bake": "bake4",
+  "seed": 1234,
+  "ortho_overlap_mean": 0.814,
+  "ortho_overlap_min": 0.699,
+  "hero_overlap": 0.789
+ }
+}
