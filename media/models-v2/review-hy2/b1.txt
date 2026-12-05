@@ -1,0 +1,46 @@
+Atlas|17,13,10,10,6,7,2|n|torso hollowed/holes, back chest mangled, top view smeared|Atlas: chest/back torso (front,3/4) has holes vs solid target; mossy shoulder blocks smeared|fill torso solid, clean floating orbs
+Bob|18,10,12,12,6,8,2|y|both yellow antennae missing|Bob: antennae absent (all views); back/top surface streaky noise, 3/4 side eye smeared|rebuild antennae and clean back
+Buzzlebee|15,12,12,12,6,8,2|y|wings reduced to thin shards|Buzzlebee: wings are broken thin shards vs big slab wings (all views); top view streaky|rebuild solid wing slabs
+Capybubble|22,17,13,12,7,9,4|n||Capybubble: top view shows banded fur streaks and flat orange hole; 3/4 fur side noisy|clean back banding, face patch
+Chipmole|23,18,14,13,8,9,4|n||Chipmole: front claws shorter/blunter and fur banding softer; 3/4 hat lamp skewed|sharpen claw blocks, match fur patches
+Drippo|22,16,13,12,7,9,4|n||Drippo: floating sparkles missing (side views); 3/4 face/cheeks smeared|add sparkles, clean 3/4 face
+Emberchin|20,14,12,12,6,8,3|n||Emberchin: 3/4 spikes are streaky stacked slabs, ragged; back/side spikes irregular vs crisp target|rebuild spikes as clean cubes
+Fenripup|19,14,12,11,6,8,3|n||Fenripup: floating gem above head missing; 3/4 and top smeared, fur tufts noisy|clean fur patches, add gem
+Flapsicle|24,18,14,13,7,9,4|n||Flapsicle: ear inner facets muddier; 3/4 body edge smeared|clean ear inner patches
+Flufflet|22,17,14,13,7,9,4|n||Flufflet: 3/4 far ear-muff and scarf end smeared into streaks; top view stripy|clean 3/4 ear and scarf tail
+Frostfang|20,16,13,12,6,8,3|n||Frostfang: 3/4 crystal mane and face blurred streaks; mane spikes less crisp, floating ice shards missing|clean mane crystals, add shards
+Gaiabloom|15,12,11,11,5,7,2|n||Gaiabloom: 3/4 antlers and fur tail shredded into streak planes; halo star above head missing|rebuild 3/4 antler/tail, clean fur
+Glimmo|22,17,13,13,6,8,3|n||Glimmo: 3/4 lantern orb ghosted/dripping streak; top view faint|solidify lantern orb in 3/4
+Gloomoth|18,14,12,11,6,8,3|n||Gloomoth: 3/4 wings/antennae chaotic smeared; head antenna feathers thin vs target|clean 3/4, thicken antennae
+Kenshi|21,16,13,12,6,8,3|n||Kenshi: 3/4 wing and legs smeared into streaks, horns thinner; tassels shorter|clean 3/4 wings/legs
+Kettlepuff|24,18,14,13,7,10,4|n||Kettlepuff: 3/4 right side and face edge streaked; top view face patch off-centre|clean 3/4 streaks
+Kevin|21,16,13,13,6,8,3|n||Kevin: 3/4 eye ring and iris streaked; floating gems missing, orbit band partial|clean 3/4 eye, add gems
+Lanternewt|21,16,13,12,6,8,3|n||Lanternewt: white block under chin/belly front (fused plinth-like); 3/4 body foreshortened and smeared|remove white belly block, clean 3/4
+Levi|18,13,11,11,5,8,3|n||Levi: 3/4 view collapsed into streaky tangle, head/crystal fans unreadable; tail spiral thinner|rebuild 3/4 volume
+Moop|22,17,13,13,7,8,3|n||Moop: 3/4 body top and leaf stem smeared; leaf tips thinner and ragged vs chunky|clean 3/4, thicken leaf
+Nebulyn|15,11,10,11,5,7,2|n||Nebulyn: back view is a flat slab with ring smeared across it; 3/4 lumpy streaked, top gem missing|rebuild back and 3/4 mass, add top gem
+Nobody|18,14,12,12,6,8,3|n||Nobody: 3/4 face and crown smeared; floating cube debris sparser, hood interior less dark|clean 3/4 crown, restore debris cubes
+Opal|22,17,13,13,6,8,3|n||Opal: 3/4 dome top and ring streaked; tentacle tips shorter/rounder|clean 3/4 ring, lengthen tentacles
+Otis|22,17,13,13,6,9,3|n||Otis: 3/4 tentacles tangled streaks; antenna orb lost in back view|clean 3/4 tentacles, solid antenna tip
+Panpipe|17,13,12,12,6,8,3|n||Panpipe: hanging chime rack collapses to an inverted triangle in back view; 3/4 body/horns smeared, music-swirl faint|rebuild chime rack, clean 3/4
+Pebblet|23,18,14,13,7,9,4|n||Pebblet: 3/4 far side of face and tongue smeared; moss drips less defined|clean 3/4 face, moss patches
+Pengoo|24,18,14,13,7,9,4|n||Pengoo: 3/4 face-side and flipper streaked; top view bedroll slightly noisy|clean 3/4 face side
+Puffpuff|24,18,14,13,7,9,4|n||Puffpuff: 3/4 top fluff streaks; fluff clumps softer than target patches|clean 3/4 top
+Radish|16,12,11,11,5,7,2|n||Radish: 3/4 leaves and body shredded; back view has stray gold lump at lower right, staff orb misplaced|rebuild 3/4, fix stray staff
+Reindazzle|22,17,14,13,7,9,4|n||Reindazzle: 3/4 antlers and snout smeared into streaks; snow puffs by antlers softer|clean 3/4 antlers and nose
+Rocklobber|23,18,14,13,7,9,4|n||Rocklobber: 3/4 rock back and far claw streaked; top view claws hollow outlines|clean 3/4 rocks, fill claws
+Shellberg|23,17,14,13,7,9,4|n||Shellberg: 3/4 crystal shell streaked; floating ice shards missing|clean 3/4 shell, add shards
+Shimmerlynx|21,16,13,12,6,8,2|n||Shimmerlynx: 3/4 shows fused flat grid under paws; 3/4 crystal ruff streaked|remove ground slab, clean 3/4 ruff
+Skaddle|15,12,11,12,5,8,3|n||Skaddle: 3/4 wings shredded into slivers, feather tips ragged all views; top view garbage|rebuild wings as solid feather blocks
+Snailbyte|20,16,13,13,6,8,3|n||Snailbyte: shell rim has white holes at rear (side views); 3/4 shell and face streaked|fill shell holes, clean 3/4
+Snowbun|22,17,13,13,6,9,3|n||Snowbun: 3/4 ears and body streaky stripes; top view banded|clean 3/4 ears/body
+Sol|19,15,12,12,6,8,3|n||Sol: 3/4 collapsed into a smeared mass, wing feather blocks lose rows; sparkle bits absent|rebuild 3/4 wing rows
+Sora|17,13,12,11,5,8,3|n||Sora: 3/4 body a flat smeared slab, clouds/antler whiskers thinner; back head and horns fuzzy|rebuild 3/4 volume, thicken whiskers
+Sparkfox|21,16,13,13,6,9,3|n||Sparkfox: 3/4 ears/tail streaked planes; back view tail glow flipped to wrong side|clean 3/4, mirror tail glow
+Spookum|22,17,13,13,6,9,3|n||Spookum: 3/4 face and hat tip smeared into streaks; halo gold bits on hat brim thin|clean 3/4 face/hat
+Thunderhog|21,16,13,12,6,8,3|n||Thunderhog: 3/4 whole body streaky and furred; tusks smaller and paws thinner|clean 3/4, enlarge tusks
+Toastoad|23,17,14,13,7,9,4|n||Toastoad: 3/4 eye and shell vines smeared; top view streaky bands|clean 3/4 eye/shell
+Twiglet|24,18,14,13,7,9,4|n||Twiglet: 3/4 head/antennae slightly smeared; top view leaf streaked|clean 3/4 head
+Wisplet|19,14,12,12,5,8,3|n||Wisplet: top handle arch filled with grey-white slab (front/back), wisp smoke thin; 3/4 face smeared|clear arch interior, rebuild smoke
+Yuki|15,11,11,10,5,8,2|y|nine-tail fan collapsed to a mush in back/3/4, tail count unreadable; head ghosted through back view|Yuki: back view tails merge into blob with face features bleeding through; 3/4 shredded; side tails thinner|rebuild nine separate tails and clean back of head
+Zapfinch|20,16,13,13,6,9,3|n||Zapfinch: 3/4 tail fan and head streaked slabs; back eye-spot discs flatter|clean 3/4 fan
