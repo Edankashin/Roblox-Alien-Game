@@ -1,5 +1,5 @@
 """Repaint a generated mesh's texture from the concept board's own figures, from all sides.
-[SRC=multi3] [DST=bake3] python3 -I board_bake.py ID [texsize]   (SRC: folder holding m.npz, default multi1; DST default bake1)
+[SRC=multi3] [DST=bake3] python3 -I board_bake.py ID [texsize]   (SRC: folder holding m.npz, default multi1; DST default bake1; FRONT=az overrides the detected facing)
 Reads media/models-v2/ID/multi1/m.npz (V (n,3,3), UV (n,3,2), tex; Z up) and media/models-v2/ID/board1/gen_{front,right,back,left}.png + hero.png.
 Writes media/models-v2/ID/bake1/: baked.npz (V, UV, tex after ground-disc removal), baked_tex.png, stats.json, ID_bake_views.jpg (figures on top, UNLIT baked model below,
 columns front/right/back/left/hero) and ID_bake_debug.jpg (mesh silhouette in red, fitted figure in green, before and after the warp).
@@ -28,6 +28,10 @@ def remove_disc(V, UV, tex):
     sat = c.max(1) - c.min(1)
     n = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
     cand = (z.max(1) < lo + 0.03 * zr) & (np.ptp(z, 1) < 0.01 * zr) & (np.abs(n[:, 2]) > 0.9) & (sat < 40)
+    # a real ground plane (the generator sometimes adds a coloured square or ring under the feet): flat, at the very bottom, and a large share of all area
+    ar = np.linalg.norm(np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]), axis=1) / 2
+    plane = (z.mean(1) < lo + 0.03 * zr) & (np.abs(n[:, 2]) > 0.95)
+    if ar[plane].sum() > 0.10 * ar.sum(): cand |= plane
     return ~cand
 keep = remove_disc(V, UV, tex0); removed = int((~keep).sum()); V, UV = V[keep], UV[keep]
 tex0 = tex0 if True else tex0
@@ -157,7 +161,7 @@ def paint_view(rgbW, alW, az, el, ids_cache=None):
     return col, wt, face, ok, vis
 
 # ---------------- main
-front = int(subprocess.check_output([sys.executable, "-I", os.path.join(HERE, "facing.py"), os.path.join(D, SRC, "m.npz"), os.path.join(D, "board1", "gen_front.png")], stderr=subprocess.DEVNULL).decode().strip())
+front = int(os.environ["FRONT"]) if os.environ.get("FRONT") else int(subprocess.check_output([sys.executable, "-I", os.path.join(HERE, "facing.py"), os.path.join(D, SRC, "m.npz"), os.path.join(D, "board1", "gen_front.png")], stderr=subprocess.DEVNULL).decode().strip())   # FRONT=az overrides facing.py
 figs = {k: load_fig(os.path.join(D, "board1", "gen_%s.png" % k)) for k in ("front", "right", "back", "left")}; hero = load_fig(os.path.join(D, "board1", "hero.png"))
 az_of = {"front": front, "back": (front + 180) % 360}
 sc_a = fit_iou(figs["right"], (front + 90) % 360, 5) + fit_iou(figs["left"], (front + 270) % 360, 5)
