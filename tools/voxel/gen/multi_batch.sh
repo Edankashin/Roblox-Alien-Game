@@ -1,10 +1,10 @@
 #!/bin/bash
 # multi_batch.sh VENV_PYTHON Id [Id ...]: multi-view generation for each alien from media/models-v2/<Id>/board1/{hero,gen_front,gen_right,gen_back,gen_left}.png
-# into media/models-v2/<Id>/multi1/, then export and a comparison sheet. Stops at the first quota error (never works around it).
+# into media/models-v2/<Id>/$OUT/ (default multi1; multi1 was hero-only by mistake, true multi-view lives in multi3), then export and a comparison sheet. Stops at the first quota error (never works around it).
 PY="$1"; shift
 G=tools/voxel/gen
 for ID in "$@"; do
-  B=media/models-v2/$ID/board1; O=media/models-v2/$ID/multi1
+  B=media/models-v2/$ID/board1; O=media/models-v2/$ID/${OUT:-multi1}
   [ -f "$O/1_sample.glb" ] && { echo "$ID: already done"; continue; }
   [ -f "$B/hero.png" ] || { echo "$ID: no hero.png"; continue; }
   mkdir -p "$O"
