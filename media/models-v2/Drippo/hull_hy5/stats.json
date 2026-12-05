@@ -1,0 +1,39 @@
+{
+ "source": "hy1",
+ "cubes_tall": 100,
+ "grid": [
+  101,
+  59,
+  100
+ ],
+ "cubes": 177742,
+ "quads": 9642,
+ "triangles": 19284,
+ "palette_colours": 48,
+ "outline_agreement": {
+  "front": 0.99979633401222,
+  "right": 0.9758342922899885,
+  "back": 0.9777643015969274,
+  "left": 0.9257726269315674
+ },
+ "outline_agreement_prefit": {
+  "front": 0.99979633401222,
+  "right": 0.9758342922899885,
+  "back": 0.9016585365853659,
+  "left": 0.8665265370467683
+ },
+ "figures_mirrored": [],
+ "white_gap_pixels_removed": 3233,
+ "hero_fit_iou": 0.9566739275506478,
+ "hero_camera": [
+  -20.0,
+  5.0
+ ],
+ "hero_cubes": 2013,
+ "cut_below_cubes": 0,
+ "env": {
+  "DIL": "1",
+  "LOOSE": "0",
+  "ELL": "0"
+ }
+}
