@@ -55,7 +55,7 @@ def mesh(occ, colg, size, origin):
     for axis in range(3):
         u, v = [a for a in range(3) if a != axis]
         for sgn in (1, -1):
-            sl = np.moveaxis(occ, axis, 0); cl = np.moveaxis(colg, axis, 0)
+            sl = np.moveaxis(occ, axis, 0); cl = np.moveaxis(colg[(axis, sgn)] if isinstance(colg, dict) else colg, axis, 0)   # a dict gives one colour grid per face direction
             nb = np.zeros_like(sl)
             if sgn == 1: nb[:-1] = sl[1:]
             else: nb[1:] = sl[:-1]

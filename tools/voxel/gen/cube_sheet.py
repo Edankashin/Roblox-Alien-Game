@@ -6,7 +6,7 @@ from PIL import Image
 def sheet(Vq, Q, qc, pal, v, board, out, W=520):
     quad = Vq[Q]; nq = np.cross(quad[:, 1] - quad[:, 0], quad[:, 3] - quad[:, 0]); nq /= np.linalg.norm(nq, axis=1, keepdims=True) + 1e-12
     if (nq * (quad.mean(1) - Vq.mean(0))).sum() < 0: nq = -nq
-    shade = np.where(np.abs(nq[:, 2]) > 0.5, np.where(nq[:, 2] > 0, 1.0, 0.7), np.where(np.abs(nq[:, 0]) > 0.5, 0.90, 0.80))
+    shade = np.where(np.abs(nq[:, 2]) > 0.5, np.where(nq[:, 2] > 0, 1.0, 0.7), np.where(np.abs(nq[:, 0]) > 0.5, 0.98, 0.92))   # the figures already carry their own shading, so side light is nearly flat
     qcol = np.clip(np.asarray(pal, float)[qc] * shade[:, None], 0, 255).astype(np.uint8); ctr = (Vq.min(0) + Vq.max(0)) / 2; ext = np.ptp(Vq, 0).max()
     def render(az, el):
         X, Y, Z = project(Vq - ctr, az, el); s = W * 0.9 / ext; X = X * s + W / 2; Y = -Y * s + W / 2
@@ -28,6 +28,10 @@ def sheet(Vq, Q, qc, pal, v, board, out, W=520):
     im = Image.new("RGB", (W * len(cols), W * 2), (255, 255, 255))
     for i, (name, az, el, fig) in enumerate(cols):
         if fig:
-            f = Image.open(os.path.join(board, fig)).convert("RGBA"); f.thumbnail((W - 20, W - 20)); im.paste(f, (W * i + (W - f.width) // 2, (W - f.height) // 2), f)
+            f = Image.open(os.path.join(board, fig)).convert("RGBA"); f = f.crop(f.getbbox())
+            if name == "hero": f.thumbnail((W - 20, W - 20))
+            else:      # same scale as the model below it: figure height = model height on the sheet
+                hp = W * 0.9 * np.ptp(Vq[:, 2]) / ext; k = min(hp / f.height, (W - 4) / f.width); f = f.resize((max(1, int(f.width * k)), max(1, int(f.height * k))), Image.LANCZOS)
+            im.paste(f, (W * i + (W - f.width) // 2, (W - f.height) // 2), f)
         im.paste(render(az, el), (W * i, W))
     im.save(out, quality=90)
