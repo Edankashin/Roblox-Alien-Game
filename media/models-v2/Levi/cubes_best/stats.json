@@ -1,0 +1,14 @@
+{
+ "source": "bake4",
+ "cubes_tall": 100,
+ "cube_edge": 0.004495645739715261,
+ "cubes": 113597,
+ "grid": [
+  82,
+  225,
+  102
+ ],
+ "quads": 28453,
+ "triangles": 56906,
+ "palette_colours": 40
+}
