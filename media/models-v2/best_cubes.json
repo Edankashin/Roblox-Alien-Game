@@ -7,17 +7,17 @@
   "three_quarter_matches": false,
   "top_fault": "Fix 3/4 depth fill so fists and shoulders stay cubic.",
   "tight": 59,
-  "loose": 75
+  "loose": 75,
+  "worst_view": "three_quarter"
  },
  "Bob": {
-  "folder": "hull_hy3L",
-  "total": 81,
+  "folder": "hull_hy4",
+  "total": 84,
   "hard_fail": false,
   "straight_views_match": true,
-  "three_quarter_matches": false,
-  "top_fault": "Re-fit eye depth so it is a flat cube disc.",
-  "tight": 74,
-  "loose": 81
+  "three_quarter_matches": true,
+  "top_fault": "Clean eye-region voxels; thicken tail ring",
+  "worst_view": "three_quarter"
  },
  "Buzzlebee": {
   "folder": "hull_hy3L",
@@ -27,17 +27,17 @@
   "three_quarter_matches": false,
   "top_fault": "Thicken wings into clean slabs, clean 3/4 legs.",
   "tight": 67,
-  "loose": 84
+  "loose": 84,
+  "worst_view": "top"
  },
  "Capybubble": {
-  "folder": "hull_hy3",
-  "total": 85,
+  "folder": "hull_hy4",
+  "total": 89,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": true,
-  "top_fault": "Sharpen nose block and leaf cubes",
-  "tight": 85,
-  "loose": null
+  "top_fault": "Clean cheek patch; flatten top",
+  "worst_view": "top"
  },
  "Chipmole": {
   "folder": "hull_hy3",
@@ -47,27 +47,26 @@
   "three_quarter_matches": true,
   "top_fault": "Separate claw fingers and nose colour",
   "tight": 88,
-  "loose": null
+  "loose": null,
+  "worst_view": "top"
  },
  "Drippo": {
-  "folder": "hull_hy3",
-  "total": 84,
+  "folder": "hull_hy4",
+  "total": 85,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": true,
-  "top_fault": "Add sparkle cubes, clean spike",
-  "tight": 84,
-  "loose": null
+  "top_fault": "Smooth arm; fill foot gap",
+  "worst_view": "three_quarter"
  },
  "Emberchin": {
-  "folder": "hull_hy3",
-  "total": 81,
+  "folder": "hull_hy4",
+  "total": 85,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": false,
-  "top_fault": "Rebuild spikes as separate sticks; remove stray dots",
-  "tight": 81,
-  "loose": null
+  "top_fault": "Remove white specks; rebuild spike columns",
+  "worst_view": "three_quarter"
  },
  "Fenripup": {
   "folder": "hull_hy3L",
@@ -77,7 +76,8 @@
   "three_quarter_matches": false,
   "top_fault": "Rebuild mane and head carve for 3/4.",
   "tight": 69,
-  "loose": 73
+  "loose": 73,
+  "worst_view": "three_quarter"
  },
  "Flapsicle": {
   "folder": "hull_hy3L",
@@ -87,27 +87,26 @@
   "three_quarter_matches": true,
   "top_fault": "Minor cleanup only.",
   "tight": 90,
-  "loose": 92
+  "loose": 92,
+  "worst_view": "three_quarter"
  },
  "Flufflet": {
-  "folder": "hull_hy3",
-  "total": 87,
+  "folder": "hull_hy4",
+  "total": 89,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": true,
-  "top_fault": "Denoise fluff, redo snowflake",
-  "tight": 87,
-  "loose": null
+  "top_fault": "Clean scarf and top bands",
+  "worst_view": "top"
  },
  "Frostfang": {
-  "folder": "hull_hy3",
-  "total": 82,
+  "folder": "hull_hy4",
+  "total": 83,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": false,
-  "top_fault": "Sharpen crystal spikes and tusks in 3/4",
-  "tight": 82,
-  "loose": null
+  "top_fault": "Separate tusks and crest crystals",
+  "worst_view": "three_quarter"
  },
  "Gaiabloom": {
   "folder": "hull_hy3L",
@@ -117,7 +116,8 @@
   "three_quarter_matches": false,
   "top_fault": "Fix front face fill, clean antlers.",
   "tight": 70,
-  "loose": 71
+  "loose": 71,
+  "worst_view": "three_quarter"
  },
  "Glimmo": {
   "folder": "hull_hy3",
@@ -127,7 +127,8 @@
   "three_quarter_matches": false,
   "top_fault": "Solidify lure bulb and stalk, trim wing fringe",
   "tight": 84,
-  "loose": null
+  "loose": null,
+  "worst_view": "three_quarter"
  },
  "Gloomoth": {
   "folder": "hull_hy3L",
@@ -137,7 +138,8 @@
   "three_quarter_matches": false,
   "top_fault": "Flatten wings in 3/4, tidy antenna feathers.",
   "tight": 74,
-  "loose": 78
+  "loose": 78,
+  "worst_view": "three_quarter"
  },
  "Kenshi": {
   "folder": "hull_hy3",
@@ -147,7 +149,8 @@
   "three_quarter_matches": false,
   "top_fault": "Separate wing and leg masses in 3/4",
   "tight": 80,
-  "loose": null
+  "loose": null,
+  "worst_view": "three_quarter"
  },
  "Kettlepuff": {
   "folder": "hull_hy3",
@@ -157,7 +160,8 @@
   "three_quarter_matches": true,
   "top_fault": "Clean spout end, fill lid",
   "tight": 91,
-  "loose": null
+  "loose": null,
+  "worst_view": "three_quarter"
  },
  "Kevin": {
   "folder": "hull_hy3",
@@ -167,7 +171,8 @@
   "three_quarter_matches": true,
   "top_fault": "Drop or solidify the ring remnants (no tentacles)",
   "tight": 86,
-  "loose": null
+  "loose": null,
+  "worst_view": "three_quarter"
  },
  "Lanternewt": {
   "folder": "hull_hy3",
@@ -177,7 +182,8 @@
   "three_quarter_matches": true,
   "top_fault": "Delete floor slab under body",
   "tight": 89,
-  "loose": null
+  "loose": null,
+  "worst_view": "three_quarter"
  },
  "Levi": {
   "folder": "hull_hy3L",
@@ -187,27 +193,26 @@
   "three_quarter_matches": false,
   "top_fault": "Fix 3/4 depth for head and fins.",
   "tight": 69,
-  "loose": 79
+  "loose": 79,
+  "worst_view": "three_quarter"
  },
  "Moop": {
-  "folder": "hull_hy3",
-  "total": 91,
+  "folder": "hull_hy4",
+  "total": 92,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": true,
-  "top_fault": "Clean leaf blocks in 3/4",
-  "tight": 91,
-  "loose": 89
+  "top_fault": "Thicken leaf",
+  "worst_view": "top"
  },
  "Nebulyn": {
-  "folder": "hull_hy3L",
-  "total": 72,
+  "folder": "hull_hy4",
+  "total": 81,
   "hard_fail": false,
   "straight_views_match": false,
   "three_quarter_matches": false,
-  "top_fault": "Rebuild ring as clean tilted band.",
-  "tight": 66,
-  "loose": 72
+  "top_fault": "Rebuild ring as clean band",
+  "worst_view": "back"
  },
  "Nobody": {
   "folder": "hull_hy3L",
@@ -217,7 +222,8 @@
   "three_quarter_matches": false,
   "top_fault": "Re-fit 3/4 ring and body.",
   "tight": 74,
-  "loose": 78
+  "loose": 78,
+  "worst_view": "three_quarter"
  },
  "Opal": {
   "folder": "hull_hy3",
@@ -227,17 +233,17 @@
   "three_quarter_matches": true,
   "top_fault": "Define tentacle tips; thicken ring",
   "tight": 85,
-  "loose": null
+  "loose": null,
+  "worst_view": "top"
  },
  "Otis": {
-  "folder": "hull_hy3",
-  "total": 81,
+  "folder": "hull_hy4",
+  "total": 82,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": false,
-  "top_fault": "Rebuild antenna and separate tentacles in 3/4",
-  "tight": 81,
-  "loose": null
+  "top_fault": "Rebuild tentacles",
+  "worst_view": "three_quarter"
  },
  "Panpipe": {
   "folder": "hull_hy3L",
@@ -247,7 +253,8 @@
   "three_quarter_matches": false,
   "top_fault": "Separate chime bar; clean horns and rear.",
   "tight": 67,
-  "loose": 78
+  "loose": 78,
+  "worst_view": "back"
  },
  "Pebblet": {
   "folder": "hull_hy3",
@@ -257,7 +264,8 @@
   "three_quarter_matches": true,
   "top_fault": "Sharpen eye ring and tongue",
   "tight": 91,
-  "loose": null
+  "loose": null,
+  "worst_view": "top"
  },
  "Pengoo": {
   "folder": "hull_hy3",
@@ -267,17 +275,17 @@
   "three_quarter_matches": true,
   "top_fault": "Clean beak and bedroll specks",
   "tight": 91,
-  "loose": null
+  "loose": null,
+  "worst_view": "top"
  },
  "Puffpuff": {
-  "folder": "hull_hy3",
-  "total": 87,
+  "folder": "hull_hy4",
+  "total": 90,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": true,
-  "top_fault": "Denoise clumps, restore mouth block",
-  "tight": 87,
-  "loose": null
+  "top_fault": "Clean rim",
+  "worst_view": "top"
  },
  "Radish": {
   "folder": "hull_hy3",
@@ -287,7 +295,8 @@
   "three_quarter_matches": false,
   "top_fault": "Solidify leaf crown, place orbit orbs as clusters",
   "tight": 72,
-  "loose": null
+  "loose": null,
+  "worst_view": "three_quarter"
  },
  "Reindazzle": {
   "folder": "hull_hy3",
@@ -297,7 +306,8 @@
   "three_quarter_matches": true,
   "top_fault": "Clean antler branches, separate nose from eyes",
   "tight": 89,
-  "loose": 77
+  "loose": 77,
+  "worst_view": "top"
  },
  "Rocklobber": {
   "folder": "hull_hy3",
@@ -307,7 +317,8 @@
   "three_quarter_matches": true,
   "top_fault": "Trim leg strays, clean ember cubes",
   "tight": 86,
-  "loose": null
+  "loose": null,
+  "worst_view": "back"
  },
  "Shellberg": {
   "folder": "hull_hy3",
@@ -317,37 +328,35 @@
   "three_quarter_matches": true,
   "top_fault": "Sharpen crystal faces",
   "tight": 91,
-  "loose": null
+  "loose": null,
+  "worst_view": "top"
  },
  "Shimmerlynx": {
-  "folder": "hull_hy3",
-  "total": 80,
+  "folder": "hull_hy4",
+  "total": 84,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": false,
-  "top_fault": "Remove ground/fused patch; clean ruff",
-  "tight": 80,
-  "loose": null
+  "top_fault": "Delete ground slab and block",
+  "worst_view": "three_quarter"
  },
  "Skaddle": {
-  "folder": "hull_hy3L",
-  "total": 69,
+  "folder": "hull_hy4",
+  "total": 72,
   "hard_fail": false,
-  "straight_views_match": true,
+  "straight_views_match": false,
   "three_quarter_matches": false,
-  "top_fault": "Solid wing slabs; clean 3/4 and top.",
-  "tight": 64,
-  "loose": 69
+  "top_fault": "Solidify wings",
+  "worst_view": "top"
  },
  "Snailbyte": {
-  "folder": "hull_hy3",
-  "total": 83,
+  "folder": "hull_hy4",
+  "total": 86,
   "hard_fail": false,
   "straight_views_match": true,
-  "three_quarter_matches": false,
-  "top_fault": "Close shell outer ring, remove white gaps",
-  "tight": 83,
-  "loose": null
+  "three_quarter_matches": true,
+  "top_fault": "Fill shell gaps",
+  "worst_view": "top"
  },
  "Snowbun": {
   "folder": "hull_hy3",
@@ -357,17 +366,17 @@
   "three_quarter_matches": true,
   "top_fault": "Fix 3/4 texture streaks, add feet cubes",
   "tight": 91,
-  "loose": null
+  "loose": null,
+  "worst_view": "three_quarter"
  },
  "Sol": {
-  "folder": "hull_hy3L",
-  "total": 82,
+  "folder": "hull_hy4",
+  "total": 83,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": false,
-  "top_fault": "Clean 3/4 feather volumes.",
-  "tight": 77,
-  "loose": 82
+  "top_fault": "Clean feather rows",
+  "worst_view": "three_quarter"
  },
  "Sora": {
   "folder": "hull_hy3",
@@ -377,47 +386,44 @@
   "three_quarter_matches": false,
   "top_fault": "Rebuild 3/4 coil, sharpen antlers and orb",
   "tight": 74,
-  "loose": 67
+  "loose": 67,
+  "worst_view": "three_quarter"
  },
  "Sparkfox": {
-  "folder": "hull_hy3",
+  "folder": "hull_hy4",
+  "total": 86,
+  "hard_fail": false,
+  "straight_views_match": true,
+  "three_quarter_matches": true,
+  "top_fault": "Clean ears",
+  "worst_view": "three_quarter"
+ },
+ "Spookum": {
+  "folder": "hull_hy4",
   "total": 83,
   "hard_fail": false,
   "straight_views_match": true,
-  "three_quarter_matches": true,
-  "top_fault": "Clean aura cubes and leg bands",
-  "tight": 83,
-  "loose": null
- },
- "Spookum": {
-  "folder": "hull_hy3",
-  "total": 82,
-  "hard_fail": false,
-  "straight_views_match": true,
   "three_quarter_matches": false,
-  "top_fault": "Sharpen hat tip and face in 3/4, trim base",
-  "tight": 82,
-  "loose": null
+  "top_fault": "Clean face patch",
+  "worst_view": "three_quarter"
  },
  "Thunderhog": {
-  "folder": "hull_hy3",
-  "total": 79,
+  "folder": "hull_hy4",
+  "total": 83,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": false,
-  "top_fault": "Sharpen quill rows and tusks in 3/4, trim foot strays",
-  "tight": 79,
-  "loose": null
+  "top_fault": "Sharpen face",
+  "worst_view": "three_quarter"
  },
  "Toastoad": {
-  "folder": "hull_hy3",
-  "total": 88,
+  "folder": "hull_hy4",
+  "total": 90,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": true,
-  "top_fault": "Clean vine cubes",
-  "tight": 88,
-  "loose": null
+  "top_fault": "Clean top",
+  "worst_view": "top"
  },
  "Twiglet": {
   "folder": "hull_hy3L",
@@ -427,7 +433,8 @@
   "three_quarter_matches": true,
   "top_fault": "Minor cleanup only.",
   "tight": 87,
-  "loose": 92
+  "loose": 92,
+  "worst_view": "three_quarter"
  },
  "Wisplet": {
   "folder": "hull_hy3L",
@@ -437,7 +444,8 @@
   "three_quarter_matches": false,
   "top_fault": "Clear handle fill, clean back/3/4.",
   "tight": 71,
-  "loose": 77
+  "loose": 77,
+  "worst_view": "three_quarter"
  },
  "Yuki": {
   "folder": "hull_hy3L",
@@ -447,16 +455,16 @@
   "three_quarter_matches": false,
   "top_fault": "Remove stray spike; rebuild 3/4 tails.",
   "tight": 59,
-  "loose": 69
+  "loose": 69,
+  "worst_view": "three_quarter"
  },
  "Zapfinch": {
-  "folder": "hull_hy3",
-  "total": 78,
+  "folder": "hull_hy4",
+  "total": 84,
   "hard_fail": false,
   "straight_views_match": true,
-  "three_quarter_matches": false,
-  "top_fault": "Separate head from fan, clean feather eyes",
-  "tight": 78,
-  "loose": null
+  "three_quarter_matches": true,
+  "top_fault": "Clean fan",
+  "worst_view": "top"
  }
 }
