@@ -107,3 +107,56 @@ Independent rubric review by three Sonnet reviewers from the six-view sheets (ma
 | Chipmole | `multi3`, `bake4` | 0.92 | 47 | yes: Face unreadable (eyes/nose missing, dark voids); holes through body in side views; claws wrong | rebuild (face, torso hollows, claws) |
 | Nobody | `multi3`, `bake3` | 0.76 | 41 | yes: Glowing eyes and dark void face unreadable; speckled noise; golden crown/ring lost | rebuild |
 | Sol | `multi3`, `bake4` | 0.61 | 37 | yes: Side views are a stacked mush: no head, beak, neck or long curling tail streamers; anatomy missing | rebuild (neck, head, beak, tail streamers); remove ground flame blob |
+
+## Model review, 2026-12-05 (figure-carved cube models, per-face colour, `hull_faces/`)
+
+Third independent rubric review (`media/models-v2/review-faces1/`). **0 of 46 pass.** Columns give the three rounds: cube conversion of the generated mesh, figure-carved, figure-carved with per-face colour. Every row stays MODEL_STAGED. See [[2026-12-05]].
+
+| Folder | Round 1 | Round 2 | Round 3 | Hard fail (round 3) | Straight views match | Top fault (round 3) |
+|---|---|---|---|---|---|---|
+| Pengoo | 83 | 66 | 84 | no | yes | Fix 3/4 smear only |
+| Toastoad | 76 | 77 | 84 | no | yes | Fix 3/4 and top only |
+| Flapsicle | 77 | 72 | 83 | no | yes | minor 3/4 ghosting; polish only |
+| Spookum | 75 | 67 | 83 | no | yes | Fix 3/4 streaking only |
+| Zapfinch | 84 | 70 | 82 | no | yes | Fix 3/4 and top streaking |
+| Pebblet | 79 | 81 | 81 | no | yes | Fix 3/4 smear |
+| Rocklobber | 73 | 79 | 81 | no | yes | Fix top and 3/4 |
+| Capybubble | 81 | 83 | 80 | no | yes | 3/4 body streaked; remove stray white specks on back |
+| Lanternewt | 77 | 69 | 80 | no | yes | Repair 3/4 smear and belly colour |
+| Moop | 76 | 81 | 80 | no | yes | Fix 3/4 smear |
+| Puffpuff | 85 | 76 | 80 | no | yes | Fix 3/4/top, restore stalk visibility |
+| Twiglet | 88 | 57 | 80 | no | yes | Fix 3/4 projection fidelity |
+| Kettlepuff | 80 | 73 | 79 | no | yes | Fix 3/4/top geometry (fill interior, solid lid), straights fine |
+| Snowbun | 69 | 74 | 79 | no | yes | Fix 3/4 and top streaking |
+| Buzzlebee | 72 | 75 | 78 | no | yes | 3/4 wings/goggles ghosted; clean up translucent wing noise |
+| Flufflet | 56 | 79 | 78 | no | yes | 3/4 earmuff/scarf smeared; top garbage |
+| Bob | 64 | 71 | 77 | yes: antenna bulbs lost (thin sticks, one cut off in side views); eye smeared and unreadable in 3/4 | yes | restore antenna bulbs; fix eye in 3/4 geometry |
+| Reindazzle | 88 | 78 | 77 | yes: 3/4 antlers become blue cloud (count/shape unreadable), nose smeared | yes | Fix antler geometry in 3/4 |
+| Shellberg | 69 | 66 | 77 | no | yes | Re-carve 3/4 and top consistency; sharpen crystal tips |
+| Chipmole | 47 | 63 | 76 | no | yes | 3/4 helmet and claws smeared; back view lighter |
+| Otis | 84 | 77 | 76 | no | no | Remove back artifacts, restore antenna tip, fix 3/4 |
+| Thunderhog | 53 | 59 | 76 | no | yes | Re-carve 3/4; sharpen spikes and tusks |
+| Drippo | 79 | 69 | 75 | no | yes | 3/4 smeared, raised arm lost; back noisy spiky edge |
+| Opal | 76 | 79 | 75 | no | yes | Fix 3/4/top, separate tentacles |
+| Skaddle | 67 | 49 | 74 | no | yes | Fix 3/4 fidelity; re-carve wings |
+| Wisplet | 79 | 49 | 73 | no | no | Re-carve back handle and wisp tails; remove fused planes |
+| Frostfang | 63 | 61 | 72 | no | yes | 3/4 crystal mane collapsed; sharpen crystals |
+| Shimmerlynx | 66 | 58 | 72 | no | yes | Re-carve mane and clean base debris |
+| Sora | 51 | 59 | 72 | no | yes | Re-carve 3/4 body curve; clean belly patches |
+| Sparkfox | 74 | 73 | 72 | no | no | Re-carve back view and tail flame position |
+| Atlas | 70 | 68 | 71 | no | yes | 3/4 smeared, glow core/moss lost; regenerate with multi-view-consistent carve |
+| Snailbyte | 53 | 71 | 71 | no | no | Re-carve eyestalks and shell ring; clean debris |
+| Glimmo | 82 | 71 | 69 | no | no | remove holes in side/back, fix 3/4 lantern |
+| Radish | 53 | 62 | 69 | yes: 3/4 face unreadable, top fragmented, floating pieces mangled | yes | Rebuild 3/4 and top, tidy floating bits |
+| Panpipe | 60 | 55 | 68 | yes: Horns malformed in back and 3/4 (tangled mass, one horn unreadable) | no | Rebuild horns and 3/4 |
+| Levi | 51 | 55 | 67 | yes: 3/4 unreadable (head/horns/crystals fragmented); crystal frills noisy | yes | Rebuild 3/4 geometry; cleaner crystals |
+| Kevin | 52 | 63 | 65 | yes: Tentacle-like strands/ring tails remain on model (owner: no tentacles); floating gems; 3/4 smeared | no | Remove strands/debris, rebuild 3/4 and top |
+| Emberchin | 66 | 70 | 64 | no | no | spike fields fuse into streaks in 3/4, mouth gone; rebuild spikes as clean blocks |
+| Kenshi | 64 | 70 | 64 | no | yes | 3/4 stray gold cone and smears; legs fewer/chunkier |
+| Gloomoth | 69 | 66 | 63 | no | yes | fur and wings noisy, 3/4 jumbled; crystal drops fused |
+| Nobody | 41 | 63 | 62 | yes: Halo ring broken/smeared, 3/4 incoherent, eyes muddy, floating cubes lost | no | Rebuild ring as clean tilted band; fix 3/4 |
+| Fenripup | 49 | 50 | 61 | yes: 3/4 collapses to fur lump with no legs; tail crystal, horn and paws lost | no | rebuild geometry for legs/tail/ruff |
+| Yuki | 67 | 57 | 59 | yes: Side views show head collapsed with horizontal spear-like debris line; back view shows face/ears, tail fan count unreadable; 3/4 noise | no | Rebuild head and nine tails; full re-carve |
+| Sol | 37 | 47 | 57 | yes: Wings fragmented into detached slices with gaps in front/back; 3/4 is noise | no | Rebuild wings as connected volume; full re-carve |
+| Gaiabloom | 58 | 57 | 46 | yes: 3/4 is a broken doubled box; antlers, face and tail unreadable | no | rebuild; thin antlers/face need new geometry |
+| Nebulyn | 64 | 55 | not reviewed |  |  |  |
