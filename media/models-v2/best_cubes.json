@@ -40,24 +40,22 @@
   "worst_view": "top"
  },
  "Chipmole": {
-  "folder": "hull_hy3",
-  "total": 88,
+  "folder": "hull_hy5",
+  "total": 90,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": true,
-  "top_fault": "Separate claw fingers and nose colour",
-  "tight": 88,
-  "loose": null,
+  "top_fault": "Clean claw cubes and top planes",
   "worst_view": "top"
  },
  "Drippo": {
-  "folder": "hull_hy4",
-  "total": 85,
+  "folder": "hull_hy5",
+  "total": 86,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": true,
-  "top_fault": "Smooth arm; fill foot gap",
-  "worst_view": "three_quarter"
+  "top_fault": "Smooth back tip and arm",
+  "worst_view": "top"
  },
  "Emberchin": {
   "folder": "hull_hy4",
@@ -448,23 +446,21 @@
   "worst_view": "three_quarter"
  },
  "Yuki": {
-  "folder": "hull_hy3L",
-  "total": 69,
+  "folder": "hull_hy5",
+  "total": 71,
   "hard_fail": false,
-  "straight_views_match": true,
+  "straight_views_match": false,
   "three_quarter_matches": false,
-  "top_fault": "Remove stray spike; rebuild 3/4 tails.",
-  "tight": 59,
-  "loose": 69,
+  "top_fault": "Separate nine tails in 3/4",
   "worst_view": "three_quarter"
  },
  "Zapfinch": {
-  "folder": "hull_hy4",
-  "total": 84,
+  "folder": "hull_hy5",
+  "total": 85,
   "hard_fail": false,
   "straight_views_match": true,
   "three_quarter_matches": true,
-  "top_fault": "Clean fan",
+  "top_fault": "Clean feather edges",
   "worst_view": "top"
  }
 }
