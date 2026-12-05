@@ -54,3 +54,56 @@ One row per roster entry for the v4 production package (`media/alien-production-
 | (none) | Sol | Cosmic | TBD | 308x512 | 1536x1024 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Sol/board1`); board check: MATCH, sparkles off (B72) |
 | (none) | Yuki | Legendary | TBD | 307x512 | 1536x1024 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Yuki/board1`); board check: MATCH (B72) |
 | (none) | Sora | Cosmic | TBD | 307x512 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Sora/board1`); board check: MATCH, original red eyes and no green or mint tint (B72) |
+
+## Model review, 2026-12-04 (cube models from generated meshes, `cubes_best/`)
+
+Independent rubric review by three Sonnet reviewers from the six-view sheets (master prompt rubric, target 95, hard fail on missing signature anatomy or an unreadable face). **0 of 46 pass.** Every row stays MODEL_STAGED; none is MESH_RENDER_VERIFIED. Reports: `media/models-v2/review-cubes1/`. Folder names are under `media/models-v2/`. A figure-carved route (`tools/voxel/gen/hull_cubes.py`) is replacing these models; see [[2026-12-04]].
+
+| Folder | Model, bake | Side-view outline overlap | Rubric total | Hard fail | Fix needed |
+|---|---|---|---|---|---|
+| Reindazzle | `multi3`, `bake4` | 0.85 | 88 | no | repaint only |
+| Twiglet | `multi3`, `bake4` | 0.87 | 88 | no | repaint face; minor leg thicken |
+| Puffpuff | `multi3`, `bake4` | 0.92 | 85 | no | repaint only |
+| Otis | `multi3`, `bake4` | 0.88 | 84 | no | repaint only |
+| Zapfinch | `multi3`, `bake4` | 0.81 | 84 | no | reshape crest; repaint inner oval and face |
+| Pengoo | `multi3`, `bake4` | 0.89 | 83 | no | repaint only |
+| Glimmo | `multi3`, `bake4` | 0.75 | 82 | no | repaint only |
+| Capybubble | `multi3`, `bake4` | 0.91 | 81 | no | repaint only |
+| Kettlepuff | `multi3`, `bake4` | 0.93 | 80 | no | repaint only |
+| Drippo | `multi3`, `bake4` | 0.82 | 79 | no | repaint only; delete floating cubes |
+| Pebblet | `multi3`, `bake4` | 0.92 | 79 | yes: Big green eye missing on the face | reshape: add eye; repaint |
+| Wisplet | `multi3`, `bake3` | 0.79 | 79 | no | repaint face and frame; reshape wisps |
+| Flapsicle | `multi3`, `bake4` | 0.89 | 77 | no | repaint only (eyes) |
+| Lanternewt | `multi3`, `bake4` | 0.86 | 77 | no | repaint; slight reshape of front body width |
+| Moop | `multi3`, `bake4` | 0.88 | 76 | no | reshape leaf; repaint |
+| Opal | `multi3`, `bake4` | 0.82 | 76 | no | repaint; thicken ring |
+| Toastoad | `multi3`, `bake4` | 0.94 | 76 | no | repaint eyes and mouth, clean vines |
+| Spookum | `multi3`, `bake4` | 0.85 | 75 | no | repaint face, hat band, wings |
+| Sparkfox | `multi3`, `bake4` | 0.84 | 74 | no | repaint armour, face, ear inner |
+| Rocklobber | `multi3`, `bake4` | 0.81 | 73 | no | reshape: attach claws |
+| Buzzlebee | `multi3`, `bake4` | 0.82 | 72 | no | repaint only (goggles, eyes, legs) |
+| Atlas | `multi3`, `bake4` | 0.87 | 70 | no | repaint only |
+| Gloomoth | `multi3`, `bake4` | 0.79 | 69 | no | repaint face; scale body/fluff |
+| Shellberg | `multi3`, `bake4` | 0.87 | 69 | no | reshape shell crystals and tail, then repaint face |
+| Snowbun | `multi3`, `bake4` | 0.82 | 69 | no | repaint only (face and ear inners), fix belly holes |
+| Skaddle | `multi3`, `bake4` | 0.82 | 67 | no | reshape body volume and side wing; repaint scarf |
+| Yuki | `multi3`, `bake4` | 0.65 | 67 | yes: Face unreadable (dark red/black smudge over head), eyes and mask lost | repaint face; rebuild head colouring |
+| Emberchin | `multi3`, `bake4` | 0.77 | 66 | no | remove debris, reshape spikes, repaint |
+| Shimmerlynx | `multi3_s7`, `bake4_s7` | 0.86 | 66 | yes: Face unreadable (smudged eyes, mouth) and ears lost in the crystal mane | repaint face and ears; reshape crystal shards |
+| Bob | `multi3`, `bake4` | 0.89 | 64 | no | reshape belt-end loops/remove debris, then repaint |
+| Kenshi | `multi3`, `bake4` | 0.81 | 64 | yes: Face unreadable: eyes missing, blank white under helmet | rebuild face; reshape legs |
+| Nebulyn | `multi3`, `bake4` | 0.70 | 64 | no | reshape ring; repaint |
+| Frostfang | `multi3`, `bake4` | 0.86 | 63 | no | reshape (crown/ruff volume), repaint |
+| Panpipe | `multi3`, `bake4` | 0.73 | 60 | yes: Chime rack and tail detached/fragmented; front horns thin, wrong curl | rebuild rack, tail and horns |
+| Gaiabloom | `multi3`, `bake4` | 0.73 | 58 | no | reshape head/legs, repaint |
+| Flufflet | `multi3`, `bake4` | 0.93 | 56 | yes: Face noisy and barely readable; snowflake scarf tail missing | rebuild face + scarf tail, repaint |
+| Radish | `multi3`, `bake3` | 0.78 | 53 | yes: Face (closed eyes, smile) unreadable; side silhouette and bead orbits lost | rebuild face and ornaments |
+| Snailbyte | `multi3`, `bake4` | 0.91 | 53 | yes: Front face unreadable, eyestalks missing or merged in front, right and 3/4 views | rebuild head and eyestalks; repaint shell |
+| Thunderhog | `multi3_s7`, `bake4_s7` | 0.85 | 53 | yes: Snout, tusks and lightning chest badge lost; face unreadable | rebuild face/snout/tusks; repaint spines |
+| Kevin | `multi3`, `bake4` | 0.83 | 52 | yes: Orbiting ring broken into floating cube debris; body ring/band detail smeared; top view shattered | rebuild the ring part and clean debris, then repaint |
+| Levi | `multi3`, `bake4` | 0.64 | 51 | yes: Crystal fan/feather mane lost; head reads as small spiky blob; wrong silhouette | rebuild mane and head |
+| Sora | `multi3`, `bake4` | 0.73 | 51 | yes: Mane fan and face unreadable from the front; front/back views are a thin sliver | reshape/rebuild mane and head width |
+| Fenripup | `multi3`, `bake4` | 0.72 | 49 | yes: Face unreadable; ruff, chest chain and fangs lost; tail wrong in size | rebuild (head/ruff/tail proportions) |
+| Chipmole | `multi3`, `bake4` | 0.92 | 47 | yes: Face unreadable (eyes/nose missing, dark voids); holes through body in side views; claws wrong | rebuild (face, torso hollows, claws) |
+| Nobody | `multi3`, `bake3` | 0.76 | 41 | yes: Glowing eyes and dark void face unreadable; speckled noise; golden crown/ring lost | rebuild |
+| Sol | `multi3`, `bake4` | 0.61 | 37 | yes: Side views are a stacked mush: no head, beak, neck or long curling tail streamers; anatomy missing | rebuild (neck, head, beak, tail streamers); remove ground flame blob |
