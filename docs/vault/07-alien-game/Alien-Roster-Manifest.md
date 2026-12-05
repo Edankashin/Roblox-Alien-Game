@@ -213,3 +213,56 @@ Fourth independent review (`media/models-v2/review-hy1/`). **0 of 46 pass.** Bes
 | Yuki | 59 | 59 | `hull_hy2` | yes: Nine tails collapse to grey mush in 3/4 and back; head fragmented in side views (ears/snout streaks) | full re-carve of tails and head |
 | Gaiabloom | 46 | 57 | `hull_hy2` | yes: 3/4 view: head and face unreadable, antlers smeared into a bar; halo star missing | Rebuild antlers, head and leaf coat as separate parts |
 | Nebulyn | not reviewed | 53 | `hull_hy2` | yes: Back view is a rectangular box with torn ring; 3/4 mangled; head cube lost | Re-carve silhouette and rebuild ring |
+
+## Best cube build per alien after seven review rounds, 2026-12-05
+
+From the sixth review (`hull_hy3`, all 46) and the seventh (`hull_hy3L`, 19 weakest). **0 of 46 at 95; no hard fails on the chosen builds.** Source of truth: `media/models-v2/best_cubes.json`. Every row stays MODEL_STAGED. See [[2026-12-05]].
+
+| Folder | Best build | Total | Straight views match | 3/4 matches | Fix named by the reviewer |
+|---|---|---|---|---|---|
+| Flapsicle | `hull_hy3L` | 92 | yes | yes | Minor cleanup only. |
+| Twiglet | `hull_hy3L` | 92 | yes | yes | Minor cleanup only. |
+| Kettlepuff | `hull_hy3` | 91 | yes | yes | Clean spout end, fill lid |
+| Moop | `hull_hy3` | 91 | yes | yes | Clean leaf blocks in 3/4 |
+| Pebblet | `hull_hy3` | 91 | yes | yes | Sharpen eye ring and tongue |
+| Pengoo | `hull_hy3` | 91 | yes | yes | Clean beak and bedroll specks |
+| Shellberg | `hull_hy3` | 91 | yes | yes | Sharpen crystal faces |
+| Snowbun | `hull_hy3` | 91 | yes | yes | Fix 3/4 texture streaks, add feet cubes |
+| Lanternewt | `hull_hy3` | 89 | yes | yes | Delete floor slab under body |
+| Reindazzle | `hull_hy3` | 89 | yes | yes | Clean antler branches, separate nose from eyes |
+| Chipmole | `hull_hy3` | 88 | yes | yes | Separate claw fingers and nose colour |
+| Toastoad | `hull_hy3` | 88 | yes | yes | Clean vine cubes |
+| Flufflet | `hull_hy3` | 87 | yes | yes | Denoise fluff, redo snowflake |
+| Puffpuff | `hull_hy3` | 87 | yes | yes | Denoise clumps, restore mouth block |
+| Kevin | `hull_hy3` | 86 | yes | yes | Drop or solidify the ring remnants (no tentacles) |
+| Rocklobber | `hull_hy3` | 86 | yes | yes | Trim leg strays, clean ember cubes |
+| Capybubble | `hull_hy3` | 85 | yes | yes | Sharpen nose block and leaf cubes |
+| Opal | `hull_hy3` | 85 | yes | yes | Define tentacle tips; thicken ring |
+| Buzzlebee | `hull_hy3L` | 84 | yes | no | Thicken wings into clean slabs, clean 3/4 legs. |
+| Drippo | `hull_hy3` | 84 | yes | yes | Add sparkle cubes, clean spike |
+| Glimmo | `hull_hy3` | 84 | yes | no | Solidify lure bulb and stalk, trim wing fringe |
+| Snailbyte | `hull_hy3` | 83 | yes | no | Close shell outer ring, remove white gaps |
+| Sparkfox | `hull_hy3` | 83 | yes | yes | Clean aura cubes and leg bands |
+| Frostfang | `hull_hy3` | 82 | yes | no | Sharpen crystal spikes and tusks in 3/4 |
+| Sol | `hull_hy3L` | 82 | yes | no | Clean 3/4 feather volumes. |
+| Spookum | `hull_hy3` | 82 | yes | no | Sharpen hat tip and face in 3/4, trim base |
+| Bob | `hull_hy3L` | 81 | yes | no | Re-fit eye depth so it is a flat cube disc. |
+| Emberchin | `hull_hy3` | 81 | yes | no | Rebuild spikes as separate sticks; remove stray dots |
+| Otis | `hull_hy3` | 81 | yes | no | Rebuild antenna and separate tentacles in 3/4 |
+| Kenshi | `hull_hy3` | 80 | yes | no | Separate wing and leg masses in 3/4 |
+| Shimmerlynx | `hull_hy3` | 80 | yes | no | Remove ground/fused patch; clean ruff |
+| Levi | `hull_hy3L` | 79 | yes | no | Fix 3/4 depth for head and fins. |
+| Thunderhog | `hull_hy3` | 79 | yes | no | Sharpen quill rows and tusks in 3/4, trim foot strays |
+| Gloomoth | `hull_hy3L` | 78 | yes | no | Flatten wings in 3/4, tidy antenna feathers. |
+| Nobody | `hull_hy3L` | 78 | yes | no | Re-fit 3/4 ring and body. |
+| Panpipe | `hull_hy3L` | 78 | yes | no | Separate chime bar; clean horns and rear. |
+| Zapfinch | `hull_hy3` | 78 | yes | no | Separate head from fan, clean feather eyes |
+| Wisplet | `hull_hy3L` | 77 | yes | no | Clear handle fill, clean back/3/4. |
+| Atlas | `hull_hy3L` | 75 | yes | no | Fix 3/4 depth fill so fists and shoulders stay cubic. |
+| Sora | `hull_hy3` | 74 | yes | no | Rebuild 3/4 coil, sharpen antlers and orb |
+| Fenripup | `hull_hy3L` | 73 | yes | no | Rebuild mane and head carve for 3/4. |
+| Nebulyn | `hull_hy3L` | 72 | no | no | Rebuild ring as clean tilted band. |
+| Radish | `hull_hy3` | 72 | yes | no | Solidify leaf crown, place orbit orbs as clusters |
+| Gaiabloom | `hull_hy3L` | 71 | yes | no | Fix front face fill, clean antlers. |
+| Skaddle | `hull_hy3L` | 69 | yes | no | Solid wing slabs; clean 3/4 and top. |
+| Yuki | `hull_hy3L` | 69 | yes | no | Remove stray spike; rebuild 3/4 tails. |
