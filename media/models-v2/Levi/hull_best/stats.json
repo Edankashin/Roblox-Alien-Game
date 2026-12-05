@@ -1,0 +1,30 @@
+{
+ "source": "bake4",
+ "cubes_tall": 100,
+ "grid": [
+  75,
+  167,
+  100
+ ],
+ "cubes": 162201,
+ "quads": 39547,
+ "triangles": 79094,
+ "palette_colours": 48,
+ "outline_agreement": {
+  "front": 0.959420977693403,
+  "right": 0.989102712728959,
+  "back": 0.9297491039426523,
+  "left": 0.9647045297769602
+ },
+ "outline_agreement_prefit": {
+  "front": 0.959420977693403,
+  "right": 0.989102712728959,
+  "back": 0.7912885662431942,
+  "left": 0.8728648648648649
+ },
+ "figures_mirrored": [],
+ "hero_fit_iou": 0.806809315002253,
+ "hero_cubes": 4343,
+ "cut_below_cubes": 0,
+ "env": {}
+}

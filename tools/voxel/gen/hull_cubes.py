@@ -1,13 +1,23 @@
 """Cube model cut from the board's own four figures, with the generated model only as the depth guide.
-[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=3] [FILL=1] python3 -I hull_cubes.py ID
+[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=1] [LOOSE=5] [ELL=1] [ELLN=2.0] [FILL=1] [WARP=1] [NRM=occ] [MAJ=1] [HERO=1] [GRAZE=0.35] [HEROUP=0.5] [VBIAS=0.4] [LABMERGE=0] [MINISL=14] [CUTBELOW=0] python3 -I hull_cubes.py ID
 Why: a generated mesh never has the board's exact outline, and paint cannot fix shape. Here the outline IS the board's: the grid is sized from the figures
 (height = TALL cubes, width from the front figure, depth from the side figure, so proportions are the board's), the generated mesh is stretched into that box
-and thickened by DIL cubes, and a cube stays only where the front and the right figure both have mass on its sight lines (CARVE4=1 also cuts with back and left, within one cube;
-off by default because the boards are drawings and their back and left figures often contradict the front and right).
+and a cube stays only where the front and the right figure both have mass on its sight lines (CARVE4=1 also cuts with back and left, within one cube; off by default
+because the boards are drawings and their back and left figures often contradict the front and right).
+Plan shape: two outlines alone give a box or a cross. A cube is kept if it lies in the guide thickened by DIL cubes, or in the guide thickened by DIL+LOOSE AND inside a rounded
+(superellipse, exponent ELLN) footprint inscribed in each pair of front run x side run on its layer (ELL=1). DIL=1 default; DIL=3 was the old, boxier setting.
 FILL=1 adds a thin sheet where a figure has mass but the guide has none (flame tails, wisps), at the depth of the nearest covered sight line.
-Colour: a cube that is the first one hit on a figure's sight line takes that figure's colour there (when several figures hit it, the one it faces most);
-cubes no figure sees (top, underside, pockets) take the nearest painted cube's colour. Colours are snapped to NCOL palette entries taken from the figures.
-Reads media/models-v2/ID/SRC/{baked.npz,stats.json} and board1/gen_{front,right,back,left}.png. Writes media/models-v2/ID/DST/: cubes.npz, cubes_mesh.npz,
+Debris: components under MINISL cubes (and under 0.3% of the biggest) are dropped, one-cube pits (5+ of 6 neighbours) are filled.
+CUTBELOW=f (0..1, default 0) removes every cube lower than that fraction of the height (for a pedestal drawn in the figures) and drops the model to the floor.
+Back and left figures: the figure (or its mirror image, whichever fits better) is fitted to the silhouette the cut shape shows from that side (WARP=1: bounding box scale and
+offset, then a small smooth optical-flow warp) before painting; colours beyond the figure edge bleed outward. Agreement is reported before and after (outline_agreement_prefit).
+Colour: a cube that is the first one hit on a figure's sight line takes that figure's colour there (when several figures hit it, the one its surface normal faces most;
+NRM=occ takes the normal from the cut occupancy, NRM=guide mixes in the generated mesh's voxels (noisier)). MAJ=1 replaces a lone colour speck by its neighbours' majority.
+Front and right figures get a score bonus VBIAS over back and left (the cut is made from them, so they own the cubes both could paint).
+Cubes no figure sees, or only at a grazing angle (surface-normal cosine under GRAZE), are not painted from a figure (that smears stripes); if they face up (normal z over HEROUP) and the hero camera
+(az, el from the SRC stats.json) sees them they take the hero figure's colour (HERO=1; the hero figure is fitted to the cube silhouette the same way), else the colour of the nearest well-seen cube in the same height band. Colours are snapped to NCOL palette entries
+from the figures; LABMERGE=d (Lab distance, 0 = off, 4 to 6 is a small step) merges palette entries closer than d before the greedy face merge, to save triangles.
+Reads media/models-v2/ID/SRC/{baked.npz,stats.json} and board1/{gen_front,gen_right,gen_back,gen_left,hero}.png. Writes media/models-v2/ID/DST/: cubes.npz, cubes_mesh.npz,
 stats.json (outline agreement per view measured on the grid, counts) and ID_cube_views.jpg (figures on top, the same geometry below, six views)."""
 import sys, os, json, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -17,85 +27,179 @@ from cube_sheet import sheet
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 from PIL import Image
-ID = sys.argv[1]; E = os.environ.get; SRC = E("SRC", "bake4"); DST = E("DST", "hull1"); TALL = int(E("TALL", "100")); NCOL = int(E("NCOL", "48")); DIL = int(E("DIL", "3")); FILL = E("FILL", "1") == "1"; CARVE4 = E("CARVE4", "0") == "1"
+ID = sys.argv[1]; E = os.environ.get; SRC = E("SRC", "bake4"); DST = E("DST", "hull1"); TALL = int(E("TALL", "100")); NCOL = int(E("NCOL", "48")); DIL = int(E("DIL", "1")); LOOSE = int(E("LOOSE", "5"))
+ELL = E("ELL", "1") == "1"; ELLN = float(E("ELLN", "2.0")); FILL = E("FILL", "1") == "1"; CARVE4 = E("CARVE4", "0") == "1"; WARP = E("WARP", "1") == "1"; NRM = E("NRM", "occ"); MAJ = E("MAJ", "1") == "1"
+HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0"))
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "media", "models-v2", ID); OUT = os.path.join(D, DST); os.makedirs(OUT, exist_ok=True)
 st = json.load(open(os.path.join(D, SRC, "stats.json")))["views"]; V = np.load(os.path.join(D, SRC, "baked.npz"))["V"].astype(float)
 def fig(k):
-    a = np.asarray(Image.open(os.path.join(D, "board1", "gen_%s.png" % k)).convert("RGBA"), np.float32) / 255; ys, xs = np.where(a[..., 3] > 0.5)
+    a = np.asarray(Image.open(os.path.join(D, "board1", k + ".png")).convert("RGBA"), np.float32) / 255; ys, xs = np.where(a[..., 3] > 0.5)
     return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-F = {k: fig(k) for k in ("front", "right", "back", "left")}
+F = {k: fig("gen_" + k) for k in ("front", "right", "back", "left")}
 nz = TALL; nu = max(4, int(round(TALL * np.mean([F[k].shape[1] / F[k].shape[0] for k in ("front", "back")])))); nd = max(4, int(round(TALL * np.mean([F[k].shape[1] / F[k].shape[0] for k in ("right", "left")]))))
-# axes: which world axis is the front view's screen x (u) and which its depth (d), with signs
 def axes(az):
     X, Y, Z = project(np.eye(3), az, 0); return np.asarray(X), np.asarray(Z)
 cxf, czf = axes(st["front"]["az"]); au = int(np.abs(cxf[:2]).argmax()); ad = 1 - au; su = np.sign(cxf[au]); sd = np.sign(czf[ad])
-# guide: generated mesh stretched into the figure box, voxelised, filled, thickened
+# guide: generated mesh stretched into the figure box, voxelised, filled
 rng = np.random.default_rng(0); ar = np.linalg.norm(np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]), axis=1) / 2; t = rng.choice(len(V), 2000000, p=ar / ar.sum())
 r1 = np.sqrt(rng.random(len(t))); r2 = rng.random(len(t)); P = np.einsum("nk,nkc->nc", np.stack([1 - r1, r1 * (1 - r2), r1 * r2], 1), V[t])
 def norm(x, n):
     lo, hi = np.percentile(x, 0.2), np.percentile(x, 99.8); return np.clip(((x - lo) / (hi - lo + 1e-9) * n).astype(int), 0, n - 1)
-gi = np.stack([norm(su * P[:, au], nu), norm(sd * P[:, ad], nd), norm(P[:, 2], nz)], 1)       # [u: left to right in the front figure, d: 0 nearest the front camera, z up]
+gi = np.stack([norm(su * P[:, au], nu), norm(sd * P[:, ad], nd), norm(P[:, 2], nz)], 1)
 g = np.zeros((nu, nd, nz), bool); g[gi[:, 0], gi[:, 1], gi[:, 2]] = True
-pad = np.pad(g, 1); lab, _ = ndi.label(~pad); g = ~(lab == lab[0, 0, 0])[1:-1, 1:-1, 1:-1]; guide = ndi.binary_dilation(g, iterations=DIL) if DIL > 0 else g
-# each view: (horizontal grid axis, flip of it, near side of the depth axis) and its figure resampled to the grid
+pad = np.pad(g, 1); lab, _ = ndi.label(~pad); g = ~(lab == lab[0, 0, 0])[1:-1, 1:-1, 1:-1]
+dil = lambda a, n: ndi.binary_dilation(a, iterations=n) if n > 0 else a.copy()
+gt = dil(g, DIL); gl = dil(g, DIL + LOOSE)
+def fit_fig(M, C, S, k=4, flow=True):
+    """fit figure (mask M [a,b] bool, colour C [a,b,3] float) onto target silhouette S [a,b]: bbox scale+offset, then smooth flow. returns warped M, C at the S grid and IoU."""
+    A, B = S.shape
+    if not M.any() or not S.any(): return M, C, 0.0
+    bb = lambda m: (np.where(m.any(1))[0][[0, -1]] + [0, 1], np.where(m.any(0))[0][[0, -1]] + [0, 1])
+    (a0, a1), (b0, b1) = bb(M); (c0, c1), (d0, d1) = bb(S)
+    _, (iy, ix) = ndi.distance_transform_edt(~M, return_indices=True); Cb = C[iy, ix]
+    Mk = cv2.resize(M.astype(np.float32), (B * k, A * k), interpolation=cv2.INTER_LINEAR); Ck = cv2.resize(Cb, (B * k, A * k), interpolation=cv2.INTER_LINEAR); Sk = cv2.resize(S.astype(np.float32), (B * k, A * k), interpolation=cv2.INTER_LINEAR)
+    sa = (c1 - c0) / (a1 - a0); sb = (d1 - d0) / (b1 - b0)   # target = (src - src0) * s + tgt0 ; images are [rows=a, cols=b]
+    # note M came in grid size already, so source and target share the grid; map src box to tgt box
+    Mat = np.array([[1 / sb, 0, (b0 - d0 / sb * 1.0) * k - 0 + 0], [0, 1 / sa, 0]], np.float32)
+    Mat = np.array([[1 / sb, 0, k * (b0 - d0 / sb)], [0, 1 / sa, k * (a0 - c0 / sa)]], np.float32)   # dst -> src (WARP_INVERSE_MAP)
+    wk = lambda im, fl: cv2.warpAffine(im, Mat, (B * k, A * k), flags=fl | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    Mw = wk(Mk, cv2.INTER_LINEAR); Cw = wk(Ck, cv2.INTER_LINEAR)
+    if flow:
+        bl = lambda x: cv2.GaussianBlur((x * 255).astype(np.uint8), (0, 0), 1.5 * k / 2)
+        fl = cv2.calcOpticalFlowFarneback(bl(Sk), bl(Mw), None, 0.5, 4, 5 * k + 1, 5, 7, 1.5, 0); fl = np.stack([cv2.GaussianBlur(fl[..., i], (0, 0), 2.0 * k) for i in range(2)], -1)
+        mx = 0.12 * max(A, B) * k; fl = np.clip(fl, -mx, mx); gy, gx = np.mgrid[0:A * k, 0:B * k].astype(np.float32)
+        Mw = cv2.remap(Mw, gx + fl[..., 0], gy + fl[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); Cw = cv2.remap(Cw, gx + fl[..., 0], gy + fl[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    Mo = cv2.resize(Mw, (B, A), interpolation=cv2.INTER_AREA) > 0.5; Co = cv2.resize(Cw, (B, A), interpolation=cv2.INTER_AREA)
+    return Mo, Co, float((Mo & S).sum() / max(1, (Mo | S).sum()))
 views = {}
-for k in ("front", "right", "back", "left"):
-    cx, cz = axes(st[k]["az"]); h = 0 if abs(cx[au]) > 0.5 else 1; hw = (au, ad)[h]; dw = (ad, au)[h]
+for kk in ("front", "right", "back", "left"):
+    cx, cz = axes(st[kk]["az"]); h = 0 if abs(cx[au]) > 0.5 else 1; hw = (au, ad)[h]; dw = (ad, au)[h]
     flip = np.sign(cx[hw]) != (su, sd)[h]; near0 = np.sign(cz[dw]) == (sd, su)[h]
-    n = (nu, nd)[h]; a = cv2.resize(F[k], (n, nz), interpolation=cv2.INTER_AREA); al = a[..., 3]; rgb = a[..., :3] * 255 / np.maximum(al[..., None], 1e-3) if False else a[..., :3] * 255
-    M = (al > 0.5)[::-1].T; C = rgb[::-1].transpose(1, 0, 2)                    # [h, z], z up
+    n = (nu, nd)[h]; a = cv2.resize(F[kk], (n, nz), interpolation=cv2.INTER_AREA); al = a[..., 3]; rgb = a[..., :3] * 255
+    M = (al > 0.5)[::-1].T; C = rgb[::-1].transpose(1, 0, 2)
     if flip: M = M[::-1]; C = C[::-1]
-    views[k] = dict(h=h, near0=bool(near0), M=M, C=C)
-def to_view(a, v):            # grid [u,d,z] -> [h, depth near-first, z]
+    views[kk] = dict(h=h, near0=bool(near0), M=M, C=np.ascontiguousarray(C))
+def to_view(a, v):
     b = a if v["h"] == 0 else np.swapaxes(a, 0, 1); return b if v["near0"] else b[:, ::-1]
 lenient = {"front": False, "right": False, "back": True, "left": True}
-occ = guide.copy()
-for k, v in views.items():
-    if lenient[k] and not CARVE4: continue      # boards are drawings, not geometry: back and left often contradict front and right (a tail on the same side in both)
-    M = ndi.binary_dilation(v["M"]) if lenient[k] else v["M"]; b = to_view(occ, v); b &= M[:, None, :]
-if FILL:                      # mass the figures show but the guide lacks: a 2-cube sheet at the depth of the nearest covered sight line, inside the other figures' outlines
+occ = gl.copy()
+for kk, v in views.items():
+    if lenient[kk] and not CARVE4: continue
+    M = ndi.binary_dilation(v["M"]) if lenient[kk] else v["M"]; b = to_view(occ, v); b &= M[:, None, :]
+if ELL:                       # rounded footprint: superellipse inscribed in each (front run x side run) on every layer
+    Mu = views["front"]["M"]; Md = views["right"]["M"]; ell = np.zeros_like(occ)
+    if views["front"]["h"] != 0: Mu, Md = Md, Mu
+    runs = lambda col: [(a, b) for a, b in ndi.find_objects(ndi.label(col)[0]) and [(s[0].start, s[0].stop) for s in ndi.find_objects(ndi.label(col)[0])]]
+    for z in range(nz):
+        ru = [(s[0].start, s[0].stop) for s in ndi.find_objects(ndi.label(Mu[:, z])[0])]; rd = [(s[0].start, s[0].stop) for s in ndi.find_objects(ndi.label(Md[:, z])[0])]
+        for (a0, a1) in ru:
+            for (b0, b1) in rd:
+                uu = (np.arange(a0, a1) + 0.5 - (a0 + a1) / 2) / ((a1 - a0) / 2 + 0.3); dd = (np.arange(b0, b1) + 0.5 - (b0 + b1) / 2) / ((b1 - b0) / 2 + 0.3)
+                ell[a0:a1, b0:b1, z] |= (np.abs(uu[:, None]) ** ELLN + np.abs(dd[None, :]) ** ELLN) <= 1
+    occ &= (gt | ell)
+else: occ &= gt
+if FILL:
     allow = np.ones_like(occ)
-    for k, v in views.items():
-        if lenient[k] and not CARVE4: continue
-        to_view(allow, v)[...] &= (ndi.binary_dilation(v["M"]) if lenient[k] else v["M"])[:, None, :]
-    for k in ("front", "right"):
-        v = views[k]; b = to_view(occ, v); al = to_view(allow, v); cov = b.any(1); miss = v["M"] & ~cov
+    for kk, v in views.items():
+        if lenient[kk] and not CARVE4: continue
+        to_view(allow, v)[...] &= (ndi.binary_dilation(v["M"]) if lenient[kk] else v["M"])[:, None, :]
+    for kk in ("front", "right"):
+        v = views[kk]; b = to_view(occ, v); al = to_view(allow, v); cov = b.any(1); miss = v["M"] & ~cov
         if miss.any() and cov.any():
             first = b.argmax(1); last = b.shape[1] - 1 - b[:, ::-1].argmax(1); mid = ((first + last) // 2)
             _, (ih, iz) = ndi.distance_transform_edt(~cov, return_indices=True); hh, zz = np.where(miss); dm = mid[ih[hh, zz], iz[hh, zz]]
             for o in (0, 1):
                 dd = np.clip(dm + o, 0, b.shape[1] - 1); ok = al[hh, dd, zz]; b[hh[ok], dd[ok], zz[ok]] = True
-lab, nl = ndi.label(occ, structure=np.ones((3, 3, 3))); sz = ndi.sum(occ, lab, range(1, nl + 1)); occ &= np.isin(lab, [i + 1 for i, s in enumerate(sz) if s >= max(4, 0.003 * sz.max())])
-# colour
-sm = ndi.gaussian_filter(occ.astype(np.float32), 1.5); grad = np.stack(np.gradient(sm), -1); nrm = -grad
-best = np.full(occ.shape, -1e9, np.float32); col = np.zeros(occ.shape + (3,), np.float32); painted = np.zeros(occ.shape, bool); agree = {}; flipped = []
-for k, v in views.items():
+# debris: islands, pits
+nb6 = lambda a: sum(np.roll(a, s, ax) & (np.arange(a.shape[ax]).reshape([-1 if i == ax else 1 for i in range(3)]) != (0 if s == 1 else a.shape[ax] - 1)) for ax in range(3) for s in (1, -1))
+nbc = lambda a: sum(ndi.shift(a.astype(np.int8), sh, order=0, mode="constant") for sh in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)])
+occ |= (~occ) & (nbc(occ) >= 5) & gl
+lab, nl = ndi.label(occ, structure=np.ones((3, 3, 3))); sz = ndi.sum(occ, lab, range(1, nl + 1)); occ &= np.isin(lab, [i + 1 for i, s in enumerate(sz) if s >= max(MINISL, 0.003 * sz.max())])
+if CUTBELOW > 0:
+    z0 = int(round(CUTBELOW * nz)); occ[:, :, :z0] = False; zs = np.where(occ.any((0, 1)))[0]; occ = occ[:, :, zs[0]:]; g = g[:, :, zs[0]:]; nz = occ.shape[2]
+    for v in views.values():
+        v["M"] = v["M"][:, zs[0]:]; v["C"] = v["C"][:, zs[0]:]
+        if True: pass
+    zs0 = zs[0]
+else: zs0 = 0
+# back and left figures fitted to the silhouette the cut shape shows
+agree = {}; pre = {}; flipped = []; fitinfo = {}
+for kk, v in views.items():
+    b = to_view(occ, v); cov = b.any(1); pre[kk] = float((cov & v["M"]).sum() / max(1, (cov | v["M"]).sum()))
+    if lenient[kk]:
+        cands = [(False, v["M"], v["C"]), (True, v["M"][::-1], v["C"][::-1])]
+        res = [fit_fig(M0, C0, cov, flow=WARP) if WARP else fit_fig(M0, C0, cov, flow=False) for _, M0, C0 in cands]
+        i = int(np.argmax([r[2] for r in res])); v["M"], v["C"], _ = res[i]; v["C"] = np.ascontiguousarray(v["C"])
+        if cands[i][0]: flipped.append(kk)
+    agree[kk] = float((cov & v["M"]).sum() / max(1, (cov | v["M"]).sum()))
+# normals
+er = ndi.binary_erosion(occ); surf = occ & ~er
+if NRM == "guide":
+    gs = ndi.gaussian_filter(g.astype(np.float32), 2.0); nrm = -np.stack(np.gradient(gs), -1); _, (i0, i1, i2) = ndi.distance_transform_edt(~g, return_indices=True); nrm = nrm[i0, i1, i2]
+    so = -np.stack(np.gradient(ndi.gaussian_filter(occ.astype(np.float32), 1.5)), -1); nrm = nrm / (np.linalg.norm(nrm, axis=-1, keepdims=True) + 1e-6) * 0.7 + so / (np.linalg.norm(so, axis=-1, keepdims=True) + 1e-6) * 0.3
+else:
+    nrm = -np.stack(np.gradient(ndi.gaussian_filter(occ.astype(np.float32), 1.5)), -1)
+nrm = nrm / (np.linalg.norm(nrm, axis=-1, keepdims=True) + 1e-6)
+best = np.full(occ.shape, -1e9, np.float32); raw = np.full(occ.shape, -1e9, np.float32); col = np.zeros(occ.shape + (3,), np.float32); painted = np.zeros(occ.shape, bool)
+for kk, v in views.items():
     b = to_view(occ, v); cov = b.any(1); first = b.argmax(1)
-    if lenient[k]:            # a back or left figure drawn the wrong way round (it contradicts the front or right one): use its mirror image when that fits the cut shape clearly better
-        io = lambda M: (cov & M).sum() / max(1, (cov | M).sum())
-        if io(v["M"][::-1]) > io(v["M"]) + 0.05: v["M"] = v["M"][::-1]; v["C"] = v["C"][::-1]; flipped.append(k)
-    hh, zz = np.where(cov & v["M"]); dd = first[hh, zz]
-    agree[k] = float((cov & v["M"]).sum() / max(1, (cov | v["M"]).sum()))
-    tdir = np.zeros(3, np.float32); tdir[1 if v["h"] == 0 else 0] = -1.0 if v["near0"] else 1.0     # toward that camera, in grid axes
-    sc = to_view(nrm @ tdir, v)[hh, dd, zz]; bb = to_view(best, v); cc = to_view(col, v); pp = to_view(painted, v)
-    win = sc > bb[hh, dd, zz]; hh, dd, zz = hh[win], dd[win], zz[win]; bb[hh, dd, zz] = sc[win]; cc[hh, dd, zz] = v["C"][hh, zz]; pp[hh, dd, zz] = True
-er = ndi.binary_erosion(occ); surf = occ & ~er; un = surf & ~painted
-if un.any() and painted.any():
-    pi = np.argwhere(painted); _, ii = cKDTree(pi).query(np.argwhere(un)); col[un] = col[tuple(pi[ii].T)]
+    hh, zz = np.where(cov & (v["M"] | True)); dd = first[hh, zz]
+    tdir = np.zeros(3, np.float32); tdir[1 if v["h"] == 0 else 0] = -1.0 if v["near0"] else 1.0
+    rs = to_view(nrm @ tdir, v)[hh, dd, zz]; sc = rs + (0 if lenient[kk] else VBIAS); bb = to_view(best, v); rr_ = to_view(raw, v); cc = to_view(col, v); pp = to_view(painted, v)
+    win = sc > bb[hh, dd, zz]; hh, dd, zz = hh[win], dd[win], zz[win]; bb[hh, dd, zz] = sc[win]; rr_[hh, dd, zz] = rs[win]; cc[hh, dd, zz] = v["C"][hh, zz]; pp[hh, dd, zz] = True
+# world frame (needed for the hero camera)
+size = np.ptp(P[:, 2]) / TALL
+def world(a):
+    b = a if su > 0 else a[::-1]; b = b if sd > 0 else b[:, ::-1]; return b if au == 0 else np.swapaxes(b, 0, 1)
+occw = world(occ); origin = np.array([-occw.shape[0] * size / 2, -occw.shape[1] * size / 2, 0.0])
+hero_used = 0
+if HERO and "hero" in st:
+    try:
+        ids = np.arange(occ.size).reshape(occ.shape); idw = world(ids)[occw]; ii = np.argwhere(occw); wpos = np.zeros((occ.size, 3)); wpos[idw] = ii
+        sf = np.flatnonzero(surf); Pc = origin + (wpos[sf] + 0.5) * size; ctr = Pc.mean(0); HW = 420
+        X, Y, Z = project(Pc - ctr, st["hero"]["az"], st["hero"]["el"]); s = HW * 0.9 / max(np.ptp(X), np.ptp(Y)); px = np.round(X * s + HW / 2).astype(int); py = np.round(-Y * s + HW / 2).astype(int)
+        rr = max(1, int(np.ceil(size * s * 0.75))); idim = np.full((HW, HW), -1, np.int64); order = np.argsort(-Z)
+        for dx in range(-rr, rr + 1):
+            for dy in range(-rr, rr + 1):
+                qx = px[order] + dx; qy = py[order] + dy; ok = (qx >= 0) & (qx < HW) & (qy >= 0) & (qy < HW); idim[qy[ok], qx[ok]] = order[ok]
+        S = idim >= 0; hf = np.asarray(Image.open(os.path.join(D, "board1", "hero.png")).convert("RGBA"), np.float32) / 255; ys, xs = np.where(hf[..., 3] > 0.5); hf = hf[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        sc_ = HW * 0.95 / max(hf.shape[:2]); hf = cv2.resize(hf, (max(8, int(hf.shape[1] * sc_)), max(8, int(hf.shape[0] * sc_))), interpolation=cv2.INTER_AREA); Hc = np.zeros((HW, HW, 4), np.float32); y0 = (HW - hf.shape[0]) // 2; x0 = (HW - hf.shape[1]) // 2; Hc[y0:y0 + hf.shape[0], x0:x0 + hf.shape[1]] = hf
+        Mh, Ch, ioh = fit_fig(Hc[..., 3] > 0.5, Hc[..., :3] * 255, S, k=2, flow=WARP); vis = S & Mh
+        hc = np.zeros((len(sf), 3)); cnt = np.zeros(len(sf)); yy, xx = np.where(vis); np.add.at(hc, idim[yy, xx], Ch[yy, xx]); np.add.at(cnt, idim[yy, xx], 1)
+        hseen = cnt > 0; hc[hseen] /= cnt[hseen, None]; hero_used = float(ioh)
+        use = hseen & ((~painted[surf]) | (raw[surf] < GRAZE)) & (nrm[surf][:, 2] > HEROUP)
+        tmp = col[surf]; tmp[use] = hc[use]; col[surf] = tmp; pt = painted[surf]; pt[use] = True; painted[surf] = pt; rw = raw[surf]; rw[use] = 1.0; raw[surf] = rw; hero_n = int(use.sum())
+    except Exception as ex:
+        print("hero skipped", ex); hero_n = 0
+else: hero_n = 0
+good = surf & painted & (raw >= GRAZE); un = surf & ~good
+if un.any() and good.any():
+    pi = np.argwhere(good); zw = 3.0; sc3 = np.array([1, 1, zw]); _, ii = cKDTree(pi * sc3).query(np.argwhere(un) * sc3); col[un] = col[tuple(pi[ii].T)]
 samp = col[surf]; _, _, pal = cv2.kmeans(samp[:: max(1, len(samp) // 120000)].astype(np.float32), NCOL, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5), 3, cv2.KMEANS_PP_CENTERS)
 colg = np.full(occ.shape, -1, np.int16); si = np.argwhere(surf); cs = col[surf]
 for a in range(0, len(si), 200000): colg[tuple(si[a:a + 200000].T)] = ((cs[a:a + 200000, None] - pal[None]) ** 2).sum(-1).argmin(1)
+if MAJ:
+    lb = colg[surf]; cnts = np.zeros((NCOL, len(lb)), np.int16); sidx = np.zeros(occ.shape, np.int32) - 1; sidx[surf] = np.arange(len(lb)); k3 = np.ones((3, 3, 3))
+    new = lb.copy()
+    for c in range(NCOL):
+        m = (colg == c); cc3 = ndi.convolve(m.astype(np.float32), k3, mode="constant")[surf]; cnts[c] = np.rint(cc3).astype(np.int16)
+    own = cnts[lb, np.arange(len(lb))]; top = cnts.argmax(0); sw = (own <= 1) & (cnts[top, np.arange(len(lb))] >= 4); new[sw] = top[sw]; colg[surf] = new
+if LABMERGE > 0:
+    lab_ = cv2.cvtColor(np.clip(pal, 0, 255).astype(np.float32).reshape(1, -1, 3)[..., ::-1].copy() / 255, cv2.COLOR_BGR2LAB).reshape(-1, 3); use_ = np.bincount(colg[surf], minlength=NCOL); keep = []; remap = np.arange(NCOL)
+    for i in np.argsort(-use_):
+        if use_[i] == 0: continue
+        j = next((j for j in keep if np.linalg.norm(lab_[i] - lab_[j]) < LABMERGE), None)
+        if j is None: keep.append(i)
+        else: remap[i] = j
+    colg[surf] = remap[colg[surf]]
 inner = occ & ~surf
 if inner.any():
     _, idx = ndi.distance_transform_edt(~surf, return_indices=True); colg[inner] = colg[tuple(i[inner] for i in idx)]
-# back to world axes so the same camera angles as the bake apply
-size = np.ptp(P[:, 2]) / nz; w = np.zeros(occ.shape[:2] + (0,)).shape
-def world(a):
-    b = a if su > 0 else a[::-1]; b = b if sd > 0 else b[:, ::-1]; return b if au == 0 else np.swapaxes(b, 0, 1)
-occw, colw = world(occ), world(colg); origin = np.array([-occw.shape[0] * size / 2, -occw.shape[1] * size / 2, 0.0])
+occw, colw = world(occ), world(colg)
 Vq, Q, qc = mesh(occw, colw, size, origin); ijk = np.argwhere(occw)
 np.savez_compressed(os.path.join(OUT, "cubes.npz"), ijk=ijk, col=colw[occw], palette=pal.astype(np.uint8), size=size, origin=origin)
 np.savez_compressed(os.path.join(OUT, "cubes_mesh.npz"), V=Vq, Q=Q, qc=qc, palette=pal.astype(np.uint8))
 sheet(Vq, Q, qc, pal, st, os.path.join(D, "board1"), os.path.join(OUT, ID + "_cube_views.jpg"))
-info = dict(source=SRC, cubes_tall=TALL, grid=[int(x) for x in occw.shape], cubes=int(len(ijk)), quads=int(len(Q)), triangles=int(len(Q) * 2), palette_colours=NCOL, outline_agreement=agree, figures_mirrored=flipped)
+info = dict(source=SRC, cubes_tall=TALL, grid=[int(x) for x in occw.shape], cubes=int(len(ijk)), quads=int(len(Q)), triangles=int(len(Q) * 2), palette_colours=int(len(np.unique(colg[surf]))), outline_agreement=agree, outline_agreement_prefit=pre,
+            figures_mirrored=flipped, hero_fit_iou=hero_used, hero_cubes=hero_n, cut_below_cubes=int(zs0), env={k: E(k) for k in ("DIL", "LOOSE", "ELL", "ELLN", "WARP", "NRM", "MAJ", "HERO", "HEROUP", "VBIAS", "LABMERGE", "NCOL", "TALL", "CUTBELOW") if E(k)})
 json.dump(info, open(os.path.join(OUT, "stats.json"), "w"), indent=1); print(ID, info)
