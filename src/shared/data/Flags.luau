@@ -1,0 +1,7 @@
+--!strict
+-- ReplicatedStorage.Shared.data.Flags: development switches for features that are built but not yet released. Every flag
+-- is false until the owner turns it on; with a flag off the feature's remotes are never created, its listeners never
+-- connect and nothing it adds runs. Read on both sides (server and client share this table).
+return {
+	ShipCelebration = false, -- the "SHIP COMPLETE!" presentation (data/ShipCelebration, Services/ShipCelebration, UI/ShipCelebration)
+}

@@ -1475,3 +1475,16 @@ The Quests screen opens on a card that lists the next timed things with a countd
 8. The home place (`home.project.json`). Open the Quests screen: the Meteor Shower line and the weekly line show; the Rush and the Peddler lines are blank (no rounds or visits at home).
 
 Known gaps in this milestone: no icons on the lines (no room beside the sentences at phone size, and only the Shower and Peddler icons exist); the weekly drop yields its line to a running season (the HUD banner does the same); the season line reads "Haunted Nebula: 16d left" because "ends in" is too long for a long name; a Dev-forced shower is not foreseen by the Catch Rush's count (the next round after it may then be passed over by the live clock only).
+
+## Ship celebration (World 1 place; behind `data/Flags.ShipCelebration`, off by default)
+The moment a player's ship becomes complete the server tells that one player and the client plays a short, skippable congratulation (`src/server/Services/ShipCelebration.luau`, `src/client/UI/ShipCelebration.luau`, timings in `src/shared/data/ShipCelebration.luau`). It grants nothing and saves nothing. Built 2026-12-06, nothing seen in Studio yet.
+
+1. Flag off (the default). Press Play, `/complete`: nothing new happens; no `ShipComplete` remote exists.
+2. Set `ShipCelebration = true` in `src/shared/data/Flags.luau`, press Play, `/complete` (or finish the last module for real): the headline "CONGRATULATIONS! SHIP COMPLETE!" after about 1.5 s, a burst at the ship, the next-action line at about 2.8 s, gone near 3.8 s. Walking and tapping stay enabled throughout; the camera does not move.
+3. Tap or press any key during it: it ends at once.
+4. `/complete` a second time: nothing. `/celebrate`: it replays.
+5. Reduced Motion on in Settings, `/celebrate`: only the banner with a gentle pulse.
+6. `/celebrate` while a catch reveal is open: it waits for the reveal, then plays; held longer than 20 s it becomes a toast.
+7. iPhone SE and iPad in the device emulator: the headline fits on one or two lines, clear of Roblox's top bar.
+
+Known gaps: nearby workers do not cheer (no Celebrate state exists yet; the hook `cheerNearbyWorkers` is empty); a rejoin after an interrupted presentation shows nothing, and a ship finished while the player was offline does not celebrate (both need a saved receipt, which is Ethan's call: [[Decide-Now]]).

@@ -570,6 +570,8 @@ return {
 	WORLDCARD_NEXT_STOP = "Next stop",
 	WORLDCARD_TRAY = "Outpost Lv %d, %d Scrap/h",
 	ARRIVAL_NOW = "NOW ARRIVING",
+	SHIP_COMPLETE_HEADLINE = "CONGRATULATIONS! SHIP COMPLETE!",
+	SHIP_COMPLETE_NEXT = "Launch from your ship whenever you are ready.",
 	TOAST_OUTPOST_COLLECTED = "Outpost: +%d Scrap, +%d materials",
 	TOAST_OUTPOST_NOTHING = "Nothing to collect yet",
 	TOAST_OUTPOST_TOO_SOON = "The outpost needs a few more minutes",

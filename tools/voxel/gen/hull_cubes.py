@@ -1,5 +1,5 @@
 """Cube model cut from the board's own four figures, with the generated model only as the depth guide.
-[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=1] [LOOSE=5] [ELL=1] [ELLN=2.0] [FILL=1] [WARP=1] [NRM=occ] [MAJ=1] [HERO=1] [GRAZE=0.35] [HEROUP=0.5] [VBIAS=0.4] [LABMERGE=0] [MINISL=14] [CUTBELOW=0] [FACES=1] [TOPEXT=1] [FBASE=1] [FTH=0] [FTHF=0] [STAIR=0] [STAIRW=7] [TOPRIM=1] [FILLT=1] [WGAP=1] [HSEARCH=1] [HTOP=0] [HMIN=0.75] python3 -I hull_cubes.py ID
+[SRC=bake4] [DST=hull1] [TALL=100] [NCOL=48] [DIL=1] [LOOSE=5] [ELL=1] [ELLN=2.0] [FILL=1] [WARP=1] [NRM=occ] [MAJ=1] [HERO=1] [GRAZE=0.35] [HEROUP=0.5] [VBIAS=0.4] [LABMERGE=0] [MINISL=14] [CUTBELOW=0] [FACES=1] [TOPEXT=1] [FBASE=1] [FTH=0] [FTHF=0] [STAIR=0] [STAIRW=7] [TOPRIM=1] [FILLT=1] [WGAP=1] [HSEARCH=1] [HTOP=0] [HMIN=0.75] [T3D=] [T3TOP=1] [T3TH=-1] [T3K=1] [T3SIG=2.5] python3 -I hull_cubes.py ID
 Why: a generated mesh never has the board's exact outline, and paint cannot fix shape. Here the outline IS the board's: the grid is sized from the figures
 (height = TALL cubes, width from the front figure, depth from the side figure, so proportions are the board's), the generated mesh is stretched into that box
 and a cube stays only where the front and the right figure both have mass on its sight lines (CARVE4=1 also cuts with back and left, within one cube; off by default
@@ -30,6 +30,7 @@ from scipy.spatial import cKDTree
 from PIL import Image
 ID = sys.argv[1]; E = os.environ.get; SRC = E("SRC", "bake4"); DST = E("DST", "hull1"); TALL = int(E("TALL", "100")); NCOL = int(E("NCOL", "48")); DIL = int(E("DIL", "1")); LOOSE = int(E("LOOSE", "5"))
 ELL = E("ELL", "1") == "1"; ELLN = float(E("ELLN", "2.0")); FILL = E("FILL", "1") == "1"; CARVE4 = E("CARVE4", "0") == "1"; WARP = E("WARP", "1") == "1"; NRM = E("NRM", "occ"); MAJ = E("MAJ", "1") == "1"
+T3D = E("T3D", ""); T3TOP = E("T3TOP", "1") == "1"; T3TH = float(E("T3TH", "-1")); T3K = int(E("T3K", "1")); T3SIG = float(E("T3SIG", "2.5"))
 HERO = E("HERO", "1") == "1"; GRAZE = float(E("GRAZE", "0.35")); HEROUP = float(E("HEROUP", "0.5")); VBIAS = float(E("VBIAS", "0.4")); LABMERGE = float(E("LABMERGE", "0")); MINISL = int(E("MINISL", "14")); CUTBELOW = float(E("CUTBELOW", "0")); FACES = E("FACES", "1") == "1"; TOPEXT = E("TOPEXT", "1") == "1"; FBASE = E("FBASE", "1") == "1"; FTH = float(E("FTH", "0")); FTHF = E("FTHF", "0") == "1"; NSIG = float(E("NSIG", "4")); TOPRIM = E("TOPRIM", "1") == "1"; WGAP = E("WGAP", "1") == "1"; HSEARCH = E("HSEARCH", "1") == "1"; HTOP = E("HTOP", "0") == "1"; HMIN = float(E("HMIN", "0.75")); FILLT = int(E("FILLT", "1")); STAIR = float(E("STAIR", "0")); STAIRW = int(E("STAIRW", "7"))
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "media", "models-v2", ID); OUT = os.path.join(D, DST); os.makedirs(OUT, exist_ok=True)
 st = json.load(open(os.path.join(D, SRC, "stats.json")))["views"]; V = np.load(os.path.join(D, SRC, "baked.npz"))["V"].astype(float)
@@ -270,6 +271,18 @@ if FACES:                     # each side face of a cube takes the colour of the
     for (ga, gs_), fc in gfc.items():
         key = ((au, ad)[ga], int(gs_ * (su, sd)[ga])); fcol[key] = world(fc); left_.discard(key)
     for key in left_: fcol[key] = colw
+    if T3D:                   # a textured generated model as the colour of the faces no figure looks straight at: tops and bottoms (T3TOP=1), and side faces on a surface turned more than acos(T3TH) from their own direction (stair steps of a slope)
+        z3 = np.load(os.path.join(D, T3D, "points.npz")); P3 = z3["P"].astype(np.float64); C3 = z3["C"].astype(np.float32); iw = np.argwhere(occw); lo_ = origin + iw.min(0) * size; hi_ = origin + (iw.max(0) + 1) * size
+        P3 = (P3 - P3.min(0)) / np.ptp(P3, 0) * (hi_ - lo_) + lo_; surfw = world(surf); sw_ = np.argwhere(surfw); _, nn_ = cKDTree(P3).query(origin + (sw_ + 0.5) * size, k=T3K); c3 = np.median(C3[nn_].reshape(len(sw_), -1, 3), 1).astype(np.float32); i3 = np.zeros(len(sw_), np.int16)
+        for a in range(0, len(sw_), 200000): i3[a:a + 200000] = ((c3[a:a + 200000, None] - pal[None]) ** 2).sum(-1).argmin(1)
+        if LABMERGE > 0: i3 = remap[i3]
+        t3w = np.full(occw.shape, -1, np.int16); t3w[tuple(sw_.T)] = i3
+        if T3TOP:
+            for key in ((2, 1), (2, -1)): g3 = fcol[key].copy(); g3[surfw] = t3w[surfw]; fcol[key] = g3
+        if T3TH > -1:
+            nw = -np.stack(np.gradient(ndi.gaussian_filter(occw.astype(np.float32), T3SIG)), -1); nw = nw / (np.linalg.norm(nw, axis=-1, keepdims=True) + 1e-6)
+            for key in [k_ for k_ in fcol if k_[0] != 2]:
+                m3 = surfw & (nw[..., key[0]] * key[1] < T3TH); g3 = fcol[key].copy(); g3[m3] = t3w[m3]; fcol[key] = g3
     Vq, Q, qc = mesh(occw, fcol, size, origin)
 else:
     Vq, Q, qc = mesh(occw, colw, size, origin)

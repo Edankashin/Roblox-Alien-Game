@@ -45,6 +45,7 @@ local Place = require(Shared.Place)
 local Economy = require(Shared.Economy)
 local PlayerData = require(script.Parent.PlayerData)
 local EconomyService = require(script.Parent.Economy)
+local ShipCelebration = require(script.Parent.ShipCelebration)
 local WorldClock = require(script.Parent.WorldClock)
 local Events = require(script.Parent.Events)
 local Sightings = require(script.Parent.Sightings)
@@ -673,6 +674,7 @@ local function completeModules(player: Player, _text: string)
 		Mounts.OnModuleComplete(player, moduleId)
 	end
 	EconomyService.PushStorageAfterModules(player, finishedIds) -- the alien storage the modules add, with the client's toast
+	ShipCelebration.OnModulesCompleted(player, worldId, finishedIds) -- the same hook a real completion fires (flag off: nothing)
 	print(("[%s] dev: %s completed %d of %d modules on world %d (%d were already done); the ship is complete"):format(Config.WorkingTitle, player.Name, finished, #defs, worldId, #defs - finished))
 end
 
@@ -1038,6 +1040,9 @@ function Dev.Init()
 	command("pass", setPass)
 	command("world", setWorld)
 	command("complete", completeModules)
+	command("celebrate", function(player: Player, _text: string)
+		ShipCelebration.DevReplay(player, Place.WorldId()) -- /celebrate: replay the ship-complete presentation (needs Flags.ShipCelebration)
+	end)
 	command("outpost", backdateOutpost)
 	command("social", socialCommand)
 	command("lb", leaderboardCommand)
@@ -1056,7 +1061,7 @@ end
 
 function Dev.Start()
 	if enabled then
-		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
+		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /celebrate, /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
 	end
 end
 

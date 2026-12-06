@@ -57,6 +57,7 @@ local Growth = require(Shared.Growth)
 local StorageMath = require(Shared.StorageMath)
 local Net = require(Shared.Net)
 local PlayerData = require(script.Parent.PlayerData)
+local ShipCelebration = require(script.Parent.ShipCelebration)
 local AlienSync = require(script.Parent.AlienSync)
 local Analytics = require(script.Parent.Analytics)
 local Buffs = require(script.Parent.Buffs)
@@ -183,6 +184,7 @@ local function announceCompleted(player: Player, worldId: number, completed: { s
 		reportModuleComplete(player, worldId, moduleId)
 	end
 	pushStorageAfterModules(player, completed)
+	ShipCelebration.OnModulesCompleted(player, worldId, completed) -- after the commit; a no-op unless the ship is now complete and the flag is on
 end
 
 -- Everything a seating change touches: who stands where, the rates, and the re-based progress.

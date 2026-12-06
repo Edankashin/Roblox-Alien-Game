@@ -17,3 +17,5 @@ docs/vault/.trash/
 build/
 media/models-v2/*/hy1/shape.glb
 media/models-v2/*/hy1/baked.npz
+media/models-v2/*/t3d/textured.glb
+media/models-v2/*/t3d/points.npz

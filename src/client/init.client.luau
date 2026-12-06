@@ -24,6 +24,7 @@ local Economy = require(Shared:WaitForChild("Economy"))
 local Biomes = require(Shared:WaitForChild("Biomes"))
 local Place = require(Shared:WaitForChild("Place"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local HomeBuild = require(Shared:WaitForChild("data"):WaitForChild("HomeBuild"))
 local HomeData = require(Shared:WaitForChild("data"):WaitForChild("Home"))
 local VisitingData = require(Shared:WaitForChild("data"):WaitForChild("Visiting"))
@@ -93,6 +94,7 @@ local Prefs = require(script:WaitForChild("Prefs"))
 local SettingsScreen = require(script:WaitForChild("UI"):WaitForChild("SettingsScreen"))
 local StarChartScreen = require(script:WaitForChild("UI"):WaitForChild("StarChartScreen"))
 local ArrivalTitle = require(script:WaitForChild("UI"):WaitForChild("ArrivalTitle"))
+local ShipCelebration = require(script:WaitForChild("UI"):WaitForChild("ShipCelebration"))
 local LeaderboardScreen = require(script:WaitForChild("UI"):WaitForChild("LeaderboardScreen"))
 local LandmarkRenderer = require(script:WaitForChild("World"):WaitForChild("LandmarkRenderer"))
 local Landmarks = require(Shared:WaitForChild("data"):WaitForChild("Landmarks"))
@@ -881,6 +883,16 @@ local function connectToasts()
 			end
 		end)
 	end)
+	-- The ship is complete (server-observed, behind data/Flags.ShipCelebration: the event exists only with the flag on).
+	if Flags.ShipCelebration then
+		task.spawn(function()
+			Net.event("ShipComplete").OnClientEvent:Connect(function(shipId: string, _worldId: number)
+				ShipCelebration.Offer(shipId, function(): boolean
+					return quietMoment() or LaunchSequence.IsPlaying()
+				end)
+			end)
+		end)
+	end
 	-- A finished ship module raised the alien storage cap (StorageChanged carries `gained` only for that): say by how much.
 	-- Joining, the Storage Bay and the pass change the cap without it; the Aliens screen shows those.
 	task.spawn(function()

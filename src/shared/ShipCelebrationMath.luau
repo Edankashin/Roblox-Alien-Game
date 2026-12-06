@@ -1,0 +1,116 @@
+--!strict
+-- ReplicatedStorage.Shared.ShipCelebrationMath: the pure decisions behind the ship-completion celebration (headless-tested).
+-- ShipId names a ship (one per world); Ledger is the server's session memory (once per player and ship); Phase says
+-- which beat of the presentation is on at time t; Queue is the client's coalescer (one presentation at a time, a
+-- duplicate never stacks, one waiting slot behind a capture or reveal). No Roblox types.
+
+local ShipCelebrationMath = {}
+
+export type Timeline = { SettleEnd: number, CheerEnd: number, HeadlineEnd: number, TotalSeconds: number }
+export type Phase = "settle" | "cheer" | "headline" | "next" | "done"
+
+function ShipCelebrationMath.ShipId(worldId: number): string
+	return "ship:" .. tostring(worldId)
+end
+
+export type Ledger = {
+	Offer: (userId: number, shipId: string) -> boolean,
+	Forget: (userId: number) -> (),
+	Reset: (userId: number, shipId: string) -> (),
+}
+
+-- Offer answers true the first time a player/ship pair is seen, false for every repeat. Session memory only.
+function ShipCelebrationMath.Ledger(): Ledger
+	local seen: { [number]: { [string]: boolean } } = {}
+	local ledger: Ledger = {
+		Offer = function(userId, shipId)
+			local mine = seen[userId]
+			if not mine then
+				mine = {}
+				seen[userId] = mine
+			end
+			local own = mine :: { [string]: boolean }
+			if own[shipId] then
+				return false
+			end
+			own[shipId] = true
+			return true
+		end,
+		Forget = function(userId)
+			seen[userId] = nil
+		end,
+		Reset = function(userId, shipId)
+			local mine = seen[userId]
+			if mine then
+				mine[shipId] = nil
+			end
+		end,
+	}
+	return ledger
+end
+
+-- The beat on at `t` seconds. Reduced effects have one beat, "headline", until reducedSeconds.
+function ShipCelebrationMath.Phase(t: number, timeline: Timeline, reduced: boolean, reducedSeconds: number): Phase
+	if reduced then
+		return if t < reducedSeconds then "headline" else "done"
+	end
+	if t < timeline.SettleEnd then
+		return "settle"
+	elseif t < timeline.CheerEnd then
+		return "cheer"
+	elseif t < timeline.HeadlineEnd then
+		return "headline"
+	elseif t < timeline.TotalSeconds then
+		return "next"
+	end
+	return "done"
+end
+
+export type Queue = {
+	Offer: (shipId: string) -> boolean, -- true when accepted (waiting or about to play); false for a duplicate
+	Take: (blocked: boolean) -> string?, -- the ship to start now, if idle, not blocked and one waits
+	Finish: () -> (),
+	Drop: () -> string?, -- gives up the waiting ship (the toast fallback)
+	Playing: () -> string?,
+}
+
+function ShipCelebrationMath.Queue(): Queue
+	local seen: { [string]: boolean } = {}
+	local playing: string? = nil
+	local pending: string? = nil
+	local queue: Queue = {
+		Offer = function(shipId)
+			if seen[shipId] then
+				return false
+			end
+			if pending ~= nil then
+				return false -- one waiting slot: a different ship in the same instant coalesces into it
+			end
+			seen[shipId] = true
+			pending = shipId
+			return true
+		end,
+		Take = function(blocked)
+			if playing ~= nil or blocked or pending == nil then
+				return nil
+			end
+			playing = pending
+			pending = nil
+			return playing
+		end,
+		Finish = function()
+			playing = nil
+		end,
+		Drop = function()
+			local dropped = pending
+			pending = nil
+			return dropped
+		end,
+		Playing = function()
+			return playing
+		end,
+	}
+	return queue
+end
+
+return ShipCelebrationMath
