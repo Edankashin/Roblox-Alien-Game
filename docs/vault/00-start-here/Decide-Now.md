@@ -325,6 +325,18 @@ From the first outside playtest ([`docs/playtests/2026-11-05-tester-1.md`](../..
 - Recommend: **c**, because no tester asked for it, auto-assign matches "playable with one thumb", and the next testers can tell us whether anyone misses it; a is a day's work when wanted.
 - Then: nothing now (TESTING's step 3 was reworded to what the game does, 2026-12-02), or a Board row for a.
 
+## Added 2026-12-06: the master prompt's collection features and the models
+
+**58. Two new saved fields?** The ship celebration and the Alien Index are built behind flags (off) without touching saves ([[2026-12-06]]). Two things in the package's spec cannot work without a saved field: (i) a "your ship was completed" notice after a celebration was interrupted or the ship finished while you were offline (`shipCelebrated`, one true per ship), and (ii) favourite aliens in the Index and, later, the display gallery (`favorites`, one true per species).
+- Options: a) add both, with a schema version bump and a migration; b) favourites only; c) neither for now.
+- Recommend: **a**, because both are small maps with an empty default, the migration is one line each, and the gallery (feature 2) needs favourites anyway.
+- Then: a worker adds the fields, the migration and its spec, and the toggle remote; nothing is published.
+
+**59. The alien models: which bar?** Nine reviews in, the cube models match their boards from the front, sides and back on nearly all 46, and none reaches 95: the 3/4 and top views are the weak ones, because the boards draw those surfaces only once, at an unknown camera ([[2026-12-05]] second stop report). On 2026-12-06 a free textured generator fixed the top faces ([[2026-12-06]]); the 3/4 view is still not the hero picture.
+- Options: a) accept straight-view fidelity as the bar, look at the sheets yourself, and effort moves to rigs, weight and the worst few; b) pay for a multi-view textured generator inside the 20 dollars (you pick the service and enter the key); c) hand finishing in a voxel editor from the cube files; d) redraw the boards with true 3/4 and top turnarounds.
+- Recommend: **a** after you look at ten sheets, with **c** for any alien you reject.
+- Then: the chosen builds go through export, rig and the Studio import for your approval; nothing replaces a live model before that.
+
 ## Closed or parked, no answer needed
 
 - **Names v3** is applied (B40, c4ed088): the Board row "Names v3" and item 1 of the owe-list in [[Asks-Ledger]] are out of date.

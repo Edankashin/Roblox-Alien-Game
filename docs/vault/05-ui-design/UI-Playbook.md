@@ -716,3 +716,9 @@ Checked in Studio's device emulator at iPhone SE (666 x 374) and Galaxy A16 (685
 - A permanent or dear action (Launch, Fuse all, a storage bay) asks first with a toast and confirms on a second tap after a pause; taps during the pause restart it (`Config.ConfirmTapMinSeconds`, `ConfirmTapMaxSeconds`). Never a confirm that fast tapping can pass.
 - A buy button stays shut for `Shop.TapCooldownSeconds` after its answer.
 
+
+## Filter rows on a phone panel (the Alien Index, 2026-12-06)
+- A panel that needs several filters gets one row of cycling block buttons under the band, one button per control, each showing its current value; a tap moves to the next value with the usual click. Five or more chips do not fit the 408 px of an iPhone SE panel; four cycling buttons do, each with the 44 px tap area.
+- A control with a single possible value is hidden, not greyed. A value that would reveal something hidden (a Secret tier, an unreached world) is never offered.
+- A filter that leaves nothing shows a keyed line over the grid and in the card, never an empty pane; a filter that removes the selected tile moves the selection to the first one left.
+- Not yet seen in Studio (TESTING "Alien Index").

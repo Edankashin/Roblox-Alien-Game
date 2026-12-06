@@ -139,6 +139,7 @@ return {
 	PILL_COMPANIONS = "Companions %d / %d",
 	PILL_CODEX_FOUND = "Found %d / %d",
 	PILL_CODEX_PAGE = "%s %d / %d",
+	PILL_INDEX_CAUGHT = "Species caught %d / %d", -- the Alien Index: distinct species only, a duplicate never counts
 	PILL_SHIP_MODULES = "Modules %d / %d",
 	PILL_SHIP_CREW = "Crew x%s",
 	PILL_WORLDS = "Worlds %d / %d",
@@ -898,6 +899,15 @@ return {
 	CODEX_JOBS = "Jobs: %s",
 	CODEX_FIRST_CATCH = "First catch pays %s Scrap",
 	CODEX_SELECT = "Tap an alien to read about it",
+	INDEX_SCOPE_ALL = "All", -- the Alien Index's filter row: each button shows its current value and a tap moves to the next
+	INDEX_SCOPE_OWNED = "Owned",
+	INDEX_WORLD_ALL = "All worlds",
+	INDEX_RARITY_ANY = "Any rarity",
+	INDEX_SORT_REGISTRY = "By order",
+	INDEX_SORT_NAME = "By name",
+	INDEX_SORT_RARITY = "By rarity",
+	INDEX_EMPTY_OWNED = "Nothing caught here yet. Go find some aliens!",
+	INDEX_EMPTY_FILTER = "No aliens match these filters.",
 	CODEX_COUNT_BADGE = "x%d",
 	CODEX_JOB_LEVEL = "%s L%d",
 	CODEX_THIS_WEEK = "This week",

@@ -1488,3 +1488,17 @@ The moment a player's ship becomes complete the server tells that one player and
 7. iPhone SE and iPad in the device emulator: the headline fits on one or two lines, clear of Roblox's top bar.
 
 Known gaps: nearby workers do not cheer (no Celebrate state exists yet; the hook `cheerNearbyWorkers` is empty); a rejoin after an interrupted presentation shows nothing, and a ship finished while the player was offline does not celebrate (both need a saved receipt, which is Ethan's call: [[Decide-Now]]).
+
+## Alien Index (World 1 place; behind `data/Flags.AlienIndex`, off by default)
+The Codex gains a filter row and secret-safe counts (`src/client/UI/CodexScreen.luau`, `Shared/IndexMath`, layout in `data/Panels.luau` `Featured.Codex.Index`). Built 2026-12-06, nothing seen in Studio yet.
+
+1. Flag off (the default): the Codex looks and behaves as before.
+2. Set `AlienIndex = true` in `src/shared/data/Flags.luau`, press Play, open the Codex: a row of cycling buttons under the band (All or Owned, the world, the rarity, the sort), starting on your current world; the header's first pill reads "Species caught n / m".
+3. Tap each button: each clicks, changes its word and changes the grid. The world button is absent while only one reached world has species; worlds you have not reached are never offered.
+4. Owned with nothing caught: "Nothing caught here yet..." over the grid and in the card, never an empty pane.
+5. No "???" Secret tile anywhere and no "Secret" rarity value. Catch a Secret (`/give` it): its tile appears and both numbers rise by one.
+6. Select a tile, then filter it out: the selection moves to the first tile left.
+7. Catch the same species twice: the count does not rise the second time.
+8. iPhone SE and iPad in the device emulator: the row does not clip, every button is tappable, the card and the grid sit clear of it.
+
+Known gaps: no Favourites (needs a saved field, [[Decide-Now]] 58); no animated detail view yet (package feature 4 waits on verified models and rigs); species data, Secrets included, lives in ReplicatedStorage, so a modified client can still read it.

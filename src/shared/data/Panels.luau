@@ -5,6 +5,8 @@
 
 export type Section = { title: string, keys: { string } }
 
+local Flags = require(script.Parent.Flags)
+
 local Panels = {}
 
 -- Settings: the two section headings and the data/Settings keys under each, in display order. A key that is in data/Settings but
@@ -66,7 +68,7 @@ Panels.Shell = {
 export type Header = { color: string, icon: string, title: string, pills: { string } }
 Panels.Headers = {
 	Aliens = { color = "Featured", icon = "Aliens", title = "ALIENS_TITLE", pills = { "PILL_ALIENS", "PILL_COMPANIONS" } },
-	Codex = { color = "Codex", icon = "Codex", title = "CODEX_TITLE", pills = { "PILL_CODEX_FOUND", "PILL_CODEX_PAGE" } },
+	Codex = { color = "Codex", icon = "Codex", title = "CODEX_TITLE", pills = { if Flags.AlienIndex then "PILL_INDEX_CAUGHT" else "PILL_CODEX_FOUND", "PILL_CODEX_PAGE" } }, -- the Alien Index (data/Flags) words the first pill "Species caught"
 	Ship = { color = "Featured", icon = "Ship", title = "SHIP_TITLE", pills = { "PILL_SHIP_MODULES", "PILL_SHIP_CREW" } },
 	StarChart = { color = "Select", icon = "StarChart", title = "STARCHART_TITLE", pills = { "PILL_WORLDS", "PILL_READY" } },
 	Quests = { color = "Select", icon = "Quests", title = "QUESTS_TITLE", pills = { "PILL_QUESTS_CLAIM", "PILL_QUESTS_NOTES" } },
@@ -212,6 +214,10 @@ Panels.Featured = {
 		GapPx = 6,
 		StripPx = 22,
 		StripShare = 0.07, -- a section strip's height, of the grid window's, never under StripPx
+		-- The Alien Index (data/Flags.AlienIndex): a filter row of FilterH under the band at FilterTop (four cycling buttons, FilterGap of the
+		-- row's width between them; 0.105 of an iPhone SE panel is 33 px, grown to the 44 px tap floor by the buttons' hit areas), and the
+		-- card and the grid start under it.
+		Index = { FilterTop = 0.17, FilterH = 0.105, FilterGap = 0.02, SideTop = 0.29, StripTop = 0.29, StripH = 0.15, StripGridTop = 0.445 },
 	},
 	-- The side card, top to bottom, as fractions of the card's height (FeaturedMath.SideLayout): the model on its plinth takes what the
 	-- rest leaves, then the tier tag, the name, the flavour line (two lines of 14 px at the narrowest card), up to three fact lines (the

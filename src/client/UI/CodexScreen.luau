@@ -18,6 +18,12 @@
 -- The clean pass (docs/vault/05-ui-design/Clean-UI-Pass.md, package C): the card is never an empty pane, it opens on the most
 -- recently caught species (or the first entry; Shared/PanelQuiet.CodexDefault), and an event species wears a small purple block in
 -- its corner instead of the word "Event" (the card names the event). "This week" and "Vaulted" stay words: they ask for action.
+-- The Alien Index (data/Flags.AlienIndex, off by default; with it off nothing below changes): the same screen with a filter row of four
+-- cycling buttons under the band (scope All/Owned, world, rarity, sort; a tap moves to the next value, the safest phone pattern), a grid
+-- that shows the species Shared/IndexMath lists (the world filter starts on the world the ship is on, and offers only worlds the player
+-- has reached), no tile at all for an uncaught Secret (it is also left out of every count: the header's first pill reads "Species caught
+-- n / m", distinct species only), and a keyed line when a filter shows nothing. A selection a filter removes moves to the first species
+-- left. Ownership is still the profile's `codex` field; nothing else is stored.
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +38,8 @@ local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Overlays = require(Shared:WaitForChild("data"):WaitForChild("Overlays"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local IndexMath = require(Shared:WaitForChild("IndexMath"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
 local FeaturedMath = require(Shared:WaitForChild("FeaturedMath"))
@@ -41,6 +49,7 @@ local Builder = require(script.Parent.Builder)
 local SpeciesThumb = require(script.Parent.SpeciesThumb)
 local FeaturedCard = require(script.Parent.FeaturedCard)
 local AliensScreen = require(script.Parent.AliensScreen)
+local WorldCard = require(script.Parent.WorldCard)
 local Screens = require(script.Parent.Screens)
 local State = require(script.Parent.Parent.State)
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
@@ -139,6 +148,32 @@ for _, def in ipairs(Species.List) do
 end
 for id, world in pairs(Worlds) do
 	builtWorlds[id] = world.built
+end
+
+-- The Alien Index (Flags.AlienIndex): every species for IndexMath, the filter the player has set, the last result, the filter row and the
+-- empty-state line. All unused while the flag is off.
+local INDEX = Flags.AlienIndex
+local indexEntries: { IndexMath.Entry } = {}
+local indexFilter: IndexMath.Filter = { scope = "all", world = nil, rarity = nil, sort = "registry" }
+local indexStarted = false -- the world filter starts on the ship's world once, on the first refresh
+local indexResult: IndexMath.Result? = nil
+local filterButtons: { [string]: Frame } = {}
+local emptyLabel: TextLabel? = nil
+local FILTER_ORDER = { "scope", "world", "rarity", "sort" }
+if INDEX then
+	for _, def in ipairs(Species.List) do
+		local tier: string = def.tier
+		table.insert(indexEntries, { id = def.id, name = def.name, tier = tier, world = def.world })
+	end
+end
+
+-- The line a filter combination that shows nothing wears (Index only): Owned with nothing caught says so, any other says no match.
+local function emptyText(): string
+	local result = indexResult
+	if result and result.filter.scope == "owned" and result.filter.rarity == nil and result.found == 0 then
+		return Strings.INDEX_EMPTY_OWNED
+	end
+	return Strings.INDEX_EMPTY_FILTER
 end
 
 -- Data -----------------------------------------------------------------------
@@ -251,7 +286,7 @@ local function fillFeatured(profile: Types.Profile)
 	local id = selected
 	local def: Types.SpeciesDef? = if id then Species.ById[id] else nil
 	if not def then
-		FeaturedCard.Fill(card, nil, Strings.CODEX_SELECT)
+		FeaturedCard.Fill(card, nil, if INDEX and indexResult and #indexResult.list == 0 then emptyText() else Strings.CODEX_SELECT)
 		return
 	end
 	local entry = profile.codex[def.id]
@@ -623,6 +658,64 @@ local function updatePills(worldId: number, caught: { [string]: boolean })
 	band.setPills({ overall, page })
 end
 
+-- The Index's header: "Species caught n / m" over the built worlds (distinct species; an uncaught Secret is in neither number), and the
+-- world on show, "Verdant 3 / 19", while the world filter is on one world.
+local function updateIndexPills(profile: Types.Profile, result: IndexMath.Result, owned: { [string]: number })
+	local band = header
+	if not band then
+		return
+	end
+	local found, total = IndexMath.Count(indexEntries, owned, builtWorlds)
+	local overall: { any } = { found, total }
+	local worldId = result.filter.world
+	local world = if worldId then Worlds[worldId] else nil
+	if worldId == nil or world == nil then
+		band.setPills({ overall })
+		return
+	end
+	band.setPills({ overall, { world.name:match("^%S+") or world.name, result.found, result.total } })
+end
+
+-- A filter button's word: the value it holds now (a tap moves to the next).
+local function filterText(kind: string, filter: IndexMath.Filter): string
+	if kind == "scope" then
+		return if filter.scope == "owned" then Strings.INDEX_SCOPE_OWNED else Strings.INDEX_SCOPE_ALL
+	elseif kind == "world" then
+		local world = if filter.world then Worlds[filter.world] else nil
+		return if world then (world.name:match("^%S+") or world.name) else Strings.INDEX_WORLD_ALL
+	elseif kind == "rarity" then
+		return if filter.rarity then Builder.text("TIER_" .. filter.rarity) else Strings.INDEX_RARITY_ANY
+	end
+	if filter.sort == "name" then
+		return Strings.INDEX_SORT_NAME
+	end
+	return if filter.sort == "rarity" then Strings.INDEX_SORT_RARITY else Strings.INDEX_SORT_REGISTRY
+end
+
+-- Words and places of the filter row: the world button is gone while there is only one reached world to choose; the rest share the row.
+local function updateFilterRow(result: IndexMath.Result)
+	local gap = Panels.Featured.Codex.Index.FilterGap
+	local shown: { string } = {}
+	for _, kind in ipairs(FILTER_ORDER) do
+		local button = filterButtons[kind]
+		local on = kind ~= "world" or #result.worlds >= 2
+		button.Visible = on
+		if on then
+			table.insert(shown, kind)
+			local face = button:FindFirstChild("Face")
+			if face and face:IsA("TextButton") then
+				face.Text = filterText(kind, result.filter)
+			end
+		end
+	end
+	local width = (1 - gap * (#shown - 1)) / #shown
+	for index, kind in ipairs(shown) do
+		local button = filterButtons[kind]
+		button.Position = UDim2.fromScale((index - 1) * (width + gap), 0)
+		button.Size = UDim2.fromScale(width, 1)
+	end
+end
+
 -- One strip over each tier section ("RARE" and "3 / 4"), only where the page has two or more; the strips are rebuilt with the counts and
 -- placed by layoutGrid.
 local function rebuildStrips()
@@ -649,6 +742,30 @@ local function refresh()
 	local profile = State.Get()
 	local worldId = profile.world.current
 	local list = roster(worldId)
+	local owned: { [string]: number } = {}
+	local result: IndexMath.Result? = nil
+	if INDEX then
+		-- The Index lists what IndexMath says: the worlds reached, no uncaught Secret, the filter's order.
+		for id, entry in pairs(profile.codex) do
+			owned[id] = entry.count
+		end
+		if not indexStarted then
+			indexStarted = true
+			indexFilter.world = worldId -- opens on this world; a tap on the world button reaches the others
+		end
+		local reached = WorldCard.OpenWorlds(profile)
+		local built = IndexMath.Build(indexEntries, owned, reached, indexFilter)
+		result = built
+		indexResult = built
+		indexFilter = built.filter -- a world or rarity that no longer applies is dropped
+		list = {}
+		for _, id in ipairs(built.list) do
+			local def = Species.ById[id]
+			if def then
+				table.insert(list, def)
+			end
+		end
+	end
 	ensureCells(#list)
 	local now = State.Now()
 	local offset = State.GetWeeklyOffset()
@@ -674,14 +791,35 @@ local function refresh()
 		end
 	end
 	sections = FeaturedMath.Sections(tiers, flags)
+	if result and result.filter.sort ~= "rarity" and #list > 0 then
+		-- Strips mean tiers; a list in registry or name order has none, so it is one run of tiles.
+		local count = 0
+		for _, isCaught in ipairs(flags) do
+			if isCaught then
+				count += 1
+			end
+		end
+		sections = { { tier = list[1].tier, from = 1, to = #list, found = count, total = #list } }
+	end
 	rebuildStrips()
 	layoutGrid(true)
 
-	-- A selection only survives while it belongs to the page on show.
+	-- A selection only survives while it belongs to the page on show (the Index: while the filters still show it).
 	local id = selected
 	if id then
 		local def = Species.ById[id]
-		if not def or def.world ~= worldId then
+		if result then
+			local still = false
+			for _, listed in ipairs(list) do
+				if listed.id == id then
+					still = true
+					break
+				end
+			end
+			if not still then
+				selected = nil
+			end
+		elseif not def or def.world ~= worldId then
 			selected = nil
 		end
 	end
@@ -693,7 +831,17 @@ local function refresh()
 		end
 		selected = PanelQuiet.CodexDefault(ids, recentCatches(profile))
 	end
-	updatePills(worldId, caughtSet)
+	if result then
+		updateIndexPills(profile, result, owned)
+		updateFilterRow(result)
+		local line = emptyLabel
+		if line then
+			line.Visible = #list == 0
+			line.Text = emptyText()
+		end
+	else
+		updatePills(worldId, caughtSet)
+	end
 	applySelection(profile)
 end
 
@@ -725,14 +873,20 @@ local function applyLayout(force: boolean)
 	layoutMode = mode
 	local f = Panels.Featured
 	local c = f.Codex
+	local rows = if INDEX then c.Index else c -- the Index starts the card and the grid under its filter row
 	if mode == "side" then
-		FeaturedCard.Place(card, mode, UDim2.fromScale(f.Side.CardX, c.SideTop), UDim2.fromScale(f.Side.CardW, c.Bottom - c.SideTop))
-		scroller.Position = UDim2.fromScale(f.Side.GridX, c.SideTop)
-		scroller.Size = UDim2.fromScale(f.Side.GridW, c.Bottom - c.SideTop)
+		FeaturedCard.Place(card, mode, UDim2.fromScale(f.Side.CardX, rows.SideTop), UDim2.fromScale(f.Side.CardW, c.Bottom - rows.SideTop))
+		scroller.Position = UDim2.fromScale(f.Side.GridX, rows.SideTop)
+		scroller.Size = UDim2.fromScale(f.Side.GridW, c.Bottom - rows.SideTop)
 	else
-		FeaturedCard.Place(card, mode, UDim2.fromScale(f.Wide.X, c.StripTop), UDim2.fromScale(f.Wide.W, c.StripH))
-		scroller.Position = UDim2.fromScale(f.Wide.X, c.StripGridTop)
-		scroller.Size = UDim2.fromScale(f.Wide.W, c.Bottom - c.StripGridTop)
+		FeaturedCard.Place(card, mode, UDim2.fromScale(f.Wide.X, rows.StripTop), UDim2.fromScale(f.Wide.W, rows.StripH))
+		scroller.Position = UDim2.fromScale(f.Wide.X, rows.StripGridTop)
+		scroller.Size = UDim2.fromScale(f.Wide.W, c.Bottom - rows.StripGridTop)
+	end
+	local line = emptyLabel
+	if line then
+		line.Position = scroller.Position
+		line.Size = scroller.Size
 	end
 	layoutGrid(true)
 end
@@ -809,6 +963,64 @@ local function build()
 
 	-- The featured card (UI.FeaturedCard), built once and refilled on every selection; its model turns while the screen is open.
 	featured = FeaturedCard.Build(body, "Featured", top, true)
+	if INDEX then
+		-- The filter row under the band: four cycling buttons (scope, world, rarity, sort), each showing its value; updateFilterRow words
+		-- and places them. The line for a filter that shows nothing stands over the grid's place.
+		local index = Panels.Featured.Codex.Index
+		local row = Builder.frame({
+			parent = body,
+			name = "Filters",
+			position = UDim2.fromScale(Panels.Featured.Wide.X, index.FilterTop),
+			size = UDim2.fromScale(Panels.Featured.Wide.W, index.FilterH),
+			zIndex = top,
+		})
+		local function cycle(kind: string)
+			if not State.Has() then
+				return
+			end
+			local result = indexResult
+			if not result then
+				return
+			end
+			local filter = result.filter
+			if kind == "scope" then
+				filter.scope = IndexMath.NextScope(filter.scope)
+			elseif kind == "world" then
+				filter.world = IndexMath.NextWorld(result.worlds, filter.world)
+			elseif kind == "rarity" then
+				filter.rarity = IndexMath.NextRarity(result.rarities, filter.rarity)
+			else
+				filter.sort = IndexMath.NextSort(filter.sort)
+			end
+			indexFilter = filter
+			refresh()
+		end
+		for _, kind in ipairs(FILTER_ORDER) do
+			filterButtons[kind] = Builder.blockButton({
+				parent = row,
+				name = "Filter_" .. kind,
+				text = "",
+				color = Theme.Colors.Select,
+				size = UDim2.fromScale(0.25, 1),
+				rows = Builder.blockButtonRows(index.FilterH * PANEL_H), -- a fitted block button: its size is a share of the panel
+				textSize = Theme.TextSize.Label,
+				hit = true, -- the face is under the 44 px floor on a phone: an invisible 44 px area over it (Theme.TapMin)
+				zIndex = top + 1,
+			}, function()
+				cycle(kind)
+			end)
+		end
+		local line = Builder.label({
+			parent = body,
+			name = "Empty",
+			text = "",
+			textSize = Theme.TextSize.Label,
+			zIndex = top + 1,
+		})
+		line.TextWrapped = true
+		line.Visible = false
+		emptyLabel = line
+	end
 	applyLayout(true)
 	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		applyLayout(false) -- the mode follows the panel's real size once it is laid out, and when the window changes
