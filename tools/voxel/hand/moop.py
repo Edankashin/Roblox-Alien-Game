@@ -20,10 +20,10 @@ PAL = {
     "foot": "#2F7D12", "foot_d": "#266A0E", "stem": "#5FA818", "stem_d": "#4C8E14",
     "leaf_top": "#B4E21C", "leaf_rib": "#D2F03C", "leaf_side": "#8CCB18", "leaf_under": "#6FB014",
     "white": "#FFFFFF", "white_s": "#EADFD9", "yellow": "#FFD21E", "orange": "#FF9E1A",
-    "pink": "#FFC3D2", "pink_s": "#F29DB8", "brown": "#C48A50",
+    "pink": "#FFB8CC", "pink_s": "#EE8FAE", "brown": "#C48A50",
     "eye": "#22105E", "eye_lit": "#3A2488", "glint": "#FFFFFF", "frame": "#FFFDF8", "frame_s": "#E9DED4",
 }
-for _n, _h in (("g0", "#2C7A0E"), ("g1", "#449A12"), ("g2", "#5FB414"), ("g3", "#8FCC16"), ("g4", "#BFE21A")):
+for _n, _h in (("g0", "#2A780C"), ("g1", "#429A10"), ("g2", "#5CB410"), ("g3", "#8ACB10"), ("g4", "#B6DE12")):
     _tones(_n, _h, PAL)
 GLOW = ()
 HERO_DIR = (0.62, -1, 0.22)
@@ -97,6 +97,8 @@ def build():
             if face_zone or k == 0 or rng.random() > (0.30 if d[2] else 0.20):
                 continue
             t = min(4, tone[i, j, k] + 1)
+            if d[2] and t == 4 and rng.random() < 0.6:
+                t = 3
             col = f"g{t}{rng.integers(0, 3)}"
             cells = []
             for a in range(2):
@@ -227,12 +229,12 @@ def build():
             if not row:
                 continue
             ds = [h[axis] for h in row.values()]
-            plane = (min(ds) if sign < 0 else max(ds)) + sign
+            plane = (min(ds) if sign < 0 else max(ds)) + 2 * sign
             for (_, c, ch), hit in row.items():
                 p = list(hit)
                 col = {"W": pet, "s": shade, "Y": mid}[ch]
                 t, n = plane, 0
-                while (t - hit[axis]) * sign > 0 and n < 3:
+                while (t - hit[axis]) * sign > 0 and n < 4:
                     p[axis] = t
                     if not filled(*p):
                         setc([tuple(p)], col if n == 0 else shade)
