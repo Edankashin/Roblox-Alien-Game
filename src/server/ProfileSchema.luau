@@ -2,7 +2,7 @@
 -- ServerScriptService.Server.ProfileSchema: serialized save defaults and migrations.
 -- Dependencies are data tables supplied by PlayerData; no services, yields or persistence.
 local ProfileSchema = {}
-local SCHEMA_VERSION = 19
+local SCHEMA_VERSION = 20
 
 function ProfileSchema.new(
 	Config: { StationStartSlots: number },
@@ -47,6 +47,19 @@ function ProfileSchema.new(
 		return {}
 	end
 
+	-- A saved flag map (favorites, shipCelebrated): only string keys with the value true survive.
+	local function trueFlags(saved: any): { [string]: boolean }
+		local out: { [string]: boolean } = {}
+		if type(saved) == "table" then
+			for key, value in pairs(saved) do
+				if type(key) == "string" and value == true then
+					out[key] = true
+				end
+			end
+		end
+		return out
+	end
+
 	local function template(): any
 		local stations: { [string]: { slots: number, assigned: { string } } } = {}
 		for _, job in ipairs(Jobs.Order) do
@@ -70,6 +83,8 @@ function ProfileSchema.new(
 			storage = defaultStorage(),
 			mounts = { owned = {}, active = nil },
 			seen = defaultSeen(),
+			favorites = {},
+			shipCelebrated = {},
 			spins = { free = 1, banked = 0, lastFree = 0 },
 			luck = { pity = 0 },
 			purchases = {},
@@ -305,6 +320,14 @@ function ProfileSchema.new(
 			end
 			local active = if type(saved.active) == "string" and owned[saved.active] then saved.active else nil
 			data.mounts = { owned = owned, active = active }
+			return data
+		end,
+		-- v20 (Decision B76): favourite species (speciesId -> true) and ships whose completion was celebrated (shipId -> true).
+		-- Both start empty; a saved map keeps only its string keys that are true. A ship already complete before this version
+		-- therefore gets the one non-blocking notice on its next join (Services/ShipCelebration), then its receipt.
+		[20] = function(data)
+			data.favorites = trueFlags(data.favorites)
+			data.shipCelebrated = trueFlags(data.shipCelebrated)
 			return data
 		end,
 	}

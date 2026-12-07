@@ -18,6 +18,7 @@ local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local Economy = require(Shared:WaitForChild("Economy"))
 local Companions = require(Shared:WaitForChild("data"):WaitForChild("Companions"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Overlays = require(Shared:WaitForChild("data"):WaitForChild("Overlays"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
 local Settings = require(Shared:WaitForChild("data"):WaitForChild("Settings"))
@@ -494,6 +495,21 @@ function State.GetFriends(): (number, number)
 	return friendCount, friendBoost
 end
 
+-- Whether the player starred `species` in the Alien Index, as the server last said (the profile, then FavoritesChanged).
+function State.IsFavorite(species: string): boolean
+	local p = profile
+	return p ~= nil and p.favorites[species] == true
+end
+
+-- The server's whole favourites map (FavoritesChanged, or the ok of SetFavorite): replaces the mirror. Shown by the Codex through its "codex" topic.
+function State.SetFavorites(favorites: { [string]: boolean })
+	local p = profile
+	if p then
+		p.favorites = favorites
+		fire("codex")
+	end
+end
+
 -- Mirrors the server's codex write for a catch the server just confirmed (the CaptureHit result is
 -- authoritative; this only keeps the local copy current until the next full profile).
 function State.ApplyCatch(species: string, overlay: Types.Overlay)
@@ -773,6 +789,21 @@ function State.Start()
 			end
 		end)
 	end)
+	if Flags.AlienIndex then
+		task.spawn(function()
+			Net.event("FavoritesChanged").OnClientEvent:Connect(function(map: any)
+				if type(map) == "table" then
+					local clean: { [string]: boolean } = {}
+					for id, value in pairs(map) do
+						if type(id) == "string" and value == true then
+							clean[id] = true
+						end
+					end
+					State.SetFavorites(clean)
+				end
+			end)
+		end)
+	end
 	task.spawn(function()
 		Net.event("WorldChanged").OnClientEvent:Connect(function(current: number, unlocked: { number })
 			if profile then

@@ -39,6 +39,7 @@ local Overlays = require(Shared:WaitForChild("data"):WaitForChild("Overlays"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local Net = require(Shared:WaitForChild("Net"))
 local IndexMath = require(Shared:WaitForChild("IndexMath"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
@@ -67,6 +68,7 @@ type Cell = {
 	badge: Frame,
 	badgeLabel: TextLabel,
 	stamp: TextLabel, -- top-left: "This week" for the Alien of the Week, "Vaulted" for a limited species out of its window
+	favoriteMark: Frame?, -- top-right: the star of a favourite (the Alien Index only)
 	eventMark: Frame, -- top-left: a small purple block for an event alien (or a returning drop) while its season runs
 	thumb: SpeciesThumb.Thumb, -- the species' model, still, filling the picture area (hidden without one)
 	speciesId: string,
@@ -159,6 +161,7 @@ local indexStarted = false -- the world filter starts on the ship's world once, 
 local indexResult: IndexMath.Result? = nil
 local filterButtons: { [string]: Frame } = {}
 local emptyLabel: TextLabel? = nil
+local favoriteBusy = false -- one SetFavorite call at a time
 local FILTER_ORDER = { "scope", "world", "rarity", "sort" }
 if INDEX then
 	for _, def in ipairs(Species.List) do
@@ -170,6 +173,9 @@ end
 -- The line a filter combination that shows nothing wears (Index only): Owned with nothing caught says so, any other says no match.
 local function emptyText(): string
 	local result = indexResult
+	if result and result.filter.scope == "favorites" then
+		return Strings.INDEX_EMPTY_FAVORITES
+	end
 	if result and result.filter.scope == "owned" and result.filter.rarity == nil and result.found == 0 then
 		return Strings.INDEX_EMPTY_OWNED
 	end
@@ -332,6 +338,39 @@ local function fillFeatured(profile: Types.Profile)
 		content.mark = true
 		content.flavour = hintLine(def)
 		content.facts = { jobsText(def), Strings.CODEX_FIRST_CATCH:format(Builder.formatNumber(Tiers.Tiers[tierId].codexScrap)) }
+	end
+	if INDEX and caught then
+		-- The star toggle (Alien Index only): the card's second button. The mirror changes only after the server says ok.
+		local isFavorite = State.IsFavorite(speciesId)
+		content.side = {
+			word = if isFavorite then Strings.INDEX_FAVORITED else Strings.INDEX_FAVORITE,
+			role = if isFavorite then "current" else "select",
+			onTap = function()
+				if favoriteBusy then
+					return
+				end
+				favoriteBusy = true
+				task.spawn(function()
+					local ok, accepted = pcall(function(): boolean
+						local good = Net.func("SetFavorite"):InvokeServer(speciesId, not isFavorite)
+						return good == true
+					end)
+					favoriteBusy = false
+					if ok and accepted and State.Has() then
+						local map: { [string]: boolean } = {}
+						for id in pairs(State.Get().favorites) do
+							map[id] = true
+						end
+						if isFavorite then
+							map[speciesId] = nil
+						else
+							map[speciesId] = true
+						end
+						State.SetFavorites(map)
+					end
+				end)
+			end,
+		}
 	end
 	FeaturedCard.Fill(card, content, nil)
 end
@@ -518,6 +557,24 @@ local function buildCell(parent: ScrollingFrame, index: number): Cell
 	})
 	eventMark.Visible = false
 
+	-- A favourite's star (Alien Index only), the Star Chart's gold four-point star, top-right on the card.
+	local favoriteMark: Frame? = nil
+	if INDEX then
+		local spot = Panels.Featured.Codex.Index.FavoriteMark
+		favoriteMark = Builder.pixelIcon({
+			parent = card,
+			name = "Favorite",
+			key = "StarChart",
+			position = UDim2.fromScale(spot.X, spot.Y),
+			size = UDim2.fromScale(spot.W, spot.W),
+			anchor = Vector2.new(1, 0),
+			zIndex = STAMP_Z,
+		})
+		if favoriteMark then
+			favoriteMark.Visible = false
+		end
+	end
+
 	local cell: Cell = {
 		slot = slot,
 		card = card,
@@ -529,6 +586,7 @@ local function buildCell(parent: ScrollingFrame, index: number): Cell
 		badgeLabel = badgeLabel,
 		stamp = stamp,
 		eventMark = eventMark,
+		favoriteMark = favoriteMark,
 		thumb = thumb,
 		speciesId = "",
 		tier = "Common",
@@ -679,6 +737,9 @@ end
 -- A filter button's word: the value it holds now (a tap moves to the next).
 local function filterText(kind: string, filter: IndexMath.Filter): string
 	if kind == "scope" then
+		if filter.scope == "favorites" then
+			return Strings.INDEX_SCOPE_FAVORITES
+		end
 		return if filter.scope == "owned" then Strings.INDEX_SCOPE_OWNED else Strings.INDEX_SCOPE_ALL
 	elseif kind == "world" then
 		local world = if filter.world then Worlds[filter.world] else nil
@@ -749,6 +810,9 @@ local function refresh()
 		for id, entry in pairs(profile.codex) do
 			owned[id] = entry.count
 		end
+		for _, entry in ipairs(indexEntries) do
+			entry.favorite = State.IsFavorite(entry.id)
+		end
 		if not indexStarted then
 			indexStarted = true
 			indexFilter.world = worldId -- opens on this world; a tap on the world button reaches the others
@@ -783,6 +847,10 @@ local function refresh()
 		tiers[index] = def.tier
 		flags[index] = count > 0
 		fillCell(cell, def, count, now, offset, override)
+		local star = cell.favoriteMark
+		if star then
+			star.Visible = count > 0 and State.IsFavorite(def.id)
+		end
 	end
 	local caughtSet: { [string]: boolean } = {}
 	for id, entry in pairs(profile.codex) do

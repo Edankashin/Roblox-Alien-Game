@@ -892,6 +892,18 @@ local function connectToasts()
 				end)
 			end)
 		end)
+		-- The join-time notice for a ship finished offline or a presentation cut short: asked once, when the profile is in.
+		if State.Has() then
+			ShipCelebration.AskNotice()
+		else
+			local asked = false
+			State.OnChanged("profile", function()
+				if not asked and State.Has() then
+					asked = true
+					ShipCelebration.AskNotice()
+				end
+			end)
+		end
 	end
 	-- A finished ship module raised the alien storage cap (StorageChanged carries `gained` only for that): say by how much.
 	-- Joining, the Storage Bay and the pass change the cap without it; the Aliens screen shows those.

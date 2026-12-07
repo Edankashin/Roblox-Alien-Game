@@ -217,7 +217,8 @@ Panels.Featured = {
 		-- The Alien Index (data/Flags.AlienIndex): a filter row of FilterH under the band at FilterTop (four cycling buttons, FilterGap of the
 		-- row's width between them; 0.105 of an iPhone SE panel is 33 px, grown to the 44 px tap floor by the buttons' hit areas), and the
 		-- card and the grid start under it.
-		Index = { FilterTop = 0.17, FilterH = 0.105, FilterGap = 0.02, SideTop = 0.29, StripTop = 0.29, StripH = 0.15, StripGridTop = 0.445 },
+		Index = { FilterTop = 0.17, FilterH = 0.105, FilterGap = 0.02, SideTop = 0.29, StripTop = 0.29, StripH = 0.15, StripGridTop = 0.445,
+			FavoriteMark = { X = 0.97, Y = 0.04, W = 0.2 } }, -- a favourite's star on its tile, as fractions of the card
 	},
 	-- The side card, top to bottom, as fractions of the card's height (FeaturedMath.SideLayout): the model on its plinth takes what the
 	-- rest leaves, then the tier tag, the name, the flavour line (two lines of 14 px at the narrowest card), up to three fact lines (the

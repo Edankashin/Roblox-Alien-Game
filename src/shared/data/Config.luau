@@ -254,4 +254,5 @@ return {
 	-- "What's on" card (UI/QuestsScreen) and Shared/Countdown
 	WhatsOnRefreshSeconds = 1, -- the card redraws this often while the Quests screen is open, never while it is closed
 	CountdownDaysOnlyFrom = 3, -- a countdown of this many whole days or more drops the hours ("4d", not "4d 7h")
+	FavoriteRatePerSecond = 4, -- SetFavorite calls per player per second (Alien Index stars, Decision B76)
 }

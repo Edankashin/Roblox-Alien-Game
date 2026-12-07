@@ -305,6 +305,8 @@ export type Profile = {
 	gifts: { daysPlayed: number, claimed: { [string]: boolean }, lastPlayDay: number },
 	playtime: PlaytimeProgress, -- today's active play and the playtime gifts claimed (data/Playtime)
 	seen: { [string]: boolean }, -- first-time moments watched (data/Cinematics SeenKeys): the arrival in each world, once per profile
+	favorites: { [string]: boolean }, -- species ids the player starred in the Alien Index (speciesId -> true; only caught species)
+	shipCelebrated: { [string]: boolean }, -- ships whose completion was celebrated or noticed (Shared/ShipCelebrationMath.ShipId -> true)
 	mounts: MountsState, -- the dedicated mount slot (data/Mounts Slot): the mounts earned and the one picked to ride
 	storage: { bayLevel: number }, -- Storage Bay levels bought with Scrap (data/Storage); the alien cap is StorageMath.CapFor over this, the modules finished and the pass
 	spins: { free: number, banked: number, lastFree: number },

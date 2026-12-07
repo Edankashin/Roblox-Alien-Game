@@ -13,6 +13,21 @@ function ShipCelebrationMath.ShipId(worldId: number): string
 	return "ship:" .. tostring(worldId)
 end
 
+-- The receipt (Decision B76, profile.shipCelebrated): which claimed ship the server accepts a "celebrated" acknowledgement for. Only this
+-- place's own ship, and only once it really is complete; anything else (a non-string, another world's id, an unfinished ship) is refused.
+function ShipCelebrationMath.AcceptReceipt(placeWorldId: number, claimed: any, shipComplete: boolean): boolean
+	return type(claimed) == "string" and claimed == ShipCelebrationMath.ShipId(placeWorldId) and shipComplete
+end
+
+-- The ship id to show the one join-time notice for: this place's ship is complete and has no receipt yet. nil when there is nothing to say.
+function ShipCelebrationMath.NoticeShip(placeWorldId: number, shipComplete: boolean, celebrated: { [string]: boolean }): string?
+	local shipId = ShipCelebrationMath.ShipId(placeWorldId)
+	if shipComplete and celebrated[shipId] ~= true then
+		return shipId
+	end
+	return nil
+end
+
 export type Ledger = {
 	Offer: (userId: number, shipId: string) -> boolean,
 	Forget: (userId: number) -> (),

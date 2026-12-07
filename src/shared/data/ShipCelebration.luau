@@ -16,6 +16,7 @@ return {
 	CheerRadius = 40, -- studs from the ship a worker counts as nearby
 	QueueWaitSeconds = 20, -- a celebration blocked by a reveal or capture waits this long, then falls back to a toast
 	QueuePollSeconds = 0.5,
+	ReceiptRatePerSecond = 2, -- ShipCelebrated and ShipNotice calls per player per second (Decision B76)
 	SoundEnabled = true, -- plays Sounds.ModuleComplete (existing asset)
 	DisplayOrder = 44, -- under the notification card (45) and toasts' banners (40 is below): never above a modal
 	HeadlineY = 0.60, -- below the goal plate and the toast stack on every screen (at 0.28 it sat on both on a 667x375 phone; Studio, 2026-12-07)

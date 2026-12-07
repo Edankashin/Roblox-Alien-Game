@@ -1487,7 +1487,11 @@ The moment a player's ship becomes complete the server tells that one player and
 6. `/celebrate` while a catch reveal is open: it waits for the reveal, then plays; held longer than 20 s it becomes a toast.
 7. iPhone SE and iPad in the device emulator: the headline fits on one line, below the goal plate and the toast stack ("Engine Core complete!", "+120 alien storage") and above the thumbstick and the jump button.
 
-Known gaps: nearby workers do not cheer (no Celebrate state exists yet; the hook `cheerNearbyWorkers` is empty); a rejoin after an interrupted presentation shows nothing, and a ship finished while the player was offline does not celebrate (both need a saved receipt, which is Ethan's call: [[Decide-Now]]).
+8. Receipt (Decision B76, saved field `shipCelebrated`, schema v20; not seen in Studio yet). With the flag on, `/complete`, let the presentation finish (or tap to skip), then rejoin the same place: no notice, no presentation. `/celebrate` (the replay) writes no receipt.
+9. Interrupted: `/complete`, leave within a second of the headline appearing (the receipt is written only when the presentation ends), rejoin: one toast "CONGRATULATIONS! SHIP COMPLETE!", no full presentation; rejoin again: nothing.
+10. Offline completion and old profiles: a profile whose ship was already complete before v20 (or one finished while away) gets the toast once on its first join, then never again. With the flag off none of this runs and no `ShipCelebrated` or `ShipNotice` remote exists.
+
+Known gaps: nearby workers do not cheer (no Celebrate state exists yet; the hook `cheerNearbyWorkers` is empty); the receipt and notice (steps 8 to 10) are built and tested headless only.
 
 ## Alien Index (World 1 place; behind `data/Flags.AlienIndex`, off by default)
 The Codex gains a filter row and secret-safe counts (`src/client/UI/CodexScreen.luau`, `Shared/IndexMath`, layout in `data/Panels.luau` `Featured.Codex.Index`). Built 2026-12-06; steps 2 to 8 seen in Studio on 2026-12-07 (default window, iPhone 7 667x375, iPad 9th Generation; pictures in `media/studio/2026-12-07/`): all pass, the filter buttons' hit areas are 44 px tall on the phone. Step 1 (flag off) is covered by the headless suite only.
@@ -1501,4 +1505,8 @@ The Codex gains a filter row and secret-safe counts (`src/client/UI/CodexScreen.
 7. Catch the same species twice: the count does not rise the second time.
 8. iPhone SE and iPad in the device emulator: the row does not clip, every button is tappable, the card and the grid sit clear of it.
 
-Known gaps: no Favourites (needs a saved field, [[Decide-Now]] 58); no animated detail view yet (package feature 4 waits on verified models and rigs); species data, Secrets included, lives in ReplicatedStorage, so a modified client can still read it.
+9. Favourites (Decision B76, saved field `favorites`, schema v20; not seen in Studio yet). Open a caught species: a "Favourite" button on its card (click sound on every tap, 44 px hit area on the phone). Tap it: the word becomes "Favourited" with a check, and a gold star appears at the tile's top-right. Tap again: it clears.
+10. Scope button: All, then Owned, then Favourites, then All. Favourites lists only starred caught species; with none it says "No favourites yet. Open a caught alien and tap Favourite." in the card and over the grid.
+11. Rejoin: the stars are still there. With the flag off no `SetFavorite` or `FavoritesChanged` remote exists. In the command bar, calling `SetFavorite` with an unknown id and with an uncaught Secret's id both answer `false, "NotCaught"`.
+
+Known gaps: no animated detail view yet (package feature 4 waits on verified models and rigs); species data, Secrets included, lives in ReplicatedStorage, so a modified client can still read it.

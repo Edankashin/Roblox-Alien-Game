@@ -34,6 +34,37 @@ describe("Alien Index flag", function()
 	end)
 end)
 
+describe("IndexMath favourites scope", function()
+	local function withFavorites(ids: { string }): { IndexMath.Entry }
+		local mark: { [string]: boolean } = {}
+		for _, id in ipairs(ids) do
+			mark[id] = true
+		end
+		local out: { IndexMath.Entry } = {}
+		for _, entry in ipairs(ENTRIES) do
+			table.insert(out, { id = entry.id, name = entry.name, tier = entry.tier, world = entry.world, favorite = mark[entry.id] == true })
+		end
+		return out
+	end
+	it("lists only caught favourites and keeps the world's denominator", function()
+		local entries = withFavorites({ "Zed", "Cub", "Ace" })
+		local result = IndexMath.Build(entries, { Zed = 1, Ace = 2 }, REACHED, filter({ scope = "favorites" }))
+		expect(joined(result.list)).toEqual("Zed,Ace")
+		expect(result.total).toEqual(4)
+		expect(result.found).toEqual(2)
+	end)
+	it("an uncaught favourite never shows, and an uncaught Secret stays hidden", function()
+		local entries = withFavorites({ "Shade", "Fog" })
+		local result = IndexMath.Build(entries, { Bud = 1 }, REACHED, filter({ scope = "favorites" }))
+		expect(#result.list).toEqual(0)
+		expect(result.total).toEqual(4)
+	end)
+	it("no favourites at all is an empty list", function()
+		local result = IndexMath.Build(withFavorites({}), { Zed = 1 }, REACHED, filter({ scope = "favorites" }))
+		expect(#result.list).toEqual(0)
+	end)
+end)
+
 describe("IndexMath counts", function()
 	it("counts distinct species: a duplicate never raises the count", function()
 		local one = IndexMath.Build(ENTRIES, { Zed = 1 }, REACHED, filter())
@@ -148,7 +179,8 @@ describe("IndexMath cycling", function()
 	end)
 	it("cycles scopes and sorts and wraps", function()
 		expect(IndexMath.NextScope("all")).toEqual("owned")
-		expect(IndexMath.NextScope("owned")).toEqual("all")
+		expect(IndexMath.NextScope("owned")).toEqual("favorites")
+		expect(IndexMath.NextScope("favorites")).toEqual("all")
 		expect(IndexMath.NextSort("rarity")).toEqual("registry")
 	end)
 end)

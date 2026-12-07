@@ -12,8 +12,8 @@ local Tiers = require(script.Parent.data.Tiers)
 
 local IndexMath = {}
 
-export type Entry = { id: string, name: string, tier: string, world: number }
-export type Scope = "all" | "owned"
+export type Entry = { id: string, name: string, tier: string, world: number, favorite: boolean? } -- favorite: the player starred it (profile.favorites); only a caught species counts as a favourite here
+export type Scope = "all" | "owned" | "favorites"
 export type Sort = "registry" | "name" | "rarity"
 -- world: nil = every reached world; rarity: nil = any
 export type Filter = { scope: Scope, world: number?, rarity: string?, sort: Sort }
@@ -26,7 +26,7 @@ export type Result = {
 	filter: Filter, -- the filter as it applies: a world not reached or a rarity not offered falls back to nil
 }
 
-IndexMath.Scopes = { "all", "owned" } :: { Scope }
+IndexMath.Scopes = { "all", "owned", "favorites" } :: { Scope }
 IndexMath.Sorts = { "registry", "name", "rarity" } :: { Sort }
 
 local function isOwned(owned: { [string]: number }, id: string): boolean
@@ -68,7 +68,12 @@ end
 
 -- The next scope and the next sort of their cycling controls: the one after `current`, wrapping to the first.
 function IndexMath.NextScope(current: Scope): Scope
-	return if current == "all" then "owned" else "all"
+	for index, scope in ipairs(IndexMath.Scopes) do
+		if scope == current then
+			return IndexMath.Scopes[index % #IndexMath.Scopes + 1]
+		end
+	end
+	return IndexMath.Scopes[1]
 end
 
 function IndexMath.NextSort(current: Sort): Sort
@@ -142,6 +147,9 @@ function IndexMath.Build(entries: { Entry }, owned: { [string]: number }, reache
 			found += 1
 		end
 		if filter.scope == "owned" and not has then
+			continue
+		end
+		if filter.scope == "favorites" and not (has and entry.favorite == true) then
 			continue
 		end
 		table.insert(scoped, entry)

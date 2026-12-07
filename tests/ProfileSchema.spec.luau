@@ -51,7 +51,7 @@ local shape = {
 		fieldNotes = "table", progress = "table" },
 	gifts = { daysPlayed = "number", claimed = "table", lastPlayDay = "number" },
 	playtime = { day = "number", seconds = "number", claimed = "table" }, storage = { bayLevel = "number" },
-	seen = "table", mounts = { owned = "table" },
+	seen = "table", favorites = "table", shipCelebrated = "table", mounts = { owned = "table" },
 	spins = { free = "number", banked = "number", lastFree = "number" }, luck = { pity = "number" },
 	purchases = "table", shop = { receipts = "table" }, buffs = "table",
 	inventory = { keyMaterials = "table", lures = "table", powerUps = "table", items = "table" },
@@ -80,6 +80,7 @@ local playtimeVersion = seasonVersion + F.one -- v16
 local storageVersion = playtimeVersion + F.one -- v17
 local seenVersion = storageVersion + F.one -- v18
 local mountsVersion = seenVersion + F.one -- v19
+local savedFieldsVersion = mountsVersion + F.one -- v20
 
 -- The seen key of a world's first arrival, spelled the way data/Cinematics names it.
 local function arrivalKey(worldId)
@@ -270,6 +271,35 @@ describe("ProfileSchema", function()
 		same(repaired.mounts.owned, {})
 		expect(repaired.mounts.active).toEqual(nil)
 		same(Schema.template().mounts.owned, {})
+	end)
+	it("v20 adds empty favorites and shipCelebrated, keeps true string flags and drops garbage", function()
+		local old = Schema.template()
+		old.version = mountsVersion
+		old.favorites = nil
+		old.shipCelebrated = nil
+		local profile = Schema.migrate(old)
+		expect(profile.version).toEqual(Schema.SCHEMA_VERSION)
+		same(profile.favorites, {})
+		same(profile.shipCelebrated, {})
+		local saved = { favorites = { Pengoo = true, Gone = false, Odd = "yes", [F.one] = true }, shipCelebrated = { ["ship:1"] = true, ["ship:2"] = F.one } }
+		Schema.migrations[savedFieldsVersion](saved)
+		same(saved.favorites, { Pengoo = true })
+		same(saved.shipCelebrated, { ["ship:1"] = true })
+		local before = clone(saved)
+		Schema.migrations[savedFieldsVersion](saved)
+		same(saved, before)
+		local damaged = { favorites = "no", shipCelebrated = F.one }
+		Schema.migrations[savedFieldsVersion](damaged)
+		same(damaged.favorites, {})
+		same(damaged.shipCelebrated, {})
+	end)
+	it("favorites and shipCelebrated survive a round trip through migrate", function()
+		local saved = Schema.template()
+		saved.favorites.Pengoo = true
+		saved.shipCelebrated["ship:1"] = true
+		local profile = Schema.migrate(clone(saved))
+		same(profile.favorites, { Pengoo = true })
+		same(profile.shipCelebrated, { ["ship:1"] = true })
 	end)
 	it("a new profile has watched nothing", function()
 		same(Schema.template().seen, {})

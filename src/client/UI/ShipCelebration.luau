@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
+local Net = require(Shared:WaitForChild("Net"))
 local Math = require(Shared:WaitForChild("ShipCelebrationMath"))
 local Data = require(Shared:WaitForChild("data"):WaitForChild("ShipCelebration"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
@@ -79,7 +80,20 @@ local function fade(label: TextLabel, to: number)
 	TweenService:Create(label, TweenInfo.new(Data.FadeSeconds), { TextTransparency = to }):Play()
 end
 
-local function run(onDone: () -> ())
+-- Tells the server the player saw this ship's celebration (finished, skipped or fallen back to the toast) so it writes the receipt
+-- (profile.shipCelebrated). A replay (/celebrate) never does. A failed call only means the notice may show once more on a later join.
+local function acknowledge(shipId: string, replay: boolean)
+	if replay then
+		return
+	end
+	task.spawn(function()
+		pcall(function()
+			Net.func("ShipCelebrated"):InvokeServer(shipId)
+		end)
+	end)
+end
+
+local function run(shipId: string, replay: boolean, onDone: () -> ())
 	build()
 	local root, head, line, scale = gui, headline, nextLine, scaler
 	if not (root and head and line and scale) then
@@ -131,7 +145,21 @@ local function run(onDone: () -> ())
 		task.wait(Data.FadeSeconds)
 		root.Enabled = false
 		queue.Finish()
+		acknowledge(shipId, replay)
 		onDone()
+	end)
+end
+
+-- The join-time notice (Decision B76): a ship finished offline, or a presentation that was cut short, gets this one toast and nothing else.
+-- The server wrote the receipt when it answered, so it is said at most once. Asks once; pull, so no push can arrive before the listener.
+function ShipCelebration.AskNotice()
+	task.spawn(function()
+		local ok, shipId = pcall(function(): any
+			return Net.func("ShipNotice"):InvokeServer()
+		end)
+		if ok and type(shipId) == "string" and shipId ~= "" then
+			Toast.Show(Strings.SHIP_COMPLETE_HEADLINE, color(Data.HeadlineColor))
+		end
 	end)
 end
 
@@ -146,12 +174,13 @@ function ShipCelebration.Offer(shipId: string, replay: boolean, blocked: () -> b
 		while true do
 			local id = queue.Take(blocked())
 			if id then
-				run(function() end)
+				run(id, replay, function() end)
 				return
 			end
 			if waited >= Data.QueueWaitSeconds then
 				if queue.Drop() then
 					Toast.Show(Strings.SHIP_COMPLETE_HEADLINE, color(Data.HeadlineColor)) -- the non-blocking fallback
+					acknowledge(shipId, replay)
 				end
 				return
 			end

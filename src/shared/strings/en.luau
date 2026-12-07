@@ -901,6 +901,10 @@ return {
 	CODEX_SELECT = "Tap an alien to read about it",
 	INDEX_SCOPE_ALL = "All", -- the Alien Index's filter row: each button shows its current value and a tap moves to the next
 	INDEX_SCOPE_OWNED = "Owned",
+	INDEX_SCOPE_FAVORITES = "Favourites",
+	INDEX_EMPTY_FAVORITES = "No favourites yet. Open a caught alien and tap Favourite.",
+	INDEX_FAVORITE = "Favourite",
+	INDEX_FAVORITED = "Favourited",
 	INDEX_WORLD_ALL = "All worlds",
 	INDEX_RARITY_ANY = "Any rarity",
 	INDEX_SORT_REGISTRY = "By order",

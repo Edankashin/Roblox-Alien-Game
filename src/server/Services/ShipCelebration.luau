@@ -5,7 +5,10 @@
 -- call OnModulesCompleted with the modules that finished in that commit. A celebration fires only when this call finished
 -- modules AND Shared/Economy.activeModuleIndex is now nil for that world (the same test Launch uses), so partial progress and
 -- alien collection never trigger it. Dedupe is session memory (Shared/ShipCelebrationMath.Ledger, once per player and ship id),
--- not saved: a rejoin after an interrupted presentation shows nothing (a persisted receipt would be needed for that).
+-- not saved. The saved receipt (Decision B76, profile.shipCelebrated) covers the rest: the client acknowledges a presentation that
+-- finished or was skipped (ShipCelebrated), and a join with a complete ship and no receipt (finished offline, or an interrupted
+-- presentation) gets one non-blocking notice (ShipNotice, pulled by the client once its profile is in) and the receipt at once, so it
+-- is said at most once. No reward, no currency. /celebrate (DevReplay) neither writes nor needs a receipt.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +17,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Flags = require(Shared.data.Flags)
 local Economy = require(Shared.Economy)
 local Net = require(Shared.Net)
+local Place = require(Shared.Place)
+local Data = require(Shared.data.ShipCelebration)
 local Math = require(Shared.ShipCelebrationMath)
 local PlayerData = require(script.Parent.PlayerData)
 
@@ -46,11 +51,55 @@ function ShipCelebration.DevReplay(player: Player, worldId: number)
 	Net.event("ShipComplete"):FireClient(player, shipId, worldId, true) -- true: a replay, so the client's seen-before filter lets it through
 end
 
+-- Writes the receipt for this place's ship (the server's own record that the player was told).
+local function writeReceipt(player: Player, shipId: string): boolean
+	return PlayerData.Update(player, function(profile)
+		profile.shipCelebrated[shipId] = true
+	end)
+end
+
+-- ShipCelebrated(shipId) -> ok: the presentation finished or was skipped. Accepted only for this place's ship, and only when it really is
+-- complete (the same test Launch uses).
+local function onCelebrated(player: Player, shipId: any): boolean
+	if not Net.allow(player, "ShipCelebrated", Data.ReceiptRatePerSecond) then
+		return false
+	end
+	local profile = PlayerData.Get(player)
+	if not profile or Place.IsHome() then
+		return false
+	end
+	local worldId = Place.WorldId()
+	if not Math.AcceptReceipt(worldId, shipId, Economy.activeModuleIndex(profile, worldId) == nil) then
+		return false
+	end
+	return writeReceipt(player, shipId :: string)
+end
+
+-- ShipNotice() -> shipId?: the join-time pull. A complete ship with no receipt answers its id once and writes the receipt now.
+local function onNotice(player: Player): string?
+	if not Net.allow(player, "ShipNotice", Data.ReceiptRatePerSecond) then
+		return nil
+	end
+	local profile = PlayerData.Get(player)
+	if not profile or Place.IsHome() then
+		return nil
+	end
+	local worldId = Place.WorldId()
+	local shipId = Math.NoticeShip(worldId, Economy.activeModuleIndex(profile, worldId) == nil, profile.shipCelebrated)
+	if shipId == nil or not writeReceipt(player, shipId) then
+		return nil
+	end
+	ledger.Offer(player.UserId, shipId) -- a live completion this session cannot repeat what the notice just said
+	return shipId
+end
+
 function ShipCelebration.Init()
 	if not Flags.ShipCelebration then
 		return
 	end
 	Net.event("ShipComplete")
+	Net.func("ShipCelebrated").OnServerInvoke = onCelebrated
+	Net.func("ShipNotice").OnServerInvoke = onNotice
 	Players.PlayerRemoving:Connect(function(player: Player)
 		ledger.Forget(player.UserId)
 	end)
