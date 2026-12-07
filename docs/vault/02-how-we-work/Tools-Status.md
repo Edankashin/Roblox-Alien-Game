@@ -111,3 +111,11 @@ Nine references were read (`media/tiktok/NOTES.md`). The three tools Ethan named
 2. "Adopt" is not done until the row says **in use** and someone verified it on the Mac.
 3. Installs that change a Claude session's own setup (plugins, permission rules) are run by Ethan; everything else goes to the Mac session with Ethan's approval in its window.
 4. The coordinator reviews this page at the start of each working block and chases every **decided, not installed** row.
+
+## Added 2026-12-07
+
+| Tool | Source | Decision | State | Next |
+|---|---|---|---|---|
+| Hand-authored cube kit (`tools/voxel/hand/`: `kit.py`, `render_cli.py`, `sheet.py`) with headless Blender 5.2 (`/Applications/Blender.app/Contents/MacOS/Blender -b`) | Ethan, 2026-12-07 (B77: models by Claude and Blender) | Adopt as the model route | **in use**, verified on the Mac 2026-12-07 (Bob r1 to r7 rendered headless, about 20 s a round) | Roll out per alien once the Moop and Zapfinch pilots hold |
+| Studio device simulator from Luau (`StudioDeviceSimulatorService`, the `rbx-device-simulator-lua` skill of the Studio MCP) | the Studio MCP's skill list | Adopt for every phone and tablet check | **in use**, verified on the Mac 2026-12-07 (iPhone 7 and iPad 9th Generation set from `execute_luau` in Edit mode, then Play) | none |
+

@@ -904,7 +904,7 @@ return {
 	INDEX_SCOPE_FAVORITES = "Favourites",
 	INDEX_EMPTY_FAVORITES = "No favourites yet. Open a caught alien and tap Favourite.",
 	INDEX_FAVORITE = "Favourite",
-	INDEX_FAVORITED = "Favourited",
+	INDEX_FAVORITED = "Saved", -- short: the grey "current" face wears the Check before it, and "Favourited" ran under the Check on the strip card (Studio, 2026-12-07)
 	INDEX_WORLD_ALL = "All worlds",
 	INDEX_RARITY_ANY = "Any rarity",
 	INDEX_SORT_REGISTRY = "By order",
