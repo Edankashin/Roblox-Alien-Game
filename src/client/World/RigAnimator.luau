@@ -18,6 +18,12 @@
 -- attached with `always`, outside the ranking. Reduced Motion (Prefs): every clip and the flourish hold still; the blink stays.
 -- When an animated alien's flourish begins, SpeciesFx.Flourish(model, speciesId) plays the species' flourish effects on the same beat
 -- (a model SpeciesFx does not know, like the reveal's, is ignored there), and OnFlourish(callback) hears (model, speciesId) too.
+-- Alien states (behind data/Flags.AlienStates, off: SetState and GetState then answer false and nil and nothing below runs): each attached
+-- model owns one Shared/AlienStateMath machine (data/AlienStates). In `step`, after the root pose of the clips, the state's overlay (a
+-- small hop, squash, nod or turn by the species' locomotion family) is composed onto the root pose, so the parts' own clips keep playing
+-- beneath it. A model outside the animation budget records its state changes and does no overlay work; Reduced Motion holds the overlay
+-- still (the state and its markers carry on). OnMarker(callback) hears (model, speciesId, marker) for Footstep, WorkContact, Signature,
+-- CapturePeak and CaptureEnd. The machine dies with the handle on release.
 -- Perk(model, degrees): the notice (World.Spectacle): every moving part whose name starts with one of data/Spectacle PerkParts
 -- (ears, antennae, crest, tail ...) flares out and back over Spectacle.Look.PerkSeconds on the axis of its own first clip, mirrored
 -- with it, on top of its clips. Nothing under Reduced Motion (the rig holds still there anyway).
@@ -33,6 +39,11 @@ local Rigs = require(Shared:WaitForChild("data"):WaitForChild("Rigs"))
 local Effects = require(Shared:WaitForChild("data"):WaitForChild("Effects"))
 local SpectacleData = require(Shared:WaitForChild("data"):WaitForChild("Spectacle"))
 local RigMath = require(Shared:WaitForChild("RigMath"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local StatesData = require(Shared:WaitForChild("data"):WaitForChild("AlienStates"))
+local AlienStateMath = require(Shared:WaitForChild("AlienStateMath"))
+local Net = require(Shared:WaitForChild("Net"))
+local Players = game:GetService("Players")
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
 
@@ -70,11 +81,16 @@ type Handle = {
 	forcedAt: number?, -- os.clock() when PlayFlourish started a flourish off the timer
 	perkAt: number?, -- os.clock() when Perk started the notice's flare
 	destroying: RBXScriptConnection?,
+	machine: AlienStateMath.Machine?, -- Flags.AlienStates only
+	family: string,
+	offset3: AlienStateMath.Offset, -- the overlay, reused each frame
 }
 
 local handles: { Handle } = {}
 local byModel: { [Model]: Handle } = {}
 local listeners: { (Model, string) -> () } = {}
+local markerListeners: { (Model, string, string) -> () } = {}
+local devConn: RBXScriptConnection? = nil
 local renderConn: RBXScriptConnection? = nil
 local lastRecheck = -math.huge
 local distances: { number } = {}
@@ -289,6 +305,19 @@ local function step(handle: Handle, now: number, still: boolean)
 			end
 		end
 	end
+	local machine = handle.machine
+	if machine then
+		local state, t01 = machine.Current(now)
+		local o = AlienStateMath.Overlay(state, t01, handle.family, handle.offset3)
+		local rise = o.dy * row.height -- studs of height to data studs
+		rootPose.py += rise
+		rootPose.sy *= 1 + o.squash
+		rootPose.sx *= 1 - o.squash * 0.5
+		rootPose.sz *= 1 - o.squash * 0.5
+		rootPose.rx += math.rad(o.pitch)
+		rootPose.rz += math.rad(o.roll)
+		rootPose.ry += math.rad(o.yaw)
+	end
 	local rootCF: CFrame? = if handle.rootMoves then CFrame.identity else nil
 	for _, mover in ipairs(handle.movers) do
 		local pose = mover.pose
@@ -347,6 +376,10 @@ local function recheck()
 			restPose(handle)
 			handle.inFlourish = false
 		end
+		local machine = handle.machine
+		if machine and on and not handle.active then
+			machine.Markers(os.clock()) -- beats that fell while it was off screen are not replayed
+		end
 		handle.active = on
 	end
 end
@@ -360,6 +393,14 @@ local function onRender()
 	local still = Prefs.ReducedMotion()
 	for _, handle in ipairs(handles) do
 		if handle.active and handle.model.Parent then
+			local machine = handle.machine
+			if machine and #markerListeners > 0 then
+				for _, marker in ipairs(machine.Markers(now)) do
+					for _, callback in ipairs(markerListeners) do
+						task.spawn(callback, handle.model, handle.speciesId, marker)
+					end
+				end
+			end
 			step(handle, now, still)
 		end
 	end
@@ -378,6 +419,7 @@ local function release(handle: Handle)
 	if conn then
 		conn:Disconnect()
 	end
+	handle.machine = nil -- the state machine and its pending beats go with the model
 	if handle.model.Parent then
 		restPose(handle)
 	end
@@ -444,7 +486,7 @@ function RigAnimator.Attach(model: Model, speciesId: string, opts: Options?): ()
 	if #movers == 0 and not face then
 		return noop -- an old blockout: none of the rig's parts are there
 	end
-	local rootMoves = #row.root > 0
+	local rootMoves = #row.root > 0 or Flags.AlienStates -- states move the whole body
 	local flourish = row.flourish
 	if flourish then
 		for _, move in ipairs(flourish.moves) do
@@ -483,7 +525,13 @@ function RigAnimator.Attach(model: Model, speciesId: string, opts: Options?): ()
 		forcedAt = nil,
 		perkAt = nil,
 		destroying = nil,
+		machine = nil,
+		family = StatesData.Family[speciesId] or StatesData.DefaultFamily,
+		offset3 = { dy = 0, squash = 0, pitch = 0, roll = 0, yaw = 0 },
 	}
+	if Flags.AlienStates then
+		handle.machine = AlienStateMath.New(handle.family)
+	end
 	if face and rowFace then
 		buildFlipbook(handle, rowFace, face.part)
 	end
@@ -547,6 +595,70 @@ function RigAnimator.Perk(model: Model, degrees: number): boolean
 		handle.perkAt = os.clock()
 	end
 	return any
+end
+
+-- Asks for presentation state `state` on `model` (data/AlienStates). True when the machine took it (priority and interruption rules in
+-- AlienStateMath); false for a model that is not animated, an unknown state, a lower priority than the current one, or the flag off.
+function RigAnimator.SetState(model: Model, state: string): boolean
+	if not Flags.AlienStates then
+		return false
+	end
+	local handle = byModel[model]
+	local machine = handle and handle.machine
+	if not machine then
+		return false
+	end
+	return machine.Request(state, os.clock())
+end
+
+-- The state `model` is in now, or nil (flag off, or the model is not animated).
+function RigAnimator.GetState(model: Model): string?
+	if not Flags.AlienStates then
+		return nil
+	end
+	local handle = byModel[model]
+	local machine = handle and handle.machine
+	if not machine then
+		return nil
+	end
+	return (machine.Current(os.clock()))
+end
+
+-- Calls `callback(model, speciesId, marker)` for each beat (Footstep, WorkContact, Signature, CapturePeak, CaptureEnd) an animated
+-- alien's state crosses. Returns the disconnect. Nothing fires with the flag off.
+function RigAnimator.OnMarker(callback: (Model, string, string) -> ()): () -> ()
+	table.insert(markerListeners, callback)
+	return function()
+		local at = table.find(markerListeners, callback)
+		if at then
+			table.remove(markerListeners, at)
+		end
+	end
+end
+
+-- Dev aid (Studio chat /state <name>; flag on only): every animated alien within StatesData.DevRadius studs of the local character
+-- is asked for the state the server's dev command named. The remote exists only with the flag on and carries no outcome.
+function RigAnimator.StartDev()
+	if not Flags.AlienStates or devConn then
+		return
+	end
+	task.spawn(function()
+		local event = Net.event("DevAlienState")
+		devConn = event.OnClientEvent:Connect(function(state: any)
+			local character = Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if type(state) ~= "string" or not root or not root:IsA("BasePart") then
+				return
+			end
+			for _, handle in ipairs(handles) do
+				local machine = handle.machine
+				if machine and handle.model.Parent and (handle.model:GetPivot().Position - root.Position).Magnitude <= StatesData.DevRadius then
+					machine.Cancel(os.clock()) -- the dev aid shows any state after any other, whatever their priorities
+					machine.Request(state, os.clock())
+				end
+			end
+		end)
+	end)
 end
 
 -- Calls `callback(model, speciesId)` whenever an animated alien's flourish begins (the hook effects hang a burst on). Returns the

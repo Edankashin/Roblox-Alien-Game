@@ -1257,6 +1257,7 @@ local function playCaught(h: Held)
 		return
 	end
 	local model = h.model
+	RigAnimator.SetState(model, "Capture") -- the squash/stretch beat under the spiral (Flags.AlienStates; false and nothing with it off)
 	local start = model:GetPivot()
 	local scale0 = model:GetScale()
 	local made: { Instance } = {}

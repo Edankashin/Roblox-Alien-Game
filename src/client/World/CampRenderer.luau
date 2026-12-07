@@ -50,10 +50,12 @@ local Jobs = require(Shared:WaitForChild("data"):WaitForChild("Jobs"))
 local Modules = require(Shared:WaitForChild("data"):WaitForChild("Modules"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local State = require(script.Parent.Parent:WaitForChild("State"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Models = require(script.Parent:WaitForChild("Models"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
+local RigAnimator = require(script.Parent:WaitForChild("RigAnimator"))
 
 local CampRenderer = {}
 
@@ -535,6 +537,12 @@ local function addWorker(parent: Folder, uid: string, record: Types.AlienRecord,
 		fxTarget = fxTarget,
 		fxCleanup = SpeciesFx.Attach(fxTarget, record.species, def.tier, { scale = band.scale * grown, keepFacing = true }),
 	}
+	if Flags.AlienStates and model then
+		-- Alien states (data/AlienStates): the worker gets its rig (released when the model is destroyed with the worker) and stands in
+		-- Work while it holds its slot. A worker only exists while assigned; a resting alien has no model here and stays Idle by default.
+		RigAnimator.Attach(model, record.species)
+		RigAnimator.SetState(model, "Work")
+	end
 end
 
 -- Workers that still stand where the profile says keep their part (and their bob phase); the rest
@@ -724,6 +732,29 @@ function CampRenderer.OnModuleSnapped(callback: (moduleId: string, part: BasePar
 end
 
 -- World position of the ship (the centre of its landing slab), for the Build button's distance check.
+-- Up to `cap` rendered worker meshes whose pivot is within `radius` studs of `position`, nearest first (the ship-complete cheer).
+-- Nothing is spawned; a worker drawn as a placeholder part has no mesh and is left out.
+function CampRenderer.WorkersNear(position: Vector3, radius: number, cap: number): { Model }
+	local found: { { model: Model, distance: number } } = {}
+	for _, record in pairs(workers) do
+		local model = record.model
+		if model and model.Parent then
+			local distance = (model:GetPivot().Position - position).Magnitude
+			if distance <= radius then
+				table.insert(found, { model = model, distance = distance })
+			end
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.distance < b.distance
+	end)
+	local result: { Model } = {}
+	for i = 1, math.min(cap, #found) do
+		table.insert(result, found[i].model)
+	end
+	return result
+end
+
 function CampRenderer.ShipPosition(): Vector3
 	return shipCentre
 end

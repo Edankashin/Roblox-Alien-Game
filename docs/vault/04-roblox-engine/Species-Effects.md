@@ -64,3 +64,11 @@ All pure parts are tested in `tests/Effects.spec.luau` ("the sound clock").
 - Placeholder parts rolled onto their side (cylinders) keep "up" up for placement, but Breathe's rock needs a model.
 
 Studio check: `docs/TESTING.md` "Species effects". Session notes: [[2026-10-15]].
+
+## Alien states (behind `Flags.AlienStates`, off)
+Logged in [[2026-12-07]]. A presentation state layer over the procedural rigs; there are no bones, Motor6Ds or Animator tracks on aliens, so a state is a small root-motion overlay, not a track.
+- States: Idle, Move, Work, Interact, Inspect, Capture, Celebrate, Rest, each with a priority (Capture 5 > Celebrate 4 > Interact/Inspect 3 > Work 2 > Move/Rest 1 > Idle 0), loop or one-shot, and a return state. A one-shot returning to `Previous` goes back to the loop it interrupted (a cheering worker goes back to Work). `AlienStateMath.New(family)` is the machine (Request, Current, Cancel, Markers); `Overlay` gives dy, squash, pitch, roll, yaw, zero at both ends of a pass so a change never pops.
+- Families (quadruped, biped, hopper, crawler, flyer, swimmer, multilegged, serpentine, anomaly) give each species its own overlay numbers; `data/AlienStates.Family` maps all 35 species (swimmer and serpentine have none yet).
+- Markers: Footstep, WorkContact, Signature, CapturePeak, CaptureEnd, as fractions of one cycle; each fires once per cycle for animated models only.
+- API on `World/RigAnimator`: `SetState(model, state) -> boolean`, `GetState(model) -> string?`, `OnMarker(cb(model, speciesId, marker)) -> disconnect`; all inert with the flag off. Studio `/state <Name>` sets every animated alien within 60 studs.
+- Capture's 0.6 s here is only the squash beat; `data/Spectacle` still owns the catch timing.

@@ -41,6 +41,8 @@ local Types = require(Shared.types.Types)
 local Config = require(Shared.data.Config)
 local Quests = require(Shared.data.Quests)
 local Net = require(Shared.Net)
+local Flags = require(Shared.data.Flags)
+local AlienStatesData = require(Shared.data.AlienStates)
 local Place = require(Shared.Place)
 local Economy = require(Shared.Economy)
 local PlayerData = require(script.Parent.PlayerData)
@@ -1043,6 +1045,21 @@ function Dev.Init()
 	command("celebrate", function(player: Player, _text: string)
 		ShipCelebration.DevReplay(player, Place.WorldId()) -- /celebrate: replay the ship-complete presentation (needs Flags.ShipCelebration)
 	end)
+	if Flags.AlienStates then
+		-- /state <Name>: every animated alien near the player takes that presentation state (client-only effect; needs Flags.AlienStates).
+		-- The remote exists only with the flag on and carries a state name, never an outcome.
+		local event = Net.event("DevAlienState")
+		command("state", function(player: Player, text: string)
+			local word = string.lower(string.match(text, "^%s*/?%a+%s+(%a+)") or "")
+			for name in pairs(AlienStatesData.States) do
+				if string.lower(name) == word then
+					event:FireClient(player, name)
+					return
+				end
+			end
+			print(("[%s] dev: /state <%s>"):format(Config.WorkingTitle, table.concat(AlienStatesData.Order, " | ")))
+		end)
+	end
 	command("outpost", backdateOutpost)
 	command("social", socialCommand)
 	command("lb", leaderboardCommand)

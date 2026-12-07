@@ -1510,3 +1510,13 @@ The Codex gains a filter row and secret-safe counts (`src/client/UI/CodexScreen.
 11. Rejoin: the stars are still there. With the flag off no `SetFavorite` or `FavoritesChanged` remote exists. In the command bar, calling `SetFavorite` with an unknown id and with an uncaught Secret's id both answer `false, "NotCaught"`.
 
 Known gaps: no animated detail view yet (package feature 4 waits on verified models and rigs); species data, Secrets included, lives in ReplicatedStorage, so a modified client can still read it.
+
+## Alien states (behind `data/Flags.AlienStates`, off by default)
+A per-alien presentation state (Idle, Move, Work, Interact, Inspect, Capture, Celebrate, Rest) over the procedural rigs: a small hop, squash, nod or turn by locomotion family, composed onto the rig's root pose (`data/AlienStates`, `src/shared/AlienStateMath.luau`, `World/RigAnimator` SetState/GetState/OnMarker). Cosmetic and client-side; nothing is saved or granted. Built 2026-12-07; not yet seen in Studio.
+1. Flag off (default): the camp, the wilds and a catch look exactly as before; the Output has no new errors and `/state` does not exist.
+2. Set `AlienStates = true` in `src/shared/data/Flags.luau`, press Play. Workers at stations that have a species mesh now play their rig and a gentle Work nod/squash.
+3. `/state Move`, `/state Rest`, `/state Celebrate`, `/state Capture`, `/state Idle` (and Work, Interact, Inspect): every animated alien within 60 studs of you takes that state; a one-shot (Celebrate, Capture, Interact, Inspect) plays once and returns. Compare a Quadruped (Sparkfox), a Hopper (Snowbun) and a Flyer (Buzzlebee): their Move/Celebrate motion should differ.
+4. `/complete` (with `ShipCelebration = true` too): about 1.5 s in, up to `CheerCap` (4) nearest workers within `CheerRadius` (40) of the ship Celebrate, then go back to Work. No new aliens appear.
+5. Settings, Reduced Motion on: the overlays hold still (aliens stand at rest pose); turning it off restores them.
+6. Catch a wild alien: the squash/stretch plays under the existing spiral; its timing, burst and the catch result are unchanged.
+7. Unassign a worker or leave and rejoin; despawn a wild alien by catching it. No errors in the Output and no stuck pose afterwards.

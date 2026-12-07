@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local Net = require(Shared:WaitForChild("Net"))
 local Math = require(Shared:WaitForChild("ShipCelebrationMath"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Data = require(Shared:WaitForChild("data"):WaitForChild("ShipCelebration"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
@@ -22,6 +23,7 @@ local Toast = require(script.Parent.Toast)
 local Prefs = require(script.Parent.Parent.Prefs)
 local Vfx = require(script.Parent.Parent.World.Vfx)
 local CampRenderer = require(script.Parent.Parent.World.CampRenderer)
+local RigAnimator = require(script.Parent.Parent.World.RigAnimator)
 
 local ShipCelebration = {}
 
@@ -72,9 +74,16 @@ local function build()
 	nextLine = line
 end
 
--- Hook for "nearby workers cheer": the species Celebrate state does not exist yet, so this does nothing. When it does, play it on at
--- most `cap` assigned workers within `radius` studs of the ship here.
-local function cheerNearbyWorkers(_cap: number, _radius: number) end
+-- Nearby workers cheer (behind Flags.AlienStates): at most `cap` rendered workers within `radius` studs of the ship play the Celebrate
+-- state, then the machine returns each to the state it was in (Work). Cosmetic and local; nothing is spawned.
+local function cheerNearbyWorkers(cap: number, radius: number)
+	if not Flags.AlienStates then
+		return
+	end
+	for _, model in ipairs(CampRenderer.WorkersNear(CampRenderer.ShipPosition(), radius, cap)) do
+		RigAnimator.SetState(model, "Celebrate")
+	end
+end
 
 local function fade(label: TextLabel, to: number)
 	TweenService:Create(label, TweenInfo.new(Data.FadeSeconds), { TextTransparency = to }):Play()
