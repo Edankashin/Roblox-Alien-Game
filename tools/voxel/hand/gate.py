@@ -54,13 +54,13 @@ def main(alien, cmd, part=None):
         elif comp != 1:
             print(f"REJECTED: the model is {comp} separate pieces; it must be 1")
         elif total > base - MIN_GAIN:
-            print(f"REJECTED: score {total:.4f} is not better than the accepted {base:.4f}  (" + "  ".join(f"{v} {res[v]['score']:.3f}" for v in score.VIEWS) + ")")
+            print(f"REJECTED: score {total:.4f} is not better than the accepted {base:.4f}  (" + "  ".join(f"{v} {res[v]['score']:.3f}" for v in res) + ")")
         else:
             ok = True
             shutil.copy2(os.path.join(pkg, mine), os.path.join(acc, mine))
             log.append({"part": part, "score": total, "pieces": comp})
             json.dump(log, open(logp, "w"), indent=1)
-            print(f"ACCEPTED: {base:.4f} -> {total:.4f}  (" + "  ".join(f"{v} {res[v]['score']:.3f}" for v in score.VIEWS) + ")")
+            print(f"ACCEPTED: {base:.4f} -> {total:.4f}  (" + "  ".join(f"{v} {res[v]['score']:.3f}" for v in res) + ")")
     if cmd == "finish":
         shutil.copy2(os.path.join(acc, mine), os.path.join(pkg, mine))
         print(f"finished '{part}': working file = last accepted version; accepted score {log[-1]['score']:.4f}")

@@ -6,7 +6,9 @@ python3 -I tools/voxel/hand/score.py Pebblet --fit           find where the boar
 The board is cut into cells (measure.py, N = shared.BLOCKS_TALL rows; one cell = one cube). frame.json in the package fixes the
 grid cube where the figure's lowest left front corner sits, so the comparison never slides when the model grows.
 Per cell of each side view: board filled and model empty = 1 error; model filled and board empty = 1; both filled = colour
-distance / 120, capped at 1. A view's score is the errors over the cells either one fills; the total is the mean of four views.
+distance / 120, capped at 1. A view's score is the errors over the cells either one fills; cells inside frame.json's "focus" boxes (the face) count three
+times. The hero picture is scored the same way from the camera in frame.json ("hero": azimuth, elevation; found by --fit) and
+counts as a fifth view; --hero writes media/models-v3/<Alien>/hero_cells.png to look at. The total is the mean.
 Map characters: '.' good, ':' colour a little off, '#' colour wrong, 'X' board has a cube here and the model has none,
 'O' the model has a cube the board has not, ' ' empty in both. Rows are board rows (r00 = top), columns board columns."""
 import sys, os, json, importlib
@@ -43,7 +45,7 @@ def model_view(g, view):
     return np.where(hit, ci, 0), np.where(hit, pi, 0)
 
 
-def compare(g, boards, frame, n):
+def compare(g, boards, frame, n, focus=None, focus_w=3.0):
     """per view: err[r, c] over a canvas that covers the board frame and the whole grid, plus the pieces to draw maps"""
     x0, y0, z0 = frame
     nx, ny, nz = g.n
@@ -72,9 +74,47 @@ def compare(g, boards, frame, n):
         m_occ = ci > 0
         dist = np.sqrt(((b_col - rgb[ci]) ** 2).sum(-1))
         err = np.where(b_occ & m_occ, np.minimum(1.0, dist / 120.0), 0.0) + (b_occ ^ m_occ)
+        wt = np.ones_like(err)
+        for (fc0, fr0, fc1, fr1) in (focus or {}).get(view, []):  # board columns and rows, inclusive: cells that count more (the face)
+            wt[max(0, start + fc0):start + fc1 + 1, max(0, z0 + n - 1 - fr1):z0 + n - fr0] = focus_w
         out[view] = dict(err=err, b_occ=b_occ, m_occ=m_occ, dist=dist, pi=pi, ci=ci, b_col=b_col, start=start,
-                         score=float(err.sum() / max(1, (b_occ | m_occ).sum())))
+                         score=float((err * wt).sum() / max(1, (wt * (b_occ | m_occ)).sum())))
     return out
+
+
+def hero_cells(g, az, el):
+    """flat orthographic picture of the grid from azimuth az (0 = front, negative = towards the alien's -x side) and
+    elevation el, in degrees: colour-index image at about one cell per cube, cropped to the figure"""
+    a, e = np.radians(az), np.radians(el)
+    d = np.array([np.sin(a) * np.cos(e), -np.cos(a) * np.cos(e), np.sin(e)])
+    r = np.array([np.cos(a), np.sin(a), 0.0]); u = np.cross(d, r)
+    xs, ys, zs = np.nonzero(g.surface())
+    P = np.stack([xs, ys, zs], 1) + 0.5
+    U, V, D = P @ r, P @ u, P @ d
+    S = 2
+    px = np.round((U - U.min()) * S).astype(int) + 2; py = np.round((V.max() - V) * S).astype(int) + 2
+    img = np.zeros((py.max() + 5, px.max() + 5), np.int32)
+    ci = g.v[xs, ys, zs]
+    for i in np.argsort(D):
+        img[py[i] - 2:py[i] + 2, px[i] - 2:px[i] + 2] = ci[i]
+    yy, xx = np.nonzero(img)
+    img = img[yy.min():yy.max() + 1, xx.min():xx.max() + 1]
+    return img[::S, ::S]
+
+
+def hero_score(g, alien, az, el):
+    from PIL import Image
+    ci = hero_cells(g, az, el)
+    h, w = ci.shape
+    im = Image.open(f"media/models-v2/{alien}/board1/hero.png").convert("RGBA")
+    im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+    b_occ = np.asarray(im.getchannel("A").resize((w, h), Image.BOX)) > 127
+    b_col = np.asarray(im.convert("RGB").resize((w, h), Image.BOX)).astype(float)
+    rgb = np.array([[255, 255, 255]] + [[c * 255 for c in t] for t in g.rgb], float)
+    m_occ = ci > 0
+    dist = np.sqrt(((b_col - rgb[ci]) ** 2).sum(-1))
+    err = np.where(b_occ & m_occ, np.minimum(1.0, dist / 120.0), 0.0) + (b_occ ^ m_occ)
+    return float(err.sum() / max(1, (b_occ | m_occ).sum())), (ci, b_occ, b_col, err)
 
 
 def components(g):
@@ -108,9 +148,15 @@ def load(alien):
 def evaluate(alien):
     mod, n, boards, fpath = load(alien)
     g = mod.build()
-    frame = json.load(open(fpath))["frame"]
-    res = compare(g, boards, frame, n)
-    return g, n, frame, res, float(np.mean([res[v]["score"] for v in VIEWS])), components(g)
+    cfg = json.load(open(fpath))
+    frame = cfg["frame"]
+    res = compare(g, boards, frame, n, cfg.get("focus"))
+    parts = [res[v]["score"] for v in VIEWS]
+    if "hero" in cfg:  # the hero picture counts as a fifth view
+        hs, _ = hero_score(g, alien, *cfg["hero"])
+        res["hero"] = dict(score=hs)
+        parts += [hs]
+    return g, n, frame, res, float(np.mean(parts)), components(g)
 
 
 def fit(alien):
@@ -126,13 +172,25 @@ def fit(alien):
                 s = float(np.mean([r["score"] for r in compare(g, boards, f, n).values()]))
                 if best is None or s < best[0]:
                     best = (s, f)
-    json.dump({"frame": list(best[1]), "blocks_tall": n}, open(fpath, "w"))
-    print(f"frame {best[1]} score {best[0]:.4f} -> {fpath}")
+    old = json.load(open(fpath)) if os.path.exists(fpath) else {}
+    hb = min(((hero_score(g, alien, az, el)[0], az, el) for az in range(-60, 61, 5) for el in range(0, 41, 5)))
+    old.update({"frame": list(best[1]), "blocks_tall": n, "hero": [hb[1], hb[2]]})
+    json.dump(old, open(fpath, "w"))
+    print(f"frame {best[1]} score {best[0]:.4f}; hero camera az {hb[1]} el {hb[2]} score {hb[0]:.4f} -> {fpath}")
 
 
 def show(alien, part=None):
     g, n, frame, res, total, comp = evaluate(alien)
-    print(f"SCORE {total:.4f}   " + "  ".join(f"{v} {res[v]['score']:.3f}" for v in VIEWS) + f"   connected pieces: {comp}")
+    print(f"SCORE {total:.4f}   " + "  ".join(f"{v} {res[v]['score']:.3f}" for v in res) + f"   connected pieces: {comp}")
+    if "--hero" in sys.argv:
+        from PIL import Image
+        cfg = json.load(open(os.path.join(here, alien.lower(), "frame.json")))
+        _, (ci, b_occ, b_col, err) = hero_score(g, alien, *cfg["hero"])
+        rgbs = np.array([[255, 255, 255]] + [[c * 255 for c in t] for t in g.rgb])
+        tiles = [np.where(b_occ[..., None], b_col, 255), rgbs[ci], np.minimum(err, 1)[..., None] * np.array([255, 0, 0]) + (1 - np.minimum(err, 1)[..., None]) * 230]
+        im = Image.fromarray(np.concatenate(tiles, 1).astype(np.uint8)); im = im.resize((im.width * 10, im.height * 10), Image.NEAREST)
+        out = f"media/models-v3/{alien}/hero_cells.png"; im.save(out)
+        print(f"wrote {out}: board hero in cells, model from the hero camera, error (red)")
     if part is None:
         return
     idx = g.parts.index(part)
