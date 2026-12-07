@@ -223,7 +223,9 @@ def to_blender(grid, name, scale=0.125, glow=(), centre=True):
         r, g, bl = [c ** 2.2 for c in grid.rgb[i]]
         b.inputs["Base Color"].default_value = (r, g, bl, 1)
         b.inputs["Roughness"].default_value = 0.6
-        _grid_lines(m, b, (r, g, bl), scale)
+        le = getattr(grid, "line_every", 1)  # 0: no cube-edge lines (a model built from blocks of several cubes sets its own tone per block)
+        if le:
+            _grid_lines(m, b, (r, g, bl), scale * le)
         if cn in glow:
             b.inputs["Emission Color"].default_value = (r, g, bl, 1)
             b.inputs["Emission Strength"].default_value = 2.0

@@ -19,3 +19,16 @@ Method: count cubes on the board's front figure first and build at that cube siz
 masses, then belt and trim, then the face as sprites, then small parts; one part per moving piece (the board's "Major
 Animation Pivots"). Leave out pedestals, grass, aura and effect geometry. Keep at least three empty cubes of margin on
 every side of the grid (the kit raises if a sprite leaves it).
+
+## Lessons from the Moop and Zapfinch pilots (2026-12-07)
+
+- Measure first. Zoom the board's front and right figures, find the block pitch in pixels from the stepped outline, and write each
+  mass down in blocks (width of every body row, bottom to top) before placing anything. Two workers who built by eye ended 40 percent
+  too fine and with the wrong masses.
+- The boards draw big blocks with details at half a block (eyes, nose, flowers). Build the grid in half-blocks, make every body block
+  2x2x2 cubes with its own tone, set `g.line_every = 2` so the edge lines fall on blocks, and keep the margins even so they line up.
+  `moop.py` is the worked example; `bob.py` is the example for a smooth body at one cube per block.
+- A detail laid on a curved surface goes on row by row: each row flat at that row's outermost cube, backed at most three cubes deep.
+  Projecting every cell on its own breaks the picture on lumps; one flat plate floats or grows long slabs where the body curves away.
+- Thin parts (legs, antennae) drawn with a thin capsule lose every other cube. Check that the model is one connected piece.
+
