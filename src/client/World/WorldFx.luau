@@ -231,7 +231,7 @@ local function setRate(entry: Entry, on: boolean)
 	if row.sort ~= "particles" then
 		return
 	end
-	TweenService:Create(emitter, TweenInfo.new(FxData.FadeSeconds, Enum.EasingStyle.Linear), { Rate = if on then row.rate else 0 }):Play()
+	TweenService:Create(emitter, TweenInfo.new(FxData.FadeSeconds, Enum.EasingStyle.Linear), { Rate = if on then Prefs.ParticleRate(row.rate) else 0 }):Play()
 end
 
 local function setFlies(entry: Entry, on: boolean)

@@ -50,6 +50,8 @@ local Builder = require(script.Parent.Builder)
 local SpeciesThumb = require(script.Parent.SpeciesThumb)
 local FeaturedCard = require(script.Parent.FeaturedCard)
 local AliensScreen = require(script.Parent.AliensScreen)
+local AlienDetail = require(script.Parent.AlienDetail) -- Flags.AlienDetail: inert until Open
+local GalleryScreen = require(script.Parent.GalleryScreen) -- Flags.CollectionGallery: inert until Open
 local WorldCard = require(script.Parent.WorldCard)
 local Screens = require(script.Parent.Screens)
 local State = require(script.Parent.Parent.State)
@@ -163,6 +165,10 @@ local filterButtons: { [string]: Frame } = {}
 local emptyLabel: TextLabel? = nil
 local favoriteBusy = false -- one SetFavorite call at a time
 local FILTER_ORDER = { "scope", "world", "rarity", "sort" }
+local detailHint: TextLabel? = nil -- "Tap to inspect" over the card's picture (Flags.AlienDetail)
+if INDEX and Flags.CollectionGallery then
+	table.insert(FILTER_ORDER, "gallery") -- the fifth button opens the gallery (UI/GalleryScreen)
+end
 if INDEX then
 	for _, def in ipairs(Species.List) do
 		local tier: string = def.tier
@@ -282,6 +288,47 @@ local function hintLine(def: Types.SpeciesDef): string
 	return Strings.CODEX_HINT:format(Builder.text("BIOME_" .. def.biome), Builder.text("COND_PHRASE_" .. def.condition))
 end
 
+-- The detail view's and the gallery's entry (Flags.AlienDetail, Flags.CollectionGallery): the same name, flavour and facts the featured card
+-- shows, for a species the player has caught; nil for any other (an uncaught species or Secret gives the view nothing to show).
+local function detailInfo(id: string): AlienDetail.Info?
+	if not State.Has() then
+		return nil
+	end
+	local def = Species.ById[id]
+	local entry = State.Get().codex[id]
+	if not def or not entry or entry.count <= 0 then
+		return nil
+	end
+	local tierId: string = def.tier
+	local tierWord = Builder.text("TIER_" .. tierId)
+	local function has(key: string): boolean
+		return Builder.text(key) ~= key
+	end
+	return {
+		id = def.id,
+		def = def,
+		name = displayName(def, true),
+		tier = tierId,
+		tierWord = tierWord,
+		flavour = Builder.text(FeaturedMath.FlavourKey(def.id, tierId, has)),
+		facts = caughtFacts(def, entry.count, entry.bestOverlay, tierWord),
+	}
+end
+
+-- The caught species of the Index's current list, in its order: what the detail view's previous and next walk through.
+local function caughtList(): { string }
+	local out: { string } = {}
+	local result = indexResult
+	if result then
+		for _, id in ipairs(result.list) do
+			if detailInfo(id) then
+				table.insert(out, id)
+			end
+		end
+	end
+	return out
+end
+
 -- Fills the featured card from the selected species (a caught one: model, tier, name, flavour, facts and "See in Aliens"; an uncaught
 -- one: its silhouette, the hint and what the first catch pays, no button), or with the prompt when the page has no species.
 local function fillFeatured(profile: Types.Profile)
@@ -373,6 +420,10 @@ local function fillFeatured(profile: Types.Profile)
 		}
 	end
 	FeaturedCard.Fill(card, content, nil)
+	local hint = detailHint
+	if hint then
+		hint.Visible = caught and layoutMode == "side"
+	end
 end
 
 -- Gold ink on the selected tile, the tier's on the other caught ones, grey on the uncaught; then the card follows.
@@ -736,6 +787,9 @@ end
 
 -- A filter button's word: the value it holds now (a tap moves to the next).
 local function filterText(kind: string, filter: IndexMath.Filter): string
+	if kind == "gallery" then
+		return Strings.INDEX_GALLERY
+	end
 	if kind == "scope" then
 		if filter.scope == "favorites" then
 			return Strings.INDEX_SCOPE_FAVORITES
@@ -1030,7 +1084,41 @@ local function build()
 	end)
 
 	-- The featured card (UI.FeaturedCard), built once and refilled on every selection; its model turns while the screen is open.
-	featured = FeaturedCard.Build(body, "Featured", top, true)
+	local card = FeaturedCard.Build(body, "Featured", top, true)
+	featured = card
+	if INDEX and Flags.AlienDetail then
+		-- A tap on a caught species' picture opens the animated detail view (UI/AlienDetail) over this list's caught species.
+		local host = card.host
+		local hint = Builder.label({
+			parent = host,
+			name = "InspectHint",
+			text = Strings.DETAIL_HINT,
+			textSize = Theme.TextSize.Label,
+			position = UDim2.fromScale(0.5, 0.9),
+			size = UDim2.fromScale(0.9, 0.18),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = 5,
+		})
+		hint.Visible = false
+		detailHint = hint
+		local inspect = Instance.new("TextButton")
+		inspect.Name = "Inspect"
+		inspect.AutoButtonColor = false
+		inspect.Text = ""
+		inspect.BorderSizePixel = 0
+		inspect.BackgroundTransparency = 1
+		inspect.Size = UDim2.fromScale(1, 1)
+		inspect.ZIndex = 6
+		inspect.Parent = host
+		inspect.Activated:Connect(function()
+			local id = selected
+			if not id or detailInfo(id) == nil then
+				return -- nothing selected, or not caught: the picture stays inert
+			end
+			Builder.playSound(Sounds.Click)
+			AlienDetail.Open(caughtList(), id, detailInfo)
+		end)
+	end
 	if INDEX then
 		-- The filter row under the band: four cycling buttons (scope, world, rarity, sort), each showing its value; updateFilterRow words
 		-- and places them. The line for a filter that shows nothing stands over the grid's place.
@@ -1044,6 +1132,10 @@ local function build()
 		})
 		local function cycle(kind: string)
 			if not State.Has() then
+				return
+			end
+			if kind == "gallery" then
+				GalleryScreen.Open(detailInfo)
 				return
 			end
 			local result = indexResult
@@ -1148,6 +1240,12 @@ function CodexScreen.Close()
 	if render then
 		render:Disconnect()
 		render = nil
+	end
+	if INDEX and Flags.AlienDetail then
+		AlienDetail.Close() -- the views over the Index go with it
+	end
+	if INDEX and Flags.CollectionGallery then
+		GalleryScreen.Close()
 	end
 	local root, body = gui, panel
 	if root and body then

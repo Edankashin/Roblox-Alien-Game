@@ -6,4 +6,6 @@ return {
 	AlienIndex = false, -- the unified Alien Index: the Codex with a filter row, no tiles for uncaught Secrets and distinct-species progress (shared/IndexMath, UI/CodexScreen)
 	ShipCelebration = false, -- the "SHIP COMPLETE!" presentation (data/ShipCelebration, Services/ShipCelebration, UI/ShipCelebration)
 	AlienStates = false, -- per-alien presentation states over the procedural rigs (data/AlienStates, shared/AlienStateMath, World.RigAnimator.SetState)
+	AlienDetail = false, -- the animated detail view of a caught Index entry (data/Collection, UI/AlienDetail, shared/GalleryMath); needs AlienIndex
+	CollectionGallery = false, -- the favourites gallery opened from the Index (data/Collection, UI/GalleryScreen, shared/GalleryMath); needs AlienIndex
 }

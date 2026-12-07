@@ -116,7 +116,7 @@ end
 -- Tweens the sheet's Rate to `target` over Weather.FadeSeconds.
 local function rampTo(entry: Live, target: number)
 	stopTween(entry)
-	local tween = TweenService:Create(entry.emitter, TweenInfo.new(Weather.FadeSeconds, Enum.EasingStyle.Linear), { Rate = target })
+	local tween = TweenService:Create(entry.emitter, TweenInfo.new(Weather.FadeSeconds, Enum.EasingStyle.Linear), { Rate = Prefs.ParticleRate(target) })
 	entry.tween = tween
 	tween:Play()
 end

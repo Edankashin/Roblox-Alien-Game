@@ -16,6 +16,14 @@ local Order: { SettingDef } = {
 	-- which of the other players' catches announce to this player (data/Notify OthersCatch): Off, Big only (a Rare in chat, an Epic as a toast,
 	-- a Legendary and up as a banner) or All (a Rare as a quiet line too). The Rush, Shower, Warden, Peddler and Server Luck always banner.
 	{ key = "Announcements", kind = "level", levels = { 0, 1, 2 }, levelKeys = { "SETTINGS_Announce_0", "SETTINGS_Announce_1", "SETTINGS_Announce_2" }, default = 1 },
+	-- Comfort settings (docs/TESTING.md "Comfort settings"). Particles: the stored index picks the multiplier every client particle count and rate is
+	-- scaled by (Full, Reduced, Minimal; ComfortMath keeps one particle for an effect that carries meaning). Flashes off: full-screen flashes become a
+	-- faint slow fade (Comfort below), the zone and light flashes are dropped. ScreenShake off: no camera shake. SkipCinematics on: the ship
+	-- celebration and other already-skippable sequences skip themselves (the result is still shown).
+	{ key = "Particles", kind = "level", levels = { 1, 0.5, 0.2 }, levelKeys = { "SETTINGS_Particles_0", "SETTINGS_Particles_1", "SETTINGS_Particles_2" }, default = 0 },
+	{ key = "Flashes", kind = "toggle", default = 1 },
+	{ key = "ScreenShake", kind = "toggle", default = 1 },
+	{ key = "SkipCinematics", kind = "toggle", default = 0 },
 	-- who may visit the home planet (data/Visiting LockOwnerOnly, LockFriends, LockAnyone): the stored index is the value
 	{ key = "HomeLock", kind = "level", levels = { 0, 1, 2 }, levelKeys = { "SETTINGS_HomeLock_0", "SETTINGS_HomeLock_1", "SETTINGS_HomeLock_2" }, default = 1 },
 }
@@ -25,4 +33,17 @@ for _, def in ipairs(Order) do
 	ById[def.key] = def
 end
 
-return { Order = Order, ById = ById }
+-- Numbers of the comfort settings. MeaningfulMinParticles: the fewest particles an effect that carries meaning (a catch result) may
+-- scale down to. Soft*: what a full-screen flash becomes with Flashes off (a faint wash that fades over several seconds: a
+-- transparency, seconds), SoftZoneFlashPeriod the one slow fade of the capture bar's zone flash.
+local Comfort = {
+	MeaningfulMinParticles = 1,
+	SoftFlashStart = 0.9,
+	SoftFlashSeconds = 1.6,
+	SoftWashPeakMin = 0.92,
+	SoftWashRiseSeconds = 0.5,
+	SoftWashSeconds = 1.6,
+	SoftZoneFlashPeriod = 1.2,
+}
+
+return { Order = Order, ById = ById, Comfort = Comfort }

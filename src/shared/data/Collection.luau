@@ -1,0 +1,31 @@
+--!strict
+-- ReplicatedStorage.Shared.data.Collection: layout and limits of the Index's animated detail view (Flags.AlienDetail) and the collection
+-- gallery (Flags.CollectionGallery). Every rectangle is a fraction of its parent; nothing here touches saves, rewards or odds.
+return {
+	-- The detail view: one panel over the Index, the model at left (drag turns it), the facts and buttons at right.
+	Detail = {
+		Panel = { W = 0.86, H = 0.86 },
+		View = { X = 0.03, Y = 0.05, W = 0.55, H = 0.9 },
+		Close = { X = 0.89, Y = 0.03, W = 0.08, H = 0.12 },
+		Name = { X = 0.62, Y = 0.15, W = 0.35, H = 0.1 },
+		Tag = { X = 0.62, Y = 0.26, W = 0.35, H = 0.08 },
+		Flavour = { X = 0.62, Y = 0.35, W = 0.35, H = 0.16 },
+		Facts = { X = 0.62, Y = 0.52, W = 0.35, H = 0.2 },
+		Signature = { X = 0.62, Y = 0.74, W = 0.35, H = 0.11 },
+		Step = { Y = 0.87, H = 0.11, W = 0.17, Gap = 0.01 }, -- previous and next share the right column's foot
+		SpinSpeed = 0.7, -- radians a second while it turns by itself
+		DragRadiansPerPx = 0.012,
+		PopSeconds = 0.5, -- how long the "no signature move" line stays
+	},
+	-- The gallery: the player's favourites as a page of tiles. PerPage is the display's slot count (4 to 6 in the approved scope).
+	Gallery = {
+		PerPage = 6,
+		Columns = 3,
+		Panel = { W = 0.86, H = 0.8 },
+		Grid = { X = 0.03, Y = 0.2, W = 0.94, H = 0.62 },
+		Pager = { Y = 0.86, H = 0.11, W = 0.2 },
+		Close = { X = 0.89, Y = 0.03, W = 0.08, H = 0.12 },
+		Title = { X = 0.03, Y = 0.04, W = 0.8, H = 0.12 },
+		Gap = 0.02,
+	},
+}

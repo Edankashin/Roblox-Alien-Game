@@ -145,7 +145,8 @@ describe("Settings list", function()
 				local _, h = BlockMath.FitPx(PANEL_W, PANEL_H, ASPECT, screen.w, screen.h)
 				local framePx = (ROWS_BOTTOM - ROWS_Y) * h
 				local row, heading = PanelQuiet.SettingsShares(count, #Panels.SettingsSections, Panels.SettingsHeadingWeight, Panels.SettingsGap)
-				local rowPx = row * framePx
+				local plan = PanelQuiet.SettingsPlan(framePx, count, #Panels.SettingsSections + 1, Panels.SettingsHeadingWeight, Panels.SettingsGap, Panels.SettingsMinRowPx, Panels.SettingsFitRowPx) -- the list scrolls on a small window
+				local rowPx = plan.rowPx
 				local cardFace = rowPx * (1 - 2 * INK / (CARD_ROWS + 2 * INK))
 				local control = CONTROL_H * rowPx
 				assert(control <= cardFace, "a control (" .. control .. " px) overflows its card's face (" .. cardFace .. " px)")
@@ -154,7 +155,7 @@ describe("Settings list", function()
 				local text = face * (1 - (2 * INK + 0.5) / (CONTROL_ROWS + 2 * INK))
 				assert(text >= TEXT_MIN - 0.3, "a control's text box is " .. text .. " px")
 				assert(INK * face / (CONTROL_ROWS + 2 * INK) >= 0.95, "a control's ink is under a pixel")
-				assert(heading * framePx >= TEXT_MIN + 2, "a heading is " .. heading * framePx .. " px tall")
+				assert(plan.headingPx >= TEXT_MIN + 2, "a heading is " .. plan.headingPx .. " px tall")
 				assert((HINT_H) * h >= TEXT_MIN, "the hint line is " .. HINT_H * h .. " px")
 				assert(HINT_Y >= ROWS_BOTTOM, "the hint overlaps the rows")
 				assert(HINT_Y + HINT_H <= 1, "the hint leaves the panel")

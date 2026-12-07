@@ -731,3 +731,9 @@ Seen in Studio at 667x375: a headline at 0.28 of the screen sat on the goal plat
 - The ship celebration: headline centred at 0.60, 0.8 wide; the next-action line at 0.71, 0.6 wide (`data/ShipCelebration`). It fits on one line at 667x375, 1080x810 and the desktop window.
 - Check a moment against the busiest instant it can share, not an empty HUD: for a ship completion that is the last module's two toasts and the goal plate.
 - The Alien Index filter row passed the same run on the phone: three faces 120 x 32 px with 44 px hit areas, the card 3 px under them ([[#Filter rows on a phone panel (the Alien Index, 2026-12-06)]]).
+
+**Settings list scrolls (2026-12-07, comfort settings).** With Particles, Screen flashes, Screen shake and Skip cinematics the list has more rows than fit at iPhone SE height, so it is a scrolling frame (`PanelQuiet.SettingsPlan`: a row is never under `Panels.SettingsMinRowPx`, a bar shows only when it scrolls). The "add no seventh row" note above is retired; a new `data/Settings` key shows by itself under the first heading. Explanatory text for a setting goes in the one-line hint at the foot, not in the row.
+
+
+## A view over a view: the Index detail and gallery (2026-12-07)
+A panel that opens over an open screen (the detail view over the Index or the gallery) takes a higher DisplayOrder than its parent (Codex 20, gallery 25, detail 30), closes when its parent closes, and keeps one live model in one ViewportFrame: destroy the clone and release its rig on every step and close. Reduced Motion stops the self-turn only; a drag by hand is the player's own motion and stays. A button for an animation the species lacks says so in a short line instead of doing nothing. Layout numbers live in `data/Collection`.

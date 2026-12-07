@@ -30,6 +30,8 @@ local BlockMath = require(Shared:WaitForChild("BlockMath"))
 local CatchVariants = require(Shared:WaitForChild("data"):WaitForChild("CatchVariants"))
 local SpectacleData = require(Shared:WaitForChild("data"):WaitForChild("Spectacle"))
 local SpectacleMath = require(Shared:WaitForChild("SpectacleMath"))
+local Comfort = require(Shared:WaitForChild("data"):WaitForChild("Settings")).Comfort
+local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Builder = require(script.Parent.Builder)
 
 local CaptureBar = {}
@@ -448,6 +450,9 @@ local function showFeedback(text: string, color: Color3)
 end
 
 local function flashZone()
+	if not Prefs.Flashes() then
+		return -- Flashes off: the bands do not blink white (the hit still reads from the sound, the result and the bar)
+	end
 	local info = TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 2, true)
 	for _, frame in ipairs(goodZone) do
 		TweenService:Create(frame, info, { BackgroundColor3 = Theme.Colors.White }):Play()
@@ -462,7 +467,11 @@ local function flashAlien(hit: Types.HitOutcome?)
 	if not color or count <= 0 then
 		return
 	end
-	local info = TweenInfo.new(SpectacleData.Look.FlashPeriod / 2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, count - 1, true)
+	-- Flashes off: one slow out-and-back fade of the zone colour instead of the quick repeats.
+	local soft = not Prefs.Flashes()
+	local info = if soft
+		then TweenInfo.new(Comfort.SoftZoneFlashPeriod / 2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true)
+		else TweenInfo.new(SpectacleData.Look.FlashPeriod / 2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, count - 1, true)
 	for _, frame in ipairs(goodZone) do
 		TweenService:Create(frame, info, { BackgroundColor3 = color }):Play()
 	end

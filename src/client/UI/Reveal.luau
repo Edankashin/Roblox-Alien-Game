@@ -47,6 +47,7 @@ local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Icons = require(Shared:WaitForChild("data"):WaitForChild("Icons"))
 local RevealData = require(Shared:WaitForChild("data"):WaitForChild("Reveal"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
+local Comfort = require(Shared:WaitForChild("data"):WaitForChild("Settings")).Comfort
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local BadgeFit = require(Shared:WaitForChild("BadgeFit"))
@@ -1258,15 +1259,16 @@ end
 -- The white flash of a Perfect catch: a full-screen frame over everything on the reveal, fading out and
 -- then removed. A plain Frame that is not Active, so it takes no input and the tap that closes still lands.
 local function perfectFlash(root: ScreenGui)
+	local soft = not Prefs.Flashes() -- Flashes off: a faint wash that fades slowly instead of the bright flash
 	local flash = Builder.frame({
 		parent = root,
 		name = "PerfectFlash",
 		color = Theme.Colors.White,
-		transparency = FLASH_START,
+		transparency = if soft then math.max(FLASH_START, Comfort.SoftFlashStart) else FLASH_START,
 		zIndex = FLASH_LAYER,
 	})
 	flash.Active = false
-	local tween = TweenService:Create(flash, TweenInfo.new(Config.VfxPerfectFlashSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
+	local tween = TweenService:Create(flash, TweenInfo.new(if soft then Comfort.SoftFlashSeconds else Config.VfxPerfectFlashSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
 	tween.Completed:Once(function()
 		flash:Destroy()
 	end)
@@ -1839,7 +1841,9 @@ local function starburst(root: ScreenGui, info: RevealInfo, arms: number)
 end
 
 -- The colour wash: the whole screen flashes the tier's colour up to `peak` see-through and fades. Takes no input.
-local function colourWash(root: ScreenGui, color: Color3, peak: number)
+local function colourWash(root: ScreenGui, color: Color3, peakWanted: number)
+	local soft = not Prefs.Flashes() -- Flashes off: a fainter wash that rises and fades slowly (never a sharp pulse)
+	local peak = if soft then math.max(peakWanted, Comfort.SoftWashPeakMin) else peakWanted
 	local wash = Builder.frame({
 		parent = root,
 		name = "Wash",
@@ -1847,9 +1851,9 @@ local function colourWash(root: ScreenGui, color: Color3, peak: number)
 		transparency = 1,
 		zIndex = Z_WASH,
 	})
-	local up = TweenService:Create(wash, TweenInfo.new(RevealData.WashPeakSeconds, Enum.EasingStyle.Linear), { BackgroundTransparency = peak })
+	local up = TweenService:Create(wash, TweenInfo.new(if soft then Comfort.SoftWashRiseSeconds else RevealData.WashPeakSeconds, Enum.EasingStyle.Linear), { BackgroundTransparency = peak })
 	up.Completed:Once(function()
-		local down = TweenService:Create(wash, TweenInfo.new(RevealData.WashSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
+		local down = TweenService:Create(wash, TweenInfo.new(if soft then Comfort.SoftWashSeconds else RevealData.WashSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
 		down.Completed:Once(function()
 			wash:Destroy()
 		end)
@@ -2211,7 +2215,8 @@ local function beginShards()
 	if RevealMath.Ladder(info.tier).Sky then
 		showSky(info, not reducedNow)
 	end
-	if reducedNow then
+	if reducedNow or Prefs.SkipCinematics() then
+		-- (Skip cinematics takes this path too: the shards are the skippable part, the card and what was caught still show.)
 		-- One still frame: the glow full, the word, the static rays or the open iris; no shards, no confetti, no push-in.
 		setGlow(RevealData.GlowTransparencyEnd)
 		ensureRays(info)

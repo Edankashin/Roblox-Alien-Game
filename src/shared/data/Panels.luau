@@ -14,7 +14,7 @@ local Panels = {}
 -- follows the last section. `HeadingWeight` is a heading's height as a share of a row's; `Gap` the space between two items, of the
 -- rows frame.
 Panels.SettingsSections = {
-	{ title = "SETTINGS_SECTION_Sound", keys = { "Ambience", "Music", "Sounds", "ReducedMotion", "Silhouettes", "Announcements" } },
+	{ title = "SETTINGS_SECTION_Sound", keys = { "Ambience", "Music", "Sounds", "ReducedMotion", "Silhouettes", "Announcements", "Particles", "Flashes", "ScreenShake", "SkipCinematics" } },
 	{ title = "SETTINGS_SECTION_Home", keys = { "HomeLock" } },
 } :: { Section }
 Panels.SettingsHeadingWeight = 0.7

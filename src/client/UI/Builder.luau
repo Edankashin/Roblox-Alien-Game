@@ -2167,8 +2167,25 @@ function Builder.pop(target: GuiObject, peak: number?)
 	TweenService:Create(scale, TweenInfo.new(Theme.Tween.Open, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 end
 
--- Horizontal shake around the current position, in Scale units.
+-- Prefs.ScreenShake (the ScreenShake setting, off under Reduced Motion), read lazily like reducedMotion below (Prefs requires Builder);
+-- true when it cannot be read.
+local function shakeAllowed(): boolean
+	local module = script.Parent.Parent:FindFirstChild("Prefs")
+	if not module or not module:IsA("ModuleScript") then
+		return true
+	end
+	local ok, value = pcall(function(): boolean
+		local prefs = require(module) :: any
+		return prefs.ScreenShake() == true
+	end)
+	return not ok or value
+end
+
+-- Horizontal shake around the current position, in Scale units. Skipped when the ScreenShake setting is off or Reduced Motion is on.
 function Builder.shake(target: GuiObject, amount: number?)
+	if not shakeAllowed() then
+		return
+	end
 	local origin = target.Position
 	local dx = amount or 0.012
 	local step = TweenInfo.new(0.04, Enum.EasingStyle.Linear)

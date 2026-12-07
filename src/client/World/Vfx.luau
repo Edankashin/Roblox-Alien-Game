@@ -222,7 +222,7 @@ local function groundPuff(name: string, position: Vector3, pad: Vector3, count: 
 		drag = DUST_DRAG,
 		texture = Icons.Particles.Wisp,
 	})
-	puff:Emit(count)
+	puff:Emit(Prefs.ParticleCount(count))
 	expire(part, DUST_LIFETIME)
 end
 
@@ -264,7 +264,7 @@ local function assembleRing(ground: Vector3, reachX: number, reachZ: number, col
 		texture = Icons.Particles.Ring,
 		orientation = Enum.ParticleOrientation.VelocityPerpendicular,
 	})
-	ring:Emit(1)
+	ring:Emit(Prefs.ParticleCount(1, true))
 	expire(part, lifetime)
 end
 
@@ -337,6 +337,9 @@ end
 -- The white bloom at the target's middle, pulled towards the camera by the target's own size so a solid part does not
 -- hide it. Starts `delay` seconds from now and fades over Config.VfxAssembleFlashSeconds.
 local function assembleFlash(centre: Vector3, half: Vector3, delay: number)
+	if not Prefs.Flashes() then
+		return -- Flashes off: the white bloom is dropped (the ring, blocks and dust stay)
+	end
 	local lifetime = Config.VfxAssembleFlashSeconds
 	local longest = math.max(half.X, half.Y, half.Z) * 2
 	local width = math.max(longest * ASSEMBLE_FLASH_SCALE, ASSEMBLE_FLASH_MIN)
@@ -353,7 +356,7 @@ local function assembleFlash(centre: Vector3, half: Vector3, delay: number)
 	flash.ZOffset = longest / 2
 	task.delay(delay, function()
 		if part.Parent then
-			flash:Emit(1)
+			flash:Emit(Prefs.ParticleCount(1, true))
 		end
 	end)
 	expire(part, delay + lifetime)
@@ -375,7 +378,7 @@ function Vfx.CatchBurst(position: Vector3, color: Color3)
 		spread = Vector2.new(360, 360),
 		texture = Icons.Particles.Sparkle,
 	})
-	burst:Emit(CATCH_COUNT)
+	burst:Emit(Prefs.ParticleCount(CATCH_COUNT, true))
 	local ringSprite = Icons.Particles.Ring
 	if ringSprite ~= 0 then
 		local ring = emitter(part, {
@@ -387,7 +390,7 @@ function Vfx.CatchBurst(position: Vector3, color: Color3)
 			spread = Vector2.zero,
 			texture = ringSprite,
 		})
-		ring:Emit(1)
+		ring:Emit(Prefs.ParticleCount(1, true))
 	end
 	expire(part, lifetime)
 end
@@ -415,8 +418,8 @@ function Vfx.ModuleBurst(position: Vector3, color: Color3)
 		acceleration = MODULE_SPARKLE_RISE,
 		texture = Icons.Particles.Glow,
 	})
-	ring:Emit(MODULE_COUNT)
-	sparkles:Emit(MODULE_SPARKLE_COUNT)
+	ring:Emit(Prefs.ParticleCount(MODULE_COUNT, true))
+	sparkles:Emit(Prefs.ParticleCount(MODULE_SPARKLE_COUNT))
 	expire(part, lifetime)
 end
 
@@ -444,7 +447,7 @@ function Vfx.SetShowerSky(on: boolean)
 			texture = sprite,
 			orientation = if sprite ~= 0 then Enum.ParticleOrientation.VelocityParallel else nil,
 		})
-		streaks.Rate = Config.VfxShowerStreaksPerSecond
+		streaks.Rate = Prefs.ParticleRate(Config.VfxShowerStreaksPerSecond)
 		streaks.Enabled = true
 		showerPart = part
 	elseif current then

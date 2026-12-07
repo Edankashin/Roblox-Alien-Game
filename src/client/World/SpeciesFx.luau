@@ -617,7 +617,7 @@ end
 local function applyRates(handle: Handle)
 	local factor = if handle.near then 1 else Effects.Caps.FarRateScale
 	for _, rig in ipairs(handle.flowing) do
-		rig.emitter.Rate = rig.rate * factor
+		rig.emitter.Rate = Prefs.ParticleRate(rig.rate * factor)
 	end
 end
 
@@ -664,7 +664,10 @@ local function fire(rig: FiredRig, near: boolean)
 	if rig.kind == "Sparkle" and not near then
 		return
 	end
-	local total = EffectsMath.FarCount(rig.count, near)
+	local total = Prefs.ParticleCount(EffectsMath.FarCount(rig.count, near), rig.kind == "Burst" or rig.kind == "RingPulse")
+	if total <= 0 then
+		return
+	end
 	local emitter = rig.emitter
 	if rig.kind == "RingPulse" and total > 1 then
 		emitter:Emit(1)

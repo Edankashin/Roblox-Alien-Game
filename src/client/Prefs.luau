@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Settings = require(Shared:WaitForChild("data"):WaitForChild("Settings"))
+local ComfortMath = require(Shared:WaitForChild("ComfortMath"))
 local State = require(script.Parent:WaitForChild("State"))
 local Builder = require(script.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Ambience = require(script.Parent:WaitForChild("World"):WaitForChild("Ambience"))
@@ -25,6 +26,10 @@ local AMBIENCE_KEY = "Ambience"
 local MUSIC_KEY = "Music"
 local REDUCED_MOTION_KEY = "ReducedMotion"
 local SILHOUETTES_KEY = "Silhouettes"
+local PARTICLES_KEY = "Particles"
+local FLASHES_KEY = "Flashes"
+local SHAKE_KEY = "ScreenShake"
+local SKIP_KEY = "SkipCinematics"
 
 local changed = Instance.new("BindableEvent")
 local started = false
@@ -77,6 +82,36 @@ end
 -- Uncaught species render as dark silhouettes until approached.
 function Prefs.Silhouettes(): boolean
 	return Prefs.Level(SILHOUETTES_KEY) == 1
+end
+
+-- Comfort settings (docs/TESTING.md "Comfort settings"). The Particles multiplier from the player's level (1 Full, less for Reduced and Minimal).
+function Prefs.ParticleScale(): number
+	return Prefs.Multiplier(PARTICLES_KEY)
+end
+
+-- A particle count under the Particles level; `meaningful` effects (a catch result) keep at least Comfort.MeaningfulMinParticles.
+function Prefs.ParticleCount(count: number, meaningful: boolean?): number
+	return ComfortMath.ParticleCount(count, Prefs.ParticleScale(), meaningful == true, Settings.Comfort.MeaningfulMinParticles)
+end
+
+-- A particles-per-second rate under the Particles level.
+function Prefs.ParticleRate(rate: number): number
+	return ComfortMath.ParticleRate(rate, Prefs.ParticleScale())
+end
+
+-- Whether full-screen flashes and bright pulses may play (default on); off swaps them for a slow soft fade or nothing.
+function Prefs.Flashes(): boolean
+	return Prefs.Level(FLASHES_KEY) == 1
+end
+
+-- Whether the camera may shake: the ScreenShake toggle, and never under Reduced Motion.
+function Prefs.ScreenShake(): boolean
+	return Prefs.Level(SHAKE_KEY) == 1 and not Prefs.ReducedMotion()
+end
+
+-- Whether already-skippable presentation sequences skip themselves (default off).
+function Prefs.SkipCinematics(): boolean
+	return Prefs.Level(SKIP_KEY) == 1
 end
 
 -- Runs after every change has been applied: a SettingsChanged push, the profile, the system switch.

@@ -507,7 +507,7 @@ local function buildPresence(record: Record)
 			aura.LockedToPart = true
 			aura.LightEmission = 0.6
 			aura.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.8), NumberSequenceKeypoint.new(0.7, 0.8), NumberSequenceKeypoint.new(1, 1) })
-			aura.Rate = row.aura
+			aura.Rate = Prefs.ParticleRate(row.aura)
 			aura.Enabled = true
 		end
 		if row.trail > 0 then
@@ -515,7 +515,7 @@ local function buildPresence(record: Record)
 			point.Position = Vector3.new(0, -h / 2 + 0.1, 0)
 			point.Parent = host
 			local trail = cellEmitter(point, record.accent, look.FootprintStuds * 1.2, life.trail, 0.2, SPRITE_CELL)
-			trail.Rate = row.trail
+			trail.Rate = Prefs.ParticleRate(row.trail)
 			trail.Acceleration = Vector3.new(0, 0.6, 0)
 			record.trail = trail
 		end
@@ -525,7 +525,7 @@ local function buildPresence(record: Record)
 			local shimmer = cellEmitter(host, color, if starField then 0.12 else h * 0.25, life.shimmer, 0.1, if starField then SPRITE_STAR else SPRITE_PUFF)
 			shimmer.Shape = Enum.ParticleEmitterShape.Box
 			shimmer.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-			shimmer.Rate = row.shimmerRate
+			shimmer.Rate = Prefs.ParticleRate(row.shimmerRate)
 			shimmer.Acceleration = Vector3.new(0, if starField then 0 else 0.4, 0)
 			shimmer.LightEmission = if starField then 1 else 0.2
 			shimmer.Enabled = true
@@ -696,6 +696,9 @@ end
 
 -- A light at the landing that flashes to `peak` and dies away (the Epic's pulse, the star's landing, the shockwave).
 local function flashLight(arrival: Arrival, host: Part, color: Color3, peak: number, range: number)
+	if not Prefs.Flashes() then
+		return -- Flashes off: no light pulse
+	end
 	if peak <= 0 then
 		return
 	end
@@ -717,7 +720,7 @@ local function cellBurst(arrival: Arrival, host: Part, color: Color3, count: num
 	local emitter = cellEmitter(host, color, 0.18, 1, speed, SPRITE_CELL)
 	emitter.Acceleration = Vector3.new(0, -speed, 0)
 	table.insert(arrival.made, emitter)
-	emitter:Emit(count)
+	emitter:Emit(Prefs.ParticleCount(count))
 end
 
 -- The cells of an arrival's shape: `count` cells along a ring of `radius` on the ground (flat), or round a square portal
@@ -1266,7 +1269,7 @@ local function playCaught(h: Held)
 	table.insert(made, burstHost)
 	local burst = cellEmitter(burstHost, h.accent:Lerp(Theme.Colors.White, 0.3), 0.2, 0.9, math.max(h.height * 2.5, 5), SPRITE_CELL)
 	burst.Acceleration = Vector3.new(0, -4, 0)
-	burst:Emit(row.cells)
+	burst:Emit(Prefs.ParticleCount(row.cells, true)) -- the catch result: at least one cell at Minimal
 	if row.shockwave > 0 then
 		shockwave(start.Position, h.accent, row.shockwave, look.ShockwaveReach * h.height, made)
 	end
@@ -1336,7 +1339,7 @@ local function playFled(h: Held)
 	table.insert(made, puffHost)
 	local puff = cellEmitter(puffHost, Theme.Colors.White:Lerp(h.accent, 0.2), h.height * 0.35, 0.8, 2, SPRITE_PUFF)
 	puff.Acceleration = Vector3.new(0, 1, 0)
-	puff:Emit(8)
+	puff:Emit(Prefs.ParticleCount(8))
 	task.delay(1.2, function()
 		destroyAll(made)
 	end)

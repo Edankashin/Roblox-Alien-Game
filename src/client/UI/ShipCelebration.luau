@@ -109,7 +109,8 @@ local function run(shipId: string, replay: boolean, onDone: () -> ())
 		onDone()
 		return
 	end
-	local reduced = Prefs.ReducedMotion()
+	-- Skip cinematics: the Reduced Motion banner path (a still headline and the next line, no burst, no cheer wait), the same text as a toast.
+	local reduced = Prefs.ReducedMotion() or Prefs.SkipCinematics()
 	skipRequested = false
 	root.Enabled = true
 	if Data.SoundEnabled then

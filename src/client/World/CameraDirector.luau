@@ -500,7 +500,7 @@ function CameraDirector.CrashLanding(onDone: (() -> ())?)
 		if not glide(mine, cam, seatCFrame, seconds, Enum.EasingDirection.In) then
 			return
 		end
-		if not reduced then
+		if not reduced and Prefs.ScreenShake() then
 			shake(mine, cam, seatCFrame, CRASH_SHAKE_SECONDS, Config.CrashShakeStuds)
 			if generation ~= mine then
 				return
@@ -516,7 +516,7 @@ end
 -- opening the catch bar) and false when nothing happened: reduced motion (the shake is skipped, as at the crash
 -- touchdown), another sequence running, no camera, or nothing to shake.
 function CameraDirector.Rumble(seconds: number, studs: number): boolean
-	if busy or reducedMotion() or seconds <= 0 or studs <= 0 then
+	if busy or reducedMotion() or not Prefs.ScreenShake() or seconds <= 0 or studs <= 0 then
 		return false
 	end
 	local cam = currentCamera()

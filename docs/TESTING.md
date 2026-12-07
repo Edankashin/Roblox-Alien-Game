@@ -1520,3 +1520,33 @@ A per-alien presentation state (Idle, Move, Work, Interact, Inspect, Capture, Ce
 5. Settings, Reduced Motion on: the overlays hold still (aliens stand at rest pose); turning it off restores them.
 6. Catch a wild alien: the squash/stretch plays under the existing spiral; its timing, burst and the catch result are unchanged.
 7. Unassign a worker or leave and rejoin; despawn a wild alien by catching it. No errors in the Output and no stuck pose afterwards.
+
+## Comfort settings (Settings screen; saved per player, no flag)
+Four settings sit at the end of the Settings list (it scrolls on a phone). They change presentation only, never outcomes. No schema bump: a profile without the keys reads the data defaults.
+1. **Particles.** Settings, Particles: Full (default), Reduced, Minimal. Throw a catch and watch the burst: Reduced is about half the sparkles, Minimal about a fifth but the catch burst and ring still show at least one. Stand near a wild alien with an effect (Epic or better) and see the flowing particles thin out; look at the weather sheets and ambient world particles (they re-ramp when the weather or area changes).
+2. **Screen flashes.** Turn it off. Land a Perfect catch: no white flash, a faint slow fade instead. Open a reveal of an Epic or better: the colour wash is a pale slow fade, not a pulse. Capture bar: a hit no longer blinks the zone white, and the alien-colour flash is one slow fade. Build a station or module: no white bloom. An Epic arrival drops no light pulse. Turn it back on: all of that returns.
+3. **Screen shake.** Turn it off. Crash-land on a fresh planet (the touchdown no longer shakes); start a Legendary catch (the rumble does not shake and the bar opens at once); miss on the capture bar (the bar does not wiggle). Reduced Motion on keeps all of those still, as before.
+4. **Skip cinematics.** Turn it on. Finish a ship (needs `Flags.ShipCelebration`): the celebration shows as the still banner (headline and next line), no cheer, no burst. Reveal an alien that reaches the Shards phase: it goes straight to the card (egg taps stay); the species, rarity and Scrap still show. Turn it off: the full sequences return.
+5. Reopen the game: the four values are kept. Check the Settings screen at iPhone SE and iPad sizes: rows readable, the list scrolls.
+
+## Index detail view and collection gallery (flags `AlienDetail`, `CollectionGallery`)
+
+Both need `Flags.AlienIndex = true` (they extend the Index). Built 2026-12-07, headless-checked only (`tests/GalleryMath.spec.luau`); the Studio steps below are not yet run.
+
+**Detail view (`Flags.AlienDetail`, `src/client/UI/AlienDetail.luau`)**
+1. Flag off (default): the Index looks and behaves as before; tapping the card's picture does nothing; no "Tap to inspect" line; no `AlienDetail` ScreenGui appears in PlayerGui.
+2. Set `AlienDetail = true` (with `AlienIndex = true`), Play, catch or grant a species, open the Codex, select a caught species: "Tap to inspect" shows over its picture (side layout). Tap the picture: a panel opens with the model on its plinth turning slowly and playing its idle, the name, tier tag, flavour, facts, Signature, `<` `>` and a red X. Tap sound plays on every button.
+3. Drag across the model: it turns by hand and the player does not move. Signature plays the flourish on a species that has one; on a Common or Uncommon the line "No signature move yet" shows briefly. `<` `>` walk the caught species of the current Index list (wraps), one model alive at a time (Explorer: the viewport holds exactly one model; mash `>` and it stays one).
+4. Close with the X or by tapping the dim: the model is gone from the viewport (check no clone remains), the idle stops. Close the Codex with the detail open: both go.
+5. Does not leak: select an uncaught species (silhouette) or find that an uncaught Secret has no tile: tapping the picture opens nothing and there is no "Tap to inspect" line.
+6. Reduced Motion on (Settings): the model holds still on open and on `>`; dragging still turns it.
+7. Phone: Studio device emulator iPhone SE (667x375) and iPad (1024x768): text readable, buttons at least 44 px to tap (hit areas), nothing overlaps; on the phone the strip layout has no hint line, so open the detail by tapping the picture.
+
+**Gallery (`Flags.CollectionGallery`, `src/client/UI/GalleryScreen.luau`)**
+1. Flag off: the Index filter row has four buttons, as before.
+2. Set `CollectionGallery = true` (with `AlienIndex = true`): a fifth "Gallery" button ends the filter row. Tap it with no favourites: panel "My favourites" with "No favourites yet..." and "1 / 1".
+3. Favourite two or three caught species in the Index (card button "Favourite"), open Gallery: a page of still tiles, registry order, tier-coloured ink, names. Unfavouriting (reopen the Index, toggle, reopen Gallery) removes the tile. More than six favourites: `<` `>` page, the count reads "1 / 2".
+4. With `AlienDetail` also on, tap a tile: the detail view opens over the gallery, `<` `>` step through all favourites. With it off, a tap only pops the tile.
+5. Does not leak: favourite a species, then it only lists while caught; an uncaught Secret never appears (set favorites by hand in the debug profile if needed: the tile still does not show).
+6. Close with X or dim: no models remain in the tiles. Reduced Motion: tiles are still pictures either way.
+7. Phone and iPad as above.
