@@ -1258,7 +1258,7 @@ function EconomyService.Init()
 			pushRate(player, profile)
 		end
 	end)
-	for _, name in ipairs({ "ScrapChanged", "RateChanged", "ModulesChanged", "InventoryChanged", "ModuleCompleted", "Announcement", "AlienGranted", "AlienGrew", "StorageChanged" }) do
+	for _, name in ipairs({ "ScrapChanged", "CodexChanged", "RateChanged", "ModulesChanged", "InventoryChanged", "ModuleCompleted", "Announcement", "AlienGranted", "AlienGrew", "StorageChanged" }) do
 		Net.event(name)
 	end
 	Net.func("ModulePay").OnServerInvoke = onModulePay

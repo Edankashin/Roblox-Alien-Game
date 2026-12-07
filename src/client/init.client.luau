@@ -886,8 +886,8 @@ local function connectToasts()
 	-- The ship is complete (server-observed, behind data/Flags.ShipCelebration: the event exists only with the flag on).
 	if Flags.ShipCelebration then
 		task.spawn(function()
-			Net.event("ShipComplete").OnClientEvent:Connect(function(shipId: string, _worldId: number)
-				ShipCelebration.Offer(shipId, function(): boolean
+			Net.event("ShipComplete").OnClientEvent:Connect(function(shipId: string, _worldId: number, replay: boolean?)
+				ShipCelebration.Offer(shipId, replay == true, function(): boolean
 					return quietMoment() or LaunchSequence.IsPlaying()
 				end)
 			end)

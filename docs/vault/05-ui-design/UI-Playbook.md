@@ -722,3 +722,12 @@ Checked in Studio's device emulator at iPhone SE (666 x 374) and Galaxy A16 (685
 - A control with a single possible value is hidden, not greyed. A value that would reveal something hidden (a Secret tier, an unreached world) is never offered.
 - A filter that leaves nothing shows a keyed line over the grid and in the card, never an empty pane; a filter that removes the selected tile moves the selection to the first one left.
 - Not yet seen in Studio (TESTING "Alien Index").
+
+## Moment text over the world stands in the lower middle (the ship celebration, 2026-12-07)
+
+Seen in Studio at 667x375: a headline at 0.28 of the screen sat on the goal plate (two lines tall on a phone) and on the toast stack, which reaches about 0.46 of the screen when a module completes ("Engine Core complete!", "+120 alien storage"). The top half of a phone belongs to the compass, the goal plate, the banner slot and the toasts.
+
+- A full-width line of outlined text over the world (a congratulation, a milestone) stands between **0.55 and 0.75** of the screen: under the toast stack, above the thumbstick and the jump button (both below 0.75, outside the middle 0.6 of the width).
+- The ship celebration: headline centred at 0.60, 0.8 wide; the next-action line at 0.71, 0.6 wide (`data/ShipCelebration`). It fits on one line at 667x375, 1080x810 and the desktop window.
+- Check a moment against the busiest instant it can share, not an empty HUD: for a ship completion that is the last module's two toasts and the goal plate.
+- The Alien Index filter row passed the same run on the phone: three faces 120 x 32 px with 44 px hit areas, the card 3 px under them ([[#Filter rows on a phone panel (the Alien Index, 2026-12-06)]]).

@@ -135,9 +135,10 @@ local function run(onDone: () -> ())
 	end)
 end
 
--- The server said the ship is complete. `blocked` is true while a capture or reveal is on screen.
-function ShipCelebration.Offer(shipId: string, blocked: () -> boolean)
-	if not queue.Offer(shipId) then
+-- The server said the ship is complete. `blocked` is true while a capture or reveal is on screen. `replay` is the asked-for
+-- second showing (Dev /celebrate today): it plays although this ship was shown before.
+function ShipCelebration.Offer(shipId: string, replay: boolean, blocked: () -> boolean)
+	if not queue.Offer(shipId, replay) then
 		return
 	end
 	task.spawn(function()

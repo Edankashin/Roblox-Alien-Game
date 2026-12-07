@@ -67,7 +67,7 @@ function ShipCelebrationMath.Phase(t: number, timeline: Timeline, reduced: boole
 end
 
 export type Queue = {
-	Offer: (shipId: string) -> boolean, -- true when accepted (waiting or about to play); false for a duplicate
+	Offer: (shipId: string, replay: boolean?) -> boolean, -- true when accepted (waiting or about to play); false for a duplicate. A replay (asked for on purpose) passes the seen-before test, never the one-at-a-time test
 	Take: (blocked: boolean) -> string?, -- the ship to start now, if idle, not blocked and one waits
 	Finish: () -> (),
 	Drop: () -> string?, -- gives up the waiting ship (the toast fallback)
@@ -79,8 +79,8 @@ function ShipCelebrationMath.Queue(): Queue
 	local playing: string? = nil
 	local pending: string? = nil
 	local queue: Queue = {
-		Offer = function(shipId)
-			if seen[shipId] then
+		Offer = function(shipId, replay)
+			if seen[shipId] and not (replay and playing ~= shipId) then
 				return false
 			end
 			if pending ~= nil then

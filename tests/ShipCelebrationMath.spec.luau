@@ -56,6 +56,17 @@ describe("ShipCelebrationMath", function()
 		q.Finish()
 		expect(q.Take(false)).toEqual("ship:3")
 	end)
+	it("queue plays an asked-for replay, never over itself", function()
+		local q = Math.Queue()
+		q.Offer("ship:1")
+		expect(q.Take(false)).toEqual("ship:1")
+		expect(q.Offer("ship:1", true)).toEqual(false) -- still playing
+		q.Finish()
+		expect(q.Offer("ship:1")).toEqual(false) -- a late duplicate packet
+		expect(q.Offer("ship:1", true)).toEqual(true)
+		expect(q.Offer("ship:1", true)).toEqual(false) -- one waiting slot
+		expect(q.Take(false)).toEqual("ship:1")
+	end)
 	it("queue drop gives up the waiting ship", function()
 		local q = Math.Queue()
 		q.Offer("ship:1")

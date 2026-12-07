@@ -1477,26 +1477,26 @@ The Quests screen opens on a card that lists the next timed things with a countd
 Known gaps in this milestone: no icons on the lines (no room beside the sentences at phone size, and only the Shower and Peddler icons exist); the weekly drop yields its line to a running season (the HUD banner does the same); the season line reads "Haunted Nebula: 16d left" because "ends in" is too long for a long name; a Dev-forced shower is not foreseen by the Catch Rush's count (the next round after it may then be passed over by the live clock only).
 
 ## Ship celebration (World 1 place; behind `data/Flags.ShipCelebration`, off by default)
-The moment a player's ship becomes complete the server tells that one player and the client plays a short, skippable congratulation (`src/server/Services/ShipCelebration.luau`, `src/client/UI/ShipCelebration.luau`, timings in `src/shared/data/ShipCelebration.luau`). It grants nothing and saves nothing. Built 2026-12-06, nothing seen in Studio yet.
+The moment a player's ship becomes complete the server tells that one player and the client plays a short, skippable congratulation (`src/server/Services/ShipCelebration.luau`, `src/client/UI/ShipCelebration.luau`, timings in `src/shared/data/ShipCelebration.luau`). It grants nothing and saves nothing. Built 2026-12-06; steps 1 to 5 and 7 seen in Studio on 2026-12-07 (default window, iPhone 7 667x375, iPad 9th Generation; pictures in `media/studio/2026-12-07/`), with two fixes made there: `/celebrate` never replayed (the client's seen-before filter dropped it; a replay now carries a flag), and the headline sat on the goal plate and the toasts on the phone (it now stands at 0.60 of the screen, the next line at 0.71). Step 6 is not run yet.
 
 1. Flag off (the default). Press Play, `/complete`: nothing new happens; no `ShipComplete` remote exists.
-2. Set `ShipCelebration = true` in `src/shared/data/Flags.luau`, press Play, `/complete` (or finish the last module for real): the headline "CONGRATULATIONS! SHIP COMPLETE!" after about 1.5 s, a burst at the ship, the next-action line at about 2.8 s, gone near 3.8 s. Walking and tapping stay enabled throughout; the camera does not move.
+2. Set `ShipCelebration = true` in `src/shared/data/Flags.luau`, press Play, `/complete` (or finish the last module for real): the headline "CONGRATULATIONS! SHIP COMPLETE!" in the lower middle of the screen after about 1.5 s, a burst at the ship, the next-action line at about 2.8 s, gone near 3.8 s. Walking and tapping stay enabled throughout; the camera does not move.
 3. Tap or press any key during it: it ends at once.
 4. `/complete` a second time: nothing. `/celebrate`: it replays.
 5. Reduced Motion on in Settings, `/celebrate`: only the banner with a gentle pulse.
 6. `/celebrate` while a catch reveal is open: it waits for the reveal, then plays; held longer than 20 s it becomes a toast.
-7. iPhone SE and iPad in the device emulator: the headline fits on one or two lines, clear of Roblox's top bar.
+7. iPhone SE and iPad in the device emulator: the headline fits on one line, below the goal plate and the toast stack ("Engine Core complete!", "+120 alien storage") and above the thumbstick and the jump button.
 
 Known gaps: nearby workers do not cheer (no Celebrate state exists yet; the hook `cheerNearbyWorkers` is empty); a rejoin after an interrupted presentation shows nothing, and a ship finished while the player was offline does not celebrate (both need a saved receipt, which is Ethan's call: [[Decide-Now]]).
 
 ## Alien Index (World 1 place; behind `data/Flags.AlienIndex`, off by default)
-The Codex gains a filter row and secret-safe counts (`src/client/UI/CodexScreen.luau`, `Shared/IndexMath`, layout in `data/Panels.luau` `Featured.Codex.Index`). Built 2026-12-06, nothing seen in Studio yet.
+The Codex gains a filter row and secret-safe counts (`src/client/UI/CodexScreen.luau`, `Shared/IndexMath`, layout in `data/Panels.luau` `Featured.Codex.Index`). Built 2026-12-06; steps 2 to 8 seen in Studio on 2026-12-07 (default window, iPhone 7 667x375, iPad 9th Generation; pictures in `media/studio/2026-12-07/`): all pass, the filter buttons' hit areas are 44 px tall on the phone. Step 1 (flag off) is covered by the headless suite only.
 
 1. Flag off (the default): the Codex looks and behaves as before.
 2. Set `AlienIndex = true` in `src/shared/data/Flags.luau`, press Play, open the Codex: a row of cycling buttons under the band (All or Owned, the world, the rarity, the sort), starting on your current world; the header's first pill reads "Species caught n / m".
 3. Tap each button: each clicks, changes its word and changes the grid. The world button is absent while only one reached world has species; worlds you have not reached are never offered.
 4. Owned with nothing caught: "Nothing caught here yet..." over the grid and in the card, never an empty pane.
-5. No "???" Secret tile anywhere and no "Secret" rarity value. Catch a Secret (`/give` it): its tile appears and both numbers rise by one.
+5. No "???" Secret tile anywhere and no "Secret" rarity value. Catch a Secret (`/dupes Panpipe 1`): its tile appears and both numbers rise by one.
 6. Select a tile, then filter it out: the selection moves to the first tile left.
 7. Catch the same species twice: the count does not rise the second time.
 8. iPhone SE and iPad in the device emulator: the row does not clip, every button is tappable, the card and the grid sit clear of it.

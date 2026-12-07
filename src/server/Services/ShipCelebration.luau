@@ -43,7 +43,7 @@ function ShipCelebration.DevReplay(player: Player, worldId: number)
 	local shipId = Math.ShipId(worldId)
 	ledger.Reset(player.UserId, shipId)
 	ledger.Offer(player.UserId, shipId)
-	Net.event("ShipComplete"):FireClient(player, shipId, worldId)
+	Net.event("ShipComplete"):FireClient(player, shipId, worldId, true) -- true: a replay, so the client's seen-before filter lets it through
 end
 
 function ShipCelebration.Init()

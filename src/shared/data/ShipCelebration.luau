@@ -18,8 +18,8 @@ return {
 	QueuePollSeconds = 0.5,
 	SoundEnabled = true, -- plays Sounds.ModuleComplete (existing asset)
 	DisplayOrder = 44, -- under the notification card (45) and toasts' banners (40 is below): never above a modal
-	HeadlineY = 0.28,
-	NextY = 0.38,
+	HeadlineY = 0.60, -- below the goal plate and the toast stack on every screen (at 0.28 it sat on both on a 667x375 phone; Studio, 2026-12-07)
+	NextY = 0.71, -- above the thumbstick and jump button
 	HeadlineSize = 54,
 	NextSize = 26,
 	HeadlineWidth = 0.8,
