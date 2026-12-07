@@ -1,0 +1,52 @@
+[
+ {
+  "part": "init",
+  "score": 0.37117160239508373,
+  "pieces": 1
+ },
+ {
+  "part": "body",
+  "score": 0.35827214214569486,
+  "pieces": 1
+ },
+ {
+  "part": "body",
+  "score": 0.3573429335144501,
+  "pieces": 1
+ },
+ {
+  "part": "eye",
+  "score": 0.35662054146675304,
+  "pieces": 1
+ },
+ {
+  "part": "eye",
+  "score": 0.3549217609194387,
+  "pieces": 1
+ },
+ {
+  "part": "brow",
+  "score": 0.35404816696657826,
+  "pieces": 1
+ },
+ {
+  "part": "mouth",
+  "score": 0.3534425923209424,
+  "pieces": 1
+ },
+ {
+  "part": "cheek_l",
+  "score": 0.3521056353943911,
+  "pieces": 1
+ },
+ {
+  "part": "stone_high",
+  "score": 0.3515289659167486,
+  "pieces": 1
+ },
+ {
+  "part": "emblem",
+  "score": 0.3509966004795501,
+  "pieces": 1
+ }
+]

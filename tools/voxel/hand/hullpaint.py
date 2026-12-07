@@ -1,0 +1,224 @@
+"""Shape from the board's outlines, colour from the board's cells, relief by hand.
+python3 -I tools/voxel/hand/hullpaint.py Pebblet      reads tools/voxel/hand/pebblet/recipe.py, writes pebblet/grid.npz, frame.json
+Steps (one cube = one board cell, N = recipe BLOCKS_TALL rows):
+1. Base solid: for every row, the front figure gives the width and the right figure the depth; the row is filled as a rounded
+   box (superellipse, recipe ROUND) between them. A row with several long runs (legs) is filled run by run. Short runs and
+   whatever recipe TRIM cuts off (an eye or tongue sticking out) are left out of the base.
+2. Relief: recipe RELIEF items push the cells of a view outward by a few cubes (an eye bulge, a tongue, pebbles, moss), chosen by
+   a box of board columns and rows and, if wanted, a colour test; nothing is pushed outside the outlines of the four views.
+   recipe PIXELS corrects single board cells by hand first (a brow arch the cell grid blurred, a mouth corner).
+3. Paint: every surface cube takes the colour of the board cell it faces (the view its surface normal points at, among the
+   views that really see it); relief cubes keep the colour of the cell that raised them; cubes no side view sees (tops) take
+   the colour of the nearest painted cube. Colours are quantised to recipe COLOURS tones.
+Parts: recipe PARTS maps a part name to colour tests or boxes; everything else is "body"."""
+import sys, os, json, importlib
+import numpy as np
+
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+import kit, score
+
+VIEWS = ("front", "right", "back", "left")
+DIRS = {"front": (0, -1, 0), "right": (1, 0, 0), "back": (0, 1, 0), "left": (-1, 0, 0)}
+M = 5  # empty cubes around the figure's frame
+
+
+def runs(row):
+    out, start = [], None
+    for i, f in enumerate(list(row) + [False]):
+        if f and start is None:
+            start = i
+        elif not f and start is not None:
+            out.append((start, i - 1)); start = None
+    return out
+
+
+def main_runs(row, limb=0.4):
+    rs = runs(row)
+    if not rs:
+        return []
+    longest = max(b - a + 1 for a, b in rs)
+    return [(a, b) for a, b in rs if (b - a + 1) >= limb * longest]
+
+
+class Maps:
+    """the four board cell maps laid into grid coordinates: occ[view][col, z], col[view][col, z, 3]; and the view column of a cube"""
+    def __init__(self, alien, n, pixels=()):
+        ms = score._measure()
+        self.cells = {v: ms["cells"](alien, v, n) for v in VIEWS}
+        for (v, r, k, hx) in pixels:  # hand corrections to the board cells: (view, row, col, "#RRGGBB" or None to empty the cell)
+            self.cells[v][0][r, k] = hx is not None
+            if hx:
+                self.cells[v][1][r, k] = [int(hx[i:i + 2], 16) for i in (1, 3, 5)]
+        self.quantise = ms["quantise"]
+        self.n = n
+        self.W, self.D = self.cells["front"][0].shape[1], self.cells["right"][0].shape[1]
+        self.nx, self.ny, self.nz = self.W + 2 * M, self.D + 2 * M, n + 2 * M
+        self.start = {"front": M, "right": M,
+                      "back": self.nx - (M + self.W) + (self.W - self.cells["back"][0].shape[1]) // 2,
+                      "left": self.ny - (M + self.D) + (self.D - self.cells["left"][0].shape[1]) // 2}
+        self.occ, self.col = {}, {}
+        for v in VIEWS:
+            o, c = self.cells[v]
+            size = self.nx if v in ("front", "back") else self.ny
+            O = np.zeros((size, self.nz), bool); C = np.zeros((size, self.nz, 3))
+            for r in range(n):
+                for k in range(o.shape[1]):
+                    if o[r, k]:
+                        O[self.start[v] + k, M + n - 1 - r] = True; C[self.start[v] + k, M + n - 1 - r] = c[r, k]
+            self.occ[v], self.col[v] = O, C
+
+    def vcol(self, view, x, y):
+        return x if view == "front" else y if view == "right" else self.nx - 1 - x if view == "back" else self.ny - 1 - y
+
+    def z(self, r):
+        return M + self.n - 1 - r
+
+
+def build(alien):
+    rec = importlib.import_module(alien.lower() + ".recipe")
+    n = rec.BLOCKS_TALL
+    mp = Maps(alien, n, getattr(rec, "PIXELS", ()))
+    nx, ny, nz = mp.nx, mp.ny, mp.nz
+    X, Y, Z = np.meshgrid(np.arange(nx), np.arange(ny), np.arange(nz), indexing="ij")
+    solid = np.zeros((nx, ny, nz), bool)
+    # allowed: inside the outline of all four views
+    allowed = np.ones((nx, ny, nz), bool)
+    for v in VIEWS:
+        c = mp.vcol(v, X, Y)
+        allowed &= mp.occ[v][c, Z]
+    # 1. base solid
+    of, orr = mp.cells["front"][0].copy(), mp.cells["right"][0].copy()
+    for (view, r0, r1, c0, c1) in getattr(rec, "TRIM", []):  # board cells left out of the base (inclusive boxes)
+        (of if view == "front" else orr)[r0:r1 + 1, c0:c1 + 1] = False
+    p = getattr(rec, "ROUND", 2.6)
+    for r in range(n):
+        fr, sr = main_runs(of[r]), main_runs(orr[r])
+        if not fr or not sr:
+            continue
+        z = mp.z(r)
+        single = len(fr) == 1 and len(sr) == 1
+        for (xa, xb) in fr:
+            for (ya, yb) in sr:
+                cx, cy, rx, ry = (xa + xb + 1) / 2 + M, (ya + yb + 1) / 2 + M, (xb - xa + 1) / 2, (yb - ya + 1) / 2
+                q = p if single else getattr(rec, "LIMB_ROUND", 6.0)
+                m = (np.abs((X[:, :, z] + 0.5 - cx) / rx) ** q + np.abs((Y[:, :, z] + 0.5 - cy) / ry) ** q) <= 1.0
+                solid[:, :, z] |= m
+    # 2. relief
+    colour = np.zeros((nx, ny, nz, 3)); painted = np.zeros((nx, ny, nz), bool); locked = np.zeros((nx, ny, nz), bool)
+
+    def first_hit(view, col, z):
+        """the cube first seen in that view's cell, or None"""
+        d = DIRS[view]
+        if view == "front":
+            line = [(col, j, z) for j in range(ny)]
+        elif view == "back":
+            line = [(nx - 1 - col, j, z) for j in range(ny - 1, -1, -1)]
+        elif view == "right":
+            line = [(i, col, z) for i in range(nx - 1, -1, -1)]
+        else:
+            line = [(i, ny - 1 - col, z) for i in range(nx)]
+        for q in line:
+            if solid[q]:
+                return q
+        return None
+
+    for item in getattr(rec, "RELIEF", []):
+        view, (r0, r1, c0, c1), test, amount = item["view"], item["box"], item.get("test"), item["amount"]
+        d = DIRS[view]
+        o, c = mp.cells[view]
+        for r in range(max(0, r0), min(n - 1, r1) + 1):
+            for k in range(max(0, c0), min(o.shape[1] - 1, c1) + 1):
+                if not o[r, k] or (test and not test(*c[r, k])):
+                    continue
+                col, z = mp.start[view] + k, mp.z(r)
+                hit = first_hit(view, col, z)
+                if hit is None:
+                    if not item.get("free"):
+                        continue
+                    # nothing behind this cell: start from the far side of the allowed column and come forward
+                    cand = [q for q in ([(col, j, z) for j in range(ny)] if view == "front" else [(nx - 1 - col, j, z) for j in range(ny)] if view == "back" else [(i, col, z) for i in range(nx)] if view == "right" else [(i, ny - 1 - col, z) for i in range(nx)]) if allowed[q]]
+                    if not cand:
+                        continue
+                    for q in cand:
+                        solid[q] = True; colour[q] = c[r, k]; painted[q] = True; locked[q] = True
+                    continue
+                for t in range(1, amount + 1):
+                    q = (hit[0] + d[0] * t, hit[1] + d[1] * t, hit[2])
+                    if not (0 <= q[0] < nx and 0 <= q[1] < ny) or (not allowed[q] and not item.get("outside")):
+                        break
+                    solid[q] = True; colour[q] = c[r, k]; painted[q] = True; locked[q] = True
+                if amount == 0:  # lock the colour without raising
+                    colour[hit] = c[r, k]; painted[hit] = True; locked[hit] = True
+    # a raised cube keeps its cell's colour only where that view sees it first; its other faces are painted like any surface
+    for item in getattr(rec, "RELIEF", []):
+        v = item["view"]
+        for (i, j, k) in zip(*np.nonzero(locked)):
+            if any(first_hit(w, mp.vcol(w, i, j), k) == (i, j, k) for w in VIEWS if w != v and mp.occ[w][mp.vcol(w, i, j), k]) and first_hit(v, mp.vcol(v, i, j), k) != (i, j, k):
+                locked[i, j, k] = False; painted[i, j, k] = False
+        break
+    # 3. paint by normal
+    f = solid.astype(float)
+    for _ in range(2):
+        pd = np.pad(f, 1, mode="edge")
+        f = sum(pd[1 + a:nx + 1 + a, 1 + b:ny + 1 + b, 1 + c_:nz + 1 + c_] for a in (-1, 0, 1) for b in (-1, 0, 1) for c_ in (-1, 0, 1)) / 27.0
+    gx, gy, _ = np.gradient(f)
+    pads = np.pad(solid, 1)
+    for (i, j, k) in zip(*np.nonzero(solid)):
+        if locked[i, j, k]:
+            continue
+        best = None
+        for v in VIEWS:
+            d = DIRS[v]
+            if pads[i + 1 + d[0], j + 1 + d[1], k + 1]:
+                continue  # covered on that side
+            c = mp.vcol(v, i, j)
+            if not mp.occ[v][c, k]:
+                continue
+            w = -(gx[i, j, k] * d[0] + gy[i, j, k] * d[1])
+            # only the cube the view really sees first
+            if first_hit(v, c, k) != (i, j, k):
+                continue
+            if best is None or w > best[0]:
+                best = (w, mp.col[v][c, k])
+        if best:
+            colour[i, j, k] = best[1]; painted[i, j, k] = True
+    # the rest: nearest painted cube (a few sweeps of 6-neighbour spreading among surface cubes, then everything)
+    for _ in range(40):
+        todo = solid & ~painted
+        if not todo.any():
+            break
+        pc = np.pad(colour, ((1, 1), (1, 1), (1, 1), (0, 0))); pp = np.pad(painted, 1)
+        acc = np.zeros_like(colour); cnt = np.zeros((nx, ny, nz))
+        for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, -1), (0, 0, 1)):
+            sl = (slice(1 + d[0], nx + 1 + d[0]), slice(1 + d[1], ny + 1 + d[1]), slice(1 + d[2], nz + 1 + d[2]))
+            acc += pc[sl] * pp[sl][..., None]; cnt += pp[sl]
+        new = todo & (cnt > 0)
+        colour[new] = acc[new] / cnt[new][:, None]; painted[new] = True
+    # quantise
+    gain, sat = getattr(rec, "TONE", (1.0, 1.0))  # the render lights the model again, so the board's baked shading can be lifted a little
+    grey = colour.mean(-1, keepdims=True)
+    colour = np.clip((grey + (colour - grey) * sat) * gain, 0, 255)
+    surf_cols = np.unique(np.round(colour[solid & painted]), axis=0)
+    cen = mp.quantise(surf_cols, getattr(rec, "COLOURS", 28))
+    pal = {f"q{i:02d}": "#%02X%02X%02X" % tuple(int(round(x)) for x in c) for i, c in enumerate(cen)}
+    g = kit.Grid(nx, ny, nz, pal)
+    idx = ((colour[..., None, :] - cen[None, None, None]) ** 2).sum(-1).argmin(-1) + 1
+    g.v[:] = np.where(solid, idx, 0)
+    g.part[:] = np.where(solid, 1, 0); g.parts = ["_", "body"]
+    return g, mp
+
+
+def main(alien):
+    g, mp = build(alien)
+    pkg = os.path.join(here, alien.lower())
+    np.savez_compressed(os.path.join(pkg, "grid.npz"), v=g.v, part=g.part, names=np.array(g.names), rgb=np.array(g.rgb), parts=np.array(g.parts))
+    fp = os.path.join(pkg, "frame.json")
+    cfg = json.load(open(fp)) if os.path.exists(fp) else {}
+    cfg.update({"frame": [M, M, M], "blocks_tall": mp.n})
+    json.dump(cfg, open(fp, "w"))
+    print("cubes", int((g.v > 0).sum()), "grid", g.n)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

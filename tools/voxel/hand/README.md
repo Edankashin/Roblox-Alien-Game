@@ -53,3 +53,13 @@ Builders and checkers are separate agents, one per part, so no single worker has
   map and wrong-cell list around a part. `gate.py <Alien> init | try <part> | finish <part>` keeps a builder's change only when
   the score improves and the model is one piece, and puts every other file back. Builders run one at a time. `shared.py` needs
   `BLOCKS_TALL`.
+
+## Outline-and-cell route (`hullpaint.py`, 2026-12-07): the current best
+
+`python3 -I tools/voxel/hand/hullpaint.py <Alien>` builds the model from the board itself and a short hand recipe
+(`<alien>/recipe.py`): the base solid is each row's width (front figure) and depth (right figure) filled as a rounded box; hand
+RELIEF items raise chosen cells (eye, tongue, pebbles, moss) by a few cubes; every surface cube takes the colour of the board
+cell it faces; PIXELS corrects single cells the grid blurred (a brow arch, a mouth). It writes `<alien>/grid.npz`, which the
+package's `build()` loads, so `render_cli.py`, `sheet.py`, `partsheet.py` and `score.py` work as before. `pebblet/` is the worked
+example (four short iterations to tag H4); `pebblet_agents/` keeps the agent-built version for comparison. One part ("body") for
+now: splitting into moving parts for the rig is still to do.

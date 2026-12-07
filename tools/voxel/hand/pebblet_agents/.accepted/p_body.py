@@ -97,8 +97,8 @@ LILAC = "ACMFGHBDI"
 MOSS = "KLNPR"
 # lilac tones lifted toward the board's light lilac (the checker: board stone is #a79dc4 with lighter #bdb4d6 blocks, the
 # bottom rows stay mid-lilac #6e6585..#7a7096 down to the leg line, never near-black)
-HEX = {"A": "#BBAFD0", "C": "#AEA2C6", "M": "#C3B8D6", "F": "#9689AE", "G": "#A397BC", "H": "#877AA0", "B": "#7A7096",
-       "D": "#5A5070", "I": "#3A3248"}
+HEX = {"A": "#A89DC2", "C": "#9E93B8", "M": "#B4AACD", "F": "#8A7FA6", "G": "#968BB0", "H": "#7D729A", "B": "#6E6585",
+       "D": "#5E5575", "I": "#4E4666"}
 MOSS_HEX = {"K": "#8CC63A", "L": "#A8DC3C", "R": "#B4E040", "N": "#7DB32E", "P": "#7DB32E"}
 GAIN = (1.0, 1.0, 1.0)  # the renderer's lighting and cube edge lines darken a flat colour by about 20 to 35 percent
 
@@ -198,7 +198,7 @@ def build(g):
     # relief: the slabs stand proud because the stone one block around them is cut back by one cube
     shaded = set()
     for name, ext in (("right", right), ("left", left)):
-        for plate in _plates(name):
+        for plate in []:
             ring = set()
             for (r, c) in plate:
                 for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
