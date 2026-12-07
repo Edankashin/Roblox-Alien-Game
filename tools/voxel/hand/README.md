@@ -32,3 +32,19 @@ every side of the grid (the kit raises if a sprite leaves it).
   Projecting every cell on its own breaks the picture on lumps; one flat plate floats or grows long slabs where the body curves away.
 - Thin parts (legs, antennae) drawn with a thin capsule lose every other cube. Check that the model is one connected piece.
 
+
+## Part-by-part pipeline (2026-12-07, owner's direction)
+
+Builders and checkers are separate agents, one per part, so no single worker has to hold a whole alien.
+
+- `measure.py <Alien> <N>`: the board cut into N rows of blocks: row widths and colour maps per view, with a hex legend. Nobody
+  measures by eye.
+- `assembly.py`: a model as a package `tools/voxel/hand/<alien>/` with `shared.py` (grid, order, measured tables) and one
+  `p_<part>.py` per part, so builders work at the same time on separate files. A part that raises is skipped, not fatal.
+- `partsheet.py <Alien> <tag>`: per part, the board crop beside the model crop in every view where the part shows; plus
+  `<tag>_whole.jpg` with the outline difference, and `<tag>_cmp.json` (outline IoU per view, colour distance per part, connected
+  pieces).
+- Order of work: one blockout builder (measure, split into parts, rough masses until the outline IoU is at least 0.88 in all four
+  views); then rounds of one builder per open part, one combined render, one checker per part and one whole-model checker; a part
+  leaves the loop when its checker passes it and the whole-model checker has nothing against it. The coordinator looks at the last
+  sheet before anything is called done.
