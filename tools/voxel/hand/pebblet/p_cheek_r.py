@@ -1,48 +1,50 @@
+"""cheek_r: peach cheek stone on the front-right corner (rows 19..22), a rounded plus, 1 block proud of the face (y 4).
+Front face = y 4 (x cols 22..25), right face = x 25 (y cols 4..8). Lit peach family only, no dark underside."""
 from .shared import *
 
-# Front-right cheek: raised peach pad, a rounded plus. Measured on gen_front / gen_right (4x zoom):
-# front: top row cols 33..36, rows 29-30 cols 32..37, bottom row cols 33..36 (rows 28..31);
-# right: top and bottom rows cols 5..8, middle rows cols 4..9. Front of the middle band is 1 cube proud of the face (y 4).
-# row -> (x0, x1, y0, y1)
-SPAN = {28: (33, 36, 5, 8), 29: (32, 37, 4, 9), 30: (32, 37, 4, 9), 31: (33, 36, 5, 8)}
+_H = {
+    "hi": "#FBE0B8", "base": "#F6CF9C", "mid": "#F2C794", "soft": "#EBC08C", "low": "#E8B880", "bot": "#EDBD88",
+}
+PAL = {"cheek_r_" + k: v for k, v in _H.items()}
+# the lit render darkens right faces: lighter, warmer sources for them so they read as the board peach
+for _k, _v in _H.items():
+    _c = [int(_v[i:i + 2], 16) for i in (1, 3, 5)]
+    _f = 255.0 / max(_c)  # hue-preserving lift to full red: no channel clamps, so no green cast
+    PAL["cheek_r_R" + _k] = "#" + "".join("%02X" % min(255, int(round(c * _f))) for c in _c)
 
-MAIN, TOP, BOT, DARK, LIGHT, RIM = "F0C58E", "FBE3B8", "E6BA84", "E8B87E", "F6D3A0", "5E5470"
-# explicit tone overrides: front columns per row, and right columns per row (mild block-to-block mottling)
-FRONT_TONE = {28: {33: DARK}, 29: {32: LIGHT, 35: DARK}, 30: {34: DARK, 35: DARK, 37: LIGHT}, 31: {35: DARK}}
-RIGHT_TONE = {29: {5: LIGHT, 8: DARK}, 30: {6: DARK, 7: DARK}, 31: {7: DARK}}
-
-# the lit render keeps front faces near their colour but darkens right faces: gain per face
-GAINS = {"f": 1.0, "c": 1.06, "r": 1.14}
-PAL = {}
-
-
-def _col(h, k):
-    n = "cheek_r_%s_%s" % (h, k)
-    PAL[n] = "#" + "".join("%02X" % min(255, int(int(h[i:i + 2], 16) * GAINS[k])) for i in (0, 2, 4))
-    return n
-
-
-for _h in (MAIN, TOP, BOT, DARK, LIGHT, RIM):
-    for _k in GAINS:
-        _col(_h, _k)
+# front face per row (x cols): row -> {col: tone}
+FRONT = {
+    19: {23: "hi", 24: "base"},
+    20: {22: "base", 23: "hi", 24: "hi", 25: "base"},
+    21: {22: "base", 23: "mid", 24: "soft", 25: "soft"},
+    22: {23: "bot", 24: "bot"},
+}
+# right face (x = 25; row 22 uses x = 24): row -> {y: tone}
+RIGHT = {
+    19: {5: "hi", 6: "base"},
+    20: {4: "hi", 5: "hi", 6: "base", 7: "base", 8: "base"},
+    21: {4: "base", 5: "base", 6: "mid", 7: "soft", 8: "soft"},
+    22: {4: "bot", 5: "bot"},
+}
+XMAX = {19: 24, 20: 25, 21: 25, 22: 24}
 
 
 def build(g):
     g.begin("cheek_r")
-    for r, (x0, x1, y0, y1) in SPAN.items():
-        for x in range(x0, x1 + 1):
-            for y in range(y0, y1 + 1):
-                if y == y0 or (x1 - x) >= (y - y0):
-                    h = FRONT_TONE.get(r, {}).get(x, MAIN)
+    for r in (19, 20, 21, 22):
+        k = K(r)
+        xs = sorted(FRONT[r])
+        ys = sorted(RIGHT[r])
+        for x in range(xs[0], XMAX[r] + 1):
+            for y in range(4, ys[-1] + 1):
+                if y == 4 and x in FRONT[r]:
+                    t = FRONT[r][x]
+                elif x == XMAX[r] and y in RIGHT[r]:
+                    t = "R" + RIGHT[r][y]
                 else:
-                    h = RIGHT_TONE.get(r, {}).get(y, MAIN)
-                if r == 28:
-                    h = TOP if h == MAIN else h
-                if r == 31:
-                    h = BOT if h == MAIN else h
-                k = "f" if y == y0 and x < x1 else ("c" if y == y0 else "r")
-                g.cubes([(OX + x, OY + y, K(r))], _col(h, k))
-    # dark rim ring on the face (flush cells) below and to the lower left of the pad
-    for (x, y, r) in [(33, 5, 32), (34, 5, 32), (35, 5, 32), (36, 5, 32), (32, 5, 32), (31, 5, 31), (31, 5, 30), (31, 5, 29),
-                      (32, 5, 31) if False else (31, 5, 28)]:
-        g.cubes([(OX + x, OY + y, K(r))], _col(RIM, "f"))
+                    t = "base" if r < 21 else ("soft" if r == 21 else "bot")
+                    if x == XMAX[r]:
+                        t = "R" + t
+                if y < ys[0] and r in (19, 22):
+                    continue
+                g.cubes([(OX + x, OY + y, k)], "cheek_r_" + t)

@@ -1,71 +1,75 @@
-"""Pebblet: shared grid, measured tables, helpers. Board measured at N = 44 blocks tall (front 39 wide, right 38 deep);
-one cube per block (details are drawn at one block). Rows: 0 = top block row of the board figure, 43 = bottom.
-Axes: x right, y back (front faces -y), z up. Front column c -> cube i = OX + c; right column c -> cube j = OY + c
-(the right figure has the front at its left); row r -> cube k = OZ + 43 - r."""
+"""Pebblet blockout. Board measured at N = 31 blocks tall (front figure 27 wide, right figure 26 deep); one cube per block
+(LINE_EVERY = 1). Rows: r = 0 is the top block row of the board figure, r = 30 the bottom.
+Axes: x right, y back (front faces -y), z up. Front column c -> cube i = OX + c; right column c -> cube j = OY + c (the right
+figure has the front at its left); row r -> cube k = OZ + 30 - r.
+Grid margin: 4 empty cubes on every side (35 = 27 + 8, 34 = 26 + 8, 39 = 31 + 8)."""
 import numpy as np
 
-ORDER = ["body", "legs", "stone_high", "stone_low", "pebble_top", "pebble_mid", "cheek_l", "cheek_r", "mouth", "tongue",
-         "eye", "brow", "emblem", "moss"]
+ORDER = ["body", "legs", "stone_low", "stone_high", "pebble_top", "pebble_front", "pebble_back", "moss", "cheek_l",
+         "cheek_r", "brow", "eye", "mouth", "tongue", "emblem"]
 LINE_EVERY = 1
-HERO_DIR = (-0.62, -1, 0.42)
+HERO_DIR = (-0.5, -1, 0.27)
 GLOW = ()
 OX, OY, OZ = 4, 4, 4
-GRID = (47, 46, 52)   # 39 + 8, 38 + 8, 44 + 8: four empty cubes of margin on every side
+GRID = (35, 34, 39)
 
-# per board row (0 = top): (first, last) filled column, from measure.py Pebblet 44
-FRONT = [(18, 21), (17, 22), (16, 23), (16, 23), (16, 22), (16, 23), (14, 25), (13, 26), (13, 26), (11, 25), (9, 27), (9, 28),
-         (9, 29), (8, 30), (6, 32), (5, 33), (4, 33), (3, 33), (3, 34), (4, 34), (2, 35), (1, 36), (1, 37), (1, 37), (1, 37),
-         (0, 37), (0, 37), (0, 38), (0, 38), (0, 38), (0, 38), (2, 38), (2, 37), (3, 37), (4, 35), (5, 33), (7, 31), (8, 31),
-         (8, 32), (8, 32), (8, 32), (8, 31), (8, 32), (8, 32)]
-RIGHT = [(18, 21), (16, 23), (16, 23), (16, 23), (17, 23), (15, 23), (14, 25), (13, 25), (13, 25), (14, 25), (12, 28), (10, 29),
-         (10, 29), (8, 29), (6, 30), (6, 31), (6, 33), (5, 34), (5, 35), (7, 35), (2, 35), (1, 35), (1, 36), (1, 37), (1, 37),
-         (1, 37), (5, 37), (5, 37), (1, 37), (1, 37), (1, 37), (1, 37), (1, 36), (1, 36), (4, 35), (5, 33), (9, 33), (9, 31),
-         (9, 31), (9, 31), (9, 31), (9, 31), (8, 31), (8, 31)]
+# per board row (0 = top): (first, last) filled column, from measure.py Pebblet 31
+FRONT = [(12, 14), (11, 15), (11, 15), (11, 15), (10, 17), (9, 18), (9, 17), (6, 19), (6, 19), (5, 20), (4, 22), (3, 22),
+         (2, 23), (3, 23), (1, 24), (1, 25), (1, 25), (0, 25), (0, 25), (0, 26), (0, 26), (0, 26), (1, 26), (2, 25), (3, 24),
+         (4, 22), (6, 21), (6, 22), (6, 22), (6, 22), (6, 21)]
+RIGHT = [(12, 14), (11, 16), (11, 16), (11, 15), (9, 17), (9, 17), (9, 17), (8, 19), (7, 20), (5, 20), (4, 21), (4, 22),
+         (3, 23), (4, 23), (2, 24), (1, 24), (1, 25), (1, 25), (4, 25), (3, 25), (1, 25), (1, 25), (1, 25), (1, 24), (3, 23),
+         (6, 22), (6, 21), (6, 21), (6, 21), (6, 21), (6, 21)]
 
-# Body proper (front columns clipped to 1..37, front of the face flat at right column 5 where the eye, tongue and
-# cheeks are separate parts): (x0, x1, y0, y1) per board row 13..37
-BODY = {}
-for _r in range(13, 38):
-    _f, _b = FRONT[_r], RIGHT[_r]
-    BODY[_r] = (max(1, _f[0]), min(37, _f[1]), max(5, _b[0]) if _r < 36 else _b[0], _b[1])
+# body face (y of the flat front, right column) per row where the eye, mouth, tongue and cheeks sit proud of it
+FACE_Y0 = {r: RIGHT[r][0] for r in range(31)}
+for _r in range(14, 18):
+    FACE_Y0[_r] = 5
+for _r in range(19, 24):
+    FACE_Y0[_r] = 5
 
-# Parts (bounding box in grid cubes; board rows / columns per view: front cols, right cols, back, left)
-# body        i 5..41  j 9..41  k 8..34   rows 13..37; front 1..37; right 5..37
-# legs        i 12..36 j 13..35 k 4..9    rows 38..43; front 8..16 and 24..32; right 9..17 and 23..31
-# stone_high  i 17..30 j 18..29 k 38..42  rows 5..9;   front 13..26; right 13..25
-# stone_low   i 22..33 j 14..26 k 34..37  rows 10..13; front 18..30; right 10..22 (front right of the stack)
-# pebble_top  i 20..27 j 20..27 k 43..47  rows 0..4;   front 16..23; right 16..23
-# pebble_mid  i 13..33 j 12..33 k 34..37  rows 10..13; front-left lump x 9..18, y 8..19; back lump x 19..29, y 23..29
-# cheek_l     front 9..13 rows 27..30 on the face (right cols 3..7)
-# cheek_r     front 33..38 rows 28..31 (right cols 4..9) on the front-right corner
-# mouth       front 17..26 rows 28..31, flush on the face
-# tongue      front 19..24 rows 29..33; right cols 1..4 (sticks out of the face)
-# eye         front 24..33 rows 19..27 (white frame), iris x 26..31 rows 20..25; right cols 1..6
-# brow        front 11..19 rows 22..25 (closed eye arch on the face)
-# emblem      back view cols 13..25 rows 23..31 (nested square spiral on the back)
-# moss        cap rows 13..16 all round, drips on the front, left and back, side patches
+# Parts (bounding box in grid cubes; board rows / columns: front cols, right cols, back, left)
+# body         i 4..30  j 8..29  k 8..30   rows 9..26; front 0..26; right 1..25 (face flat at right col 5)
+# legs         i 10..26 j 10..25 k 4..11   rows 27..30; front 6..11 and 16..22; right 6..11 and 16..21
+# stone_low    i 16..23 j 12..18 k 25..27  rows 7..9; front 12..19; right 8..14
+# stone_high   i 13..21 j 13..21 k 28..30  rows 4..6; front 9..17; right 9..17
+# pebble_top   i 15..19 j 15..20 k 31..34  rows 0..3; front 11..15; right 11..16
+# pebble_front i 10..15 j 12..17 k 25..27  rows 7..9; front 6..11; right (hidden behind stone_low); left cols 14..18
+# pebble_back  i 10..15 j 19..24 k 25..27  rows 7..9; front hidden; right 15..20; left cols 6..9; back cols 15..20
+# moss         cap rows 10..12 all round (front right half purple), row 9 patches, rows 13..22 side patches and drips
+# cheek_l      i 10..13 k 13..15  rows 19..21; front 6..9, flat on the face
+# cheek_r      i 26..29 j 7..10 k 12..14  rows 20..22; front 22..25; right 3..5
+# brow         i 12..16 k 17  row 17; front 8..12 (closed-eye arch)
+# eye          i 20..26 j 5..8 k 11..17  rows 13..19; front 16..22; right 1..4 (white plate on the face, iris out)
+# mouth        i 16..21 j 7..8 k 11..14  rows 20..23; front 12..17
+# tongue       i 17..20 j 5..7 k 11..13  rows 21..23; front 13..16; right 1..2 (sticks out of the face)
+# emblem       back view cols 10..17 rows 16..21 (peach square spiral flush on the back face)
 
 
 def K(r):
-    return OZ + 43 - r
+    return OZ + 30 - r
+
+
+def layer(g, r, x0, x1, y0, y1, p=4.0, slack=0.6, dz=0):
+    """boolean mask: the superellipse in plan spanning inclusive board columns x0..x1 (front) and y0..y1 (right) at row r"""
+    X0, X1, Y0, Y1 = OX + x0, OX + x1 + 1, OY + y0, OY + y1 + 1
+    cx, cy = (X0 + X1) / 2.0, (Y0 + Y1) / 2.0
+    hx, hy = (X1 - X0) / 2.0 + slack, (Y1 - Y0) / 2.0 + slack
+    m = (np.abs((g.x - cx) / hx) ** p + np.abs((g.y - cy) / hy) ** p) <= 1.0
+    m &= (g.x >= X0) & (g.x < X1) & (g.y >= Y0) & (g.y < Y1)
+    k = K(r) + dz
+    return m & (g.z >= k) & (g.z < k + 1)
 
 
 def noise(i, j, k, s=0):
     return (((i * 73856093) ^ (j * 19349663) ^ (k * 83492791) ^ (s * 9973)) % 1000) / 1000.0
 
 
-def ell(g, cx0, cx1, cy0, cy1, k, p=3.0):
-    """boolean xy mask (nx, ny) for the superellipse spanning inclusive cube ranges cx0..cx1, cy0..cy1"""
-    x = np.arange(g.n[0])[:, None] + 0.5
-    y = np.arange(g.n[1])[None, :] + 0.5
-    a, b = (cx1 - cx0 + 1) / 2.0, (cy1 - cy0 + 1) / 2.0
-    cx, cy = (cx0 + cx1 + 1) / 2.0, (cy0 + cy1 + 1) / 2.0
-    return (np.abs((x - cx) / a) ** p + np.abs((y - cy) / b) ** p) <= 1.0
+def cells(g, mask):
+    return list(zip(*[a.tolist() for a in np.nonzero(mask)]))
 
 
-def row_fill(g, r, x0, x1, y0, y1, colfn, p=3.0):
-    """fill board row r with the superellipse over front columns x0..x1 and right columns y0..y1"""
-    m = ell(g, OX + x0, OX + x1, OY + y0, OY + y1, K(r), p)
-    k = K(r)
-    for i, j in zip(*np.nonzero(m)):
-        g.cubes([(i, j, k)], colfn(i, j, k, r))
+def put_by(g, mask, pick):
+    """place the cubes of mask; pick(i, j, k) returns the colour name"""
+    for i, j, k in cells(g, mask):
+        g.cubes([(i, j, k)], pick(i, j, k))

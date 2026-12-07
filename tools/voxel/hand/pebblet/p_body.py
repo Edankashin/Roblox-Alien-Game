@@ -1,239 +1,252 @@
-"""Pebblet body: lavender-grey boulder. Tone per cube comes from per-view tone tables measured on the board at N = 44
-(rows 13..37; tones 0..6 = board ramp J,F,E,D,C,B,A; moss, face and peach blocks filled from the nearest rock block;
-rows 13..17 are one light base under the moss cap). Each cube takes the view it faces most. Top-facing cubes get one
-step lighter, neighbours get a little tone noise, raised slabs sit one block proud on the flanks, the glyph tablet is one
-block deep on the front-left, and a belly bridge joins the front and back legs under the belly."""
-import numpy as np
+"""body: the big lilac boulder, rows 9..26. Colours come from the board cell maps (lilac cells only; moss, face and stone
+cells take the nearest lilac cell of the row, the other parts paint over them)."""
 from .shared import *
 
-PAL = {"body_0": "#362B3B", "body_1": "#514351", "body_2": "#65586A", "body_3": "#7A6C82", "body_4": "#917F9A",
-       "body_5": "#A894AE", "body_6": "#BBA7C1", "body_7": "#CBBED3", "body_8": "#D8CCE0",
-       "body_tab": "#F2D9B0", "body_tab_d": "#B8956A", "body_lime": "#8FD21E", "body_lime_hi": "#B5E61D"}
-
-TONES = {
-    "front": [
-        "........66666666666666666666666........",  # r13
-        "......666666666666666666666666666......",  # r14
-        ".....66666666666666666666666666666.....",  # r15
-        "....666666666666666666666666666666.....",  # r16
-        "...6666666666666666666666666666666.....",  # r17
-        "...33333333333336666666665554555555....",  # r18
-        "....4333333344546666665333333555555....",  # r19
-        "..6455556666666666666533333333556546...",  # r20
-        ".444444555666666666665333333555555554..",  # r21
-        ".5533334456666666666655555556666665444.",  # r22
-        ".4333344466666666666653333336666664566.",  # r23
-        ".3333335466633336666553666666444444555.",  # r24
-        "33333335466644666666654555555333333444.",  # r25
-        "33333346656556666656664333333333333534.",  # r26
-        "333333455444556666666654444443333335343",  # r27
-        "333333455555555655555555555444444444443",  # r28
-        "444444444444444666666633333333333334444",  # r29
-        "555333343333444555555544444444333333333",  # r30
-        "..3333344333335555555544445555433333333",  # r31
-        "..333333433344555543333444555544333333.",  # r32
-        "...33333333345546552222224555545422433.",  # r33
-        "....22121000223233432222344552200111...",  # r34
-        ".....12300010133444433324331100000.....",  # r35
-        ".......0011211002333233332300111.......",  # r36
-        "........233322111001111000012222.......",  # r37
-    ],
-    "right": [
-        "........6666666666666666666666........",  # r13
-        "......6666666666666666666666666.......",  # r14
-        "......66666666666666666666666666......",  # r15
-        "......6666666666666666666666666666....",  # r16
-        ".....666666666666666666666666666666...",  # r17
-        ".....4456643333336666666663334333333..",  # r18
-        ".......35566444433333664333344333333..",  # r19
-        "..33...35666433344456665534666664333..",  # r20
-        ".3333..34555543333356666555656664444..",  # r21
-        ".4444..335656533344555666666565444444.",  # r22
-        ".4444.44456554333445435666665555554444",  # r23
-        ".5555.55555666664445444656665444444444",  # r24
-        ".555..55555555554445433655554446666644",  # r25
-        ".....555556443333344333333334366665544",  # r26
-        ".....444456443356666666444343366655554",  # r27
-        ".3333344446443346666666434444555555554",  # r28
-        ".3333333555443566656666653356635554454",  # r29
-        ".3333333555443466656666653346636554443",  # r30
-        ".4444333555433466656535653345443355543",  # r31
-        ".444433333544446666663365343555335443.",  # r32
-        ".222433323222322223333222344442233442.",  # r33
-        "....22323443443133444420244532221111..",  # r34
-        ".....23100001143222222111211010122....",  # r35
-        ".........0101043333111122310000100....",  # r36
-        ".........12210001100000100000111......",  # r37
-    ],
-    "back": [
-        ".......666666666666666666666666.......",  # r13
-        "......666666666666666666666666666.....",  # r14
-        ".....6666666666666666666666666666.....",  # r15
-        ".....6666666666666666666666666666.....",  # r16
-        ".....66666666666666666666666666666....",  # r17
-        ".....555663336644444333364335565555...",  # r18
-        "....3335554466553333346665533455555...",  # r19
-        "..5555654555666664433566666565556455..",  # r20
-        "..5544444555666655335566666665555344..",  # r21
-        "..5445543555555655445565666665544333..",  # r22
-        ".44455666655544444444444456666645344..",  # r23
-        ".335566666654664444544335566656453333.",  # r24
-        ".3356555466544455556544433556666663333",  # r25
-        "44444435466666655555555544666666653333",  # r26
-        "44455536665655544454444444566665555555",  # r27
-        "44465546666655544444444444566664556333",  # r28
-        "44455436644655544344345555634664555333",  # r29
-        "44445446654653333333333335645664555333",  # r30
-        ".333343443355333333333333453333433433.",  # r31
-        "..3435455335554333333333455334455443..",  # r32
-        "..222222222222332333223322223322222...",  # r33
-        "...11324344333443444434433344342322...",  # r34
-        ".....0000011121122222211110000001.....",  # r35
-        "......00000112222112212110010000......",  # r36
-        ".......111000000000000000011222.......",  # r37
-    ],
-    "left": [
-        "........66666666666666666666666.......",  # r13
-        "........666666666666666666666666......",  # r14
-        ".......66666666666666666666666666.....",  # r15
-        ".....6666666666666666666666666666.....",  # r16
-        ".....66666666666666666666666666666....",  # r17
-        "...3333333366664444444444444446655....",  # r18
-        "...33333333346663333333444455345653...",  # r19
-        "...33456655466664333333555566566663...",  # r20
-        "..333455655666666663333666666566653..3",  # r21
-        ".3333344556666666665433334666666666..6",  # r22
-        ".44444444566666555554333345666556666.6",  # r23
-        ".44443434566665444443333366666666666.6",  # r24
-        ".35666644566655555553333365666664433..",  # r25
-        ".344556646555543333333336666666666664.",  # r26
-        "5544456655554443333344666565555566633.",  # r27
-        "4444556544566665333343563455555555555.",  # r28
-        "4444455435666666643335664466666666666.",  # r29
-        "4444455436666666655336663466666666666.",  # r30
-        ".344433336666666666335663453334444444.",  # r31
-        ".333433335665665666336663443333443333.",  # r32
-        ".224332232343356623344422332222343333.",  # r33
-        "...22322432545666354422245343322222...",  # r34
-        ".....1020012222220011223320112112.....",  # r35
-        "......001002323100112333210100........",  # r36
-        "......00110000001111000000011.........",  # r37
-    ],
+# board colour maps, rows 9..26 (index 0 = row 9), one letter per block (hex in measure.py legend)
+MAPS = {
+ "front": [
+  ".....LEEEEQNKKDBBDBQN......",
+  "....KNKNNLLRKKKNBBBNKKL....",
+  "...NPLRLRRLLNQMMMMMMMGN....",
+  "..NQKLLPKKNDCMMJMACAACAC...",
+  "...GNLNDBFFMMMAAHGJJJJGG...",
+  ".EFGLPPMAAAAAMAFDJCOOJACC..",
+  ".EFQKDCMMMMMMMCBJJPJPOJCGG.",
+  ".FKNKFMMMMIGMACHJAPOOPJFGM.",
+  "NNNDDCMMOOOOOACFJJLOOKJHGG.",
+  "KKPBFACMFMMACAAGBJJRLJJHFH.",
+  "KPIBFCGJJAAAAMMAHIJJJJDFMFH",
+  "PIEJFGJEJJCCOOOOOOIIIDEJEJF",
+  "NDHEBFEEEEGCOEEEEOFFFHEEEEH",
+  ".GEENFHDHFCCCQEEEGCGCFDEEBB",
+  "..EENIBHHCGACBEEEFGGGGFDHH.",
+  "...DDBIIIBHHGHBDBFFCBIIII..",
+  "....IOIDIIODHBBBBBBIIIO....",
+  "......BBBBIOOIIIOOIDBB.....",
+ ],
+ "right": [
+  ".....LLDBBBFFFFQQQEEE.....",
+  "....NNKKLLKKKKLLLKKNKN....",
+  "....NAQNRRRRRRLKRRRKKKL...",
+  "...CCCAHNRRRLNNPPLNNPKLR..",
+  "....HCAAFKKKPBAMGNDFHBNL..",
+  "..O..FAAGDKRHCAACGCAMAFPL.",
+  ".QP..BCACFPRHCAAACAAACFPK.",
+  ".OO.JDCACFPLFCFAAAACCGGGGK",
+  ".KK.MFCCALKKFGFAAAAGFFFGGN",
+  "....DFCCGDPDGGHBHBHFGMACCP",
+  "...ICGGCFHGMMMMMFFFHCAACCG",
+  ".DIEEJGCFBAAAAAAAHFCFCCGGG",
+  ".EDEEJECFDAACAAAADBAQCCFGF",
+  ".EDHEQDCKDAAAABCAHHCPIHGGH",
+  ".QBHBDBBDBBBHFHDDHFBIDBFH.",
+  "...DBIHBBFDBBFHIIFGDIIII..",
+  "......IIIBHHBBDDBBIIIID...",
+  "......DDIOOIIIIIIOIIID....",
+ ],
+ "back": [
+  ".....NNNQQKKQHHHQNQNNK.....",
+  "....KLNLRRLLKKKKKLRRKKK....",
+  "....KKPLLNPLRRRLNNLRPNPL...",
+  "....NDGNNGBPPRPPPGDKQCPN...",
+  "...NNGCFBMCHPRDHAMGBHCGPN..",
+  "..QQCGGCAMAAGLFAMMAACCCGGL.",
+  ".ENHFFGCAAACGHCAAMAAACGHHK.",
+  ".GFCAMMCCGJJJJJJJGAAAMGCFN.",
+  ".BCACCAAGGJGGGFFJJCAAACCBKK",
+  "LDGGGGAAAAJGJJJGJJCAMMAADKK",
+  "NFGGFMAAACJGJGJGJJCAAMGCCNK",
+  "PFCGFAAGACJGFFFGJJCCAAFCCBN",
+  "PHFGFAGFAFJJJJJJJHAFGAGCFDN",
+  "NHHHHGHBCGHBBDDBBHCBHFGFFB.",
+  "..DBDBBBBBHBBBBBHBDBBBDDD..",
+  "...DBHBFBBFHHFHHHHHHBHDD...",
+  "....IIIIDBDDDDDDDDIIIII....",
+  ".....DDIIIOOIIIOOOIIDD.....",
+ ],
+ "left": [
+  "......EEQQHGGHEEEEEEKK.....",
+  ".....KPNKLLKKPNNNNKKLNK....",
+  "....LNKRRKKLRRRRRRRKRLN....",
+  "...LNPNLLPQLLPLRRRKPLLCC...",
+  "..KLPBHBDAABDPLLLKQGQQCCB..",
+  "..PHCAACAAMAFBPKRPHAAMMAD..",
+  ".KPHGCAAAMMAAABDRNCMAMMAD..",
+  ".NKFFFGAAAACCGFQLHGAAAFAIJ.",
+  ".PGFFHCAAACLLLLLPFAAAOOIB..",
+  ".FGCMMCCCCFNLKPDPBAAAAACAD.",
+  "NFFGAAGCCGFDLLFFAQCCCAAGCI.",
+  "PFFGCCFAAMMFBBHCMFGCJJEOOQ.",
+  "BFFFCHFAAAMACCHAMFAGEEEHQE.",
+  ".HFFDDGAAAAAAAHAAHGDQEHGQE.",
+  ".DHBBDBGFBCAHHHBBBHBDBHFIQ.",
+  "..DBIDBDFGAABFFBBFHHBDIB...",
+  "....IDIIBBHDIIDHHBIIDDI....",
+  ".....IIIIOIIIIIIOOIII......",
+ ],
 }
 
-SLABS = {                  # raised slabs per view: (c0, c1, r0, r1), board-measured columns of that view
-    "right": [(10, 13, 24, 26), (20, 24, 22, 24), (14, 18, 29, 31), (26, 29, 28, 30)],
-    "left": [(8, 12, 25, 27), (16, 20, 28, 30), (24, 28, 23, 25), (12, 15, 21, 23)],
-    "back": [(6, 10, 27, 29), (28, 32, 26, 28), (28, 32, 20, 22), (6, 10, 21, 23)],
-}
-SLAB_SET = {v: {(c, r) for (c0, c1, r0, r1) in L for c in range(c0, c1 + 1) for r in range(r0, r1 + 1)} for v, L in SLABS.items()}
-SLAB_TOP = {v: {(c, r0) for (c0, c1, r0, r1) in L for c in range(c0, c1 + 1)} for v, L in SLABS.items()}
-CX, CY = OX + 19.0, OY + 19.0
+
+LILAC = "ACMFGHBDI"
+MOSS = "KLNPR"
+# lilac tones lifted toward the board's light lilac (the checker: board stone is #a79dc4 with lighter #bdb4d6 blocks, the
+# bottom rows stay mid-lilac #6e6585..#7a7096 down to the leg line, never near-black)
+HEX = {"A": "#BBAFD0", "C": "#AEA2C6", "M": "#C3B8D6", "F": "#9689AE", "G": "#A397BC", "H": "#877AA0", "B": "#7A7096",
+       "D": "#6E6585", "I": "#675D7C"}
+MOSS_HEX = {"K": "#8CC63A", "L": "#A8DC3C", "R": "#B4E040", "N": "#7DB32E", "P": "#7DB32E"}
+GAIN = (1.27, 1.22, 1.12)  # the renderer's lighting and cube edge lines darken a flat colour by about 20 to 35 percent
 
 
-def view_of(i, j):
-    dx, dy = (i + 0.5 - CX) / 19.0, (j + 0.5 - CY) / 19.0
-    if -dy >= abs(dx):
-        return "front", i - OX
-    if dy >= abs(dx):
-        return "back", 38 - (i - OX)
-    if dx > 0:
-        return "right", j - OY
-    return "left", 37 - (j - OY)
+def _lift(h):
+    return "#%02X%02X%02X" % tuple(min(255, int(int(h[1 + 2 * n:3 + 2 * n], 16) * GAIN[n])) for n in range(3))
 
 
-def tone(i, j, k, r):
-    v, c = view_of(i, j)
-    row = TONES[v][r - 13]
-    c = max(0, min(len(row) - 1, c))
-    ch = row[c]
-    if ch == ".":
-        k2 = min((x for x in range(len(row)) if row[x] != "."), key=lambda x: abs(x - c), default=None)
-        ch = row[k2] if k2 is not None else "5"
-    t = int(ch)
-    if 18 <= r <= 30 and 3 <= t < 4:
-        t = 4
-    n = noise(i, j, k, 7)
-    if r <= 33:
-        if n < 0.10:
-            t -= 1
-        elif n > 0.85:
-            t += 1
-    elif n < 0.12:
-        t = max(0, t - 1)
-    return max(0, min(6, t))
+PAL = {"body_" + k: _lift(v) for k, v in HEX.items()}
+PAL.update({"body_" + k: v for k, v in MOSS_HEX.items() if k != "P"})
+SHADE = {"M": "A", "A": "C", "C": "G", "G": "F", "F": "H", "H": "B", "B": "D", "D": "I", "I": "I"}
+TILE = {"body_tile": "#F0D4A8", "body_tile_lo": "#D9B98C", "body_spiral": "#5B4A68"}
+PAL.update(TILE)
 
 
-# tablet on the front-left flank: 3 wide x 4 tall, rows 24..27, front columns 1..3 ("T" cream, "d" darker spiral line)
-TAB = {24: "ddd", 25: "TTd", 26: "dTd", 27: "ddd"}
-TAB_C0 = 1
-MOSS_TUFT = {28: ".l.", 29: "lLl"}
-LEG_X = [(OX + 9, OX + 16), (OX + 24, OX + 31)]
+def _lum(ch):
+    h = HEX[ch]
+    return int(h[1:3], 16) * 0.3 + int(h[3:5], 16) * 0.59 + int(h[5:7], 16) * 0.11
+
+
+def _fill(row):
+    """cells that are not lilac (moss, face, stones, emblem, tile: other parts paint them) get the lilac tone nearest to the mean of the lilac
+    cells within 4 blocks in the same row, so the patch under another part stays calm"""
+    idx = [c for c, ch in enumerate(row) if ch in LILAC]
+    if not idx:
+        return None
+    out = []
+    for c, ch in enumerate(row):
+        if ch in LILAC:
+            out.append(ch)
+            continue
+        near = [q for q in idx if abs(q - c) <= 4] or [min(idx, key=lambda q: abs(q - c))]
+        mean = sum(_lum(row[q]) for q in near) / len(near)
+        out.append(min(LILAC, key=lambda t: abs(_lum(t) - mean)))
+    return out
+
+
+def _view(name):
+    rows = [_fill(row) for row in MAPS[name]]
+    if name == "front":  # solid left-edge moss band, 2 wide from row 14, 3 wide from row 17, down to row 21
+        for r in range(14, 22):
+            row, src = rows[r - 9], MAPS["front"][r - 9]
+            first = min(c for c, ch in enumerate(src) if ch != ".")
+            for c in range(first, first + (3 if r >= 17 else 2)):
+                row[c] = "K" if (r + c) % 3 else "L"
+    return rows
+
+
+def _plates(name):
+    """connected runs of the lightest tones (A, M) in the right and left maps: the raised stone slabs"""
+    M = MAPS[name]
+    seen, out = set(), []
+    for r, row in enumerate(M):
+        for c, ch in enumerate(row):
+            if ch in "AM" and (r, c) not in seen:
+                st, comp = [(r, c)], []
+                seen.add((r, c))
+                while st:
+                    a, b = st.pop()
+                    comp.append((a, b))
+                    for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        x, y = a + da, b + db
+                        if 0 <= x < len(M) and 0 <= y < len(M[x]) and M[x][y] in "AM" and (x, y) not in seen:
+                            seen.add((x, y))
+                            st.append((x, y))
+                cs = [p[1] for p in comp]
+                if len(comp) >= 12 and max(cs) - min(cs) >= 3:
+                    out.append(set((p[0] + 9, p[1]) for p in comp))
+    return out
+
+
+# tile on the front-left flank: board front cols 2..4, rows 20..23 (3 wide, 4 tall), cream with a dark spiral
+TILE_ROWS = ["DDD", "D.D", "DD.", "..."]
 
 
 def build(g):
     g.begin("body")
+    vm = {n: _view(n) for n in MAPS}
+    cube = {}
+    for r in range(9, 27):
+        f, b = FRONT[r], RIGHT[r]
+        m = layer(g, r, f[0], f[1], max(b[0], FACE_Y0[r]), b[1], p=3.0 if 12 <= r <= 22 else 3.6)
+        for i, j, k in cells(g, m):
+            cube[(i, j, k)] = r
 
-    def col(i, j, k, r):
-        return f"body_{tone(i, j, k, r)}"
+    def exposure():
+        front, back, right, left = {}, {}, {}, {}
+        for (i, j, k) in cube:
+            front[(i, k)] = min(front.get((i, k), 99), j)
+            back[(i, k)] = max(back.get((i, k), -1), j)
+            right[(j, k)] = max(right.get((j, k), -1), i)
+            left[(j, k)] = min(left.get((j, k), 99), i)
+        return front, back, right, left
 
-    for r, (x0, x1, y0, y1) in BODY.items():
-        p = 2.8 if r in (13, 14) else (3.2 if r in (36, 37) else 3.7)
-        row_fill(g, r, x0, x1, y0, y1, col, p=p)
+    front, back, right, left = exposure()
+    # relief: the slabs stand proud because the stone one block around them is cut back by one cube
+    shaded = set()
+    for name, ext in (("right", right), ("left", left)):
+        for plate in _plates(name):
+            ring = set()
+            for (r, c) in plate:
+                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    q = (r + dr, c + dc)
+                    if q not in plate:
+                        ring.add(q)
+            for (r, c) in ring:
+                if not 9 <= r <= 26 or r < 12 or r > 24:
+                    continue
+                j = OY + c if name == "right" else OY + 26 - c
+                k = K(r)
+                i = ext.get((j, k))
+                ch = vm[name][r - 9][c] if 0 <= c < len(vm[name][r - 9]) else None
+                if i is None or ch not in LILAC or (i, j, k) not in cube:
+                    continue
+                del cube[(i, j, k)]
+                ni = i - 1 if name == "right" else i + 1
+                if (ni, j, k) in cube:
+                    shaded.add((ni, j, k))
+    front, back, right, left = exposure()
 
-    # belly bridge: the body keeps going down between the legs (right view rows 38..39 at columns 17..22)
-    for (xa, xb) in LEG_X:
-        for i in range(xa, xb + 1):
-            for j in range(OY + 17, OY + 23):
-                g.cubes([(i, j, K(38))], "body_0")
-            for j in range(OY + 18, OY + 22):
-                g.cubes([(i, j, K(39))], "body_1")
+    def at(name, c, r):
+        row = vm[name][r - 9]
+        if row is None or c < 0 or c >= len(row):
+            return None
+        return row[c]
 
-    body = g.part == g.parts.index("body")
-    # lighter top planes: cubes with nothing above them, rows 13..30
-    for r in range(13, 31):
-        k = K(r)
-        for i, j in zip(*np.nonzero(body[:, :, k])):
-            if not body[i, j, k + 1]:
-                t = int(g.names[g.v[i, j, k] - 1].split("_")[1])
-                g.cubes([(int(i), int(j), k)], f"body_{min(7, t + 1)}")
-
-    # raised lighter slabs on the flanks and back (one block proud)
-    for v, cells in SLAB_SET.items():
-        for c, r in cells:
-            k = K(r)
-            cc = "body_8" if (c, r) in SLAB_TOP[v] else "body_7"
-            if v == "right":
-                j = OY + c
-                idx = np.nonzero(body[:, j, k])[0]
-                if len(idx):
-                    g.cubes([(int(idx.max()) + 1, j, k)], cc)
-            elif v == "left":
-                j = OY + 37 - c
-                idx = np.nonzero(body[:, j, k])[0]
-                if len(idx):
-                    g.cubes([(int(idx.min()) - 1, j, k)], cc)
-            else:
-                i = OX + 38 - c
-                idx = np.nonzero(body[i, :, k])[0]
-                if len(idx):
-                    g.cubes([(i, int(idx.max()) + 1, k)], cc)
-
-    # rune tablet, one block deep, laid on row by row
-    for r, row in TAB.items():
-        k = K(r)
-        for b, ch in enumerate(row):
-            i = OX + TAB_C0 + b
-            idx = np.nonzero(body[i, :, k])[0]
-            if len(idx):
-                g.cubes([(i, int(idx.min()) - 1, k)], "body_tab" if ch == "T" else "body_tab_d")
-    # moss tuft under the tablet (lime, two tones)
-    for r, row in MOSS_TUFT.items():
-        k = K(r)
-        for b, ch in enumerate(row):
-            if ch == ".":
+    for (i, j, k), r in cube.items():
+        cand = []
+        if front[(i, k)] == j:
+            cand.append(at("front", i - OX, r))
+        if back[(i, k)] == j:
+            cand.append(at("back", OX + 26 - i, r))
+        if right[(j, k)] == i:
+            cand.append(at("right", j - OY, r))
+        if left[(j, k)] == i:
+            cand.append(at("left", OY + 26 - j, r))
+        cand = [c for c in cand if c]
+        if cand:
+            ch = cand[0]
+        else:  # interior or top/bottom: the front map's tone at this column, else the row's middle
+            ch = at("front", min(max(i - OX, 0), 26), r) or "A"
+        if ch in MOSS:
+            ch = "N" if ch == "P" else ch
+        elif (i, j, k) in shaded:
+            ch = SHADE[ch]
+        g.cubes([(i, j, k)], "body_" + ch)
+    # spiral tile, one cube proud of the front-left flank, flat per row at that row's outermost cube
+    for dr, line in enumerate(TILE_ROWS):
+        r = 20 + dr
+        for dc, s in enumerate(line):
+            i = OX + 2 + dc
+            js = [j for (ii, j, kk) in cube if ii == i and kk == K(r)]
+            if not js:
                 continue
-            i = OX + TAB_C0 + b
-            idx = np.nonzero(body[i, :, k])[0]
-            if len(idx):
-                g.cubes([(i, int(idx.min()) - 1, k)], "body_lime" if ch == "l" else "body_lime_hi")
+            j0 = min(js)
+            colour = "body_spiral" if s == "D" else ("body_tile_lo" if dr == 3 else "body_tile")
+            g.cubes([(i, j0 - 1, K(r))], colour)

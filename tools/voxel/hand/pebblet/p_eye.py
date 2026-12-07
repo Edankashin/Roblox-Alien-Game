@@ -1,43 +1,43 @@
+"""eye: white round frame flat on the face (front cols 16..22, rows 13..19, 2 cubes proud), lime iris with black rim and a
+small black pupil standing out 4 cubes (to y = OY+1). Read off the board front zoom (gen_front) and board_front_31."""
 from .shared import *
 
-# Sampled from board_front_44 (cols 23..32, rows 19..27): flat white sclera, iris tones as drawn.
-HEX = {"W": "#FFFFFF", "g": "#D6D1D2", "h": "#756C6E", "i": "#60565A", "j": "#9F999D", "K": "#1A1A1A",
-       "d": "#2E6B12", "m": "#588038", "n": "#334318", "o": "#5C8534", "l": "#9CD600", "L": "#82C102",
-       "M": "#B3DC02", "y": "#D8E81C", "G": "#2F8908", "b": "#B5E61D", "p": "#BCD984", "q": "#7FD01A"}
-PAL = {"eye_" + k: v for k, v in HEX.items()}
-
-# one char per cube, columns 23..32; '.' = none. Rounded ring, iris centred, pupil with highlight at upper left.
-SPR = {19: "..WWWWWWW.",
-       20: ".WWghiijWW",
-       21: ".WWKKKKKjW",
-       22: "WWKdmWddKW",
-       23: "WWnmdKKldW",
-       24: "WWolLKKyGW",
-       25: ".WWlLMMdjW",
-       26: "..WWpppWW.",
-       27: "...WWWWWW."}
-C0 = 23
-
-
-def prot(ch, c, r):
-    """cubes standing out of the local face: iris centre 4, iris edge 3, inner ring 2, outer ring 1"""
-    if ch in "dmnolLMyGKlpb" and 27 <= c <= 30 and 22 <= r <= 25:
-        return 4
-    if ch in "dmnolLMyGKlpbghijq":
-        return 3
-    if r in (19, 27) or c in (23, 32) or (r in (20, 26) and c in (24, 31)):
-        return 1
-    return 2
+W, S, K_, L, Y, H = "W", "S", "K", "L", "Y", "H"  # white, shaded white, black, lime, yellow-lime, highlight
+# front cols 16..22, rows 13..19
+ROWS = {
+    13: ".SWWWS.",
+    14: "WWKKKWW",
+    15: "WLKHKLW",
+    16: "WLKKKLW",
+    17: "WYKKKYW",
+    18: "WWLLLWW",
+    19: ".SWWWS.",
+}
+# right-side column (col 21) rim colours so the side view reads black / lime / black
+SIDE = {15: K_, 16: L, 17: K_}
+COL = {W: "eye_white", S: "eye_white_shade", K_: "eye_black", L: "eye_lime", Y: "eye_lime_hi", H: "eye_glint"}
+PAL = {"eye_white": "#FFFFFF", "eye_white_shade": "#EDEAF0", "eye_black": "#14100C", "eye_lime": "#9BE000",
+       "eye_lime_hi": "#C8F020", "eye_glint": "#F4F4E8"}
+IRIS = {L, Y, K_, H}
 
 
 def build(g):
     g.begin("eye")
-    for r, s in SPR.items():
-        for n, ch in enumerate(s):
+    for r, row in ROWS.items():
+        for n, ch in enumerate(row):
             if ch == ".":
                 continue
-            c = C0 + n
-            f = g.front_y(OX + c, K(r))
-            f = OY + 5 if f is None else f
-            for j in range(max(OY + 1, f - prot(ch, c, r)), max(f + 2, OY + 7)):
-                g.cubes([(OX + c, j, K(r))], "eye_" + ch)
+            c = 16 + n
+            if ch in IRIS:
+                y0 = 2 if r in (14, 18) else 1
+                if c == 17:
+                    y0 += 1
+                name = COL[ch]
+                if c == 21 and r in SIDE:
+                    name = COL[SIDE[r]]
+                if c == 17 and r in SIDE and ch == L:
+                    name = COL[L]
+            else:
+                y0 = 4 if c == 16 else 3
+                name = COL[ch]
+            g.cubes([(OX + c, OY + y, K(r)) for y in range(y0, 5)], name)

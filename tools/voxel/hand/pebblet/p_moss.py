@@ -1,155 +1,157 @@
-"""Pebblet moss: lime band rows 13..17 with chunky drips, edge wraps and side patches. Per view, an explicit block map (rows
-12..28, measured from the board's lime blocks, then cleaned) says which body surface blocks are moss; each body surface cube
-takes the view it faces most (or the second view near a corner). Moss stands 1 block proud of the body on the band and drips
-(not on the silhouette-edge columns). Colours: base #8FD61E, highlights #A6E82A on the top row, mid #7CC41B noise, dark #5F9E18
-only under drips."""
-import numpy as np
+"""moss: the green cap (rows 10..12), row 9 patches and the drips, painted from the board's own colour maps.
+MAPS holds the green cells (K L N P R, from measure.py Pebblet 31, rows 9..21) per view; a cube of the body's outer shell is moss
+when a view in which it is the outermost cube of its line of sight shows green at that cell; the colour comes from the view
+that faces it most squarely (front col = x, right col = y, back col = 26 - x, left col = 26 - y). Eye iris cells on the
+front and right maps are cut out (they belong to the eye part)."""
 from .shared import *
-
-PAL = {"moss_base": "#8FD61E", "moss_hi": "#A6E82A", "moss_mid": "#7CC41B", "moss_dark": "#5F9E18"}
-
-R0 = 12
+PAL = {"moss_K": "#9ED20E", "moss_L": "#9ED20E", "moss_N": "#9ED20E", "moss_P": "#8CC00C", "moss_R": "#B8E820"}
+NAME = {c: "moss_" + c for c in "KLNPR"}
 MAPS = {
-    "front": [
-        ".............................#.........",
-        ".......#........####........###........",
-        ".....####....#########.....#####.......",
-        ".....#################......#####......",
-        "...################.............#......",
-        "...##.#########.#......................",
-        "......####..###........................",
-        "......####.............................",
-        ".....####..............................",
-        ".....###...............................",
-        ".....###...............................",
-        "...####...................#..#.........",
-        "#..##.....................#...#........",
-        "####......................####.........",
-        "###........................##..........",
-        "##.....................................",
-        "#......................................",
-    ],
-    "right": [
-        "......................................",
-        "........##............................",
-        "......#########.##########.####.......",
-        "......#..########################.....",
-        "..........#######################.....",
-        "...........##########..#####..#####...",
-        ".............######.....##.....####...",
-        "..............###.......##......###...",
-        "..............###.................#...",
-        "...............###................##..",
-        "...............###.................###",
-        "...............###.................###",
-        ".............#####..................##",
-        ".............##.....................##",
-        "......................................",
-        "......................................",
-        "......................................",
-    ],
-    "back": [
-        ".......................................",
-        ".......###...#####.....##.#####........",
-        ".....#############.#..###########......",
-        ".....############################......",
-        ".....####.###################.####.....",
-        ".....##...##....######.#...##...##.....",
-        ".....##....#......##.......##....##....",
-        "....##............##.............##....",
-        "....#.............##...............#...",
-        "...##..............................#...",
-        "...................................##..",
-        "...................................##..",
-        "...................................###.",
-        "...................................####",
-        "##.................................####",
-        "##..................................###",
-        "##...................................##",
-    ],
-    "left": [
-        "......................................",
-        "............................##........",
-        ".......###########..........####......",
-        "......###.######################......",
-        ".....##########################.......",
-        ".....##.#####.#.##############........",
-        "...###...###....##.#######..##........",
-        "...###.............#######............",
-        "..##...............######.............",
-        "..##..................###.............",
-        ".###..................##..............",
-        ".###..................##..............",
-        ".#.#............########.............#",
-        ".#.............#######................",
-        ".................##...................",
-        "#................##...................",
-        "#................##...................",
-    ],
+    "front": {
+        9: ".....L.....NKK......N......",
+        10: "....KNKNNLLRKKKN...NKKL....",
+        11: "...NPLRLRRLLN.........N....",
+        12: "..N.KLLPKKN................",
+        13: "....NLN....................",
+        14: "....LPP....................",
+        15: "....K.............P.P......",
+        16: "..KNK.............P..P.....",
+        17: "NNN...............L..K.....",
+        18: "KKP................RL......",
+        19: "KP.........................",
+        20: "P..........................",
+        21: "N..........................",
+    },
+    "right": {
+        9: ".....LL...................",
+        10: "....NNKKLLKKKKLLLKKNKN....",
+        11: "....N..NRRRRRRLKRRRKKKL...",
+        12: "........NRRRLNNPPLNNPKLR..",
+        13: ".........KKKP....N....NL..",
+        14: "..........KR...........PL.",
+        15: "..P.......PR...........PK.",
+        16: "..........PL.............K",
+        17: ".KK......LKK.............N",
+        18: "..........P..............P",
+        19: "..........................",
+        20: "..........................",
+        21: "..........................",
+    },
+    "back": {
+        9: ".....NNN..KK.....N.NNK.....",
+        10: "....KLNLRRLLKKKKKLRRKKK....",
+        11: "....KKPLLNPLRRRLNNLRPNPL...",
+        12: "....N..NN..PPRPPP..K..PN...",
+        13: "...NN.......PR.........PN..",
+        14: ".............L...........L.",
+        15: "..N......................K.",
+        16: ".........................N.",
+        17: ".........................KK",
+        18: "L........................KK",
+        19: "N........................NK",
+        20: "P.........................N",
+        21: "P.........................N",
+    },
+    "left": {
+        9: "....................KK.....",
+        10: ".....KPNKLLKKPNNNNKKLNK....",
+        11: "....LNKRRKKLRRRRRRRKRLN....",
+        12: "...LNPNLLP.LLPLRRRKPLL.....",
+        13: "..KLP........PLLLK.........",
+        14: "..P...........PKRP.........",
+        15: ".KP.............RN.........",
+        16: ".NK.............L..........",
+        17: ".P.........LLLLLP..........",
+        18: "...........NLKP.P..........",
+        19: "N...........LL.............",
+        20: "P..........................",
+        21: "...........................",
+    },
 }
-CX, CY = OX + 19.0, OY + 19.0
 
 
-def cell_set(v):
-    s = set()
-    for n, row in enumerate(MAPS[v]):
-        for c, ch in enumerate(row):
-            if ch == "#":
-                s.add((c, R0 + n))
-    # close one-block holes inside the band rows (a grey speck inside a clump is not on the board)
-    add = set()
-    for c, r in list(s):
-        if (c + 2, r) in s and (c + 1, r) not in s and r <= 17:
-            add.add((c + 1, r))
-    return s | add
+# explicit drips hanging from the cap: (column, length), starting at row 13; patches: (col0, col1, row0, row1)
+DRIPS = {
+    "back": [(6, 2), (8, 3), (11, 2), (13, 4), (16, 2), (18, 3), (21, 2)],
+    "right": [(6, 2), (9, 3), (12, 4), (15, 2), (18, 3), (21, 3)],
+    "left": [(5, 3), (8, 2), (11, 3), (14, 4), (17, 2), (20, 3)],
+    "front": [(7, 2), (9, 3), (12, 2)],
+}
+PATCH = {"back": [(2, 3, 13, 15), (23, 24, 13, 15)], "left": [(1, 3, 14, 15)], "front": [(1, 3, 13, 17)]}
+for _v, _ds in DRIPS.items():
+    for _c, _n in _ds:
+        PATCH.setdefault(_v, []).append((_c, _c + 1, 13, 12 + _n))
+for _v, _c0, _c1 in (("back", 5, 22), ("right", 4, 22), ("left", 4, 22)):
+    PATCH[_v].append((_c0, _c1, 11, 12))  # continuous cap band
+# the old cross-shaped blob on the left face goes (replaced by the drips)
+MAPS["left"] = {r: (row[:9] + "." * 9 + row[18:] if 17 <= r <= 19 else row) for r, row in MAPS["left"].items()}
 
 
-def hit_cube(body, v, c, k):
-    """outermost body cube along the view's ray at board column c, height k, and the outward step"""
-    if v == "front":
-        i = OX + c
-        js = np.nonzero(body[i, :, k])[0] if 0 <= i < body.shape[0] else []
-        return (i, int(js.min()), k, (0, -1)) if len(js) else None
-    if v == "back":
-        i = OX + 38 - c
-        js = np.nonzero(body[i, :, k])[0] if 0 <= i < body.shape[0] else []
-        return (i, int(js.max()), k, (0, 1)) if len(js) else None
-    if v == "right":
-        j = OY + c
-        is_ = np.nonzero(body[:, j, k])[0] if 0 <= j < body.shape[1] else []
-        return (int(is_.max()), j, k, (1, 0)) if len(is_) else None
-    j = OY + 37 - c
-    is_ = np.nonzero(body[:, j, k])[0] if 0 <= j < body.shape[1] else []
-    return (int(is_.min()), j, k, (-1, 0)) if len(is_) else None
+def cell(view, r, c):
+    for c0, c1, r0, r1 in PATCH.get(view, ()):
+        if c0 <= c <= c1 and r0 <= r <= r1:
+            return "L"
+    row = MAPS[view].get(r)
+    if row is None or c < 0 or c >= len(row):
+        return None
+    ch = row[c]
+    if ch == ".":
+        return None
+    if r >= 13 and ((view == "front" and c > 6) or (view == "right" and c <= 3)):
+        return None  # eye iris
+    return ch
 
 
 def build(g):
     g.begin("moss")
-    body = g.part == g.parts.index("body")
-    proud = []
-    done = set()
-    for v in MAPS:
-        s = cell_set(v)
-        for c, r in sorted(s):
-            h = hit_cube(body, v, c, OZ + 43 - r)
-            if h is None:
-                continue
-            i, j, k, d = h
-            if (i, j, k) in done:
-                continue
-            done.add((i, j, k))
-            top = (c, r - 1) not in s
-            low = (c, r + 1) not in s
-            n = noise(i, j, k, 5)
-            if top and r <= 15:
-                col = "moss_hi" if n > 0.25 else "moss_base"
-            elif low and r >= 16:
-                col = "moss_dark" if n < 0.45 else "moss_base"
-            else:
-                col = "moss_mid" if n < 0.12 else ("moss_hi" if n > 0.9 else "moss_base")
-            g.cubes([(i, j, k)], col)
-            if 14 <= r <= 28 and (c - 1, r) in s and (c + 1, r) in s:
-                proud.append((i + d[0], j + d[1], k, col))
-    for i, j, k, col in proud:
-        if g.v[i, j, k] == 0:
-            g.cubes([(i, j, k)], col)
+    body = (g.part == g.parts.index("body")) & (g.v > 0)
+    nx, ny, nz = body.shape
+    # outermost body cube along each line of sight
+    vis = {}
+    anyx = body.any(axis=0)  # (ny, nz)
+    anyy = body.any(axis=1)  # (nx, nz)
+    first_y = np.where(body.any(axis=1), body.argmax(axis=1), -1)  # (nx, nz) min y
+    last_y = np.where(body.any(axis=1), ny - 1 - body[:, ::-1, :].argmax(axis=1), -1)
+    first_x = np.where(body.any(axis=0), body.argmax(axis=0), -1)  # (ny, nz) min x
+    last_x = np.where(body.any(axis=0), nx - 1 - body[::-1, :, :].argmax(axis=0), -1)
+    cx = OX + 13.0
+    cy = OY + 12.5
+    for r in range(9, 22):
+        k = K(r)
+        for i in range(nx):
+            for j in range(ny):
+                if not body[i, j, k]:
+                    continue
+                x, y = i - OX, j - OY
+                dx, dy = i + 0.5 - cx - 0.5, j + 0.5 - cy - 0.5
+                views = []  # (view, col, is_visible)
+                views.append(("front", x, first_y[i, k] == j))
+                views.append(("back", 26 - x, last_y[i, k] == j))
+                views.append(("right", y, last_x[j, k] == i))
+                views.append(("left", 26 - y, first_x[j, k] == i))
+                # facing view first
+                if abs(dx) * 0.8 > abs(dy):
+                    pref = "right" if dx > 0 else "left"
+                else:
+                    pref = "back" if dy > 0 else "front"
+                best = None
+                for v, c, ok in views:
+                    if not ok:
+                        continue
+                    ch = cell(v, r, c)
+                    if ch and (best is None or v == pref):
+                        best = ch
+                if best is None and 10 <= r <= 12:
+                    # the cap is continuous: dark filler where the quantised map lost a shaded cell, except the lilac
+                    # front-right face
+                    front_lilac = y < 8 and x >= {10: 16, 11: 13, 12: 11}[r] and (r != 10 or x <= 18)
+                    if not front_lilac:
+                        best = "K"
+                if best:
+                    g.cubes([(i, j, k)], NAME[best])
+                    # proud layer: one more cube outward on the cap's lowest row and on drips (rows 12..), when free
+                    if r >= 12 or (r == 11 and best in "RL"):
+                        di, dj = {"front": (0, -1), "back": (0, 1), "right": (1, 0), "left": (-1, 0)}[pref]
+                        a, b = i + di, j + dj
+                        if 0 <= a < nx and 0 <= b < ny and g.v[a, b, k] == 0 and cell(pref, r, {"front": x, "back": 26 - x, "right": y, "left": 26 - y}[pref]):
+                            g.cubes([(a, b, k)], NAME[best])

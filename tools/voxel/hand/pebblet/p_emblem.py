@@ -1,56 +1,32 @@
-import numpy as np
+"""emblem: peach square spiral on the back face (back cols 10..17, rows 16..21), measured from board_back_31 and gen_back.
+Back column c -> cube i = OX + 26 - c (the back view is mirrored). Ring cubes stand one cube proud of the outermost body cube
+of their column and row; gap and hole cells are recoloured body cubes (recessed). Outer ring corners are cut off.
+The board's inner ring (about 3.5 x 2.5 blocks) cannot get a gap above and below in the 4 interior rows, so it sits on rows
+17..19 with one gap row below."""
 from .shared import *
-
-PAL = {"emblem_peach": "#FFE4B2", "emblem_peach_hi": "#FFEEC4", "emblem_peach_lo": "#FFDCA4",
-       "emblem_gap": "#A090B8", "emblem_hole": "#8C7CA4"}
-
-# Back view (board 44), columns 13..24, rows 23..31, measured cell by cell from the board.
-# P peach, H lighter top rim, L slightly darker (shadow side / bottom), g purple groove, h centre slot, . body
-ART = {23: "..HHHHHHHHH.",
-       24: ".PPggggggg PP".replace(" ", "g")[:12],
-       25: "PPLggggggggPP"[:12],
-       26: "PPLgPPPPPgPP",
-       27: "PPLgPhhPPgPP",
-       28: "PPLgPPPPPgPP",
-       29: "PPLggggggggPP"[:12],
-       30: ".PPPPPPPPPPP"[:12],
-       31: "..LLLLLLLLL."}
-# fix widths explicitly (12 chars, cols 13..24)
-ART = {23: "..HHHHHHHHH.",
-       24: ".PPgggggggPP",
-       25: "PPLgggggggPP",
-       26: "PPLgPPPPPgPP",
-       27: "PPLgPhhPPgPP",
-       28: "PPLgPPPPPgPP",
-       29: "PPLgggggggPP",
-       30: ".PPPPPPPPPP.",
-       31: "..LLLLLLLL.."}
-COL = {"H": "emblem_peach_hi", "P": "emblem_peach", "L": "emblem_peach_lo", "g": "emblem_gap", "h": "emblem_hole"}
-C0 = 13
-MIRROR = 37
+PAL = {"emblem_T": "#FBE6C2", "emblem_S": "#F5DCAE", "emblem_B": "#EFCF9E", "emblem_I": "#F2D9A8",
+       "emblem_G": "#9C90B4", "emblem_H": "#857A9C"}
+# ring cells stand proud (raised); lowercase g/h are recessed lavender (gap, shaded top of gap and hole)
+MAP = {16: ".TTTTTT.",
+       17: "SHIIIIHS",
+       18: "SGIhhIGS",
+       19: "SGIIIIGS",
+       20: "SGGGGGGS",
+       21: ".BBBBBB."}
+RAISED = set("TSBI")
 
 
 def build(g):
     g.begin("emblem")
-    ny, nz, nx = g.n[1], g.n[2], g.n[0]
-    for r, row in ART.items():
+    for r, s in MAP.items():
         k = K(r)
-        cells = [(OX + MIRROR - (C0 + b), ch) for b, ch in enumerate(row) if ch != "."]
-        tops = {}
-        for i, ch in cells:
-            col = np.nonzero(g.v[i, :, k])[0]
-            if len(col):
-                tops[i] = int(col.max())
-        if not tops:
-            continue
-        yp = int(max(tops.values()))      # flat per row at the outermost cube
-        for i, ch in cells:
-            if i not in tops:
+        for n, ch in enumerate(s):
+            if ch == ".":
                 continue
-            lvl = {"g": yp - 1, "h": yp - 2}.get(ch, yp)
-            cut = np.zeros(g.n, dtype=bool)
-            cut[i, lvl + 1:ny, k] = True
-            g.cut(cut)
-            lo = min(tops[i], lvl) - 1
-            lo = max(lo, lvl - 3)
-            g.cubes([(i, y, k) for y in range(lo, lvl + 1)], COL[ch])
+            i = OX + 26 - (10 + n)
+            js = [j for j in range(g.n[1]) if g.v[i, j, k] > 0]
+            if not js:
+                continue
+            col = {"h": "H"}.get(ch, ch)
+            j = js[-1] + (1 if ch in RAISED else 0)
+            g.cubes([(i, j, k)], "emblem_" + col)
