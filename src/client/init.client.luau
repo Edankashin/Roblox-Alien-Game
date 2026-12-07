@@ -56,6 +56,8 @@ local AfkScreen = require(script:WaitForChild("UI"):WaitForChild("AfkScreen"))
 local WildRenderer = require(script:WaitForChild("World"):WaitForChild("WildRenderer"))
 local CampRenderer = require(script:WaitForChild("World"):WaitForChild("CampRenderer"))
 local RigAnimator = require(script:WaitForChild("World"):WaitForChild("RigAnimator"))
+local StateFx = require(script:WaitForChild("World"):WaitForChild("StateFx"))
+local PerfProbe = require(script:WaitForChild("World"):WaitForChild("PerfProbe"))
 local HomeRenderer = require(script:WaitForChild("World"):WaitForChild("HomeRenderer"))
 local HangarRenderer = require(script:WaitForChild("World"):WaitForChild("HangarRenderer"))
 local CompanionRenderer = require(script:WaitForChild("World"):WaitForChild("CompanionRenderer"))
@@ -908,7 +910,9 @@ local function connectToasts()
 	end
 	if Flags.AlienStates then
 		RigAnimator.StartDev() -- the Studio /state command's listener (data/Flags.AlienStates)
+		StateFx.Start() -- the marker effects (data/StateFx)
 	end
+	PerfProbe.Start() -- the Studio /perf command's listener (does nothing outside Studio)
 	-- A finished ship module raised the alien storage cap (StorageChanged carries `gained` only for that): say by how much.
 	-- Joining, the Storage Bay and the pass change the cap without it; the Aliens screen shows those.
 	task.spawn(function()

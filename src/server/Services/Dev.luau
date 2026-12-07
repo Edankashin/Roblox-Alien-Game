@@ -43,6 +43,8 @@ local Quests = require(Shared.data.Quests)
 local Net = require(Shared.Net)
 local Flags = require(Shared.data.Flags)
 local AlienStatesData = require(Shared.data.AlienStates)
+local PerfData = require(Shared.data.Perf)
+local PerfMath = require(Shared.PerfMath)
 local Place = require(Shared.Place)
 local Economy = require(Shared.Economy)
 local PlayerData = require(script.Parent.PlayerData)
@@ -1045,6 +1047,13 @@ function Dev.Init()
 	command("celebrate", function(player: Player, _text: string)
 		ShipCelebration.DevReplay(player, Place.WorldId()) -- /celebrate: replay the ship-complete presentation (needs Flags.ShipCelebration)
 	end)
+	do
+		-- /perf [seconds]: the client samples frame times and prints p50/p95/p99 (World.PerfProbe). Studio only; the remote carries seconds, no outcome.
+		local perfEvent = Net.event("DevPerf")
+		command("perf", function(player: Player, text: string)
+			perfEvent:FireClient(player, PerfMath.Seconds(text, PerfData.DefaultSeconds, PerfData.MaxSeconds))
+		end)
+	end
 	if Flags.AlienStates then
 		-- /state <Name>: every animated alien near the player takes that presentation state (client-only effect; needs Flags.AlienStates).
 		-- The remote exists only with the flag on and carries a state name, never an outcome.
@@ -1078,7 +1087,7 @@ end
 
 function Dev.Start()
 	if enabled then
-		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /celebrate, /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
+		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /celebrate, /perf [seconds], /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
 	end
 end
 

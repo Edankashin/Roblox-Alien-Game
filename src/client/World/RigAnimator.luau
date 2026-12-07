@@ -661,6 +661,17 @@ function RigAnimator.StartDev()
 	end)
 end
 
+-- Read-only counts for the Studio /perf command: aliens attached, and of those how many are animating now.
+function RigAnimator.Counts(): (number, number)
+	local active = 0
+	for _, handle in ipairs(handles) do
+		if handle.active then
+			active += 1
+		end
+	end
+	return #handles, active
+end
+
 -- Calls `callback(model, speciesId)` whenever an animated alien's flourish begins (the hook effects hang a burst on). Returns the
 -- disconnect.
 function RigAnimator.OnFlourish(callback: (Model, string) -> ()): () -> ()

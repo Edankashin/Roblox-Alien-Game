@@ -1550,3 +1550,21 @@ Both need `Flags.AlienIndex = true` (they extend the Index). Built 2026-12-07, h
 5. Does not leak: favourite a species, then it only lists while caught; an uncaught Secret never appears (set favorites by hand in the debug profile if needed: the tile still does not show).
 6. Close with X or dim: no models remain in the tiles. Reduced Motion: tiles are still pictures either way.
 7. Phone and iPad as above.
+
+## State effects (behind `Flags.AlienStates`) and the /perf command
+Built 2026-12-07, headless-checked only (`tests/StateFxMath.spec.luau`, `tests/PerfMath.spec.luau`); the Studio steps below are not yet run.
+
+**State effects (`src/client/World/StateFx.luau`, data in `data/StateFx`)**
+1. Flag off (default): no `ClientStateFx` folder appears in Workspace; nothing new in the Output.
+2. Set `AlienStates = true`, Play, stand within about 20 studs of a wild alien. Chat `/state Move` (a family that walks): a tiny pale puff at its feet on each step; a flyer shows none. `/state Work`: a small gold chip burst at the front of the body each beat. `/state Inspect` or any state with a Signature beat: the species' own flourish plays (only Rare and up have one).
+3. `/state Capture`: a short burst of sparkles in the species' rarity colour at the body's centre (Common grey, Rare blue, Legendary gold). Nothing at the end of the catch from this module.
+4. Look at `Workspace.ClientStateFx` in the Explorer: a few parts (10 on a computer, 4 on a phone) that stay in the list and sit far below the world when idle; the count never grows however long you play.
+5. `/state Move` with 20 aliens near: the effects thin out (at most 3 per frame and 30 per second on a computer, 1 and 10 on a phone); nothing past 70 studs (45 on a phone) plays.
+6. Settings, Particles: Minimal shows fewer particles per burst (at least one). Screen flashes off: the chip burst and the sparkle stay but do not glow. Reduced Motion on: only `/state Capture` shows anything, a single soft sparkle.
+7. Stop test (Studio command bar): `require(...StateFx).Stop()` removes the folder and the subscription.
+8. Phone: device emulator iPhone SE: same behaviour at the lower budget (Explorer shows 4 parts).
+
+**/perf (Studio only, no flag)**
+1. Play in Studio; chat `/perf` (10 seconds) or `/perf 20` (capped at 60).
+2. Move the camera around a camp or the wilds while it samples. The Output prints one line: frames, p50, p95, p99, max in ms, the number of frames over 33 ms, aliens animated of attached, and ParticleEmitters under Workspace (and how many are enabled).
+3. Compare the line with `AlienStates` off and on, and with the device emulator on a phone profile.

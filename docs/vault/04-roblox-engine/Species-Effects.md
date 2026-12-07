@@ -72,3 +72,11 @@ Logged in [[2026-12-07]]. A presentation state layer over the procedural rigs; t
 - Markers: Footstep, WorkContact, Signature, CapturePeak, CaptureEnd, as fractions of one cycle; each fires once per cycle for animated models only.
 - API on `World/RigAnimator`: `SetState(model, state) -> boolean`, `GetState(model) -> string?`, `OnMarker(cb(model, speciesId, marker)) -> disconnect`; all inert with the flag off. Studio `/state <Name>` sets every animated alien within 60 studs.
 - Capture's 0.6 s here is only the squash beat; `data/Spectacle` still owns the catch timing.
+
+## State effects and sockets (behind `Flags.AlienStates`, off)
+Logged in [[2026-12-07]]. `client/World/StateFx` subscribes once to `RigAnimator.OnMarker`; recipes and budget are in `data/StateFx`, the pure parts (socket offsets, count scaling, budget gate) in `Shared/StateFxMath`.
+- Sockets: a node named `FX_Work`, `FX_Capture` or `FX_Root` anywhere in the model (Attachment or part); else the `FxAnchor` frame with the bounds offset (work front-centre, capture centre, root bottom-centre); else the model's bounding box. Models do not carry the named nodes yet.
+- Recipes: Footstep is a ground puff for quadruped, biped, crawler and multilegged, a bigger hop puff for hoppers, nothing for flyers and anomalies; WorkContact is a gold chip burst at the front for every family; Signature plays the species' own flourish (`SpeciesFx.Flourish`, not duplicated); CapturePeak is a rarity-tinted sparkle burst at the centre; CaptureEnd plays nothing. Counts 1 to 6, each with a cap.
+- Budget: desktop 3 effects per frame, 30 per second, 10 pooled parts, 70 studs; phone 1, 10, 4, 45. A play with no free pooled part is dropped; parts are made once and parked below the world.
+- Comfort: counts follow the Particles scale; with Flashes off a bright recipe plays unlit; under Reduced Motion only CapturePeak plays, as one soft sparkle.
+- Roblox's own soft sprite only: no asset ids, no sounds. Studio steps: `docs/TESTING.md` "State effects". Frame cost: the Studio `/perf [seconds]` command (`World/PerfProbe`, `Shared/PerfMath`, `data/Perf`).
