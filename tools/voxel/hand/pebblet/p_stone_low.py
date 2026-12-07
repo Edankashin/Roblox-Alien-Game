@@ -1,14 +1,14 @@
 """stone_low: the lower flat lavender stone, rows 7..9 (front cols 11..19, right cols 8..14).
 Faces coloured per view in calm patches: lit lavender on rows 7..8, a darker wall and a dark skirt on row 9."""
 from .shared import *
-L = {"T": "#C0B4DA", "A": "#B0A2CC", "S": "#A596C4", "R": "#B0A3CE", "W": "#8F82AC", "D": "#6A5E82", "K": "#5E5272"}
+L = {"T": "#C0B4DA", "A": "#B0A2CC", "S": "#A596C4", "R": "#B0A3CE", "W": "#8F82AC", "D": "#6A5E82", "K": "#5E5272", "M": "#74667D", "N": "#524359", "O": "#675A73", "P": "#45394C", "Q": "#5A4B59", "U": "#73627B", "V": "#82718F", "X": "#6A5772", "Y": "#584854", "Z": "#564958", "H": "#D9ADB6", "G": "#9C8FB8"}
 PAL = {"stone_low_" + k: v for k, v in L.items()}
 
 # per row, indexed from the stone's own minimum column on that face (front: x, right: y, back: x reversed, left: y)
-FR = {7: "TTAAAATT", 8: "AAAASSAAA", 9: "WWWWWWWW"}
-RT = {7: "RRRRRRR", 8: "RRSSRRR", 9: "DDDDDDD"}
-BK = {7: "SSAAAAAAS", 8: "AAATTAAAA", 9: "KKKKKKKKK"}
-LF = {7: "AAAAAAA", 8: "SSAAAAA", 9: "WWWWWWW"}
+FR = {7: "TVAAAAATT", 8: "AXAASSAAA", 9: "WWWWWWWW"}
+RT = {7: "RRMNNNN", 8: "RRSSRRR", 9: "DDDDDDD"}
+BK = {7: "SSAUUOMMM", 8: "AAATTAAAA", 9: "KKKKKKKKK"}
+LF = {7: "AAZYAPQ", 8: "SSAAAAA", 9: "WWWWWWW"}
 # footprint per row: (x0, x1, y0, y1)
 BOX = {7: (12, 19, 8, 14), 8: (11, 19, 7, 14), 9: (11, 18, 8, 13)}
 

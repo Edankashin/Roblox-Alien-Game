@@ -86,15 +86,21 @@ MAPS = {
  ],
 }
 
+OVR = {
+ "front": {(9, 7): '#DCA064', (9, 8): '#F0B478', (9, 9): '#DCA064', (9, 10): '#A0783C', (11, 13): '#78783C', (12, 15): '#F0DCF0', (14, 2): '#8C78A0', (15, 2): '#8C788C', (15, 3): '#8C8C50', (16, 1): '#8C788C', (19, 2): '#50503C', (20, 1): '#50643C', (20, 4): '#8C78A0', (21, 1): '#646464', (21, 2): '#8C7878', (21, 4): '#786478', (21, 6): '#DCA078', (22, 4): '#78A028', (23, 4): '#78B400', (23, 16): '#F0788C', (25, 10): '#282828', (25, 22): '#282828', (26, 11): '#141428', (26, 16): '#28283C', (26, 17): '#28283C'},
+ "right": {(9, 15): '#8C7850', (9, 16): '#B48C50', (9, 17): '#C88C50', (9, 18): '#DCA064', (15, 5): '#645078', (16, 5): '#505064', (16, 9): '#8C788C', (18, 21): '#C8B4C8', (19, 5): '#A08CA0', (20, 6): '#B4A08C', (21, 20): '#788C64', (22, 5): '#B47850', (22, 6): '#645064', (22, 8): '#8CA014', (22, 9): '#647850', (22, 10): '#B4A0C8', (22, 20): '#787828', (22, 21): '#503C50', (23, 5): '#505064', (23, 8): '#786450', (23, 23): '#8C78A0', (24, 6): '#786478', (24, 20): '#503C50', (24, 23): '#503C50', (14, 21): '#B4A0C8'},
+ "back": {(9, 8): '#8C7850', (9, 9): '#A08C28', (9, 16): '#8C8C28', (9, 18): '#787850', (14, 2): '#78A050', (14, 3): '#8C8C78', (16, 10): '#F0DCB4', (21, 10): '#F0DCB4', (22, 0): '#508C00'},
+ "left": {(9, 8): '#B48C50', (9, 9): '#78643C', (12, 10): '#78783C', (13, 18): '#8C7828', (13, 22): '#B4A0B4', (14, 19): '#B4A0C8', (15, 19): '#B4B4C8', (15, 21): '#C8B4C8', (16, 15): '#787850', (16, 17): '#8C7878', (17, 11): '#A0C814', (17, 12): '#A0C800', (17, 13): '#A0C800', (17, 14): '#A0C800', (17, 15): '#A0C800', (17, 21): '#140014', (18, 11): '#78A000', (18, 12): '#A0C800', (18, 13): '#8CC800', (18, 14): '#647814', (18, 16): '#506428', (18, 21): '#B4A0B4', (19, 12): '#8CC800', (19, 13): '#8CC800', (19, 19): '#B4A0B4', (20, 19): '#B4A0A0', (21, 3): '#8C78A0', (21, 19): '#B4A078', (22, 17): '#787878', (22, 19): '#645064', (22, 20): '#B47850', (23, 19): '#646478', (23, 21): '#645078', (26, 19): '#503C50', (26, 20): '#503C50', (15, 20): '#B4A0B4'},
+}
 
 LILAC = "ACMFGHBDI"
 MOSS = "KLNPR"
 # lilac tones lifted toward the board's light lilac (the checker: board stone is #a79dc4 with lighter #bdb4d6 blocks, the
 # bottom rows stay mid-lilac #6e6585..#7a7096 down to the leg line, never near-black)
 HEX = {"A": "#BBAFD0", "C": "#AEA2C6", "M": "#C3B8D6", "F": "#9689AE", "G": "#A397BC", "H": "#877AA0", "B": "#7A7096",
-       "D": "#6E6585", "I": "#675D7C"}
+       "D": "#5A5070", "I": "#3A3248"}
 MOSS_HEX = {"K": "#8CC63A", "L": "#A8DC3C", "R": "#B4E040", "N": "#7DB32E", "P": "#7DB32E"}
-GAIN = (1.27, 1.22, 1.12)  # the renderer's lighting and cube edge lines darken a flat colour by about 20 to 35 percent
+GAIN = (1.0, 1.0, 1.0)  # the renderer's lighting and cube edge lines darken a flat colour by about 20 to 35 percent
 
 
 def _lift(h):
@@ -104,8 +110,9 @@ def _lift(h):
 PAL = {"body_" + k: _lift(v) for k, v in HEX.items()}
 PAL.update({"body_" + k: v for k, v in MOSS_HEX.items() if k != "P"})
 SHADE = {"M": "A", "A": "C", "C": "G", "G": "F", "F": "H", "H": "B", "B": "D", "D": "I", "I": "I"}
-TILE = {"body_tile": "#F0D4A8", "body_tile_lo": "#D9B98C", "body_spiral": "#5B4A68"}
+TILE = {"body_tile": "#F2C59D", "body_tile_lo": "#D9B98C", "body_spiral": "#E8B892"}
 PAL.update(TILE)
+PAL.update({"body_" + h: h for d in OVR.values() for h in d.values()})
 
 
 def _lum(ch):
@@ -214,6 +221,8 @@ def build(g):
     front, back, right, left = exposure()
 
     def at(name, c, r):
+        if (r, c) in OVR.get(name, {}):
+            return OVR[name][(r, c)]
         row = vm[name][r - 9]
         if row is None or c < 0 or c >= len(row):
             return None
@@ -230,11 +239,14 @@ def build(g):
         if left[(j, k)] == i:
             cand.append(at("left", OY + 26 - j, r))
         cand = [c for c in cand if c]
+        cand.sort(key=lambda c: c[0] != "#")
         if cand:
             ch = cand[0]
         else:  # interior or top/bottom: the front map's tone at this column, else the row's middle
             ch = at("front", min(max(i - OX, 0), 26), r) or "A"
-        if ch in MOSS:
+        if ch[0] == "#":
+            pass
+        elif ch in MOSS:
             ch = "N" if ch == "P" else ch
         elif (i, j, k) in shaded:
             ch = SHADE[ch]

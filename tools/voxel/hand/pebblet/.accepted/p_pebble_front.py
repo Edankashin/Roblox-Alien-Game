@@ -1,31 +1,41 @@
-"""pebble_front: peach pebble on the front-left shoulder, board rows 7..9 (front cols 6..12, left cols 13..20).
-Explicit rows: a rounded lozenge, light on top and upper-left, darker on the lowest row. Interior cubes take the face tone."""
+"""pebble_front: peach pebble on the front-left shoulder, board rows 7..9 (front cols 6..12, left cols 14..19).
+A compact loaf: rows 8 and 9 six columns wide and six deep, row 7 a two-deep cap. Faces take the board's colours:
+the front face from the front view, the x-min end from the left view, the rest a creamy mid tone."""
 from .shared import *
-PAL = {"pebble_front_top": "#F6CFA4", "pebble_front_hi": "#F8D8B4", "pebble_front_hi2": "#F0C298",
-       "pebble_front_mid": "#EFBF93", "pebble_front_low": "#E8B688"}
+_FRONT = {7: ["F1B487", "FCCE9A", "FDE0B6", "FDCEA1", "FBCB9A", "F6BE8A", "B78E69"],
+          8: ["EDB182", "F8C795", "FCCC9E", "FDC997", "FAC18D", "F5BA84", "BE835F"],
+          9: ["D29C6E", "D79F6D", "E9B480", "E5A66C", "A47F41"]}
+_LEFT = {7: {9: "EFC291", 8: "FDEAC6"},
+         8: {12: "FAC895", 11: "FDD19B", 10: "FDDEB0", 9: "FDCB99", 8: "FDCA9B", 7: "FAC28A"},
+         9: {12: "E9B07D", 11: "F0B582", 10: "F2BC8A", 9: "E8AB79", 8: "E0A46D", 7: "E0A467"}}
+_BACK = {(7, 11): "5E516A", (7, 10): "665973", (7, 9): "9A859A", (7, 8): "C8A8BE", (7, 7): "ECB399",
+         (8, 10): "B29FB9", (8, 9): "AC98B5", (8, 8): "AC9BB7", (8, 7): "BBA1AE", (8, 6): "E6AB7C"}
+_MID = {7: "F6CFA0", 8: "F2C08E", 9: "E8B27C"}
+_NAMES = {}
 
-# row -> (x range, y range, dropped corner cells) in board columns (x = front col, y = depth from the front)
-SHAPE = {7: (range(7, 13), range(7, 12), {(7, 7), (12, 7)}),
-         8: (range(6, 13), range(6, 13), set()),
-         9: (range(5, 12), range(5, 13), {(5, 5)})}
-FRONT_HI = {7: {7: "hi", 8: "hi", 9: "hi", 10: "hi2"}, 8: {7: "hi2", 8: "hi2"}, 9: {}}
-BASE = {7: "top", 8: "mid", 9: "low"}
+
+def _c(hexv):
+    return "pebble_front_" + hexv.lower()
+
+
+PAL = {}
+for _h in [h for v in _FRONT.values() for h in v] + [h for d in _LEFT.values() for h in d.values()] + list(_MID.values()) + list(_BACK.values()):
+    PAL[_c(_h)] = "#" + _h
+# row -> (x range, y range)
+SHAPE = {7: (range(6, 13), range(8, 10)), 8: (range(6, 13), range(7, 13)), 9: (range(5, 11), range(7, 13))}
 
 
 def build(g):
     g.begin("pebble_front")
-    for r, (xs, ys, drop) in SHAPE.items():
+    for r, (xs, ys) in SHAPE.items():
         k = K(r)
         for x in xs:
             for y in ys:
-                if (x, y) in drop:
-                    continue
-                c = BASE[r]
-                front = (y == ys[0]) or ((x, y - 1) in drop)
-                if front:
-                    c = FRONT_HI[r].get(x, c)
-                if x == xs[0] and r == 8:
-                    c = "hi2" if y in (8, 9, 10) else "mid"
-                if x == xs[0] and r == 7:
-                    c = "top"
-                g.cubes([(OX + x, OY + y, k)], "pebble_front_" + c)
+                h = _MID[r]
+                if x == xs[0] and y in _LEFT[r]:
+                    h = _LEFT[r][y]
+                if y == ys[-1]:
+                    h = _BACK.get((r, x), h)
+                if y == ys[0]:
+                    h = _FRONT[r][x - 6] if x >= 6 else _FRONT[r][0]
+                g.cubes([(OX + x, OY + y, k)], _c(h))

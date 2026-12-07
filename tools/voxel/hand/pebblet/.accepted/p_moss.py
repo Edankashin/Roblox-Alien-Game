@@ -4,7 +4,7 @@ when a view in which it is the outermost cube of its line of sight shows green a
 that faces it most squarely (front col = x, right col = y, back col = 26 - x, left col = 26 - y). Eye iris cells on the
 front and right maps are cut out (they belong to the eye part)."""
 from .shared import *
-PAL = {"moss_K": "#9ED20E", "moss_L": "#9ED20E", "moss_N": "#9ED20E", "moss_P": "#8CC00C", "moss_R": "#B8E820"}
+PAL = {"moss_K": "#9ED20E", "moss_L": "#9ED20E", "moss_N": "#5E9003", "moss_P": "#4F7806", "moss_R": "#B8E820"}
 NAME = {c: "moss_" + c for c in "KLNPR"}
 MAPS = {
     "front": {
@@ -77,11 +77,11 @@ DRIPS = {
     "left": [(5, 3), (8, 2), (11, 3), (14, 4), (17, 2), (20, 3)],
     "front": [(7, 2), (9, 3), (12, 2)],
 }
-PATCH = {"back": [(2, 3, 13, 15), (23, 24, 13, 15)], "left": [(1, 3, 14, 15)], "front": [(1, 3, 13, 17)]}
-for _v, _ds in DRIPS.items():
+PATCH = {"back": [], "left": [], "front": []}
+for _v, _ds in ():
     for _c, _n in _ds:
         PATCH.setdefault(_v, []).append((_c, _c + 1, 13, 12 + _n))
-for _v, _c0, _c1 in (("back", 5, 22), ("right", 4, 22), ("left", 4, 22)):
+for _v, _c0, _c1 in ():
     PATCH[_v].append((_c0, _c1, 11, 12))  # continuous cap band
 # the old cross-shaped blob on the left face goes (replaced by the drips)
 MAPS["left"] = {r: (row[:9] + "." * 9 + row[18:] if 17 <= r <= 19 else row) for r, row in MAPS["left"].items()}
@@ -141,7 +141,7 @@ def build(g):
                     ch = cell(v, r, c)
                     if ch and (best is None or v == pref):
                         best = ch
-                if best is None and 10 <= r <= 12:
+                if False:
                     # the cap is continuous: dark filler where the quantised map lost a shaded cell, except the lilac
                     # front-right face
                     front_lilac = y < 8 and x >= {10: 16, 11: 13, 12: 11}[r] and (r != 10 or x <= 18)
@@ -150,7 +150,7 @@ def build(g):
                 if best:
                     g.cubes([(i, j, k)], NAME[best])
                     # proud layer: one more cube outward on the cap's lowest row and on drips (rows 12..), when free
-                    if r >= 12 or (r == 11 and best in "RL"):
+                    if False:
                         di, dj = {"front": (0, -1), "back": (0, 1), "right": (1, 0), "left": (-1, 0)}[pref]
                         a, b = i + di, j + dj
                         if 0 <= a < nx and 0 <= b < ny and g.v[a, b, k] == 0 and cell(pref, r, {"front": x, "back": 26 - x, "right": y, "left": 26 - y}[pref]):

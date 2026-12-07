@@ -8,10 +8,10 @@ PAL = {"emblem_T": "#FBE6C2", "emblem_S": "#F5DCAE", "emblem_B": "#EFCF9E", "emb
        "emblem_G": "#9C90B4", "emblem_H": "#857A9C"}
 # ring cells stand proud (raised); lowercase g/h are recessed lavender (gap, shaded top of gap and hole)
 MAP = {16: ".TTTTTT.",
-       17: "SHIIIIHS",
-       18: "SGIhhIGS",
-       19: "SGIIIIGS",
-       20: "SGGGGGGS",
+       17: "SHGGGGIS",
+       18: "SGIIIGIS",
+       19: "SGIGIGIS",
+       20: "SGGGGGIS",
        21: ".BBBBBB."}
 RAISED = set("TSBI")
 
@@ -28,5 +28,5 @@ def build(g):
             if not js:
                 continue
             col = {"h": "H"}.get(ch, ch)
-            j = js[-1] + (1 if ch in RAISED else 0)
+            j = js[-1]
             g.cubes([(i, j, k)], "emblem_" + col)

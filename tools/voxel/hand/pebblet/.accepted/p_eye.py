@@ -2,23 +2,25 @@
 small black pupil standing out 4 cubes (to y = OY+1). Read off the board front zoom (gen_front) and board_front_31."""
 from .shared import *
 
-W, S, K_, L, Y, H = "W", "S", "K", "L", "Y", "H"  # white, shaded white, black, lime, yellow-lime, highlight
+W, S, K_, L, Y, H = "W", "S", "K", "L", "Y", "H"
+D, G, M = "D", "G", "M"  # white, shaded white, black, lime, yellow-lime, highlight
 # front cols 16..22, rows 13..19
 ROWS = {
-    13: ".SWWWS.",
-    14: "WWKKKWW",
-    15: "WLKHKLW",
-    16: "WLKKKLW",
-    17: "WYKKKYW",
-    18: "WWLLLWW",
-    19: ".SWWWS.",
+    13: "..WWWS.",
+    14: "DWSKKWS",
+    15: "WWGHGLW",
+    16: "WWMKKGW",
+    17: "WWYKKYW",
+    18: "DWWLLWW",
+    19: ".DWWWS.",
 }
 # right-side column (col 21) rim colours so the side view reads black / lime / black
-SIDE = {15: K_, 16: L, 17: K_}
-COL = {W: "eye_white", S: "eye_white_shade", K_: "eye_black", L: "eye_lime", Y: "eye_lime_hi", H: "eye_glint"}
-PAL = {"eye_white": "#FFFFFF", "eye_white_shade": "#EDEAF0", "eye_black": "#14100C", "eye_lime": "#9BE000",
+SIDE = {15: "#6B9454", 16: "#121401", 17: "#8CC303"}
+SIDE2 = {15: "#386E06", 16: "#214504", 17: "#85B605"}
+COL = {D: "eye_dark", G: "eye_green_dk", M: "eye_green_md", W: "eye_white", S: "eye_white_shade", K_: "eye_black", L: "eye_lime", Y: "eye_lime_hi", H: "eye_glint"}
+PAL = {"#6B9454": "#6B9454", "#121401": "#121401", "#8CC303": "#8CC303", "#386E06": "#386E06", "#214504": "#214504", "#85B605": "#85B605", "eye_dark": "#63526C", "eye_green_dk": "#2A6C06", "eye_green_md": "#508E01", "eye_white": "#FFFFFF", "eye_white_shade": "#EDEAF0", "eye_black": "#14100C", "eye_lime": "#9BE000",
        "eye_lime_hi": "#C8F020", "eye_glint": "#F4F4E8"}
-IRIS = {L, Y, K_, H}
+IRIS = {L, Y, K_, H, G, M}
 
 
 def build(g):
@@ -30,14 +32,17 @@ def build(g):
             c = 16 + n
             if ch in IRIS:
                 y0 = 2 if r in (14, 18) else 1
+                if c in (18, 19, 20) and ch not in (K_, H):
+                    y0 = 2
                 if c == 17:
                     y0 += 1
                 name = COL[ch]
-                if c == 21 and r in SIDE:
-                    name = COL[SIDE[r]]
-                if c == 17 and r in SIDE and ch == L:
-                    name = COL[L]
             else:
-                y0 = 4 if c == 16 else 3
+                y0 = 4
                 name = COL[ch]
+            if c == 21 and r in SIDE:
+                g.cubes([(OX + c, OY + 1, K(r))], SIDE[r])
+                g.cubes([(OX + c, OY + 2, K(r))], SIDE2[r])
+                g.cubes([(OX + c, OY + y, K(r)) for y in (3, 4)], COL[ch])
+                continue
             g.cubes([(OX + c, OY + y, K(r)) for y in range(y0, 5)], name)
