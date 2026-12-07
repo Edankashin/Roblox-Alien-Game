@@ -275,7 +275,6 @@ local function build()
 		return label
 	end
 	local nameText = place("Name", L.Name, Theme.TextSize.Title, Theme.Colors.Outline)
-	nameText.TextWrapped = false
 	nameLabel = nameText
 	local tag = Builder.blockPlate({
 		parent = body,

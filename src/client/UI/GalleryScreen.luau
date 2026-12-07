@@ -248,6 +248,22 @@ local function build()
 			refresh()
 		end)
 	end
+	-- The close X, top right (seen missing in Studio 2026-12-07: only a tap on the dim closed the page).
+	Builder.blockButton({
+		parent = body,
+		name = "Close",
+		text = Strings.UI_CLOSE,
+		color = Theme.Colors.Close,
+		position = UDim2.fromScale(L.Close.X, L.Close.Y),
+		size = UDim2.fromScale(L.Close.W, L.Close.H),
+		rows = Builder.blockButtonRows(L.Close.H * L.Panel.H),
+		textSize = Theme.TextSize.Label,
+		hit = true,
+		zIndex = top + 2,
+	}, function()
+		Builder.playSound(Sounds.Click)
+		GalleryScreen.Close()
+	end)
 	pager("Prev", Strings.DETAIL_PREV, 0.5 - L.Pager.W * 1.6, -1)
 	pager("Next", Strings.DETAIL_NEXT, 0.5 + L.Pager.W * 0.6, 1)
 	pageLabel = Builder.label({
