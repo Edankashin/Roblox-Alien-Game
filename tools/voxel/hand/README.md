@@ -48,3 +48,8 @@ Builders and checkers are separate agents, one per part, so no single worker has
   views); then rounds of one builder per open part, one combined render, one checker per part and one whole-model checker; a part
   leaves the loop when its checker passes it and the whole-model checker has nothing against it. The coordinator looks at the last
   sheet before anything is called done.
+- Gate (after two ungated pilots got worse between rounds): `score.py <Alien>` compares the model with the board's cell maps in a
+  fixed frame (`frame.json`, from `score.py <Alien> --fit`) and gives one number, lower is better; `--part <part>` adds the error
+  map and wrong-cell list around a part. `gate.py <Alien> init | try <part> | finish <part>` keeps a builder's change only when
+  the score improves and the model is one piece, and puts every other file back. Builders run one at a time. `shared.py` needs
+  `BLOCKS_TALL`.

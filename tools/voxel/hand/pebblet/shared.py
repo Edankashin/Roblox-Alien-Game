@@ -73,3 +73,4 @@ def put_by(g, mask, pick):
     """place the cubes of mask; pick(i, j, k) returns the colour name"""
     for i, j, k in cells(g, mask):
         g.cubes([(i, j, k)], pick(i, j, k))
+BLOCKS_TALL = 31
