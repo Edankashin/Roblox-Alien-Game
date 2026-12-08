@@ -1,0 +1,17 @@
+{
+ "alien": "Pebblet",
+ "triangles": 3886,
+ "quads": 1943,
+ "atlas": [
+  256,
+  256
+ ],
+ "texels_used": 15830,
+ "height_studs": 2.75,
+ "cube_studs": 0.04435,
+ "size_studs": [
+  2.395,
+  2.75,
+  2.306
+ ]
+}

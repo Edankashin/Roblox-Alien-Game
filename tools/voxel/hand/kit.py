@@ -19,6 +19,7 @@ class Grid:
         self.v = np.zeros((nx, ny, nz), np.int16)
         self.part = np.zeros((nx, ny, nz), np.int16)  # part id per cube (0 = none)
         self.parts = ["_"]
+        self.face = None  # optional (6, nx, ny, nz) colour index per cube face: left, right, front, back, bottom, top; 0 = the cube's own colour
         self.cur = 0
         x, y, z = np.meshgrid(np.arange(nx) + 0.5, np.arange(ny) + 0.5, np.arange(nz) + 0.5, indexing="ij")
         self.x, self.y, self.z = x, y, z
@@ -133,6 +134,9 @@ class Grid:
                     sl = [slice(None)] * 3
                     sl[axis] = layer
                     cur = key[tuple(sl)]
+                    if self.face is not None:
+                        fc = self.face[axis * 2 + (1 if sign > 0 else 0)][tuple(sl)].astype(np.int32)
+                        cur = np.where((fc > 0) & (cur > 0), fc + (cur >> 12 << 12), cur)
                     nb_l = layer + sign
                     if 0 <= nb_l < n[axis]:
                         sl[axis] = nb_l
@@ -262,3 +266,15 @@ def to_blender(grid, name, scale=0.125, glow=(), centre=True):
         ob.parent = root
         bpy.context.scene.collection.objects.link(ob)
     return root
+
+
+def load_npz(path):
+    """A grid saved by hullpaint.py (cube colours, optional face colours, parts, edge-line spacing)."""
+    d = np.load(path)
+    pal = {str(n): tuple(float(c) for c in rgb) for n, rgb in zip(d["names"], d["rgb"])}
+    g = Grid(*d["v"].shape, pal)
+    g.line_every = int(d["line_every"]) if "line_every" in d else 1
+    g.v[:] = d["v"]; g.part[:] = d["part"]; g.parts = [str(p) for p in d["parts"]]
+    if "face" in d:
+        g.face = d["face"]
+    return g

@@ -12,7 +12,8 @@ Steps (one cube = one board cell, N = recipe BLOCKS_TALL rows):
    recipe PIXELS corrects single board cells by hand first (a brow arch the cell grid blurred, a mouth corner).
 3. Paint: every surface cube takes the colour of the board cell it faces (the view its surface normal points at, among the
    views that really see it); relief cubes keep the colour of the cell that raised them; cubes no side view sees (tops) take
-   the colour of the nearest painted cube. Colours are quantised to recipe COLOURS tones.
+   the colour of the nearest painted cube. Each side face a view sees first then takes that view's cell colour on that face alone
+   (so every straight-on view repeats the board cell for cell; recipe FACES = False turns it off). Colours are quantised to recipe COLOURS tones.
 Parts: recipe PARTS maps a part name to colour tests or boxes; everything else is "body"."""
 import sys, os, json, importlib
 import numpy as np
@@ -281,17 +282,32 @@ def build(alien):
             acc += pc[sl] * pp[sl][..., None]; cnt += pp[sl]
         new = todo & (cnt > 0)
         colour[new] = acc[new] / cnt[new][:, None]; painted[new] = True
+    # face colours: a side face a view sees first shows that view's cell exactly, whatever colour the cube itself took
+    FACE = {"left": 0, "right": 1, "front": 2, "back": 3}
+    fcol = np.zeros((4, nx, ny, nz, 3)); fhas = np.zeros((4, nx, ny, nz), bool)
+    if getattr(rec, "FACES", True):
+        for v in VIEWS:
+            for (i, j, k) in zip(*np.nonzero(solid & ~keep)):
+                c = mp.vcol(v, i, j)
+                if mp.occ[v][c, k] and sees(v, i, j, k):
+                    fcol[FACE[v], i, j, k] = mp.col[v][c, k]; fhas[FACE[v], i, j, k] = True
     # quantise
     gain, sat = getattr(rec, "TONE", (1.0, 1.0))  # the render lights the model again, so the board's baked shading can be lifted a little
     grey = colour.mean(-1, keepdims=True)
     colour = np.clip((grey + (colour - grey) * sat) * gain, 0, 255)
-    surf_cols = np.unique(np.round(colour[solid & painted]), axis=0)
+    fgrey = fcol.mean(-1, keepdims=True)
+    fcol = np.clip((fgrey + (fcol - fgrey) * sat) * gain, 0, 255)
+    surf_cols = np.unique(np.round(np.concatenate([colour[solid & painted], fcol[fhas]])), axis=0)
     cen = mp.quantise(surf_cols, getattr(rec, "COLOURS", 28))
     pal = {f"q{i:02d}": "#%02X%02X%02X" % tuple(int(round(x)) for x in c) for i, c in enumerate(cen)}
     g = kit.Grid(nx, ny, nz, pal)
     g.line_every = getattr(rec, "LINE_EVERY", 1)
     idx = ((colour[..., None, :] - cen[None, None, None]) ** 2).sum(-1).argmin(-1) + 1
     g.v[:] = np.where(solid, idx, 0)
+    if fhas.any():
+        g.face = np.zeros((6, nx, ny, nz), np.int16)
+        sel = np.nonzero(fhas)
+        g.face[sel] = ((fcol[sel][:, None, :] - cen[None]) ** 2).sum(-1).argmin(-1) + 1
     g.part[:] = np.where(solid, 1, 0); g.parts = ["_", "body"]
     return g, mp
 
@@ -299,7 +315,7 @@ def build(alien):
 def main(alien):
     g, mp = build(alien)
     pkg = os.path.join(here, alien.lower())
-    np.savez_compressed(os.path.join(pkg, "grid.npz"), v=g.v, part=g.part, names=np.array(g.names), line_every=getattr(g, "line_every", 1), rgb=np.array(g.rgb), parts=np.array(g.parts))
+    np.savez_compressed(os.path.join(pkg, "grid.npz"), v=g.v, part=g.part, names=np.array(g.names), line_every=getattr(g, "line_every", 1), rgb=np.array(g.rgb), parts=np.array(g.parts), **({"face": g.face} if g.face is not None else {}))
     fp = os.path.join(pkg, "frame.json")
     cfg = json.load(open(fp)) if os.path.exists(fp) else {}
     cfg.update({"frame": [M, M, M], "blocks_tall": mp.n})
