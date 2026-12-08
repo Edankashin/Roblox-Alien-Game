@@ -29,11 +29,11 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Index, favourites and ship-celebration remotes: sound. Secret row replicated to clients: T-SEC-001.
 
 ## Model versions (2026-12-08)
-- Pebblet H11, Moop P7, Zapfinch P3 are the current generator builds (sheets under `media/models-v3/<Alien>/`). None has had an independent review since Pebblet H7 (65 of 100). The generator now has `CHUNK` (big-block body) and Zapfinch uses VOLUMES for fan, wing plates, beak and antennae.
+- Pebblet H11, Moop P7, Zapfinch P6 are the current generator builds (sheets under `media/models-v3/<Alien>/`). None has had an independent review since Pebblet H7 (65 of 100). The generator now has `CHUNK` (big-block body) and Zapfinch uses VOLUMES for fan, wing plates, beak and antennae.
 - A headless render hung overnight across a Mac sleep; run renders with a timeout.
 
 ## Next three ready tasks
-1. Zapfinch: round the body front, layer the fan, remove stray specks; Moop: separate flowers instead of a speckled band; Pebblet: distinct stack stones. Then one independent rubric review of all three. Stop rule: three attempts without gain per part.
+1. Zapfinch: front view still muddled after three attempts (P4 to P6); author the fan and white wing arch as layered parts from the original WebP, remove stray specks; Moop: separate flowers instead of a speckled band; Pebblet: distinct stack stones. Then one independent rubric review of all three. Stop rule: three attempts without gain per part.
 2. Face-count budget: import Pebblet H11 to Studio beside the current models, measure, decide a per-alien budget and a far LOD (AQ-2).
 3. T-SEC-001: move Secret species rows server-only before Bob gets a live id.
 

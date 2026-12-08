@@ -4,6 +4,7 @@ Steps (one cube = one board cell, N = recipe BLOCKS_TALL rows):
 1. Base solid: for every row, the front figure gives the width and the right figure the depth; the row is filled as a rounded
    box (superellipse, recipe ROUND) between them. A row with several long runs (legs) is filled run by run. Short runs and
    whatever recipe TRIM cuts off (an eye or tongue sticking out) are left out of the base.
+   recipe SHAPES adds rounded solids by hand (centre, radii, exponent) where the outlines cannot give the body.
    recipe SMOOTH evens out one-row ridges; recipe CLEAR empties board cells that are not the creature; recipe VOLUMES gives a
    thin or separate part its own depth: the cells of a view inside a box, filled over a span of the view at right angles.
 2. Relief: recipe RELIEF items push the cells of a view outward by a few cubes (an eye bulge, a tongue, pebbles, moss), chosen by
@@ -134,6 +135,14 @@ def build(alien):
                 q = p if single else getattr(rec, "LIMB_ROUND", 6.0)
                 m = (np.abs((X[:, :, z] + 0.5 - cx) / rx) ** q + np.abs((Y[:, :, z] + 0.5 - cy) / ry) ** q) <= 1.0
                 solid[:, :, z] |= m
+    shape_fill = []
+    # 1a. shapes: rounded solids set by hand where the outlines cannot give the body (a bird in front of its own tail fan)
+    for sh in getattr(rec, "SHAPES", []):  # centre (front column, right column, row), radii (same order), exponent (2 = ellipsoid, higher = boxier)
+        (cx, cy, cr), (rx, ry, rz), q = sh["c"], sh["r"], sh.get("p", 2.0)
+        m = (np.abs((X + 0.5 - (cx + M)) / rx) ** q + np.abs((Y + 0.5 - (cy + M)) / ry) ** q + np.abs((Z + 0.5 - (M + n - cr)) / rz) ** q) <= 1.0
+        solid |= m & allowed
+        if sh.get("colour"):  # cubes of this shape that no view sees first (behind a wing plate) take this colour, not their neighbour's
+            shape_fill.append((m & allowed, [int(sh["colour"][i:i + 2], 16) for i in (1, 3, 5)]))
     # 1b. volumes: thin or separate parts given their own depth (leaves, fans, wings, antennae)
     for vol in getattr(rec, "VOLUMES", []):
         view, (r0, r1, c0, c1), (d0, d1), test = vol["view"], vol["box"], vol["span"], vol.get("test")
@@ -253,6 +262,9 @@ def build(alien):
                 best = (w, mp.col[v][c, k])
         if best:
             colour[i, j, k] = best[1]; painted[i, j, k] = True
+    for m, rgbv in shape_fill:
+        sel = m & solid & ~painted
+        colour[sel] = rgbv; painted[sel] = True
     # the rest: nearest painted cube (a few sweeps of 6-neighbour spreading among surface cubes, then everything)
     avoid = getattr(rec, "TOP_AVOID", None)  # colours that must not spread over unseen tops (moss creeping over the crown)
     src_ok = np.ones((nx, ny, nz), bool)

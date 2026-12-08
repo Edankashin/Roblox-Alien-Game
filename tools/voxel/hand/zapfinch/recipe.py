@@ -17,12 +17,16 @@ def box(r0, r1, c0, c1):
 def span(a, b):
     return (a * S, b * S + S - 1)
 
-TRIM = [("front",) + box(0, 14, 0, 37), ("front",) + box(15, 33, 0, 12), ("front",) + box(15, 33, 27, 37),
-        ("right",) + box(0, 13, 0, 36), ("right",) + box(14, 34, 27, 36)]
+TRIM = [("front",) + box(0, 33, 0, 37), ("right",) + box(0, 33, 0, 36)]   # the base keeps only the legs; the bird is SHAPES
+SHAPES = [
+    {"c": (19.5 * S, 15 * S, 26.5 * S), "r": (5.6 * S, 12 * S, 8 * S), "p": 2.4, "colour": "#3CC6E0"},     # body
+    {"c": (19.5 * S, 6.5 * S, 18 * S), "r": (4.2 * S, 5.5 * S, 5 * S), "p": 2.6, "colour": "#3CC6E0"},   # head
+    {"c": (19.5 * S, 9 * S, 22 * S), "r": (4.4 * S, 5 * S, 5 * S), "p": 2.2, "colour": "#3CC6E0"},         # neck
+]
 VOLUMES = [
     {"view": "back", "box": box(0, 31, 0, 40), "span": span(22, 25)},                       # tail fan: a thin upright disc behind the body
-    {"view": "right", "box": box(9, 26, 12, 20), "span": span(11, 12), "carve": False},      # wing plate, right flank
-    {"view": "right", "box": box(9, 26, 12, 20), "span": span(27, 28), "carve": False},      # wing plate, left flank
+    {"view": "right", "box": box(9, 26, 12, 20), "span": span(12, 13), "carve": False},      # wing plate, right flank
+    {"view": "right", "box": box(9, 26, 12, 20), "span": span(26, 27), "carve": False},      # wing plate, left flank
     {"view": "right", "box": box(16, 21, 0, 5), "span": span(18, 21)},                       # beak
     {"view": "right", "box": box(4, 12, 13, 16), "span": (33, 34)},                          # antennae
     {"view": "right", "box": box(4, 12, 17, 19), "span": (43, 44)},
