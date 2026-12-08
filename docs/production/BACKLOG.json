@@ -216,16 +216,18 @@
    "depends_on": [
     "T-MODEL-001"
    ],
-   "status": "READY",
+   "status": "IN_PROGRESS",
    "owner": "worker",
    "files": [
     "tools/voxel/hand/assembly.py",
     "tools/voxel/hand/hullpaint.py"
    ],
    "acceptance": "Pebblet exports as named parts with pivots; recombined render equals the one-piece render.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Add named part masks to the recipe and emit one mesh per part."
+   "attempts": 1,
+   "artifacts": [
+    "media/models-v3/Pebblet/export/pose_test.png"
+   ],
+   "next_action": "Pilot done on Pebblet 2026-12-08 (recipe PARTS, export per part on pivot, no holes when posed). Left: PARTS for each alien from its Rigs.luau row; rewrite Rigs pivots from export stats.json; decide the blink (face is painted on the body now; options: an eyelid part, or a small face plate over the painted eye)."
   },
   {
    "id": "T-MODEL-004",

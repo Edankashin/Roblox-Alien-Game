@@ -1,5 +1,6 @@
 """First generator pass for every alien that has a board and no package yet.
-python3 -I tools/voxel/hand/batch.py [Alien ...]
+python3 -I tools/voxel/hand/batch.py [Alien ...] [--tag A2] [--redo]     build, render and sheet (all aliens when none is named)
+python3 -I tools/voxel/hand/batch.py --overview --tag A2              one picture of every board beside its model
 For each: guesses the big-block pitch (pitch.py), sets BLOCKS_TALL to twice the rows it gives (the boards draw detail at half the
 big block), writes tools/voxel/hand/<alien>/ (generic recipe: big-block body, two-scale colour, no relief, no volumes), builds,
 renders tag A1 with a time limit (a headless render once hung across a Mac sleep) and makes the sheet.
@@ -53,9 +54,39 @@ def one(name, tag="A1"):
     return {"alien": name, "built": built, "sheet": s.stdout.strip().splitlines()[-1] if s.stdout.strip() else s.stderr[-200:]}
 
 
-if __name__ == "__main__":
-    names = sys.argv[1:] or sorted(d for d in os.listdir("media/models-v2") if os.path.isdir(f"media/models-v2/{d}/board1"))
+def overview(tag, names, out):
+    """one picture: for every alien the board's three-quarter view beside the model's, to triage the whole roster at a glance"""
+    from PIL import Image, ImageDraw
+    cell, per_row, tiles = 220, 5, []
     for nm in names:
-        if not sys.argv[1:] and (os.path.exists(f"media/models-v3/{nm}/A1_sheet.jpg") or nm in ("Pebblet", "Moop", "Zapfinch")):
+        b, m = f"media/models-v2/{nm}/board1/hero.png", f"media/models-v3/{nm}/{tag}_hero.png"
+        if not (os.path.exists(b) and os.path.exists(m)):
             continue
-        print(json.dumps(one(nm)), flush=True)
+        t = Image.new("RGB", (cell * 2, cell + 18), "white")
+        for k, f in enumerate((b, m)):
+            im = Image.open(f).convert("RGBA")
+            im = im.crop(im.getbbox() or (0, 0, *im.size))
+            im.thumbnail((cell - 8, cell - 8))
+            t.paste(im, (k * cell + (cell - im.width) // 2, 18 + (cell - im.height) // 2), im)
+        ImageDraw.Draw(t).text((4, 2), nm, fill="black")
+        tiles.append(t)
+    rows = (len(tiles) + per_row - 1) // per_row
+    sheet = Image.new("RGB", (per_row * cell * 2, rows * (cell + 18)), "white")
+    for i, t in enumerate(tiles):
+        sheet.paste(t, ((i % per_row) * cell * 2, (i // per_row) * (cell + 18)))
+    sheet.save(out, quality=88)
+    return out
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    tag = args[args.index("--tag") + 1] if "--tag" in args else "A1"
+    redo = "--redo" in args
+    names = [a for a in args if not a.startswith("--") and a != tag]
+    every = sorted(d for d in os.listdir("media/models-v2") if os.path.isdir(f"media/models-v2/{d}/board1"))
+    if "--overview" in args:
+        print(overview(tag, names or every, f"media/models-v3/overview_{tag}.jpg")); sys.exit(0)
+    for nm in names or every:
+        if not names and not redo and (os.path.exists(f"media/models-v3/{nm}/{tag}_sheet.jpg") or nm in ("Pebblet", "Moop", "Zapfinch")):
+            continue
+        print(json.dumps(one(nm, tag)), flush=True)

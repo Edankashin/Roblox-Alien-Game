@@ -1,0 +1,17 @@
+{
+ "alien": "Zapfinch",
+ "triangles": 4116,
+ "quads": 2058,
+ "atlas": [
+  256,
+  256
+ ],
+ "texels_used": 20712,
+ "height_studs": 3.2,
+ "cube_studs": 0.0381,
+ "size_studs": [
+  2.819,
+  3.2,
+  2.171
+ ]
+}

@@ -14,7 +14,8 @@ Steps (one cube = one board cell, N = recipe BLOCKS_TALL rows):
    views that really see it); relief cubes keep the colour of the cell that raised them; cubes no side view sees (tops) take
    the colour of the nearest painted cube. Each side face a view sees first then takes that view's cell colour on that face alone
    (so every straight-on view repeats the board cell for cell; recipe FACES = False turns it off). Colours are quantised to recipe COLOURS tones.
-Parts: recipe PARTS maps a part name to colour tests or boxes; everything else is "body"."""
+Parts: recipe PARTS cuts moving parts out of the body by boxes of cells ({"name", "front": (col0, col1), "right": (col0, col1),
+"rows": (row0, row1), "pivot": "top" | "bottom" | "centre"}); everything else is "body". export.py gives each its own mesh on its pivot."""
 import sys, os, json, importlib
 import numpy as np
 
@@ -284,13 +285,45 @@ def build(alien):
         colour[new] = acc[new] / cnt[new][:, None]; painted[new] = True
     # face colours: a side face a view sees first shows that view's cell exactly, whatever colour the cube itself took
     FACE = {"left": 0, "right": 1, "front": 2, "back": 3}
-    fcol = np.zeros((4, nx, ny, nz, 3)); fhas = np.zeros((4, nx, ny, nz), bool)
+    fcol = np.zeros((6, nx, ny, nz, 3)); fhas = np.zeros((6, nx, ny, nz), bool)
+    face_min = getattr(rec, "FACE_MIN", 0.5)  # how squarely the smoothed surface must face a view (cosine) for its faces to take that view's cells
     if getattr(rec, "FACES", True):
         for v in VIEWS:
             for (i, j, k) in zip(*np.nonzero(solid & ~keep)):
                 c = mp.vcol(v, i, j)
+                dv = DIRS[v]
+                turn = -(gx[i, j, k] * dv[0] + gy[i, j, k] * dv[1]) / (np.hypot(gx[i, j, k], gy[i, j, k]) + 1e-9)
+                if turn < face_min and not locked[i, j, k]:
+                    continue  # a step on a flank: the surface there faces another view, whose colour the cube already has
                 if mp.occ[v][c, k] and sees(v, i, j, k):
                     fcol[FACE[v], i, j, k] = mp.col[v][c, k]; fhas[FACE[v], i, j, k] = True
+    # up and down faces: no view shows them, and the cube's own colour is a cell from the outline's edge, which smears into streaks.
+    # They take the median colour of the nearest side faces instead (recipe TOPS = False turns it off).
+    if getattr(rec, "TOPS", True) and fhas[:4].any():
+        src_p, src_c = [], []
+        for d in range(4):
+            sel = np.nonzero(fhas[d])
+            src_p.append(np.stack(sel, 1)); src_c.append(fcol[d][sel])
+        src_p, src_c = np.concatenate(src_p).astype(float), np.concatenate(src_c)
+        if avoid:
+            ok = ~np.array([bool(avoid(*c)) for c in src_c])
+            if ok.sum() > 50:
+                src_p, src_c = src_p[ok], src_c[ok]
+        kk = getattr(rec, "TOP_NEAR", 9)
+        for d, dz in ((5, 1), (4, -1)):
+            nb = np.zeros_like(solid); 
+            if dz > 0:
+                nb[:, :, :-1] = solid[:, :, 1:]
+            else:
+                nb[:, :, 1:] = solid[:, :, :-1]
+            tp = np.stack(np.nonzero(solid & ~nb & ~keep), 1)
+            for a0 in range(0, len(tp), 400):
+                blk = tp[a0:a0 + 400].astype(float)
+                dist = ((blk[:, None, :] - src_p[None]) ** 2 * np.array([1.0, 1.0, 2.0])).sum(-1)
+                near = np.argpartition(dist, min(kk, dist.shape[1] - 1), axis=1)[:, :kk]
+                med = np.median(src_c[near], axis=1)
+                ii = tp[a0:a0 + 400]
+                fcol[d, ii[:, 0], ii[:, 1], ii[:, 2]] = med; fhas[d, ii[:, 0], ii[:, 1], ii[:, 2]] = True
     # quantise
     gain, sat = getattr(rec, "TONE", (1.0, 1.0))  # the render lights the model again, so the board's baked shading can be lifted a little
     grey = colour.mean(-1, keepdims=True)
@@ -309,6 +342,15 @@ def build(alien):
         sel = np.nonzero(fhas)
         g.face[sel] = ((fcol[sel][:, None, :] - cen[None]) ** 2).sum(-1).argmin(-1) + 1
     g.part[:] = np.where(solid, 1, 0); g.parts = ["_", "body"]
+    # moving parts: boxes of cells (front columns, right columns, rows, all inclusive) cut out of the body as their own meshes
+    g.pivots = {}
+    for prt in getattr(rec, "PARTS", []):
+        (fx0, fx1), (ry0, ry1), (r0, r1) = prt["front"], prt["right"], prt["rows"]
+        m = np.zeros_like(solid)
+        m[M + fx0:M + fx1 + 1, M + ry0:M + ry1 + 1, mp.z(r1):mp.z(r0) + 1] = True
+        m &= solid
+        if m.any():
+            g.parts.append(prt["name"]); g.part[m] = len(g.parts) - 1; g.pivots[prt["name"]] = prt.get("pivot", "top")
     return g, mp
 
 
@@ -316,6 +358,7 @@ def main(alien):
     g, mp = build(alien)
     pkg = os.path.join(here, alien.lower())
     np.savez_compressed(os.path.join(pkg, "grid.npz"), v=g.v, part=g.part, names=np.array(g.names), line_every=getattr(g, "line_every", 1), rgb=np.array(g.rgb), parts=np.array(g.parts), **({"face": g.face} if g.face is not None else {}))
+    json.dump(getattr(g, "pivots", {}), open(os.path.join(pkg, "pivots.json"), "w"))
     fp = os.path.join(pkg, "frame.json")
     cfg = json.load(open(fp)) if os.path.exists(fp) else {}
     cfg.update({"frame": [M, M, M], "blocks_tall": mp.n})

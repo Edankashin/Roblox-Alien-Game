@@ -1,17 +1,67 @@
 {
  "alien": "Pebblet",
- "triangles": 3886,
- "quads": 1943,
+ "triangles": 3938,
+ "quads": 1969,
  "atlas": [
   256,
   256
  ],
- "texels_used": 15830,
+ "texels_used": 17390,
  "height_studs": 2.75,
  "cube_studs": 0.04435,
  "size_studs": [
   2.395,
   2.75,
   2.306
- ]
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 3452,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "legFR": {
+   "triangles": 82,
+   "pivot": [
+    0.4435,
+    0.3548,
+    -0.377
+   ]
+  },
+  "legFL": {
+   "triangles": 90,
+   "pivot": [
+    -0.5323,
+    0.3548,
+    -0.377
+   ]
+  },
+  "legBR": {
+   "triangles": 82,
+   "pivot": [
+    0.4435,
+    0.3548,
+    0.4214
+   ]
+  },
+  "legBL": {
+   "triangles": 118,
+   "pivot": [
+    -0.5323,
+    0.3548,
+    0.4214
+   ]
+  },
+  "cairn": {
+   "triangles": 114,
+   "pivot": [
+    -0.0,
+    2.3952,
+    0.0
+   ]
+  }
+ }
 }

@@ -4,7 +4,7 @@ The render build merges faces per colour (thousands of quads). Here faces are me
 one texel of an atlas, so the triangle count depends on the shape only and the colours cost nothing.
 Axes follow tools/blocky/export_models.py: 1 unit = 1 stud, Y up, facing -Z, the alien's right on +X, origin at the bottom centre.
 The texture is sampled nearest (in Studio: SurfaceAppearance ColorMap, ResampleMode Pixelated). No Blender needed.
-Not yet: moving parts on their pivots, the face plate, the FBX; nothing is written under assets/models and nothing is uploaded."""
+Moving parts (recipe PARTS) are their own meshes with the node on the pivot. Not yet: the face plate, the FBX; nothing is written under assets/models and nothing is uploaded."""
 import sys, os, json, struct, importlib, io
 import numpy as np
 from PIL import Image
@@ -29,7 +29,7 @@ def shape_quads(g):
                 nl = layer + sign
                 if 0 <= nl < g.n[axis]:
                     sl[axis] = nl
-                    cur = np.where(solid[tuple(sl)], 0, cur)
+                    cur = np.where(key[tuple(sl)] == cur, 0, cur)  # hidden only by a cube of the same part, so a part that moves away leaves no hole
                 if not cur.any():
                     continue
                 done = np.zeros_like(cur, bool)
@@ -86,7 +86,21 @@ def export(alien, height=3.0, studio=None):
     xs, ys = np.nonzero(solid.any((1, 2)))[0], np.nonzero(solid.any((0, 2)))[0]
     cx, cy = (xs.min() + xs.max() + 1) / 2.0, (ys.min() + ys.max() + 1) / 2.0
     s = height / tall
-    P, N, UV, I = [], [], [], []
+    names = [("Body" if pn == "body" else pn) for pn in g.parts]
+    pivmode = {}
+    pj = os.path.join(here, alien.lower(), "pivots.json")
+    if os.path.exists(pj):
+        pivmode = json.load(open(pj))
+    to_game = lambda p: (-(p[0] - cx) * s, (p[2] - z0) * s, (p[1] - cy) * s)  # grid (x viewer's right, y back, z up) -> game (X alien's right, Y up, Z back)
+    pivot = {}
+    for pi, pn in enumerate(g.parts):
+        if pi < 2:
+            pivot[pi] = (0.0, 0.0, 0.0); continue
+        xs_, ys_, zs_ = np.nonzero(g.part == pi)
+        mode = pivmode.get(pn, "top")
+        zc = zs_.max() + 1 if mode == "top" else zs_.min() if mode == "bottom" else (zs_.min() + zs_.max() + 1) / 2.0
+        pivot[pi] = to_game(((xs_.min() + xs_.max() + 1) / 2.0, (ys_.min() + ys_.max() + 1) / 2.0, zc))
+    geo = {pi: ([], [], [], []) for pi in range(1, len(g.parts))}
     for q, (px, py) in zip(qs, pos):
         axis, sign, layer, a, a2, b, b2, part = q
         o = [k for k in range(3) if k != axis]
@@ -101,14 +115,16 @@ def export(alien, height=3.0, studio=None):
         corners = [(a, b), (a2 + 1, b), (a2 + 1, b2 + 1), (a, b2 + 1)]
         if (sign > 0) == (axis == 1):
             corners = corners[::-1]
+        P, N, UV, I = geo[part]
         base = len(P)
         nrm = [0, 0, 0]
         nrm[axis] = sign
+        pv = pivot[part]
         for (aa, bb) in corners:
             p = [0, 0, 0]
             p[axis], p[o[0]], p[o[1]] = layer + (1 if sign > 0 else 0), aa, bb
-            # grid (x viewer's right, y back, z up) -> game (X alien's right, Y up, Z back): X = -x, Y = z, Z = y
-            P.append((-(p[0] - cx) * s, (p[2] - z0) * s, (p[1] - cy) * s))
+            w = to_game(p)
+            P.append((w[0] - pv[0], w[1] - pv[1], w[2] - pv[2]))
             N.append((-nrm[0], nrm[2], nrm[1]))
             u = px + (aa - a) + (INSET if aa == a else -INSET)
             v = py + (bb - b) + (INSET if bb == b else -INSET)
@@ -121,8 +137,6 @@ def export(alien, height=3.0, studio=None):
             acc += np.roll(np.roll(atlas, dy, 0), dx, 1) * sh[..., None]; cnt += sh
         new = ~filled & (cnt > 0)
         atlas[new] = (acc[new] / cnt[new][:, None]).round().astype(np.uint8); filled |= new
-    P, N, UV = np.array(P, np.float32), np.array(N, np.float32), np.array(UV, np.float32)
-    I = np.array(I, np.uint32)
     buf = io.BytesIO()
     Image.fromarray(atlas).save(buf, "PNG")
     png = buf.getvalue()
@@ -138,20 +152,32 @@ def export(alien, height=3.0, studio=None):
         views.append(v)
         return len(views) - 1
 
-    vp, vn, vt, vi, vimg = add(P.tobytes(), 34962), add(N.tobytes(), 34962), add(UV.tobytes(), 34962), add(I.tobytes(), 34963), add(png)
+    nodes, meshes, accessors, tris, lo, hi, part_stats = [], [], [], 0, [], [], {}
+    for pi in range(1, len(g.parts)):
+        P, N, UV, I = geo[pi]
+        if not P:
+            continue
+        P, N, UV, I = np.array(P, np.float32), np.array(N, np.float32), np.array(UV, np.float32), np.array(I, np.uint32)
+        a0 = len(accessors)
+        accessors += [
+            {"bufferView": add(P.tobytes(), 34962), "componentType": 5126, "count": len(P), "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()},
+            {"bufferView": add(N.tobytes(), 34962), "componentType": 5126, "count": len(N), "type": "VEC3"},
+            {"bufferView": add(UV.tobytes(), 34962), "componentType": 5126, "count": len(UV), "type": "VEC2"},
+            {"bufferView": add(I.tobytes(), 34963), "componentType": 5125, "count": len(I), "type": "SCALAR"}]
+        meshes.append({"name": names[pi], "primitives": [{"attributes": {"POSITION": a0, "NORMAL": a0 + 1, "TEXCOORD_0": a0 + 2}, "indices": a0 + 3, "material": 0}]})
+        nodes.append({"name": names[pi], "mesh": len(meshes) - 1, "translation": [float(x) for x in pivot[pi]]})
+        tris += len(I) // 3
+        lo.append(P.min(0) + np.array(pivot[pi])); hi.append(P.max(0) + np.array(pivot[pi]))
+        part_stats[names[pi]] = {"triangles": len(I) // 3, "pivot": [round(float(x), 4) for x in pivot[pi]]}
+    vimg = add(png)
+    size = np.max(hi, 0) - np.min(lo, 0)
     gltf = {
         "asset": {"version": "2.0", "generator": "tools/voxel/hand/export.py"},
-        "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": "Body", "mesh": 0}],
-        "meshes": [{"name": "Body", "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}, "indices": 3, "material": 0}]}],
+        "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "meshes": meshes,
         "materials": [{"name": "Body", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.7}}],
         "textures": [{"sampler": 0, "source": 0}], "samplers": [{"magFilter": 9728, "minFilter": 9728}],
         "images": [{"bufferView": vimg, "mimeType": "image/png", "name": alien + "_atlas"}],
-        "accessors": [
-            {"bufferView": vp, "componentType": 5126, "count": len(P), "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()},
-            {"bufferView": vn, "componentType": 5126, "count": len(N), "type": "VEC3"},
-            {"bufferView": vt, "componentType": 5126, "count": len(UV), "type": "VEC2"},
-            {"bufferView": vi, "componentType": 5125, "count": len(I), "type": "SCALAR"}],
-        "bufferViews": views, "buffers": [{"byteLength": sum(len(c) for c in chunks)}],
+        "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": sum(len(c) for c in chunks)}],
     }
     js = json.dumps(gltf, separators=(",", ":")).encode()
     js += b" " * ((-len(js)) % 4)
@@ -163,13 +189,13 @@ def export(alien, height=3.0, studio=None):
         f.write(struct.pack("<I4s", len(js), b"JSON") + js)
         f.write(struct.pack("<I4s", len(binc), b"BIN\0") + binc)
     Image.fromarray(atlas).save(os.path.join(out, alien + "_atlas.png"))
-    if studio:  # a payload tools/studio/build_export_test.luau builds in the open place as an EditableMesh (no upload)
+    if studio:  # a payload tools/studio/build_export_test.luau builds in the open place as an EditableMesh (no upload); parts are not separated in it
         rows = used + 2
         json.dump({"meta": {"z0": z0, "tall": tall, "cx": float(cx), "cy": float(cy), "used": rows, "width": width, "height": height},
                    "quads": ",".join(str(v) for q, (px, py) in zip(qs, pos) for v in (*q[:7], px, py)),
                    "hex": atlas[:rows].tobytes().hex()}, open(studio, "w"))
-    stats = {"alien": alien, "triangles": len(I) // 3, "quads": len(qs), "atlas": [width, width], "texels_used": area,
-             "height_studs": height, "cube_studs": round(s, 5), "size_studs": [round(float(x), 3) for x in (P.max(0) - P.min(0))]}
+    stats = {"alien": alien, "triangles": tris, "quads": len(qs), "atlas": [width, width], "texels_used": area,
+             "height_studs": height, "cube_studs": round(s, 5), "size_studs": [round(float(x), 3) for x in size], "parts": part_stats}
     json.dump(stats, open(os.path.join(out, "stats.json"), "w"), indent=1)
     return stats
 

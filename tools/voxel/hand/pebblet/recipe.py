@@ -24,3 +24,11 @@ RELIEF = [
 ]
 for _v in ("front", "right", "back", "left"):
     RELIEF.append({"view": _v, "box": box(8, 26, 0, 30), "test": green, "amount": 2})   # moss stands proud
+# moving parts, in 62-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "legFR", "front": (8, 24), "right": (8, 26), "rows": (54, 61), "pivot": "top"},    # the alien's right is the viewer's left
+    {"name": "legFL", "front": (30, 48), "right": (8, 26), "rows": (54, 61), "pivot": "top"},
+    {"name": "legBR", "front": (8, 24), "right": (29, 48), "rows": (54, 61), "pivot": "top"},
+    {"name": "legBL", "front": (30, 48), "right": (29, 48), "rows": (54, 61), "pivot": "top"},
+    {"name": "cairn", "front": (0, 53), "right": (0, 52), "rows": (0, 7), "pivot": "bottom"},
+]
