@@ -4,6 +4,8 @@ Steps (one cube = one board cell, N = recipe BLOCKS_TALL rows):
 1. Base solid: for every row, the front figure gives the width and the right figure the depth; the row is filled as a rounded
    box (superellipse, recipe ROUND) between them. A row with several long runs (legs) is filled run by run. Short runs and
    whatever recipe TRIM cuts off (an eye or tongue sticking out) are left out of the base.
+   recipe SMOOTH evens out one-row ridges; recipe CLEAR empties board cells that are not the creature; recipe VOLUMES gives a
+   thin or separate part its own depth: the cells of a view inside a box, filled over a span of the view at right angles.
 2. Relief: recipe RELIEF items push the cells of a view outward by a few cubes (an eye bulge, a tongue, pebbles, moss), chosen by
    a box of board columns and rows and, if wanted, a colour test; nothing is pushed outside the outlines of the four views.
    recipe PIXELS corrects single board cells by hand first (a brow arch the cell grid blurred, a mouth corner).
@@ -43,13 +45,15 @@ def main_runs(row, limb=0.4):
 
 class Maps:
     """the four board cell maps laid into grid coordinates: occ[view][col, z], col[view][col, z, 3]; and the view column of a cube"""
-    def __init__(self, alien, n, pixels=()):
+    def __init__(self, alien, n, pixels=(), clear=()):
         ms = score._measure()
         self.cells = {v: ms["cells"](alien, v, n) for v in VIEWS}
         for (v, r, k, hx) in pixels:  # hand corrections to the board cells: (view, row, col, "#RRGGBB" or None to empty the cell)
             self.cells[v][0][r, k] = hx is not None
             if hx:
                 self.cells[v][1][r, k] = [int(hx[i:i + 2], 16) for i in (1, 3, 5)]
+        for (v, r0, r1, c0, c1) in clear:  # boxes of board cells that are not the creature (ground glare between the feet)
+            self.cells[v][0][r0:r1 + 1, c0:c1 + 1] = False
         self.quantise = ms["quantise"]
         self.n = n
         self.W, self.D = self.cells["front"][0].shape[1], self.cells["right"][0].shape[1]
@@ -78,7 +82,7 @@ class Maps:
 def build(alien):
     rec = importlib.import_module(alien.lower() + ".recipe")
     n = rec.BLOCKS_TALL
-    mp = Maps(alien, n, getattr(rec, "PIXELS", ()))
+    mp = Maps(alien, n, getattr(rec, "PIXELS", ()), getattr(rec, "CLEAR", ()))
     nx, ny, nz = mp.nx, mp.ny, mp.nz
     X, Y, Z = np.meshgrid(np.arange(nx), np.arange(ny), np.arange(nz), indexing="ij")
     solid = np.zeros((nx, ny, nz), bool)
@@ -91,9 +95,23 @@ def build(alien):
     of, orr = mp.cells["front"][0].copy(), mp.cells["right"][0].copy()
     for (view, r0, r1, c0, c1) in getattr(rec, "TRIM", []):  # board cells left out of the base (inclusive boxes)
         (of if view == "front" else orr)[r0:r1 + 1, c0:c1 + 1] = False
+    for vol in getattr(rec, "VOLUMES", []):  # cells a volume takes over are left out of the base rows
+        if vol.get("carve", True) and vol["view"] in ("front", "right"):
+            r0, r1, c0, c1 = vol["box"]
+            (of if vol["view"] == "front" else orr)[r0:r1 + 1, c0:c1 + 1] = False
     p = getattr(rec, "ROUND", 2.6)
+    rows_f, rows_s = [main_runs(of[r]) for r in range(n)], [main_runs(orr[r]) for r in range(n)]
+    k = getattr(rec, "SMOOTH", 0)  # median over 2k+1 rows of a single run's ends: takes out one-row ridges ("lathe rings")
+    if k:
+        for rows in (rows_f, rows_s):
+            single = [rr[0] if len(rr) == 1 else None for rr in rows]
+            for r in range(n):
+                if single[r] is None:
+                    continue
+                near = [single[q] for q in range(max(0, r - k), min(n, r + k + 1)) if single[q] is not None]
+                rows[r] = [(int(np.median([a for a, _ in near])), int(np.median([b for _, b in near])))]
     for r in range(n):
-        fr, sr = main_runs(of[r]), main_runs(orr[r])
+        fr, sr = rows_f[r], rows_s[r]
         if not fr or not sr:
             continue
         z = mp.z(r)
@@ -104,6 +122,19 @@ def build(alien):
                 q = p if single else getattr(rec, "LIMB_ROUND", 6.0)
                 m = (np.abs((X[:, :, z] + 0.5 - cx) / rx) ** q + np.abs((Y[:, :, z] + 0.5 - cy) / ry) ** q) <= 1.0
                 solid[:, :, z] |= m
+    # 1b. volumes: thin or separate parts given their own depth (leaves, fans, wings, antennae)
+    for vol in getattr(rec, "VOLUMES", []):
+        view, (r0, r1, c0, c1), (d0, d1), test = vol["view"], vol["box"], vol["span"], vol.get("test")
+        o, c = mp.cells[view]
+        for r in range(max(0, r0), min(n - 1, r1) + 1):
+            for kk in range(max(0, c0), min(o.shape[1] - 1, c1) + 1):
+                if not o[r, kk] or (test and not test(*c[r, kk])):
+                    continue
+                col, z = mp.start[view] + kk, mp.z(r)
+                for dd in range(d0, d1 + 1):  # span is in cells of the view at right angles (right-view columns for front/back, front-view columns for right/left)
+                    q = (col, M + dd, z) if view == "front" else (nx - 1 - col, M + dd, z) if view == "back" else (M + dd, col, z) if view == "right" else (M + dd, ny - 1 - col, z)
+                    if 0 <= q[0] < nx and 0 <= q[1] < ny and (allowed[q] or vol.get("outside")):
+                        solid[q] = True
     # 2. relief
     colour = np.zeros((nx, ny, nz, 3)); painted = np.zeros((nx, ny, nz), bool); locked = np.zeros((nx, ny, nz), bool)
 

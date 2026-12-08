@@ -1,5 +1,14 @@
-"""Moop recipe for hullpaint.py (first pass: outline and cell colours only, no relief yet)."""
+"""Moop recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 54 rows."""
 BLOCKS_TALL = 54
-ROUND = 4.0
+ROUND = 3.4          # the board's body is a rounded box, not a ball
+SMOOTH = 2           # no one-row ridges
 COLOURS = 72
 TONE = (1.06, 1.15)
+CLEAR = [("front", 50, 53, 19, 28), ("back", 50, 53, 19, 28)]   # ground glare between the feet, not the creature
+white = lambda r, g, b: r > 215 and g > 205 and b > 195
+flower = lambda r, g, b: (r > 225 and b > 150 and g < r - 20) or white(r, g, b) or (r > 230 and g > 170 and b < 120)
+RELIEF = [
+    {"view": "front", "box": (26, 42, 6, 44), "test": lambda r, g, b: white(r, g, b) or (b > g and b > 60 and r < 90), "amount": 1},   # eye frames and eyes stand one cube proud
+]
+for _v in ("front", "right", "back", "left"):
+    RELIEF.append({"view": _v, "box": (16, 30, 0, 50), "test": flower, "amount": 2})   # flowers sit on the surface

@@ -1,0 +1,3249 @@
+{
+ "generated": "2026-12-07",
+ "counts": {
+  "SOURCE_AUDITED": 42,
+  "MODEL_STAGED": 4,
+  "MESH_RENDER_VERIFIED": 0,
+  "RIG_VERIFIED": 0,
+  "MOTION_PREVIEWED": 0,
+  "FX_AUDIO_PREVIEWED": 0,
+  "INTEGRATION_TESTED": 0,
+  "PERFORMANCE_TESTED": 0,
+  "OWNER_APPROVED": 0,
+  "SHIPPED": 0,
+  "NOT_STARTED": 0,
+  "BLOCKED": 0
+ },
+ "roster_note": "**Crosswalk.** The live registry `src/shared/data/Species.luau` has 35 ids; all 35 match the package's `existing_species_id` column one to one, none missing either way. Bob and the ten expansion concepts have no live id, world or job and stay unassigned. The \"47\" reported earlier was 46 entries plus the standalone approved Zapfinch picture (`Zapfinch-approved` in `tools/voxel/gen/hero_crops.json`), which is a second picture of Zapfinch, not a species.",
+ "aliens": [
+  {
+   "name": "Moop",
+   "live_id": "Mossbop",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Moop/candidate_board.png",
+     "sha256": "3eb7a4bcb3c1f086b3e63e028343dc54b15a8bf94de6b6c23b21af5f6942c792",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Moop/approved_source.png",
+     "sha256": "ded2f64386116f56f174dc4616bb5cf0d2f158d2042504bd9b3055793f263299",
+     "width": 307,
+     "height": 232
+    },
+    "proposal": "media/alien-production-v4/aliens/Moop/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Moop",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board2",
+    "cubes10",
+    "cubes7",
+    "cubes_best",
+    "hull14",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "parts1",
+    "parts2",
+    "round1",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": "tools/voxel/hand/moop_hand.py",
+    "all_scripts": [
+     "tools/voxel/hand/moop_hand.py",
+     "tools/voxel/hand/moop"
+    ],
+    "latest_tag": "P2",
+    "sheet": "media/models-v3/Moop/P2_sheet.jpg",
+    "stats": {
+     "cubes": 52311,
+     "quads": 6817
+    },
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Mossbop/Mossbop.fbx",
+    "assets/models/Mossbop/Mossbop.glb",
+    "assets/models/Mossbop/Mossbop.png",
+    "assets/models/Mossbop/Mossbop_atlas.png",
+    "assets/models/Mossbop/Mossbop_face.png",
+    "assets/models/Mossbop/Mossbop_grey.png",
+    "assets/models/Mossbop/materials.json",
+    "assets/models/Mossbop/notes.md"
+   ],
+   "lifecycle": "MODEL_STAGED",
+   "lifecycle_reason": "media/models-v3/Moop/P2_sheet.jpg is a rendered sheet from the current hand/generator pipeline; unreviewed, unrigged, not imported.",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Mossbop | Moop | Common | 1 | 307x232 | 1448x1086 | MODEL_STAGED (`media/models-v2/Moop/round1`); board approved as target (B71) |",
+   "log_2026_12_07": [
+    "- Hand-model route tried with two Sonnet workers. Moop after 8 rounds and Zapfinch after 4 are clean cubes but not close: both built finer than the board's cube size, Zapfinch's masses are wrong (head too large, fan beside the body instead of behind it). Both sent back with numbered corrections. Lesson for the next briefs: have the worker measure each mass in cubes on the board's front and side figures before placing anything, and state the cube count across in the brief.",
+    "### Coordinator on the Mac, evening (alien states seen in Studio; Moop rebuilt)",
+    "- Moop rebuilt by the coordinator at the board's block size after the Sonnet worker's two passes stayed far off (`media/models-v3/Moop/f6_sheet.jpg`); method notes in `tools/voxel/hand/README.md`. Zapfinch is with an Opus worker as a test of whether the worker or the route is the limit.",
+    "- Where the hand route stands after three pilots: a simple alien (Bob, Moop) gets close in six to eight coordinator rounds; an intricate one (Zapfinch) does not get there in twenty worker rounds. Sonnet workers stop far short on both. Not approved, none in the game.",
+    "- First passes of the same generator with no hand relief: Moop P2 (54 rows) has the right face, flowers and colours but a ringed body, fat leaves and nearly no feet; Zapfinch P1 (42 rows) fails: the fan and wings become a blob. The generator needs part volumes for thin parts before it suits those. Old hand scripts kept as `moop_hand.py`, `zapfinch_hand.py`."
+   ],
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Clod",
+   "live_id": "Pebblet",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Clod/candidate_board.png",
+     "sha256": "7ce9d5a7d8dd55487804d858871dd578e2194ee8b18c7a57f5c679418a8a4e98",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Clod/approved_source.png",
+     "sha256": "e13d1667b23edcde39cb8a580b5c5033faa0a392f2dfa8003b0515f38d39c01e",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Clod/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Pebblet",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board1b",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": "tools/voxel/hand/pebblet",
+    "all_scripts": [
+     "tools/voxel/hand/pebblet",
+     "tools/voxel/hand/pebblet_agents"
+    ],
+    "latest_tag": "H7",
+    "sheet": "media/models-v3/Pebblet/H7_sheet.jpg",
+    "stats": {
+     "cubes": 71223,
+     "quads": 9706
+    },
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Pebblet/Pebblet.fbx",
+    "assets/models/Pebblet/Pebblet.glb",
+    "assets/models/Pebblet/Pebblet.png",
+    "assets/models/Pebblet/Pebblet_atlas.png",
+    "assets/models/Pebblet/Pebblet_face.png",
+    "assets/models/Pebblet/Pebblet_grey.png",
+    "assets/models/Pebblet/materials.json",
+    "assets/models/Pebblet/notes.md"
+   ],
+   "lifecycle": "MODEL_STAGED",
+   "lifecycle_reason": "media/models-v3/Pebblet/H7_sheet.jpg is a rendered sheet from the current hand/generator pipeline; unreviewed, unrigged, not imported.",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Pebblet | Clod | Common | 1 | 1254x1254 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Pebblet/`); board check: MATCH, no pedestal (B72) |",
+   "log_2026_12_07": [
+    "- Pilot started on Pebblet as a workflow: blockout builder, then up to three rounds of builder per part, combined render, checker per part and a whole-model checker, all on Sonnet. Result to be logged below.",
+    "- Pebblet pilot 1 result (91 Sonnet agents, 5.4 million tokens, 32 minutes, three rounds): 14 parts, one connected piece, outline IoU front 0.97, right 0.90, back 0.94, left 0.93. Every part is present and in the right place, which no whole-model Sonnet worker managed. Not at the bar: the blockout chose 44 blocks tall where the board has about 31, so the cubes are too small and the body and moss read as noise; the hero camera is too high; the top is boxy; the emblem does not show from the front-left as on the board. Sheet `media/models-v3/Pebblet/R3_whole.jpg`. Cause: the blockout stage had no",
+    "- Pebblet pilot 2 result (67 Sonnet agents, 3.8 million tokens, 24 minutes, two rounds; block count fixed at 31, blockout checked and fixed first): 15 parts, one piece, chunkier and closer in block size, but not at the bar and in places worse than pilot 1. Outline IoU front 0.95, right 0.82, back 0.93, left 0.87; the blockout alone had 0.92 to 0.99, so the part rounds made the outline worse. Moss covers far too much of the body, the body is washed out, the eye and mouth are crude. Sheet `media/models-v3/Pebblet/R2_whole.jpg`. Finding: builders working at once overwrite and out-grow each other,",
+    "- Owner said go on the gated pilot. Wrote `tools/voxel/hand/score.py` (model against the board's cell maps in a fixed frame, one number) and `gate.py` (a part's change is kept only if the score improves and the model stays one piece; other files are put back). Pilot 2's Pebblet scores 0.644 as the baseline. Pilot 3 started: 15 builders one at a time, render, checker per part and whole-model checker, second gated pass on the failed parts, final render.",
+    "- Pebblet pilot 3 result (gated; 49 Sonnet agents, 2.5 million tokens, 29 minutes): score 0.644 to 0.324 after pass 1 and 0.274 after pass 2, never worse between steps; outline IoU front 0.98, right 0.93, back 0.97, left 0.93; one piece. The four side views now carry the board's colours and layout. Not at the bar: every part checker and the whole-model checker still fail it. From the hero angle the body is boxy and jagged, the moss is a slab, the eye, brow and mouth are crude, the emblem does not show on the left face. Sheet `media/models-v3/Pebblet/G2_whole.jpg`. Findings: the gate fixes conv",
+    "- Owner chose: I finish Pebblet by hand, combined with one more round of the pipeline. `score.py` now also scores the hero picture as a fifth view (flat picture from a camera kept in `frame.json`) and counts cells in `frame.json`'s \"focus\" boxes (the face) three times. New Pebblet baseline under that score: 0.371. Running gated passes over all 15 parts (face parts early, each with its known defect as a hint) until a pass gains under 0.012, at most three passes; then my hand finish.",
+    "- Hand finish: instead of patching 15 agent files I wrote `tools/voxel/hand/hullpaint.py`: shape from the board's own outlines row by row (rounded box per row), colour from the board cell each surface cube faces, relief and single-cell corrections from a short hand recipe (`pebblet/recipe.py`). Four iterations (H1 to H4, minutes each, no agents): outline IoU front 1.00, right 0.96, back 0.95, left 0.94, one piece, 8,803 cubes, 2,723 quads. It reads as the board's Pebblet in all five pictures: stone patches, moss drips, eye, closed-eye arch, mouth and tongue, cheeks, both spirals, legs with mos",
+    "- Pebblet H5: eye raised as one flat disc (recipe option \"flat\"), moss kept from spreading over unseen tops (TOP_AVOID), hero camera lowered. Outline IoU front 1.00, right 0.92, back 0.95, left 0.93. Sheet `media/models-v3/Pebblet/H5_sheet.jpg`, opened for the owner. Still softer than the board's crisp blocks; hero view squatter than the board's; one part.",
+    "- Owner: Pebblet is decently accurate but the model looks out of focus next to the board. Cause: the board's detail is drawn at half the big-block size, so 31 rows was half resolution. Rebuilt at 62 rows (`pitch.py` added to guess the pitch); the eye disc keeps its colours on every face. Pebblet H7: face, moss drips and spirals now sharp; 71,223 cubes, about 9,700 quads (four times H5: a cost to settle before import). Sheet `media/models-v3/Pebblet/H7_sheet.jpg`, opened for the owner."
+   ],
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Gloop",
+   "live_id": "Glimmo",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Gloop/candidate_board.png",
+     "sha256": "de03716b09a5b8c605cc7160dd11f1fc6631b8ed9b051077c43b7daaaf7dab60",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Gloop/approved_source.png",
+     "sha256": "74ec2e1711a79b327d7eeaa07a137eeae804d4117b7ea7eb0e48b4b10fed2c2b",
+     "width": 306,
+     "height": 232
+    },
+    "proposal": "media/alien-production-v4/aliens/Gloop/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Glimmo",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board1b",
+    "board2",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Glimmo/Glimmo.fbx",
+    "assets/models/Glimmo/Glimmo.glb",
+    "assets/models/Glimmo/Glimmo.png",
+    "assets/models/Glimmo/Glimmo_atlas.png",
+    "assets/models/Glimmo/Glimmo_face.png",
+    "assets/models/Glimmo/Glimmo_grey.png",
+    "assets/models/Glimmo/materials.json",
+    "assets/models/Glimmo/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Gloop/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Glimmo).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Glimmo | Gloop | Common | 1 | 306x232 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Glimmo/`); board check: MATCH, drop the added smile (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Sticks",
+   "live_id": "Twiglet",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Sticks/candidate_board.png",
+     "sha256": "b13c0bc0935d5911a29e2980a5d063fe9354b3884697506315d004eafc68305d",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Sticks/approved_source.png",
+     "sha256": "b78d8f24d12d9e970422d5706b7ec08ea09b24d4347c9d8dd40df5727586d777",
+     "width": 307,
+     "height": 232
+    },
+    "proposal": "media/alien-production-v4/aliens/Sticks/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Twiglet",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Twiglet/Twiglet.fbx",
+    "assets/models/Twiglet/Twiglet.glb",
+    "assets/models/Twiglet/Twiglet.png",
+    "assets/models/Twiglet/Twiglet_atlas.png",
+    "assets/models/Twiglet/Twiglet_face.png",
+    "assets/models/Twiglet/Twiglet_grey.png",
+    "assets/models/Twiglet/materials.json",
+    "assets/models/Twiglet/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Sticks/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Twiglet).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Twiglet | Sticks | Common | 1 | 307x232 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Twiglet/board1`); board check: MATCH, thinner antennae and legs as original (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Pip",
+   "live_id": "Puffpuff",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Pip/candidate_board.png",
+     "sha256": "eff1077e872e8894cfbf765b8375f71757c18cd46290020d5861ab9337aa012f",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Pip/approved_source.png",
+     "sha256": "e61bd05bd38bf1fd2d1c9eee596c3722810045fa687bd3c042f8a03aabf578d1",
+     "width": 306,
+     "height": 232
+    },
+    "proposal": "media/alien-production-v4/aliens/Pip/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Puffpuff",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board1b",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Puffpuff/Puffpuff.fbx",
+    "assets/models/Puffpuff/Puffpuff.glb",
+    "assets/models/Puffpuff/Puffpuff.png",
+    "assets/models/Puffpuff/Puffpuff_atlas.png",
+    "assets/models/Puffpuff/Puffpuff_face.png",
+    "assets/models/Puffpuff/Puffpuff_grey.png",
+    "assets/models/Puffpuff/materials.json",
+    "assets/models/Puffpuff/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Pip/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Puffpuff).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Puffpuff | Pip | Common | 1 | 306x232 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Puffpuff/`); board check: MATCH (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Gus",
+   "live_id": "Snailbyte",
+   "in_live_registry": true,
+   "rarity_design": "Uncommon",
+   "rarity_live": "Uncommon",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Gus/candidate_board.png",
+     "sha256": "200a3768a164346943e2b6376fd6fccdf17a9aca1592280fd774d3036ddf088c",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Gus/approved_source.png",
+     "sha256": "ab7ad6a5ed64390e6d505bcc9c019bcbacb89f8d905a40a6fef36afcddbfa598",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Gus/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Snailbyte",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board2",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3",
+    "parts1",
+    "parts2"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Snailbyte/Snailbyte.fbx",
+    "assets/models/Snailbyte/Snailbyte.glb",
+    "assets/models/Snailbyte/Snailbyte.png",
+    "assets/models/Snailbyte/Snailbyte_atlas.png",
+    "assets/models/Snailbyte/Snailbyte_face.png",
+    "assets/models/Snailbyte/Snailbyte_grey.png",
+    "assets/models/Snailbyte/materials.json",
+    "assets/models/Snailbyte/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Gus/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Snailbyte).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Snailbyte | Gus | Uncommon | 1 | 1254x1254 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Snailbyte/`); board approved as target (B71) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Bix",
+   "live_id": "Buzzlebee",
+   "in_live_registry": true,
+   "rarity_design": "Uncommon",
+   "rarity_live": "Uncommon",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Bix/candidate_board.png",
+     "sha256": "15ad21a7d2923e1259cf4174715ac57c5b5c15ee90db3a9414b1063dd4c97184",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Bix/approved_source.png",
+     "sha256": "54a7355c53328154b0ae0e8a0a192ebff3fc81aa8ea4bac1c637dd6e32553e03",
+     "width": 310,
+     "height": 232
+    },
+    "proposal": "media/alien-production-v4/aliens/Bix/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Buzzlebee",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board1b",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Buzzlebee/Buzzlebee.fbx",
+    "assets/models/Buzzlebee/Buzzlebee.glb",
+    "assets/models/Buzzlebee/Buzzlebee.png",
+    "assets/models/Buzzlebee/Buzzlebee_atlas.png",
+    "assets/models/Buzzlebee/Buzzlebee_face.png",
+    "assets/models/Buzzlebee/Buzzlebee_grey.png",
+    "assets/models/Buzzlebee/materials.json",
+    "assets/models/Buzzlebee/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Bix/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Buzzlebee).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Buzzlebee | Bix | Uncommon | 1 | 310x232 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Buzzlebee/`); board check: MATCH, add the original's antennae (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Lumi",
+   "live_id": "Lanternewt",
+   "in_live_registry": true,
+   "rarity_design": "Uncommon",
+   "rarity_live": "Uncommon",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Lumi/candidate_board.png",
+     "sha256": "f56c25b6e11b8ea65ae3f5547a22fbd9ba989cc597327178c60b0dffed4e16f5",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Lumi/approved_source.png",
+     "sha256": "77f527c59733b7f29729a93e6d8aee5c0926e51df4202b6df69ed1582bf88690",
+     "width": 307,
+     "height": 211
+    },
+    "proposal": "media/alien-production-v4/aliens/Lumi/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Lanternewt",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board1b",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Lanternewt/Lanternewt.fbx",
+    "assets/models/Lanternewt/Lanternewt.glb",
+    "assets/models/Lanternewt/Lanternewt.png",
+    "assets/models/Lanternewt/Lanternewt_atlas.png",
+    "assets/models/Lanternewt/Lanternewt_face.png",
+    "assets/models/Lanternewt/Lanternewt_grey.png",
+    "assets/models/Lanternewt/materials.json",
+    "assets/models/Lanternewt/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Lumi/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Lanternewt).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Lanternewt | Lumi | Uncommon | 1 | 307x211 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Lanternewt/`); board check: MATCH, smaller lantern, no extra glow nodes (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Boris",
+   "live_id": "Rocklobber",
+   "in_live_registry": true,
+   "rarity_design": "Rare",
+   "rarity_live": "Rare",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Boris/candidate_board.png",
+     "sha256": "89de240f1fa59f4f2b168b1b4aa630ded20d910d73bb44b17c80b3e9b617226e",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Boris/approved_source.png",
+     "sha256": "86bae03fbd34f23d137e667afe2641b5e8b951ebb7f014f6e395c4b85f8d396b",
+     "width": 306,
+     "height": 211
+    },
+    "proposal": "media/alien-production-v4/aliens/Boris/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Rocklobber",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board1b",
+    "board2",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Rocklobber/Rocklobber.fbx",
+    "assets/models/Rocklobber/Rocklobber.glb",
+    "assets/models/Rocklobber/Rocklobber.png",
+    "assets/models/Rocklobber/Rocklobber_atlas.png",
+    "assets/models/Rocklobber/Rocklobber_face.png",
+    "assets/models/Rocklobber/Rocklobber_grey.png",
+    "assets/models/Rocklobber/materials.json",
+    "assets/models/Rocklobber/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Boris/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Rocklobber).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Rocklobber | Boris | Rare | 1 | 306x211 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Rocklobber/`); board check: MATCH (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Zapfinch",
+   "live_id": "Zapfinch",
+   "in_live_registry": true,
+   "rarity_design": "Rare",
+   "rarity_live": "Rare",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Zapfinch/candidate_board.png",
+     "sha256": "dc90e448fcff9b133541fd25c67b863e87683b372b55eff4f96a487ea5f5d0d1",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Zapfinch/approved_source.png",
+     "sha256": "3c78a0b0c9609dbc86e189150164154b9fa91c57a752ac03a8b6138ab0878622",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Zapfinch/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Zapfinch",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "components",
+    "cubes_best",
+    "generated",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi3",
+    "renders",
+    "round11",
+    "round12",
+    "round13",
+    "round14",
+    "round15",
+    "round16",
+    "round7",
+    "round9",
+    "src",
+    "v7_generated"
+   ],
+   "current_pipeline": {
+    "script_or_package": "tools/voxel/hand/zapfinch_hand.py",
+    "all_scripts": [
+     "tools/voxel/hand/zapfinch_hand.py",
+     "tools/voxel/hand/zapfinch"
+    ],
+    "latest_tag": "P1",
+    "sheet": "media/models-v3/Zapfinch/P1_sheet.jpg",
+    "stats": {
+     "cubes": 15442,
+     "quads": 4809
+    },
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Zapfinch/Zapfinch.fbx",
+    "assets/models/Zapfinch/Zapfinch.glb",
+    "assets/models/Zapfinch/Zapfinch.png",
+    "assets/models/Zapfinch/Zapfinch_atlas.png",
+    "assets/models/Zapfinch/Zapfinch_face.png",
+    "assets/models/Zapfinch/Zapfinch_grey.png",
+    "assets/models/Zapfinch/materials.json",
+    "assets/models/Zapfinch/notes.md"
+   ],
+   "lifecycle": "MODEL_STAGED",
+   "lifecycle_reason": "media/models-v3/Zapfinch/P1_sheet.jpg is a rendered sheet from the current hand/generator pipeline; unreviewed, unrigged, not imported.",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Zapfinch | Zapfinch | Rare | 1 | 1254x1254 | 1448x1086 | MODEL_STAGED (not matching from side/back; `media/models-v2/Zapfinch/round14`); board approved as target (B71) |",
+   "log_2026_12_07": [
+    "- Hand-model route tried with two Sonnet workers. Moop after 8 rounds and Zapfinch after 4 are clean cubes but not close: both built finer than the board's cube size, Zapfinch's masses are wrong (head too large, fan beside the body instead of behind it). Both sent back with numbered corrections. Lesson for the next briefs: have the worker measure each mass in cubes on the board's front and side figures before placing anything, and state the cube count across in the brief.",
+    "- Moop rebuilt by the coordinator at the board's block size after the Sonnet worker's two passes stayed far off (`media/models-v3/Moop/f6_sheet.jpg`); method notes in `tools/voxel/hand/README.md`. Zapfinch is with an Opus worker as a test of whether the worker or the route is the limit.",
+    "- Zapfinch, Opus worker, 20 rounds (`media/models-v3/Zapfinch/o20_sheet.jpg`, script `tools/voxel/hand/zapfinch.py`): masses and placement now follow the board (silhouette overlap 0.80 to 0.86 a view, one connected piece, 13 parts, about 6,600 faces), but the look is not one to one: the fan is a mass with yellow tips instead of separate ringed feathers, the breast pattern and side panels are plain, the side views are dark. What helped it: printing each board view and the grid's own projection as character maps of colour classes, row by row. What did not: the silhouette score passes on round on",
+    "- Where the hand route stands after three pilots: a simple alien (Bob, Moop) gets close in six to eight coordinator rounds; an intricate one (Zapfinch) does not get there in twenty worker rounds. Sonnet workers stop far short on both. Not approved, none in the game.",
+    "- First passes of the same generator with no hand relief: Moop P2 (54 rows) has the right face, flowers and colours but a ringed body, fat leaves and nearly no feet; Zapfinch P1 (42 rows) fails: the fan and wings become a blob. The generator needs part volumes for thin parts before it suits those. Old hand scripts kept as `moop_hand.py`, `zapfinch_hand.py`."
+   ],
+   "owner_rules": [
+    "Original WebP is authoritative for Zapfinch."
+   ],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Vixa",
+   "live_id": "Sparkfox",
+   "in_live_registry": true,
+   "rarity_design": "Rare",
+   "rarity_live": "Rare",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Vixa/candidate_board.png",
+     "sha256": "d172c63fe269c95af8a72fe765ab116c0c9af9c594acd53ea71212f08cc3ee8d",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Vixa/approved_source.png",
+     "sha256": "6ce6de41e4804feca976d99df67404046e17393b25505ac922b2988517bc291b",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Vixa/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Sparkfox",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "bake4_s42",
+    "bake4_s7",
+    "board1",
+    "cubes1",
+    "cubes10",
+    "cubes2",
+    "cubes3",
+    "cubes4_100",
+    "cubes5",
+    "cubes6",
+    "cubes7",
+    "cubes8",
+    "cubes9",
+    "cubes_best",
+    "hull1",
+    "hull14",
+    "hull2",
+    "hull3",
+    "hull4",
+    "hull5",
+    "hull6",
+    "hull7",
+    "hull8",
+    "hull9",
+    "hull_best",
+    "hull_f1",
+    "hull_f2",
+    "hull_f3",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi3",
+    "multi3_s42",
+    "multi3_s7",
+    "orig1"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Sparkfox/Sparkfox.fbx",
+    "assets/models/Sparkfox/Sparkfox.glb",
+    "assets/models/Sparkfox/Sparkfox.png",
+    "assets/models/Sparkfox/Sparkfox_atlas.png",
+    "assets/models/Sparkfox/Sparkfox_face.png",
+    "assets/models/Sparkfox/Sparkfox_grey.png",
+    "assets/models/Sparkfox/materials.json",
+    "assets/models/Sparkfox/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Vixa/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Sparkfox).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Sparkfox | Vixa | Rare | 1 | 1254x1254 | 1536x1024 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Sparkfox/board1`); target is the candidate board (B75, Ethan) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Ruckus",
+   "live_id": "Thunderhog",
+   "in_live_registry": true,
+   "rarity_design": "Epic",
+   "rarity_live": "Epic",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Ruckus/candidate_board.png",
+     "sha256": "1df148bb4760e7ac362d9fdbd7b7472c8c1eb13b9ac2cfa769ffaba5aeba81d1",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Ruckus/approved_source.png",
+     "sha256": "3f4cf926437334740aeed890479dd69d1c3eb666518e5f17e03e4936943a0178",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Ruckus/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Thunderhog",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "bake4_s42",
+    "bake4_s7",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi3",
+    "multi3_s42",
+    "multi3_s7",
+    "round1",
+    "round2",
+    "round3",
+    "round4"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Thunderhog/Thunderhog.fbx",
+    "assets/models/Thunderhog/Thunderhog.glb",
+    "assets/models/Thunderhog/Thunderhog.png",
+    "assets/models/Thunderhog/Thunderhog_atlas.png",
+    "assets/models/Thunderhog/Thunderhog_face.png",
+    "assets/models/Thunderhog/Thunderhog_grey.png",
+    "assets/models/Thunderhog/materials.json",
+    "assets/models/Thunderhog/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Ruckus/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Thunderhog).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Thunderhog | Ruckus | Epic | 1 | 1254x1254 | 1448x1086 | MODEL_STAGED (generator build, not the sheet; `media/models-v2/Thunderhog/round4`); board approved as target (B71) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Iris",
+   "live_id": "Gloomoth",
+   "in_live_registry": true,
+   "rarity_design": "Epic",
+   "rarity_live": "Epic",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Iris/candidate_board.png",
+     "sha256": "ad4fbfa53be9db067d27be07a36c4381fdc1fea3b4a419bfcb962967b9752c2c",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Iris/approved_source.png",
+     "sha256": "861f2ce50fa1ee303381aa60847cd32b8105b296b7e3850373e2285d03a09bfa",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Iris/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Gloomoth",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "bake4_s42",
+    "bake4_s7",
+    "board1",
+    "cubes_best",
+    "hull14",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi3",
+    "multi3_s42",
+    "multi3_s7",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Gloomoth/Gloomoth.fbx",
+    "assets/models/Gloomoth/Gloomoth.glb",
+    "assets/models/Gloomoth/Gloomoth.png",
+    "assets/models/Gloomoth/Gloomoth_atlas.png",
+    "assets/models/Gloomoth/Gloomoth_face.png",
+    "assets/models/Gloomoth/Gloomoth_grey.png",
+    "assets/models/Gloomoth/materials.json",
+    "assets/models/Gloomoth/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Iris/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Gloomoth).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Gloomoth | Iris | Epic | 1 | 1254x1254 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Gloomoth/board1`); board check: MATCH, no pedestal (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Alora",
+   "live_id": "Gaiabloom",
+   "in_live_registry": true,
+   "rarity_design": "Legendary",
+   "rarity_live": "Legendary",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Alora/candidate_board.png",
+     "sha256": "6f2af30c824efcbacf9cc63fb8430091c8e5538ca37e415a18d3391a47be0095",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Alora/approved_source.png",
+     "sha256": "16b4eb8f7dff1379429bbcc9da25fb260e9fc1c2f18343153ca86739bfe07941",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Alora/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Gaiabloom",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Gaiabloom/Gaiabloom.fbx",
+    "assets/models/Gaiabloom/Gaiabloom.glb",
+    "assets/models/Gaiabloom/Gaiabloom.png",
+    "assets/models/Gaiabloom/Gaiabloom_atlas.png",
+    "assets/models/Gaiabloom/Gaiabloom_face.png",
+    "assets/models/Gaiabloom/Gaiabloom_grey.png",
+    "assets/models/Gaiabloom/materials.json",
+    "assets/models/Gaiabloom/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Alora/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Gaiabloom).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Gaiabloom | Alora | Legendary | 1 | 1254x1254 | 1448x1086 | SOURCE_AUDITED; board approved as target (B71) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Ra",
+   "live_id": "Radish",
+   "in_live_registry": true,
+   "rarity_design": "Cosmic",
+   "rarity_live": "Cosmic",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Ra/candidate_board.png",
+     "sha256": "a0b23cc2f330e009b73b5035a5fc39b8edf736fa1b954aadb46990e0319fd18a",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Ra/approved_source.png",
+     "sha256": "f9085ac4b539d7d5354daa73e716d5fd6ed00149adf30b1c49d55e53b116d425",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Ra/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Radish",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "bake4_s42",
+    "bake4_s7",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi3",
+    "multi3_s42",
+    "multi3_s7",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Radish/Radish.fbx",
+    "assets/models/Radish/Radish.glb",
+    "assets/models/Radish/Radish.png",
+    "assets/models/Radish/Radish_atlas.png",
+    "assets/models/Radish/Radish_face.png",
+    "assets/models/Radish/Radish_grey.png",
+    "assets/models/Radish/materials.json",
+    "assets/models/Radish/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Ra/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Radish).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Radish | Ra | Cosmic | 1 | 1254x1254 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Radish/board1`); board check: MATCH, no pedestal (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Puck",
+   "live_id": "Panpipe",
+   "in_live_registry": true,
+   "rarity_design": "Secret",
+   "rarity_live": "Secret",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Puck/candidate_board.png",
+     "sha256": "0334763a96fad30e722c78b432e50efd58d66c91fdfffcfc0d1f30f4274a6704",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Puck/approved_source.png",
+     "sha256": "db13963a6c93e751d88d2a29173d879eedc0f31092764bd714a87f29078a9449",
+     "width": 307,
+     "height": 211
+    },
+    "proposal": "media/alien-production-v4/aliens/Puck/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Panpipe",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Panpipe/Panpipe.fbx",
+    "assets/models/Panpipe/Panpipe.glb",
+    "assets/models/Panpipe/Panpipe.png",
+    "assets/models/Panpipe/Panpipe_atlas.png",
+    "assets/models/Panpipe/Panpipe_face.png",
+    "assets/models/Panpipe/Panpipe_grey.png",
+    "assets/models/Panpipe/materials.json",
+    "assets/models/Panpipe/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Puck/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Panpipe).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Panpipe | Puck | Secret | 1 | 307x211 | 1536x1024 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Panpipe/board1`); board check: MATCH, effects off, original's darker purple (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Wick",
+   "live_id": "Wisplet",
+   "in_live_registry": true,
+   "rarity_design": "Rare",
+   "rarity_live": "Rare",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Wick/candidate_board.png",
+     "sha256": "ce8ff94fee0fb6049e54b18ddf997b5109b9c94b0c19a9060f32a2054ef77369",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Wick/approved_source.png",
+     "sha256": "727cf1e37b07b3b460218d10c700bcd54cc3551e7ca05dbb8db36ef3dfab8337",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Wick/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Wisplet",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi3"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Wisplet/Wisplet.fbx",
+    "assets/models/Wisplet/Wisplet.glb",
+    "assets/models/Wisplet/Wisplet.png",
+    "assets/models/Wisplet/Wisplet_atlas.png",
+    "assets/models/Wisplet/Wisplet_face.png",
+    "assets/models/Wisplet/Wisplet_grey.png",
+    "assets/models/Wisplet/materials.json",
+    "assets/models/Wisplet/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Wick/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Wisplet).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Wisplet | Wick | Rare | 1 | 1254x1254 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Wisplet/board1`); board check: MATCH, no pedestal or sparkles (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Boo",
+   "live_id": "Spookum",
+   "in_live_registry": true,
+   "rarity_design": "Epic",
+   "rarity_live": "Epic",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Boo/candidate_board.png",
+     "sha256": "fbe36162785e684e56619901bb2c04817b3c458ecd21a2906700d51ffb19734e",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Boo/approved_source.png",
+     "sha256": "e5494af72c22b09383e18238a4419fa24b4c9b53de807093ef54faca61ed5164",
+     "width": 306,
+     "height": 211
+    },
+    "proposal": "media/alien-production-v4/aliens/Boo/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Spookum",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board1b",
+    "board2",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Spookum/Spookum.fbx",
+    "assets/models/Spookum/Spookum.glb",
+    "assets/models/Spookum/Spookum.png",
+    "assets/models/Spookum/Spookum_atlas.png",
+    "assets/models/Spookum/Spookum_face.png",
+    "assets/models/Spookum/Spookum_grey.png",
+    "assets/models/Spookum/materials.json",
+    "assets/models/Spookum/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Boo/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Spookum).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Spookum | Boo | Epic | 1 | 306x211 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Spookum/`); board check: MATCH (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Murmur",
+   "live_id": "Nebulyn",
+   "in_live_registry": true,
+   "rarity_design": "Legendary",
+   "rarity_live": "Legendary",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Murmur/candidate_board.png",
+     "sha256": "5e277a6bdf92d73f8aea53937b134e1d1c25ee58e4a0e1a61d23faadb7469655",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Murmur/approved_source.png",
+     "sha256": "9e65c877fd69824f8d230c58adf180ab4a9018e072fc220bf72d4668761be8b8",
+     "width": 310,
+     "height": 211
+    },
+    "proposal": "media/alien-production-v4/aliens/Murmur/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Nebulyn",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Nebulyn/Nebulyn.fbx",
+    "assets/models/Nebulyn/Nebulyn.glb",
+    "assets/models/Nebulyn/Nebulyn.png",
+    "assets/models/Nebulyn/Nebulyn_atlas.png",
+    "assets/models/Nebulyn/Nebulyn_face.png",
+    "assets/models/Nebulyn/Nebulyn_grey.png",
+    "assets/models/Nebulyn/materials.json",
+    "assets/models/Nebulyn/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Murmur/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Nebulyn).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Nebulyn | Murmur | Legendary | 1 | 310x211 | 1536x1024 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Nebulyn/`); board check: MATCH, sparkles and trailing clouds are effects (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Mitt",
+   "live_id": "Flufflet",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Mitt/candidate_board.png",
+     "sha256": "47f4c26f67b7eea6d39acd5d06fc46b7e064f68f775acb898803af9f382c6541",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Mitt/approved_source.png",
+     "sha256": "321304e417e89231b6ec3dc6fab598f167588329a19f3464f30460240f0cccf2",
+     "width": 307,
+     "height": 187
+    },
+    "proposal": "media/alien-production-v4/aliens/Mitt/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Flufflet",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board1b",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Flufflet/Flufflet.fbx",
+    "assets/models/Flufflet/Flufflet.glb",
+    "assets/models/Flufflet/Flufflet.png",
+    "assets/models/Flufflet/Flufflet_atlas.png",
+    "assets/models/Flufflet/Flufflet_face.png",
+    "assets/models/Flufflet/Flufflet_grey.png",
+    "assets/models/Flufflet/materials.json",
+    "assets/models/Flufflet/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Mitt/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Flufflet).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Flufflet | Mitt | Common | 2 | 307x187 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Flufflet/`); board check: MATCH (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Mochi",
+   "live_id": "Snowbun",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Mochi/candidate_board.png",
+     "sha256": "9c2edf758adf91f3f34dabfceccf1345934b7ba1b9cf16546c73d86eeadf09d4",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Mochi/approved_source.png",
+     "sha256": "2c2d463ae8b879cf8f4ae4dd9a0ad871e20165061abd8c4c83be6f76e995452d",
+     "width": 306,
+     "height": 187
+    },
+    "proposal": "media/alien-production-v4/aliens/Mochi/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Snowbun",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board1b",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Snowbun/Snowbun.fbx",
+    "assets/models/Snowbun/Snowbun.glb",
+    "assets/models/Snowbun/Snowbun.png",
+    "assets/models/Snowbun/Snowbun_atlas.png",
+    "assets/models/Snowbun/Snowbun_face.png",
+    "assets/models/Snowbun/Snowbun_grey.png",
+    "assets/models/Snowbun/materials.json",
+    "assets/models/Snowbun/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Mochi/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Snowbun).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Snowbun | Mochi | Common | 2 | 306x187 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Snowbun/`); board check: MATCH (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Waddles",
+   "live_id": "Pengoo",
+   "in_live_registry": true,
+   "rarity_design": "Uncommon",
+   "rarity_live": "Uncommon",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Waddles/candidate_board.png",
+     "sha256": "280a10b3654953eac6cd8bd8cbd2a042e62d164696c120cbf2b72f60cf8f5ea1",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Waddles/approved_source.png",
+     "sha256": "9866311830db1234e6a44dcc90a1eafd9cc2a0af3a816112212cc635020fedab",
+     "width": 307,
+     "height": 187
+    },
+    "proposal": "media/alien-production-v4/aliens/Waddles/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Pengoo",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Pengoo/Pengoo.fbx",
+    "assets/models/Pengoo/Pengoo.glb",
+    "assets/models/Pengoo/Pengoo.png",
+    "assets/models/Pengoo/Pengoo_atlas.png",
+    "assets/models/Pengoo/Pengoo_face.png",
+    "assets/models/Pengoo/Pengoo_grey.png",
+    "assets/models/Pengoo/materials.json",
+    "assets/models/Pengoo/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Waddles/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Pengoo).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Pengoo | Waddles | Uncommon | 2 | 307x187 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Pengoo/`); board check: MATCH (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Rudy",
+   "live_id": "Reindazzle",
+   "in_live_registry": true,
+   "rarity_design": "Rare",
+   "rarity_live": "Rare",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Rudy/candidate_board.png",
+     "sha256": "0cdcd35cd46fbe421ea3bf3032ed0d3b6b297d6216224d5359ee41bbd90db06c",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Rudy/approved_source.png",
+     "sha256": "16ee79240540945fbbb6adab4be64ce95a3e8db2c775296ca5acde06ffc5fa3d",
+     "width": 306,
+     "height": 187
+    },
+    "proposal": "media/alien-production-v4/aliens/Rudy/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Reindazzle",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Reindazzle/Reindazzle.fbx",
+    "assets/models/Reindazzle/Reindazzle.glb",
+    "assets/models/Reindazzle/Reindazzle.png",
+    "assets/models/Reindazzle/Reindazzle_atlas.png",
+    "assets/models/Reindazzle/Reindazzle_face.png",
+    "assets/models/Reindazzle/Reindazzle_grey.png",
+    "assets/models/Reindazzle/materials.json",
+    "assets/models/Reindazzle/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Rudy/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Reindazzle).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Reindazzle | Rudy | Rare | 2 | 306x187 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Reindazzle/`); board check: MATCH, no added white spots (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Drip",
+   "live_id": "Drippo",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Drip/candidate_board.png",
+     "sha256": "139dd5a0a611df9ecdaa0bf62c41a6717741f992ce81f033ae47d23904eddb89",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Drip/approved_source.png",
+     "sha256": "891fb6025faaf1654661fcbecc5fd4db44ab88ebffb816940fe6b95da9ff6338",
+     "width": 310,
+     "height": 187
+    },
+    "proposal": "media/alien-production-v4/aliens/Drip/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Drippo",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Drippo/Drippo.fbx",
+    "assets/models/Drippo/Drippo.glb",
+    "assets/models/Drippo/Drippo.png",
+    "assets/models/Drippo/Drippo_atlas.png",
+    "assets/models/Drippo/Drippo_face.png",
+    "assets/models/Drippo/Drippo_grey.png",
+    "assets/models/Drippo/materials.json",
+    "assets/models/Drippo/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Drip/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Drippo).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Drippo | Drip | Common | 2 | 310x187 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Drippo/`); board check: MATCH (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Doug",
+   "live_id": "Chipmole",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Doug/candidate_board.png",
+     "sha256": "8636080b639b01e77fbe876bd3dd307dbc7beeed1181ff3549f4ada60c5d2fec",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Doug/approved_source.png",
+     "sha256": "8fad4e85edb75fccfc9c5ec4a7c4fd1a6a7f2fc016e01001ebab995f19a61757",
+     "width": 307,
+     "height": 188
+    },
+    "proposal": "media/alien-production-v4/aliens/Doug/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Chipmole",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Chipmole/Chipmole.fbx",
+    "assets/models/Chipmole/Chipmole.glb",
+    "assets/models/Chipmole/Chipmole.png",
+    "assets/models/Chipmole/Chipmole_atlas.png",
+    "assets/models/Chipmole/Chipmole_face.png",
+    "assets/models/Chipmole/Chipmole_grey.png",
+    "assets/models/Chipmole/materials.json",
+    "assets/models/Chipmole/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Doug/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Chipmole).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Chipmole | Doug | Common | 2 | 307x188 | 1536x1024 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Chipmole/`); board check: MATCH, original lamp frame colour and claws (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Fidget",
+   "live_id": "Flapsicle",
+   "in_live_registry": true,
+   "rarity_design": "Uncommon",
+   "rarity_live": "Uncommon",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Fidget/candidate_board.png",
+     "sha256": "12bea498f410a7e78a4c35fff270191168f2767cbfa9672012c753ecda84628e",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Fidget/approved_source.png",
+     "sha256": "ba4bc0a412337e68e80a42af80d88fc70ec052c413fcfe36fd2a37fdc4f81143",
+     "width": 306,
+     "height": 188
+    },
+    "proposal": "media/alien-production-v4/aliens/Fidget/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Flapsicle",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_f1",
+    "hull_f2",
+    "hull_f3",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "parts1",
+    "parts2",
+    "parts3",
+    "parts4",
+    "parts5",
+    "parts6",
+    "parts7",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Flapsicle/Flapsicle.fbx",
+    "assets/models/Flapsicle/Flapsicle.glb",
+    "assets/models/Flapsicle/Flapsicle.png",
+    "assets/models/Flapsicle/Flapsicle_atlas.png",
+    "assets/models/Flapsicle/Flapsicle_face.png",
+    "assets/models/Flapsicle/Flapsicle_grey.png",
+    "assets/models/Flapsicle/materials.json",
+    "assets/models/Flapsicle/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Fidget/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Flapsicle).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Flapsicle | Fidget | Uncommon | 2 | 306x188 | 1536x1024 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Flapsicle/board1`); board check: MATCH, restore ice wings and ear angle (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Floe",
+   "live_id": "Shellberg",
+   "in_live_registry": true,
+   "rarity_design": "Rare",
+   "rarity_live": "Rare",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Floe/candidate_board.png",
+     "sha256": "ef0010b4d526fc2fc22747d49d1bff7cea6556bec12b2972623201e5f9943802",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Floe/approved_source.png",
+     "sha256": "b50ad67a584721e632885ea456dbe21512c3db68ab35ce2f683aec4193628853",
+     "width": 307,
+     "height": 188
+    },
+    "proposal": "media/alien-production-v4/aliens/Floe/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Shellberg",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Shellberg/Shellberg.fbx",
+    "assets/models/Shellberg/Shellberg.glb",
+    "assets/models/Shellberg/Shellberg.png",
+    "assets/models/Shellberg/Shellberg_atlas.png",
+    "assets/models/Shellberg/Shellberg_face.png",
+    "assets/models/Shellberg/Shellberg_grey.png",
+    "assets/models/Shellberg/materials.json",
+    "assets/models/Shellberg/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Floe/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Shellberg).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Shellberg | Floe | Rare | 2 | 307x188 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Shellberg/`); board check: MATCH (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Vesper",
+   "live_id": "Shimmerlynx",
+   "in_live_registry": true,
+   "rarity_design": "Epic",
+   "rarity_live": "Epic",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Vesper/candidate_board.png",
+     "sha256": "c8dcddb91bd74ea468e902a3e8fa23dbcfb1cb890bb1c09b335d07cee22f3cfb",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Vesper/approved_source.png",
+     "sha256": "4670fc4ffb396325988ba1cd2c85510cfae95404cda9c0bdbeb2084d80fca2a3",
+     "width": 306,
+     "height": 188
+    },
+    "proposal": "media/alien-production-v4/aliens/Vesper/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Shimmerlynx",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "bake4_s42",
+    "bake4_s7",
+    "board1",
+    "cubes10",
+    "cubes7",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi3",
+    "multi3_s42",
+    "multi3_s7"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Shimmerlynx/Shimmerlynx.fbx",
+    "assets/models/Shimmerlynx/Shimmerlynx.glb",
+    "assets/models/Shimmerlynx/Shimmerlynx.png",
+    "assets/models/Shimmerlynx/Shimmerlynx_atlas.png",
+    "assets/models/Shimmerlynx/Shimmerlynx_face.png",
+    "assets/models/Shimmerlynx/Shimmerlynx_grey.png",
+    "assets/models/Shimmerlynx/materials.json",
+    "assets/models/Shimmerlynx/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Vesper/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Shimmerlynx).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Shimmerlynx | Vesper | Epic | 2 | 306x188 | 1536x1024 | MODEL_STAGED (board cube build round 1, fair to poor by eye; `media/models-v2/Shimmerlynx/board1`); board check: MATCH, shards are effects; original rune and face (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Kip",
+   "live_id": "Kettlepuff",
+   "in_live_registry": true,
+   "rarity_design": "Common",
+   "rarity_live": "Common",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Kip/candidate_board.png",
+     "sha256": "5094ed14a251c0639e0100c4d4381b199366d95f8fe28591b7c173f4b0e59ee6",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Kip/approved_source.png",
+     "sha256": "e4af7d9d0dc9c8716dfeaec1534a89d5c289b2312c4a9e42f7d82cbefae2c11f",
+     "width": 310,
+     "height": 188
+    },
+    "proposal": "media/alien-production-v4/aliens/Kip/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Kettlepuff",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "orig1",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Kettlepuff/Kettlepuff.fbx",
+    "assets/models/Kettlepuff/Kettlepuff.glb",
+    "assets/models/Kettlepuff/Kettlepuff.png",
+    "assets/models/Kettlepuff/Kettlepuff_atlas.png",
+    "assets/models/Kettlepuff/Kettlepuff_face.png",
+    "assets/models/Kettlepuff/Kettlepuff_grey.png",
+    "assets/models/Kettlepuff/materials.json",
+    "assets/models/Kettlepuff/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Kip/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Kettlepuff).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Kettlepuff | Kip | Common | 2 | 310x188 | 1536x1024 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Kettlepuff/board1`); target is the candidate board (B75, Ethan) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Bert",
+   "live_id": "Toastoad",
+   "in_live_registry": true,
+   "rarity_design": "Uncommon",
+   "rarity_live": "Uncommon",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Bert/candidate_board.png",
+     "sha256": "0f3c4203df8145e6d561c8869ac8386a7e8358c5a9153be28378435d5594b151",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Bert/approved_source.png",
+     "sha256": "1f8f0ee48db9482b48cdc2f8a1e5e8968a413cc5c15e9b88b9a0fdb1d3bb9366",
+     "width": 249,
+     "height": 206
+    },
+    "proposal": "media/alien-production-v4/aliens/Bert/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Toastoad",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board2",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Toastoad/Toastoad.fbx",
+    "assets/models/Toastoad/Toastoad.glb",
+    "assets/models/Toastoad/Toastoad.png",
+    "assets/models/Toastoad/Toastoad_atlas.png",
+    "assets/models/Toastoad/Toastoad_face.png",
+    "assets/models/Toastoad/Toastoad_grey.png",
+    "assets/models/Toastoad/materials.json",
+    "assets/models/Toastoad/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Bert/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Toastoad).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Toastoad | Bert | Uncommon | 2 | 249x206 | 1536x1024 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Toastoad/`); board check: MATCH, no added flowers; original toe and pupil colours (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Sizz",
+   "live_id": "Emberchin",
+   "in_live_registry": true,
+   "rarity_design": "Uncommon",
+   "rarity_live": "Uncommon",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Sizz/candidate_board.png",
+     "sha256": "9c4246e1abb903470e496ac35e1907a18d2f4bdbcb629efa8d1e3ec234e74620",
+     "width": 2560,
+     "height": 1800
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Sizz/approved_source.png",
+     "sha256": "1e6b54211d2c482f8ac6db00573c208ffc67675f30486e878ef3a95e753d207f",
+     "width": 256,
+     "height": 206
+    },
+    "proposal": "media/alien-production-v4/aliens/Sizz/PROPOSAL.md",
+    "extra": [
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/back.png",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/body_component.png",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/build_geometry.py",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/face_component.png",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/feet_component.png",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/front.png",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/geometry_spec.json",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/hero.png",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/side.png",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/sizz_candidate.glb",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/spine_example_component.png",
+     "media/alien-production-v4/aliens/Sizz/geometry_candidate/top.png"
+    ]
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Emberchin",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi1",
+    "multi3",
+    "orig1",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Emberchin/Emberchin.fbx",
+    "assets/models/Emberchin/Emberchin.glb",
+    "assets/models/Emberchin/Emberchin.png",
+    "assets/models/Emberchin/Emberchin_atlas.png",
+    "assets/models/Emberchin/Emberchin_face.png",
+    "assets/models/Emberchin/Emberchin_grey.png",
+    "assets/models/Emberchin/materials.json",
+    "assets/models/Emberchin/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Sizz/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Emberchin).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Emberchin | Sizz | Uncommon | 2 | 256x206 | 2560x1800 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Emberchin/board1`); target is the candidate board (B75, Ethan) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: GEOMETRY_CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Naps",
+   "live_id": "Capybubble",
+   "in_live_registry": true,
+   "rarity_design": "Rare",
+   "rarity_live": "Rare",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Naps/candidate_board.png",
+     "sha256": "d26888c90c36d8fd16e60348c82964881b43bed35f5f586b1a43a9226168267d",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Naps/approved_source.png",
+     "sha256": "b8ebbb7a98d209c360abf02c900b36f59033e298adc014ecab75deba03f0ffcf",
+     "width": 257,
+     "height": 206
+    },
+    "proposal": "media/alien-production-v4/aliens/Naps/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Capybubble",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Capybubble/Capybubble.fbx",
+    "assets/models/Capybubble/Capybubble.glb",
+    "assets/models/Capybubble/Capybubble.png",
+    "assets/models/Capybubble/Capybubble_atlas.png",
+    "assets/models/Capybubble/Capybubble_face.png",
+    "assets/models/Capybubble/Capybubble_grey.png",
+    "assets/models/Capybubble/materials.json",
+    "assets/models/Capybubble/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Naps/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Capybubble).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Capybubble | Naps | Rare | 2 | 257x206 | 1448x1086 | MODEL_STAGED (board cube build round 1, good by eye; `media/models-v2/Capybubble/`); board check: MATCH, bubbles are effects; original body colour (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Tundra",
+   "live_id": "Frostfang",
+   "in_live_registry": true,
+   "rarity_design": "Epic",
+   "rarity_live": "Epic",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Tundra/candidate_board.png",
+     "sha256": "ae97262a5da2cfd2b3817dd1d36be1778aa7812099455890fa28c5ca88ec207e",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Tundra/approved_source.png",
+     "sha256": "7e301a61418e2c9ba818419ad1e791e61534a01a9afb92e684f31a247cbb0a09",
+     "width": 256,
+     "height": 206
+    },
+    "proposal": "media/alien-production-v4/aliens/Tundra/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Frostfang",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Frostfang/Frostfang.fbx",
+    "assets/models/Frostfang/Frostfang.glb",
+    "assets/models/Frostfang/Frostfang.png",
+    "assets/models/Frostfang/Frostfang_atlas.png",
+    "assets/models/Frostfang/Frostfang_face.png",
+    "assets/models/Frostfang/Frostfang_grey.png",
+    "assets/models/Frostfang/materials.json",
+    "assets/models/Frostfang/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Tundra/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Frostfang).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Frostfang | Tundra | Epic | 2 | 256x206 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Frostfang/board1`); board check: MATCH, smaller mane, no green crystals (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Ezekiel",
+   "live_id": "Skaddle",
+   "in_live_registry": true,
+   "rarity_design": "Legendary",
+   "rarity_live": "Legendary",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Ezekiel/candidate_board.png",
+     "sha256": "83acf6428460f099e5d010154c157d4507e512defbae315643120e1b2dd1dc15",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Ezekiel/approved_source.png",
+     "sha256": "e9b7ae2c3b69b3a213b34d85b7804b2bd4a7cd0e97ae2110a4de713445314a56",
+     "width": 257,
+     "height": 206
+    },
+    "proposal": "media/alien-production-v4/aliens/Ezekiel/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Skaddle",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Skaddle/Skaddle.fbx",
+    "assets/models/Skaddle/Skaddle.glb",
+    "assets/models/Skaddle/Skaddle.png",
+    "assets/models/Skaddle/Skaddle_atlas.png",
+    "assets/models/Skaddle/Skaddle_face.png",
+    "assets/models/Skaddle/Skaddle_grey.png",
+    "assets/models/Skaddle/materials.json",
+    "assets/models/Skaddle/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Ezekiel/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Skaddle).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Skaddle | Ezekiel | Legendary | 2 | 257x206 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Skaddle/board1`); board check: MATCH, original wing size, no snow spray (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Fenrir",
+   "live_id": "Fenripup",
+   "in_live_registry": true,
+   "rarity_design": "Cosmic",
+   "rarity_live": "Cosmic",
+   "rarity_conflict": false,
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Fenrir/candidate_board.png",
+     "sha256": "24e8066b73afb9b22e6be81ddfa61e747c5d4c00daf566b1dfd2ad67010e90a4",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Fenrir/approved_source.png",
+     "sha256": "e472ca92a3a423ea9f19d5cb5624cdd3280504917bd825bea57c0188ae16bfdd",
+     "width": 261,
+     "height": 206
+    },
+    "proposal": "media/alien-production-v4/aliens/Fenrir/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Fenripup",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [
+    "assets/models/Fenripup/Fenripup.fbx",
+    "assets/models/Fenripup/Fenripup.glb",
+    "assets/models/Fenripup/Fenripup.png",
+    "assets/models/Fenripup/Fenripup_atlas.png",
+    "assets/models/Fenripup/Fenripup_face.png",
+    "assets/models/Fenripup/Fenripup_grey.png",
+    "assets/models/Fenripup/materials.json",
+    "assets/models/Fenripup/notes.md"
+   ],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Fenrir/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Fenripup).",
+   "game_asset_note": "Older B46-set model in assets/models; does not change the lifecycle of the new work.",
+   "manifest_row": "| Fenripup | Fenrir | Cosmic | 2 | 261x206 | 1536x1024 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Fenripup/board1`); board check: MATCH, no extra crystals (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Bob",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Secret",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Bob/candidate_board.png",
+     "sha256": "2c6c84703140e2e50679180b05923df140faea7e3ea8f2f6ddacd69e3b94524f",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Bob/approved_source.png",
+     "sha256": "725c0a60e39e0c463940db9a91ca02baff7a94c503cc99fe6d96e69aba5f59ce",
+     "width": 1254,
+     "height": 1254
+    },
+    "proposal": "media/alien-production-v4/aliens/Bob/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Bob",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "board2",
+    "cubes_best",
+    "hull14",
+    "hull16_cut",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": "tools/voxel/hand/bob.py",
+    "all_scripts": [
+     "tools/voxel/hand/bob.py"
+    ],
+    "latest_tag": "r7",
+    "sheet": "media/models-v3/Bob/r7_sheet.jpg",
+    "stats": {
+     "cubes": 10304,
+     "quads": 1755
+    },
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "MODEL_STAGED",
+   "lifecycle_reason": "media/models-v3/Bob/r7_sheet.jpg is a rendered sheet from the current hand/generator pipeline; unreviewed, unrigged, not imported.",
+   "manifest_row": "| (none) | Bob | Secret | TBD | 1254x1254 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair by eye, pedestal still on; `media/models-v2/Bob/board1`); board approved with exclusions (B71); belt kept (B73) |",
+   "log_2026_12_07": [
+    "- **New model route, hand-authored cubes** (`tools/voxel/hand/`, README there). A script per alien places cubes part by part; no carving from pictures. Bob pilot, seven rounds in about forty minutes (`media/models-v3/Bob/r1` to `r7`, sheets `rN_sheet.jpg`): about 26 cubes across like the board, 10k cubes, 1.7k merged faces (the automatic build was 47k triangles), 13 parts split at the board's pivots, coherent from the 3/4 and top views, which the carved builds never were. Headless: `Blender -b --python tools/voxel/hand/render_cli.py -- Bob r7`, then `sheet.py`. Still off on Bob r7: the beak's ",
+    "- Where the hand route stands after three pilots: a simple alien (Bob, Moop) gets close in six to eight coordinator rounds; an intricate one (Zapfinch) does not get there in twenty worker rounds. Sonnet workers stop far short on both. Not approved, none in the game."
+   ],
+   "owner_rules": [
+    "Bob is an ordinary alien, orange, one-eyed, no ornaments."
+   ],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Otis",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Rare",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Otis/candidate_board.png",
+     "sha256": "f2049e8c7c2a2f185512e5c618031933a4329a0ffe6962ecdddf47a6c2fd60c9",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Otis/approved_source.png",
+     "sha256": "acd936f71e1cc54fed88226688ca0b75dffa4343e157eb78c6457f4f00d98742",
+     "width": 1536,
+     "height": 1024
+    },
+    "proposal": "media/alien-production-v4/aliens/Otis/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Otis",
+   "legacy_attempts": [
+    "bake1",
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes10",
+    "cubes2",
+    "cubes7",
+    "cubes8",
+    "cubes_best",
+    "hull10",
+    "hull11",
+    "hull12",
+    "hull13",
+    "hull14",
+    "hull15_lab10",
+    "hull15_lab14",
+    "hull15_lab4",
+    "hull15_lab6",
+    "hull15_n32",
+    "hull15_t80",
+    "hull2",
+    "hull9",
+    "hull_best",
+    "hull_f2",
+    "hull_f3",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi1",
+    "multi3",
+    "orig1",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Otis/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Otis).",
+   "manifest_row": "| (none) | Otis | Rare | TBD | 1536x1024 | 1536x1024 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Otis/board1`); target is the candidate board (B75, Ethan) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Kenshi",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Epic",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Kenshi/candidate_board.png",
+     "sha256": "ffb5dc7abd054ddb5b1046be404b38d19aff59de17f1c36f6d1c28faf59ab23a",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Kenshi/approved_source.png",
+     "sha256": "856201ea723da87e21e073a0bc945d5af09845f6ad7f8d16630049c632058b95",
+     "width": 1536,
+     "height": 1024
+    },
+    "proposal": "media/alien-production-v4/aliens/Kenshi/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Kenshi",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Kenshi/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Kenshi).",
+   "manifest_row": "| (none) | Kenshi | Epic | TBD | 1536x1024 | 1536x1024 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Kenshi/board1`); board check: MATCH, original horn height; emblem and visor to check (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Opal",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Legendary",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Opal/candidate_board.png",
+     "sha256": "1849d011a14bac12b9aee50dd08f3eb41f5dd0b5f507ee0d01f9e52c4fec2626",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Opal/approved_source.png",
+     "sha256": "4a52f0176fb2bf0f8b61124f891505065e41d2e5e2b977838128d6db98596e5f",
+     "width": 308,
+     "height": 512
+    },
+    "proposal": "media/alien-production-v4/aliens/Opal/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Opal",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Opal/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Opal).",
+   "manifest_row": "| (none) | Opal | Legendary | TBD | 308x512 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair; gold rim band and four lanterns missing by eye; `media/models-v2/Opal/board1`); board approved in part; original governs band and lanterns (B71); target is the board only, colours included (B75) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Nobody",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Secret",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Nobody/candidate_board.png",
+     "sha256": "0b1559089315b224acf3f91c282fda70538538e57946defe722dc7bfb3cdc735",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Nobody/approved_source.png",
+     "sha256": "116f4d7e2ee19abe54334e45af31b2728e39f328f696f05a314bec7e45d28ce7",
+     "width": 1536,
+     "height": 1024
+    },
+    "proposal": "media/alien-production-v4/aliens/Nobody/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Nobody",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi2",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Nobody/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Nobody).",
+   "manifest_row": "| (none) | Nobody | Secret | TBD | 1536x1024 | 1536x1024 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Nobody/board1`); board check: MATCH, no floor disc; shards are effects (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Levi",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Cosmic",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Levi/candidate_board.png",
+     "sha256": "87fd953a430ece637dbe4ce2d2c626dc8a1fd1330abe261ca778ac35a90be478",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Levi/approved_source.png",
+     "sha256": "b794e967e21876cc8892aaff73cf394b347f138759ac6791fdf3e080f1acb8c6",
+     "width": 307,
+     "height": 512
+    },
+    "proposal": "media/alien-production-v4/aliens/Levi/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Levi",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi1",
+    "multi2",
+    "multi3",
+    "orig1",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Levi/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Levi).",
+   "manifest_row": "| (none) | Levi | Cosmic | TBD | 307x512 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Levi/board1`); target is the candidate board (B75, Ethan) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Kevin",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Epic",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Kevin/candidate_board.png",
+     "sha256": "a5ae800344c50227640d0e2e039b3b77ba0db39057a5a048e309bbf7a674e247",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Kevin/approved_source.png",
+     "sha256": "80243786559dca7b7d4ab2c8c67a5c45a6fc51ef8091bf534e2aac8e0f2efcb5",
+     "width": 307,
+     "height": 512
+    },
+    "proposal": "media/alien-production-v4/aliens/Kevin/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Kevin",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Kevin/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Kevin).",
+   "manifest_row": "| (none) | Kevin | Epic | TBD | 307x512 | 1448x1086 | MODEL_STAGED (board cube build round 1, fair, shape only; boxy from the sides, purple where the original is blue and gold by eye; `media/models-v2/Kevin/board1`); board approved for shape only; original governs colour and parts (B71); target is the board only, colours included (B75) |",
+   "owner_rules": [
+    "Kevin has no tentacles."
+   ],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Atlas",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Legendary",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Atlas/candidate_board.png",
+     "sha256": "39ada06526b9d0ac7601214397b100f747189a317b0b93b4dfbf9ec15101663f",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Atlas/approved_source.png",
+     "sha256": "fcdb198ec8507c6c10aefd064d55be36896c970ce5825e721b3eedbe4d2b42a5",
+     "width": 307,
+     "height": 512
+    },
+    "proposal": "media/alien-production-v4/aliens/Atlas/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Atlas",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hull_t3",
+    "hy1",
+    "multi3",
+    "t3d"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Atlas/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Atlas).",
+   "manifest_row": "| (none) | Atlas | Legendary | TBD | 307x512 | 1536x1024 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Atlas/board1`); board check: MATCH, no grass base (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Sol",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Cosmic",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Sol/candidate_board.png",
+     "sha256": "b3c51d1870c77cffc62189bda3dabcec443f56eb0f94d190153e63f07dbb0994",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Sol/approved_source.png",
+     "sha256": "567170ab32fb4dd9111ad0ad23ef7795806a7e687fbc69e2802233ededfc98d1",
+     "width": 308,
+     "height": 512
+    },
+    "proposal": "media/alien-production-v4/aliens/Sol/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Sol",
+   "legacy_attempts": [
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi3"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Sol/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Sol).",
+   "manifest_row": "| (none) | Sol | Cosmic | TBD | 308x512 | 1536x1024 | MODEL_STAGED (board cube build round 1, fair by eye; `media/models-v2/Sol/board1`); board check: MATCH, sparkles off (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Yuki",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Legendary",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Yuki/candidate_board.png",
+     "sha256": "079f8d418164455e4eeb48635c147777607bfebd0cb3f34991d9abc57bc24131",
+     "width": 1536,
+     "height": 1024
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Yuki/approved_source.png",
+     "sha256": "f6b46051ccfb340dde8a59c00c20db3e8eaec8e652ac0070796fde171a24499d",
+     "width": 307,
+     "height": 512
+    },
+    "proposal": "media/alien-production-v4/aliens/Yuki/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Yuki",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "bake4_s42",
+    "bake4_s7",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi3",
+    "multi3_s42",
+    "multi3_s7"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Yuki/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Yuki).",
+   "manifest_row": "| (none) | Yuki | Legendary | TBD | 307x512 | 1536x1024 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Yuki/board1`); board check: MATCH (B72) |",
+   "owner_rules": [],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  },
+  {
+   "name": "Sora",
+   "live_id": null,
+   "in_live_registry": false,
+   "rarity_design": "Cosmic",
+   "references": {
+    "candidate_board": {
+     "path": "media/alien-production-v4/aliens/Sora/candidate_board.png",
+     "sha256": "333daf667db7e6953c5ef66a69da93be190671765322d6be0a69c8f186f84efe",
+     "width": 1448,
+     "height": 1086
+    },
+    "approved_source": {
+     "path": "media/alien-production-v4/aliens/Sora/approved_source.png",
+     "sha256": "beb87f979e13fb5a0ae8296d8a82c0e0e56ac4a5df61bc82b51f82c8c61ee78d",
+     "width": 307,
+     "height": 512
+    },
+    "proposal": "media/alien-production-v4/aliens/Sora/PROPOSAL.md",
+    "extra": []
+   },
+   "board_views_cropped": true,
+   "models_v2_folder": "Sora",
+   "legacy_attempts": [
+    "bake3",
+    "bake4",
+    "board1",
+    "cubes_best",
+    "hull_best",
+    "hull_faces",
+    "hull_hy",
+    "hull_hy2",
+    "hull_hy3",
+    "hull_hy3L",
+    "hull_hy4",
+    "hull_hy5",
+    "hy1",
+    "multi1",
+    "multi2",
+    "multi3"
+   ],
+   "current_pipeline": {
+    "script_or_package": null,
+    "all_scripts": [],
+    "latest_tag": null,
+    "sheet": null,
+    "stats": null,
+    "latest_tag_rule": "newest mtime among *_sheet.jpg"
+   },
+   "game_asset": [],
+   "lifecycle": "SOURCE_AUDITED",
+   "lifecycle_reason": "media/alien-production-v4/aliens/Sora/candidate_board.png and approved_source.png exist; no models-v3 sheet (only older attempts under media/models-v2/Sora).",
+   "manifest_row": "| (none) | Sora | Cosmic | TBD | 307x512 | 1448x1086 | MODEL_STAGED (board cube build round 1, poor by eye; `media/models-v2/Sora/board1`); board check: MATCH, original red eyes and no green or mint tint (B72) |",
+   "owner_rules": [
+    "Sora has no green."
+   ],
+   "uncertainties": [
+    "no live species id",
+    "candidate board is CANDIDATE_REVIEW_REQUIRED per roster_audit.csv visual_gate: CANDIDATE_REVIEW_REQUIRED"
+   ]
+  }
+ ]
+}

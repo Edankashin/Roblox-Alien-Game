@@ -2,6 +2,11 @@
 
 A Roblox collection game for a two-person team: players crash-land on planets, catch cute aliens with a timing-bar minigame, the aliens build a ship, and the ship flies to the next themed world. New here (a person or a session)? Start with `docs/vault/00-start-here/Handoff.md`, then the shared to-do list `docs/vault/00-start-here/Board.md` (claim a row before working on it). Design in `docs/GAME_DESIGN.md`. Build plan and readiness checklist in `docs/PRE_PRODUCTION.md`. Research behind the design in `reports/` and `research_notes/`. Reference-video lessons in `media/tiktok/NOTES.md`. The knowledge vault (glossary, UI playbook, engine notes, art pipeline) lives in `docs/vault/`, which is also the team's Obsidian vault; read it before UI or asset work and write corrections back into it.
 
+## Production ledger (V5 contract)
+
+- At session start read `docs/production/README.md`, then `PROJECT_STATE.md` and the READY tasks in `BACKLOG.json`. The contract is `docs/production/MASTER_PROMPT_V5.md` (V4 appended); the reference package `media/alien-production-v4/` is immutable.
+- Update `PROJECT_STATE.md` before stopping or handing off; record every owner request in `REQUIREMENTS.md` or `BACKLOG.json` the same turn. No task leaves the backlog without a written disposition.
+
 ## Vault logging
 
 - Every session (coordinator, the Mac session, workers) logs what it learned or settled in `docs/vault/08-log/YYYY-MM-DD.md`: one dated note per day, a heading per session, short bullets (what was done, what was found, what was decided, what is left). Append; never rewrite another session's lines.
