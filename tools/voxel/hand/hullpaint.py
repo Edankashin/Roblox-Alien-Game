@@ -184,12 +184,14 @@ def build(alien):
         return None
 
     keep = np.zeros((nx, ny, nz), bool)  # flat discs keep their cell colour on every face
+    relief_part = {}  # a RELIEF item with "part": its raised cubes become that moving part (an eye disc as the face plate, which blinks by squashing)
     relief_views = sorted({it["view"] for it in getattr(rec, "RELIEF", [])})
     for item in getattr(rec, "RELIEF", []):
         view, (r0, r1, c0, c1), test, amount = item["view"], item["box"], item.get("test"), item["amount"]
         d = DIRS[view]
         o, c = mp.cells[view]
         flat_hits = []
+        before = solid.copy()
         for r in range(max(0, r0), min(n - 1, r1) + 1):
             for k in range(max(0, c0), min(o.shape[1] - 1, c1) + 1):
                 if not o[r, k] or (test and not test(*c[r, k])):
@@ -223,6 +225,8 @@ def build(alien):
                 while q[ax] != plane:
                     q[ax] += d[ax]
                     solid[tuple(q)] = True; colour[tuple(q)] = cc; painted[tuple(q)] = True; locked[tuple(q)] = True; keep[tuple(q)] = True
+        if item.get("part"):
+            relief_part[item["part"]] = relief_part.get(item["part"], np.zeros_like(solid)) | (solid & ~before)
     def depths():
         """per view, [col, z] -> the coordinate (y for front and back, x for right and left) of the first cube that view sees, -1 if none"""
         out = {}
@@ -344,6 +348,10 @@ def build(alien):
     g.part[:] = np.where(solid, 1, 0); g.parts = ["_", "body"]
     # moving parts: boxes of cells (front columns, right columns, rows, all inclusive) cut out of the body as their own meshes
     g.pivots = {}
+    for pname, m in relief_part.items():
+        m = m & solid
+        if m.any():
+            g.parts.append(pname); g.part[m] = len(g.parts) - 1; g.pivots[pname] = "centre"
     for prt in getattr(rec, "PARTS", []):
         (fx0, fx1), (ry0, ry1), (r0, r1) = prt["front"], prt["right"], prt["rows"]
         m = np.zeros_like(solid)

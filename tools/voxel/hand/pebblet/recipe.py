@@ -17,7 +17,7 @@ peach = lambda r, g, b: r > 185 and g > 140 and b < g and r - b > 45
 TOP_AVOID = green
 TRIM = [("right",) + box(13, 18, 0, 3), ("right",) + box(19, 23, 0, 2)]   # the eye, the tongue and the cheek stick out of the face
 RELIEF = [
-    {"view": "front", "box": box(12, 19, 15, 23), "test": lambda r, g, b: not (95 < r < 200 and abs(r - b) < 45 and g < r) and not (60 < r < 120 and g < 40), "amount": 3, "flat": True},  # eye
+    {"view": "front", "box": box(12, 19, 15, 23), "test": lambda r, g, b: not (95 < r < 200 and abs(r - b) < 45 and g < r) and not (60 < r < 120 and g < 40), "amount": 3, "flat": True, "part": "FacePlate"},  # eye
     {"view": "front", "box": box(20, 24, 12, 16), "test": lambda r, g, b: r > 200 and g < 150, "amount": 2},  # tongue
     {"view": "front", "box": box(18, 23, 0, 26), "test": peach, "amount": 2},   # cheeks and the flank spiral
     {"view": "back", "box": box(14, 23, 6, 20), "test": peach, "amount": 2},    # spiral on the back
