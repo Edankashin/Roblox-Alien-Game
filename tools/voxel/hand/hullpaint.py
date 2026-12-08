@@ -123,6 +123,8 @@ def build(alien):
                 return q
         return None
 
+    keep = np.zeros((nx, ny, nz), bool)  # flat discs keep their cell colour on every face
+    relief_views = sorted({it["view"] for it in getattr(rec, "RELIEF", [])})
     for item in getattr(rec, "RELIEF", []):
         view, (r0, r1, c0, c1), test, amount = item["view"], item["box"], item.get("test"), item["amount"]
         d = DIRS[view]
@@ -160,14 +162,23 @@ def build(alien):
                 q = list(h)
                 while q[ax] != plane:
                     q[ax] += d[ax]
-                    solid[tuple(q)] = True; colour[tuple(q)] = cc; painted[tuple(q)] = True; locked[tuple(q)] = True
-    # a raised cube keeps its cell's colour only where that view sees it first; its other faces are painted like any surface
-    for item in getattr(rec, "RELIEF", []):
-        v = item["view"]
-        for (i, j, k) in zip(*np.nonzero(locked)):
-            if any(first_hit(w, mp.vcol(w, i, j), k) == (i, j, k) for w in VIEWS if w != v and mp.occ[w][mp.vcol(w, i, j), k]) and first_hit(v, mp.vcol(v, i, j), k) != (i, j, k):
-                locked[i, j, k] = False; painted[i, j, k] = False
-        break
+                    solid[tuple(q)] = True; colour[tuple(q)] = cc; painted[tuple(q)] = True; locked[tuple(q)] = True; keep[tuple(q)] = True
+    def depths():
+        """per view, [col, z] -> the coordinate (y for front and back, x for right and left) of the first cube that view sees, -1 if none"""
+        out = {}
+        anyy, anyx = solid.any(1), solid.any(0)
+        out["front"] = np.where(anyy, solid.argmax(1), -1)
+        out["back"] = np.where(anyy, ny - 1 - solid[:, ::-1, :].argmax(1), -1)[::-1]
+        out["left"] = np.where(anyx, solid.argmax(0), -1)[::-1]
+        out["right"] = np.where(anyx, nx - 1 - solid[::-1].argmax(0), -1)
+        return out
+
+    dep = depths()
+    sees = lambda v, i, j, k: dep[v][mp.vcol(v, i, j), k] == (j if v in ("front", "back") else i)
+    # a raised cube keeps its cell's colour only where its own view sees it first; its other faces are painted like any surface
+    for (i, j, k) in zip(*np.nonzero(locked)):
+        if not keep[i, j, k] and not any(sees(v, i, j, k) for v in relief_views):
+            locked[i, j, k] = False; painted[i, j, k] = False
     # 3. paint by normal
     f = solid.astype(float)
     for _ in range(2):
@@ -187,8 +198,7 @@ def build(alien):
             if not mp.occ[v][c, k]:
                 continue
             w = -(gx[i, j, k] * d[0] + gy[i, j, k] * d[1])
-            # only the cube the view really sees first
-            if first_hit(v, c, k) != (i, j, k):
+            if not sees(v, i, j, k):  # only the cube the view really sees first
                 continue
             if best is None or w > best[0]:
                 best = (w, mp.col[v][c, k])

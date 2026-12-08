@@ -63,3 +63,8 @@ cell it faces; PIXELS corrects single cells the grid blurred (a brow arch, a mou
 package's `build()` loads, so `render_cli.py`, `sheet.py`, `partsheet.py` and `score.py` work as before. `pebblet/` is the worked
 example (four short iterations to tag H4); `pebblet_agents/` keeps the agent-built version for comparison. One part ("body") for
 now: splitting into moving parts for the rig is still to do.
+- Block size: the boards draw detail at half the size of the big blocks, so `BLOCKS_TALL` must be the fine count (Pebblet 62, not
+  31; at 31 the model looked out of focus). `pitch.py <Alien>` guesses the big-block pitch from edge spacing; use twice its rows.
+- Limits found on Moop and Zapfinch first passes: the rounded-row solid suits blob bodies with painted faces. It turns a boxy
+  body into stacked rings (raise ROUND to 4), fattens thin leaves, and fails outright on a fan tail or wings; those need real part
+  volumes in the recipe. Opaque near-white pixels under a figure (Moop's feet) are read as cubes: clear them with PIXELS.
