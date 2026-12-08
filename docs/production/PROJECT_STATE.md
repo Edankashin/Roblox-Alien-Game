@@ -24,6 +24,10 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Phone performance numbers: need a real phone.
 - Publish of the earlier fixes: the owner runs `python3 -I tools/publish.py --apply`.
 
+## Reviews in (2026-12-07 evening)
+- Pebblet H7, independent Sonnet reviewer, V4 rubric: about 65 of 100, not staged-review-ready. Real points: fine cubes read as noise where the board has chunky blocks; eye is a flat disc that reads as a slab from the side; cheeks, tongue and moss drips too slight; stack stones not distinct. Measured, not real: "squat" (front outline width at seven heights matches the board within 0.03 of height; the impression comes from the hero camera and dark lower body). Response in progress: two-scale colouring (`TWO_SCALE`, `LINE_EVERY = 2`), tag H8.
+- Index, favourites and ship-celebration remotes: sound. Secret row replicated to clients: T-SEC-001.
+
 ## Next three ready tasks
 1. Generator part volumes: let a recipe give thin parts (leaves, wings, tails, antennae, fans) their own volumes, then redo Moop and retry Zapfinch. Stop rule: three attempts without gain per part.
 2. Face-count budget: Pebblet H7 is about 9,700 faces at the board's true block size. Measure it in Studio beside the current models and decide a per-alien budget and a far LOD.

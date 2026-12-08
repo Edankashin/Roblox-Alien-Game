@@ -13,5 +13,6 @@ def build():
     d = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "grid.npz"))
     pal = {str(n): tuple(float(c) for c in rgb) for n, rgb in zip(d["names"], d["rgb"])}
     g = kit.Grid(*d["v"].shape, pal)
+    g.line_every = int(d["line_every"]) if "line_every" in d else 1
     g.v[:] = d["v"]; g.part[:] = d["part"]; g.parts = [str(p) for p in d["parts"]]
     return g

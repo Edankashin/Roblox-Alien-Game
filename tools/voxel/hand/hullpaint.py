@@ -45,7 +45,7 @@ def main_runs(row, limb=0.4):
 
 class Maps:
     """the four board cell maps laid into grid coordinates: occ[view][col, z], col[view][col, z, 3]; and the view column of a cube"""
-    def __init__(self, alien, n, pixels=(), clear=()):
+    def __init__(self, alien, n, pixels=(), clear=(), two_scale=0):
         ms = score._measure()
         self.cells = {v: ms["cells"](alien, v, n) for v in VIEWS}
         for (v, r, k, hx) in pixels:  # hand corrections to the board cells: (view, row, col, "#RRGGBB" or None to empty the cell)
@@ -54,6 +54,18 @@ class Maps:
                 self.cells[v][1][r, k] = [int(hx[i:i + 2], 16) for i in (1, 3, 5)]
         for (v, r0, r1, c0, c1) in clear:  # boxes of board cells that are not the creature (ground glare between the feet)
             self.cells[v][0][r0:r1 + 1, c0:c1 + 1] = False
+        if two_scale:  # a big block (2x2 cells) whose cells are nearly one colour becomes one flat colour: chunky blocks, no speckle; detail stays fine
+            for v in VIEWS:
+                o, c = self.cells[v]
+                for r in range(0, o.shape[0] - 1, 2):
+                    for k in range(0, o.shape[1] - 1, 2):
+                        m = o[r:r + 2, k:k + 2]
+                        if m.sum() < 2:
+                            continue
+                        px = c[r:r + 2, k:k + 2][m]
+                        med = np.median(px, axis=0)
+                        if np.sqrt(((px - med) ** 2).sum(1)).max() < two_scale:
+                            c[r:r + 2, k:k + 2][m] = med
         self.quantise = ms["quantise"]
         self.n = n
         self.W, self.D = self.cells["front"][0].shape[1], self.cells["right"][0].shape[1]
@@ -82,7 +94,7 @@ class Maps:
 def build(alien):
     rec = importlib.import_module(alien.lower() + ".recipe")
     n = rec.BLOCKS_TALL
-    mp = Maps(alien, n, getattr(rec, "PIXELS", ()), getattr(rec, "CLEAR", ()))
+    mp = Maps(alien, n, getattr(rec, "PIXELS", ()), getattr(rec, "CLEAR", ()), getattr(rec, "TWO_SCALE", 0))
     nx, ny, nz = mp.nx, mp.ny, mp.nz
     X, Y, Z = np.meshgrid(np.arange(nx), np.arange(ny), np.arange(nz), indexing="ij")
     solid = np.zeros((nx, ny, nz), bool)
@@ -259,6 +271,7 @@ def build(alien):
     cen = mp.quantise(surf_cols, getattr(rec, "COLOURS", 28))
     pal = {f"q{i:02d}": "#%02X%02X%02X" % tuple(int(round(x)) for x in c) for i, c in enumerate(cen)}
     g = kit.Grid(nx, ny, nz, pal)
+    g.line_every = getattr(rec, "LINE_EVERY", 1)
     idx = ((colour[..., None, :] - cen[None, None, None]) ** 2).sum(-1).argmin(-1) + 1
     g.v[:] = np.where(solid, idx, 0)
     g.part[:] = np.where(solid, 1, 0); g.parts = ["_", "body"]
@@ -268,7 +281,7 @@ def build(alien):
 def main(alien):
     g, mp = build(alien)
     pkg = os.path.join(here, alien.lower())
-    np.savez_compressed(os.path.join(pkg, "grid.npz"), v=g.v, part=g.part, names=np.array(g.names), rgb=np.array(g.rgb), parts=np.array(g.parts))
+    np.savez_compressed(os.path.join(pkg, "grid.npz"), v=g.v, part=g.part, names=np.array(g.names), line_every=getattr(g, "line_every", 1), rgb=np.array(g.rgb), parts=np.array(g.parts))
     fp = os.path.join(pkg, "frame.json")
     cfg = json.load(open(fp)) if os.path.exists(fp) else {}
     cfg.update({"frame": [M, M, M], "blocks_tall": mp.n})
