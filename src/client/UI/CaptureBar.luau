@@ -453,7 +453,8 @@ local function flashZone()
 	if not Prefs.Flashes() then
 		return -- Flashes off: the bands do not blink white (the hit still reads from the sound, the result and the bar)
 	end
-	local info = TweenInfo.new(0.08, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 2, true)
+	-- One out-and-back over Look.FlashPeriod (it was three in under half a second, more than three flashes a second as a burst).
+	local info = TweenInfo.new(SpectacleData.Look.FlashPeriod / 2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, true)
 	for _, frame in ipairs(goodZone) do
 		TweenService:Create(frame, info, { BackgroundColor3 = Theme.Colors.White }):Play()
 	end
