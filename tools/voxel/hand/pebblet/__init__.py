@@ -5,7 +5,7 @@ import numpy as np
 import kit
 
 GLOW = ()
-HERO_DIR = (-0.3, -1, 0.1)
+HERO_DIR = (-0.35, -1, 0.06)
 PAL = {}
 
 

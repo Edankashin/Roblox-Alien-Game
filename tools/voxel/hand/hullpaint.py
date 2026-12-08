@@ -127,6 +127,7 @@ def build(alien):
         view, (r0, r1, c0, c1), test, amount = item["view"], item["box"], item.get("test"), item["amount"]
         d = DIRS[view]
         o, c = mp.cells[view]
+        flat_hits = []
         for r in range(max(0, r0), min(n - 1, r1) + 1):
             for k in range(max(0, c0), min(o.shape[1] - 1, c1) + 1):
                 if not o[r, k] or (test and not test(*c[r, k])):
@@ -143,6 +144,8 @@ def build(alien):
                     for q in cand:
                         solid[q] = True; colour[q] = c[r, k]; painted[q] = True; locked[q] = True
                     continue
+                if item.get("flat"):
+                    flat_hits.append((hit, c[r, k])); continue
                 for t in range(1, amount + 1):
                     q = (hit[0] + d[0] * t, hit[1] + d[1] * t, hit[2])
                     if not (0 <= q[0] < nx and 0 <= q[1] < ny) or (not allowed[q] and not item.get("outside")):
@@ -150,6 +153,14 @@ def build(alien):
                     solid[q] = True; colour[q] = c[r, k]; painted[q] = True; locked[q] = True
                 if amount == 0:  # lock the colour without raising
                     colour[hit] = c[r, k]; painted[hit] = True; locked[hit] = True
+        if flat_hits:  # "flat": every cell is raised to one plane, `amount` cubes in front of the nearest hit (a disc, not a shell)
+            ax = 0 if d[0] else 1
+            plane = (max if d[ax] > 0 else min)(h[ax] for h, _ in flat_hits) + d[ax] * amount
+            for h, cc in flat_hits:
+                q = list(h)
+                while q[ax] != plane:
+                    q[ax] += d[ax]
+                    solid[tuple(q)] = True; colour[tuple(q)] = cc; painted[tuple(q)] = True; locked[tuple(q)] = True
     # a raised cube keeps its cell's colour only where that view sees it first; its other faces are painted like any surface
     for item in getattr(rec, "RELIEF", []):
         v = item["view"]
@@ -184,11 +195,15 @@ def build(alien):
         if best:
             colour[i, j, k] = best[1]; painted[i, j, k] = True
     # the rest: nearest painted cube (a few sweeps of 6-neighbour spreading among surface cubes, then everything)
-    for _ in range(40):
+    avoid = getattr(rec, "TOP_AVOID", None)  # colours that must not spread over unseen tops (moss creeping over the crown)
+    src_ok = np.ones((nx, ny, nz), bool)
+    if avoid:
+        src_ok = ~np.vectorize(avoid)(colour[..., 0], colour[..., 1], colour[..., 2])
+    for sweep in range(80):
         todo = solid & ~painted
         if not todo.any():
             break
-        pc = np.pad(colour, ((1, 1), (1, 1), (1, 1), (0, 0))); pp = np.pad(painted, 1)
+        pc = np.pad(colour, ((1, 1), (1, 1), (1, 1), (0, 0))); pp = np.pad(painted & (src_ok if sweep < 40 else True), 1)
         acc = np.zeros_like(colour); cnt = np.zeros((nx, ny, nz))
         for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, -1), (0, 0, 1)):
             sl = (slice(1 + d[0], nx + 1 + d[0]), slice(1 + d[1], ny + 1 + d[1]), slice(1 + d[2], nz + 1 + d[2]))
