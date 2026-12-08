@@ -68,3 +68,12 @@ now: splitting into moving parts for the rig is still to do.
 - Limits found on Moop and Zapfinch first passes: the rounded-row solid suits blob bodies with painted faces. It turns a boxy
   body into stacked rings (raise ROUND to 4), fattens thin leaves, and fails outright on a fan tail or wings; those need real part
   volumes in the recipe. Opaque near-white pixels under a figure (Moop's feet) are read as cubes: clear them with PIXELS.
+
+### Big-block bodies (`CHUNK`)
+The boards build bodies from big blocks and draw detail at half that size. `CHUNK = 2` in a recipe snaps the base solid to
+blocks 2 cubes a side before relief, so the outline steps like the board's. Keep `TWO_SCALE` near 55: at 95 it erased
+Pebblet's back emblem and tongue.
+
+### Creatures with thin parts (Zapfinch)
+When the front and right outlines include a fan or wings, TRIM the base down to the body and give each thin part a VOLUME
+from the view that shows it flat (the tail fan from the back view, wing plates and beak from the right view).

@@ -147,6 +147,12 @@ def build(alien):
                     q = (col, M + dd, z) if view == "front" else (nx - 1 - col, M + dd, z) if view == "back" else (M + dd, col, z) if view == "right" else (M + dd, ny - 1 - col, z)
                     if 0 <= q[0] < nx and 0 <= q[1] < ny and (allowed[q] or vol.get("outside")):
                         solid[q] = True
+    ch = getattr(rec, "CHUNK", 0)  # the body is built of big blocks (ch cubes a side): snap the base to them, so the outline steps like the board's; relief stays fine
+    if ch:
+        for i in range(M % ch, nx - ch + 1, ch):
+            for j in range(M % ch, ny - ch + 1, ch):
+                for k in range(M % ch, nz - ch + 1, ch):
+                    solid[i:i + ch, j:j + ch, k:k + ch] = solid[i:i + ch, j:j + ch, k:k + ch].mean() >= getattr(rec, "CHUNK_FILL", 0.5)
     # 2. relief
     colour = np.zeros((nx, ny, nz, 3)); painted = np.zeros((nx, ny, nz), bool); locked = np.zeros((nx, ny, nz), bool)
 

@@ -28,10 +28,14 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Pebblet H7, independent Sonnet reviewer, V4 rubric: about 65 of 100, not staged-review-ready. Real points: fine cubes read as noise where the board has chunky blocks; eye is a flat disc that reads as a slab from the side; cheeks, tongue and moss drips too slight; stack stones not distinct. Measured, not real: "squat" (front outline width at seven heights matches the board within 0.03 of height; the impression comes from the hero camera and dark lower body). Response in progress: two-scale colouring (`TWO_SCALE`, `LINE_EVERY = 2`), tag H8.
 - Index, favourites and ship-celebration remotes: sound. Secret row replicated to clients: T-SEC-001.
 
+## Model versions (2026-12-08)
+- Pebblet H11, Moop P7, Zapfinch P3 are the current generator builds (sheets under `media/models-v3/<Alien>/`). None has had an independent review since Pebblet H7 (65 of 100). The generator now has `CHUNK` (big-block body) and Zapfinch uses VOLUMES for fan, wing plates, beak and antennae.
+- A headless render hung overnight across a Mac sleep; run renders with a timeout.
+
 ## Next three ready tasks
-1. Generator part volumes: let a recipe give thin parts (leaves, wings, tails, antennae, fans) their own volumes, then redo Moop and retry Zapfinch. Stop rule: three attempts without gain per part.
-2. Face-count budget: Pebblet H7 is about 9,700 faces at the board's true block size. Measure it in Studio beside the current models and decide a per-alien budget and a far LOD.
-3. Independent review of Pebblet H7 with the V4 rubric (silhouette 25, signature 20, proportions 15, face 15, voxel fidelity 10, colour 10, technical 5) by a reviewer that sees only the renders and the board.
+1. Zapfinch: round the body front, layer the fan, remove stray specks; Moop: separate flowers instead of a speckled band; Pebblet: distinct stack stones. Then one independent rubric review of all three. Stop rule: three attempts without gain per part.
+2. Face-count budget: import Pebblet H11 to Studio beside the current models, measure, decide a per-alien budget and a far LOD (AQ-2).
+3. T-SEC-001: move Secret species rows server-only before Bob gets a live id.
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.
