@@ -170,7 +170,7 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "tools/voxel/hand/hullpaint.py",
@@ -179,7 +179,7 @@
    "acceptance": "Moop and Zapfinch hullpaint builds show their thin parts as separate volumes with outline IoU >= 0.90 on all four views and one connected piece.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Add a part-volume option to the recipe format; stop rule three attempts per part without gain."
+   "next_action": "Recipe has TRIM, VOLUMES, SHAPES, CHUNK, per-face colour. Zapfinch front still muddled (P7). Left: layered fan and wing arch."
   },
   {
    "id": "T-MODEL-002",
@@ -191,15 +191,19 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "tools/voxel/hand/"
    ],
    "acceptance": "A table of triangles and measured frame cost per model at 1/10/25 aliens, with a budget number the owner can approve.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Measured 2026-12-08 from the GLB stats: Pebblet H11 6,637 quads (about 13,300 triangles), Moop P7 4,707, Zapfinch P6 8,310; quads are merged per colour. Plan: merge faces regardless of colour and carry colour in a small texture (one texel per cube face, scaled up so Roblox filtering stays crisp); expected a few thousand triangles. Then import one to Studio and compare with the current models."
+   "attempts": 1,
+   "artifacts": [
+    "tools/voxel/hand/export.py",
+    "tools/studio/build_export_test.luau",
+    "media/studio/2026-12-08_export_test_moop_pebblet.jpg"
+   ],
+   "next_action": "Done 2026-12-08: export merges faces by shape and carries colour in a 256 atlas. Pebblet 3,886 triangles, Moop 2,268, Zapfinch about 4,100; seen in Studio as EditableMesh. Left: owner agrees a cap (old cap 2,500; proposal 4,000 near, Roblox automatic LOD far), and a phone frame-rate check with 30 on screen."
   },
   {
    "id": "T-MODEL-003",

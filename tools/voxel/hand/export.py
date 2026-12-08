@@ -1,5 +1,5 @@
 """Game export of a hullpaint model: few triangles, colour in a small texture.
-python3 -I tools/voxel/hand/export.py Pebblet [height_studs]     writes media/models-v3/Pebblet/export/Pebblet.glb, Pebblet_atlas.png, stats.json
+python3 -I tools/voxel/hand/export.py Pebblet [height_studs] [studio_payload.json]     writes media/models-v3/Pebblet/export/Pebblet.glb, Pebblet_atlas.png, stats.json
 The render build merges faces per colour (thousands of quads). Here faces are merged by shape alone and every cube face becomes
 one texel of an atlas, so the triangle count depends on the shape only and the colours cost nothing.
 Axes follow tools/blocky/export_models.py: 1 unit = 1 stud, Y up, facing -Z, the alien's right on +X, origin at the bottom centre.
@@ -65,7 +65,7 @@ def pack(sizes, width):
     return pos, y + shelf + 1
 
 
-def export(alien, height=3.0):
+def export(alien, height=3.0, studio=None):
     mod = importlib.import_module(alien.lower())
     g = mod.build()
     rgb = (np.array(g.rgb) * (255 if np.max(g.rgb) <= 1.0 else 1)).round().astype(np.uint8)
@@ -79,6 +79,7 @@ def export(alien, height=3.0):
             break
         width *= 2
     atlas = np.zeros((width, width, 3), np.uint8)
+    filled = np.zeros((width, width), bool)
     solid = g.v > 0
     zs = np.nonzero(solid.any((0, 1)))[0]
     z0, tall = int(zs.min()), int(zs.max() - zs.min() + 1)
@@ -96,6 +97,7 @@ def export(alien, height=3.0):
                 c[axis], c[o[0]], c[o[1]] = layer, aa, bb
                 ci = int(g.face[d][tuple(c)]) if g.face is not None else 0
                 atlas[py + (bb - b), px + (aa - a)] = rgb[(ci or int(g.v[tuple(c)])) - 1]
+                filled[py + (bb - b), px + (aa - a)] = True
         corners = [(a, b), (a2 + 1, b), (a2 + 1, b2 + 1), (a, b2 + 1)]
         if (sign > 0) == (axis == 1):
             corners = corners[::-1]
@@ -112,6 +114,13 @@ def export(alien, height=3.0):
             v = py + (bb - b) + (INSET if bb == b else -INSET)
             UV.append((u / width, v / width))
         I += [base, base + 1, base + 2, base, base + 2, base + 3]
+    for _ in range(2):  # gutters take their neighbours' colour, so a filtered sample at a rectangle's edge never darkens
+        acc = np.zeros(atlas.shape, float); cnt = np.zeros(filled.shape, float)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            sh = np.roll(np.roll(filled, dy, 0), dx, 1)
+            acc += np.roll(np.roll(atlas, dy, 0), dx, 1) * sh[..., None]; cnt += sh
+        new = ~filled & (cnt > 0)
+        atlas[new] = (acc[new] / cnt[new][:, None]).round().astype(np.uint8); filled |= new
     P, N, UV = np.array(P, np.float32), np.array(N, np.float32), np.array(UV, np.float32)
     I = np.array(I, np.uint32)
     buf = io.BytesIO()
@@ -154,6 +163,11 @@ def export(alien, height=3.0):
         f.write(struct.pack("<I4s", len(js), b"JSON") + js)
         f.write(struct.pack("<I4s", len(binc), b"BIN\0") + binc)
     Image.fromarray(atlas).save(os.path.join(out, alien + "_atlas.png"))
+    if studio:  # a payload tools/studio/build_export_test.luau builds in the open place as an EditableMesh (no upload)
+        rows = used + 2
+        json.dump({"meta": {"z0": z0, "tall": tall, "cx": float(cx), "cy": float(cy), "used": rows, "width": width, "height": height},
+                   "quads": ",".join(str(v) for q, (px, py) in zip(qs, pos) for v in (*q[:7], px, py)),
+                   "hex": atlas[:rows].tobytes().hex()}, open(studio, "w"))
     stats = {"alien": alien, "triangles": len(I) // 3, "quads": len(qs), "atlas": [width, width], "texels_used": area,
              "height_studs": height, "cube_studs": round(s, 5), "size_studs": [round(float(x), 3) for x in (P.max(0) - P.min(0))]}
     json.dump(stats, open(os.path.join(out, "stats.json"), "w"), indent=1)
@@ -161,4 +175,4 @@ def export(alien, height=3.0):
 
 
 if __name__ == "__main__":
-    print(json.dumps(export(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 3.0)))
+    print(json.dumps(export(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 3.0, sys.argv[3] if len(sys.argv) > 3 else None)))
