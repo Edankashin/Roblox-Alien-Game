@@ -867,7 +867,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "VERIFIED",
    "owner": "worker",
    "files": [
     "src/server/Services/Favorites.luau",
@@ -875,8 +875,10 @@
    ],
    "acceptance": "Code review plus Studio probe show no Secret data in any remote payload for an uncaught player.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "Read-only audit, report findings."
+   "artifacts": [
+    "docs/vault/08-log/2026-12-07.md#coordinator-v5-contract"
+   ],
+   "next_action": "Done: remotes sound; the leak found is tracked as T-SEC-001."
   },
   {
    "id": "T-COLL-001",
@@ -1352,6 +1354,25 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "Waits on face-count budget."
+  },
+  {
+   "id": "T-SEC-001",
+   "title": "Secret species rows are replicated to every client in Shared/data/Species",
+   "source": "T-QA-019 review, 2026-12-07",
+   "requirement_ids": [],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator",
+   "files": [
+    "src/shared/data/Species.luau",
+    "src/shared/IndexMath.luau",
+    "src/client/UI/CodexScreen.luau"
+   ],
+   "acceptance": "A client that has not caught a Secret cannot read its id, name, concept, condition or count from ReplicatedStorage or any remote; a client that has caught it sees it as before; all tests pass.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Design: keep Secret rows in a server-only module and send a row to a client when a secret spawns in its view or is caught; list every consumer of Species.List/ById first. Must land before Bob (secret) gets a live id. Pre-existing in the live game: Panpipe (Puck) is readable today."
   }
  ]
 }
