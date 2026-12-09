@@ -594,7 +594,7 @@
    ],
    "priority": "P3",
    "depends_on": [],
-   "status": "READY",
+   "status": "BLOCKED_OWNER",
    "owner": "unassigned",
    "files": [
     "src/shared/data/Quests.luau"
@@ -602,7 +602,7 @@
    "acceptance": "A Field Notes step completes only when a friend catch is recorded.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Add the quest row."
+   "next_action": "2026-12-09: not added. The row's acceptance (a step that completes only on a friend catch) contradicts GAME_DESIGN section 13 (\"faster with a party\") and would gate solo players before the finale; it is a progression change, so the owner's call. Queued as AQ-13 with a recommendation (double-count friend catches in one catch-count step, behind a flag)."
   },
   {
    "id": "T-BOARD-003",
