@@ -33,3 +33,4 @@ PARTS = [
     {"name": "cairn", "front": (0, 53), "right": (0, 52), "rows": (0, 7), "pivot": "bottom"},
 ]
 FINE = 4
+BLOCKS_TALL = 58  # 62 gave 4,102 triangles, over the 4,000 cap

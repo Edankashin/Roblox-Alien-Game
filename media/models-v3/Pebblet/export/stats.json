@@ -1,22 +1,22 @@
 {
  "alien": "Pebblet",
- "triangles": 4102,
- "quads": 2051,
+ "triangles": 3480,
+ "quads": 1740,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 288960,
+ "texels_used": 249792,
  "height_studs": 3.0,
- "cube_studs": 0.04839,
+ "cube_studs": 0.05172,
  "size_studs": [
-  2.613,
+  2.69,
   3.0,
-  2.516
+  2.483
  ],
  "parts": {
   "Body": {
-   "triangles": 3356,
+   "triangles": 2944,
    "pivot": [
     0.0,
     0.0,
@@ -24,50 +24,50 @@
    ]
   },
   "FacePlate": {
-   "triangles": 260,
+   "triangles": 280,
    "pivot": [
-    -0.5806,
-    1.4516,
-    -0.8952
+    -0.6724,
+    1.3448,
+    -0.8534
    ]
   },
   "legFR": {
-   "triangles": 82,
+   "triangles": 44,
    "pivot": [
-    0.4839,
-    0.3871,
-    -0.4113
+    0.5172,
+    0.2069,
+    -0.5172
    ]
   },
   "legFL": {
-   "triangles": 90,
+   "triangles": 44,
    "pivot": [
-    -0.5806,
-    0.3871,
-    -0.4113
+    -0.569,
+    0.2069,
+    -0.5172
    ]
   },
   "legBR": {
-   "triangles": 82,
+   "triangles": 44,
    "pivot": [
-    0.4839,
-    0.3871,
-    0.4597
+    0.5172,
+    0.2069,
+    0.5172
    ]
   },
   "legBL": {
-   "triangles": 118,
+   "triangles": 26,
    "pivot": [
-    -0.5806,
-    0.3871,
-    0.4597
+    -0.569,
+    0.2069,
+    0.5172
    ]
   },
   "cairn": {
-   "triangles": 114,
+   "triangles": 98,
    "pivot": [
     -0.0,
-    2.6129,
+    2.5862,
     0.0
    ]
   }
