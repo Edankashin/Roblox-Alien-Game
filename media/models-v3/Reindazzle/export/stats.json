@@ -1,12 +1,12 @@
 {
  "alien": "Reindazzle",
- "triangles": 2264,
- "quads": 1132,
+ "triangles": 2396,
+ "quads": 1198,
  "atlas": [
   512,
   512
  ],
- "texels_used": 149952,
+ "texels_used": 163488,
  "height_studs": 3.0,
  "cube_studs": 0.05,
  "size_studs": [
@@ -16,11 +16,59 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2264,
+   "triangles": 1862,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "chimeR": {
+   "triangles": 100,
+   "pivot": [
+    0.475,
+    2.25,
+    -0.05
+   ]
+  },
+  "chimeL": {
+   "triangles": 92,
+   "pivot": [
+    -0.5,
+    2.25,
+    -0.05
+   ]
+  },
+  "earR": {
+   "triangles": 88,
+   "pivot": [
+    0.7,
+    2.15,
+    -0.55
+   ]
+  },
+  "earL": {
+   "triangles": 82,
+   "pivot": [
+    -0.9,
+    2.3,
+    -0.575
+   ]
+  },
+  "noseL": {
+   "triangles": 68,
+   "pivot": [
+    0.025,
+    1.475,
+    -1.0
+   ]
+  },
+  "tail": {
+   "triangles": 104,
+   "pivot": [
+    -0.075,
+    1.1,
+    0.95
    ]
   }
  }

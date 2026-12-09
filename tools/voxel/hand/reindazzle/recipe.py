@@ -22,3 +22,12 @@ VOLUMES = [
 ]
 SHAPES = [{"c": (3, 13, 11), "r": (3.2, 3.2, 3), "p": 2.3}, {"c": (41, 13, 11), "r": (3.2, 3.2, 3), "p": 2.3}]   # snow-cloud puffs
 FINE = 4
+# moving parts, in the recipe's cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "chimeR", "front": (5, 20), "right": (18, 28), "rows": (0, 14), "pivot": "bottom"},   # the alien's right is the viewer's left
+    {"name": "chimeL", "front": (27, 44), "right": (18, 28), "rows": (0, 14), "pivot": "bottom"},
+    {"name": "earR", "front": (0, 14), "right": (6, 17), "rows": (8, 16), "pivot": "bottom"},
+    {"name": "earL", "front": (35, 47), "right": (6, 17), "rows": (8, 16), "pivot": "bottom"},
+    {"name": "noseL", "front": (14, 29), "right": (0, 8), "rows": (25, 35), "pivot": "centre"},
+    {"name": "tail", "front": (18, 34), "right": (38, 48), "rows": (31, 37), "pivot": "bottom"},
+]

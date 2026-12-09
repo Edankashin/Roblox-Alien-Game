@@ -56,3 +56,9 @@ def horn(cx, side, steps=8):
     return out
 SPIKES = horn(17, -1) + horn(37, 1)
 FINE = 4
+# moving parts, in 68-row cells: front columns, right columns (0 = the face side), rows
+# (the two ear rings are diagonal loops that cannot be boxed cleanly: left out)
+PARTS = [
+    {"name": "pipesR", "front": (27, 34), "right": (38, 78), "rows": (0, 22), "pivot": "centre"},
+    {"name": "tail", "front": (20, 40), "right": (68, 82), "rows": (36, 51), "pivot": "top"},
+]

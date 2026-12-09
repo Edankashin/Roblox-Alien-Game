@@ -43,3 +43,8 @@ VOLUMES = [
 STAMP = [("front", 19, 31, 22, 40, face)]
 FILL = [("front", 19, 33, 21, 41, ORG, moss)]
 FINE = 4
+# moving parts, in the recipe's cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "clawR", "front": (2, 16), "right": (0, 18), "rows": (17, 40), "pivot": "top"},   # the alien's right is the viewer's left
+    {"name": "clawL", "front": (46, 60), "right": (0, 18), "rows": (17, 40), "pivot": "top"},
+]

@@ -1,12 +1,12 @@
 {
  "alien": "Puffpuff",
- "triangles": 1588,
- "quads": 794,
+ "triangles": 1600,
+ "quads": 800,
  "atlas": [
   512,
   512
  ],
- "texels_used": 153728,
+ "texels_used": 154624,
  "height_studs": 3.0,
  "cube_studs": 0.0625,
  "size_studs": [
@@ -16,11 +16,19 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1588,
+   "triangles": 1572,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "stem": {
+   "triangles": 28,
+   "pivot": [
+    0.0625,
+    0.375,
+    -0.125
    ]
   }
  }

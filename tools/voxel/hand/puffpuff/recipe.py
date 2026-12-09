@@ -9,3 +9,7 @@ TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
 FINE = 4
+# moving parts, in the recipe's cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "stem", "front": (19, 28), "right": (15, 24), "rows": (42, 49), "pivot": "top"},
+]

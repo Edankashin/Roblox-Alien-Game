@@ -45,3 +45,10 @@ SHAPES = [
 RINGS = [{"c": (38.5, 20, 64), "r": (24.9, 19.4), "tilt": 0, "dip": 0, "t": 1.6, "colour": "#F5C518"}]                   # gold belt
 CLEAR = [("front", 46, 75, 14, 62), ("right", 46, 75, 0, 45)]
 FINE = 4
+# moving parts, in the recipe's cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "halo", "front": (14, 64), "right": (29, 40), "rows": (0, 38), "pivot": "centre"},   # the thin sun disc behind the crown
+    {"name": "pendant", "front": (3, 17), "right": (0, 40), "rows": (28, 53), "pivot": "top"},   # the berry vine hanging at the alien's right
+    {"name": "legR", "front": (21, 31), "right": (13, 26), "rows": (81, 87), "pivot": "top"},
+    {"name": "legL", "front": (47, 58), "right": (13, 26), "rows": (81, 87), "pivot": "top"},
+]
