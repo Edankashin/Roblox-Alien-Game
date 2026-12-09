@@ -17,8 +17,8 @@ VOLUMES = [
 ]
 SHAPES = [
     {"c": (22, 13, 10), "r": (12.5, 10.5, 0.8), "p": 2.3, "outside": True, "paint": True, "colour": PURPLE},   # brim disc
-    {"c": (22, 13, 8.5), "r": (11, 9.5, 0.5), "p": 2.3, "outside": True, "paint": True, "colour": "#F0A820"},    # hatband
-    {"c": (26, 15, 6), "r": (7, 6.5, 1.8), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},       # cone, stacked
+    {"c": (26, 15, 7.5), "r": (7.6, 7, 1.0), "p": 2.3, "outside": True, "paint": True, "colour": "#F0A820"},    # hatband
+    {"c": (26, 15, 5.5), "r": (6.8, 6.3, 1.8), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},       # cone, stacked
     {"c": (28, 17, 4), "r": (5.5, 5, 1.8), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},
     {"c": (30, 19, 2.5), "r": (4, 4, 1.5), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},
     {"c": (33, 22, 1.5), "r": (3, 3, 1.3), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},       # bent tip
