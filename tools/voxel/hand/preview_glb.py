@@ -1,5 +1,6 @@
 """Render an exported GLB from three-quarters in headless Blender (what the game file itself looks like).
-Blender -b --python tools/voxel/hand/preview_glb.py -- <file.glb> <out.png> [azimuth_x]   azimuth_x: -0.45 looks from the alien's right front, 0.45 from its left front"""
+Blender -b --python tools/voxel/hand/preview_glb.py -- <file.glb> <out.png> [azimuth_x] [pose]   azimuth_x: -0.45 looks from the alien's right front, 0.45 from its left front
+pose: every moving part turned about its pivot (limbs 30 degrees fore and aft, tails 25 sideways, the rest 20 outward), to show seams and holes."""
 import bpy, sys, math, mathutils
 args = sys.argv[sys.argv.index("--") + 1:]
 glb, out = args[0], args[1]
@@ -12,6 +13,19 @@ for m in bpy.data.materials:
             if n.type == "TEX_IMAGE":
                 n.interpolation = "Closest"
 objs = [o for o in bpy.data.objects if o.type == "MESH"]
+if len(args) > 3 and args[3] == "pose":
+    import re
+    for i, o in enumerate(objs):
+        nm = o.name.split(".")[0]
+        if nm in ("Body", "body", "FacePlate"):
+            continue
+        o.rotation_mode = "XYZ"; side = -1 if nm.endswith("L") else 1
+        if re.match("leg|arm|foot|claw|pick", nm):
+            o.rotation_euler = (math.radians(30 * (1 if i % 2 else -1)), 0, 0)
+        elif re.match("tail", nm):
+            o.rotation_euler = (0, 0, math.radians(25))
+        else:
+            o.rotation_euler = (0, math.radians(20 * side), 0)
 print("tris", sum(len(o.data.loop_triangles) or (o.data.calc_loop_triangles() or len(o.data.loop_triangles)) for o in objs))
 sc = bpy.context.scene
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
