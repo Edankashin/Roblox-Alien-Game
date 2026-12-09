@@ -100,7 +100,7 @@ Income reference: two aliens pay for the Hull Frame in under 3 minutes; income p
 
 The last module of every world needs that world's Core, and the Core comes from catching the world's Warden. The Warden is a Legendary with a unique three-round timing capture (see section 7). The Field Notes quest chain (section 9) leads to a guaranteed Warden encounter, so the challenge is skill and persistence, never luck. If the player fails the capture, the Warden retreats and returns at the next Meteor Shower or after a 15-minute cooldown; nothing is lost. When caught, the Warden becomes the ship's pilot, visible in the cockpit, and its silhouette appears on the launch cinematic. It is the cute-to-epic payoff of the whole world.
 
-World pacing target: World 1 takes 2 to 3 hours of play across 2 to 3 days. World 2 about 4 to 5 days. World 3 about a week. The offline systems make every return feel like progress even when the player only has five minutes.
+World pacing target: World 1 takes 2 to 3 hours of play across 2 to 3 days. (That was the first target. Since the 2026-10-07 retune, PRE_PRODUCTION decision 5c-2, the measured pace is about 4 to 6 hours of play: day 3 at two hours a day, day 6 at 45 minutes, day 10 at 20 minutes; `tools/progression_sim.py` re-run 2026-12-09 gives the same days.) World 2 about 4 to 5 days. World 3 about a week. The offline systems make every return feel like progress even when the player only has five minutes.
 
 ---
 
