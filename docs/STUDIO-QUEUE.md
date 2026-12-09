@@ -1,6 +1,6 @@
 # Studio run queue
 
-Generated from `PRE_PRODUCTION.md` §5b and `TESTING.md`; input fingerprint `2160d28a6de0ef21`.
+Generated from `PRE_PRODUCTION.md` §5b and `TESTING.md`; input fingerprint `196d93a6b5369252`.
 Regenerate: `python3 -I tools/studio_queue.py --write`. Check: `python3 -I tools/studio_queue.py` (also in `tools/lint.sh`).
 
 **29 pending milestones; 103 numbered steps; each milestone appears once.** Do the place-only blocks first, then multiplayer, persistence and published-server checks. Multi-requirement milestones stay together in the strongest prerequisite block; keep each project open for adjacent entries. Empty groups mean no independent pending check.
@@ -246,7 +246,7 @@ For every entry send: commit/build, project and WorldId, player count, original 
 
 **TESTING step 4.** The Bay waits for World 2 at level 6. `/storage bay 5`: the count reads "N / 280", the button is grey and reads "+20 storage: reach World 2"; tap it: a grey toast "The next Storage Bay level needs World 2", nothing is spent. `/world 2` (only the profile moves; this place stays World 1), `/scrap 200000`: the button turns green "+20 storage: 160,000 Scrap"; tap it: the count reads "N / 300". `/storage bay 10`: the count reads "N / 380" (60 + 120 modules + 200 bay), the button is grey and reads "Storage Bay maxed out"; tap it: a grey toast "The Storage Bay is fully upgraded". `/storage bay 0` takes the levels away again.
 
-**TESTING step 5.** The pass adds space. `/pass StorageBoost`: the count rises by 100 at once with the Aliens screen open (no toast), `/storage cap` shows `pass 100`. `/pass StorageBoost off`: it falls by 100. Open Shop, Robux page, Passes: a tile "+100 Alien Storage" with "Room for 100 more aliens in your storage, forever. It stacks with the Storage Bay." at 149 Robux sits after "+1 Companion"; its Buy refuses safely (the pass has no id yet, Output `PromptPurchase StorageBoost refused: NotLive`).
+**TESTING step 5.** The pass adds space. `/pass StorageBoost`: the count rises by 100 at once with the Aliens screen open (no toast), `/storage cap` shows `pass 100`. `/pass StorageBoost off`: it falls by 100. Open Shop, Robux page, Passes: a tile "+100 Alien Storage" with "Room for 100 more aliens in your storage, forever. It stacks with the Storage Bay." at 149 Robux sits after "+1 Companion"; its Buy opens Roblox's purchase prompt (the pass has had an id since it was created: `PromptPurchase("StorageBoost")` answers true, seen 2026-12-09; before the id existed it refused with NotLive). Cancel the prompt.
 
 **TESTING step 6.** Fullness follows the cap. `/storage fill` fills to the current cap (the colours of milestone 50 now sit at 90% and 100% of it); raise the cap with `/storage bay 3` and the red count falls back to white or gold and a catch is stored again; lower it with `/storage bay 0` while full and the next catch turns into Scrap (the red "Storage full: turned into N Scrap" ribbon) without deleting anything you hold: the count may read over the cap (for example "70 / 60") until you release or fuse.
 
