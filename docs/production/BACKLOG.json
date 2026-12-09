@@ -1449,7 +1449,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-09_client_perf_audit.md"
    ],
-   "next_action": "2026-12-09 (night): Aliens screen rebuild measured (135 ms at 160 aliens) and skipped when unchanged (9 to 14 ms); companion ground rays cached while standing; enclosed ground casts no shadow. 2026-12-09 (later): census taken in Play and ground-cover shadows turned off in data (1,096 fewer casters; Performance note). 2026-12-09: first step done without Studio (the Aliens screen's coincident pushes share one rebuild per frame). Per-frame findings 5 and 7 read and left: one attribute read per active rig (12 at most) and one table lookup per frame are not worth a change. Left, needing the /perf measurement in Studio: update changed cards only; companion ground checks every few frames; Spectacle's per-alien tick beyond cull distance."
+   "next_action": "2026-12-09 (night): Aliens screen rebuild measured (135 ms at 160 aliens) and skipped when unchanged (9 to 14 ms); unchanged cards kept on a real change (one added 31 ms, one released 20 ms), look by eye still owed; companion ground rays cached while standing; enclosed ground casts no shadow. 2026-12-09 (later): census taken in Play and ground-cover shadows turned off in data (1,096 fewer casters; Performance note). 2026-12-09: first step done without Studio (the Aliens screen's coincident pushes share one rebuild per frame). Per-frame findings 5 and 7 read and left: one attribute read per active rig (12 at most) and one table lookup per frame are not worth a change. Left, needing the /perf measurement in Studio: update changed cards only; companion ground checks every few frames; Spectacle's per-alien tick beyond cull distance."
   }
  ]
 }

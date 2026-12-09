@@ -186,7 +186,10 @@ local layoutMode: FeaturedMath.Mode? = nil -- the shape the body is laid out in 
 local selectedUid: string? = nil -- the tile the featured card shows
 local pendingSpecies: string? = nil -- AliensScreen.Select asked for the first alien of this species on the next refresh
 local entriesByUid: { [string]: Entry } = {} -- the tiles drawn now
-local gridSignature: string? = nil -- gridSignatureOf the cards standing in the grid; nil when it must be rebuilt
+local gridSignature: string? = nil -- every standing card's signature and the selection, joined; nil when the grid must be gone over
+-- The cards standing in the grid by alien uid, each with the signature it was built from and what it added to cardViews and badgeFits.
+type CardSlot = { card: Frame, signature: string, view: CardView?, fits: { (number) -> () } }
+local cardSlots: { [string]: CardSlot } = {}
 local tileByUid: { [string]: Frame } = {}
 local selectTile: (string) -> () = function(_uid: string) end -- a tap on a tile: assigned with the featured card below
 local gridColumns = 3 -- the grid's columns, cell width and gap for the mode (FeaturedMath.AliensGrid)
@@ -1281,26 +1284,22 @@ local function settleSelection(profile: Types.Profile, entries: { Entry })
 	selectedUid = FeaturedMath.AliensDefault(State.GetRiding(), profile.companions, caughtAt)
 end
 
--- Everything a grid of cards shows, as one string: the cards in order, each with every value buildCard reads (the record's
--- fields, the entry's flags, the growth chip's words) and the selection. Two equal signatures draw the same grid.
-local function gridSignatureOf(entries: { Entry }): string
-	local parts = table.create(#entries + 1)
-	for index, entry in ipairs(entries) do
-		local record = entry.record
-		local left = Growth.SecondsToNext(record.workedSeconds or 0)
-		parts[index] = table.concat({
-			record.uid, record.species, tostring(record.level), record.overlay, record.size or "", record.station or "", record.habitat or "",
-			if entry.following then "f" else "", if entry.riding then "r" else "", tostring(entry.speed), entry.name,
-			Growth.StageOf(record).id, if left then timeLeftText(left) else "",
-		}, "|")
-	end
-	parts[#entries + 1] = selectedUid or ""
-	return table.concat(parts, "\n")
+-- Everything one card shows apart from the selection's ink, as one string: every value buildCard reads from the record and
+-- the entry, and the growth chip's words. Two equal signatures build the same card.
+local function cardSignatureOf(entry: Entry): string
+	local record = entry.record
+	local left = Growth.SecondsToNext(record.workedSeconds or 0)
+	return table.concat({
+		record.uid, record.species, tostring(record.level), record.overlay, record.size or "", record.station or "", record.habitat or "",
+		if entry.following then "f" else "", if entry.riding then "r" else "", tostring(entry.speed), entry.name,
+		Growth.StageOf(record).id, if left then timeLeftText(left) else "",
+	}, "|")
 end
 
--- Rebuilds every card, unless the grid would come out the same as the one standing: a push that changed nothing a card shows
--- (the rate moved, a visitor came) then costs one pass over the records. Measured 2026-12-09 in Studio with 160 aliens: a full
--- rebuild is about 135 ms and 7,000 instances (docs/production/reviews/2026-12-09_client_perf_audit.md).
+-- Brings the grid to the profile. A card whose signature is unchanged is kept and only takes its new place (LayoutOrder); a
+-- card that changed is built again; a card whose alien is gone is destroyed. When nothing changed at all, selection included,
+-- it returns after one pass over the records. Measured 2026-12-09 in Studio with 160 aliens: building every card is about
+-- 135 ms and 7,000 instances, which every push used to pay (docs/production/reviews/2026-12-09_client_perf_audit.md).
 local function rebuildGrid(profile: Types.Profile)
 	local frame = grid
 	if not frame then
@@ -1309,22 +1308,63 @@ local function rebuildGrid(profile: Types.Profile)
 	local entries = sortedEntries(profile)
 	cardCount = #entries
 	table.clear(entriesByUid)
-	for _, entry in ipairs(entries) do
+	local signatures: { string } = table.create(#entries + 1)
+	for index, entry in ipairs(entries) do
 		entriesByUid[entry.record.uid] = entry
+		signatures[index] = cardSignatureOf(entry)
 	end
 	settleSelection(profile, entries)
-	local signature = gridSignatureOf(entries)
+	signatures[#entries + 1] = selectedUid or ""
+	local signature = table.concat(signatures, "\n")
 	if signature == gridSignature then
 		updatePills()
 		return
 	end
 	gridSignature = signature
-	clearChildren(frame)
-	table.clear(badgeFits) -- the old cards' badges are gone with them
-	table.clear(cardViews) -- and their views
-	table.clear(tileByUid)
+	local wanted: { [string]: string } = {}
 	for index, entry in ipairs(entries) do
-		buildCard(frame, index, entry)
+		wanted[entry.record.uid] = signatures[index]
+	end
+	for uid, slot in pairs(cardSlots) do
+		if wanted[uid] ~= slot.signature then
+			local view = slot.view
+			if view and view.thumb then
+				SpeciesThumb.Destroy(view.thumb)
+				view.thumb = nil
+			end
+			slot.card:Destroy()
+			cardSlots[uid] = nil
+			tileByUid[uid] = nil
+		end
+	end
+	table.clear(badgeFits) -- refilled below from the cards that stand
+	table.clear(cardViews)
+	for index, entry in ipairs(entries) do
+		local uid = entry.record.uid
+		local slot = cardSlots[uid]
+		if slot then
+			slot.card.LayoutOrder = index
+			if slot.view then
+				table.insert(cardViews, slot.view)
+			end
+			for _, fit in ipairs(slot.fits) do
+				table.insert(badgeFits, fit)
+			end
+		else
+			local viewsBefore, fitsBefore = #cardViews, #badgeFits
+			buildCard(frame, index, entry)
+			local fits: { (number) -> () } = {}
+			for at = fitsBefore + 1, #badgeFits do
+				table.insert(fits, badgeFits[at])
+			end
+			local card = tileByUid[uid]
+			if card then
+				cardSlots[uid] = { card = card, signature = signatures[index], view = cardViews[viewsBefore + 1], fits = fits }
+			end
+		end
+	end
+	for id, tile in pairs(tileByUid) do
+		Builder.setBlockInk(tile, if id == selectedUid then SELECTED_INK else TILE_INK) -- a kept card may carry the old selection's ink
 	end
 	layoutGrid()
 	task.defer(syncCardViews) -- once the grid layout has placed the new cards
@@ -1793,6 +1833,7 @@ local function build()
 	cells.Parent = scroller
 	grid = scroller
 	gridSignature = nil -- a new frame has no cards
+	table.clear(cardSlots)
 	gridLayout = cells
 	scroller:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutGrid)
 	scroller:GetPropertyChangedSignal("CanvasPosition"):Connect(syncCardViews)
