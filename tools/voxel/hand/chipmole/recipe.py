@@ -17,7 +17,10 @@ CREAM = "#F0DDB4"
 FILL = [("front", 26, 31, 0, 15, "#7A4B2E", lambda r, g, b: r > 120 and b < 120),
         ("front", 26, 31, 32, 47, "#7A4B2E", lambda r, g, b: r > 120 and b < 120),
         ("front", 31, 43, 0, 47, "#4A2A1A", cream), ("right", 24, 43, 0, 14, "#4A2A1A", cream),
-        ("left", 24, 43, 0, 14, "#4A2A1A", cream)]   # the board's cream under the claws becomes shadow; the claws are shapes
+        ("left", 24, 43, 0, 14, "#4A2A1A", cream),
+        ("right", 16, 24, 4, 15, "#8A5233", lambda r, g, b: r < 80 or g > 120),
+        ("left", 16, 24, 33, 45, "#8A5233", lambda r, g, b: r < 80 or g > 120)]   # the board's cream under the claws becomes shadow; the claws are shapes
+STAMP = [("front", 16, 30, 7, 40)]
 SHAPES = []
 for _c in (3.2, 8.8, 14.4, 32.6, 38.2, 43.8):   # claw fingers, forward and down
     SHAPES.append({"c": (_c, 5 + (1 if _c in (8.8, 38.2) else 0), 38.5), "r": (1.6, 7, 5.2), "p": 4, "paint": True, "colour": CREAM, "outside": True})

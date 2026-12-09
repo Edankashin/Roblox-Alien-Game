@@ -26,3 +26,6 @@ PARTS = [
     {"name": "wingR", "front": (2, 10), "right": (18, 41), "rows": (0, 10), "pivot": "bottom"},   # the alien's right is the viewer's left
     {"name": "wingL", "front": (20, 28), "right": (18, 41), "rows": (0, 10), "pivot": "bottom"},
 ]
+STAMP = [("front", 11, 31, 2, 25)]
+FILL = [("right", 19, 30, 0, 4, "#fdd80c", lambda r, g, b: not (r > 200 and g > 170 and b < 120))]
+CLEAR = [("right", r, r, 0, 0) for r in (21, 26, 28)]

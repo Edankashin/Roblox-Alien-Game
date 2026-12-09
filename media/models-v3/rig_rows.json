@@ -131,14 +131,14 @@
  },
  "Buzzlebee": {
   "height": 3.0,
-  "triangles": 2120,
+  "triangles": 1984,
   "parts": [
    {
     "name": "wingR",
     "pivot": [
      0.5625,
      2.175,
-     0.75
+     0.7125
     ],
     "triangles": 108,
     "clips": [
@@ -157,7 +157,7 @@
     "pivot": [
      -0.675,
      2.175,
-     0.75
+     0.7125
     ],
     "triangles": 96,
     "clips": [

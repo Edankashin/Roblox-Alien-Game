@@ -1,0 +1,67 @@
+{
+ "key": {
+  "Twiglet": {
+   "A": "old",
+   "B": "new"
+  },
+  "Chipmole": {
+   "A": "new",
+   "B": "old"
+  },
+  "Buzzlebee": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Buzzlebee": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes and cream surround read cleaner and closer to the big square reference eyes, while A's right eye is noisier."
+  },
+  "Chipmole": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's eyes are larger with clearer white highlights like the reference, whereas B's eyes shrink and the nose dominates."
+  },
+  "Twiglet": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes are cleaner big dark squares with highlights, while A's right eye has checkered noise."
+  }
+ },
+ "judge2": {
+  "Buzzlebee": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has cleaner, larger eyes with white rims and less streaking across the right side of the face than A."
+  },
+  "Chipmole": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a cleaner face with a clear tan snout and fewer stray streaks around the cheeks than A."
+  },
+  "Twiglet": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's right eye is cleaner, while A has noisy black and white streaks on the right eye and cheek."
+  }
+ },
+ "judge3": {
+  "Buzzlebee": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes show a cleaner cream rim around the dark eye and a clearer mouth, closer to the reference."
+  },
+  "Chipmole": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A shows larger dark eyes with white highlights under the helmet, as in the reference; B's eyes are more hidden."
+  },
+  "Twiglet": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's right eye is clean with a cream rim, while A has glitchy artifacts on the right eye."
+  }
+ }
+}

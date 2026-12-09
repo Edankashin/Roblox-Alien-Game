@@ -30,3 +30,6 @@ PARTS = [
     {"name": "legBL", "front": (14, 21), "right": (35, 41), "rows": (31, 41), "pivot": "top"},
     {"name": "tail", "front": (0, 27), "right": (41, 47), "rows": (19, 26), "pivot": "top"},
 ]
+STAMP = [("front", 18, 27, 4, 21)]   # face box: eyes, nose and mouth land on the frontmost surface
+_stray = lambda r, g, b: (r + g + b < 330) or (r > 225 and g > 150)   # dark eye cells and light specks that the side views paint onto the head's flank
+FILL = [("right", 17, 27, 0, 12, "#c26b33", _stray), ("left", 17, 27, 0, 12, "#c26b33", _stray)]
