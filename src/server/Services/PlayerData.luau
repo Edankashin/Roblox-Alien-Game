@@ -32,6 +32,9 @@ local profiles: { [number]: Types.Profile } = {}
 -- UserIds whose leave (or shutdown) save is running: a second release waits for the first instead of writing again, and a
 -- SaveNow that lands meanwhile writes no lock, so a receipt saved during a leave cannot re-lock the key for SessionLockSeconds.
 local releasing: { [number]: boolean } = {}
+-- Players whose OnLoaded callbacks are still running. A save in that window must not stamp lastSeen: Economy's callback
+-- reads it to pay the time away, and an earlier callback (Monetization's pass checks) can yield before it runs.
+local settling: { [number]: boolean } = {}
 -- Plain callbacks, not a BindableEvent: they run synchronously, before the join payload is sent, on the
 -- live profile (a BindableEvent would hand them a copy and run after the client already has stale data).
 local loadedCallbacks: { (Player, Types.Profile) -> () } = {}
@@ -98,7 +101,9 @@ local function save(player: Player, releaseLock: boolean): boolean
 	if not profile then
 		return false
 	end
-	profile.lastSeen = os.time()
+	if not settling[player.UserId] then
+		profile.lastSeen = os.time()
+	end
 	if memoryOnly or not store then
 		return true
 	end
@@ -175,6 +180,20 @@ local function release(player: Player)
 end
 
 local function onPlayerAdded(player: Player)
+	-- A live server without a DataStore cannot keep anything: play would be lost and a purchase would be answered as granted
+	-- from memory. Studio keeps its in-memory profiles.
+	if memoryOnly and not RunService:IsStudio() then
+		player:Kick(require(Shared.strings.en).ERR_LOAD)
+		return
+	end
+	-- A rejoin to this same server (the resting screen's rejoin) can arrive while the leave save of the last session is still
+	-- being written. Loading now would read the store before that save lands and start from stale data, so wait for it.
+	while releasing[player.UserId] do
+		task.wait(Config.ReleaseSaveRetrySeconds)
+		if player.Parent ~= Players then
+			return
+		end
+	end
 	local profile: Types.Profile? = nil
 	local lastErr: string? = nil
 	-- A held lock (another server still saving) and a DataStore error both get another try; only a save from a newer
@@ -215,6 +234,7 @@ local function onPlayerAdded(player: Player)
 	end
 	-- Other services settle the profile first (module states, offline income), so the one payload the
 	-- client boots from is already current. A failing callback must not keep the player from loading.
+	settling[player.UserId] = true
 	for _, callback in ipairs(loadedCallbacks) do
 		local ok, err = pcall(function(): any
 			callback(player, profile)
@@ -224,6 +244,7 @@ local function onPlayerAdded(player: Player)
 			warn(("[%s] OnLoaded callback failed for %s: %s"):format(Config.WorkingTitle, player.Name, tostring(err)))
 		end
 	end
+	settling[player.UserId] = nil
 	if player.Parent ~= Players then
 		return
 	end

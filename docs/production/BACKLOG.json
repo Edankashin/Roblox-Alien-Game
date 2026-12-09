@@ -1407,6 +1407,29 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "Owner decision AQ-6. Coordinator view 2026-12-08: the Secret row also appears in strings, icons, habitats and 25 other shared modules, so hiding it means a server-only data path for every one of them; the only harm is a spoiler found by a data miner, not cheating (catches stay server-decided). Recommended: accept, and keep secret names out of the shared tables only for future secrets if the owner wants surprises kept."
+  },
+  {
+   "id": "T-SAVE-001",
+   "title": "Save layer hardening: the seven low findings of the 2026-12-09 audit",
+   "source": "docs/production/reviews/2026-12-09_save_layer_audit.md",
+   "requirement_ids": [],
+   "priority": "P2",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [
+    "src/server/Services/PlayerData.luau",
+    "src/server/Services/Monetization.luau",
+    "src/server/Services/Mail.luau",
+    "src/server/Services/Visiting.luau",
+    "src/server/Services/Social.luau"
+   ],
+   "acceptance": "Each of findings 4 to 10 is fixed with a test or closed with a written reason; findings 7 (once-only product, second receipt) and 9 (mail drops a letter with a reward) have the owner's answer first.",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-09_save_layer_audit.md"
+   ],
+   "next_action": "Start with 5 (write transform checks the lock owner and schema), 8 (run releasing callbacks inside release) and 10 (non-finite number guard): none changes a rule. Then verify findings 1 to 3 in Studio with Config.UseDataStoreInStudio."
   }
  ]
 }

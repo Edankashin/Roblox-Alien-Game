@@ -667,10 +667,14 @@ local function onLoaded(player: Player, _profile: Types.Profile)
 	local completedAway: { string } = {}
 	PlayerData.Update(player, function(profile)
 		ensureWorldModules(profile)
-		if profile.lastSeen <= 0 then
+		-- The time away is paid once, here: stamp lastSeen now so a save before the next ordinary stamp (PlayerData does not
+		-- stamp while the load callbacks run) cannot leave the old time in the store and pay the same stretch again.
+		local seen = profile.lastSeen
+		profile.lastSeen = os.time()
+		if seen <= 0 then
 			return
 		end
-		local away = os.time() - profile.lastSeen
+		local away = os.time() - seen
 		if away < Config.OfflineMinSeconds then
 			return
 		end
