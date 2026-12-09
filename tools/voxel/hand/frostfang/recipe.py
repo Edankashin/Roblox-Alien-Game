@@ -9,26 +9,27 @@ TRIM = [("front", 0, 49, 0, 41), ("right", 0, 49, 0, 71)]
 NOT_CRYSTAL = lambda r, g, b: (g - r) < 18
 EAR = lambda r, g, b: g < r - 15
 VOLUMES = [
-    {"view": "right", "box": (24, 40, 10, 26), "span": (8, 33), "inflate": 0.7, "test": NOT_CRYSTAL},   # head below the crystals
-    {"view": "right", "box": (24, 40, 0, 9), "span": (12, 29), "inflate": 0.5},                          # muzzle
-    {"view": "right", "box": (2, 12, 22, 34), "span": (9, 14), "span_to": (8, 16), "inflate": 0.5, "outside": True, "test": EAR},    # ear, alien's right
-    {"view": "right", "box": (2, 12, 22, 34), "span": (27, 32), "span_to": (25, 33), "inflate": 0.5, "outside": True, "test": EAR},  # ear, alien's left
-    {"view": "right", "box": (21, 46, 14, 58), "span": (8, 33), "span_to": (14, 27), "along": "cols", "inflate": 0.8},   # torso, narrowing to the hips
-    {"view": "right", "box": (32, 45, 56, 71), "span": (15, 26), "span_to": (18, 23), "along": "cols", "inflate": 1},    # tail
-    {"view": "right", "box": (25, 34, 58, 71), "span": (17, 24), "span_to": (20, 21), "along": "cols", "outside": True, "inflate": 1},   # tail spike
-    {"view": "right", "box": (32, 40, 0, 7), "span": (12, 16)},                        # tusk left
-    {"view": "right", "box": (32, 40, 0, 7), "span": (25, 29)},                        # tusk right
-    # crystal spikes: tip row first (narrow, leaning), base row last (wide)
-    {"view": "right", "box": (11, 22, 11, 17), "span": (13, 15), "span_to": (9, 20), "outside": True},
-    {"view": "right", "box": (7, 22, 18, 24), "span": (29, 31), "span_to": (10, 31), "outside": True},
-    {"view": "right", "box": (2, 22, 25, 31), "span": (13, 15), "span_to": (9, 32), "outside": True},
-    {"view": "right", "box": (0, 20, 32, 38), "span": (29, 31), "span_to": (10, 31), "outside": True},
-    {"view": "right", "box": (3, 20, 39, 45), "span": (7, 9), "span_to": (10, 29), "outside": True},
-    {"view": "right", "box": (13, 22, 46, 52), "span": (26, 28), "span_to": (12, 28), "outside": True},
-    {"view": "right", "box": (19, 30, 53, 59), "span": (14, 16), "span_to": (14, 26), "outside": True},
-    {"view": "right", "box": (44, 49, 12, 26), "span": (5, 15), "inflate": 0.4},       # front legs
-    {"view": "right", "box": (44, 49, 12, 26), "span": (26, 36), "inflate": 0.4},
-    {"view": "right", "box": (44, 49, 38, 53), "span": (6, 15), "inflate": 0.4},       # back legs
-    {"view": "right", "box": (44, 49, 38, 53), "span": (26, 35), "inflate": 0.4},
+    {"view": "right", "box": (22, 40, 8, 26), "span": (9, 32), "inflate": 0.6, "test": NOT_CRYSTAL, "paint": "#ece6f6", "mix": 0.5},   # head
+    {"view": "right", "box": (24, 34, 0, 9), "span": (12, 29), "inflate": 0.5, "paint": "#f0ebf6", "mix": 0.5},                          # muzzle
+    {"view": "right", "box": (28, 46, 22, 58), "span": (11, 30), "span_to": (13, 28), "along": "cols", "inflate": 0.8, "test": NOT_CRYSTAL, "paint": "#a698d6", "mix": 0.5},   # long low body
+    {"view": "right", "box": (32, 45, 56, 71), "span": (15, 26), "span_to": (18, 23), "along": "cols", "inflate": 1, "paint": "#7a5cc0", "mix": 0.5},    # tail
+    {"view": "right", "box": (42, 49, 12, 26), "span": (7, 15), "paint": "#58b4f0", "mix": 0.4},       # front legs
+    {"view": "right", "box": (42, 49, 12, 26), "span": (26, 34), "paint": "#58b4f0", "mix": 0.4},
+    {"view": "right", "box": (42, 49, 38, 53), "span": (8, 15), "paint": "#58b4f0", "mix": 0.4},       # back legs
+    {"view": "right", "box": (42, 49, 38, 53), "span": (26, 33), "paint": "#58b4f0", "mix": 0.4},
+]
+CREAM = "#f3dfae"
+SPIKES = [
+    {"a": (14, 3, 34), "b": (14, 1, 43), "r": 1.8, "r_tip": 0.4, "colour": CREAM},   # tusk
+    {"a": (27, 3, 34), "b": (27, 1, 43), "r": 1.8, "r_tip": 0.4, "colour": CREAM},
+    {"a": (20, 18, 26), "b": (19, 12, 6), "r": 2.7, "r_tip": 0.5, "colour": "#c9a8f2", "colour_to": "#8fd8ff"},
+    {"a": (16, 24, 26), "b": (15, 22, 3), "r": 2.7, "r_tip": 0.5, "colour": "#9ad8ff", "colour_to": "#c9a8f2"},
+    {"a": (25, 24, 26), "b": (26, 24, 5), "r": 2.7, "r_tip": 0.5, "colour": "#7fe0ff", "colour_to": "#b8b0ff"},
+    {"a": (20, 30, 27), "b": (20, 34, 1), "r": 2.9, "r_tip": 0.5, "colour": "#8fd0ff", "colour_to": "#5fe8f0"},
+    {"a": (14, 34, 28), "b": (13, 40, 8), "r": 2.7, "r_tip": 0.5, "colour": "#7fd8ff", "colour_to": "#c0a8f8"},
+    {"a": (26, 36, 28), "b": (27, 42, 9), "r": 2.7, "r_tip": 0.5, "colour": "#7fd8ff", "colour_to": "#c0a8f8"},
+    {"a": (20, 42, 28), "b": (20, 52, 7), "r": 2.9, "r_tip": 0.5, "colour": "#9ad8ff", "colour_to": "#b890f0"},
+    {"a": (20, 48, 29), "b": (20, 58, 15), "r": 2.8, "r_tip": 0.5, "colour": "#7fe8d0", "colour_to": "#5fe0b0"},
+    {"a": (20, 56, 30), "b": (20, 68, 24), "r": 2.4, "r_tip": 0.5, "colour": "#6fe8c8", "colour_to": "#9af0e0"},
 ]
 FINE = 4

@@ -26,14 +26,6 @@ def v(box, span, inflate, paint=WHITE, mix=0.35, view="right"):
 
 VOLUMES = [
     v((26, 42, 15, 51), (25, 41), 1),          # body
-    v((40, 55, 15, 29), (23, 31), 0.5),        # legs
-    v((40, 55, 15, 29), (37, 45), 0.5),
-    v((40, 55, 42, 56), (23, 31), 0.5),
-    v((40, 55, 42, 56), (37, 45), 0.5),
-    v((51, 55, 15, 29), (23, 31), 0, RED, 0),  # feet
-    v((51, 55, 15, 29), (37, 45), 0, RED, 0),
-    v((51, 55, 42, 56), (23, 31), 0, RED, 0),
-    v((51, 55, 42, 56), (37, 45), 0, RED, 0),
 ]
 SHAPES = []
 
@@ -66,28 +58,33 @@ def line(a, b, k):
     return [tuple(a[j] + (b[j] - a[j]) * i / (k - 1) for j in range(3)) for i in range(k)]
 
 
-R = (33, 53, 30)
+SPIKES = []
+BASE = (33, 50, 32)
+TIPS = [(20, 62, 3), (46, 62, 3), (33, 72, 4), (11, 76, 12), (55, 76, 12), (33, 84, 14), (5, 80, 28), (61, 80, 28), (33, 89, 42)]
 
 
-def bez(a, c, b, k):
-    out = []
-    for i in range(k):
-        t = i / (k - 1)
-        out.append(tuple((1 - t) ** 2 * a[j] + 2 * t * (1 - t) * c[j] + t * t * b[j] for j in range(3)))
-    return out
+def lerp(a, b, t):
+    return tuple(a[j] + (b[j] - a[j]) * t for j in range(3))
 
 
-def mirror(p):
-    return (66 - p[0], p[1], p[2])
-
-
-for end, ctrl in [((33, 62, 3), (33, 52, 16)), ((20, 66, 4), (26, 54, 16)), ((6, 68, 14), (16, 54, 22)),
-                  ((3, 68, 34), (12, 56, 36))]:
-    tail(bez(R, ctrl, end, 9), 4.6, 2.6, 6)
-    if end[0] != 33:
-        tail(bez(R, mirror(ctrl), mirror(end), 9), 4.6, 2.6, 6)
-tail(bez(R, (33, 66, 24), (33, 88, 8), 9), 4.6, 2.6, 6)
-tail(bez(R, (33, 74, 40), (33, 88, 46), 9), 4.6, 2.6, 6)
+for tip in TIPS:
+    base = (BASE[0] + (tip[0] - 33) * 0.4, BASE[1] + (tip[1] - 66) * 0.15, BASE[2] + (tip[2] - 20) * 0.18)
+    k = lerp(base, tip, 0.5)
+    knee = (k[0], min(k[1] + 5, 92), min(k[2] + 3, 50))
+    mid = lerp(knee, tip, 0.45)
+    SPIKES.append({"a": base, "b": knee, "r": 3.0, "r_tip": 3.4, "colour": WHITE})
+    SPIKES.append({"a": knee, "b": mid, "r": 3.3, "r_tip": 3.0, "colour": WHITE})
+    SPIKES.append({"a": mid, "b": tip, "r": 3.0, "r_tip": 1.4, "colour": RED})
+    side = 1 if tip[0] >= 33 else -1
+    if tip[0] == 33:
+        side = 1
+    blob((knee[0] + side * 2.6, knee[1], knee[2]), (1.4, 1.8, 1.8), RED, p=2.4)
+    blob((knee[0] + side * 3.6, knee[1], knee[2]), (0.8, 0.8, 0.8), WHITE, p=2.4)
+for lx in (27, 39):
+    SPIKES.append({"a": (lx, 24, 39), "b": (lx, 24, 52), "r": 3.4, "r_tip": 2.7, "colour": WHITE})
+    SPIKES.append({"a": (lx, 47, 37), "b": (lx, 48, 52), "r": 4.2, "r_tip": 2.8, "colour": WHITE})
+    SPIKES.append({"a": (lx, 24, 52), "b": (lx, 21.5, 54), "r": 3.1, "r_tip": 3.0, "colour": RED})
+    SPIKES.append({"a": (lx, 48, 52), "b": (lx, 45.5, 54), "r": 3.1, "r_tip": 3.0, "colour": RED})
 STAMP = [("front", 8, 27, 24, 44, face)]
 GOLD = "#F2B91E"
 RINGS = [{"c": (33, 22, 33), "r": (8.5, 7.5), "tilt": 0, "dip": 25, "t": 1.4, "colour": RED}]
@@ -96,6 +93,11 @@ blob((26, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
 blob((40, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
 blob((22, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)   # bell earrings
 blob((44, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)
+def ghost(r, g, b):
+    return not (r > 225 and g > 215 and b > 215) and not (r > 170 and g < 90 and b < 100) and not (r > 200 and g > 150 and b < 120)
+
+
+FILL = [("right", 26, 46, 14, 52, WHITE, ghost), ("front", 26, 46, 8, 58, WHITE, ghost)]
 FINE = 4
 PAINT = False
 CALM = 0

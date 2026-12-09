@@ -1,22 +1,22 @@
 {
  "alien": "Sol",
- "triangles": 1864,
- "quads": 932,
+ "triangles": 7958,
+ "quads": 3979,
  "atlas": [
-  512,
-  512
+  1024,
+  1024
  ],
- "texels_used": 169984,
+ "texels_used": 182496,
  "height_studs": 3.0,
- "cube_studs": 0.06522,
+ "cube_studs": 0.06122,
  "size_studs": [
-  4.826,
+  4.469,
   3.0,
-  2.348
+  2.388
  ],
  "parts": {
   "Body": {
-   "triangles": 1864,
+   "triangles": 7958,
    "pivot": [
     0.0,
     0.0,

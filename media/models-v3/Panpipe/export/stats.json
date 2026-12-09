@@ -1,12 +1,12 @@
 {
  "alien": "Panpipe",
- "triangles": 4902,
- "quads": 2451,
+ "triangles": 3824,
+ "quads": 1912,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 324192,
+ "texels_used": 303360,
  "height_studs": 3.0,
  "cube_studs": 0.04412,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 4902,
+   "triangles": 3824,
    "pivot": [
     0.0,
     0.0,

@@ -49,9 +49,6 @@ VOLUMES = [
     # underside of the body
     {"view": "right", "box": (46, 72, 28, 94), "span": (28, 73), "inflate": 1, "paint": "#4A1620"},
 ]
-VOLUMES += leg(27, 40, (24, 34), (9, 20), True)
-VOLUMES += leg(53, 66, (28, 36), (24, 32), False)
-VOLUMES += leg(73, 90, (24, 34), (9, 21), True)
 shell = {"view": "right", "box": (18, 63, 32, 108), "span": (22, 79), "inflate": 1}
 VOLUMES += [two(shell, RED), {"view": "right", "box": (18, 63, 32, 108), "span": (49, 52), "paint": GOLD}]
 # side plates (shoulder guards) of the helmet
@@ -63,18 +60,7 @@ VOLUMES += [two(helm, RED)]
 VOLUMES += [{"view": "front", "box": (44, 49, 24, 77), "span": (10, 40), "inflate": 0.5, "paint": GOLD}]
 head = {"view": "right", "box": (52, 72, 2, 22), "span": (33, 68), "inflate": 0.6}
 VOLUMES += [two(head, "#F3E0BE")]
-# horns: outside volumes sweeping back
-for box in ((0, 46, 14, 38), (0, 46, 63, 87)):
-    VOLUMES += [{"view": "front", "box": box, "span": (22, 28), "span_to": (8, 20), "outside": True, "paint": GOLD}]
 SHAPES = [
-    {"c": (44, 29.5, 27), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
-    {"c": (57.5, 29.5, 27), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
-    {"c": (43, 29.5, 23), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
-    {"c": (58.5, 29.5, 23), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
-    {"c": (42, 29.5, 19), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
-    {"c": (59.5, 29.5, 19), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
-    {"c": (41, 29.5, 15.5), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
-    {"c": (60.5, 29.5, 15.5), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
     {"c": (40.5, 29.5, 13), "r": (3.6, 3.6, 3.6), "p": 3, "paint": True, "colour": GOLD, "outside": True},
     {"c": (61, 29.5, 13), "r": (3.6, 3.6, 3.6), "p": 3, "paint": True, "colour": GOLD, "outside": True},
     # wings: three flattened leaves stepping outward and down on each side
@@ -85,9 +71,45 @@ SHAPES = [
     {"c": (87, 76, 55), "r": (6, 27, 2.3), "p": 2.6, "paint": True, "colour": "#F7E6B4", "outside": True},
     {"c": (96, 72, 60), "r": (5, 20, 2), "p": 2.6, "paint": True, "colour": "#F7E6B4", "outside": True},
     # tassels
-    {"c": (30.5, 8, 74), "r": (3, 2.5, 6), "p": 2.6, "paint": True, "colour": "#D81E1E", "outside": True},
-    {"c": (71, 8, 74), "r": (3, 2.5, 6), "p": 2.6, "paint": True, "colour": "#D81E1E", "outside": True},
+    {"c": (30.5, 8, 80), "r": (2.2, 2.2, 2.2), "p": 2.6, "paint": True, "colour": GOLD, "outside": True},
+    {"c": (71, 8, 80), "r": (2.2, 2.2, 2.2), "p": 2.6, "paint": True, "colour": GOLD, "outside": True},
+    {"c": (30.5, 8, 70), "r": (3, 2.5, 6), "p": 2.6, "paint": True, "colour": "#D81E1E", "outside": True},
+    {"c": (71, 8, 70), "r": (3, 2.5, 6), "p": 2.6, "paint": True, "colour": "#D81E1E", "outside": True},
 ]
+def mir(p):
+    return (101 - p[0], p[1], p[2])
+
+
+def bars(pts, rs, colour):
+    out = []
+    for i in range(len(pts) - 1):
+        for m in (False, True):
+            a, b = pts[i], pts[i + 1]
+            if m:
+                a, b = mir(a), mir(b)
+            out.append({"a": a, "b": b, "r": rs[i], "r_tip": rs[i + 1], "colour": colour})
+    return out
+
+
+SPIKES = []
+# horns
+SPIKES += bars([(27, 16, 38), (21, 14, 28), (21, 16, 18), (24, 20, 10), (34, 25, 2)], [5.6, 5.2, 4.6, 3.8, 2.8], GOLD)
+# antennae
+SPIKES += bars([(44, 29, 31), (42, 29, 22), (40, 29, 14)], [1.8, 1.8, 1.8], "#3A2C34")
+# legs: (depth, hip col, knee col, foot col, foot depth)
+for d, hip, knee, foot, fd in ((17, 30, 16, 6, 12), (60, 33, 24, 15, 60), (83, 30, 16, 6, 92)):
+    kn_r = 60
+    for m in (False, True):
+        f = (lambda p: mir(p)) if m else (lambda p: p)
+        SPIKES += [
+            {"a": f((hip, d, 68)), "b": f((knee, d, kn_r)), "r": 5.0, "r_tip": 4.6, "colour": LEG},
+            {"a": f((knee, d, kn_r)), "b": f((foot, fd, 86)), "r": 4.6, "r_tip": 3.4, "colour": LEG},
+        ]
+        for t in (0.08, 0.5, 0.88):
+            c = (knee + (foot - knee) * t, d + (fd - d) * t, kn_r + (86 - kn_r) * t)
+            if m:
+                c = mir(c)
+            SHAPES.append({"c": c, "r": (5.6, 5.6, 2.4), "p": 4, "paint": True, "colour": GOLD, "outside": True})
 STAMP = [
     ("front", 52, 74, 35, 60),     # the face
     ("front", 31, 50, 40, 58, gold),     # the crest
