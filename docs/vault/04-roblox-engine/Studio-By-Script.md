@@ -28,6 +28,7 @@ Studio restarts itself for updates and comes back with no place. With one Studio
 - Duplication attempts: fire the same call 10 times in one instant from `task.spawn`, then compare the profile before and after.
 - Position: the script may set `HumanoidRootPart.CFrame` to stand beside a node, an alien or the Peddler (the server accepts it; see [[Exploit-Review]]).
 - Reading results: the newest `~/Library/Logs/Roblox/*Studio*_last.log`, lines tagged `CreatorOutput`, `CreatorWarning`, `CreatorError`, from the last "Joining game" line on.
+- Analytics lines (`[AlienGame] analytics: event ...`, Studio print mode) are in the same log; a reader that filters them out for quiet will hide them, so grep the raw log when the event is the thing under test.
 - Calling `GetProfile` or `GetAliens` by script bumps the alien list number, so the game's own client reports "alien list gap" and re-pulls. Harmless; expect the line.
 - A purchase call (`PromptPurchase`) opens Roblox's test prompt in Studio. Avoid it in scripted runs.
 

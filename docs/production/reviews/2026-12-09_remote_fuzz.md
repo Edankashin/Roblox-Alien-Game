@@ -161,3 +161,9 @@ the ship is complete. `FlyTo`: NoWorld for 8, -1 and 2.5; Locked for a world not
 On a brand-new profile the event commands print no music line: the tutorial holds the event banners and the music with them
 until its banner step, as `eventMusic` in the client says. `/tutorial 8` first. The world bed returning after the launch was
 not seen (no frame is drawn with the screen locked, and the sequence did not finish in the 25 seconds watched).
+
+## Eleventh run: the screen-open analytics event (`UiOpened`, added 2026-12-09)
+
+`UiOpened("Codex")` logs `event UiOpen value=1 screen=Codex` once. `"Nope"`, `42`, a table and no argument log nothing. Thirty
+`"Aliens"` opens half a second apart log 20 (the session cap). Twenty `"Gallery"` calls in one instant log 2 (the rate limit).
+No error. The client's own path (opening the Codex by tapping) was not exercised.
