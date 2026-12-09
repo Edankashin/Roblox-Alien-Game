@@ -226,12 +226,14 @@
    "acceptance": "Pebblet exports as named parts with pivots; recombined render equals the one-piece render.",
    "attempts": 1,
    "artifacts": [
-    "media/models-v3/rig_rows.json",
     "docs/production/reviews/rig_parts_table.md",
+    "media/models-v3/Rigs.staged.luau",
+    "media/models-v3/rig_rows.json",
     "tools/voxel/hand/partmap.py",
+    "tools/voxel/hand/rigluau.py",
     "tools/voxel/hand/rigrows.py"
    ],
-   "next_action": "2026-12-09: PARTS on 44 of 46 aliens (161 moving parts; Kevin and Levi none), all pass geomcheck under 4,000 triangles. Staging rows in media/models-v3/rig_rows.json (clips from the old row where the name matches, else a default). Left: posed check in Blender or Studio per alien; FacePlate on 45 aliens (only Pebblet has one) and the blink decision; real heights (all exports are 3.0 studs); write the rows into Rigs.luau only when the models are imported (needs uploads, owner)."
+   "next_action": "2026-12-09: 163 moving parts on 44 of 46 (Kevin, Levi none), all pass geomcheck. Staged for import: media/models-v3/rig_rows.json (pivots, clips, effect sockets, target heights) and media/models-v3/Rigs.staged.luau (the whole Rigs module in the game's format, type-checked standalone). Left: FacePlate and blink decision; heights for the 12 aliens with no old row; copy the staged file into src only when the models are imported (uploads, owner)."
   },
   {
    "id": "T-MODEL-004",
