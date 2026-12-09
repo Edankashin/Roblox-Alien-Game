@@ -23,20 +23,27 @@ VOLUMES = [
     {"view": "right", "box": (36, 58, 18, 60), "span": (11, 31), "inflate": 1, "paint": "#CFC3F0", "test": lilac},  # lilac chest plates
     {"view": "right", "box": (40, 59, 45, 98), "span": (12, 30), "inflate": 1, "paint": DARK},                  # body
     {"view": "right", "box": (5, 50, 74, 103), "span": (17, 25), "inflate": 1, "paint": DARK, "test": lambda r, g, b: not cyan(r, g, b)},  # tail
-    {"view": "right", "box": (0, 30, 8, 60), "span": (19, 23), "outside": True, "paint": "#3FD8F2", "test": cyan},     # crest feathers centre
-    {"view": "right", "box": (0, 30, 22, 60), "span": (13, 15), "span_to": (9, 11), "outside": True, "paint": "#3FD8F2", "test": cyan},     # crest left
-    {"view": "right", "box": (0, 30, 22, 60), "span": (27, 29), "span_to": (31, 33), "outside": True, "paint": "#3FD8F2", "test": cyan},     # crest right
-    {"view": "right", "box": (46, 59, 14, 80), "span": (12, 15), "span_to": (8, 11), "outside": True, "paint": "#3FD8F2", "test": cyan},   # lower feathers left
-    {"view": "right", "box": (46, 59, 14, 80), "span": (27, 30), "span_to": (31, 34), "outside": True, "paint": "#3FD8F2", "test": cyan},   # right
-    {"view": "front", "box": (3, 24, 0, 13), "span": (16, 20), "outside": True, "paint": "#3FD8F2", "test": cyan},
-    {"view": "front", "box": (3, 24, 29, 42), "span": (16, 20), "outside": True, "paint": "#3FD8F2", "test": cyan},
 ]
 eye2 = eye
 STAMP = [("front", 25, 34, 4, 15, eye2), ("front", 25, 34, 28, 39, eye2)]
 def eyeball(fc, sgn):
-    return [{"c": (fc, 9, 29), "r": (2.4, 2.4, 2.4), "p": 2.6, "paint": True, "colour": "#F5C21A", "outside": True},
+    return [{"c": (fc, 9, 29), "r": (2.4, 2.4, 1.8), "p": 2.6, "paint": True, "colour": "#F5C21A", "outside": True},
             {"c": (fc + sgn * 1.2, 8, 29), "r": (1.5, 1.5, 1.5), "p": 2.6, "paint": True, "colour": "#3FE0F5", "outside": True}]
 SHAPES = eyeball(9, -1) + eyeball(33, 1)
 FINE = 4
 PAINT = False
 CALM = 0
+
+CG = "#3FD8F2"
+CP = "#A8EEFF"
+def fin(x, c0, r0, x1, c1, r1, r=1.3):
+    return {"a": (x, c0, r0), "b": (x1, c1, r1), "r": r, "r_tip": 0.6, "colour": CG, "colour_to": CP, "square": True}
+SPIKES = [
+    {"a": (15, 18, 27), "b": (13, 44, 8), "r": 1.4, "r_tip": 0.5, "colour": "#F2B418", "colour_to": "#F2B418", "square": True},
+    {"a": (27, 18, 27), "b": (29, 44, 8), "r": 1.4, "r_tip": 0.5, "colour": "#F2B418", "colour_to": "#F2B418", "square": True},
+    fin(21, 20, 26, 21, 38, 8, 1.7), fin(21, 28, 33, 21, 52, 16, 1.7), fin(21, 40, 37, 21, 62, 24, 1.7),
+    fin(21, 54, 40, 21, 74, 30, 1.5), fin(21, 66, 42, 21, 84, 36, 1.5),
+    fin(13, 24, 30, 6, 40, 14), fin(29, 24, 30, 36, 40, 14),
+    fin(14, 52, 40, 7, 68, 30), fin(28, 52, 40, 35, 68, 30),
+    fin(21, 100, 30, 21, 103, 14, 1.8), fin(21, 98, 20, 21, 103, 10, 1.5),
+]
