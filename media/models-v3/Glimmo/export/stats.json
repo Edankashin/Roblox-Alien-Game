@@ -1,12 +1,12 @@
 {
  "alien": "Glimmo",
- "triangles": 1156,
- "quads": 578,
+ "triangles": 1102,
+ "quads": 551,
  "atlas": [
   512,
   512
  ],
- "texels_used": 103104,
+ "texels_used": 100160,
  "height_studs": 3.0,
  "cube_studs": 0.075,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 696,
+   "triangles": 632,
    "pivot": [
     0.0,
     0.0,
@@ -36,11 +36,11 @@
    "pivot": [
     0.15,
     2.925,
-    0.8625
+    0.9
    ]
   },
   "wingL": {
-   "triangles": 116,
+   "triangles": 126,
    "pivot": [
     -1.125,
     0.9,

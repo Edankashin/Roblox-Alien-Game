@@ -1,12 +1,12 @@
 {
  "alien": "Moop",
- "triangles": 2534,
- "quads": 1267,
+ "triangles": 2522,
+ "quads": 1261,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 243488,
+ "texels_used": 242464,
  "height_studs": 3.0,
  "cube_studs": 0.05556,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1906,
+   "triangles": 1894,
    "pivot": [
     0.0,
     0.0,
@@ -28,7 +28,7 @@
    "pivot": [
     0.4444,
     2.2222,
-    0.1389
+    0.1667
    ]
   },
   "leafL": {

@@ -1,12 +1,12 @@
 {
  "alien": "Chipmole",
- "triangles": 2426,
- "quads": 1213,
+ "triangles": 2418,
+ "quads": 1209,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 252544,
+ "texels_used": 249856,
  "height_studs": 3.0,
  "cube_studs": 0.06818,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1992,
+   "triangles": 1928,
    "pivot": [
     0.0,
     0.0,
@@ -24,19 +24,19 @@
    ]
   },
   "pickR": {
-   "triangles": 252,
+   "triangles": 288,
    "pivot": [
     0.9886,
     0.8864,
-    -1.1591
+    -1.2273
    ]
   },
   "pickL": {
-   "triangles": 182,
+   "triangles": 202,
    "pivot": [
     -1.1932,
     0.8864,
-    -1.1591
+    -1.2273
    ]
   }
  }

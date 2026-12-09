@@ -1,12 +1,12 @@
 {
  "alien": "Lanternewt",
- "triangles": 990,
- "quads": 495,
+ "triangles": 970,
+ "quads": 485,
  "atlas": [
   512,
   512
  ],
- "texels_used": 104064,
+ "texels_used": 102784,
  "height_studs": 3.0,
  "cube_studs": 0.07895,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 674,
+   "triangles": 654,
    "pivot": [
     0.0,
     0.0,
@@ -60,7 +60,7 @@
    "pivot": [
     -0.0789,
     1.5,
-    1.3026
+    1.2632
    ]
   }
  }

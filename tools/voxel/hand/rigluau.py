@@ -14,7 +14,9 @@ clip = lambda c: f'{{ kind = "{c["kind"]}", amp = {num(float(c["amp"]))}, period
 
 # Flourish amounts corrected after the motion review of 2026-12-09 (motion_preview.py flourish sheets): the old row's amount
 # was written for the old model's part. Reindazzle's nose grew 40% and read as floating off the muzzle.
-FLOURISH_AMP = {("Reindazzle", "noseL", "pop"): 0.2}
+FLOURISH_AMP = {("Reindazzle", "noseL", "pop"): 0.2,
+                # second review: at 30 degrees Skaddle's wings stood clear of the shoulders
+                ("Skaddle", "wingL", "flare"): -15, ("Skaddle", "wingR", "flare"): 15}
 
 # Celebration flourishes proposed for the Rare-and-up aliens that have no old row to take one from (every, length, moves as
 # (part, kind, amp, axis, at, length)). Modest amounts, checked with motion_preview.py; a proposal the owner can change at import.

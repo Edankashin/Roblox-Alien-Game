@@ -1,12 +1,12 @@
 {
  "alien": "Capybubble",
- "triangles": 1052,
- "quads": 526,
+ "triangles": 1040,
+ "quads": 520,
  "atlas": [
   512,
   512
  ],
- "texels_used": 117120,
+ "texels_used": 116864,
  "height_studs": 3.0,
  "cube_studs": 0.075,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 544,
+   "triangles": 532,
    "pivot": [
     0.0,
     0.0,

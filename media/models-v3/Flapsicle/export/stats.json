@@ -1,12 +1,12 @@
 {
  "alien": "Flapsicle",
- "triangles": 1668,
- "quads": 834,
+ "triangles": 1644,
+ "quads": 822,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 256512,
+ "texels_used": 256000,
  "height_studs": 3.0,
  "cube_studs": 0.04545,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 612,
+   "triangles": 588,
    "pivot": [
     0.0,
     0.0,
@@ -43,7 +43,7 @@
    "triangles": 342,
    "pivot": [
     0.7727,
-    0.8864,
+    0.9091,
     0.0
    ]
   },
@@ -51,7 +51,7 @@
    "triangles": 254,
    "pivot": [
     -0.8182,
-    0.8864,
+    0.9091,
     0.0
    ]
   }

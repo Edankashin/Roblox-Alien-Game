@@ -1,12 +1,12 @@
 {
  "alien": "Reindazzle",
- "triangles": 2396,
- "quads": 1198,
+ "triangles": 2384,
+ "quads": 1192,
  "atlas": [
   512,
   512
  ],
- "texels_used": 163488,
+ "texels_used": 162528,
  "height_studs": 3.0,
  "cube_studs": 0.05,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1862,
+   "triangles": 1850,
    "pivot": [
     0.0,
     0.0,
@@ -34,7 +34,7 @@
   "chimeL": {
    "triangles": 92,
    "pivot": [
-    -0.5,
+    -0.475,
     2.25,
     -0.05
    ]

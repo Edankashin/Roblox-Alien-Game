@@ -1,12 +1,12 @@
 {
  "alien": "Rocklobber",
- "triangles": 2190,
- "quads": 1095,
+ "triangles": 2178,
+ "quads": 1089,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 214528,
+ "texels_used": 213376,
  "height_studs": 3.0,
  "cube_studs": 0.06818,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1730,
+   "triangles": 1702,
    "pivot": [
     0.0,
     0.0,
@@ -32,10 +32,10 @@
    ]
   },
   "clawL": {
-   "triangles": 214,
+   "triangles": 230,
    "pivot": [
     -0.9545,
-    1.0227,
+    0.9205,
     -0.9205
    ]
   }

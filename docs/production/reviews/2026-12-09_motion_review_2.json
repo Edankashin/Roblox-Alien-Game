@@ -1,0 +1,23 @@
+{"sheets":[
+{"file":"Atlas_flourish.jpg","verdict":"fault","part":"arms/fists","what":"Two small orange/purple slivers float detached below the left fist and right fist in the posed panel (absent at rest); arms also look splayed far from torso."},
+{"file":"Bob_flourish.jpg","verdict":"ok","part":"antennae/root","what":"Tiny hop and antenna tilt, attached, appropriately mundane."},
+{"file":"Kenshi_flourish.jpg","verdict":"ok","part":"root","what":"Hop, turn and squash panels all intact with no detached parts; later panels look near rest but those are whole-body moves."},
+{"file":"Nobody_flourish.jpg","verdict":"ok","part":"rings/shard","what":"Rings and shard shift slightly, remain attached; motion modest but visible."},
+{"file":"Opal_flourish.jpg","verdict":"unsure","part":"tentacles","what":"No gaps or clipping, but all four posed panels look almost identical to rest; tentacle flare of 12 degrees is barely visible."},
+{"file":"Otis_flourish.jpg","verdict":"ok","part":"antenna","what":"Antenna swishes visibly and stays attached at base."},
+{"file":"Sol_flourish.jpg","verdict":"unsure","part":"wingL/wingR","what":"Wings fan out wide and the left wing sits far out beside the head, looking nearly separate; very large but still seems rooted."},
+{"file":"Sora_flourish.jpg","verdict":"unsure","part":"pearl","what":"Posed panel looks almost identical to rest apart from a small lift; pearl pop not clearly visible."},
+{"file":"Yuki_flourish.jpg","verdict":"ok","part":"tails","what":"Tails swing visibly, attached to rump, no gaps."},
+{"file":"Gloomoth_flourish.jpg","verdict":"fault","part":"tail drip cubes","what":"Cyan cubes float well away from the body in panels 2 and 3 with no connection; wings and antennae are attached."},
+{"file":"Rocklobber_flourish.jpg","verdict":"fault","part":"foot/tail slivers","what":"Small orange slivers float detached beside the body in panels 2 and 3 (lower right and lower left); claws themselves attach and flare acceptably."},
+{"file":"Skaddle_flourish.jpg","verdict":"fault","part":"wingL/wingR","what":"Both wings hang clear of the body with a visible gap, plus small stray bits floating near the left wing; flare of 30 degrees looks dislocated."},
+{"file":"Spookum_flourish.jpg","verdict":"unsure","part":"arms/hat","what":"Arms seem attached and flare, but only one posed panel in side view and the hat is cropped at the top edge; cannot confirm arms."},
+{"file":"Reindazzle_flourish.jpg","verdict":"ok","part":"ears/nose/tail/chimes","what":"All parts stay attached across four panels; nose pop and ear flare visible, not excessive."},
+{"file":"Radish.jpg","verdict":"ok","part":"halo/legs/pendant","what":"Motion subtle but visible in halo and pendant; no detachment beyond the leaf gap already present at rest."},
+{"file":"Flufflet.jpg","verdict":"ok","part":"ears","what":"Ears shift slightly, attached, nothing excessive."},
+{"file":"Kettlepuff.jpg","verdict":"ok","part":"lid/handle","what":"Lid and spout handle move slightly, seated with no gaps."},
+{"file":"Snowbun.jpg","verdict":"unsure","part":"ears","what":"A faint dark seam crosses the ears in panels 2 and 3, possibly a hairline gap at the ear base; otherwise ears and tail attached."},
+{"file":"Pebblet.jpg","verdict":"ok","part":"legs/cairn","what":"Very small motion, everything attached; panels near-identical to rest."},
+{"file":"Flapsicle.jpg","verdict":"ok","part":"ears/wings","what":"Ears and wings move visibly and stay attached; no gaps."}
+],
+"summary":"Faults: Atlas (floating slivers by fists), Gloomoth (floating cyan cubes), Rocklobber (detached orange slivers), Skaddle (wings gapped and dislocated, stray bits). Unsure: Opal (barely visible), Sol (wing flare very wide), Sora (pearl pop not visible), Spookum (single panel), Snowbun (ear seam). Rest ok."}

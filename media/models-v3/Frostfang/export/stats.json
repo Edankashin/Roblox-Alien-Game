@@ -1,12 +1,12 @@
 {
  "alien": "Frostfang",
- "triangles": 3402,
- "quads": 1701,
+ "triangles": 3390,
+ "quads": 1695,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 255264,
+ "texels_used": 255136,
  "height_studs": 3.0,
  "cube_studs": 0.05882,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2614,
+   "triangles": 2602,
    "pivot": [
     0.0,
     0.0,
@@ -66,7 +66,7 @@
   "tuskR": {
    "triangles": 124,
    "pivot": [
-    0.4706,
+    0.3529,
     1.1765,
     -1.8235
    ]

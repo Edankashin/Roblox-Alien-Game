@@ -65,9 +65,53 @@ def pack(sizes, width):
     return pos, y + shelf + 1
 
 
+def adopt_islands(g):
+    # Body cubes that hang only on a moving part (the tip of a tail past the recipe's box, a drip under a wing, the underside of
+    # a fist) are cut off from the body once the part is its own mesh, and stayed behind in the air when the part moved (motion
+    # review 2026-12-09: slivers under Atlas's fists, Gloomoth's drips). Each such island joins the moving part it touches most.
+    # Islands touching no moving part are meant to float and stay with the body; the face plate takes nothing.
+    if len(g.parts) > 2:
+        from scipy import ndimage as ndi
+        part = g.part.copy()
+        lab, n = ndi.label((part == 1) & (g.v > 0))
+        movers = [pi for pi, pn in enumerate(g.parts) if pi > 1 and pn != "FacePlate"]
+        if n > 1:
+            sizes = ndi.sum(lab > 0, lab, range(1, n + 1))
+            main = 1 + int(np.argmax(sizes))
+            for c, sl in enumerate(ndi.find_objects(lab), 1):
+                if c == main:
+                    continue
+                sl = tuple(slice(max(0, k.start - 1), k.stop + 1) for k in sl)
+                m = lab[sl] == c
+                nb = part[sl][ndi.binary_dilation(m) & ~m]
+                nb = nb[np.isin(nb, movers)]
+                if len(nb):
+                    part[sl][m] = np.bincount(nb).argmax()
+        # The other way round: a crumb of a moving part that sits apart from the rest of it (under 3% of the part's main piece)
+        # and against the body or another part was swept in by the recipe's box (the edge of Atlas's feet was labelled arm and
+        # swung out with the fists). It joins what it touches. Bigger separate pieces (each tail, each quill) are meant.
+        for pi in movers:
+            m = part == pi
+            lab2, n2 = ndi.label(m)
+            if n2 < 2:
+                continue
+            sizes2 = ndi.sum(m, lab2, range(1, n2 + 1))
+            for c, sl in enumerate(ndi.find_objects(lab2), 1):
+                if sizes2[c - 1] >= 0.03 * sizes2.max():
+                    continue
+                sl = tuple(slice(max(0, k.start - 1), k.stop + 1) for k in sl)
+                mm = lab2[sl] == c
+                nb = part[sl][ndi.binary_dilation(mm) & ~mm]
+                nb = nb[(nb > 0) & (nb != pi)]
+                if len(nb):
+                    part[sl][mm] = np.bincount(nb).argmax()
+        g.part = part
+
+
 def export(alien, height=3.0, studio=None):
     mod = importlib.import_module(alien.lower())
     g = mod.build()
+    adopt_islands(g)
     rgb = (np.array(g.rgb) * (255 if np.max(g.rgb) <= 1.0 else 1)).round().astype(np.uint8)
     qs = shape_quads(g)
     fine, K = {}, 1  # recipe FINE: board pixels per cube face (hullpaint saved a K x K patch for every face that shows a board cell)
