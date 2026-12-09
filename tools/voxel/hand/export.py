@@ -254,10 +254,11 @@ def export(alien, height=3.0, studio=None):
         f.write(struct.pack("<I4s", len(js), b"JSON") + js)
         f.write(struct.pack("<I4s", len(binc), b"BIN\0") + binc)
     Image.fromarray(atlas).save(os.path.join(out, alien + "_atlas.png"))
-    if studio:  # a payload tools/studio/build_export_test.luau builds in the open place as an EditableMesh (no upload); parts are not separated in it
+    if studio:  # a payload tools/studio/build_export_test.luau builds in the open place as EditableMeshes (no upload), one mesh per part
         rows = used + 2
-        json.dump({"meta": {"z0": z0, "tall": tall, "cx": float(cx), "cy": float(cy), "used": min(rows, width), "width": width, "height": height, "fine": K},
-                   "quads": ",".join(str(v) for q, (px, py) in zip(qs, pos) for v in (*q[:7], px, py)),
+        json.dump({"meta": {"z0": z0, "tall": tall, "cx": float(cx), "cy": float(cy), "used": min(rows, width), "width": width, "height": height, "fine": K,
+                            "stride": 10, "parts": names, "pivots": {names[pi]: [round(float(x), 4) for x in pivot[pi]] for pi in range(1, len(g.parts))}},
+                   "quads": ",".join(str(v) for q, (px, py) in zip(qs, pos) for v in (*q[:7], px, py, q[7])),
                    "hex": atlas[:min(rows, width)].tobytes().hex()}, open(studio, "w"))
     stats = {"alien": alien, "triangles": tris, "quads": len(qs), "atlas": [width, width], "texels_used": area,
              "height_studs": height, "cube_studs": round(s, 5), "size_studs": [round(float(x), 3) for x in size], "parts": part_stats}
