@@ -36,6 +36,10 @@ local releasing: { [number]: boolean } = {}
 -- Players whose OnLoaded callbacks are still running. A save in that window must not stamp lastSeen: Economy's callback
 -- reads it to pay the time away, and an earlier callback (Monetization's pass checks) can yield before it runs.
 local settling: { [number]: boolean } = {}
+-- Saves in a row that found the key locked by another server. That only happens after this server's saves failed for longer
+-- than SessionLockSeconds and the player's data was loaded elsewhere: nothing more from this session can be written.
+local lostLock: { [number]: number } = {}
+local LOST_LOCK_SAVES_BEFORE_KICK = 2
 -- Plain callbacks, not a BindableEvent: they run synchronously, before the join payload is sent, on the
 -- live profile (a BindableEvent would hand them a copy and run after the client already has stale data).
 local loadedCallbacks: { (Player, Types.Profile) -> () } = {}
@@ -133,6 +137,17 @@ local function save(player: Player, releaseLock: boolean): boolean
 			warn(("[%s] non-finite numbers set to 0 in %s's profile: %s"):format(Config.WorkingTitle, player.Name, table.concat(scrubbed, ", ")))
 		end
 		return false
+	end
+	if written then
+		lostLock[player.UserId] = nil
+	elseif not releaseLock and not releasing[player.UserId] then
+		-- Another server owns the profile now. Playing on would lose everything from here, so end the session.
+		local count = (lostLock[player.UserId] or 0) + 1
+		lostLock[player.UserId] = count
+		if count >= LOST_LOCK_SAVES_BEFORE_KICK and player.Parent == Players then
+			warn(("[%s] %s's profile is locked by another server; ending this session"):format(Config.WorkingTitle, player.Name))
+			player:Kick(require(Shared.strings.en).ERR_LOCKED)
+		end
 	end
 	return written
 end
@@ -272,6 +287,7 @@ end
 
 local function onPlayerRemoving(player: Player)
 	release(player) -- runs the OnReleasing callbacks, then the leave save
+	lostLock[player.UserId] = nil
 	AlienSync.Forget(player)
 	Net.forget(player)
 end
