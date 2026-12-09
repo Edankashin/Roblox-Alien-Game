@@ -524,7 +524,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-09: Output half run in Studio by script (deltas at join, grant, growth, gap recovery: as designed; see the log). Left: the on-screen half of steps 2 to 6 (cards, seats, camp workers) and the security steps D1/D4/D6, which need a drawn window."
+   "next_action": "2026-12-09: server half run in Studio by script and passing: deltas (join, grant, growth, gap recovery), D4 launch and Star Chart refusals (InFlight, Busy, clear after the delay), D6 claims (once each, repeats and bad ids refused). Left, needing a drawn window: the cards, seats, camp workers, toasts and Reveal; also the heater on World 2, D1 by hand and D6's refused-alien path."
   },
   {
    "id": "T-QA-008",
