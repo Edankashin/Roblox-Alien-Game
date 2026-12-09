@@ -2131,14 +2131,26 @@ function Builder.isSilent(id: string): boolean
 	return id == "" or id == EMPTY_SOUND
 end
 
+-- Live 3D one-shots per asset id and the time of the last start (data/Sounds.Limits.Positional).
+local positionalActive: { [string]: number } = {}
+local positionalLastStart: { [string]: number } = {}
+
 -- Plays a one-shot by asset id as a 3D sound at `host` (a part; it follows the part): full volume within `minDistance` studs,
 -- fading out by `maxDistance`. It plays through the same UI group as playSound, so the player's Sounds level applies, and
 -- removes itself when it ends (at the latest after `maxSeconds`, for a sound that never loads). Answers whether it started
--- one; a placeholder id plays nothing.
+-- one; a placeholder id plays nothing, and a start that breaks the id's limit (too many copies sounding in the world, or too
+-- soon after the last) is dropped.
 function Builder.playSoundAt(id: string, host: BasePart, minDistance: number, maxDistance: number, maxSeconds: number): boolean
 	if Builder.isSilent(id) then
 		return false
 	end
+	local limit = Sounds.Limits.Positional
+	local now = os.clock()
+	if (positionalActive[id] or 0) >= limit.MaxInstances or now - (positionalLastStart[id] or -math.huge) < limit.MinGap then
+		return false
+	end
+	positionalLastStart[id] = now
+	positionalActive[id] = (positionalActive[id] or 0) + 1
 	local sound = Instance.new("Sound")
 	sound.Name = "Positional"
 	sound.SoundId = id
@@ -2147,6 +2159,10 @@ function Builder.playSoundAt(id: string, host: BasePart, minDistance: number, ma
 	sound.RollOffMaxDistance = maxDistance
 	sound.SoundGroup = soundGroup()
 	sound.Parent = host
+	-- Destroying fires once however the sound goes (it ended, Debris took it, or its host was removed), so the count is exact.
+	sound.Destroying:Once(function()
+		positionalActive[id] = math.max(0, (positionalActive[id] or 1) - 1)
+	end)
 	sound.Ended:Once(function()
 		sound:Destroy()
 	end)

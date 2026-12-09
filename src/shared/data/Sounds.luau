@@ -12,6 +12,9 @@ return {
 	-- breaks a limit is dropped. Keys without an override use Default.
 	Limits = {
 		Default = { MaxInstances = 2, MinGap = 0.05 },
+		-- 3D one-shots (Builder.playSoundAt: species sounds, Spectacle, the train chime), per asset id across every host, so a
+		-- crowd of one species or a burst of effects cannot stack one cue into a roar.
+		Positional = { MaxInstances = 4, MinGap = 0.08 },
 		Overrides = {
 			BarOpen = { MaxInstances = 1, MinGap = 0.2 },
 			CatchHit = { MaxInstances = 1, MinGap = 0.2 },
