@@ -37,6 +37,7 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Wave 1 result after two or three rounds each (coordinator's eye, no independent review): good Reindazzle; fair Skaddle (64 rows), Lanternewt (tail stands like a neck); poor Sparkfox, Fenripup, Panpipe (third round at 68 rows). Hand recipes added: Kettlepuff, Buzzlebee, Flapsicle, Capybubble (all read well). Wave 2 workers: Frostfang, Shimmerlynx, Snailbyte.
 - Generator since wave 1: `"inflate"` (pillowed volumes), `FILL`, `CRUMBS` (loose pieces under 8 cubes dropped), `batch.py --finish` (rebuild, export, preview, `media/models-v3/overview_export.jpg`).
 - Open limit: a volume has one width for all its rows; workers asked twice for a width that changes along a part (leaning ears, tapering bodies, curled tails in depth). Not built.
+- 2026-12-08 late: all 46 have a recipe pass and an export; `media/models-v3/overview_export.jpg` shows each board beside its game file. Coordinator's grading: 21 close, 16 recognisable but simplified, 9 not yet the board's creature (Fenripup, Gaiabloom, Gloomoth, Levi, Sora, Sparkfox, Thunderhog, Yuki, Zapfinch); list in the vault log of that day. Generator options added that day: inflate, span_to, FILL, CRUMBS, RINGS, painted parts (paint, keep, mix), STAMP, CALM.
 - No independent rubric review since Pebblet H7 (65 of 100).
 
 ## Next ready tasks
