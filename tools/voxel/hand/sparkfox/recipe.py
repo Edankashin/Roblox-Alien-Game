@@ -19,13 +19,6 @@ yellow = lambda r, g, b: r > 235 and g > 190 and b < 150
 orange = lambda r, g, b: r > 200 and 90 < g < 190 and b < 110
 face = lambda r, g, b: dark(r, g, b) or cyan(r, g, b) or (r > 235 and g > 235 and b > 235)
 VOLUMES = [
-    # ears: one per side, leaning outward, orange with a cyan-white inner volume on the face side
-    {"view": "front", "box": (0, 20, 0, 15), "span": (17, 24), "span_to": (8, 24), "inflate": 0.5, "paint": ORANGE},
-    {"view": "front", "box": (0, 20, 17, 33), "span": (17, 24), "span_to": (8, 24), "inflate": 0.5, "paint": ORANGE},
-    {"view": "front", "box": (2, 19, 0, 15), "span": (19, 22), "span_to": (9, 13), "test": cyan, "paint": CYAN},
-    {"view": "front", "box": (2, 19, 17, 33), "span": (19, 22), "span_to": (9, 13), "test": cyan, "paint": CYAN},
-    {"view": "front", "box": (4, 19, 0, 15), "span": (19, 20), "span_to": (9, 11), "test": white, "paint": WHITE},
-    {"view": "front", "box": (4, 19, 17, 33), "span": (19, 20), "span_to": (9, 11), "test": white, "paint": WHITE},
     # head, muzzle and cheeks, eyes and nose kept from the board
     {"view": "right", "box": (20, 36, 0, 25), "span": (6, 26), "inflate": 0.6, "inflate_reach": 3, "paint": ORANGE, "keep": face},
     {"view": "front", "box": (24, 33, 5, 27), "span": (0, 12), "test": face, "paint": ORANGE, "keep": face},   # eyes, shine
@@ -52,7 +45,17 @@ VOLUMES = [
     {"view": "right", "box": (19, 50, 26, 52), "span": (16, 29), "inflate": 1, "test": yellow, "paint": YELLOW},
     {"view": "right", "box": (19, 50, 26, 52), "span": (18, 27), "inflate": 1, "test": cyan, "paint": CYAN},
 ]
-STAMP = [("front", 18, 27, 2, 29)]
+CLEAR = [("front", 0, 16, 0, 33), ("right", 0, 18, 0, 30)]
+SPIKES = [
+    {"a": (8, 17, 19), "b": (1, 23, 0), "r": 7.0, "r_tip": 1.0, "colour": ORANGE},
+    {"a": (25, 17, 19), "b": (32, 23, 0), "r": 7.0, "r_tip": 1.0, "colour": ORANGE},
+    {"a": (8, 12, 19), "b": (2, 20, 3), "r": 4.0, "r_tip": 0.8, "colour": CYAN},
+    {"a": (25, 12, 19), "b": (31, 20, 3), "r": 4.0, "r_tip": 0.8, "colour": CYAN},
+    {"a": (8, 9, 19), "b": (5, 13, 10), "r": 2.0, "r_tip": 0.5, "colour": WHITE},
+    {"a": (25, 9, 19), "b": (28, 13, 10), "r": 2.0, "r_tip": 0.5, "colour": WHITE},
+    {"a": (16, 44, 28), "b": (16, 48, 12), "r": 4.0, "r_tip": 1.2, "colour": CYAN},
+]
+STAMP = [("front", 23, 33, 3, 29)]
 FINE = 4
 PAINT = False
 CALM = 0
