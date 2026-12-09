@@ -60,3 +60,18 @@ minutes played. Each line fires the call N times in the same instant and compare
 No reward or sale was paid more than once and nothing was created. No server script error.
 Not covered: two players acting on each other (waves, mail, visits), a purchase receipt replay (needs live products), and
 the save boundary (a claim, then a rejoin before the save), which needs a real data store.
+
+## Fourth run: the capture bar
+
+- `CaptureStart` on a spawn 86 studs away: TooFar. A second start while one is open: Busy.
+- `CaptureHit` with a wrong token: no answer value (nil). With the right token and a stamp that is NaN, 10 s ahead, or 5 s
+  back: Miss (the last ended the encounter, Fled). With a string for the stamp: nil.
+- Computed stamp (the known weakness, AQ-14): the start result gives the client the sweep's start time, speed and zone
+  centre, so a script works out the moment the bar crosses the centre, waits until that moment is inside the accepted window
+  and sends it. Result: Perfect on 82 of 82 catches, Mossbop (Common) and Sparkfox (Rare), one tap each.
+- Detection (D1): taps are judged in fixed blocks of 40 (`Config.SuspectPerfectWindow`), suspect at 97% Perfect or more. The
+  first block held 3 deliberate misses and passed unflagged at about 92%. The next block, all Perfect, logged
+  `analytics: event SuspectTiming value=100 window=40` and the warning "hit Perfect on 100% of their last 40 taps", once.
+  Nothing is refused, by decision D1. A script that misses 2 taps in every 40 stays under the line.
+
+This is a property of a timing game scored from a client stamp, not a bug in the handler; what to do about it is AQ-14.
