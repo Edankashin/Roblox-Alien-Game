@@ -166,4 +166,4 @@ not seen (no frame is drawn with the screen locked, and the sequence did not fin
 
 `UiOpened("Codex")` logs `event UiOpen value=1 screen=Codex` once. `"Nope"`, `42`, a table and no argument log nothing. Thirty
 `"Aliens"` opens half a second apart log 20 (the session cap). Twenty `"Gallery"` calls in one instant log 2 (the rate limit).
-No error. The client's own path (opening the Codex by tapping) was not exercised.
+No error. The client's path was then run through the same `UI/Screens` code with stand-in screens (a script cannot reach the game's own registry): opening the Codex logs once, opening it again while open logs nothing, opening the Ship (not a reported screen) logs nothing, and toggling the Codex open again logs once. Only the physical tap on the menu button is unseen.
