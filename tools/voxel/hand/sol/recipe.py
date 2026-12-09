@@ -24,13 +24,18 @@ def paint3(view, box, span, span_to=None, infl=0.5, mix=0.35):
 VOLUMES = []
 VOLUMES += paint3("right", (20, 34, 3, 35), (30, 43), infl=1)          # body
 VOLUMES += paint3("right", (13, 22, 3, 16), (32, 40), infl=1)          # neck
-VOLUMES += [{"view": "right", "box": (21, 30, 3, 14), "span": (31, 41), "inflate": 1, "paint": "#FFE070", "test": yellow, "mix": 0.3}]
-VOLUMES += paint3("right", (2, 14, 0, 26), (30, 42), infl=1)           # head
+VOLUMES += [{"view": "right", "box": (21, 28, 3, 11), "span": (34, 38), "inflate": 1, "paint": "#FFE070", "test": yellow, "mix": 0.3}]
+VOLUMES += [{"view": "right", "box": (2, 14, 0, 26), "span": (32, 40), "inflate": 1, "paint": RED, "mix": 0.35},
+            {"view": "right", "box": (0, 6, 8, 26), "span": (33, 39), "inflate": 0.5, "paint": "#FFD928", "test": yellow, "mix": 0.3}]
 VOLUMES += [{"view": "right", "box": (6, 10, 0, 6), "span": (34, 38), "paint": "#FFC820"}]  # beak
-VOLUMES += paint3("front", (3, 29, 0, 30), (9, 16), (11, 18), infl=0.3)   # left wing
-VOLUMES += paint3("front", (3, 29, 42, 72), (11, 18), (9, 16), infl=0.3)  # right wing
-VOLUMES += paint3("front", (29, 47, 14, 58), (20, 38), infl=0.5)       # tail fan
+VOLUMES += paint3("front", (3, 29, 0, 30), (8, 16), (10, 18), infl=0.3)   # left wing
+VOLUMES += paint3("front", (3, 29, 42, 72), (10, 18), (8, 16), infl=0.3)  # right wing
+VOLUMES += paint3("front", (29, 47, 14, 58), (24, 34), infl=0.5)       # tail fan
 SHAPES = [
+    {"c": (32.5, 7, 9), "r": (1.4, 1.8, 1.8), "p": 4, "paint": True, "colour": "#FFE020", "outside": True},
+    {"c": (39.5, 7, 9), "r": (1.4, 1.8, 1.8), "p": 4, "paint": True, "colour": "#FFE020", "outside": True},
+    {"c": (31.6, 6, 9), "r": (0.7, 0.9, 1.0), "p": 4, "paint": True, "colour": "#101010", "outside": True},
+    {"c": (40.4, 6, 9), "r": (0.7, 0.9, 1.0), "p": 4, "paint": True, "colour": "#101010", "outside": True},
     {"c": (33, 14, 33), "r": (1.8, 1.8, 3), "p": 4, "paint": True, "colour": "#FFD928", "outside": True},
     {"c": (40, 14, 33), "r": (1.8, 1.8, 3), "p": 4, "paint": True, "colour": "#FFD928", "outside": True},
 ]

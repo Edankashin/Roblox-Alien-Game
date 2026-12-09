@@ -1,0 +1,27 @@
+{
+ "alien": "Rocklobber",
+ "triangles": 1838,
+ "quads": 919,
+ "atlas": [
+  256,
+  256
+ ],
+ "texels_used": 11576,
+ "height_studs": 3.0,
+ "cube_studs": 0.075,
+ "size_studs": [
+  4.05,
+  3.0,
+  3.45
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1838,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
