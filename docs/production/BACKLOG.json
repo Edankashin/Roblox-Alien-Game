@@ -722,7 +722,7 @@
    "acceptance": "With /dupes and /complete in one session the reveal plays first then the celebration, neither lost.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Run in Studio with the flags on; use /dupes <id> [N]."
+   "next_action": "2026-12-09: by script with the flag on: the celebration plays alone (up 4.2 s) and does not start while a grant reveal is up (30 s watched). Owed: tap the reveal shut and see the celebration (or, after 20 s, its toast). /dupes opens no reveal; use SetStarterChoice then /buy StarterPack, or a real catch, then /celebrate."
   },
   {
    "id": "T-QA-011",
