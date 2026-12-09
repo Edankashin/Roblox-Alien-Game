@@ -326,15 +326,18 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "tools/voxel/hand/score.py"
    ],
    "acceptance": "score.py prints landmark error percent and a geometry-check pass/fail for Pebblet H7.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-09: worker writing tools/voxel/hand/geomcheck.py (normals, duplicate faces, closed volume, UVs, bounds, budget) and a report under docs/production/reviews/."
+   "artifacts": [
+    "tools/voxel/hand/geomcheck.py",
+    "docs/production/reviews/2026-12-09_geometry_check.md"
+   ],
+   "next_action": "2026-12-09: geomcheck.py (normals, duplicate faces, closed volume and ray test, UVs, bounds, budget) passes on all 46 exports. Landmark error not done: needs landmarks marked per board; left open."
   },
   {
    "id": "T-MODEL-009",
