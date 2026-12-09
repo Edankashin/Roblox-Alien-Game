@@ -333,3 +333,13 @@ Nothing is granted on either remote, so the worst a client can do is mark its ow
 | `StationOptimize` with alien states on, 12 seated, 8 s watched | no error line |
 
 Script time only, on private copies of the screen modules; none of it was seen on screen. One line did appear, `client: alien list gap (had delta 28, got 30); pulled the snapshot`: that is this test's own `GetProfile` pulls, each of which advances the server's delta number without the game's client hearing of it. The client recovered as designed.
+
+## 24. Assembly effect clean-up and the Shop's real-currency lines (T-QA-008, the scriptable half)
+
+| Check | Result |
+|---|---|
+| `/complete` on a fresh profile (five modules at once), `Workspace.ClientVfx` on the game's own client | peak 108 instances in the first 4 s, 0 at 4 s and at 7 s: nothing is left behind |
+| Shop as the pass owner (private copy of the screen, purchases pulled from the server) | 7 about-lines, each the price times 0.0124875 rounded to the cent: Starter Pack 199 "about $2.49"; Scanner Pulse x1 9 "$0.11"; Speed Burst x5 49 "$0.61"; Steady Hands x3 79 "$0.99"; Scrap Magnet x3 99 "$1.24"; Server Luck x2 249 "$3.11"; Server Luck x4 999 "$12.48". No about-line on any owned pass |
+| `/pass ExplorerPack off`, purchases pulled again | the Explorer Pack tile gains "about $4.98"; `/pass ExplorerPack` and it is gone again |
+
+Not covered: the look (one line, centred, nothing cut off at 667x375), and the tap targets. The three Spins tiles are not on the shelf at all: `data/Shop` marks them `offSale = true`, so step 3 of that test section has nothing to show until they go on sale. `docs/TESTING.md` lists 15 launch tiles; the Scanner Pulse tile (R$ 9) is newer than that list.
