@@ -48,9 +48,28 @@ def main_runs(row, limb=0.4):
 
 class Maps:
     """the four board cell maps laid into grid coordinates: occ[view][col, z], col[view][col, z, 3]; and the view column of a cube"""
-    def __init__(self, alien, n, pixels=(), clear=(), two_scale=0, fill=()):
+    def __init__(self, alien, n, pixels=(), clear=(), two_scale=0, fill=(), calm=0):
         ms = score._measure()
         self.cells = {v: ms["cells"](alien, v, n) for v in VIEWS}
+        if calm:  # CALM = n: the board's cells reduced to n colours shared by all views, and lone speckles (a cell with fewer than two like neighbours) take their neighbourhood's commonest colour. For boards whose fur, flame or wing patterns turn to confetti at cube size
+            from scipy.cluster.vq import kmeans2
+            allc = np.concatenate([c[o] for o, c in self.cells.values()]).astype(float)
+            cen, _ = kmeans2(allc, int(calm), minit="++", seed=1)
+            for v in VIEWS:
+                o, c = self.cells[v]
+                lab = ((c[..., None, :].astype(float) - cen[None, None]) ** 2).sum(-1).argmin(-1)
+                lab[~o] = -1
+                for _ in range(2):
+                    pl = np.pad(lab, 1, constant_values=-1); new = lab.copy()
+                    for r in range(lab.shape[0]):
+                        for k in range(lab.shape[1]):
+                            if lab[r, k] < 0:
+                                continue
+                            nb = pl[r:r + 3, k:k + 3].ravel(); nb = np.delete(nb, 4); nb = nb[nb >= 0]
+                            if len(nb) >= 3 and (nb == lab[r, k]).sum() < 2:
+                                new[r, k] = np.bincount(nb).argmax()
+                    lab = new
+                c[o] = cen[lab[o]]
         for (v, r, k, hx) in pixels:  # hand corrections to the board cells: (view, row, col, "#RRGGBB" or None to empty the cell)
             self.cells[v][0][r, k] = hx is not None
             if hx:
@@ -105,7 +124,7 @@ class Maps:
 def build(alien):
     rec = importlib.import_module(alien.lower() + ".recipe")
     n = rec.BLOCKS_TALL
-    mp = Maps(alien, n, getattr(rec, "PIXELS", ()), getattr(rec, "CLEAR", ()), getattr(rec, "TWO_SCALE", 0), getattr(rec, "FILL", ()))
+    mp = Maps(alien, n, getattr(rec, "PIXELS", ()), getattr(rec, "CLEAR", ()), getattr(rec, "TWO_SCALE", 0), getattr(rec, "FILL", ()), getattr(rec, "CALM", 0))
     nx, ny, nz = mp.nx, mp.ny, mp.nz
     X, Y, Z = np.meshgrid(np.arange(nx), np.arange(ny), np.arange(nz), indexing="ij")
     solid = np.zeros((nx, ny, nz), bool)
@@ -177,6 +196,7 @@ def build(alien):
     for vol in getattr(rec, "VOLUMES", []):
         view, (r0, r1, c0, c1), (d0, d1), test = vol["view"], vol["box"], vol["span"], vol.get("test")
         o, c = mp.cells[view]
+        vmask = np.zeros((nx, ny, nz), bool)
         infl = vol.get("inflate", 0)  # 0 = a slab of the full span everywhere; 1 = pillowed: full span in the middle of the part, thinning to one cube at its outline (tails, ears, limbs, torsos taper by themselves)
         if infl:
             from scipy import ndimage
@@ -210,7 +230,9 @@ def build(alien):
                 for dd in range(e0, e1 + 1):  # span is in cells of the view at right angles (right-view columns for front/back, front-view columns for right/left)
                     q = (col, M + dd, z) if view == "front" else (nx - 1 - col, M + dd, z) if view == "back" else (M + dd, col, z) if view == "right" else (M + dd, ny - 1 - col, z)
                     if 0 <= q[0] < nx and 0 <= q[1] < ny and (allowed[q] or vol.get("outside")):
-                        solid[q] = True
+                        solid[q] = True; vmask[q] = True
+        if vol.get("paint"):  # the whole part in one clean colour; "keep": test(r, g, b) leaves the board's cells that pass it (eyes, a badge)
+            fixed.append((vmask, [int(vol["paint"][i:i + 2], 16) for i in (1, 3, 5)], vol.get("keep")))
     ch = getattr(rec, "CHUNK", 0)  # the body is built of big blocks (ch cubes a side): snap the base to them, so the outline steps like the board's; relief stays fine
     if ch:
         for i in range(M % ch, nx - ch + 1, ch):
@@ -389,9 +411,17 @@ def build(alien):
                 med = np.median(src_c[near], axis=1)
                 ii = tp[a0:a0 + 400]
                 fcol[d, ii[:, 0], ii[:, 1], ii[:, 2]] = med; fhas[d, ii[:, 0], ii[:, 1], ii[:, 2]] = True
-    for m, rgbv in fixed:
+    for fx in fixed:
+        m, rgbv, kp = fx[0], fx[1], (fx[2] if len(fx) > 2 else None)
         sel = m & solid
-        colour[sel] = rgbv; painted[sel] = True; fhas[:, sel] = False
+        if kp:
+            kv = np.vectorize(lambda r, g, b: bool(kp(r, g, b)))
+            fk = fhas & kv(fcol[..., 0], fcol[..., 1], fcol[..., 2])  # faces showing a kept cell stay
+            sel_c = sel & ~kv(colour[..., 0], colour[..., 1], colour[..., 2])
+            colour[sel_c] = rgbv; painted[sel_c] = True
+            fhas[:, sel] &= fk[:, sel]
+        else:
+            colour[sel] = rgbv; painted[sel] = True; fhas[:, sel] = False
     # quantise
     gain, sat = getattr(rec, "TONE", (1.0, 1.0))  # the render lights the model again, so the board's baked shading can be lifted a little
     grey = colour.mean(-1, keepdims=True)

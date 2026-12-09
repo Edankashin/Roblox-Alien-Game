@@ -1,0 +1,27 @@
+{
+ "alien": "Thunderhog",
+ "triangles": 1228,
+ "quads": 614,
+ "atlas": [
+  128,
+  128
+ ],
+ "texels_used": 9248,
+ "height_studs": 3.0,
+ "cube_studs": 0.06818,
+ "size_studs": [
+  1.909,
+  3.0,
+  3.409
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1228,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

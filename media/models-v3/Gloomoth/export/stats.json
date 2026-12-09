@@ -1,0 +1,27 @@
+{
+ "alien": "Gloomoth",
+ "triangles": 1766,
+ "quads": 883,
+ "atlas": [
+  256,
+  256
+ ],
+ "texels_used": 11136,
+ "height_studs": 3.0,
+ "cube_studs": 0.06522,
+ "size_studs": [
+  4.174,
+  3.0,
+  1.957
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1766,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
