@@ -197,7 +197,7 @@ Key docs map: rules `CLAUDE.md` (and `AGENTS.md` for non-Claude agents); design 
 - Saves: one key per player, `UpdateAsync`, session locking, schema version with migrations.
 - One system per change. Name the instance path. Say where each script goes and why.
 - **Never edit scripts inside Studio**: Rojo overwrites them. Code lives in the repo; hand-placed dressing lives in the place file (`Workspace.Dressing`).
-- Before committing code: `./tools/analyze.sh` prints `analyze: clean`; also run `python3 -I tools/lint_data.py` (`data lint: clean`), `./tools/test.sh` (all pass), `./tools/lint.sh` (all lints and the Studio-queue freshness check; when TESTING or PRE_PRODUCTION change, regenerate with `python3 -I tools/studio_queue.py --write`). CI runs the same on every push.
+- Before committing code: `./tools/analyze.sh` prints `analyze: clean`; also run `python3 -I tools/lint_data.py` (`data lint: clean`), `./tools/test.sh` (all pass), `./tools/lint.sh` (all lints and the Studio-queue freshness check; when TESTING or PRE_PRODUCTION change, regenerate with `python3 -I tools/studio_queue.py --write`). CI runs the same on every push. `./tools/check.sh` runs all four in CI's order (added 2026-12-09, after CI sat red for days on the data lint that nobody ran locally); after a push, `gh run list --limit 1` shows whether CI agreed.
 - When a review corrects the look of something, update the UI Playbook in the same change.
 - Every tool mentioned gets a row in [[Tools-Status]] the same day; "adopt" is done only when the row says **in use**, verified.
 - Vault logging: every session appends a heading to `docs/vault/08-log/YYYY-MM-DD.md` (done, found, decided, left); lasting facts move to their topic note with a `[[link]]`; never secrets in the vault.
