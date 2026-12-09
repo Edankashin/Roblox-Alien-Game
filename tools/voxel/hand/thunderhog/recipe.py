@@ -47,3 +47,5 @@ SHAPES = [
 ]
 CLEAR = [("right", 40, 43, 0, 49), ("front", 40, 43, 0, 35)]
 FINE = 4
+PAINT = False
+CALM = 0

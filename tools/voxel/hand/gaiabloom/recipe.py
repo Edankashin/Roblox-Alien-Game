@@ -73,3 +73,5 @@ STAMP = [("front", 29, 47, 14, 32, lambda r, g, b: pinkS(r, g, b) or yellow(r, g
          ("front", 17, 25, 17, 28, lambda r, g, b: r + g + b < 300)]
 RINGS = [{"c": (23, 27, 7), "r": (9, 5), "dip": 85, "t": 0.7, "colour": "#F5D020"}]
 FINE = 4
+PAINT = False
+CALM = 0

@@ -38,3 +38,5 @@ def eyeball(fc, sgn):
             {"c": (fc + sgn * 1.2, 8, 29), "r": (1.5, 1.5, 1.5), "p": 2.6, "paint": True, "colour": "#3FE0F5", "outside": True}]
 SHAPES = eyeball(9, -1) + eyeball(33, 1)
 FINE = 4
+PAINT = False
+CALM = 0

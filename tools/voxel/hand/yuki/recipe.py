@@ -97,3 +97,5 @@ blob((40, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
 blob((22, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)   # bell earrings
 blob((44, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)
 FINE = 4
+PAINT = False
+CALM = 0
