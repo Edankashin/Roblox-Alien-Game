@@ -9,3 +9,8 @@ TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
 FINE = 4
+# moving parts, in 48-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "earR", "front": (0, 8), "right": (0, 45), "rows": (13, 31), "pivot": "centre"},   # the alien's right is the viewer's left
+    {"name": "earL", "front": (48, 58), "right": (0, 45), "rows": (13, 31), "pivot": "centre"},
+]

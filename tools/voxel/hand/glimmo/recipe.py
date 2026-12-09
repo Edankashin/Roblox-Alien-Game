@@ -21,3 +21,9 @@ SHAPES = [
     {"c": (19.5, 26.5, 8), "r": (3, 4.5, 2.8), "p": 4, "paint": True, "colour": "#FFFBE0", "outside": True},
     {"c": (34, 24.5, 19.5), "r": (3, 5, 6), "p": 2.8, "paint": True, "colour": "#E0E7FF", "outside": True},
 ]
+# moving parts, in 40-row cells: front columns, right columns (0 = the face side), rows. Later entries win overlaps (the bulb hangs inside the tendril's box).
+PARTS = [
+    {"name": "tendril", "front": (15, 24), "right": (6, 28), "rows": (0, 15), "pivot": "bottom"},
+    {"name": "bulb", "front": (11, 27), "right": (22, 34), "rows": (4, 14), "pivot": "top"},
+    {"name": "wingL", "front": (31, 40), "right": (20, 33), "rows": (13, 25), "pivot": "bottom"},   # the alien's left is the viewer's right
+]

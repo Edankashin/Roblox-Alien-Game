@@ -1,12 +1,12 @@
 {
  "alien": "Kenshi",
- "triangles": 3626,
- "quads": 1813,
+ "triangles": 3870,
+ "quads": 1935,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 788544,
+ "texels_used": 205552,
  "height_studs": 3.0,
  "cube_studs": 0.03448,
  "size_studs": [
@@ -16,11 +16,43 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 3626,
+   "triangles": 3156,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "legFR": {
+   "triangles": 168,
+   "pivot": [
+    1.1897,
+    0.8276,
+    -1.3448
+   ]
+  },
+  "legBR": {
+   "triangles": 172,
+   "pivot": [
+    1.1897,
+    0.8276,
+    1.1724
+   ]
+  },
+  "legFL": {
+   "triangles": 180,
+   "pivot": [
+    -1.2586,
+    0.8276,
+    -1.3448
+   ]
+  },
+  "legBL": {
+   "triangles": 194,
+   "pivot": [
+    -1.2586,
+    0.8276,
+    1.1724
    ]
   }
  }

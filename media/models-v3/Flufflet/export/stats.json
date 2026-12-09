@@ -1,12 +1,12 @@
 {
  "alien": "Flufflet",
- "triangles": 1900,
- "quads": 950,
+ "triangles": 2056,
+ "quads": 1028,
  "atlas": [
-  512,
-  512
+  1024,
+  1024
  ],
- "texels_used": 194944,
+ "texels_used": 242432,
  "height_studs": 3.0,
  "cube_studs": 0.0625,
  "size_studs": [
@@ -16,10 +16,26 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1900,
+   "triangles": 1466,
    "pivot": [
     0.0,
     0.0,
+    0.0
+   ]
+  },
+  "earR": {
+   "triangles": 346,
+   "pivot": [
+    1.4688,
+    1.5938,
+    -0.0625
+   ]
+  },
+  "earL": {
+   "triangles": 244,
+   "pivot": [
+    -1.5,
+    1.5938,
     0.0
    ]
   }

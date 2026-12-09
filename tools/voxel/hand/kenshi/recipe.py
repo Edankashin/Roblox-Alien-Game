@@ -116,3 +116,10 @@ STAMP = [
 ]
 FINE = 4
 SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks
+# moving parts, in 88-row cells: front columns, right columns (0 = the face side), rows.
+PARTS = [
+    {"name": "legFR", "front": (4, 28), "right": (3, 23), "rows": (64, 89), "pivot": "top"},   # the alien's right is the viewer's left
+    {"name": "legBR", "front": (4, 28), "right": (80, 98), "rows": (64, 89), "pivot": "top"},
+    {"name": "legFL", "front": (76, 100), "right": (3, 23), "rows": (64, 89), "pivot": "top"},
+    {"name": "legBL", "front": (76, 100), "right": (80, 98), "rows": (64, 89), "pivot": "top"},
+]

@@ -40,3 +40,13 @@ SPIKES = [
     {"a": (22, 50, 16), "b": (21, 58, 8), "r": 2.5, "r_tip": 0.7, "colour": "#a8c8ff", "colour_to": "#7ff0ff", "square": True},
 ]
 STAMP = [("front", 22, 38, 3, 38, lambda r, g, b: (r + g + b < 200) or (r > 200 and g < 160 and b > 120))]
+# moving parts, in 50-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "legFR", "front": (5, 18), "right": (10, 31), "rows": (45, 51), "pivot": "top"},   # the alien's right is the viewer's left
+    {"name": "legFL", "front": (25, 40), "right": (10, 31), "rows": (45, 51), "pivot": "top"},
+    {"name": "legBR", "front": (5, 18), "right": (36, 55), "rows": (45, 51), "pivot": "top"},
+    {"name": "legBL", "front": (25, 40), "right": (36, 55), "rows": (45, 51), "pivot": "top"},
+    {"name": "tailR", "front": (0, 42), "right": (57, 74), "rows": (31, 47), "pivot": "centre"},
+    {"name": "tuskR", "front": (8, 17), "right": (0, 9), "rows": (30, 47), "pivot": "top"},
+    {"name": "tuskL", "front": (22, 31), "right": (0, 9), "rows": (30, 47), "pivot": "top"},
+]

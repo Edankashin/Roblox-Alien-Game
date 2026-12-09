@@ -1,12 +1,12 @@
 {
  "alien": "Frostfang",
- "triangles": 2654,
- "quads": 1327,
+ "triangles": 3056,
+ "quads": 1528,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 217120,
+ "texels_used": 259872,
  "height_studs": 3.0,
  "cube_studs": 0.05882,
  "size_studs": [
@@ -16,11 +16,67 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2654,
+   "triangles": 2268,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "legFR": {
+   "triangles": 102,
+   "pivot": [
+    0.5588,
+    0.2941,
+    -0.8235
+   ]
+  },
+  "legFL": {
+   "triangles": 92,
+   "pivot": [
+    -0.5588,
+    0.2941,
+    -0.8235
+   ]
+  },
+  "legBR": {
+   "triangles": 78,
+   "pivot": [
+    0.5588,
+    0.2941,
+    0.5294
+   ]
+  },
+  "legBL": {
+   "triangles": 52,
+   "pivot": [
+    -0.5,
+    0.2941,
+    0.5294
+   ]
+  },
+  "tailR": {
+   "triangles": 196,
+   "pivot": [
+    0.0588,
+    0.6765,
+    1.6765
+   ]
+  },
+  "tuskR": {
+   "triangles": 124,
+   "pivot": [
+    0.4706,
+    1.1765,
+    -1.8235
+   ]
+  },
+  "tuskL": {
+   "triangles": 144,
+   "pivot": [
+    -0.2353,
+    1.1765,
+    -1.8235
    ]
   }
  }

@@ -18,3 +18,5 @@ RINGS = [_arc(190, 215, "#7A4CE8"), _arc(218, 232, "#F0B020", 1.0), _arc(235, 26
 iris = lambda r, g, b: b > 120 and r > 80 and g < 120 and r + g + b < 560
 RELIEF = [{"view": "front", "box": (7, 25, 3, 21), "test": iris, "amount": 1}]
 FINE = 4
+# moving parts, in 32-row cells: front columns, right columns (0 = the face side), rows. The two floating orbit fragments.
+PARTS = []  # the orbit ring cannot be boxed apart from the body (only 20 and 11 cubes came free); the ring needs a RINGS-built part

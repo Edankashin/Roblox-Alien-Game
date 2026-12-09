@@ -84,3 +84,15 @@ STAMP = [("front", 29, 47, 14, 32, lambda r, g, b: (r > 215 and g < 215 and b > 
 FINE = 4
 PAINT = False
 CALM = 0
+# moving parts, in 60-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "antlerR", "front": (0, 21), "right": (5, 31), "rows": (0, 16), "pivot": "bottom"},   # the alien's right is the viewer's left
+    {"name": "antlerL", "front": (25, 47), "right": (5, 31), "rows": (0, 16), "pivot": "bottom"},
+    {"name": "earR", "front": (4, 16), "right": (8, 22), "rows": (17, 25), "pivot": "bottom"},
+    {"name": "earL", "front": (30, 42), "right": (8, 22), "rows": (17, 25), "pivot": "bottom"},
+    {"name": "legFR", "front": (14, 22), "right": (0, 13), "rows": (47, 61), "pivot": "top"},
+    {"name": "legFL", "front": (23, 32), "right": (0, 13), "rows": (47, 61), "pivot": "top"},
+    {"name": "legBR", "front": (14, 22), "right": (27, 38), "rows": (47, 61), "pivot": "top"},
+    {"name": "legBL", "front": (23, 32), "right": (27, 38), "rows": (47, 61), "pivot": "top"},
+    {"name": "tail", "front": (0, 50), "right": (38, 48), "rows": (40, 52), "pivot": "top"},
+]

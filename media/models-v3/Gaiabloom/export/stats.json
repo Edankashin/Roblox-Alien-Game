@@ -1,12 +1,12 @@
 {
  "alien": "Gaiabloom",
- "triangles": 2740,
- "quads": 1370,
+ "triangles": 3072,
+ "quads": 1536,
  "atlas": [
   512,
   512
  ],
- "texels_used": 142944,
+ "texels_used": 166464,
  "height_studs": 3.0,
  "cube_studs": 0.04918,
  "size_studs": [
@@ -16,11 +16,83 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2740,
+   "triangles": 918,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "antlerR": {
+   "triangles": 756,
+   "pivot": [
+    0.5902,
+    2.1148,
+    -0.2459
+   ]
+  },
+  "antlerL": {
+   "triangles": 732,
+   "pivot": [
+    -0.6148,
+    2.1148,
+    -0.2459
+   ]
+  },
+  "earR": {
+   "triangles": 100,
+   "pivot": [
+    0.4672,
+    1.8197,
+    -0.4672
+   ]
+  },
+  "earL": {
+   "triangles": 66,
+   "pivot": [
+    -0.4918,
+    1.8689,
+    -0.4918
+   ]
+  },
+  "legFR": {
+   "triangles": 108,
+   "pivot": [
+    0.1721,
+    0.6393,
+    -0.7869
+   ]
+  },
+  "legFL": {
+   "triangles": 108,
+   "pivot": [
+    -0.1721,
+    0.6393,
+    -0.7869
+   ]
+  },
+  "legBR": {
+   "triangles": 92,
+   "pivot": [
+    0.1721,
+    0.6393,
+    0.418
+   ]
+  },
+  "legBL": {
+   "triangles": 112,
+   "pivot": [
+    -0.1721,
+    0.6393,
+    0.418
+   ]
+  },
+  "tail": {
+   "triangles": 80,
+   "pivot": [
+    -0.0,
+    0.9836,
+    0.8852
    ]
   }
  }
