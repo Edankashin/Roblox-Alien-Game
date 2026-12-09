@@ -11,10 +11,10 @@ TONE = (1.06, 1.15)
 CRUMBS = 0
 TRIM = [("front", 0, 43, 0, 57), ("right", 0, 43, 0, 46)]
 VOLUMES = [
-    {"view": "front", "box": (28, 36, 0, 19), "span": (1, 3), "span_to": (3, 5), "along": "cols", "outside": True},      # ring, front left
-    {"view": "front", "box": (32, 36, 20, 31), "span": (4, 6), "outside": True},      # ring, across the face
-    {"view": "front", "box": (24, 35, 32, 44), "span": (4, 6), "span_to": (20, 22), "along": "cols", "outside": True},   # ring, round the side
-    {"view": "front", "box": (9, 30, 45, 57), "span": (24, 26), "span_to": (38, 40), "along": "cols", "outside": True},   # ring, rising behind
+    {"view": "front", "box": (28, 36, 0, 19), "span": (2, 3), "span_to": (4, 5), "along": "cols", "outside": True},      # ring, front left
+    {"view": "front", "box": (32, 36, 20, 31), "span": (5, 6), "outside": True},      # ring, across the face
+    {"view": "front", "box": (24, 35, 32, 44), "span": (5, 6), "span_to": (21, 22), "along": "cols", "outside": True},   # ring, round the side
+    {"view": "front", "box": (9, 30, 45, 57), "span": (23, 24), "span_to": (38, 39), "along": "cols", "outside": True},   # ring, rising behind
     {"view": "front", "box": (0, 4, 30, 36), "span": (22, 25), "outside": True},       # gem stalk and top
 ]
 SHAPES = [

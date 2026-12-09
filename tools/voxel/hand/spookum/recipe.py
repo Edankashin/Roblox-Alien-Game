@@ -15,4 +15,4 @@ VOLUMES = [
     {"view": "front", "box": (14, 30, 0, 10), "span": (11, 17), "inflate": 1, "carve": False},      # wing, viewer's left
     {"view": "front", "box": (14, 30, 36, 45), "span": (11, 17), "inflate": 1, "carve": False},     # wing, viewer's right
 ]
-SHAPES = [{"c": (22, 13, 10), "r": (13, 11, 1.5), "p": 2.3, "outside": True}]   # hat brim disc
+SHAPES = [{"c": (22, 13, 10), "r": (12, 10, 0.8), "p": 2.3, "outside": True}]   # hat brim disc

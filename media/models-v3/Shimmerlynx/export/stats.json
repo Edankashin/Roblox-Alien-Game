@@ -1,22 +1,22 @@
 {
  "alien": "Shimmerlynx",
- "triangles": 5654,
- "quads": 2827,
+ "triangles": 2436,
+ "quads": 1218,
  "atlas": [
   256,
   256
  ],
- "texels_used": 21550,
+ "texels_used": 18856,
  "height_studs": 3.0,
- "cube_studs": 0.04762,
+ "cube_studs": 0.04839,
  "size_studs": [
-  2.381,
+  2.516,
   3.0,
-  3.476
+  3.581
  ],
  "parts": {
   "Body": {
-   "triangles": 5654,
+   "triangles": 2436,
    "pivot": [
     0.0,
     0.0,
