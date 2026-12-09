@@ -1,0 +1,27 @@
+{
+ "alien": "Flapsicle",
+ "triangles": 1580,
+ "quads": 790,
+ "atlas": [
+  256,
+  256
+ ],
+ "texels_used": 14224,
+ "height_studs": 3.0,
+ "cube_studs": 0.04545,
+ "size_studs": [
+  4.455,
+  3.0,
+  1.818
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1580,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

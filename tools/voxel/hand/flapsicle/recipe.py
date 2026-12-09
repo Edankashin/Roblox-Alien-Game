@@ -1,10 +1,17 @@
-"""Flapsicle recipe for hullpaint.py: first pass from batch.py (outline, big-block body, cell colours; no relief or volumes yet).
-Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 66 rows (pitch guess [(28, 0.141, 33.4), (32, 0.127, 29.2)])."""
+"""Flapsicle recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 66 rows.
+A boxy bat: the base keeps the body cube and the two feet; the tall ears and the spread wings are thin, so they are
+front-view volumes with a small depth, pillowed a little."""
 BLOCKS_TALL = 66
-ROUND = 2.8
+ROUND = 3.4
 CHUNK = 2
 SMOOTH = 1
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
+TRIM = [("front", 0, 33, 0, 99), ("front", 34, 59, 0, 32), ("front", 34, 59, 67, 99), ("right", 0, 32, 0, 39)]
+VOLUMES = [
+    {"view": "front", "box": (0, 33, 0, 99), "span": (13, 22), "inflate": 0.5, "carve": False},     # ears
+    {"view": "front", "box": (34, 58, 0, 33), "span": (17, 23), "inflate": 0.4, "carve": False},    # wing on the alien's right
+    {"view": "front", "box": (34, 58, 66, 99), "span": (17, 23), "inflate": 0.4, "carve": False},   # wing on the alien's left
+]

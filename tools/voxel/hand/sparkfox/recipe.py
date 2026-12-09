@@ -11,10 +11,16 @@ TRIM = [("front", 0, 59, 0, 33), ("right", 0, 59, 0, 52)]
 VOLUMES = [
     {"view": "front", "box": (0, 17, 0, 33), "span": (5, 26), "inflate": 0.6},        # ears: the side outline gives lean and depth
     {"view": "right", "box": (18, 34, 0, 25), "span": (6, 26), "inflate": 0.6, "inflate_reach": 4},       # head
-    {"view": "right", "box": (34, 50, 7, 28), "span": (10, 23), "inflate": 0.7},      # torso, narrower than the head
-    {"view": "right", "box": (19, 50, 26, 52), "span": (14, 31), "inflate": 1},     # tail: a round plume
-    {"view": "right", "box": (51, 59, 12, 22), "span": (8, 14)},      # front legs
-    {"view": "right", "box": (51, 59, 12, 22), "span": (17, 24)},
-    {"view": "right", "box": (51, 59, 23, 34), "span": (8, 14)},      # back legs
-    {"view": "right", "box": (51, 59, 23, 34), "span": (17, 24)},
+    {"view": "right", "box": (35, 52, 6, 36), "span": (9, 24), "inflate": 0.4},      # torso, narrower than the head
+    {"view": "right", "box": (19, 50, 26, 52), "span": (13, 31), "inflate": 1, "inflate_reach": 3},     # tail: a round plume
+    {"view": "right", "box": (51, 59, 12, 22), "span": (8, 13)},      # front legs
+    {"view": "right", "box": (51, 59, 12, 22), "span": (18, 24)},
+    {"view": "right", "box": (51, 59, 23, 34), "span": (8, 13)},      # back legs
+    {"view": "right", "box": (51, 59, 23, 34), "span": (18, 24)},
+]
+CLEAR = [("front", 50, 59, 15, 16), ("right", 55, 59, 22, 23), ("front", 54, 59, 14, 17)]
+RELIEF = [
+    {"view": "front", "box": (18, 27, 3, 30), "test": lambda r, g, b: b > 170 and r < 150, "amount": 2},   # eyes
+    {"view": "front", "box": (28, 40, 9, 24), "test": lambda r, g, b: b > 170 and r < 150, "amount": 2},   # chest gem
+    {"view": "front", "box": (24, 30, 3, 30), "test": lambda r, g, b: r > 225 and g > 215 and b > 200, "amount": 1},  # cheeks
 ]

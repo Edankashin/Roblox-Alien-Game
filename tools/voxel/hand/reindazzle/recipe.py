@@ -7,17 +7,17 @@ LINE_EVERY = 2
 TONE = (1.06, 1.15)
 TRIM = [("front", 0, 59, 0, 44), ("right", 0, 59, 0, 48)]
 VOLUMES = [
-    {"view": "right", "box": (15, 34, 8, 29), "span": (11, 33)},      # head
+    {"view": "right", "box": (16, 34, 8, 29), "span": (11, 33), "inflate": 0.4},      # head
     {"view": "right", "box": (25, 32, 0, 8), "span": (19, 24)},       # red nose
-    {"view": "front", "box": (17, 25, 0, 13), "span": (11, 18)},      # left ear, thin
-    {"view": "front", "box": (17, 25, 31, 44), "span": (11, 18)},     # right ear
-    {"view": "front", "box": (0, 14, 7, 37), "span": (21, 25), "outside": True},       # antlers
-    {"view": "right", "box": (35, 47, 6, 26), "span": (13, 31)},       # fluff collar
-    {"view": "right", "box": (36, 49, 18, 48), "span": (14, 30)},     # torso, narrower than the collar
-    {"view": "right", "box": (32, 36, 39, 48), "span": (15, 29)},     # tail puff
-    {"view": "right", "box": (50, 59, 16, 24), "span": (13, 20)},     # front legs
-    {"view": "right", "box": (50, 59, 16, 24), "span": (25, 32)},
-    {"view": "right", "box": (50, 59, 35, 43), "span": (13, 20)},     # back legs
-    {"view": "right", "box": (50, 59, 35, 43), "span": (25, 32)},
+    {"view": "front", "box": (17, 25, 0, 13), "span": (11, 18), "inflate": 0.5},      # left ear, thin
+    {"view": "front", "box": (17, 25, 31, 44), "span": (11, 18), "inflate": 0.5},     # right ear
+    {"view": "front", "box": (0, 16, 7, 37), "span": (21, 25), "outside": True},       # antlers
+    {"view": "right", "box": (35, 47, 6, 26), "span": (13, 31), "inflate": 1},       # fluff collar
+    {"view": "right", "box": (36, 49, 16, 48), "span": (12, 32), "inflate": 0.8},     # torso, narrower than the collar
+    {"view": "right", "box": (32, 36, 39, 48), "span": (15, 29), "inflate": 1},     # tail puff
+    {"view": "right", "box": (50, 59, 16, 24), "span": (12, 19), "inflate": 0.4},     # front legs
+    {"view": "right", "box": (50, 59, 16, 24), "span": (26, 33), "inflate": 0.4},
+    {"view": "right", "box": (50, 59, 35, 43), "span": (12, 19), "inflate": 0.4},     # back legs
+    {"view": "right", "box": (50, 59, 35, 43), "span": (26, 33), "inflate": 0.4},
 ]
 SHAPES = [{"c": (3, 13, 11), "r": (3.2, 3.2, 3), "p": 2.3}, {"c": (41, 13, 11), "r": (3.2, 3.2, 3), "p": 2.3}]   # snow-cloud puffs
