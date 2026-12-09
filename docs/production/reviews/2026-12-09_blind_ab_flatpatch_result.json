@@ -1,0 +1,232 @@
+{
+ "Atlas": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "crisper colours, less mottling"
+ },
+ "Bob": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "eye cleaner, B has speckles and yellow smear"
+ },
+ "Buzzlebee": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible difference"
+ },
+ "Capybubble": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "flatter faces, B blotchy"
+ },
+ "Chipmole": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "cleaner faces"
+ },
+ "Drippo": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "both similar"
+ },
+ "Emberchin": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "identical"
+ },
+ "Fenripup": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Flapsicle": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "eye frames cleaner"
+ },
+ "Flufflet": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Frostfang": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "face marks and ear clearer"
+ },
+ "Gaiabloom": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "emblem cleaner"
+ },
+ "Glimmo": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "smoother gradient, nicer eyes"
+ },
+ "Gloomoth": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "less noisy"
+ },
+ "Kenshi": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "face slightly more readable"
+ },
+ "Kettlepuff": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "cleaner lid, no specks"
+ },
+ "Kevin": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "eye and badge cleaner"
+ },
+ "Lanternewt": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "less blotchy head, bolder eyes"
+ },
+ "Levi": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "star marks more visible"
+ },
+ "Moop": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "flowers and eyes more readable"
+ },
+ "Nebulyn": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "star and eyes cleaner"
+ },
+ "Nobody": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Opal": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Otis": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Panpipe": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Pebblet": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "tongue and face cleaner, B smeared"
+ },
+ "Pengoo": {
+  "pick": "A",
+  "strength": "large",
+  "reason": "B blotchy and noisy, A clean"
+ },
+ "Puffpuff": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "mouth and cheeks readable"
+ },
+ "Radish": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Reindazzle": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "nose and face cleaner"
+ },
+ "Rocklobber": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Shellberg": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "B has specks and noise"
+ },
+ "Shimmerlynx": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Skaddle": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "wings cleaner"
+ },
+ "Snailbyte": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "pink mouth readable like reference"
+ },
+ "Snowbun": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "A has black specks"
+ },
+ "Sol": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "B speckled"
+ },
+ "Sora": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Sparkfox": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Spookum": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "orange closer to reference"
+ },
+ "Thunderhog": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Toastoad": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Twiglet": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "cleaner head and body"
+ },
+ "Wisplet": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Yuki": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ },
+ "Zapfinch": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "negligible"
+ }
+}
