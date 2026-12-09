@@ -25,6 +25,11 @@ def old_rows():
     return out
 
 
+def old_heights():
+    s = open(os.path.join(root, "src", "shared", "data", "Rigs.luau")).read()
+    return {m.group(1): float(m.group(2)) for m in re.finditer(r'^\t(\w+) = \{\n\t\theight = ([\d.]+)', s, flags=re.M)}
+
+
 def sockets(alien, height):
     """FX_Root, FX_Capture, FX_Work in studs (model space of export.py: Y up, -Z front, origin bottom centre), from the built grid:
     Root = the middle of the footprint (lowest two rows of cubes) on the ground, or under the body's centre when those cubes are far from it; Capture = the centre of mass of the body;
@@ -50,7 +55,7 @@ def sockets(alien, height):
 
 
 def main():
-    old = old_rows(); rows = {}; lines = ["# Rig parts on the hullpaint models", "", "Staging only; written by `tools/voxel/hand/rigrows.py`.", "",
+    old = old_rows(); heights = old_heights(); rows = {}; lines = ["# Rig parts on the hullpaint models", "", "Staging only; written by `tools/voxel/hand/rigrows.py`.", "",
                                             "| Alien | Height | Moving parts | Old-row names with no part |", "|---|---|---|---|"]
     lines[2] += " `rig_rows.json` also carries `sockets` per alien (FX_Root, FX_Capture, FX_Work in studs, model space), computed from the built grid."
     mdir = os.path.join(root, "media", "models-v3")
@@ -71,13 +76,15 @@ def main():
             parts.append({"name": nm, "pivot": info["pivot"], "triangles": info["triangles"], "clips": clips, "clips_from": src})
         missing = sorted(set(old.get(a, {})) - {p["name"] for p in parts})
         rows[a] = {"height": st["height_studs"], "triangles": st["triangles"], "parts": parts, "face": "FacePlate" in st["parts"], "old_names_without_part": missing,
-                   "sockets": sockets(a, st["height_studs"])}
+                   "sockets": sockets(a, st["height_studs"]),
+                   # the height the game's row gives this alien today; exports are all 3.0, so pivots and sockets scale by target / height on import
+                   "target_height": heights.get(a)}
         lines.append(f'| {a} | {st["height_studs"]} | {", ".join(p["name"] for p in parts) or "none"} | {", ".join(missing) or ("no old row" if a not in old else "")} |')
     json.dump(rows, open(os.path.join(mdir, "rig_rows.json"), "w"), indent=1)
     n = sum(len(r["parts"]) for r in rows.values()); none = [a for a, r in rows.items() if not r["parts"]]
     lines[3:3] = [f"{len(rows)} aliens, {n} moving parts; without any: {', '.join(none) or 'none'}.", ""]
     open(os.path.join(root, "docs", "production", "reviews", "rig_parts_table.md"), "w").write("\n".join(lines) + "\n")
-    print(len(rows), "aliens,", n, "parts; none:", none)
+    print(len(rows), "aliens,", n, "parts; none:", none, "; no height in Rigs.luau:", [a for a, r in rows.items() if r["target_height"] is None])
 
 
 if __name__ == "__main__":
