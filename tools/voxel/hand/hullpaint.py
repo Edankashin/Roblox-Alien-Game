@@ -182,7 +182,8 @@ def build(alien):
     for sp in getattr(rec, "SPIKES", []):  # a, b (front column, right column, row) base and tip; r base radius, r_tip tip radius (default 0.5); colour paints it, else the board shows
         pa = np.array([sp["a"][0] + M, sp["a"][1] + M, M + n - sp["a"][2]], float); pb = np.array([sp["b"][0] + M, sp["b"][1] + M, M + n - sp["b"][2]], float)
         ab = pb - pa; L2 = max(1e-6, float(ab @ ab))
-        P = np.stack([X + 0.5, Y + 0.5, Z + 0.5], -1) - pa
+        st = int(sp.get("step", getattr(rec, "SPIKE_STEP", 1)))  # "step": 2 builds the bar from blocks 2 cubes a side: chunky steps like the references' big voxels, at about a third of the triangles
+        P = np.stack([(X // st) * st + st / 2, (Y // st) * st + st / 2, (Z // st) * st + st / 2], -1) - pa
         t = np.clip((P @ ab) / L2, 0, 1)
         perp = P - t[..., None] * ab
         dist = np.abs(perp).max(-1) if sp.get("square") else np.linalg.norm(perp, axis=-1)  # "square": a square cross-section (blocky shards and feathers; flat sides cost far fewer triangles than round ones)

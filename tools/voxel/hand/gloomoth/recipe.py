@@ -2,7 +2,7 @@
 A moth of painted parts: head, collar, torso, legs, antennae, two swept-back wing plates with a few bold painted patches, tassels."""
 BLOCKS_TALL = 46
 CHUNK = 2
-CRUMBS = 6
+CRUMBS = 16
 CALM = 10
 SMOOTH = 1
 COLOURS = 72
@@ -26,8 +26,6 @@ def wing(c0, c1):
         {"view": "front", "box": (6, 36, c0, c1), "span": (26, 30), "span_to": (20, 25), "inflate": 0.5, "paint": "#3FD8F2", "test": cyan},
     ]
 VOLUMES = [
-    {"view": "front", "box": (0, 9, 17, 29), "span": (8, 15), "outside": True, "paint": "#C98AF0"},      # antenna left
-    {"view": "front", "box": (0, 9, 35, 46), "span": (8, 15), "outside": True, "paint": "#C98AF0"},      # antenna right
     {"view": "right", "box": (16, 36, 1, 21), "span": (22, 42), "inflate": 1, "paint": "#8A4FD8"},       # torso
     {"view": "right", "box": (16, 27, 1, 21), "span": (21, 43), "inflate": 1, "paint": "#F4EAFA"},       # collar
 ] + wing(0, 26) + wing(38, 63) + [
@@ -41,14 +39,23 @@ VOLUMES = [
     {"view": "right", "box": (43, 45, 17, 27), "span": (24, 30), "paint": "#7A3FD0"},
     {"view": "right", "box": (43, 45, 17, 27), "span": (34, 40), "paint": "#7A3FD0"},
 ]
-def tas(fc, rc, r0, h, col):
-    return {"c": (fc, rc, r0 + h / 2), "r": (1.9, 1.9, h / 2), "p": 2.6, "paint": True, "colour": col, "outside": True}
-SHAPES = [tas(4, 22, 31, 6, "#E87AD8"), tas(8, 22, 34, 6, "#4FD6F0"), tas(15, 22, 37, 7, "#E87AD8"),
-          tas(59, 22, 31, 6, "#E87AD8"), tas(54, 22, 33, 6, "#4FD6F0"), tas(49, 22, 37, 7, "#E87AD8")]
-SHAPES += [{"c": (28.5, 3, 13), "r": (1.8, 1.5, 2.2), "p": 2.6, "paint": True, "colour": "#1E8CF0", "outside": True},
-           {"c": (36.5, 3, 13), "r": (1.8, 1.5, 2.2), "p": 2.6, "paint": True, "colour": "#1E8CF0", "outside": True},
-           {"c": (28.5, 2, 13), "r": (0.9, 0.8, 1.2), "p": 2.6, "paint": True, "colour": "#1A1A5A", "outside": True},
-           {"c": (36.5, 2, 13), "r": (0.9, 0.8, 1.2), "p": 2.6, "paint": True, "colour": "#1A1A5A", "outside": True}]
+CLEAR = [("front", 0, 9, 17, 26), ("front", 0, 9, 39, 46)]
+SHAPES = []
+def crys(fc, r0, h, c1, c2):
+    return {"a": (fc, 24, r0), "b": (fc, 24, r0 + h), "r": 1.5, "r_tip": 0.3, "colour": c1, "colour_to": c2}
+SPIKES = [crys(4, 28, 9, "#E87AD8", "#4FD6F0"), crys(8, 29, 9, "#4FD6F0", "#E87AD8"), crys(15, 33, 9, "#E87AD8", "#4FD6F0"),
+          crys(59, 28, 9, "#E87AD8", "#4FD6F0"), crys(54, 31, 9, "#4FD6F0", "#E87AD8"), crys(49, 35, 9, "#E87AD8", "#4FD6F0")]
+def ant(sx):
+    f = lambda d: 32 + sx * d
+    out = [{"a": (f(-4), 9, 8), "b": (f(-12), 9, 0), "r": 0.8, "r_tip": 0.4, "colour": "#B070F0", "square": True}]
+    for k in range(3):
+        t = k / 3.0
+        bx, br = f(-5 - 2.5 * k), 6 - 2.2 * k
+        out.append({"a": (bx, 9, br), "b": (bx - sx * 1.5, 9, br - 3.5), "r": 0.55, "r_tip": 0.3, "colour": "#7FE0F5", "square": True})
+        out.append({"a": (bx, 9, br), "b": (bx + sx * 4, 9, br - 3), "r": 0.55, "r_tip": 0.3, "colour": "#7FE0F5", "square": True})
+    return out
+SPIKES += ant(-1) + ant(1)
+STAMP = [("front", 8, 17, 26, 39)]
 FINE = 4
 PAINT = False
 CALM = 0
