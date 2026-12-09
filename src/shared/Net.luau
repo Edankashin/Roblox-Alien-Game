@@ -21,6 +21,15 @@ local function folder(): Folder
 	return shared:WaitForChild(FOLDER_NAME) :: Folder
 end
 
+-- The server makes each remote when its service starts, and the services after Models wait about ten seconds for the
+-- models to load, so a client that asks at once would print "Infinite yield possible" for a remote that is on its way.
+-- Wait quietly first; only a remote still missing after that falls back to the plain wait, whose warning is then true.
+local QUIET_WAIT_SECONDS = 60
+
+local function waitForRemote(f: Folder, name: string): Instance
+	return f:WaitForChild(name, QUIET_WAIT_SECONDS) or f:WaitForChild(name)
+end
+
 function Net.event(name: string): RemoteEvent
 	local f = folder()
 	if RunService:IsServer() then
@@ -33,7 +42,7 @@ function Net.event(name: string): RemoteEvent
 		created.Parent = f
 		return created
 	end
-	return f:WaitForChild(name) :: RemoteEvent
+	return waitForRemote(f, name) :: RemoteEvent
 end
 
 function Net.func(name: string): RemoteFunction
@@ -48,7 +57,7 @@ function Net.func(name: string): RemoteFunction
 		created.Parent = f
 		return created
 	end
-	return f:WaitForChild(name) :: RemoteFunction
+	return waitForRemote(f, name) :: RemoteFunction
 end
 
 -- Server-side rate limiting: allow at most maxPerSecond calls per player per name.
