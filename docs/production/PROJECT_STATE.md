@@ -38,10 +38,11 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Generator since wave 1: `"inflate"` (pillowed volumes), `FILL`, `CRUMBS` (loose pieces under 8 cubes dropped), `batch.py --finish` (rebuild, export, preview, `media/models-v3/overview_export.jpg`).
 - Open limit: a volume has one width for all its rows; workers asked twice for a width that changes along a part (leaning ears, tapering bodies, curled tails in depth). Not built.
 - 2026-12-08 late: all 46 have a recipe pass and an export; `media/models-v3/overview_export.jpg` shows each board beside its game file. Coordinator's grading: 21 close, 16 recognisable but simplified, 9 not yet the board's creature (Fenripup, Gaiabloom, Gloomoth, Levi, Sora, Sparkfox, Thunderhog, Yuki, Zapfinch); list in the vault log of that day. Generator options added that day: inflate, span_to, FILL, CRUMBS, RINGS, painted parts (paint, keep, mix), STAMP, CALM.
-- No independent rubric review since Pebblet H7 (65 of 100).
+- Independent review 1 (`docs/production/reviews/2026-12-08_models_independent.md`): 8 pass, 18 fix, 20 redo, 42 of them scored from the overview only. After it: `FINE = 4` (board pixels per cube face in the export texture, no extra triangles) switched on in all 46 and everything rebuilt; six painted aliens run with `PAINT = False`. Review 2 (every model opened at full size) writes `docs/production/reviews/2026-12-08_models_independent_2.md`.
+- Known open: pose and proportions of long-bodied and four-legged Legendaries; five models over 4,000 triangles (Panpipe 5,100, Snailbyte 4,834, Opal 4,278, Zapfinch 4,116, Pebblet 4,102); twenty models use a 1024 texture (memory check wanted); `tools/studio/build_export_test.luau` multiplies the atlas by 4 and must not do that for 512 and 1024 atlases.
 
 ## Next ready tasks
-1. Review wave 2 and the sixteen round aliens in `overview_export.jpg`; build the per-row width; then recipes for Atlas, Emberchin, Gaiabloom, Gloomoth, Kenshi, Levi, Opal, Radish, Sol, Sora, Thunderhog, Wisplet, Yuki, and second passes on Sparkfox, Fenripup, Panpipe, Zapfinch.
+1. Act on review 2: fix rounds for FIX models, a different body layout for the REDO ones; trim the five over-cap models; see one FINE model in Studio.
 2. One independent rubric review of the best five.
 3. PARTS for each alien from its Rigs.luau row; rewrite Rigs pivots from `export/stats.json`; FBX and `assets/models` layout only after the owner approves replacing the current models.
 4. Thirty models on screen in Studio for a frame-time number; owner agrees the triangle cap (AQ-2).
