@@ -188,7 +188,14 @@ def build(alien):
         allowed = allowed | m
         solid |= m
         if sp.get("colour"):
-            fixed.append((m, [int(sp["colour"][i:i + 2], 16) for i in (1, 3, 5)]))
+            c0_ = np.array([int(sp["colour"][i:i + 2], 16) for i in (1, 3, 5)], float)
+            if sp.get("colour_to"):  # the colour runs from "colour" at the base to "colour_to" at the tip, in five steps
+                c1_ = np.array([int(sp["colour_to"][i:i + 2], 16) for i in (1, 3, 5)], float)
+                for bi in range(5):
+                    band = m & (t >= bi / 5) & ((t < (bi + 1) / 5) | (bi == 4))
+                    fixed.append((band, [int(v) for v in c0_ + (c1_ - c0_) * bi / 4]))
+            else:
+                fixed.append((m, [int(v) for v in c0_]))
     # 1a2. rings: an orbit band no outline can give (the board shows it edge-on or cut). Built whole, in one colour.
     for rg in getattr(rec, "RINGS", []):  # c (front column, right column, row), r (radius across, radius in depth), tilt (degrees: the alien's left side of the ring rises), t (half thickness in cubes), colour, arc (start, end degrees; 0 = alien's right... 90 = front)
         from scipy import ndimage
