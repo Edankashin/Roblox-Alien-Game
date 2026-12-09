@@ -41,6 +41,7 @@ TAIL = [
     {"c": (23, 12, 35), "r": (2.6, 2.6, 2.2), "p": 2.0, "paint": True, "colour": PURPLE},
 ]
 SHAPES += TAIL
+SHAPES += [{"c": (18, 9, 11.0), "r": (3.2, 3.0, 3.6), "p": 4.0, "outside": True, "paint": True, "colour": "#3FB82E", "colour_to": "#6BD43C"}]   # green pumpkin stem
 orange = lambda r, g, b: r > 200 and g < 210 and b < 140
 FILL = [("front", 14, 30, 0, 9, "#B58CF0", orange), ("back", 14, 30, 36, 45, "#B58CF0", orange),
         ("right", 14, 30, 6, 29, "#B58CF0", lambda r, g, b: r > 200 and g < 120 and b < 90), ("left", 14, 30, 0, 23, "#B58CF0", lambda r, g, b: r > 200 and g < 120 and b < 90),

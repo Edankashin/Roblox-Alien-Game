@@ -40,6 +40,8 @@ VOLUMES = [
     {"view": "front", "box": (16, 38, 0, 18), "span": (0, 15), "inflate": 1, "paint": ROCKD, "mix": 0.55, "test": greyd},
     {"view": "front", "box": (16, 38, 43, 61), "span": (0, 15), "inflate": 1, "paint": ROCKD, "mix": 0.55, "test": greyd},
 ]
+SHAPES = [{"c": (c, 9, 38.5), "r": (3.2, 3.2, 4.2), "p": 4.0, "outside": True, "paint": True, "colour": "#F28A1C", "colour_to": "#E07A10"}   # thick walking legs under the body
+          for c in (19, 28, 36, 57)]
 STAMP = [("front", 19, 31, 22, 40, face)]
 FILL = [("front", 19, 33, 21, 41, ORG, moss)]
 FINE = 4

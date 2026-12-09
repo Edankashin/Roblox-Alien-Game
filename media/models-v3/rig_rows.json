@@ -2441,14 +2441,14 @@
  },
  "Rocklobber": {
   "height": 3.0,
-  "triangles": 2014,
+  "triangles": 2190,
   "parts": [
    {
     "name": "clawR",
     "pivot": [
-     1.5375,
-     1.725,
-     -1.0125
+     1.4659,
+     1.8409,
+     -0.9205
     ],
     "triangles": 246,
     "clips": [
@@ -2472,11 +2472,11 @@
    {
     "name": "clawL",
     "pivot": [
-     -1.575,
-     1.725,
-     -1.0125
+     -1.4318,
+     1.8409,
+     -0.9205
     ],
-    "triangles": 196,
+    "triangles": 214,
     "clips": [
      {
       "kind": "flap",
@@ -3121,7 +3121,7 @@
  },
  "Spookum": {
   "height": 3.0,
-  "triangles": 1172,
+  "triangles": 1178,
   "parts": [
    {
     "name": "armR",

@@ -1,0 +1,143 @@
+{
+ "key": {
+  "Thunderhog": {
+   "A": "old",
+   "B": "new"
+  },
+  "Sparkfox": {
+   "A": "old",
+   "B": "new"
+  },
+  "Snowbun": {
+   "A": "new",
+   "B": "old"
+  },
+  "Sol": {
+   "A": "old",
+   "B": "new"
+  },
+  "Zapfinch": {
+   "A": "new",
+   "B": "old"
+  },
+  "Spookum": {
+   "A": "new",
+   "B": "old"
+  },
+  "Rocklobber": {
+   "A": "new",
+   "B": "old"
+  }
+ },
+ "judge1": {
+  "Rocklobber": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's face has larger dark eyes with highlights closer to the reference; the models are otherwise near identical."
+  },
+  "Snowbun": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both show the same ears, face, cheeks and body with no meaningful difference."
+  },
+  "Sol": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both are visually identical in shape, wings, colours and tail."
+  },
+  "Sparkfox": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both have the same ears, tail, chest gem and colours with no meaningful difference."
+  },
+  "Spookum": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has the green pumpkin stem under the hat as in the reference, while B lacks it."
+  },
+  "Thunderhog": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "B adds an orange patch on the mane that the reference does not have; A keeps the blue and yellow mane."
+  },
+  "Zapfinch": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both are the same peacock-bird with matching tail, face and legs."
+  }
+ },
+ "judge2": {
+  "Rocklobber": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A shows more of the orange legs and orange body trim like the reference, while B's legs and orange accents are less visible."
+  },
+  "Snowbun": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both render the same ears, face, cheeks and tail with no meaningful difference."
+  },
+  "Sol": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both have near-identical wings, head and tail fan with only trivial colour variation."
+  },
+  "Sparkfox": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Ears, face, chest gem and tail are essentially identical in both."
+  },
+  "Spookum": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A includes the green pumpkin stem under the hat as in the reference, which B lacks."
+  },
+  "Thunderhog": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "B adds orange patches on the mane and flank that the blue and yellow reference does not have, while A stays closer in colour."
+  },
+  "Zapfinch": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both reproduce the head, plumage fan and feet identically."
+  }
+ },
+ "judge3": {
+  "Rocklobber": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a lower, flatter body with smaller leg blocks, closer to the reference's thin legs under a wide body."
+  },
+  "Snowbun": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows a more solid white fluffy tail like the reference, while A's tail is faint."
+  },
+  "Sol": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both are nearly identical, with only minor yellow tint differences in wings and tail."
+  },
+  "Sparkfox": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both have the same ears, face and body, and the tail colour differences are small and offsetting."
+  },
+  "Spookum": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has the green pumpkin stem under the hat that the reference shows, and B lacks it."
+  },
+  "Thunderhog": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's mane is blue and yellow like the reference, while B adds an orange patch the reference lacks."
+  },
+  "Zapfinch": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "The two are visually indistinguishable in shape, parts and colour."
+  }
+ }
+}

@@ -1,12 +1,12 @@
 {
  "alien": "Spookum",
- "triangles": 1172,
- "quads": 586,
+ "triangles": 1178,
+ "quads": 589,
  "atlas": [
   512,
   512
  ],
- "texels_used": 90304,
+ "texels_used": 90688,
  "height_studs": 3.0,
  "cube_studs": 0.08824,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 964,
+   "triangles": 970,
    "pivot": [
     0.0,
     0.0,
