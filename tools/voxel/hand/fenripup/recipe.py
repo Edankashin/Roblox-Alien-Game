@@ -29,12 +29,10 @@ VOLUMES = [
     {"view": "right", "box": (42, 47, 56, 76), "span": (21, 27), "span_to": (22, 28), "along": "cols", "outside": True, "paint": "#3A2F8A"},   # tail root
     {"view": "right", "box": (30, 43, 62, 76), "span": (22, 28), "span_to": (24, 29), "outside": True, "paint": "#3A2F8A"},   # tail rises
     {"view": "right", "box": (28, 37, 58, 70), "span": (24, 28), "span_to": (23, 27), "along": "cols", "outside": True, "paint": "#4A3FA8"},   # hook end
-    {"view": "right", "box": (24, 50, 6, 36), "span": (14, 33), "inflate": 1, "inflate_reach": 7, "paint": "#E4DEF8", "mix": 0.85, "keep": gold},   # calm chest and ruff base
-    {"view": "right", "box": (16, 36, 8, 40), "span": (13, 34), "inflate": 1, "inflate_reach": 5, "paint": "#8CCBF0", "test": lblue, "mix": 0.8},   # ruff: blue top layer
-    {"view": "right", "box": (24, 47, 6, 36), "span": (14, 33), "inflate": 1, "inflate_reach": 6, "paint": "#EFEAFF", "test": white, "mix": 0.8, "keep": gold},   # white middle
+    {"view": "right", "box": (16, 36, 8, 40), "span": (13, 34), "inflate": 1, "inflate_reach": 5, "paint": "#8CCBF0", "test": lblue},   # ruff: blue top layer
+    {"view": "right", "box": (24, 47, 6, 36), "span": (12, 35), "inflate": 1, "inflate_reach": 5, "paint": "#EFEAFF", "test": white, "keep": gold},   # white middle
     {"view": "right", "box": (39, 48, 10, 28), "span": (14, 33), "inflate": 1, "inflate_reach": 4, "paint": "#D8D0F5", "test": white, "keep": gold},  # chest step
     {"view": "right", "box": (6, 31, 6, 32), "span": (17, 30), "inflate": 1, "inflate_reach": 4, "paint": "#4A3AA0", "keep": face},      # head
-    {"view": "front", "box": (3, 14, 12, 36), "span": (17, 30), "inflate": 1, "inflate_reach": 3, "paint": "#4A3AA0", "mix": 0.8, "keep": face},   # calm head top
     {"view": "right", "box": (21, 31, 0, 13), "span": (21, 26), "inflate": 0.6, "paint": "#F2EEFF", "keep": dark},                      # narrow snout
 ]
 SHAPES = []
@@ -51,7 +49,7 @@ STAMP = [("front", 9, 28, 14, 34, lambda r, g, b: (r > 200 and g > 120 and b < 1
 FINE = 4
 PAINT = False
 CALM = 0
-# moving parts: front columns, right columns (0 = the face side), rows
+
 PARTS = [
     {"name": "earR", "front": (14, 21), "right": (20, 34), "rows": (5, 9), "pivot": "bottom"},   # the alien's right is the viewer's left
     {"name": "earL", "front": (27, 34), "right": (20, 34), "rows": (5, 9), "pivot": "bottom"},

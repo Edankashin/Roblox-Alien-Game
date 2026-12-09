@@ -1,7 +1,7 @@
 # Rig parts on the hullpaint models
 
 Staging only; written by `tools/voxel/hand/rigrows.py`.
-46 aliens, 163 moving parts; without any: Kevin, Levi.
+46 aliens, 158 moving parts; without any: Kevin, Levi, Yuki.
 
 
 | Alien | Height | Moving parts | Old-row names with no part |
@@ -34,7 +34,7 @@ Staging only; written by `tools/voxel/hand/rigrows.py`.
 | Pebblet | 3.0 | legFR, legFL, legBR, legBL, cairn | cairnR, legL, legR |
 | Pengoo | 3.0 | wingR, wingL, legR, legL | pack, tuft |
 | Puffpuff | 3.0 | stem | floatR, leafL, leafR, seeds |
-| Radish | 3.0 | halo, pendant, legR, legL | aura, flame, frondL, frondR, gem, sunstone, wingL, wingR |
+| Radish | 3.0 | halo, legR, legL, pendant | aura, flame, frondL, frondR, gem, sunstone, wingL, wingR |
 | Reindazzle | 3.0 | chimeR, chimeL, earR, earL, noseL, tail | lanterns |
 | Rocklobber | 3.0 | clawR, clawL | antennaR, geodeL, legL, legR, trophies |
 | Shellberg | 3.0 | footR, footL | dripL, flagL, flags, shardsR, tail |
@@ -50,5 +50,5 @@ Staging only; written by `tools/voxel/hand/rigrows.py`.
 | Toastoad | 3.0 | legFR, legFL, legBR, legBL | belly, bumpL, bumpR, pebbleR, stoneL |
 | Twiglet | 3.0 | antennaR, antennaL, legFR, legFL, legBR, legBL, tail | antenna, hat, twig |
 | Wisplet | 3.0 | floatR, floatL, tipR | glass, halo, tongueL |
-| Yuki | 3.0 | legFR, legFL, legBR, legBL, tails | no old row |
+| Yuki | 3.0 | none | no old row |
 | Zapfinch | 3.0 | legR, legL, wingR, wingL, tail | arc, bolts, crestL, crestR |

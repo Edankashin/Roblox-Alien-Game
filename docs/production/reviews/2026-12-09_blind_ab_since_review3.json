@@ -1,0 +1,297 @@
+{
+ "key": {
+  "Atlas": {
+   "A": "new",
+   "B": "old"
+  },
+  "Capybubble": {
+   "A": "old",
+   "B": "new"
+  },
+  "Emberchin": {
+   "A": "old",
+   "B": "new"
+  },
+  "Fenripup": {
+   "A": "old",
+   "B": "new"
+  },
+  "Flufflet": {
+   "A": "old",
+   "B": "new"
+  },
+  "Frostfang": {
+   "A": "old",
+   "B": "new"
+  },
+  "Glimmo": {
+   "A": "old",
+   "B": "new"
+  },
+  "Kenshi": {
+   "A": "new",
+   "B": "old"
+  },
+  "Kevin": {
+   "A": "new",
+   "B": "old"
+  },
+  "Moop": {
+   "A": "new",
+   "B": "old"
+  },
+  "Nobody": {
+   "A": "new",
+   "B": "old"
+  },
+  "Pebblet": {
+   "A": "old",
+   "B": "new"
+  },
+  "Radish": {
+   "A": "new",
+   "B": "old"
+  },
+  "Shimmerlynx": {
+   "A": "old",
+   "B": "new"
+  },
+  "Skaddle": {
+   "A": "new",
+   "B": "old"
+  },
+  "Snailbyte": {
+   "A": "old",
+   "B": "new"
+  },
+  "Snowbun": {
+   "A": "old",
+   "B": "new"
+  },
+  "Sol": {
+   "A": "old",
+   "B": "new"
+  },
+  "Sora": {
+   "A": "old",
+   "B": "new"
+  },
+  "Thunderhog": {
+   "A": "old",
+   "B": "new"
+  },
+  "Toastoad": {
+   "A": "old",
+   "B": "new"
+  },
+  "Twiglet": {
+   "A": "new",
+   "B": "old"
+  },
+  "Yuki": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Atlas": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps more green moss tufts and floating purple orbs like the reference."
+  },
+  "Capybubble": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has cleaner separate dark legs while B's legs merge into a messy mass."
+  },
+  "Emberchin": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has the chunky red/orange flame crown and thick side spikes, B's are thin and sparse."
+  },
+  "Fenripup": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A shows more of the gold chain and ruff detail with a less blocky white muzzle."
+  },
+  "Flufflet": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a cleaner white face and red scarf block, though A's snowflake reads a bit better."
+  },
+  "Frostfang": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B has the crystal mane, tusks and ice paws of the reference while A has bare spikes and blank blue block feet."
+  },
+  "Glimmo": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's coin and wing are shaped closer to the reference."
+  },
+  "Kenshi": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's golden wings match the reference gold-edged wings better than B's pale cream."
+  },
+  "Kevin": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps the large orbiting rings like the reference while B's ring is truncated."
+  },
+  "Moop": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A shows the white flower and leaf sprout more clearly."
+  },
+  "Nobody": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has cleaner dark hood and a readable gold band, B is noisy."
+  },
+  "Pebblet": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has the open mouth and tongue and a taller rock stack closer to the reference."
+  },
+  "Radish": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the star medallion and closed-eye smile with root feet like the reference."
+  },
+  "Shimmerlynx": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has dark cat ears like the reference while A lacks ears."
+  },
+  "Skaddle": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has cleaner scarf and face with a smaller beak closer to the reference."
+  },
+  "Snailbyte": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B includes the antenna light on top of the shell that the reference has."
+  },
+  "Snowbun": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has visible feet like the reference while A's feet are missing."
+  },
+  "Sol": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has fuller tail plumage and golden chest while B has a translucent tail and odd yellow stripe."
+  },
+  "Sora": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B includes the cloud base from the reference that A lacks."
+  },
+  "Thunderhog": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has a cleaner head with snout while B adds an extra block on top of the head."
+  },
+  "Toastoad": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's bright green feet match the reference better than A's dark feet."
+  },
+  "Twiglet": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's leaf has segmented vein texture closer to the reference while B's is a smooth blob."
+  },
+  "Yuki": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has cleaner standing legs with red paws while B's legs are messy."
+  }
+ },
+ "judge2_contested": {
+  "Capybubble": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has cleaner dark-brown block legs and a rounder muzzle closer to the reference."
+  },
+  "Emberchin": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has chunkier flame crown and thick side spikes in orange and red like the reference, while B's are thin."
+  },
+  "Fenripup": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps more of the gold chain and the chest fur, and its muzzle is less boxy."
+  },
+  "Pebblet": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both show the eye, tongue, moss, stacked stones and mossy feet about equally well."
+  },
+  "Radish": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B has the star medallion, closed-eye face and dangling root tendrils below, where A has stubby legs the reference lacks."
+  },
+  "Sol": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the long trailing tail plumes of the reference, though its yellow chest strip is odd."
+  },
+  "Thunderhog": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the armored head with crest and brow detail, while A's head is plain."
+  },
+  "Yuki": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has white tails with red tips and red feet on a clean fox build; B's tails are mostly red and its legs are messy."
+  }
+ },
+ "judge3_contested": {
+  "Capybubble": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's dark legs sit under the body like the reference, while A's feet splay out wide."
+  },
+  "Emberchin": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's chunky red-orange flame crown and thick side spikes match the reference's dense spiky mass better than B's thin spikes."
+  },
+  "Fenripup": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both share the same head, chain and body shape with only minor texture differences."
+  },
+  "Pebblet": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both show the same stacked rocks, moss, eye and tongue with no meaningful fidelity difference."
+  },
+  "Radish": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's star medallion and hanging root legs match the reference, though its body is smaller; A has wrong pink stub legs and a plain medallion."
+  },
+  "Sol": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a long trailing tail and yellow chest stripe closer to the reference's long tail feathers, while A's tail is short and bunched."
+  },
+  "Thunderhog": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B has a detailed armored head with blue brow, ears and tusks like the reference, whereas A's head is flat and plain."
+  },
+  "Yuki": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's cleaner fox legs, slim neck and white tails with red tips follow the reference better than B's messy legs and bulky yellow bell."
+  }
+ }
+}

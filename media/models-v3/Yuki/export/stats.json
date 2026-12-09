@@ -1,66 +1,26 @@
 {
  "alien": "Yuki",
- "triangles": 3990,
- "quads": 1995,
+ "triangles": 3938,
+ "quads": 1969,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 307328,
+ "texels_used": 279040,
  "height_studs": 3.0,
- "cube_studs": 0.05357,
+ "cube_studs": 0.05172,
  "size_studs": [
-  3.536,
   3.0,
-  5.036
+  3.0,
+  4.759
  ],
  "parts": {
   "Body": {
-   "triangles": 1882,
+   "triangles": 3938,
    "pivot": [
     0.0,
     0.0,
     0.0
-   ]
-  },
-  "legFR": {
-   "triangles": 84,
-   "pivot": [
-    0.3214,
-    0.5357,
-    -1.125
-   ]
-  },
-  "legFL": {
-   "triangles": 98,
-   "pivot": [
-    -0.4286,
-    0.5357,
-    -1.125
-   ]
-  },
-  "legBR": {
-   "triangles": 90,
-   "pivot": [
-    0.3214,
-    0.5357,
-    0.2679
-   ]
-  },
-  "legBL": {
-   "triangles": 106,
-   "pivot": [
-    -0.4286,
-    0.5357,
-    0.2679
-   ]
-  },
-  "tails": {
-   "triangles": 1730,
-   "pivot": [
-    -0.0,
-    0.4286,
-    1.6071
    ]
   }
  }
