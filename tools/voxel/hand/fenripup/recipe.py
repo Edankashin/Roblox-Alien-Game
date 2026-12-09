@@ -1,25 +1,41 @@
 """Fenripup recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 62 rows.
-A four-legged wolf made of parts: base trimmed; snout, head, ruff, torso, tail, legs and paws are separate inflated volumes."""
+A wolf of painted parts: legs, long low torso, stepped ruff, forward head, narrow snout, curled tail, crystal blade, rune discs."""
 BLOCKS_TALL = 62
 CHUNK = 2
+CRUMBS = 8
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
 TRIM = [("front", 0, 61, 0, 47), ("right", 0, 61, 0, 76)]
+face = lambda r, g, b: r + g + b < 200 or (r > 215 and g < 170 and b > 150) or (r > 200 and g > 150 and b < 120)
+dark = lambda r, g, b: r + g + b < 200
+gold = lambda r, g, b: r > 200 and g > 150 and b < 120
+blade = lambda r, g, b: b > 170 and r > g + 25 and r > 120
+lblue = lambda r, g, b: b > 200 and g > 150 and r < 210 and b > r + 20
+white = lambda r, g, b: r > 185 and g > 180 and b > 205
 VOLUMES = [
-    {"view": "right", "box": (22, 32, 0, 14), "span": (20, 27), "inflate": 0.6},                   # snout
-    {"view": "right", "box": (5, 31, 6, 36), "span": (14, 33), "inflate": 1, "inflate_reach": 5},  # head, ears, crest
-    {"view": "right", "box": (26, 47, 8, 36), "span": (10, 37), "inflate": 1, "inflate_reach": 6},  # ruff
-    {"view": "right", "box": (27, 54, 28, 60), "span": (13, 34), "inflate": 1, "inflate_reach": 5},  # torso, longer
-    {"view": "right", "box": (28, 47, 60, 76), "span": (21, 27), "outside": True},                    # curled tail
-    {"view": "right", "box": (46, 55, 6, 36), "span": (9, 17), "inflate": 0.5},                    # legs
-    {"view": "right", "box": (46, 55, 6, 36), "span": (30, 38), "inflate": 0.5},
-    {"view": "right", "box": (46, 55, 38, 58), "span": (10, 17), "inflate": 0.5},
-    {"view": "right", "box": (46, 55, 38, 58), "span": (30, 37), "inflate": 0.5},
-    {"view": "right", "box": (56, 61, 4, 36), "span": (8, 18), "inflate": 0.6},                    # big pale paws
-    {"view": "right", "box": (56, 61, 4, 36), "span": (29, 39), "inflate": 0.6},
-    {"view": "right", "box": (56, 61, 38, 60), "span": (8, 18), "inflate": 0.6},
-    {"view": "right", "box": (56, 61, 38, 60), "span": (29, 39), "inflate": 0.6},
+    {"view": "right", "box": (46, 55, 6, 36), "span": (10, 17), "inflate": 0.4, "paint": "#3A2E80"},              # legs
+    {"view": "right", "box": (46, 55, 6, 36), "span": (30, 37), "inflate": 0.4, "paint": "#3A2E80"},
+    {"view": "right", "box": (46, 55, 38, 58), "span": (10, 17), "inflate": 0.4, "paint": "#3A2E80"},
+    {"view": "right", "box": (46, 55, 38, 58), "span": (30, 37), "inflate": 0.4, "paint": "#3A2E80"},
+    {"view": "right", "box": (56, 61, 4, 36), "span": (8, 18), "inflate": 0.5, "paint": "#DAD2F2"},               # big pale paws
+    {"view": "right", "box": (56, 61, 4, 36), "span": (29, 39), "inflate": 0.5, "paint": "#DAD2F2"},
+    {"view": "right", "box": (56, 61, 38, 60), "span": (8, 18), "inflate": 0.5, "paint": "#DAD2F2"},
+    {"view": "right", "box": (56, 61, 38, 60), "span": (29, 39), "inflate": 0.5, "paint": "#DAD2F2"},
+    {"view": "right", "box": (28, 53, 26, 62), "span": (14, 33), "inflate": 1, "inflate_reach": 5, "paint": "#2C2368", "keep": gold},   # long, low torso
+    {"view": "right", "box": (42, 60, 56, 76), "span": (25, 28), "span_to": (26, 28), "outside": True, "paint": "#C070F0", "test": blade},   # crystal blade
+    {"view": "right", "box": (42, 47, 56, 76), "span": (21, 27), "span_to": (22, 28), "along": "cols", "outside": True, "paint": "#3A2F8A"},   # tail root
+    {"view": "right", "box": (30, 43, 62, 76), "span": (22, 28), "span_to": (24, 29), "outside": True, "paint": "#3A2F8A"},   # tail rises
+    {"view": "right", "box": (28, 37, 58, 70), "span": (24, 28), "span_to": (23, 27), "along": "cols", "outside": True, "paint": "#4A3FA8"},   # hook end
+    {"view": "right", "box": (16, 36, 8, 40), "span": (13, 34), "inflate": 1, "inflate_reach": 5, "paint": "#8CCBF0", "test": lblue},   # ruff: blue top layer
+    {"view": "right", "box": (24, 47, 6, 36), "span": (12, 35), "inflate": 1, "inflate_reach": 5, "paint": "#EFEAFF", "test": white, "keep": gold},   # white middle
+    {"view": "right", "box": (39, 48, 10, 28), "span": (14, 33), "inflate": 1, "inflate_reach": 4, "paint": "#D8D0F5", "test": white, "keep": gold},  # chest step
+    {"view": "right", "box": (6, 31, 6, 32), "span": (17, 30), "inflate": 1, "inflate_reach": 4, "paint": "#4A3AA0", "keep": face},      # head
+    {"view": "right", "box": (21, 31, 0, 13), "span": (21, 26), "inflate": 0.6, "paint": "#F2EEFF", "keep": dark},                      # narrow snout
 ]
-RELIEF = [{"view": "right", "box": (28, 42, 44, 62), "test": lambda r, g, b: b > 190 and r < 170 and g > 140, "amount": 1}]   # rune disc on the flank
+SHAPES = [
+    {"c": (12.5, 44, 38), "r": (1.8, 6, 6), "p": 2.2, "paint": True, "colour": "#3CD6F0", "outside": True},   # rune disc, near flank
+    {"c": (34.5, 44, 38), "r": (1.8, 6, 6), "p": 2.2, "paint": True, "colour": "#3CD6F0", "outside": True},   # rune disc, far flank
+]
+CLEAR = [("front", 56, 61, 21, 26)]
