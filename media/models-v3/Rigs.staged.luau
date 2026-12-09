@@ -119,8 +119,8 @@ local species: { [string]: Types.RigRow } = {
 		parts = {
 			{ name = "earR", pivot = { 0.7727, 1.6364, -0.0909 }, clips = { { kind = "wag", amp = 14, period = 3.4, phase = 0, axis = "z" } } },
 			{ name = "earL", pivot = { -0.6818, 1.6364, -0.0909 }, clips = { { kind = "wag", amp = -14, period = 3.4, phase = 0, axis = "z" } } },
-			{ name = "wingR", pivot = { 1.5, 0.8864, 0 }, clips = { { kind = "flap", amp = 16, period = 1.8, phase = 0, axis = "z" } } },
-			{ name = "wingL", pivot = { -1.5227, 0.8864, 0 }, clips = { { kind = "flap", amp = -16, period = 1.8, phase = 0, axis = "z" } } },
+			{ name = "wingR", pivot = { 0.7727, 0.8864, 0 }, clips = { { kind = "flap", amp = 16, period = 1.8, phase = 0, axis = "z" } } },
+			{ name = "wingL", pivot = { -0.8182, 0.8864, 0 }, clips = { { kind = "flap", amp = -16, period = 1.8, phase = 0, axis = "z" } } },
 		},
 		root = { { kind = "sway", amp = 4, period = 3.2, phase = 0, axis = "z" } },
 	},
