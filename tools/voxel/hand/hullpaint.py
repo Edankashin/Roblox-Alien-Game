@@ -416,19 +416,28 @@ def build(alien):
     if ch and ch > 1 and fixed:  # the big-block snap moved the surface after the parts were marked: each painted part also claims the cubes within a block of it (earlier parts first, exact parts after, so overlaps keep their order)
         from scipy import ndimage
         fixed = [(ndimage.binary_dilation(fx[0], structure=np.ones((3, 3, 3)), iterations=ch - 1),) + tuple(fx[1:]) for fx in fixed] + fixed
+    mix_sh = np.zeros(solid.shape); mix_rgb = np.zeros(solid.shape + (3,))  # where "mix" was used: the fine texture gets the same blend
     for fx in fixed:
         m, rgbv, kp = fx[0], fx[1], (fx[2] if len(fx) > 2 else None)
         sel = m & solid
+        mx = fx[3] if len(fx) > 3 and fx[3] else 0
         if kp:
             kv = np.vectorize(lambda r, g, b: bool(kp(r, g, b)))
             fk = fhas & kv(fcol[..., 0], fcol[..., 1], fcol[..., 2])  # faces showing a kept cell stay
             sel_c = sel & ~kv(colour[..., 0], colour[..., 1], colour[..., 2])
-            colour[sel_c] = rgbv; painted[sel_c] = True
-            fhas[:, sel] &= fk[:, sel]
-        elif len(fx) > 3 and fx[3]:  # "mix": that share of the board's own colour stays, so stone keeps its blocks and fur its shading without the confetti
-            mx = fx[3]
+            if mx:  # "keep" with "mix": kept cells stay as the board has them, the rest is blended
+                colour[sel_c] = np.array(rgbv) * (1 - mx) + colour[sel_c] * mx; painted[sel_c] = True
+                for d_ in range(fcol.shape[0]):
+                    sd = sel & fhas[d_] & ~fk[d_]
+                    fcol[d_][sd] = np.array(rgbv) * (1 - mx) + fcol[d_][sd] * mx
+                mix_sh[sel_c] = mx; mix_rgb[sel_c] = rgbv
+            else:
+                colour[sel_c] = rgbv; painted[sel_c] = True
+                fhas[:, sel] &= fk[:, sel]
+        elif mx:  # "mix": that share of the board's own colour stays, so stone keeps its blocks and fur its shading without the confetti
             colour[sel] = np.array(rgbv) * (1 - mx) + colour[sel] * mx; painted[sel] = True
             fcol[:, sel] = np.array(rgbv) * (1 - mx) + fcol[:, sel] * mx
+            mix_sh[sel] = mx; mix_rgb[sel] = rgbv
         else:
             colour[sel] = rgbv; painted[sel] = True; fhas[:, sel] = False
     for st in getattr(rec, "STAMP", []):  # (view, r0, r1, c0, c1[, test]): after all painting, the board's own cells in this box go back onto whatever surface that view sees first (a face on a painted head)
@@ -469,6 +478,8 @@ def build(alien):
                 if pm.sum() < FK * FK * 0.6:
                     continue  # an outline cell: keep the flat colour, no background in the texture
                 px = fc[r * FK:(r + 1) * FK, kk * FK:(kk + 1) * FK].copy()
+                if mix_sh[i, j, k]:
+                    px = mix_rgb[i, j, k] * (1 - mix_sh[i, j, k]) + px * mix_sh[i, j, k]
                 if np.abs(px[pm].mean(0) - fcol[d, i, j, k]).sum() > getattr(rec, "FINE_TOL", 110):
                     continue  # the recipe repainted this face (FILL, PIXELS, paint): its flat colour stands
                 px[~pm] = px[pm].mean(0)
