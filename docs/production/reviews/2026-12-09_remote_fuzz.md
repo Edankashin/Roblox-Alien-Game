@@ -36,3 +36,27 @@ The script is `tools/studio/remote_fuzz_chunk.luau` (set FROM and TO, about 18 r
 Limits of this run: random draws, so a handler's deeper branches were reached only by luck (for example no `FuseSpecies` or
 `ReleaseAliens` call happened to carry a valid first argument and a bad second one); 64 RemoteEvents only got the first run's
 sets; single player. A targeted pass per remote, written from each handler's argument list, is the next step.
+
+## Third run: duplication attempts (same call many times at once)
+
+Same place, a profile with 20 aliens (8 seated), 2 banked spins, 1 Companion Token, 3 days played, the season finished, 61
+minutes played. Each line fires the call N times in the same instant and compares the profile before and after.
+
+| Attempt | Returned ok | Refusals | Effect |
+|---|---|---|---|
+| Release the same uid twice in one list | 0 of 1 | BadArgs | none |
+| Release one uid, 10 at once | 1 | 8 RateLimited, 1 NotOwned | one alien released, paid once |
+| Release a seated alien | 0 of 1 | InUse | none |
+| Release with a mixed-key table | 1 | | only the array part is read; one alien released |
+| Fuse one species, 10 at once | 2 | 8 NotEnough | two real fusions (8 copies consumed) |
+| Spin, 10 at once (2 banked) | 2 | 8 RateLimited | two spins paid |
+| Claim Welcome Week day 1, 10 at once | 1 | 6 RateLimited, 3 AlreadyClaimed | paid once |
+| Claim a season row, 10 at once | 1 | 8 RateLimited, 1 Claimed | paid once |
+| Claim playtime gift 1, 10 at once | 1 | 6 RateLimited, 3 AlreadyClaimed | paid once |
+| Use a Companion Token, 10 at once (1 held) | 1 | 6 RateLimited, 3 NoToken | one slot |
+| Buy a lure, 10 at once | 4 | 6 RateLimited | four lures, each charged 150 |
+| Release all Common, 5 at once | 2 | 3 RateLimited | nothing left to release, nothing paid |
+
+No reward or sale was paid more than once and nothing was created. No server script error.
+Not covered: two players acting on each other (waves, mail, visits), a purchase receipt replay (needs live products), and
+the save boundary (a claim, then a rejoin before the save), which needs a real data store.
