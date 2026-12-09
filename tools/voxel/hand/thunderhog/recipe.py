@@ -81,6 +81,18 @@ SPIKES = [
     sp((7, 8, 25), (9, 5, 19), 1.9, "#FFF0B8", 0.5),
     sp((27, 12, 27), (28, 8, 25), 2.3, "#FFF0B8", 1.9),
     sp((28, 8, 25), (26, 5, 19), 1.9, "#FFF0B8", 0.5),
+    # added: readable curved tusks at the snout sides, curling up and forward
+    sp((10, 10, 26), (9, 5, 25), 1.7, "#FFF4CC", 1.4),
+    sp((9, 5, 25), (10, 3, 21), 1.4, "#FFF4CC", 1.0),
+    sp((10, 3, 21), (13, 3, 17), 1.0, "#FFF4CC", 0.3),
+    sp((25, 10, 26), (26, 5, 25), 1.7, "#FFF4CC", 1.4),
+    sp((26, 5, 25), (25, 3, 21), 1.4, "#FFF4CC", 1.0),
+    sp((25, 3, 21), (22, 3, 17), 1.0, "#FFF4CC", 0.3),
+    # added: extra swept mane spikes in the gaps, outer flanks and crown
+    sp((6, 22, 18), (0, 44, 14), 3.2, Y),
+    sp((29, 22, 18), (35, 44, 14), 3.2, B),
+    sp((12, 20, 14), (9, 42, 0), 3.2, Y),
+    sp((23, 20, 14), (26, 42, 0), 3.2, Y),
 ]
 STAMP = [("right", 17, 25, 4, 14, lambda r, g, b: r + g + b < 150 or (r > 200 and g > 170 and b < 120) or (r > 220 and g > 220 and b > 200))]
 FINE = 4

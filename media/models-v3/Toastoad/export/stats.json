@@ -1,22 +1,22 @@
 {
  "alien": "Toastoad",
- "triangles": 1814,
- "quads": 907,
+ "triangles": 2158,
+ "quads": 1079,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 279296,
+ "texels_used": 321408,
  "height_studs": 3.0,
- "cube_studs": 0.05769,
+ "cube_studs": 0.05556,
  "size_studs": [
-  2.885,
+  2.889,
   3.0,
-  3.808
+  3.667
  ],
  "parts": {
   "Body": {
-   "triangles": 1522,
+   "triangles": 1386,
    "pivot": [
     0.0,
     0.0,
@@ -24,35 +24,35 @@
    ]
   },
   "legFR": {
-   "triangles": 78,
+   "triangles": 212,
    "pivot": [
-    1.0962,
-    0.4615,
-    -0.8365
+    0.8889,
+    0.5556,
+    -0.8611
    ]
   },
   "legFL": {
-   "triangles": 44,
+   "triangles": 196,
    "pivot": [
-    -1.2115,
-    0.4615,
-    -0.6058
+    -0.9444,
+    0.5556,
+    -0.8333
    ]
   },
   "legBR": {
-   "triangles": 96,
+   "triangles": 208,
    "pivot": [
-    1.0962,
-    0.4615,
-    0.6058
+    0.8889,
+    0.5556,
+    0.6389
    ]
   },
   "legBL": {
-   "triangles": 74,
+   "triangles": 156,
    "pivot": [
-    -1.2115,
-    0.4615,
-    0.4904
+    -0.9444,
+    0.5556,
+    0.6389
    ]
   }
  }

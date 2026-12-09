@@ -94,6 +94,11 @@ RINGS = [{"c": (33, 22, 33), "r": (8.5, 7.5), "tilt": 0, "dip": 25, "t": 1.4, "c
 blob((33, 15, 38), (3, 2.6, 3), GOLD, p=2.4)       # bell on the collar
 blob((26, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
 blob((40, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
+blob((33, 13, 42), (3.6, 3, 3.6), GOLD, p=2.4)    # big hanging bell
+blob((27, 15, 41), (2.4, 2.2, 2.4), GOLD, p=2.4)   # bead gold
+blob((39, 15, 41), (2.4, 2.2, 2.4), GOLD, p=2.4)
+blob((22, 22, 25), (2.2, 2.2, 2.6), GOLD, p=2.4)   # dangling bell under the ear
+blob((44, 22, 25), (2.2, 2.2, 2.6), GOLD, p=2.4)
 blob((22, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)   # bell earrings
 blob((44, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)
 def ghost(r, g, b):
@@ -113,3 +118,9 @@ PARTS = [
     {"name": "legBL", "front": (34, 48), "right": (40, 60), "rows": (46, 58), "pivot": "top"},
     {"name": "tails", "front": (0, 70), "right": (56, 91), "rows": (0, 50), "pivot": "bottom"},
 ]
+
+for end, ctrl in [((33, 62, 3), (33, 52, 16)), ((20, 66, 4), (26, 54, 16)), ((3, 68, 34), (12, 56, 36))]:
+    m = bez(R, ctrl, end, 9)[4]
+    for c in (m, mirror(m)) if end[0] != 33 else (m,):
+        SHAPES.append({"c": c, "r": (2.8, 2.8, 2.8), "p": 2.4, "paint": True, "colour": RED, "outside": True})
+        SHAPES.append({"c": c, "r": (1.4, 1.4, 1.4), "p": 2.4, "paint": True, "colour": WHITE, "outside": True})

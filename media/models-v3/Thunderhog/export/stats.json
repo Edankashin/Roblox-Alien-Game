@@ -1,22 +1,22 @@
 {
  "alien": "Thunderhog",
- "triangles": 2316,
- "quads": 1158,
+ "triangles": 2414,
+ "quads": 1207,
  "atlas": [
   512,
   512
  ],
- "texels_used": 185856,
+ "texels_used": 190464,
  "height_studs": 3.0,
  "cube_studs": 0.06818,
  "size_studs": [
-  2.318,
+  2.455,
   3.0,
   3.273
  ],
  "parts": {
   "Body": {
-   "triangles": 1948,
+   "triangles": 2046,
    "pivot": [
     0.0,
     0.0,
@@ -26,7 +26,7 @@
   "legFR": {
    "triangles": 110,
    "pivot": [
-    0.5455,
+    0.6136,
     0.5455,
     -0.6136
    ]
@@ -34,7 +34,7 @@
   "legFL": {
    "triangles": 126,
    "pivot": [
-    -0.6136,
+    -0.5455,
     0.5455,
     -0.6136
    ]
@@ -42,7 +42,7 @@
   "legBR": {
    "triangles": 78,
    "pivot": [
-    0.5455,
+    0.6136,
     0.5455,
     0.5795
    ]
@@ -50,7 +50,7 @@
   "legBL": {
    "triangles": 54,
    "pivot": [
-    -0.6136,
+    -0.5455,
     0.5455,
     0.5795
    ]

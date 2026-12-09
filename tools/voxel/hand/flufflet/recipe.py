@@ -14,3 +14,11 @@ PARTS = [
     {"name": "earR", "front": (0, 8), "right": (0, 45), "rows": (13, 31), "pivot": "centre"},   # the alien's right is the viewer's left
     {"name": "earL", "front": (48, 58), "right": (0, 45), "rows": (13, 31), "pivot": "centre"},
 ]
+# ADD-ONLY round: mitten block (painted red, snowflake face stamped back from the board), white fill for the streaked holes
+VOLUMES = [
+    {"view": "front", "box": (31, 47, 34, 44), "span": (1, 6), "paint": "#e8283a", "mix": 0.3},
+]
+STAMP = [("front", 34, 47, 37, 46, None)]
+SHAPES = [
+    {"c": (43, 18, 17), "r": (6, 9, 9), "p": 3.0, "colour": "#f4eeee", "paint": True, "outside": True},
+]

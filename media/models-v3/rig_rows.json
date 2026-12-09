@@ -671,7 +671,7 @@
  },
  "Flufflet": {
   "height": 3.0,
-  "triangles": 2056,
+  "triangles": 2044,
   "parts": [
    {
     "name": "earR",
@@ -680,7 +680,7 @@
      1.5938,
      -0.0625
     ],
-    "triangles": 346,
+    "triangles": 334,
     "clips": [
      {
       "kind": "wag",
@@ -1281,7 +1281,7 @@
  },
  "Kenshi": {
   "height": 3.0,
-  "triangles": 3870,
+  "triangles": 3882,
   "parts": [
    {
     "name": "legFR",
@@ -3173,12 +3173,12 @@
  },
  "Thunderhog": {
   "height": 3.0,
-  "triangles": 2316,
+  "triangles": 2414,
   "parts": [
    {
     "name": "legFR",
     "pivot": [
-     0.5455,
+     0.6136,
      0.5455,
      -0.6136
     ],
@@ -3197,7 +3197,7 @@
    {
     "name": "legFL",
     "pivot": [
-     -0.6136,
+     -0.5455,
      0.5455,
      -0.6136
     ],
@@ -3216,7 +3216,7 @@
    {
     "name": "legBR",
     "pivot": [
-     0.5455,
+     0.6136,
      0.5455,
      0.5795
     ],
@@ -3235,7 +3235,7 @@
    {
     "name": "legBL",
     "pivot": [
-     -0.6136,
+     -0.5455,
      0.5455,
      0.5795
     ],
@@ -3266,16 +3266,16 @@
  },
  "Toastoad": {
   "height": 3.0,
-  "triangles": 1814,
+  "triangles": 2158,
   "parts": [
    {
     "name": "legFR",
     "pivot": [
-     1.0962,
-     0.4615,
-     -0.8365
+     0.8889,
+     0.5556,
+     -0.8611
     ],
-    "triangles": 78,
+    "triangles": 212,
     "clips": [
      {
       "kind": "sway",
@@ -3290,11 +3290,11 @@
    {
     "name": "legFL",
     "pivot": [
-     -1.2115,
-     0.4615,
-     -0.6058
+     -0.9444,
+     0.5556,
+     -0.8333
     ],
-    "triangles": 44,
+    "triangles": 196,
     "clips": [
      {
       "kind": "sway",
@@ -3309,11 +3309,11 @@
    {
     "name": "legBR",
     "pivot": [
-     1.0962,
-     0.4615,
-     0.6058
+     0.8889,
+     0.5556,
+     0.6389
     ],
-    "triangles": 96,
+    "triangles": 208,
     "clips": [
      {
       "kind": "sway",
@@ -3328,11 +3328,11 @@
    {
     "name": "legBL",
     "pivot": [
-     -1.2115,
-     0.4615,
-     0.4904
+     -0.9444,
+     0.5556,
+     0.6389
     ],
-    "triangles": 74,
+    "triangles": 156,
     "clips": [
      {
       "kind": "sway",
@@ -3591,7 +3591,7 @@
  },
  "Yuki": {
   "height": 3.0,
-  "triangles": 3870,
+  "triangles": 3990,
   "parts": [
    {
     "name": "legFR",

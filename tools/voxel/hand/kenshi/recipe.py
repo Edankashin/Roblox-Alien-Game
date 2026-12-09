@@ -70,6 +70,29 @@ SHAPES = [
     {"c": (77, 80, 49), "r": (6, 30, 2.5), "p": 2.6, "paint": True, "colour": "#F7E6B4", "outside": True},
     {"c": (87, 76, 55), "r": (6, 27, 2.3), "p": 2.6, "paint": True, "colour": "#F7E6B4", "outside": True},
     {"c": (96, 72, 60), "r": (5, 20, 2), "p": 2.6, "paint": True, "colour": "#F7E6B4", "outside": True},
+    # added: face marks (dark eye band, gold eyes, mouth) flush on the cream face
+    {"c": (47.5, 3, 58), "r": (11.5, 3, 3), "p": 4, "paint": True, "colour": "#1E1A22"},
+    {"c": (41, 3, 58), "r": (3, 3, 2.5), "p": 4, "paint": True, "colour": "#F2B91E"},
+    {"c": (54, 3, 58), "r": (3, 3, 2.5), "p": 4, "paint": True, "colour": "#F2B91E"},
+    {"c": (47.5, 3, 69), "r": (4.5, 3, 1.2), "p": 4, "paint": True, "colour": "#6A4A3A"},
+    {"c": (21.8, 80, 47.0), "r": (0.6, 28, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (24, 80, 47.0), "r": (0.6, 28, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (26.2, 80, 47.0), "r": (0.6, 28, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (74.8, 80, 47.0), "r": (0.6, 28, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (77, 80, 47.0), "r": (0.6, 28, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (79.2, 80, 47.0), "r": (0.6, 28, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (11.8, 76, 53.0), "r": (0.6, 25, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (14, 76, 53.0), "r": (0.6, 25, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (16.2, 76, 53.0), "r": (0.6, 25, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (84.8, 76, 53.0), "r": (0.6, 25, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (87, 76, 53.0), "r": (0.6, 25, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (89.2, 76, 53.0), "r": (0.6, 25, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (2.8, 72, 58.0), "r": (0.6, 18, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (5, 72, 58.0), "r": (0.6, 18, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (7.2, 72, 58.0), "r": (0.6, 18, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (93.8, 72, 58.0), "r": (0.6, 18, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (96, 72, 58.0), "r": (0.6, 18, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
+    {"c": (98.2, 72, 58.0), "r": (0.6, 18, 0.9), "p": 4, "paint": True, "colour": "#E0A826"},
     # tassels
     {"c": (30.5, 8, 80), "r": (2.2, 2.2, 2.2), "p": 2.6, "paint": True, "colour": GOLD, "outside": True},
     {"c": (71, 8, 80), "r": (2.2, 2.2, 2.2), "p": 2.6, "paint": True, "colour": GOLD, "outside": True},
@@ -111,7 +134,8 @@ for d, hip, knee, foot, fd in ((17, 30, 16, 6, 12), (60, 33, 24, 15, 60), (83, 3
                 c = mir(c)
             SHAPES.append({"c": c, "r": (5.6, 5.6, 2.4), "p": 4, "paint": True, "colour": GOLD, "outside": True})
 STAMP = [
-    ("front", 52, 74, 35, 60),     # the face
+    ("front", 52, 67, 35, 60),     # the face
+    ("front", 71, 74, 35, 60),
     ("front", 31, 50, 40, 58, gold),     # the crest
 ]
 FINE = 4

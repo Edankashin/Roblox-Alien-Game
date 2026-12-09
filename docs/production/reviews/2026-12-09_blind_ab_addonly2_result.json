@@ -1,0 +1,10 @@
+{
+"Flufflet": {"pick": "A", "strength": "clear", "reason": "A shows the red scarf with the white snowflake mitten like the reference, while B has a messy scarf and no readable snowflake."},
+"Frostfang": {"pick": "SAME", "strength": "slight", "reason": "Both share the same tusks, face, rune patch and feet; A adds stray side shards that only loosely echo the reference spikes."},
+"Gloomoth": {"pick": "A", "strength": "slight", "reason": "A has a feathered purple and white chest ruff like the reference, whereas B has a flat white block chest."},
+"Kenshi": {"pick": "A", "strength": "slight", "reason": "A's golden wings match the reference's gold-veined wings better than B's pale cream slabs; the rest is nearly identical."},
+"Radish": {"pick": "A", "strength": "slight", "reason": "A has a clean sun crown, while B adds stray pale horizontal rays that the reference lacks."},
+"Thunderhog": {"pick": "B", "strength": "slight", "reason": "B has clearer cream tusks beside the snout, like the reference; A's tusks and cheek are less distinct."},
+"Toastoad": {"pick": "B", "strength": "slight", "reason": "B shows bright green front feet like the reference, which are mostly hidden in A."},
+"Yuki": {"pick": "B", "strength": "slight", "reason": "B has a bigger golden bell collar like the reference and slightly more red tail markings; A's gold is small."}
+}
