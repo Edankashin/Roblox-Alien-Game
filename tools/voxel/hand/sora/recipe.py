@@ -1,26 +1,54 @@
-"""Sora recipe: a serpentine sky dragon. Head with antlers and mane, an S body, a held pearl, clouds. No green."""
+"""Sora recipe: a serpentine sky dragon. Head with antler bars and mane, an S body, a held pearl, clouds. No green."""
 BLOCKS_TALL = 72
-CHUNK = 2
+CHUNK = 3
 CRUMBS = 8
-SMOOTH = 1
+SMOOTH = 2
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
-CALM = 14
 TRIM = [("front", 0, 71, 0, 52), ("right", 0, 71, 0, 108)]
 blue = lambda r, g, b: b > r + 50 and r < 140
 cream = lambda r, g, b: r > 190 and g > 165 and b <= r and b > 120
 pale = lambda r, g, b: r > 170 and g > 170 and b > r
+gold = "#F2B820"
 VOLUMES = [
-    {"view": "front", "box": (0, 16, 0, 52), "span": (30, 36), "span_to": (19, 25), "outside": True},
     {"view": "right", "box": (10, 40, 0, 60), "span": (18, 34), "inflate": 1, "paint": "#E6E4F8", "test": pale, "mix": 0.3},
     {"view": "right", "box": (10, 40, 0, 60), "span": (18, 34), "inflate": 1, "test": lambda r, g, b: not pale(r, g, b)},
     {"view": "front", "box": (14, 42, 0, 14), "span": (20, 32), "inflate": 1},
     {"view": "front", "box": (14, 42, 38, 52), "span": (20, 32), "inflate": 1},
-    {"view": "right", "box": (41, 71, 26, 108), "span": (19, 33), "inflate": 1},
-    {"view": "right", "box": (41, 71, 26, 108), "span": (19, 33), "inflate": 1, "paint": "#1E3FBE", "test": blue, "mix": 0.35},
-    {"view": "right", "box": (41, 71, 26, 108), "span": (19, 33), "inflate": 1, "paint": "#E9DAC4", "test": cream, "mix": 0.35},
+    {"view": "right", "box": (41, 71, 26, 108), "span": (20, 32), "inflate": 1},
+    {"view": "right", "box": (20, 40, 80, 108), "span": (20, 32), "inflate": 1},
+]
+# the loop of the S is a hole; the detached gold fin strips behind the neck become bars
+CLEAR = [("right", 44, 59, 80, 97), ("right", 22, 40, 63, 79)]
+
+
+def bar(a, b, r, rt, c, c2=None):
+    d = {"a": a, "b": b, "r": r, "r_tip": rt, "colour": c, "square": True}
+    if c2:
+        d["colour_to"] = c2
+    return d
+
+
+def mir(p):
+    return (52 - p[0], p[1], p[2])
+
+
+_ant = [((20, 34, 14), (17, 40, 6), 1.9, 1.2), ((17, 40, 6), (15, 49, 0), 1.6, 0.6),
+        ((19, 38, 10), (9, 41, 4), 1.4, 0.6), ((17, 41, 5), (23, 47, 1), 1.0, 0.5)]
+SPIKES = []
+for _a, _b, _r, _rt in _ant:
+    SPIKES.append(bar(_a, _b, _r, _rt, gold, "#FFE27A"))
+    SPIKES.append(bar(mir(_a), mir(_b), _r, _rt, gold, "#FFE27A"))
+SPIKES += [
+    bar((21, 12, 33), (12, 8, 46), 1.2, 0.5, gold), bar((31, 12, 33), (40, 8, 46), 1.2, 0.5, gold),
+    bar((22, 13, 30), (14, 4, 36), 1.0, 0.5, "#2A52D0"), bar((30, 13, 30), (38, 4, 36), 1.0, 0.5, "#2A52D0"),
+    bar((24, 16, 38), (22, 14, 46), 1.4, 0.6, "#F4F2FF"), bar((28, 16, 38), (30, 14, 46), 1.4, 0.6, "#F4F2FF"),
+    bar((26, 63, 38), (26, 72, 25), 1.5, 0.5, gold, "#FFE27A"),
+    bar((26, 82, 28), (26, 90, 21), 1.5, 0.5, gold, "#FFE27A"),
+    bar((26, 94, 27), (26, 102, 21), 1.5, 0.5, gold, "#FFE27A"),
+    bar((26, 103, 34), (26, 107, 52), 1.6, 0.8, gold, "#FFE27A"),
 ]
 STAMP = [("front", 26, 41, 15, 37, lambda r, g, b: not pale(r, g, b))]
 SHAPES = [

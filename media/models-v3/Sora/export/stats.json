@@ -1,22 +1,22 @@
 {
  "alien": "Sora",
- "triangles": 3574,
- "quads": 1787,
+ "triangles": 3192,
+ "quads": 1596,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 315520,
+ "texels_used": 276064,
  "height_studs": 3.0,
- "cube_studs": 0.04167,
+ "cube_studs": 0.0411,
  "size_studs": [
-  1.917,
+  1.726,
   3.0,
-  4.5
+  4.438
  ],
  "parts": {
   "Body": {
-   "triangles": 3574,
+   "triangles": 3192,
    "pivot": [
     0.0,
     0.0,
