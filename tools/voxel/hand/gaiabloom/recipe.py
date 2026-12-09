@@ -80,6 +80,7 @@ def cuff(fc, rc, row):
             {"c": (fc, rc - 2.4, row), "r": (1.1, 0.9, 1.1), "p": 2.4, "paint": True, "colour": "#F5C020", "outside": True}]
 for fc in (19.5, 26.5):
     SHAPES += cuff(fc, 7, 51) + cuff(fc, 29, 51)
+RINGS = [{"c": (23, 13, 10), "r": (10, 10), "tilt": 90, "arc": (-105, 105), "t": 2.0, "colour": "#F7E04A"}]   # halo behind the antlers, facing the side view
 STAMP = [("front", 29, 47, 14, 32, lambda r, g, b: (r > 215 and g < 215 and b > 140 and r - g > 25) or (r > 215 and g > 170 and b < 120) or (g > r - 5 and g > b + 45))]
 FINE = 4
 PAINT = False

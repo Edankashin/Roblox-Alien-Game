@@ -1,0 +1,105 @@
+{
+ "key": {
+  "Atlas": {
+   "A": "new",
+   "B": "old"
+  },
+  "Sol": {
+   "A": "new",
+   "B": "old"
+  },
+  "Sora": {
+   "A": "old",
+   "B": "new"
+  },
+  "Otis": {
+   "A": "new",
+   "B": "old"
+  },
+  "Gaiabloom": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Atlas": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's fists and chest glow read brighter and cleaner, closer to the reference's glowing orange bands."
+  },
+  "Gaiabloom": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B adds the golden halo arc behind the antlers that the reference has, though it is chunky; A only has a small cross."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's tentacles show more pink suckers, closer to the reference's pink-and-purple tentacles."
+  },
+  "Sol": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has the dark eye and beak defined on the head as in the reference, while B's head is muddier."
+  },
+  "Sora": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's pearl is a cleaner solid glowing yellow, while B's has a white cube artifact at the corner."
+  }
+ },
+ "judge2": {
+  "Atlas": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's face shows clearer glowing eyes and mouth like the reference, while B's face is darker and hat-like."
+  },
+  "Gaiabloom": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a large golden halo arc behind the antlers like the reference, while A only has a small floating yellow cross."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's tentacles carry stronger pink suckers matching the reference, while B's are mostly plain purple."
+  },
+  "Sol": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's head has a yellow crest and smaller eyes closer to the reference, while A's oversized black eyes look cartoonish."
+  },
+  "Sora": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's pearl is brighter with a pale glow nearer the reference orb, while A's is a flat cream block."
+  }
+ },
+ "judge3": {
+  "Atlas": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has more moss on shoulders and head like the reference, while B swaps in plain purple blocks."
+  },
+  "Gaiabloom": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a yellow halo arc behind the antlers as in the reference, though chunky; A only has a small yellow cross."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's tentacles show stronger pink suckers matching the reference; the rest is nearly identical."
+  },
+  "Sol": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has a clear dark eye and beak on the head like the reference, while B's face is muddier."
+  },
+  "Sora": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's pearl has a pale glowing highlight closer to the reference orb; otherwise nearly the same."
+  }
+ }
+}

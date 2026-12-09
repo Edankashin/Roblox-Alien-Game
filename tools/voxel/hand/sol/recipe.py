@@ -58,8 +58,8 @@ VOLUMES += [{"view": "front", "box": (0, 28, 0, 28), "span": (22, 25), "span_to"
 SPIKES = []
 G, OR, Y, R, DR = "#FFD928", "#FF9A1E", "#FFF060", "#D8283A", "#A81848"
 # beak
-SPIKES += [{"a": (36, 7, 8), "b": (36, 0, 10.5), "r": 3.0, "r_tip": 0.6, "colour": "#FFC820", "colour_to": "#FFE860"},
-           {"a": (36, 6, 10), "b": (36, 2, 11.5), "r": 1.6, "r_tip": 0.5, "colour": "#FFA010"}]
+SPIKES += [{"a": (36, 8, 10), "b": (36, 0, 11.5), "r": 3.4, "r_tip": 1.4, "colour": "#FFC820", "colour_to": "#FFE860", "square": True},
+           {"a": (36, 2, 11.5), "b": (36, 0, 14.5), "r": 1.6, "r_tip": 0.8, "colour": "#FFA010", "square": True}]
 # long curved neck: chest up to the head, S-curve
 NECK = [(36, 8, 28), (36, 5, 23), (36, 4, 18), (36, 7, 13)]
 SPIKES += [dict(b, square=True) for b in chain(NECK, 3.8, 3.0, "#E02838", "#F05A28")]
@@ -78,10 +78,10 @@ for sgn, x in ((1, 32), (-1, 39)):
         SPIKES += [{"a": (x - sgn, 16, 36), "b": (x - sgn + tx, ty, 38.5), "r": 1.0, "r_tip": 0.4, "colour": "#FFD040", "colour_to": "#7A4A10"}]
 
 SHAPES = [
-    {"c": (32.5, 7, 9), "r": (1.4, 1.8, 1.8), "p": 4, "paint": True, "colour": "#FFE020", "outside": True},
-    {"c": (39.5, 7, 9), "r": (1.4, 1.8, 1.8), "p": 4, "paint": True, "colour": "#FFE020", "outside": True},
-    {"c": (31.6, 6, 9), "r": (0.7, 0.9, 1.0), "p": 4, "paint": True, "colour": "#101010", "outside": True},
-    {"c": (40.4, 6, 9), "r": (0.7, 0.9, 1.0), "p": 4, "paint": True, "colour": "#101010", "outside": True},
+    {"c": (30.5, 4.5, 8.5), "r": (1.5, 1.5, 1.6), "p": 4, "paint": True, "colour": "#FFE020", "outside": True},
+    {"c": (41.5, 4.5, 8.5), "r": (1.5, 1.5, 1.6), "p": 4, "paint": True, "colour": "#FFE020", "outside": True},
+    {"c": (30.9, 3.0, 8.5), "r": (0.8, 0.8, 1.0), "p": 4, "paint": True, "colour": "#101010", "outside": True},
+    {"c": (41.1, 3.0, 8.5), "r": (0.8, 0.8, 1.0), "p": 4, "paint": True, "colour": "#101010", "outside": True},
 ]
 STAMP = [("front", 5, 14, 29, 42, dark)]
 FINE = 4

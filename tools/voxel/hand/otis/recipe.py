@@ -63,6 +63,16 @@ SHAPES = [{"c": (30, 22, 20), "r": (15.5, 12, 13.5), "p": 2.0},   # head inside 
           {"c": (31, 22, 36), "r": (15, 13, 6), "p": 2.4, "paint": True, "colour": PU}]          # mantle under the helmet
 STAMP = [("front", 8, 31, 0, 62, lambda r, g, b: True), ("front", 32, 37, 25, 38, lambda r, g, b: r + g + b > 250)]
 FINE = 4
+# clear glass: the near-white cloud over the forehead becomes the glass blue (above) and the face purple (below);
+# the white streaks at columns 23-25 and 36-38 on rows 6-8 and the rim stay as the board has them
+FILL = [
+    ("front", 9, 11, 26, 42, "#8DB8EC", lambda r, g, b: r > 205 and g > 220 and b > 240),
+    ("right", 9, 17, 8, 24, "#8DB8EC", lambda r, g, b: 200 < r < 246 and g > 215 and b > 240),
+    ("left", 9, 17, 8, 24, "#8DB8EC", lambda r, g, b: 200 < r < 246 and g > 215 and b > 240),
+    ("right", 9, 17, 8, 18, "#A9CCF5", lambda r, g, b: r > 225 and g > 235 and b > 240),
+    ("left", 9, 17, 8, 18, "#A9CCF5", lambda r, g, b: r > 225 and g > 235 and b > 240),
+    ("front", 12, 14, 26, 31, "#8460C8", lambda r, g, b: r > 200 and b > 240 and g < 225),
+]
 SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks
 # moving parts, in 52-row cells: front columns, right columns (0 = the face side), rows
 PARTS = [

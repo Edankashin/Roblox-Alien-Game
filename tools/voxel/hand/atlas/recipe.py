@@ -46,7 +46,12 @@ MOSS = "#78C422"
 def moss_cap(fc, rc, row, w, d):  # stepped: a wide low slab with two smaller blocks on top
     return [blob((fc, rc, row), (w * 0.8, d * 0.8, 0.8), MOSS, 6), blob((fc - w * 0.35, rc, row - 1.6), (w * 0.3, d * 0.4, 0.8), MOSS, 6),
             blob((fc + w * 0.4, rc - 1, row - 1.2), (w * 0.22, d * 0.3, 0.7), MOSS, 6)]
-SHAPES = (moss_cap(31, 7, 1.0, 5.5, 4.5) + moss_cap(11, 10, 14.0, 6, 5) + moss_cap(51, 10, 14.0, 6, 5)
+SHAPES = [blob((19.5, 9, 9.5), (5.0, 4.6, 3.2), "#A07088", 4), blob((19.5, 9, 11.8), (4.6, 4.2, 1.5), "#7E5A8E", 4),
+          blob((43, 9, 8.5), (5.6, 4.8, 3.4), "#A07088", 4), blob((43, 9, 10.9), (5.2, 4.4, 1.6), "#7E5A8E", 4),
+          blob((19.5, 9, 6.0), (4.0, 3.8, 1.0), MOSS, 6), blob((43, 9, 4.8), (4.8, 4.0, 1.0), MOSS, 6),
+          blob((21.5, 9, 4.8), (1.8, 2.0, 0.9), MOSS, 6), blob((45, 9, 3.6), (2.0, 2.2, 0.9), MOSS, 6)]  # shoulder boulders
+MOSS = "#78C422"
+SHAPES += (moss_cap(31, 7, 1.0, 5.5, 4.5) + moss_cap(11, 10, 14.0, 6, 5) + moss_cap(51, 10, 14.0, 6, 5)
           + moss_cap(22, 9, 11.0, 3, 2.5) + moss_cap(41, 9, 11.0, 3, 2.5))
 SHAPES += [
     blob((31, 3.6, 5.0), (7.0, 1.6, 0.9), "#5A3E70", 5),      # brow ridge

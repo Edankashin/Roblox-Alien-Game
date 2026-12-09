@@ -63,6 +63,10 @@ SHAPES = [
     {"c": (26, 81, 61), "r": (10, 8, 4), "p": 2.4, "paint": True, "colour": _cl, "outside": True},
     {"c": (26, 96, 59), "r": (10, 9, 5), "p": 2.4, "paint": True, "colour": "#D6D2F0", "outside": True},
     {"c": (26, 11, 49), "r": (7.5, 7, 8), "p": 2.2, "paint": True, "colour": "#FFF3A8", "outside": True},
+    {"c": (25, 11, 50), "r": (10.4, 10, 9.6), "p": 2.0, "paint": True, "colour": "#FFE98A", "outside": True},
+    {"c": (22, 6, 47), "r": (7.4, 7, 7), "p": 2.0, "paint": True, "colour": "#FFF8C8", "outside": True},
+    {"c": (20, 3, 45), "r": (5, 4.5, 4.5), "p": 2.0, "paint": True, "colour": "#BFF2F0", "outside": True},
+    {"c": (18, 1, 43), "r": (2.2, 2, 2.2), "p": 2.0, "paint": True, "colour": "#FFFFFF", "outside": True},
 ]
 FINE = 4
 PAINT = False
@@ -72,5 +76,5 @@ NO_GREEN = True  # owner rule: Sora has no green anywhere
 PARTS = [
     {"name": "hornR", "front": (10, 25), "right": (0, 110), "rows": (0, 11), "pivot": "bottom"},    # the alien's right is the viewer's left
     {"name": "hornL", "front": (27, 42), "right": (0, 110), "rows": (0, 11), "pivot": "bottom"},
-    {"name": "pearl", "front": (15, 34), "right": (0, 19), "rows": (45, 58), "pivot": "centre"},
+    {"name": "pearl", "front": (15, 34), "right": (0, 21), "rows": (40, 58), "pivot": "centre"},
 ]
