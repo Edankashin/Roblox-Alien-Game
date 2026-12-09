@@ -977,9 +977,12 @@
     "src/shared/data/AlienStates.luau"
    ],
    "acceptance": "State effects attach to named sockets, falling back to the root.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Needs split models."
+   "attempts": 1,
+   "artifacts": [
+    "tools/voxel/hand/rigrows.py",
+    "media/models-v3/rig_rows.json (sockets)"
+   ],
+   "next_action": "2026-12-09: socket positions computed from each built model and staged in rig_rows.json (FX_Root, FX_Capture, FX_Work, studs). Left: create the three Attachments from them on import (needs Studio) and check effects attach; the game already falls back to bounds."
   },
   {
    "id": "T-RIG-002",

@@ -1,6 +1,6 @@
 # Rig parts on the hullpaint models
 
-Staging only; written by `tools/voxel/hand/rigrows.py`.
+Staging only; written by `tools/voxel/hand/rigrows.py`. `rig_rows.json` also carries `sockets` per alien (FX_Root, FX_Capture, FX_Work in studs, model space), computed from the built grid.
 46 aliens, 163 moving parts; without any: Kevin, Levi.
 
 

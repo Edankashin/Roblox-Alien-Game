@@ -6,6 +6,7 @@ default by the kind of part (wing flap, ear wag, tail wag, leg sway, antenna/hor
 media/models-v3/rig_rows.json (staging: nothing under src changes; the game still reads Rigs.luau) and
 docs/production/reviews/rig_parts_table.md (alien, parts, old-row names with no part on the new model)."""
 import os, re, json
+import numpy as np
 
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.abspath(os.path.join(here, "..", "..", ".."))
 DEF = [(r"^wing", ("flap", 18, 0.5, "z")), (r"^ear|^crest", ("wag", 12, 3.2, "z")), (r"^tail", ("wag", 14, 2.4, "y")),
@@ -24,9 +25,34 @@ def old_rows():
     return out
 
 
+def sockets(alien, height):
+    """FX_Root, FX_Capture, FX_Work in studs (model space of export.py: Y up, -Z front, origin bottom centre), from the built grid:
+    Root = the middle of the footprint (lowest two rows of cubes) on the ground, or under the body's centre when those cubes are far from it; Capture = the centre of mass of the body;
+    Work = the front surface on the body's centre line at 40 percent of the height (where hands and mouths are)."""
+    gp = os.path.join(here, alien.lower(), "grid.npz")
+    if not os.path.exists(gp):
+        return None
+    g = np.load(gp, allow_pickle=True); solid = g["v"] > 0
+    body = solid & (g["part"] <= 1) if (solid & (g["part"] <= 1)).any() else solid
+    zs = np.nonzero(solid.any((0, 1)))[0]; z0, tall = int(zs.min()), int(zs.max() - zs.min() + 1)
+    xs, ys = np.nonzero(solid.any((1, 2)))[0], np.nonzero(solid.any((0, 2)))[0]
+    cx, cy = (xs.min() + xs.max() + 1) / 2.0, (ys.min() + ys.max() + 1) / 2.0; s = height / tall
+    game = lambda p: [round(float(v), 3) for v in (-(p[0] - cx) * s, (p[2] - z0) * s, (p[1] - cy) * s)]
+    fx, fy, _ = np.nonzero(solid[:, :, z0:z0 + 2]); bx, by, bz = np.nonzero(body)
+    com = (bx.mean() + 0.5, by.mean() + 0.5, bz.mean() + 0.5)
+    zw = int(round(z0 + 0.4 * tall)); xw = int(round(com[0] - 0.5))
+    col = np.nonzero(body[max(0, xw - 1):xw + 2, :, max(z0, zw - 1):zw + 2].any((0, 2)))[0]
+    front = col.min() if len(col) else by.min()
+    foot = (fx.mean() + 0.5, fy.mean() + 0.5)
+    if abs(foot[0] - com[0]) > 0.2 * (xs.max() - xs.min() + 1) or abs(foot[1] - com[1]) > 0.2 * (ys.max() - ys.min() + 1):
+        foot = (com[0], com[1])  # the lowest cubes are a tail tip or a trailing feather, not feet: stand the socket under the body
+    return {"FX_Root": game((foot[0], foot[1], z0)), "FX_Capture": game(com), "FX_Work": game((com[0], front, zw + 0.5))}
+
+
 def main():
     old = old_rows(); rows = {}; lines = ["# Rig parts on the hullpaint models", "", "Staging only; written by `tools/voxel/hand/rigrows.py`.", "",
                                             "| Alien | Height | Moving parts | Old-row names with no part |", "|---|---|---|---|"]
+    lines[2] += " `rig_rows.json` also carries `sockets` per alien (FX_Root, FX_Capture, FX_Work in studs, model space), computed from the built grid."
     mdir = os.path.join(root, "media", "models-v3")
     for a in sorted(os.listdir(mdir)):
         sp = os.path.join(mdir, a, "export", "stats.json")
@@ -44,7 +70,8 @@ def main():
                 clips = [{"kind": k, "amp": amp * sign, "period": per, "phase": 0.5 if nm.endswith("L") and k == "sway" else 0, "axis": ax}]; src = "default"
             parts.append({"name": nm, "pivot": info["pivot"], "triangles": info["triangles"], "clips": clips, "clips_from": src})
         missing = sorted(set(old.get(a, {})) - {p["name"] for p in parts})
-        rows[a] = {"height": st["height_studs"], "triangles": st["triangles"], "parts": parts, "face": "FacePlate" in st["parts"], "old_names_without_part": missing}
+        rows[a] = {"height": st["height_studs"], "triangles": st["triangles"], "parts": parts, "face": "FacePlate" in st["parts"], "old_names_without_part": missing,
+                   "sockets": sockets(a, st["height_studs"])}
         lines.append(f'| {a} | {st["height_studs"]} | {", ".join(p["name"] for p in parts) or "none"} | {", ".join(missing) or ("no old row" if a not in old else "")} |')
     json.dump(rows, open(os.path.join(mdir, "rig_rows.json"), "w"), indent=1)
     n = sum(len(r["parts"]) for r in rows.values()); none = [a for a, r in rows.items() if not r["parts"]]
