@@ -2404,10 +2404,10 @@
     "name": "pipesR",
     "pivot": [
      -0.1544,
-     2.3162,
+     2.2279,
      0.6618
     ],
-    "triangles": 532,
+    "triangles": 600,
     "clips": [
      {
       "kind": "pulse",
@@ -4363,11 +4363,11 @@
    {
     "name": "floatL",
     "pivot": [
-     -0.8571,
+     -0.8377,
      1.461,
      0.2922
     ],
-    "triangles": 104,
+    "triangles": 116,
     "clips": [
      {
       "kind": "bob",

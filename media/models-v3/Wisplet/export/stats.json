@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2266,
+   "triangles": 2254,
    "pivot": [
     0.0,
     0.0,
@@ -32,9 +32,9 @@
    ]
   },
   "floatL": {
-   "triangles": 104,
+   "triangles": 116,
    "pivot": [
-    -0.8571,
+    -0.8377,
     1.461,
     0.2922
    ]

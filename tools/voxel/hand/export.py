@@ -65,6 +65,9 @@ def pack(sizes, width):
     return pos, y + shelf + 1
 
 
+NEAR_REACH, NEAR_MAX = 3, 64  # adopt_islands: how far (cubes) and how big (cubes) a loose body piece may be to join a moving part it does not touch
+
+
 def adopt_islands(g):
     # Body cubes that hang only on a moving part (the tip of a tail past the recipe's box, a drip under a wing, the underside of
     # a fist) are cut off from the body once the part is its own mesh, and stayed behind in the air when the part moved (motion
@@ -88,6 +91,17 @@ def adopt_islands(g):
                 nb = nb[np.isin(nb, movers)]
                 if len(nb):
                     part[sl][m] = np.bincount(nb).argmax()
+                elif m.sum() <= NEAR_MAX:
+                    # A small loose piece within NEAR_REACH cubes of a moving part, not touching it (the yellow rod beside
+                    # Wisplet's left wisp, which stood still in the air while the wisp bobbed; seen on the motion sheet
+                    # 2026-12-09), goes with the nearest such part. Larger loose pieces and farther ones stay with the body.
+                    r = NEAR_REACH + 1
+                    big = tuple(slice(max(0, k.start - r), k.stop + r) for k in sl)
+                    mm = lab[big] == c
+                    near = part[big][ndi.binary_dilation(mm, iterations=NEAR_REACH) & ~mm]
+                    near = near[np.isin(near, movers)]
+                    if len(near):
+                        part[big][mm] = np.bincount(near).argmax()
         # The other way round: a crumb of a moving part that sits apart from the rest of it (under 3% of the part's main piece)
         # and against the body or another part was swept in by the recipe's box (the edge of Atlas's feet was labelled arm and
         # swung out with the fists). It joins what it touches. Bigger separate pieces (each tail, each quill) are meant.
