@@ -254,3 +254,18 @@ Flat on every count (ten samples, workspace within 10 instances, heap between 8.
 | one real catch | Caught, record written, count 58 |
 
 **A non-paying start, with the new switch.** `Flags.StudioNoPasses` (false in the repo; Studio only) makes `Monetization.checkPasses` skip the ownership question, so the creator's account starts with no pass. With it on in the open place only: `GetPurchases` shows no purchase and no pass; gear is radar 0, no boots, no hoverboard, no glider; every station has one slot; no companion. Six real catches: all Caught, two seated (Gather and Build; Spark stays empty until an alien with that job is caught, as `seatNewcomer` is written). Boot line: `Monetization: Flags.StudioNoPasses is on, <name> starts with no pass`. The flag was set back to false in the open place.
+
+## 18. A first session as a non-paying player (`Flags.StudioNoPasses` on in the open place)
+
+Same real path as the thirteenth run, in the tutorial's order, on a profile with no pass, no gear and one slot per station.
+
+| Step | Result |
+|---|---|
+| first catch (Mossbop) | Caught, Scrap 0 to 76; funnel T1; `FirstCatchSeconds` 47 |
+| three Wreck Plates | collected; Scrap 138 by then (one Gather worker) |
+| second catch | Caught, Scrap 160 |
+| Hull Frame | `ModulePay` true (60), `ModuleInsertKey` true (3 plates); `completedAt` set within about 30 s with one Build worker; `ModuleComplete`, `FirstModuleSeconds` 82 |
+| five more catches | all Caught; 7 aliens, Scrap 308; Gather and Build each hold their one worker, Spark empty (no alien with that job yet) |
+| funnel | T1 to T5 in order, once each (the Forest step was not walked this time) |
+
+No script error (the log's only error lines are the engine's avatar mesh and HTTP noise). The first loop and its pacing are the same for a player who owns nothing: the extra slots and the Explorer Pack did not carry the earlier run.

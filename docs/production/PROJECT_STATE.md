@@ -99,6 +99,7 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - 2026-12-09 (night) Field Notes chains of Worlds 1 and 2 pass end to end by the real path on fresh profiles, every refusal included (remote fuzz review, sections 14 and 15).
 - 2026-12-09 (night) Moving parts: 162 on 45 of 46. Kevin's orbit ring, and Nebulyn's and Nobody's rings as whole parts, come from a new selector in `hullpaint.py` (`"thin"`: the thin structure standing off the bulk; tests in `tools/tests/test_thin_mask.py`). Levi is the one model with none: every tail or crest cut measured lands over the 4,000-triangle check (AQ-2). `adopt_islands` has a test now.
 - 2026-12-09 (night) Companion ground rays are cached while the owner stands still (load-checked only; no frame is drawn while the Mac's screen is locked).
+- 2026-12-09 (night) Found: the Studio account owns all six live passes, so earlier "fresh profile" runs were a pass owner's. New QA switch `Flags.StudioNoPasses` (false in the repo, Studio only) starts a session with none. As a non-paying player the first session (catch, plates, Hull Frame, funnel T1 to T5) and the storage cap of 60 by real catches both pass; a five-minute server soak is flat (remote fuzz review, sections 16 to 18).
 
 ## Next ready tasks
 1. Act on review 2: fix rounds for FIX models, a different body layout for the REDO ones; trim the five over-cap models; see one FINE model in Studio.
