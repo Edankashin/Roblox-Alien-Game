@@ -1141,12 +1141,13 @@ local function readUids(raw: { any }): { string }?
 		end
 		out[index] = uid
 	end
+	-- No keys beyond the array part. Stop at the first extra one: a client could send a table with a huge hash part.
 	local keys = 0
 	for _ in pairs(raw) do
 		keys += 1
-	end
-	if keys ~= count then
-		return nil
+		if keys > count then
+			return nil
+		end
 	end
 	return out
 end
