@@ -54,13 +54,25 @@ def line(a, b, k):
 
 
 R = (33, 50, 30)
-tail(line(R, (33, 58, 4), 6), 6, 3.5, 5)
-tail(line(R, (22, 60, 6), 6), 5.5, 3.5, 5)
-tail(line(R, (44, 60, 6), 6), 5.5, 3.5, 5)
-tail(line(R, (10, 62, 14), 6), 5.5, 3.5, 5)
-tail(line(R, (56, 62, 14), 6), 5.5, 3.5, 5)
-tail(line(R, (5, 64, 36), 6), 5.5, 3.5, 5)
-tail(line(R, (61, 64, 36), 6), 5.5, 3.5, 5)
-tail(line(R, (33, 84, 10), 7), 5.5, 3.5, 5)
-tail(line(R, (33, 84, 44), 7), 5.5, 3.5, 5)
+
+
+def bez(a, c, b, k):
+    out = []
+    for i in range(k):
+        t = i / (k - 1)
+        out.append(tuple((1 - t) ** 2 * a[j] + 2 * t * (1 - t) * c[j] + t * t * b[j] for j in range(3)))
+    return out
+
+
+def mirror(p):
+    return (66 - p[0], p[1], p[2])
+
+
+for end, ctrl in [((33, 62, 3), (33, 52, 16)), ((20, 66, 4), (26, 54, 16)), ((6, 68, 14), (16, 54, 22)),
+                  ((3, 68, 34), (12, 56, 36))]:
+    tail(bez(R, ctrl, end, 9), 5.2, 3.0, 6)
+    if end[0] != 33:
+        tail(bez(R, mirror(ctrl), mirror(end), 9), 5.2, 3.0, 6)
+tail(bez(R, (33, 66, 24), (33, 88, 8), 9), 5.2, 3.0, 6)
+tail(bez(R, (33, 74, 40), (33, 88, 46), 9), 5.2, 3.0, 6)
 STAMP = [("front", 8, 27, 24, 44, face)]
