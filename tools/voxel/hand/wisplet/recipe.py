@@ -7,7 +7,7 @@ COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.1, 1.05)
-CRUMBS = 12
+CRUMBS = 40  # drops three loose bits of lantern frame (32, 24 and 21 cubes) that hung in the air beside the wisps; the smallest wisp piece is 66
 TRIM = [("front", 0, 77, 0, 49), ("right", 0, 77, 0, 26)]
 VOLUMES = [
     # handle arch: thin in depth

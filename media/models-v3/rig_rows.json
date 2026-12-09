@@ -4335,7 +4335,7 @@
  },
  "Wisplet": {
   "height": 3.0,
-  "triangles": 2594,
+  "triangles": 2550,
   "parts": [
    {
     "name": "floatR",
@@ -4430,7 +4430,7 @@
    ],
    "FX_Capture": [
     -0.073,
-    1.429,
+    1.43,
     -0.011
    ],
    "FX_Work": [
