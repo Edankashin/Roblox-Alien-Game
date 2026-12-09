@@ -186,6 +186,7 @@ local layoutMode: FeaturedMath.Mode? = nil -- the shape the body is laid out in 
 local selectedUid: string? = nil -- the tile the featured card shows
 local pendingSpecies: string? = nil -- AliensScreen.Select asked for the first alien of this species on the next refresh
 local entriesByUid: { [string]: Entry } = {} -- the tiles drawn now
+local gridSignature: string? = nil -- gridSignatureOf the cards standing in the grid; nil when it must be rebuilt
 local tileByUid: { [string]: Frame } = {}
 local selectTile: (string) -> () = function(_uid: string) end -- a tap on a tile: assigned with the featured card below
 local gridColumns = 3 -- the grid's columns, cell width and gap for the mode (FeaturedMath.AliensGrid)
@@ -1280,6 +1281,26 @@ local function settleSelection(profile: Types.Profile, entries: { Entry })
 	selectedUid = FeaturedMath.AliensDefault(State.GetRiding(), profile.companions, caughtAt)
 end
 
+-- Everything a grid of cards shows, as one string: the cards in order, each with every value buildCard reads (the record's
+-- fields, the entry's flags, the growth chip's words) and the selection. Two equal signatures draw the same grid.
+local function gridSignatureOf(entries: { Entry }): string
+	local parts = table.create(#entries + 1)
+	for index, entry in ipairs(entries) do
+		local record = entry.record
+		local left = Growth.SecondsToNext(record.workedSeconds or 0)
+		parts[index] = table.concat({
+			record.uid, record.species, tostring(record.level), record.overlay, record.size or "", record.station or "", record.habitat or "",
+			if entry.following then "f" else "", if entry.riding then "r" else "", tostring(entry.speed), entry.name,
+			Growth.StageOf(record).id, if left then timeLeftText(left) else "",
+		}, "|")
+	end
+	parts[#entries + 1] = selectedUid or ""
+	return table.concat(parts, "\n")
+end
+
+-- Rebuilds every card, unless the grid would come out the same as the one standing: a push that changed nothing a card shows
+-- (the rate moved, a visitor came) then costs one pass over the records. Measured 2026-12-09 in Studio with 160 aliens: a full
+-- rebuild is about 135 ms and 7,000 instances (docs/production/reviews/2026-12-09_client_perf_audit.md).
 local function rebuildGrid(profile: Types.Profile)
 	local frame = grid
 	if not frame then
@@ -1287,15 +1308,21 @@ local function rebuildGrid(profile: Types.Profile)
 	end
 	local entries = sortedEntries(profile)
 	cardCount = #entries
-	clearChildren(frame)
-	table.clear(badgeFits) -- the old cards' badges are gone with them
-	table.clear(cardViews) -- and their views
 	table.clear(entriesByUid)
-	table.clear(tileByUid)
 	for _, entry in ipairs(entries) do
 		entriesByUid[entry.record.uid] = entry
 	end
 	settleSelection(profile, entries)
+	local signature = gridSignatureOf(entries)
+	if signature == gridSignature then
+		updatePills()
+		return
+	end
+	gridSignature = signature
+	clearChildren(frame)
+	table.clear(badgeFits) -- the old cards' badges are gone with them
+	table.clear(cardViews) -- and their views
+	table.clear(tileByUid)
 	for index, entry in ipairs(entries) do
 		buildCard(frame, index, entry)
 	end
@@ -1765,6 +1792,7 @@ local function build()
 	cells.CellPadding = UDim2.fromScale(gridGap, gridGap)
 	cells.Parent = scroller
 	grid = scroller
+	gridSignature = nil -- a new frame has no cards
 	gridLayout = cells
 	scroller:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutGrid)
 	scroller:GetPropertyChangedSignal("CanvasPosition"):Connect(syncCardViews)
