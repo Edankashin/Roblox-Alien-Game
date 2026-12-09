@@ -1,12 +1,12 @@
 {
  "alien": "Nebulyn",
- "triangles": 1704,
- "quads": 852,
+ "triangles": 1684,
+ "quads": 842,
  "atlas": [
   512,
   512
  ],
- "texels_used": 112608,
+ "texels_used": 110944,
  "height_studs": 3.0,
  "cube_studs": 0.08333,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1186,
+   "triangles": 1102,
    "pivot": [
     0.0,
     0.0,
@@ -24,18 +24,18 @@
    ]
   },
   "ringR": {
-   "triangles": 260,
+   "triangles": 278,
    "pivot": [
     1.5,
-    0.5833,
+    0.6667,
     0.0
    ]
   },
   "ringL": {
-   "triangles": 198,
+   "triangles": 244,
    "pivot": [
     -1.7083,
-    1.375,
+    1.4583,
     0.0
    ]
   },

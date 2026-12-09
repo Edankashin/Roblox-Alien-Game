@@ -1670,16 +1670,16 @@
  },
  "Nebulyn": {
   "height": 3.0,
-  "triangles": 1704,
+  "triangles": 1684,
   "parts": [
    {
     "name": "ringR",
     "pivot": [
      1.5,
-     0.5833,
+     0.6667,
      0.0
     ],
-    "triangles": 260,
+    "triangles": 278,
     "clips": [
      {
       "kind": "bob",
@@ -1695,10 +1695,10 @@
     "name": "ringL",
     "pivot": [
      -1.7083,
-     1.375,
+     1.4583,
      0.0
     ],
-    "triangles": 198,
+    "triangles": 244,
     "clips": [
      {
       "kind": "bob",
