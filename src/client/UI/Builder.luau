@@ -2072,22 +2072,58 @@ local function soundGroup(): SoundGroup
 	return created
 end
 
--- Plays a UI sound by asset id. Placeholder ids (rbxassetid://0) are skipped silently.
+-- Concurrency per asset id (data/Sounds.Limits, keyed there by sound key): live copies and the time of the last start.
+local soundLimits: { [string]: { MaxInstances: number, MinGap: number } } = {}
+local soundActive: { [string]: number } = {}
+local soundLastStart: { [string]: number } = {}
+local soundLimitsBuilt = false
+
+local function limitFor(id: string): { MaxInstances: number, MinGap: number }
+	if not soundLimitsBuilt then
+		soundLimitsBuilt = true
+		for key, limit in Sounds.Limits.Overrides do
+			local value = (Sounds :: any)[key]
+			if type(value) == "string" then
+				soundLimits[value] = limit
+			end
+		end
+	end
+	return soundLimits[id] or Sounds.Limits.Default
+end
+
+-- Plays a UI sound by asset id. Placeholder ids (rbxassetid://0) are skipped silently. A repeat that breaks the id's
+-- limit (too many copies still sounding, or too soon after the last start) is dropped, so a cue never stacks.
 function Builder.playSound(id: string)
 	if id == "" or id == EMPTY_SOUND then
 		return
 	end
-	local sound = soundCache[id]
-	if not sound then
+	local limit = limitFor(id)
+	local now = os.clock()
+	if (soundActive[id] or 0) >= limit.MaxInstances or now - (soundLastStart[id] or -math.huge) < limit.MinGap then
+		return
+	end
+	local template = soundCache[id]
+	if not template then
 		local created = Instance.new("Sound")
 		created.Name = "UI"
 		created.SoundId = id
 		created.SoundGroup = soundGroup()
-		created.Parent = SoundService
 		soundCache[id] = created
-		sound = created
+		template = created
 	end
-	SoundService:PlayLocalSound(sound)
+	local copy = template:Clone()
+	copy.Parent = SoundService
+	soundLastStart[id] = now
+	soundActive[id] = (soundActive[id] or 0) + 1
+	local function done()
+		if copy.Parent ~= nil then
+			soundActive[id] = math.max(0, (soundActive[id] or 1) - 1)
+			copy:Destroy()
+		end
+	end
+	copy.Ended:Once(done)
+	task.delay(30, done) -- a sound that never loads
+	SoundService:PlayLocalSound(copy)
 end
 
 -- Whether `id` is an empty placeholder (nothing plays, playSound skips it).

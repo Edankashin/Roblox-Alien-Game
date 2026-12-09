@@ -7,6 +7,22 @@
 -- MusicDirector.Stinger so the bed ducks for the stinger's length.
 return {
 	Volume = { UI = 0.6, Ambience = 0.35 },
+	-- Concurrency limits for Builder.playSound, per sound key (the field name below, e.g. "CatchHit"). MaxInstances is how
+	-- many copies of one cue may sound at once; MinGap the seconds that must pass between two starts of it. A trigger that
+	-- breaks a limit is dropped. Keys without an override use Default.
+	Limits = {
+		Default = { MaxInstances = 2, MinGap = 0.05 },
+		Overrides = {
+			BarOpen = { MaxInstances = 1, MinGap = 0.2 },
+			CatchHit = { MaxInstances = 1, MinGap = 0.2 },
+			Perfect = { MaxInstances = 1, MinGap = 0.2 },
+			Miss = { MaxInstances = 1, MinGap = 0.2 },
+			Wiggle = { MaxInstances = 1, MinGap = 0.2 },
+			Fled = { MaxInstances = 1, MinGap = 0.2 },
+			LegendaryRumble = { MaxInstances = 1, MinGap = 0.5 },
+			ScrapTick = { MaxInstances = 1, MinGap = 0.08 },
+		} :: { [string]: { MaxInstances: number, MinGap: number } },
+	},
 	Click = "rbxassetid://15675032796",
 	ToastDing = "rbxassetid://17208361335", -- every toast
 	Banner = "rbxassetid://1839901345", -- server-wide announcement banners

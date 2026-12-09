@@ -1066,16 +1066,19 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "src/client/Sounds.luau",
     "src/shared/data/Settings.luau"
    ],
    "acceptance": "Music, effects and alerts have separate saved volumes; capture sounds do not stack.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Audit current Sounds.luau first."
+   "attempts": 1,
+   "artifacts": [
+    "src/client/UI/Builder.luau (playSound limits)",
+    "src/shared/data/Sounds.luau (Limits)"
+   ],
+   "next_action": "Listen in Studio: rapid catches and scrap ticks no longer stack. Owner decision: a separate saved Alerts volume needs a new Settings key and a save-schema migration (not done). Open: same limits on playSoundAt and Spectacle sounds."
   },
   {
    "id": "T-LAUNCH-001",
