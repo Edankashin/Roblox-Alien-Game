@@ -269,3 +269,16 @@ Same real path as the thirteenth run, in the tutorial's order, on a profile with
 | funnel | T1 to T5 in order, once each (the Forest step was not walked this time) |
 
 No script error (the log's only error lines are the engine's avatar mesh and HTTP noise). The first loop and its pacing are the same for a player who owns nothing: the extra slots and the Explorer Pack did not carry the earlier run.
+
+## 19. Pass gates as a player who owns no pass (`Flags.StudioNoPasses` on in the open place)
+
+Earlier runs could not test these, because the Studio account owns every pass.
+
+| Gate | What was done | Result |
+|---|---|---|
+| Station slots (SlotEveryStation1, 2) | ten aliens granted, then `StationOptimize` | every station 1 of 1 before and after; no remote assigns a worker by hand, so the server's slot count is the only way in |
+| Companion slots (CompanionSlot4) | `SetCompanion(uid, true)` on five aliens | two accepted, one `Seated` (a station worker), a third accepted, then `Full` at three; token slots 0 |
+| Storage (StorageBoost) | section 17 | cap 60 |
+| `GetPurchases` | | no purchase, no pass |
+
+Not tested: Auto Optimize (it has no remote; the pass only changes what the server does after a catch) and the Explorer Pack's gear beyond the profile showing none.
