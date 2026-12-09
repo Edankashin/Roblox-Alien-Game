@@ -3,7 +3,7 @@
 BLOCKS_TALL = 42
 CHUNK = 2
 SMOOTH = 1
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

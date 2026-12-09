@@ -2,7 +2,7 @@
 A bird of parts: round head, egg body, thin spread wings, scarf, legs, skis. Base trimmed; every part is a volume or shape."""
 BLOCKS_TALL = 64
 CHUNK = 2
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

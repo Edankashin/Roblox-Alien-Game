@@ -3,7 +3,7 @@ A four-legged creature: front width times side depth would fill a slab as wide a
 trimmed away and every part is a VOLUME: the cells of the side view inside a box, given their own width (front columns). The
 four outlines still cut every volume to shape."""
 BLOCKS_TALL = 40
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

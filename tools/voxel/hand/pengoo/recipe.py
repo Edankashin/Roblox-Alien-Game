@@ -2,7 +2,7 @@
 A penguin made of parts: head, torso, wings, feet, beak, a rolled mat on top, an orange strap arch and a brown backpack."""
 BLOCKS_TALL = 36
 SMOOTH = 1
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

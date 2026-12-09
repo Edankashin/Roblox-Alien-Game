@@ -2,7 +2,7 @@
 68 rows: the boxes below were measured on the 34-row map and doubled by S. A goat made of parts: base trimmed, every part
 its own volume; horns and the charm mobile are SHAPES (solid, cut by the outlines)."""
 BLOCKS_TALL = 68
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

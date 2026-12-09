@@ -3,7 +3,7 @@ A creature of parts: a ghost blob inside a gold lantern frame (roof, rim, side w
 two beads, a flame wisp rising inside the arch, two floating arm wisps on the left, one on the right, and a curling tail wisp."""
 BLOCKS_TALL = 78
 SMOOTH = 1
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.1, 1.05)

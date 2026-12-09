@@ -3,7 +3,7 @@ One round eyeball (a ball SHAPE; the base is trimmed because the board's ring st
 ring built as a RING, since the outlines only show its ends. No tentacles (owner rule)."""
 BLOCKS_TALL = 32
 SMOOTH = 1
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

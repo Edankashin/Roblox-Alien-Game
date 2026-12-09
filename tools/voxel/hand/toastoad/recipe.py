@@ -1,7 +1,7 @@
 """Toastoad recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 54 rows.
 Frog head in front, rock shell with moss and flowers on the back, four short legs."""
 BLOCKS_TALL = 54
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

@@ -1,7 +1,7 @@
 """Shellberg recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 36 rows.
 A turtle made of parts: head, belly, four legs, a stepped shell, and separate crystal shards on top."""
 BLOCKS_TALL = 36
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

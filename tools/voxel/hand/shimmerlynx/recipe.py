@@ -1,7 +1,7 @@
 """Shimmerlynx recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 66 rows.
 A lynx of parts: head, crystal fan on the back, chest ruff, torso, curled tail and four legs are VOLUMES."""
 BLOCKS_TALL = 66
-COLOURS = 56
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 SMOOTH = 2
 CHUNK = 2
 NOGREY = lambda r, g, b: not (abs(r - g) < 30 and b > r + 6 and 100 < r < 205)

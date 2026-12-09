@@ -478,6 +478,11 @@ def build(alien):
                     fcol[(FACE[v],) + q] = c[r, kk]; fhas[(FACE[v],) + q] = True
     # fine texture: a face that shows a board cell also carries that cell's own pixels at FINE x FINE in the export's texture (detail costs texels, not triangles)
     fine_idx, fine_px = [], []
+    def degreen(arr):  # NO_GREEN = True (owner rule for Sora): no texel may be greener than it is red or blue
+        if getattr(rec, "NO_GREEN", False):
+            arr = np.array(arr, float)
+            arr[..., 1] = np.minimum(arr[..., 1], np.maximum(arr[..., 0], arr[..., 2]))
+        return arr
     FK = getattr(rec, "FINE", 0)
     if FK:
         from PIL import Image as _Im
@@ -512,13 +517,14 @@ def build(alien):
                     px = px[:, ::-1]
                 gy_ = px.mean(-1, keepdims=True)
                 px = np.clip((gy_ + (px - gy_) * sat_) * gain_, 0, 255)
-                fine_idx.append((d, i, j, k)); fine_px.append(px.astype(np.uint8))
+                fine_idx.append((d, i, j, k)); fine_px.append(degreen(px).astype(np.uint8))
     # quantise
     gain, sat = getattr(rec, "TONE", (1.0, 1.0))  # the render lights the model again, so the board's baked shading can be lifted a little
     grey = colour.mean(-1, keepdims=True)
     colour = np.clip((grey + (colour - grey) * sat) * gain, 0, 255)
     fgrey = fcol.mean(-1, keepdims=True)
     fcol = np.clip((fgrey + (fcol - fgrey) * sat) * gain, 0, 255)
+    colour, fcol = degreen(colour), degreen(fcol)
     surf_cols = np.unique(np.round(np.concatenate([colour[solid & painted], fcol[fhas]])), axis=0)
     cen = mp.quantise(surf_cols, getattr(rec, "COLOURS", 28))
     pal = {f"q{i:02d}": "#%02X%02X%02X" % tuple(int(round(x)) for x in c) for i, c in enumerate(cen)}

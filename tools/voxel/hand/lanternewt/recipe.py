@@ -2,7 +2,7 @@
 A newt made of parts: wide head, narrower torso, four legs, a tail that curls up and over a hanging lantern, back lamps."""
 BLOCKS_TALL = 40
 CHUNK = 2
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

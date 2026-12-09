@@ -3,7 +3,7 @@
 BLOCKS_TALL = 62
 ROUND = 2.5
 CHUNK = 2
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55   # calm big blocks flat, detail fine
 LINE_EVERY = 2   # edge lines on the big blocks
 TONE = (1.06, 1.15)

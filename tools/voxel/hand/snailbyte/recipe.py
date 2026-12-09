@@ -3,7 +3,7 @@ A snail made of parts: a thick mechanical disc shell (side view, narrower than t
 two eye stalks with eyes, and an antenna light on the shell. Each part is a volume with its own width."""
 BLOCKS_TALL = 60
 SMOOTH = 1
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

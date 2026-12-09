@@ -1,7 +1,7 @@
 """Thunderhog recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 44 rows.
 A boar of parts: snout, head, tusks, barrel body, four legs, and a fan of quills over the head, shoulders and back."""
 BLOCKS_TALL = 44
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)

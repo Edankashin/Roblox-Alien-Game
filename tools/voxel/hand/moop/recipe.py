@@ -2,7 +2,7 @@
 BLOCKS_TALL = 54
 ROUND = 3.4          # the board's body is a rounded box, not a ball
 SMOOTH = 2           # no one-row ridges
-COLOURS = 72
+COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
 TWO_SCALE = 55   # calm big blocks flat, detail fine
 LINE_EVERY = 2   # edge lines on the big blocks
 TONE = (1.06, 1.15)
