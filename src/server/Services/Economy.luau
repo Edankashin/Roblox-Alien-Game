@@ -113,7 +113,6 @@ local function pushInventory(player: Player, profile: Types.Profile)
 end
 
 -- Analytics only: how many modules this profile has ever finished, across worlds.
-local FIRST_WORLD = 1 -- the world every profile starts on (its ship is the first ship)
 local function completedModuleCount(profile: Types.Profile): number
 	local count = 0
 	for _, world in pairs(profile.modules) do
@@ -134,9 +133,8 @@ local function reportModuleComplete(player: Player, worldId: number, moduleId: s
 	if profile and completedModuleCount(profile) == 1 then
 		Analytics.Event(player, AnalyticsData.Events.FirstModuleSeconds, os.time() - profile.firstSeen)
 	end
-	-- The first ship: the module that makes the count equal World 1's module list (worlds are built in order, so the count
-	-- reaches that number exactly once, when the first world's last module finishes).
-	if profile and worldId == FIRST_WORLD and completedModuleCount(profile) == #Economy.moduleDefs(FIRST_WORLD) then
+	-- The first ship (Shared Economy.isFirstShip, under tests/Economy.spec.luau): the first world's last module.
+	if profile and Economy.isFirstShip(profile, worldId) then
 		Analytics.Event(player, AnalyticsData.Events.FirstShipSeconds, os.time() - profile.firstSeen)
 	end
 end

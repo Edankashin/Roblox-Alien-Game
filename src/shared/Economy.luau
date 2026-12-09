@@ -167,6 +167,27 @@ function Economy.activeModuleIndex(profile: Types.Profile, worldId: number): num
 	return nil
 end
 
+-- Whether every module of `worldId` is finished (the world's ship is whole). A world with no module list is never complete.
+function Economy.shipComplete(profile: Types.Profile, worldId: number): boolean
+	local defs = Economy.moduleDefs(worldId)
+	if #defs == 0 then
+		return false
+	end
+	for _, def in ipairs(defs) do
+		if not Economy.isComplete(Economy.moduleState(profile, worldId, def.id)) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Analytics only: asked each time a module of `worldId` finishes. True for the one completion that makes the first ship
+-- whole: the module is in the first world of the chain and that world's ship is now complete. Asked once per finished
+-- module, it is true exactly once per profile.
+function Economy.isFirstShip(profile: Types.Profile, worldId: number): boolean
+	return worldId == Config.FirstWorldId and Economy.shipComplete(profile, worldId)
+end
+
 -- Both gates paid: assembly may start.
 function Economy.gatesPaid(def: Modules.ModuleDef, state: Types.ModuleProgress?): boolean
 	return state ~= nil and state.scrapPaid >= def.scrap and state.keyPaid >= def.keyCount

@@ -35,5 +35,34 @@ describe("Economy", function()
 			expect(Economy.offlineScrap(profile, elapsed)).toEqual(math.floor(Config.BaseScrapPerSecond * speed * Config.OfflineRate * counted))
 		end)
 	end
+	it("the first ship is whole exactly when the first world's last module finishes", function()
+		local first = Config.FirstWorldId
+		local defs = Economy.moduleDefs(first)
+		local ship: any = { modules = { [tostring(first)] = {} } }
+		local fired = F.zero
+		expect(Economy.shipComplete(ship, first)).toEqual(false)
+		for index, def in ipairs(defs) do
+			ship.modules[tostring(first)][def.id] = { completedAt = F.one }
+			local whole = index == #defs
+			expect(Economy.shipComplete(ship, first)).toEqual(whole)
+			expect(Economy.isFirstShip(ship, first)).toEqual(whole)
+			if Economy.isFirstShip(ship, first) then
+				fired += F.one
+			end
+		end
+		expect(fired).toEqual(F.one)
+		-- a later world's modules never count as the first ship, finished or not, and a world with no list is never complete
+		local nextWorld = first + F.one
+		ship.modules[tostring(nextWorld)] = {}
+		for _, def in ipairs(Economy.moduleDefs(nextWorld)) do
+			ship.modules[tostring(nextWorld)][def.id] = { completedAt = F.one }
+			expect(Economy.isFirstShip(ship, nextWorld)).toEqual(false)
+		end
+		expect(Economy.shipComplete(ship, -F.one)).toEqual(false)
+		-- a module paid for but not finished does not complete the ship
+		local last = defs[#defs]
+		ship.modules[tostring(first)][last.id] = { scrapPaid = true }
+		expect(Economy.shipComplete(ship, first)).toEqual(false)
+	end)
 end)
 return true

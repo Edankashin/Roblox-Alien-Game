@@ -144,6 +144,7 @@ return {
 	VfxFxRecheckSeconds = 0.5, -- how often the client re-ranks the aliens on screen: only the nearest Effects.Caps.MaxActive keep their species effects, the rest keep the tier aura
 	GainFlySeconds = 0.6, -- a "+25" flies from the action button to the Scrap pill over this
 	ReducedMotionFactor = 0.5, -- tween lengths shrink by this when the player's reduced-motion setting is on
+	FirstWorldId = 1, -- the world every profile starts on; its ship is "the first ship" for analytics (FirstShipSeconds)
 	AnalyticsEnabled = true, -- AnalyticsService events (funnel, custom, economy); off in Studio by default below
 	AnalyticsInStudio = false, -- Studio sessions only print what they would send
 	ReceiptMemory = 100, -- receipt ids remembered per profile so a repeated ProcessReceipt never grants twice
