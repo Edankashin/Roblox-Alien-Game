@@ -1,22 +1,22 @@
 {
  "alien": "Otis",
- "triangles": 2694,
- "quads": 1347,
+ "triangles": 3078,
+ "quads": 1539,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 224128,
+ "texels_used": 232192,
  "height_studs": 3.0,
  "cube_studs": 0.05769,
  "size_studs": [
-  3.346,
+  3.692,
   3.0,
-  2.885
+  2.538
  ],
  "parts": {
   "Body": {
-   "triangles": 2694,
+   "triangles": 3078,
    "pivot": [
     0.0,
     0.0,
