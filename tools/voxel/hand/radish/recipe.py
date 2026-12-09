@@ -40,4 +40,4 @@ SHAPES = [
     {"c": (16, 17, 74), "r": (2.4, 1.8, 3.0), "p": 2.0, "paint": True, "colour": "#F5C518", "outside": True},           # tassel left low
     {"c": (59.5, 20, 68), "r": (2.4, 1.8, 3.0), "p": 2.0, "paint": True, "colour": "#F5C518", "outside": True},         # tassel right
 ]
-RINGS = [{"c": (38.5, 20, 64), "r": (24.9, 19.4), "tilt": 0, "dip": 0, "t": 1.6, "colour": "#F5C518"}]                   # gold belt
+RINGS = []

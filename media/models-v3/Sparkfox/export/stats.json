@@ -1,22 +1,22 @@
 {
  "alien": "Sparkfox",
- "triangles": 1386,
- "quads": 693,
+ "triangles": 1198,
+ "quads": 599,
  "atlas": [
   256,
   256
  ],
- "texels_used": 10116,
+ "texels_used": 10464,
  "height_studs": 3.0,
  "cube_studs": 0.05357,
  "size_studs": [
-  1.393,
+  1.5,
   3.0,
   2.893
  ],
  "parts": {
   "Body": {
-   "triangles": 1386,
+   "triangles": 1198,
    "pivot": [
     0.0,
     0.0,
