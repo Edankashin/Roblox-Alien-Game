@@ -175,10 +175,17 @@ def build(alien):
                     continue
                 col, z = mp.start[view] + kk, mp.z(r)
                 e0, e1 = d0, d1
+                if "span_to" in vol:  # the span slides and narrows along the part: "span" at the box's first row (or column), "span_to" at its last
+                    if vol.get("along", "rows") == "rows":
+                        u = (r - r0) / max(1, r1 - r0)
+                    else:
+                        u = (kk - c0) / max(1, c1 - c0)
+                    u = min(1.0, max(0.0, u))
+                    e0 = int(round(d0 + (vol["span_to"][0] - d0) * u)); e1 = int(round(d1 + (vol["span_to"][1] - d1) * u))
                 if infl:
                     t = min(1.0, dist[r, kk] / dmax)
                     frac = (1 - infl) + infl * np.sqrt(max(0.0, 1 - (1 - t) ** 2))
-                    half = max(0.5, frac * (d1 - d0 + 1) / 2.0); mid = (d0 + d1 + 1) / 2.0
+                    half = max(0.5, frac * (e1 - e0 + 1) / 2.0); mid = (e0 + e1 + 1) / 2.0
                     e0, e1 = int(round(mid - half)), int(round(mid + half)) - 1
                 for dd in range(e0, e1 + 1):  # span is in cells of the view at right angles (right-view columns for front/back, front-view columns for right/left)
                     q = (col, M + dd, z) if view == "front" else (nx - 1 - col, M + dd, z) if view == "back" else (M + dd, col, z) if view == "right" else (M + dd, ny - 1 - col, z)

@@ -34,8 +34,8 @@ VOLUMES = [
     {"view": "right", "box": box(24, 33, 30, 38), "span": sp(17, 22), "inflate": 0.3},
 ]
 SHAPES = [
-    sh(7, 14, 11, 2.5, 7, 5.5),        # left horn: a flat curled disc beside the head
-    sh(20.5, 14, 11, 2.5, 7, 5.5),         # right horn
+    sh(9.5, 13.5, 12, 2.5, 7, 5.5),        # left horn: a flat curled disc beside the head
+    sh(18, 13.5, 12, 2.5, 7, 5.5),         # right horn
     sh(14, 30, 8.5, 1.2, 1.6, 6),      # charm post
     sh(14, 28, 1.5, 1.2, 10.5, 1.5),   # crossbar along the body
     sh(14, 19.5, 6, 1.5, 1.5, 3),      # charm at the front end

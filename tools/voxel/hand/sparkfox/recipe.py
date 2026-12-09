@@ -12,7 +12,7 @@ VOLUMES = [
     {"view": "front", "box": (0, 17, 0, 33), "span": (5, 26), "inflate": 0.6},        # ears: the side outline gives lean and depth
     {"view": "right", "box": (18, 34, 0, 25), "span": (6, 26), "inflate": 0.6, "inflate_reach": 4},       # head
     {"view": "right", "box": (35, 52, 6, 36), "span": (9, 24), "inflate": 0.4},      # torso, narrower than the head
-    {"view": "right", "box": (19, 50, 26, 52), "span": (13, 31), "inflate": 1, "inflate_reach": 3},     # tail: a round plume
+    {"view": "right", "box": (19, 50, 26, 52), "span": (10, 26), "span_to": (16, 33), "along": "cols", "inflate": 1, "inflate_reach": 5},     # tail: a round plume that starts behind the rump and swings to the alien's left
     {"view": "right", "box": (51, 59, 12, 22), "span": (6, 14)},      # front legs
     {"view": "right", "box": (51, 59, 12, 22), "span": (17, 25)},
     {"view": "right", "box": (51, 59, 23, 34), "span": (6, 14)},      # back legs

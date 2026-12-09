@@ -34,6 +34,10 @@ creature is how wide or how deep. Colours come from the board by themselves.
    thinning to one cube at the part's outline, so a tail, an ear, a leg or a torso rounds and tapers by itself (0.5 = half
    way between slab and pillow). `"inflate_reach": 3` reaches full width 3 cells in from the outline (a flatter pillow).
    Use inflate on organic parts; leave it off for things the board draws as boxes.
+   A part that leans, tapers or sweeps in depth: add `"span_to": (a, b)`. The part has `"span"` at the first row of its box and
+   `"span_to"` at the last row, sliding evenly between (`"along": "cols"` slides along the box's columns instead). An ear that
+   leans outward, a body narrowing to the hips, a tail that starts at the rump's side and ends at the centre: one volume each.
+   A tail curling in depth: two or three such volumes end to end.
    Everything is cut to the four outlines afterwards, so a volume may be generous; the outlines carve the exact form.
    A mixed case is fine: keep the base for a round body (TRIM only the rows or columns of the limbs) and add volumes.
 
