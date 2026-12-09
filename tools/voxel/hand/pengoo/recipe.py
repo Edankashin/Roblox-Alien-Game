@@ -1,11 +1,25 @@
-"""Pengoo recipe for hullpaint.py: first pass from batch.py (outline, big-block body, cell colours; no relief or volumes yet).
-Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 36 rows (pitch guess [(44, 0.146, 17.6), (28, 0.133, 27.7)])."""
+"""Pengoo recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 36 rows.
+A penguin made of parts: head, torso, wings, feet, beak, a rolled mat on top, an orange strap arch and a brown backpack."""
 BLOCKS_TALL = 36
-ROUND = 2.8
-CHUNK = 2
 SMOOTH = 1
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
 FINE = 4
+TRIM = [("front", 0, 35, 0, 34), ("right", 0, 35, 0, 36)]
+VOLUMES = [
+    {"view": "right", "box": (8, 21, 4, 24), "span": (5, 30)},          # head
+    {"view": "right", "box": (22, 33, 4, 25), "span": (8, 26)},         # torso
+    {"view": "right", "box": (12, 29, 23, 36), "span": (7, 28)},        # backpack
+    {"view": "right", "box": (0, 9, 20, 36), "span": (5, 30)},          # rolled mat: a cylinder along the width, spiral at the ends
+    {"view": "front", "box": (6, 8, 5, 29), "span": (17, 21), "paint": "#EE8A18", "mix": 0.3, "test": lambda r, g, b: r > 150 and b < 110},          # strap arch over the head
+    {"view": "front", "box": (8, 14, 3, 7), "span": (16, 22), "paint": "#E58516", "mix": 0.3, "test": lambda r, g, b: r > 120 and b < 110},          # headphone sides
+    {"view": "front", "box": (8, 14, 27, 31), "span": (16, 22), "paint": "#E58516", "mix": 0.3, "test": lambda r, g, b: r > 120 and b < 110},
+    {"view": "front", "box": (21, 30, 0, 6), "span": (10, 19), "inflate": 0.25},    # wings
+    {"view": "front", "box": (21, 30, 28, 34), "span": (10, 19), "inflate": 0.25},
+    {"view": "right", "box": (17, 21, 0, 4), "span": (15, 19)},         # beak
+    {"view": "right", "box": (32, 35, 7, 19), "span": (7, 14)},         # feet
+    {"view": "right", "box": (32, 35, 7, 19), "span": (20, 27)},
+]
+FILL = [("front", 7, 12, 5, 30, "#4A3A68", lambda r, g, b: b > r and g > 90 and b > 150)]   # roll-blue speckle on the head top

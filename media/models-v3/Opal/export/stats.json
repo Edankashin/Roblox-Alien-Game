@@ -1,22 +1,22 @@
 {
  "alien": "Opal",
- "triangles": 4306,
- "quads": 2153,
+ "triangles": 3702,
+ "quads": 1851,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 442752,
+ "texels_used": 415232,
  "height_studs": 3.0,
  "cube_studs": 0.04167,
  "size_studs": [
-  3.25,
+  3.083,
   3.0,
-  2.75
+  2.583
  ],
  "parts": {
   "Body": {
-   "triangles": 4306,
+   "triangles": 3702,
    "pivot": [
     0.0,
     0.0,

@@ -8,9 +8,17 @@ COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
-TRIM = [("front", 0, 11, 0, 27)]
+TRIM = [("front", 0, 11, 0, 27), ("front", 34, 39, 0, 27), ("right", 34, 39, 0, 40)]
+LEG = "#43295c"
+SHAPES = [{"c": (fc, rc, 36.5), "r": (2.3, 2.3, 3.6), "p": 3.5, "paint": True, "colour": LEG, "outside": True}
+          for fc in (6.5, 20.5) for rc in (12, 21.5, 30.5)]
+RELIEF = [{"view": "right", "box": (11, 33, 28, 40), "amount": 3,
+           "test": lambda r, g, b: (g > r + 15 and g > b + 25) or (b > r + 30 and g > r + 20)}]
 VOLUMES = [
     {"view": "right", "box": (0, 14, 19, 40), "span": (2, 12)},     # wing on the alien's right
     {"view": "right", "box": (0, 14, 19, 40), "span": (15, 25)},    # wing on the alien's left
 ]
 FINE = 4
+SPROUT = [{"c": (fc, 34, 17), "r": (1.0, 2.8, 1.5), "p": 4, "paint": True, "colour": "#8fcf2a", "outside": True} for fc in (0.9, 26.1)] + \
+         [{"c": (fc, 34, 21.5), "r": (1.0, 1.0, 3.0), "p": 4, "paint": True, "colour": "#7fb6c8", "outside": True} for fc in (0.9, 26.1)]
+SHAPES += SPROUT

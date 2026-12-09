@@ -1,12 +1,12 @@
 {
  "alien": "Buzzlebee",
- "triangles": 2078,
- "quads": 1039,
+ "triangles": 2040,
+ "quads": 1020,
  "atlas": [
   512,
   512
  ],
- "texels_used": 116736,
+ "texels_used": 113888,
  "height_studs": 3.0,
  "cube_studs": 0.075,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2078,
+   "triangles": 2040,
    "pivot": [
     0.0,
     0.0,

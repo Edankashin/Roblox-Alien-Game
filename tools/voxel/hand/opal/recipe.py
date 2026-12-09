@@ -14,14 +14,14 @@ TRIM = [
     ("right", 36, 41, 0, 10), ("right", 13, 35, 65, 73),
     ("right", 38, 71, 0, 17), ("right", 41, 71, 63, 73), ("right", 41, 71, 0, 73),
 ]
-RINGS = [{"c": (43, 37, 26), "r": (39, 32), "tilt": 14, "dip": 18, "t": 1.0, "colour": "#F5C030"}]
+RINGS = [{"c": (43, 37, 26), "r": (39, 32), "tilt": 14, "dip": 18, "t": 0.85, "colour": "#F5C030"}]
 VOLUMES = [
-    {"view": "front", "box": (41, 71, 19, 62), "span": (22, 58), "span_to": (28, 50), "inflate": 0.3, "inflate_reach": 3},
-    {"view": "front", "box": (41, 69, 11, 24), "span": (24, 34), "inflate": 0.3},
-    {"view": "front", "box": (41, 69, 64, 78), "span": (40, 50), "span_to": (50, 60), "inflate": 0.3},
-    {"view": "right", "box": (41, 69, 12, 21), "span": (22, 32), "inflate": 0.3},
-    {"view": "right", "box": (54, 70, 23, 34), "span": (37, 49), "inflate": 0.3},
-    {"view": "right", "box": (54, 70, 43, 53), "span": (51, 60), "inflate": 0.3},
-    {"view": "right", "box": (41, 69, 56, 68), "span": (36, 46), "inflate": 0.3},
+    {"view": "front", "box": (41, 71, 19, 62), "span": (22, 58), "span_to": (28, 50), "inflate": 0, "inflate_reach": 3},
+    {"view": "front", "box": (41, 69, 11, 24), "span": (24, 34), "inflate": 0},
+    {"view": "front", "box": (41, 69, 64, 78), "span": (40, 50), "span_to": (50, 60), "inflate": 0},
+    {"view": "right", "box": (41, 69, 12, 21), "span": (22, 32), "inflate": 0},
+    {"view": "right", "box": (54, 70, 23, 34), "span": (37, 49), "inflate": 0},
+    {"view": "right", "box": (54, 70, 43, 53), "span": (51, 60), "inflate": 0},
+    {"view": "right", "box": (41, 69, 56, 68), "span": (36, 46), "inflate": 0},
 ]
 FINE = 4
