@@ -35,3 +35,13 @@
 - All 162 staged parts exist in the exports with the same pivots (`tools/tests/test_rig_rows_match_exports.py`).
 - Every clip and move kind in the staged file is one `Shared/RigMath` plays.
 - All 46 build in Studio as split models with pivots and the three FX sockets (T-MODEL-004).
+
+## The reference's proposed rig modules against the staged moving parts
+
+`media/alien-production-v4/ALL_46_ANIMATION_VFX.md` proposes rig modules per alien (proposals, not requirements). Set beside the 162 staged parts:
+
+- **No model splits its head, jaw or eyelid** (proposed for about twenty). Heads are one piece with the body in every build; a blink waits on the face decision above.
+- **Legs are parts on 13 walkers and missing on five whose legs stand clear in the model** (Reindazzle, Sparkfox, Fenripup, Panpipe, Chipmole) and on Rocklobber (eight proposed), Buzzlebee and the footed commons (Flufflet, Snowbun, Kettlepuff). Deliberately low priority: the rig has one always-on loop and no walk cycle, so a leg part only gets a three degree shift of weight (`rigrows.py`'s note). Worth adding only if a walk state is built.
+- **One of a pair** where the reference pose hides the other: Glimmo (one wing), Drippo (one arm).
+- **Proposed and absent:** Levi (no parts; fins and tail wait on the triangle cap, AQ-2), Sol's tail feathers and crest, Sora's spine, mane and ribbon, Kenshi's wings and shell halves, Thunderhog's quill groups, Otis's tentacles (only the antenna moves), Yuki's nine tails (one part), Bob's limbs (the antennae move instead).
+- **Present as proposed:** wings on every flyer, ears where they stand free, tails, rings (Kevin, Nebulyn, Nobody), Radish's halo and pendant, Opal's five tentacles, Atlas's arms and legs.
