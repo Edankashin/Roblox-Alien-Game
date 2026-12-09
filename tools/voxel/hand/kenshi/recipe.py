@@ -34,12 +34,12 @@ def leg(c0, c1, top_l, bot_l, outer):
     for mir in (False, True):
         def sp(s):
             return (101 - s[1], 101 - s[0]) if mir else s
-        b = {"view": "right", "box": (62, 87, c0, c1), "span": sp(top_l), "span_to": sp(bot_l), "inflate": 0.3}
+        b = {"view": "right", "box": (60, 87, c0, c1), "span": sp(top_l), "span_to": sp(bot_l), "inflate": 0.7}
         out.append(two(b, LEG))
-        for r0, r1 in ((72, 74), (81, 83)):
+        for r0, r1 in ((76, 78),):
             bb = dict(b); bb["box"] = (r0, r1, c0, c1)
             if top_l[0] != bot_l[0]:
-                bb["span"] = sp((top_l[0] + (bot_l[0] - top_l[0]) * (r0 - 62) // 25, top_l[1] + (bot_l[1] - top_l[1]) * (r0 - 62) // 25))
+                bb["span"] = sp((top_l[0] + (bot_l[0] - top_l[0]) * (r0 - 60) // 25, top_l[1] + (bot_l[1] - top_l[1]) * (r0 - 60) // 25))
                 bb["span_to"] = bb["span"]
             out.append(two(bb, GOLD))
     return out

@@ -22,16 +22,16 @@ def tent(box, span, span_to=None):
     p["test"] = pink
     return [d, p]
 VOLUMES = []
-VOLUMES += tent((38, 51, 14, 30), (0, 17))
-VOLUMES += tent((38, 51, 31, 48), (0, 17))
-VOLUMES += tent((38, 51, 14, 48), (29, 48))
+VOLUMES += tent((33, 51, 14, 48), (0, 27))
+VOLUMES += tent((33, 51, 14, 48), (20, 48))
 VOLUMES += tent((32, 51, 0, 13), (12, 30))
 VOLUMES += tent((32, 51, 49, 62), (18, 40))
 VOLUMES += [
-    {"view": "right", "box": (5, 33, 9, 37), "span": (12, 49), "inflate": 1},                    # glass helmet with face
+    {"view": "right", "box": (5, 33, 9, 37), "span": (12, 49), "inflate": 1, "paint": "#A9C8F0", "mix": 0.45},                  # glass helmet with face
     {"view": "front", "box": (9, 27, 9, 17), "span": (15, 29), "inflate": 0.5},                  # ear cup left
     {"view": "front", "box": (9, 27, 44, 52), "span": (15, 29), "inflate": 0.5},                 # ear cup right
     {"view": "right", "box": (12, 33, 38, 51), "span": (42, 58), "inflate": 0.4},                # backpack
-    {"view": "front", "box": (0, 12, 52, 56), "span": (40, 44), "outside": True},                # antenna
+    {"view": "front", "box": (0, 17, 52, 56), "span": (40, 44), "outside": True},                # antenna
 ]
 SHAPES = [{"c": (31, 22, 36), "r": (15, 13, 6), "p": 2.4, "paint": True, "colour": PU}]          # mantle under the helmet
+STAMP = [("front", 0, 37, 0, 62, lambda r, g, b: True)]

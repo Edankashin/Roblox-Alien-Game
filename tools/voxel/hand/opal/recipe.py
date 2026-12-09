@@ -1,7 +1,7 @@
 """Opal recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 72 rows.
 A galaxy jellyfish: a kept round bell, a tilted gold ring (built as a RING), and tentacles as pillowed volumes."""
 BLOCKS_TALL = 72
-ROUND = 2.3
+ROUND = 2.6
 CHUNK = 2
 SMOOTH = 1
 COLOURS = 72
@@ -10,12 +10,13 @@ LINE_EVERY = 2
 TONE = (1.06, 1.15)
 TRIM = [
     ("front", 29, 41, 0, 10), ("front", 13, 40, 80, 86),
-    ("front", 41, 71, 0, 18), ("front", 41, 71, 63, 86), ("front", 57, 71, 0, 86),
+    ("front", 41, 71, 0, 18), ("front", 41, 71, 63, 86), ("front", 41, 71, 0, 86),
     ("right", 36, 41, 0, 10), ("right", 13, 35, 65, 73),
-    ("right", 38, 71, 0, 17), ("right", 41, 71, 63, 73), ("right", 57, 71, 0, 73),
+    ("right", 38, 71, 0, 17), ("right", 41, 71, 63, 73), ("right", 41, 71, 0, 73),
 ]
-RINGS = [{"c": (43, 37, 26), "r": (41, 34), "tilt": 14, "dip": 18, "t": 1.0, "colour": "#F5C030"}]
+RINGS = [{"c": (43, 37, 26), "r": (39, 32), "tilt": 14, "dip": 18, "t": 1.0, "colour": "#F5C030"}]
 VOLUMES = [
+    {"view": "front", "box": (41, 60, 19, 62), "span": (24, 50), "inflate": 1, "inflate_reach": 3},
     {"view": "front", "box": (41, 69, 11, 24), "span": (24, 34), "inflate": 1},
     {"view": "front", "box": (41, 69, 64, 78), "span": (40, 50), "span_to": (50, 60), "inflate": 1},
     {"view": "right", "box": (41, 69, 12, 21), "span": (22, 32), "inflate": 1},

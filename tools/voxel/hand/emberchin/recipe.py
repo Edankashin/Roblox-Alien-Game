@@ -23,7 +23,7 @@ VOLUMES = [
 COLS = ["#C8281E", "#F07818", "#F8D830"]
 def box(c, r, col):
     return {"c": c, "r": r, "p": 8, "paint": True, "colour": col, "outside": True}
-def spike(f, d, row, direction, length, t=2.0):
+def spike(f, d, row, direction, length, t=2.5):
     """f = front column, d = right column, row = where it leaves the body; direction up / left / right / back / front"""
     length *= 1.5
     out, seg = [], length / 3.0
@@ -41,11 +41,13 @@ def spike(f, d, row, direction, length, t=2.0):
             out.append(box((f, d - m, row), (t, seg / 2, t), COLS[i]))
     return out
 def eye(c):
-    return [box((c, 5, 34.5), (3.8, 2.6, 6.5), "#E8B02A"), box((c, 2.8, 34.5), (1.1, 1.2, 3.8), "#F0E08A")]
+    return [box((c, 5, 34.5), (4.2, 2.6, 7.5), "#E8B02A"), box((c, 2.8, 34.5), (1.2, 1.2, 5.0), "#F0E08A")]
 SHAPES = eye(22) + eye(40)
 for f, d, L in [(26, 24, 15), (36, 24, 15), (31, 24, 11), (18, 13, 8), (44, 13, 8), (18, 36, 8), (44, 36, 8),
                 (31, 13, 6), (31, 36, 6), (20, 24, 6), (42, 24, 6)]:
     SHAPES += spike(f, d, 17, "up", L)
+for f in (16, 24, 38, 46):
+    SHAPES += spike(f, 8, 17, "up", 5)
 for side, f0, name in [(-1, 11, "left"), (1, 51, "right")]:
     for row, d, L in [(22, 18, 9), (28, 31, 11), (35, 20, 12), (41, 30, 10), (47, 24, 8)]:
         SHAPES += spike(f0 + side * 0, d, row, name, L)
