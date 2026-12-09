@@ -11,6 +11,7 @@ return {
 		SuspectTiming = "SuspectTiming", -- value: the Perfect share over the window as a whole percent; fields window (Config.SuspectPerfectWindow); logged, never acted on (Exploit-Review D1)
 		FirstCatchSeconds = "FirstCatchSeconds", -- value: seconds since firstSeen, once
 		FirstModuleSeconds = "FirstModuleSeconds", -- value: seconds since firstSeen, once
+		FirstShipSeconds = "FirstShipSeconds", -- value: seconds since firstSeen, once: World 1's last module finished (the first ship)
 		ModuleComplete = "ModuleComplete", -- value 1; fields moduleId, worldId
 		ShowerAttend = "ShowerAttend", -- value 1 per player online when a shower starts
 		PeddlerBuy = "PeddlerBuy", -- value 1; field offer kind
