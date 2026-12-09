@@ -25,3 +25,8 @@ for side, (x0, x1) in (("L", (15, 12.5)), ("R", (24, 26.5))):
         SHAPES.append(ball((x0 + (x1 - x0) * t, 13.5, 7 - 4.6 * t), (0.8, 0.8, 0.9), STALK))
     SHAPES.append(ball((x1 + (-0.5 if side == "L" else 0.5), 13.5, 1.6), (2.4, 1.6, 1.1), TIP, 2.6))
 
+# moving parts: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "antennaR", "front": (9, 15), "right": (11, 16), "rows": (0, 7), "pivot": "bottom"},   # the alien's right is the viewer's left
+    {"name": "antennaL", "front": (24, 30), "right": (11, 16), "rows": (0, 7), "pivot": "bottom"},
+]

@@ -1,12 +1,12 @@
 {
  "alien": "Emberchin",
- "triangles": 1194,
- "quads": 597,
+ "triangles": 1216,
+ "quads": 608,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 291872,
+ "texels_used": 317504,
  "height_studs": 3.0,
  "cube_studs": 0.04615,
  "size_studs": [
@@ -16,11 +16,35 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1194,
+   "triangles": 674,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "quillR": {
+   "triangles": 84,
+   "pivot": [
+    1.2923,
+    1.1769,
+    -0.1154
+   ]
+  },
+  "quillL": {
+   "triangles": 84,
+   "pivot": [
+    -1.3154,
+    1.1769,
+    -0.1154
+   ]
+  },
+  "ember": {
+   "triangles": 374,
+   "pivot": [
+    0.0462,
+    1.9385,
+    -0.2308
    ]
   }
  }

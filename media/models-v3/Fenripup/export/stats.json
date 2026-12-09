@@ -1,12 +1,12 @@
 {
  "alien": "Fenripup",
- "triangles": 2798,
- "quads": 1399,
+ "triangles": 2868,
+ "quads": 1434,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 258784,
+ "texels_used": 267872,
  "height_studs": 3.0,
  "cube_studs": 0.05357,
  "size_studs": [
@@ -16,11 +16,43 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2798,
+   "triangles": 2508,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "earR": {
+   "triangles": 58,
+   "pivot": [
+    0.3214,
+    2.7857,
+    -0.6696
+   ]
+  },
+  "earL": {
+   "triangles": 60,
+   "pivot": [
+    -0.3214,
+    2.7857,
+    -0.5357
+   ]
+  },
+  "tail": {
+   "triangles": 164,
+   "pivot": [
+    -0.0,
+    1.7143,
+    1.6875
+   ]
+  },
+  "mane": {
+   "triangles": 78,
+   "pivot": [
+    -0.0,
+    1.875,
+    0.7232
    ]
   }
  }

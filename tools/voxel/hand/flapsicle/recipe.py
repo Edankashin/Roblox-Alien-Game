@@ -16,3 +16,10 @@ VOLUMES = [
     {"view": "front", "box": (34, 58, 66, 99), "span": (17, 23), "inflate": 0.4, "carve": False},   # wing on the alien's left
 ]
 FINE = 4
+# moving parts: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "earR", "front": (20, 49), "right": (8, 26), "rows": (0, 29), "pivot": "bottom"},   # the alien's right is the viewer's left
+    {"name": "earL", "front": (56, 78), "right": (8, 26), "rows": (0, 29), "pivot": "bottom"},
+    {"name": "wingR", "front": (0, 33), "right": (0, 40), "rows": (35, 60), "pivot": "centre"},
+    {"name": "wingL", "front": (69, 102), "right": (0, 40), "rows": (35, 60), "pivot": "centre"},
+]

@@ -33,3 +33,8 @@ for _row, _edge in ((10, 38), (15, 42), (20, 46), (26, 48), (32, 48)):   # rows 
             continue
         SPIKES.append({"a": (_c, _edge - 9, _row + 1), "b": (_c, _edge + 1, _row - 2), "r": 3.0, "r_tip": 1.5, "colour": BROWNS[(_k + _i) % 4]})
     _i += 1
+# moving parts: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "pickR", "front": (0, 18), "right": (0, 13), "rows": (31, 44), "pivot": "top"},   # the alien's right is the viewer's left
+    {"name": "pickL", "front": (35, 48), "right": (0, 13), "rows": (31, 44), "pivot": "top"},
+]

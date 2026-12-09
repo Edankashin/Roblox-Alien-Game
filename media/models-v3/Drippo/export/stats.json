@@ -1,12 +1,12 @@
 {
  "alien": "Drippo",
- "triangles": 1384,
- "quads": 692,
+ "triangles": 1448,
+ "quads": 724,
  "atlas": [
   512,
   512
  ],
- "texels_used": 117504,
+ "texels_used": 125952,
  "height_studs": 3.0,
  "cube_studs": 0.05769,
  "size_studs": [
@@ -16,11 +16,27 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1384,
+   "triangles": 1194,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "armR": {
+   "triangles": 106,
+   "pivot": [
+    1.2404,
+    0.8654,
+    -0.1154
+   ]
+  },
+  "dripL": {
+   "triangles": 148,
+   "pivot": [
+    -1.2115,
+    1.1538,
+    -0.1154
    ]
   }
  }

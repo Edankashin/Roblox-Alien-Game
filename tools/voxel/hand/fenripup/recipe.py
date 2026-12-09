@@ -49,3 +49,10 @@ STAMP = [("front", 9, 28, 14, 34, lambda r, g, b: (r > 200 and g > 120 and b < 1
 FINE = 4
 PAINT = False
 CALM = 0
+# moving parts: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "earR", "front": (14, 21), "right": (20, 34), "rows": (5, 9), "pivot": "bottom"},   # the alien's right is the viewer's left
+    {"name": "earL", "front": (27, 34), "right": (20, 34), "rows": (5, 9), "pivot": "bottom"},
+    {"name": "tail", "front": (0, 46), "right": (63, 78), "rows": (30, 52), "pivot": "top"},
+    {"name": "mane", "front": (0, 46), "right": (50, 58), "rows": (20, 29), "pivot": "bottom"},   # the pink fin on the back
+]

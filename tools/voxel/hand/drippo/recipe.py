@@ -31,3 +31,8 @@ SHAPES = [
     {"c": (29, 14, 5), "r": (4, 4, 2), "p": 4, "paint": True, "colour": "#C6E4FB", "outside": True},
     {"c": (29, 14, 8), "r": (5.5, 5.5, 2), "p": 4, "paint": True, "colour": "#A3D1F5", "outside": True},
 ]
+# moving parts: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "armR", "front": (2, 8), "right": (0, 31), "rows": (19, 34), "pivot": "bottom"},   # the raised arm, the alien's right is the viewer's left
+    {"name": "dripL", "front": (44, 52), "right": (0, 31), "rows": (30, 44), "pivot": "top"},   # the drip tail on the viewer's right
+]

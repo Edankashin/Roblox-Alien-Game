@@ -59,3 +59,9 @@ for f in range(14, 49, 4):
     SHAPES.append(box((f, 6, 16), (2, 1.4, 1.0), COLS[(f // 4) % 2]))
 STAMP = [("front", 46, 52, 22, 38, dark)]
 FINE = 4
+# moving parts: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "quillR", "front": (-5, 10), "right": (0, 60), "rows": (19, 50), "pivot": "centre"},   # side quills; the alien's right is the viewer's left
+    {"name": "quillL", "front": (52, 72), "right": (0, 60), "rows": (19, 50), "pivot": "centre"},
+    {"name": "ember", "front": (10, 50), "right": (0, 45), "rows": (0, 17), "pivot": "bottom"},   # the crown of flames
+]
