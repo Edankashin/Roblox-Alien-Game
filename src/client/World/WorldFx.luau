@@ -50,6 +50,26 @@ local folderInstance: Folder? = nil
 local floorTop = 0
 local waterDrift = 0 -- studs the water tile has slid
 local fallDrift = 0
+-- The textures the drift moves, re-collected every BlockTiles.WaterRefreshSeconds from the tagged parts near the camera.
+-- Walking every tagged part and its children each frame cost more than the drift itself on a large world.
+local waterTextures: { Texture } = {}
+local fallTextures: { Texture } = {}
+local waterCollectedAt = -math.huge
+
+local function collectTextures(tag: string, origin: Vector3): { Texture }
+	local out: { Texture } = {}
+	local reach = BlockTiles.WaterAnimateStuds
+	for _, part in ipairs(CollectionService:GetTagged(tag)) do
+		if part:IsA("BasePart") and (part.Position - origin).Magnitude <= reach + part.Size.Magnitude / 2 then
+			for _, child in ipairs(part:GetChildren()) do
+				if child:IsA("Texture") then
+					table.insert(out, child)
+				end
+			end
+		end
+	end
+	return out
+end
 
 local function folder(): Folder
 	local existing = folderInstance
@@ -323,20 +343,19 @@ local function step(dt: number)
 	if BlockTiles.Ids.Water.id ~= 0 or BlockTiles.Ids.GlowWater.id ~= 0 then
 		waterDrift = (waterDrift + dt * BlockTiles.WaterDrift) % BlockTiles.StudsPerTile
 		fallDrift = (fallDrift + dt * BlockTiles.FallDrift) % BlockTiles.StudsPerTile
-		for _, part in ipairs(CollectionService:GetTagged(BlockTiles.WaterTag)) do
-			for _, child in ipairs(part:GetChildren()) do
-				if child:IsA("Texture") then
-					child.OffsetStudsU = waterDrift
-					child.OffsetStudsV = waterDrift * 0.5
-				end
-			end
+		if now - waterCollectedAt >= BlockTiles.WaterRefreshSeconds then
+			waterCollectedAt = now
+			local camera = Workspace.CurrentCamera
+			local origin = if camera then camera.CFrame.Position else Vector3.zero
+			waterTextures = collectTextures(BlockTiles.WaterTag, origin)
+			fallTextures = collectTextures(BlockTiles.FallTag, origin)
 		end
-		for _, part in ipairs(CollectionService:GetTagged(BlockTiles.FallTag)) do
-			for _, child in ipairs(part:GetChildren()) do
-				if child:IsA("Texture") then
-					child.OffsetStudsV = -fallDrift
-				end
-			end
+		for _, texture in ipairs(waterTextures) do
+			texture.OffsetStudsU = waterDrift
+			texture.OffsetStudsV = waterDrift * 0.5
+		end
+		for _, texture in ipairs(fallTextures) do
+			texture.OffsetStudsV = -fallDrift
 		end
 	end
 end

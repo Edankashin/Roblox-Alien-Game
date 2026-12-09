@@ -121,4 +121,6 @@ return {
 	FallDrift = 3,
 	WaterTag = "WorldWater", -- CollectionService tags the server puts on the generated water and waterfall parts
 	FallTag = "WorldFall",
+	WaterRefreshSeconds = 2, -- how often the client re-collects the water and waterfall textures it animates (not every frame)
+	WaterAnimateStuds = 320, -- only water this close to the camera is animated; farther tiles hold still
 }

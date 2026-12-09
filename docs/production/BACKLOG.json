@@ -1430,6 +1430,26 @@
     "docs/production/reviews/2026-12-09_save_layer_audit.md"
    ],
    "next_action": "2026-12-09: 8 done (OnReleasing callbacks run inside release, so shutdown gets them) and 10 done (shared/Finite.Scrub with tests; a failed save sets non-finite numbers to 0 and logs the fields). 4 done (two saves in a row refused because another server holds the lock end the session with ERR_LOCKED). Left: 5 (write transform checks lock owner and schema; needs a DataStore test in Studio before it is trusted), 6 (inbox credit ordering), 7 and 9 (owner's word first). Then verify all save fixes in Studio with Config.UseDataStoreInStudio."
+  },
+  {
+   "id": "T-PERF-002",
+   "title": "Client performance: Aliens screen card rebuild, companion raycasts, and the low findings of the 2026-12-09 audit",
+   "source": "docs/production/reviews/2026-12-09_client_perf_audit.md",
+   "requirement_ids": [],
+   "priority": "P2",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "unassigned",
+   "files": [
+    "src/client/UI/AliensScreen.luau",
+    "src/client/World/CompanionRenderer.luau"
+   ],
+   "acceptance": "Frame time measured with /perf before and after at a phone-sized profile with 25+ aliens owned; the Aliens screen updates changed cards only (or builds in batches); companion ground checks run every few frames.",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-09_client_perf_audit.md"
+   ],
+   "next_action": "Needs Studio for the before and after measurement. Also see the water drift fix in Play once tile images have ids."
   }
  ]
 }
