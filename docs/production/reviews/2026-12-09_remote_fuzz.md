@@ -343,3 +343,14 @@ Script time only, on private copies of the screen modules; none of it was seen o
 | `/pass ExplorerPack off`, purchases pulled again | the Explorer Pack tile gains "about $4.98"; `/pass ExplorerPack` and it is gone again |
 
 Not covered: the look (one line, centred, nothing cut off at 667x375), and the tap targets. The three Spins tiles are not on the shelf at all: `data/Shop` marks them `offSale = true`, so step 3 of that test section has nothing to show until they go on sale. `docs/TESTING.md` lists 15 launch tiles; the Scanner Pulse tile (R$ 9) is newer than that list.
+
+## 25. Client soak, World 1 (about three and a half minutes, weather, day and night, shower, rush and sighting cycled three times)
+
+| Measure | Start | End |
+|---|---|---|
+| Client Lua heap | 11.9 MB | 8.7 to 10.5 MB throughout (no climb) |
+| Workspace instances seen by the client | 24,298 | 24,336 (24,371 while a sighting stood; back down when it ended) |
+| PlayerScripts instances | 117 | 117 |
+| PlayerGui instances | 2,176 | 2,610 |
+
+The PlayerGui growth is all in the Toasts layer (120 to 245) and is not evidence of a leak: with the screen locked no client tween advances (a 0.3 s probe tween was still at its start after 1.5 s), and toasts and banners are removed when their exit tween completes. The crash opener's banner was still standing for the same reason. The toast layer's clean-up therefore has to be counted again in a session that draws frames; everything that does not hang on a tween held flat.
