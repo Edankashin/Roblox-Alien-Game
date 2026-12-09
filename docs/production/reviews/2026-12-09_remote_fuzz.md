@@ -236,3 +236,19 @@ A sampler on the server logged every 30 s while the client sent 108 event comman
 | 273 | 23,665 | 16 | 1,627 | 9.2 MB | 60/s |
 
 Flat on every count (ten samples, workspace within 10 instances, heap between 8.7 and 9.7 MB after the first), no error or warning in the log. Limits: one player, five minutes, Studio; it says nothing about a full server or about hours.
+
+## 17. Storage cap by real catches, and a caveat on every Studio run
+
+**Caveat found.** The Studio account is the game's creator, and Roblox answers that it owns all six live passes (`GetPurchases`: SlotEveryStation1, SlotEveryStation2, CompanionSlot4, AutoOptimize, ExplorerPack, StorageBoost). So every "fresh profile" run in sections 13 to 16 played as a full pass owner: storage cap 160, two extra slots on every station, the Explorer Pack's hoverboard. None of those runs tested a pass-gated limit, so their results stand, but a fresh profile here is not a non-paying player. `/pass <id> off` drops a flag pass for the session (StorageBoost, AutoOptimize); the one-time grants of the slot and gear passes stay.
+
+**Cap with the pass on** (first try): the count stopped at 160 (60 + 100), further grants paid Scrap only.
+
+**Cap with `/pass StorageBoost off`** (fresh session; `StorageChanged` pushed cap 60):
+
+| Step | Result |
+|---|---|
+| 58 aliens by `/dupes`, then two real catches | 59, 60 |
+| two more real catches at 60 | Caught, no record written, `overflowScrap` 5 each, count stays 60; codex and catch pay as usual |
+| `ReleaseAliens` with three unseated uids | true, gained 15, count 57 |
+| the same three again | `NotOwned` |
+| one real catch | Caught, record written, count 58 |
