@@ -1,0 +1,232 @@
+{
+ "Atlas": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "cleaner purple/orange blocks, glowing chest; B pinkish and noisy"
+ },
+ "Bob": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "cleaner eye and antennae; B has noisy antenna tips"
+ },
+ "Buzzlebee": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Capybubble": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "clean ears and body; B has streaky debris; B hat more orange"
+ },
+ "Chipmole": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "claws read as claws; B claw area noisy"
+ },
+ "Drippo": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "white tip and raised arm like reference; A tip thin"
+ },
+ "Emberchin": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "thinner spikes spread like reference; B flame blobby"
+ },
+ "Fenripup": {
+  "pick": "B",
+  "strength": "clear",
+  "reason": "fang and cleaner swirl emblem; A flat cyan disc"
+ },
+ "Flapsicle": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Flufflet": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Frostfang": {
+  "pick": "A",
+  "strength": "large",
+  "reason": "crystal mane, tusks, claws; B crude blocky with thin spikes"
+ },
+ "Gaiabloom": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "antlers with blossoms, coherent; B messy blob crown"
+ },
+ "Glimmo": {
+  "pick": "B",
+  "strength": "clear",
+  "reason": "continuous curved stalk and lantern; A stalk broken"
+ },
+ "Gloomoth": {
+  "pick": "B",
+  "strength": "clear",
+  "reason": "correct face; A has blue square face and debris"
+ },
+ "Kenshi": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "more legs with gold bands; A sparse legs"
+ },
+ "Kettlepuff": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Kevin": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "continuous ring; A ring fragmented"
+ },
+ "Lanternewt": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "tail arch coherent; A tail messy"
+ },
+ "Levi": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "yellow horns and clean body; B floating cyan debris"
+ },
+ "Moop": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "crisper leaves and flowers; B plainer"
+ },
+ "Nebulyn": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Nobody": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Opal": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "thin gold ring like reference; B ring thick"
+ },
+ "Otis": {
+  "pick": "B",
+  "strength": "clear",
+  "reason": "clear helmet ring and curled tentacles; A helmet white blob"
+ },
+ "Panpipe": {
+  "pick": "A",
+  "strength": "clear",
+  "reason": "curled horns; B odd loop horns"
+ },
+ "Pebblet": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Pengoo": {
+  "pick": "B",
+  "strength": "clear",
+  "reason": "clean face, beak and backpack; A noisy streaks"
+ },
+ "Puffpuff": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Radish": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "larger face; B face small"
+ },
+ "Reindazzle": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Rocklobber": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "cleaner rocks and face; A noisier"
+ },
+ "Shellberg": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "turtle shape with crystal spikes; A blobby"
+ },
+ "Shimmerlynx": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "tall crystals; B crystals short, legs faint"
+ },
+ "Skaddle": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "scarf and beak closer; B scarf blobby"
+ },
+ "Snailbyte": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "cleaner eyestalks; A stalks cluttered"
+ },
+ "Snowbun": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "cleaner ears"
+ },
+ "Sol": {
+  "pick": "B",
+  "strength": "clear",
+  "reason": "readable phoenix head and radial wings; A mushy"
+ },
+ "Sora": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "branching antlers like reference; A antlers clumped"
+ },
+ "Sparkfox": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "tall ears like reference; A ears short"
+ },
+ "Spookum": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "pink hat brim and pumpkin face; B hat muddled"
+ },
+ "Thunderhog": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "face, ears and armor detail; A face less detailed but spikes ok"
+ },
+ "Toastoad": {
+  "pick": "B",
+  "strength": "slight",
+  "reason": "cleaner frog face and rock; A noisier"
+ },
+ "Twiglet": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "leaf veins like reference; B flat leaf"
+ },
+ "Wisplet": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "near identical"
+ },
+ "Yuki": {
+  "pick": "A",
+  "strength": "slight",
+  "reason": "red tail tips match; B better legs but tails plain"
+ },
+ "Zapfinch": {
+  "pick": "SAME",
+  "strength": "",
+  "reason": "both noisy, similar"
+ }
+}

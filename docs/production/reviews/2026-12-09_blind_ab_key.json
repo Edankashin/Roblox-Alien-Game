@@ -1,0 +1,232 @@
+{
+ "Atlas": {
+  "A": "new",
+  "B": "old",
+  "diff": 13.33
+ },
+ "Bob": {
+  "A": "new",
+  "B": "old",
+  "diff": 15.99
+ },
+ "Buzzlebee": {
+  "A": "old",
+  "B": "new",
+  "diff": 2.36
+ },
+ "Capybubble": {
+  "A": "new",
+  "B": "old",
+  "diff": 11.24
+ },
+ "Chipmole": {
+  "A": "new",
+  "B": "old",
+  "diff": 17.4
+ },
+ "Drippo": {
+  "A": "old",
+  "B": "new",
+  "diff": 8.05
+ },
+ "Emberchin": {
+  "A": "old",
+  "B": "new",
+  "diff": 11.53
+ },
+ "Fenripup": {
+  "A": "old",
+  "B": "new",
+  "diff": 13.4
+ },
+ "Flapsicle": {
+  "A": "new",
+  "B": "old",
+  "diff": 0.16
+ },
+ "Flufflet": {
+  "A": "new",
+  "B": "old",
+  "diff": 0.27
+ },
+ "Frostfang": {
+  "A": "old",
+  "B": "new",
+  "diff": 17.04
+ },
+ "Gaiabloom": {
+  "A": "new",
+  "B": "old",
+  "diff": 13.07
+ },
+ "Glimmo": {
+  "A": "old",
+  "B": "new",
+  "diff": 12.6
+ },
+ "Gloomoth": {
+  "A": "old",
+  "B": "new",
+  "diff": 18.24
+ },
+ "Kenshi": {
+  "A": "old",
+  "B": "new",
+  "diff": 21.55
+ },
+ "Kettlepuff": {
+  "A": "new",
+  "B": "old",
+  "diff": 0.26
+ },
+ "Kevin": {
+  "A": "new",
+  "B": "old",
+  "diff": 14.16
+ },
+ "Lanternewt": {
+  "A": "old",
+  "B": "new",
+  "diff": 5.9
+ },
+ "Levi": {
+  "A": "new",
+  "B": "old",
+  "diff": 24.66
+ },
+ "Moop": {
+  "A": "old",
+  "B": "new",
+  "diff": 4.72
+ },
+ "Nebulyn": {
+  "A": "new",
+  "B": "old",
+  "diff": 15.14
+ },
+ "Nobody": {
+  "A": "old",
+  "B": "new",
+  "diff": 7.27
+ },
+ "Opal": {
+  "A": "new",
+  "B": "old",
+  "diff": 16.83
+ },
+ "Otis": {
+  "A": "old",
+  "B": "new",
+  "diff": 25.38
+ },
+ "Panpipe": {
+  "A": "old",
+  "B": "new",
+  "diff": 8.57
+ },
+ "Pebblet": {
+  "A": "new",
+  "B": "old",
+  "diff": 0.36
+ },
+ "Pengoo": {
+  "A": "old",
+  "B": "new",
+  "diff": 24.38
+ },
+ "Puffpuff": {
+  "A": "new",
+  "B": "old",
+  "diff": 0.09
+ },
+ "Radish": {
+  "A": "old",
+  "B": "new",
+  "diff": 12.97
+ },
+ "Reindazzle": {
+  "A": "new",
+  "B": "old",
+  "diff": 0.21
+ },
+ "Rocklobber": {
+  "A": "old",
+  "B": "new",
+  "diff": 10.37
+ },
+ "Shellberg": {
+  "A": "old",
+  "B": "new",
+  "diff": 17.84
+ },
+ "Shimmerlynx": {
+  "A": "new",
+  "B": "old",
+  "diff": 25.28
+ },
+ "Skaddle": {
+  "A": "old",
+  "B": "new",
+  "diff": 7.47
+ },
+ "Snailbyte": {
+  "A": "old",
+  "B": "new",
+  "diff": 11.23
+ },
+ "Snowbun": {
+  "A": "new",
+  "B": "old",
+  "diff": 7.54
+ },
+ "Sol": {
+  "A": "old",
+  "B": "new",
+  "diff": 19.67
+ },
+ "Sora": {
+  "A": "old",
+  "B": "new",
+  "diff": 14.34
+ },
+ "Sparkfox": {
+  "A": "old",
+  "B": "new",
+  "diff": 19.99
+ },
+ "Spookum": {
+  "A": "new",
+  "B": "old",
+  "diff": 23.21
+ },
+ "Thunderhog": {
+  "A": "new",
+  "B": "old",
+  "diff": 29.69
+ },
+ "Toastoad": {
+  "A": "old",
+  "B": "new",
+  "diff": 20.47
+ },
+ "Twiglet": {
+  "A": "old",
+  "B": "new",
+  "diff": 3.87
+ },
+ "Wisplet": {
+  "A": "new",
+  "B": "old",
+  "diff": 1.5
+ },
+ "Yuki": {
+  "A": "old",
+  "B": "new",
+  "diff": 22.15
+ },
+ "Zapfinch": {
+  "A": "old",
+  "B": "new",
+  "diff": 14.48
+ }
+}

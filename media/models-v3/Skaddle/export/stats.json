@@ -1,12 +1,12 @@
 {
  "alien": "Skaddle",
- "triangles": 2880,
- "quads": 1440,
+ "triangles": 2552,
+ "quads": 1276,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 301920,
+ "texels_used": 303584,
  "height_studs": 3.0,
  "cube_studs": 0.04688,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2880,
+   "triangles": 2552,
    "pivot": [
     0.0,
     0.0,
