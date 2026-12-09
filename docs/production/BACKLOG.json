@@ -444,7 +444,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-09: server half run in Studio by script and passing: cap 60, 180 with modules, bay levels and prices, NeedsWorld at level 6, Max at 10, pass +100; at the cap a new catch stores nothing, pays the release value and still fills the codex; a release frees a slot; release-all keeps aliens in use. Left: the Aliens screen at iPhone SE and iPad (needs a drawn window) and the hard-cap step 7 (a scratch data edit)."
+   "next_action": "2026-12-09: server half run in Studio by script and passing: cap 60, 180 with modules, bay levels and prices, NeedsWorld at level 6, Max at 10, pass +100; at the cap a new catch stores nothing, pays the release value and still fills the codex; a release frees a slot; release-all keeps aliens in use. Left: the Aliens screen at iPhone SE and iPad (needs a drawn window) only. Step 7 (hard cap) passed by script the same night with HardCap 150 in the open place only: cap parts sum 480, cap 150, fill stops at 150, three more grants store nothing and pay Scrap; value restored."
   },
   {
    "id": "T-QA-004",
