@@ -183,7 +183,8 @@ def build(alien):
         ab = pb - pa; L2 = max(1e-6, float(ab @ ab))
         P = np.stack([X + 0.5, Y + 0.5, Z + 0.5], -1) - pa
         t = np.clip((P @ ab) / L2, 0, 1)
-        dist = np.linalg.norm(P - t[..., None] * ab, axis=-1)
+        perp = P - t[..., None] * ab
+        dist = np.abs(perp).max(-1) if sp.get("square") else np.linalg.norm(perp, axis=-1)  # "square": a square cross-section (blocky shards and feathers; flat sides cost far fewer triangles than round ones)
         m = dist <= sp.get("r", 2.0) + (sp.get("r_tip", 0.5) - sp.get("r", 2.0)) * t
         allowed = allowed | m
         solid |= m
