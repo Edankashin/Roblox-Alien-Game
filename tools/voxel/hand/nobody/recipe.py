@@ -38,3 +38,7 @@ PARTS = [
     {"name": "ringL", "front": (49, 58), "right": (0, 48), "rows": (11, 25), "pivot": "centre"},
     {"name": "shard", "front": (39, 49), "right": (24, 34), "rows": (0, 6), "pivot": "centre"},
 ]
+# Eyes rebuilt at the reference's size (5 x 4 cells each, about 0.10 of the head): bright yellow U, pale hot tips and centre, amber corners, dark hollow.
+_EYE = ["PdddP", "YdddY", "YdddY", "AYWYA"]
+_HX = {"P": "#FFF59D", "Y": "#FFE64C", "W": "#FFFBE0", "A": "#F4B921", "d": "#14081E"}
+PIXELS = [("front", 21 + i, c0 + j, _HX[ch]) for c0 in (23, 31) for i, rw in enumerate(_EYE) for j, ch in enumerate(rw)]

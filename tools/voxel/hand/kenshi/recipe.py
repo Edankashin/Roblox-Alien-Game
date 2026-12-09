@@ -135,6 +135,17 @@ STAMP = [
     ("front", 52, 74, 33, 68),     # the face: whole mask, both eyes (right eye reaches col 65), cream muzzle
     ("front", 31, 50, 40, 58, gold),     # the crest
 ]
+# eyes at the reference's size (7 of ~34 head cells = 0.20): black mask band, bright yellow eyes with amber lid-shade, pupil slit and shine; rows 57-63 under the helmet brim (row 56), nose cream between
+_K, _Y, _O, _P, _W = "#1E1418", "#FFD21E", "#E89A10", "#5A3010", "#FFF6C8"
+_EYE = ["KYYYYYK", "YWYPYYY", "YYYPYYY", "YYYPYYY", "KOOOOOK"]
+_HX = {"K": _K, "Y": _Y, "O": _O, "P": _P, "W": _W}
+PIXELS = [("front", r, c, _K) for r in range(57, 64) for c in list(range(35, 47)) + list(range(56, 68))]
+for _i, _rw in enumerate(_EYE):
+    for _j, _ch in enumerate(_rw):
+        PIXELS.append(("front", 58 + _i, 38 + _j, _HX[_ch]))
+        _m = _HX[{"W": "W"}.get(_ch, _ch)]
+        PIXELS.append(("front", 58 + _i, 64 - _j, _m))
+PIXELS = [x for x in PIXELS]
 FINE = 4
 SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks
 # moving parts, in 88-row cells: front columns, right columns (0 = the face side), rows.

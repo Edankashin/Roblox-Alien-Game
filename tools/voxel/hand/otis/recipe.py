@@ -73,6 +73,12 @@ FILL = [
     ("left", 9, 17, 8, 18, "#A9CCF5", lambda r, g, b: r > 225 and g > 235 and b > 240),
     ("front", 12, 14, 26, 31, "#8460C8", lambda r, g, b: r > 200 and b > 240 and g < 225),
 ]
+# the reference's eyes (about 0.20 of the head, 6 cells of 31): dark lid, yellow iris, orange lower edge, solid dark pupil, white shine; mirrored about column 31
+EK, EY, EO, EP, EW = "#1C1830", "#FDB800", "#F5960A", "#0A0818", "#FFFFFF"
+EYE = ["KKKKKK", "KYYPPK", "YYWPPY", "YYPPPY", "YYPPPY", "YOOPOY", "KOOOOK"]
+_hx = {"K": EK, "Y": EY, "O": EO, "P": EP, "W": EW}
+PIXELS = [("front", 18 + i, 23 + j, _hx[ch]) for i, rw in enumerate(EYE) for j, ch in enumerate(rw)]
+PIXELS += [("front", 18 + i, 39 - j, _hx[ch]) for i, rw in enumerate(EYE) for j, ch in enumerate(rw)]
 SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks
 # moving parts, in 52-row cells: front columns, right columns (0 = the face side), rows
 PARTS = [

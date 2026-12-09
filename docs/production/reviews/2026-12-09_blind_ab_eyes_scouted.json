@@ -1,0 +1,124 @@
+{
+ "key": {
+  "Kenshi": {
+   "A": "old",
+   "B": "new"
+  },
+  "Levi": {
+   "A": "old",
+   "B": "new"
+  },
+  "Otis": {
+   "A": "new",
+   "B": "old"
+  },
+  "Wisplet": {
+   "A": "new",
+   "B": "old"
+  },
+  "Nobody": {
+   "A": "old",
+   "B": "new"
+  },
+  "Radish": {
+   "A": "new",
+   "B": "old"
+  }
+ },
+ "judge1": {
+  "Kenshi": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes are clear yellow against the black mask like the reference; A's are small and orange-smudged."
+  },
+  "Levi": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows a cleaner cyan eye frame resembling the reference's cyan eye."
+  },
+  "Nobody": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's bright yellow U eyes read clearly like the reference; A's are tiny and faded."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has yellow eyes with dark pupils like the reference; B's are pupil-less glowing blobs."
+  },
+  "Radish": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Closed happy eyes and faces look essentially equivalent."
+  },
+  "Wisplet": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's drooping sad dark eyes are slightly closer to the reference's expression."
+  }
+ },
+ "judge2": {
+  "Kenshi": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B's eyes are larger yellow eyes in a dark mask like the reference, while A's are small and muddy orange."
+  },
+  "Levi": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows a cleaner cyan-ringed eye marking closer to the reference's glowing eye."
+  },
+  "Nobody": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A's small glowing yellow eyes match the reference size, while B's are oversized sticker-like U blocks."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has yellow eyes with dark pupils like the reference, while B's are pupil-less yellow blobs."
+  },
+  "Radish": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both have nearly identical closed-eye faces, crown, leaves and body, with no meaningful difference."
+  },
+  "Wisplet": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's sad-shaped eyes with a bit more blue read closer to the reference face than A's small dark eyes."
+  }
+ },
+ "judge3": {
+  "Kenshi": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B has larger bright yellow eyes with dark pupils like the reference; A's eyes are small and orange."
+  },
+  "Levi": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows a clearer cyan eye ring with yellow surround, closer to the reference eye."
+  },
+  "Nobody": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's bright yellow U-shaped eyes read like the reference glowing eyes; A's are tiny and dim."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps dark pupils with yellow irises as in the reference; B's eyes are flat yellow."
+  },
+  "Radish": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's closed-eye smile face is a little more defined than B's fainter face."
+  },
+  "Wisplet": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes are larger with drooping sad brows closer to the reference."
+  }
+ }
+}

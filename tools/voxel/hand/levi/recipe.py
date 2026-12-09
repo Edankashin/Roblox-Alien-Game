@@ -31,6 +31,11 @@ def eyeball(fc, sgn):
             {"c": (fc + sgn * 1.2, 8, 29), "r": (1.5, 1.5, 1.5), "p": 2.6, "paint": True, "colour": "#3FE0F5", "outside": True}]
 SHAPES = eyeball(9, -1) + eyeball(33, 1)
 FINE = 4
+def _eye(view, r0, c0):
+    Y, C, D, W, B = "#F5C21A", "#3FE8FF", "#12084A", "#FFFFFF", "#3226A8"
+    g = [[B, Y, Y, Y, Y, B], [Y, C, W, C, C, Y], [Y, C, D, D, C, Y], [Y, C, D, D, C, Y], [Y, C, C, C, C, Y], [B, Y, Y, Y, Y, B]]
+    return [(view, r0 + i, c0 + j, g[i][j]) for i in range(6) for j in range(6)]
+PIXELS = _eye("right", 28, 10) + _eye("left", 28, 82)
 PAINT = False
 CALM = 0
 
