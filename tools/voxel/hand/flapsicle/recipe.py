@@ -23,3 +23,6 @@ PARTS = [
     {"name": "wingR", "front": (0, 33), "right": (0, 40), "rows": (35, 60), "pivot": "centre"},
     {"name": "wingL", "front": (69, 102), "right": (0, 40), "rows": (35, 60), "pivot": "centre"},
 ]
+# eye whites and pupils drawn on the side views land on the head flank as streaks: recolour them to the skin tone
+_STRAY = lambda r, g, b: g > 120 or (r + g + b) < 240
+FILL = [("right", 39, 54, 0, 8, "#8434ba", _STRAY), ("left", 39, 54, 0, 8, "#8434ba", _STRAY)]

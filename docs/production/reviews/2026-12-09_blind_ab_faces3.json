@@ -1,0 +1,86 @@
+{
+ "key": {
+  "Drippo": {
+   "A": "old",
+   "B": "new"
+  },
+  "Flapsicle": {
+   "A": "old",
+   "B": "new"
+  },
+  "Puffpuff": {
+   "A": "old",
+   "B": "new"
+  },
+  "Nebulyn": {
+   "A": "new",
+   "B": "old"
+  }
+ },
+ "judge1": {
+  "Drippo": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A shows the angled brow strokes above the eyes and a stronger cheek and mouth, as in the reference; B lacks the brows."
+  },
+  "Flapsicle": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes read as cleaner white-framed squares with less white-bar streaking at the side of the face."
+  },
+  "Nebulyn": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's glowing eyes are a little brighter and better defined in the left-front view, nearer the reference."
+  },
+  "Puffpuff": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's pink cheeks and red mouth are more distinct, matching the reference face."
+  }
+ },
+ "judge2": {
+  "Drippo": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps clearer brows, mouth and orange cheeks, while B shows a stray streak over the eye in the left-front view."
+  },
+  "Flapsicle": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes and white rims look slightly cleaner, with fewer stray white streaks beside the eye."
+  },
+  "Nebulyn": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Eyes, ring, sparkle and body read nearly identically in both, with no difference that matters."
+  },
+  "Puffpuff": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has fewer dark streak marks beside the right eye and a cleaner face, though A's cheeks are a bit pinker."
+  }
+ },
+ "judge3": {
+  "Drippo": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps larger orange cheeks and clearer mouth matching the reference; B's cheeks are smaller and more broken."
+  },
+  "Flapsicle": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes have cleaner white frames with fewer stray white streaks at the head side, closer to the reference square eyes."
+  },
+  "Nebulyn": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has slightly less stray red/orange around the glowing yellow eyes, closer to the reference's clean yellow eyes."
+  },
+  "Puffpuff": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has stronger pink cheeks and a clearer mouth, matching the reference face; B's cheeks are faint."
+  }
+ }
+}
