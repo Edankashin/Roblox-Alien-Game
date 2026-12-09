@@ -75,7 +75,7 @@
     "media/models-v3/overview_export.jpg",
     "docs/production/reviews/2026-12-09_models_independent_3.md"
    ],
-   "next_action": "2026-12-09: all 46 exported under 4,000 triangles; review 3 gives 5 pass, 36 fix, 5 redo, mean 69.3 (target 95 not met). Remaining faults: texture noise from generated side views, thin parts, spike clusters. Next: cleaner side views or hand modelling for the hard Legendaries; owner decision AQ-2 on the Legendary triangle cap; in-engine check once a place is open in Studio."
+   "next_action": "2026-12-09: review 5 gives 8 pass, 29 fix, 9 redo, mean 69.1 (flat over reviews 3 to 5). Recipe route exhausted for the nine REDO; next is redrawn side and front figures (AQ-7)."
   },
   {
    "id": "T-MS-004",
@@ -1219,7 +1219,7 @@
    "acceptance": "Hook runs a lightweight ledger check and does not bypass permissions.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Coordinator drafts a proposal file; owner applies."
+   "next_action": "The proposal block already exists in docs/vault/00-start-here/Decide-Now.md (hooks item, options a to d, recommend b); owner pastes it. AQ-3."
   },
   {
    "id": "T-OWN-003",
@@ -1258,8 +1258,10 @@
    "files": [],
    "acceptance": "Each has an answer recorded in Decisions.md.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "Batch into APPROVAL_QUEUE.md with recommendations."
+   "artifacts": [
+    "docs/production/APPROVAL_QUEUE.md"
+   ],
+   "next_action": "Batched into APPROVAL_QUEUE.md as AQ-8 to AQ-11 (2026-12-09); hooks is AQ-3. Waits on the owner's answers, then record each in Decisions.md."
   },
   {
    "id": "T-WORLD-001",
