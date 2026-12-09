@@ -434,7 +434,7 @@ def build(alien):
         o, c = mp.cells[v]
         for r in range(max(0, r0), min(o.shape[0] - 1, r1) + 1):
             for kk in range(max(0, c0), min(o.shape[1] - 1, c1) + 1):
-                if not o[r, kk] or (len(st) > 5 and not st[5](*c[r, kk])):
+                if not o[r, kk] or (len(st) > 5 and st[5] and not st[5](*c[r, kk])):
                     continue
                 cc, k = mp.start[v] + kk, mp.z(r)
                 d = int(dep[v][cc, k])
