@@ -44,3 +44,13 @@ for _fx in (22, 41):
         SHAPES.append({"c": (_fx, _ry, 57), "r": (6, 6.5, 3.8), "p": 4, "paint": True, "outside": True, "colour": "#a583d6"})
         SHAPES.append({"c": (_fx, _ry, 62.5), "r": (6, 6.5, 3.2), "p": 4, "paint": True, "outside": True, "colour": "#eadfc8"})
 SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks
+# moving parts, in 66-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "legFR", "front": (14, 28), "right": (15, 33), "rows": (54, 66), "pivot": "top"},    # the alien's right is the viewer's left
+    {"name": "legFL", "front": (33, 48), "right": (15, 33), "rows": (54, 66), "pivot": "top"},
+    {"name": "legBR", "front": (14, 28), "right": (40, 58), "rows": (54, 66), "pivot": "top"},
+    {"name": "legBL", "front": (33, 48), "right": (40, 58), "rows": (54, 66), "pivot": "top"},
+    {"name": "tail", "front": (0, 62), "right": (57, 78), "rows": (18, 52), "pivot": "bottom"},
+    {"name": "crestL", "front": (51, 62), "right": (0, 45), "rows": (8, 33), "pivot": "bottom"},
+    {"name": "crestR", "front": (0, 10), "right": (0, 78), "rows": (10, 36), "pivot": "bottom"},
+]

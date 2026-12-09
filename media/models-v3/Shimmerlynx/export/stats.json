@@ -1,12 +1,12 @@
 {
  "alien": "Shimmerlynx",
- "triangles": 2820,
- "quads": 1410,
+ "triangles": 3334,
+ "quads": 1667,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 310272,
+ "texels_used": 388800,
  "height_studs": 3.0,
  "cube_studs": 0.04545,
  "size_studs": [
@@ -16,11 +16,67 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2820,
+   "triangles": 1942,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "legFR": {
+   "triangles": 100,
+   "pivot": [
+    0.3409,
+    0.5455,
+    -0.6591
+   ]
+  },
+  "legFL": {
+   "triangles": 178,
+   "pivot": [
+    -0.4773,
+    0.5455,
+    -0.6591
+   ]
+  },
+  "legBR": {
+   "triangles": 98,
+   "pivot": [
+    0.3409,
+    0.5455,
+    0.4091
+   ]
+  },
+  "legBL": {
+   "triangles": 142,
+   "pivot": [
+    -0.4773,
+    0.5455,
+    0.4091
+   ]
+  },
+  "tail": {
+   "triangles": 396,
+   "pivot": [
+    -0.4545,
+    0.6364,
+    1.25
+   ]
+  },
+  "crestL": {
+   "triangles": 214,
+   "pivot": [
+    -1.1591,
+    1.4545,
+    -0.5909
+   ]
+  },
+  "crestR": {
+   "triangles": 264,
+   "pivot": [
+    1.1136,
+    1.3182,
+    -0.8636
    ]
   }
  }

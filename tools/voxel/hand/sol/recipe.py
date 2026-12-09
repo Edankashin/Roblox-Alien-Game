@@ -80,3 +80,8 @@ SHAPES = [
 STAMP = [("front", 5, 14, 29, 42, dark)]
 FINE = 4
 SPIKE_STEP = 2
+# moving parts, in 48-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "wingR", "front": (0, 24), "right": (0, 40), "rows": (0, 30), "pivot": "centre"},    # the alien's right is the viewer's left
+    {"name": "wingL", "front": (51, 76), "right": (0, 40), "rows": (0, 30), "pivot": "centre"},
+]

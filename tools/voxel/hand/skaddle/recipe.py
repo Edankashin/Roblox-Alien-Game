@@ -33,3 +33,8 @@ RELIEF = [
     {"view": "front", "box": (24, 40, 42, 64), "test": yellow, "amount": 3},   # beak
 ]
 FINE = 4
+# moving parts, in 64-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "wingR", "front": (0, 35), "right": (0, 50), "rows": (5, 44), "pivot": "centre"},    # the alien's right is the viewer's left
+    {"name": "wingL", "front": (72, 108), "right": (0, 50), "rows": (5, 44), "pivot": "centre"},
+]

@@ -58,3 +58,9 @@ FINE = 4
 PAINT = False
 CALM = 0
 NO_GREEN = True  # owner rule: Sora has no green anywhere
+# moving parts, in 72-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "hornR", "front": (10, 25), "right": (0, 110), "rows": (0, 11), "pivot": "bottom"},    # the alien's right is the viewer's left
+    {"name": "hornL", "front": (27, 42), "right": (0, 110), "rows": (0, 11), "pivot": "bottom"},
+    {"name": "pearl", "front": (15, 34), "right": (0, 19), "rows": (45, 58), "pivot": "centre"},
+]

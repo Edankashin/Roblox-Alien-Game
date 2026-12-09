@@ -27,3 +27,8 @@ FINE = 4
 CLEAR = [("front", 22, 26, 2, 3), ("right", 36, 46, 50, 59)]
 eyecol = lambda r, g, b: (r + g + b < 200) or (g > 170 and b < 120 and r > 100) or (r > 235 and g > 235 and b > 235)
 STAMP = [("front", 10, 21, 6, 18, eyecol), ("front", 10, 21, 25, 37, eyecol)]
+# moving parts, in 60-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "feelerR", "front": (6, 19), "right": (3, 12), "rows": (8, 28), "pivot": "bottom"},    # the alien's right is the viewer's left
+    {"name": "feelerL", "front": (26, 38), "right": (3, 12), "rows": (8, 28), "pivot": "bottom"},
+]

@@ -25,3 +25,8 @@ VOLUMES = [
     {"view": "right", "box": (10, 16, 43, 50), "span": (25, 31), "outside": True},       # rear shard
 ]
 CRUMBS = 8
+# moving parts, in 36-row cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "footR", "front": (0, 11), "right": (0, 52), "rows": (31, 36), "pivot": "top"},    # the alien's right is the viewer's left
+    {"name": "footL", "front": (24, 34), "right": (0, 52), "rows": (31, 36), "pivot": "top"},
+]
