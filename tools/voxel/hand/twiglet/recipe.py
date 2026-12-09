@@ -21,3 +21,12 @@ VOLUMES = [
 ]
 SHAPES = [{"c": (13, 14.5, 14.5), "r": (13.5, 15.5, 5.5), "p": 2.3}]   # leaf canopy: a flat round disc, cut by the outlines
 FINE = 4
+PARTS = [
+    {"name": "antennaR", "front": (2, 11), "right": (0, 12), "rows": (0, 9), "pivot": "bottom"},   # the alien's right is the viewer's left
+    {"name": "antennaL", "front": (15, 25), "right": (0, 12), "rows": (0, 9), "pivot": "bottom"},
+    {"name": "legFR", "front": (5, 11), "right": (14, 21), "rows": (31, 41), "pivot": "top"},
+    {"name": "legFL", "front": (14, 21), "right": (14, 21), "rows": (31, 41), "pivot": "top"},
+    {"name": "legBR", "front": (5, 11), "right": (35, 41), "rows": (31, 41), "pivot": "top"},
+    {"name": "legBL", "front": (14, 21), "right": (35, 41), "rows": (31, 41), "pivot": "top"},
+    {"name": "tail", "front": (0, 27), "right": (41, 47), "rows": (19, 26), "pivot": "top"},
+]

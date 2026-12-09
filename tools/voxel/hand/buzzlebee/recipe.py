@@ -22,3 +22,7 @@ FINE = 4
 SPROUT = [{"c": (fc, 34, 17), "r": (1.0, 2.8, 1.5), "p": 4, "paint": True, "colour": "#8fcf2a", "outside": True} for fc in (0.9, 26.1)] + \
          [{"c": (fc, 34, 21.5), "r": (1.0, 1.0, 3.0), "p": 4, "paint": True, "colour": "#7fb6c8", "outside": True} for fc in (0.9, 26.1)]
 SHAPES += SPROUT
+PARTS = [
+    {"name": "wingR", "front": (2, 10), "right": (18, 41), "rows": (0, 10), "pivot": "bottom"},   # the alien's right is the viewer's left
+    {"name": "wingL", "front": (20, 28), "right": (18, 41), "rows": (0, 10), "pivot": "bottom"},
+]

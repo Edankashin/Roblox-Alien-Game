@@ -1,12 +1,12 @@
 {
  "alien": "Twiglet",
- "triangles": 972,
- "quads": 486,
+ "triangles": 968,
+ "quads": 484,
  "atlas": [
   512,
   512
  ],
- "texels_used": 78976,
+ "texels_used": 82080,
  "height_studs": 3.0,
  "cube_studs": 0.075,
  "size_studs": [
@@ -16,11 +16,67 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 972,
+   "triangles": 508,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "antennaR": {
+   "triangles": 116,
+   "pivot": [
+    0.4875,
+    2.25,
+    -1.275
+   ]
+  },
+  "antennaL": {
+   "triangles": 94,
+   "pivot": [
+    -0.4875,
+    2.325,
+    -1.3125
+   ]
+  },
+  "legFR": {
+   "triangles": 58,
+   "pivot": [
+    0.4125,
+    0.675,
+    -0.45
+   ]
+  },
+  "legFL": {
+   "triangles": 62,
+   "pivot": [
+    -0.3375,
+    0.675,
+    -0.45
+   ]
+  },
+  "legBR": {
+   "triangles": 44,
+   "pivot": [
+    0.4125,
+    0.675,
+    1.05
+   ]
+  },
+  "legBL": {
+   "triangles": 52,
+   "pivot": [
+    -0.3375,
+    0.675,
+    1.05
+   ]
+  },
+  "tail": {
+   "triangles": 34,
+   "pivot": [
+    0.0375,
+    1.575,
+    1.5
    ]
   }
  }

@@ -59,3 +59,9 @@ STAMP = [("front", 8, 17, 26, 39)]
 FINE = 4
 PAINT = False
 CALM = 0
+PARTS = [
+    {"name": "wingR", "front": (0, 17), "right": (0, 31), "rows": (4, 38), "pivot": "bottom"},   # the alien's right is the viewer's left
+    {"name": "wingL", "front": (46, 64), "right": (0, 31), "rows": (4, 38), "pivot": "bottom"},
+    {"name": "antennaR", "front": (20, 30), "right": (0, 31), "rows": (0, 5), "pivot": "bottom"},
+    {"name": "antennaL", "front": (34, 44), "right": (0, 31), "rows": (0, 5), "pivot": "bottom"},
+]
