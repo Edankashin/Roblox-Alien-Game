@@ -1,22 +1,22 @@
 {
  "alien": "Toastoad",
- "triangles": 2460,
- "quads": 1230,
+ "triangles": 1662,
+ "quads": 831,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 275072,
+ "texels_used": 253952,
  "height_studs": 3.0,
- "cube_studs": 0.05556,
+ "cube_studs": 0.05769,
  "size_studs": [
-  2.889,
+  2.885,
   3.0,
-  3.667
+  3.808
  ],
  "parts": {
   "Body": {
-   "triangles": 2460,
+   "triangles": 1662,
    "pivot": [
     0.0,
     0.0,
