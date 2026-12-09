@@ -1,0 +1,32 @@
+---
+tags: [roblox-engine, engine, testing]
+aliases: [Studio by script, Headless Studio checks]
+up: "[[Roblox-Engine]]"
+---
+# Studio by script
+
+How to check server behaviour in Studio when nobody is at the Mac (screen locked, so no frame is drawn). Found 2026-12-09; results of the first use are in [[Exploit-Review]] and `docs/production/reviews/2026-12-09_remote_fuzz.md`.
+
+## What works and what does not
+
+- Works: `execute_luau` in the Edit, Server and Client datamodels, `start_stop_play`, the Output log. `task.wait` runs (it follows Heartbeat).
+- Hangs while the screen is locked: `screen_capture`, mouse and keyboard input, and anything waiting on `RenderStepped`. Do not work around the lock; it is the owner's.
+- An `execute_luau` call that runs past about two minutes loses its result (the script keeps running). Split long runs into chunks.
+- `require` from `execute_luau` returns a fresh copy of a ModuleScript, so a service's state cannot be read that way. Read state through the game's own remotes (`GetProfile`) or its Output lines.
+- An unpublished local file has no DataStore or MemoryStore: profiles are memory-only whatever `Config.UseDataStoreInStudio` says. Save behaviour needs a published test place.
+
+## Opening the place
+
+Studio restarts itself for updates and comes back with no place. With one Studio process running and no place open: `rojo build default.project.json -o build/<name>.rbxl && open build/<name>.rbxl` hands the file to that process (never a second process, never a force-quit). Other worlds in the same window: `workspace:SetAttribute("WorldId", N)` in Edit, then Play (0 is the home place); set it back to 1 afterwards.
+
+## Driving the game
+
+- Dev commands: from the Client datamodel, `TextChatService.TextChannels.RBXGeneral:SendAsync("/scrap 1000")` inside `task.spawn`, then `task.wait(1.3)`. `SendAsync` does not return while no frame is drawn, so never call it bare; spawned, several commands fit in one call.
+- Remotes: `ReplicatedStorage.Shared.Remotes.<Name>:InvokeServer(...)` inside `task.spawn` with a wait loop and a timeout, so a handler that never answers shows up as "no answer" instead of hanging the call.
+- Duplication attempts: fire the same call 10 times in one instant from `task.spawn`, then compare the profile before and after.
+- Position: the script may set `HumanoidRootPart.CFrame` to stand beside a node, an alien or the Peddler (the server accepts it; see [[Exploit-Review]]).
+- Reading results: the newest `~/Library/Logs/Roblox/*Studio*_last.log`, lines tagged `CreatorOutput`, `CreatorWarning`, `CreatorError`, from the last "Joining game" line on.
+- Calling `GetProfile` or `GetAliens` by script bumps the alien list number, so the game's own client reports "alien list gap" and re-pulls. Harmless; expect the line.
+- A purchase call (`PromptPurchase`) opens Roblox's test prompt in Studio. Avoid it in scripted runs.
+
+The mixed-argument script is `tools/studio/remote_fuzz_chunk.luau`.

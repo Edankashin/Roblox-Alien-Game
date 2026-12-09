@@ -42,4 +42,4 @@ What the engine taught us, written so it is only learned once. Several of these 
 ## Real saves from a local place file (2026-12-02)
 
 A local `.rbxl` has PlaceId 0 and DataStore calls fail ("You must publish this place"). In Edit, `game:SetUniverseId(<universe>)` then `game:SetPlaceId(<place>)` (command bar or the Studio MCP) makes Play in that file use the published universe's real DataStore, with the file's own code. It is not saved with the file. Stop Play then Start Play is a true leave and rejoin (wait about 6 s between them: Start is ignored while the old server is still closing). Set both back to 0 afterwards. The universe id comes from `https://apis.roblox.com/universes/v1/places/<placeId>/universe`.
-
+- [[Studio-By-Script]]: checking server behaviour in Studio by script when the screen is locked (dev commands, remote calls, what hangs).
