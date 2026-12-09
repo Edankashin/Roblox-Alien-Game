@@ -55,6 +55,29 @@ SPIKES = [
     {"a": (25, 9, 19), "b": (28, 13, 10), "r": 2.0, "r_tip": 0.5, "colour": WHITE},
     {"a": (16, 44, 28), "b": (16, 48, 12), "r": 4.0, "r_tip": 1.2, "colour": CYAN},
 ]
+FUR = "#FB9A12"
+BROW = "#FDA616"
+# the reference's eyes: about 6 cells across and 6 tall, dark lid, cyan iris, black pupil with a white shine
+EK, EW, EC, EP = "#1A1210", "#FFFFFF", "#27C6E8", "#0A0708"
+EYE = ["KKKKKK", "KCCCCK", "KCWPCC", "KCPPCC", "KCCCCC", "KCCCCK"]
+_hx = {"K": EK, "W": EW, "C": EC, "P": EP}
+PIXELS = [("front", 24 + i, c0 + j, _hx[ch]) for c0 in (8, 18) for i, rw in enumerate(EYE) for j, ch in enumerate(rw)]
+# a flush face plate under the eyes: the board's right-view nose cell at the front makes a ledge, so the eyes land at different depths
+SHAPES = [{"c": (16, 7, 27), "r": (8, 3, 3), "p": 8, "outside": True}]
+CLEAR = CLEAR + [("right", 28, 29, 0, 0)]
+streak = lambda r, g, b: r + g + b < 260 or b > 120
+bright = lambda r, g, b: (r > 200 and g > 200 and b > 150) or gold(r, g, b)
+FILL = [
+    ("right", 21, 33, 3, 10, FUR, streak),
+    ("left", 21, 33, 42, 49, FUR, streak),
+    ("right", 19, 27, 4, 10, FUR, bright),
+    ("left", 19, 27, 42, 49, FUR, bright),
+    ("front", 18, 25, 8, 26, BROW, gold),
+    ("right", 17, 33, 5, 24, "#F99A10", lambda r, g, b: r > 180 and g < 105 and b < 90),
+    ("left", 17, 33, 28, 48, "#F99A10", lambda r, g, b: r > 180 and g < 105 and b < 90),
+    ("front", 17, 23, 8, 26, BROW, lambda r, g, b: dark(r, g, b) or cyan(r, g, b) or (r > 180 and g < 105)),
+    ("front", 30, 32, 8, 25, "#F4EBE0", lambda r, g, b: cyan(r, g, b) or (b > 120 and r < 200)),
+]
 STAMP = [("front", 23, 33, 3, 29)]
 FINE = 4
 PAINT = False

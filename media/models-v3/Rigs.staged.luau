@@ -516,9 +516,9 @@ local species: { [string]: Types.RigRow } = {
 	Sparkfox = {
 		height = 3,
 		parts = {
-			{ name = "earR", pivot = { 0.4113, 1.7419, -0.5323 }, clips = { { kind = "wag", amp = 14, period = 4, phase = 0, axis = "z" }, { kind = "sway", amp = 5, period = 2.6, phase = 0.3, axis = "x" } } },
-			{ name = "earL", pivot = { -0.4113, 1.7419, -0.5323 }, clips = { { kind = "wag", amp = -14, period = 4, phase = 0, axis = "z" }, { kind = "sway", amp = 5, period = 2.6, phase = 0.3, axis = "x" } } },
-			{ name = "tailR", pivot = { -0.1452, 0.3387, 0.7016 }, clips = { { kind = "sway", amp = 14, period = 2.2, phase = 0, axis = "z" }, { kind = "sway", amp = 6, period = 3.3, phase = 0.25, axis = "x" } } },
+			{ name = "earR", pivot = { 0.4113, 1.7419, -0.5806 }, clips = { { kind = "wag", amp = 14, period = 4, phase = 0, axis = "z" }, { kind = "sway", amp = 5, period = 2.6, phase = 0.3, axis = "x" } } },
+			{ name = "earL", pivot = { -0.4113, 1.7419, -0.5806 }, clips = { { kind = "wag", amp = -14, period = 4, phase = 0, axis = "z" }, { kind = "sway", amp = 5, period = 2.6, phase = 0.3, axis = "x" } } },
+			{ name = "tailR", pivot = { -0.1452, 0.3387, 0.6532 }, clips = { { kind = "sway", amp = 14, period = 2.2, phase = 0, axis = "z" }, { kind = "sway", amp = 6, period = 3.3, phase = 0.25, axis = "x" } } },
 		},
 		root = { { kind = "squash", amp = 0.03, period = 2.4, phase = 0, axis = "y" } },
 		flourish = {

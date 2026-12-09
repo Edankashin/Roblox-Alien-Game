@@ -47,7 +47,12 @@ SPIKES = [
     {"a": (23.5, 44, 30), "b": (23.5, 54, 22), "r": 3.2, "r_tip": 0.8, "colour": "#9050E0", "colour_to": "#D090FF"},   # back crystal
 ]
 CLEAR = [("front", 56, 61, 21, 26)]
-STAMP = [("front", 9, 28, 14, 34, lambda r, g, b: (r > 200 and g > 120 and b < 130) or r + g + b < 120)]
+stray = lambda r, g, b: r + g + b > 560 or r + g + b < 200 or (r > 190 and r > g + 30 and b < 210)
+FILL = [("right", 22, 25, 9, 14, "#4A3AA0", stray)]   # the side figure's eye whites, pupils and tan streaks on the head flank, beside the front eyes
+STAMP = [("front", 9, 28, 14, 34, lambda r, g, b: (r > 200 and g > 120 and b < 130) or r + g + b < 120),
+         ("front", 21, 24, 16, 20, lambda r, g, b: True), ("front", 21, 24, 26, 31, lambda r, g, b: True)]   # eye boxes laid on whole (the cells below are the board's eyes rebuilt at its size)
+EYE = {21: ["#1E1048", "#1E1048", "#1E1048"], 22: ["#F6A83C", "#FFF1B8", "#F08A22"], 23: ["#F08A22", "#2A1230", "#F6A83C"], 24: ["#F2EAF8", "#F2EAF8", "#F2EAF8"]}
+PIXELS = [("front", r, c0 + i, hx) for r, row in EYE.items() for c0 in (17, 28) for i, hx in enumerate(row)] + [("front", 21, 20, "#1E1048"), ("front", 21, 26, "#1E1048"), ("front", 21, 27, "#1E1048")]
 FINE = 4
 PAINT = False
 CALM = 0

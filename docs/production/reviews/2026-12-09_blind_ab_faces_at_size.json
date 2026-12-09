@@ -1,0 +1,105 @@
+{
+ "key": {
+  "Fenripup": {
+   "A": "new",
+   "B": "old"
+  },
+  "Skaddle": {
+   "A": "old",
+   "B": "new"
+  },
+  "Sparkfox": {
+   "A": "new",
+   "B": "old"
+  },
+  "Thunderhog": {
+   "A": "old",
+   "B": "new"
+  },
+  "Kevin": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Fenripup": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows slightly clearer orange eye and snout, while A has stray black blocks around the muzzle."
+  },
+  "Kevin": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has a clearer big dark pupil with white highlight inside the magenta iris, closer to the reference."
+  },
+  "Skaddle": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's eyes read as larger dark round eyes under the goggles, nearer the reference than B's smaller faded eyes."
+  },
+  "Sparkfox": {
+   "pick": "A",
+   "strength": "large",
+   "reason": "A has big cyan eyes like the reference, while B's eyes are tiny, dark and faded."
+  },
+  "Thunderhog": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both reproduce the yellow snout, brow and tusks nearly identically with no meaningful difference."
+  }
+ },
+ "judge2": {
+  "Fenripup": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's face reads cleaner with a visible eye and fewer stray dark and red marks around the brow than B."
+  },
+  "Kevin": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both show the same big magenta eye with a white highlight, white shell and rings, and any differences are negligible."
+  },
+  "Skaddle": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps the gold-ringed dark eyes and yellow beak readable, while B's face is murkier."
+  },
+  "Sparkfox": {
+   "pick": "A",
+   "strength": "large",
+   "reason": "A has the big cyan eyes of the reference, whereas B's eyes are tiny and look like dark sunglasses."
+  },
+  "Thunderhog": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both reproduce the yellow snout, mane spikes, tusks and blue and white feet almost identically."
+  }
+ },
+ "judge3": {
+  "Fenripup": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's eyes read as amber like the reference, while B's look reddish and muddier."
+  },
+  "Kevin": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's larger upper-left white highlight and dark pupil sit closer to the reference eye."
+  },
+  "Skaddle": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes show the yellow-ringed dark look of the reference slightly better."
+  },
+  "Sparkfox": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has big cyan eyes with dark pupils like the reference, while B's eyes are small and squinting."
+  },
+  "Thunderhog": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B keeps a fuller yellow brow crest above the face, closer to the reference."
+  }
+ }
+}
