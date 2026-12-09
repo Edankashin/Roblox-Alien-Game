@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2624,
+   "triangles": 2692,
    "pivot": [
     0.0,
     0.0,
@@ -24,10 +24,10 @@
    ]
   },
   "pipesR": {
-   "triangles": 600,
+   "triangles": 532,
    "pivot": [
     -0.1544,
-    2.2279,
+    2.3162,
     0.6618
    ]
   },

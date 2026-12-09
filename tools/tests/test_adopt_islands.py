@@ -55,24 +55,9 @@ class AdoptIslands(unittest.TestCase):
         E.adopt_islands(g)
         self.assertEqual(self.labels(g, box), {ARM})
 
-    def test_small_island_near_a_mover_joins_it(self):
+    def test_island_near_but_not_touching_a_mover_stays(self):
         g = grid()
-        box = ((20 + E.NEAR_REACH - 1, 20 + E.NEAR_REACH + 1), (5, 7), (5, 7))  # a gap of NEAR_REACH - 1 cubes
-        put(g, box, BODY)
-        E.adopt_islands(g)
-        self.assertEqual(self.labels(g, box), {ARM})
-
-    def test_small_island_far_from_any_mover_stays(self):
-        g = grid()
-        box = ((20 + E.NEAR_REACH + 2, 20 + E.NEAR_REACH + 4), (5, 7), (5, 7))
-        put(g, box, BODY)
-        E.adopt_islands(g)
-        self.assertEqual(self.labels(g, box), {BODY})
-
-    def test_large_island_near_a_mover_stays(self):
-        g = grid()
-        box = ((22, 27), (2, 10), (2, 10))  # 320 cubes, two cubes from the arm: a floating ornament, not a crumb
-        self.assertGreater(5 * 8 * 8, E.NEAR_MAX)
+        box = ((22, 24), (5, 7), (5, 7))  # two cubes clear of the arm: a floating ornament of the body, not the arm's
         put(g, box, BODY)
         E.adopt_islands(g)
         self.assertEqual(self.labels(g, box), {BODY})

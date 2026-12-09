@@ -2174,7 +2174,7 @@
     "clips": [
      {
       "kind": "wag",
-      "amp": 9,
+      "amp": 5,
       "period": 6.0,
       "phase": 0.0,
       "axis": "y"
@@ -2407,10 +2407,10 @@
     "name": "pipesR",
     "pivot": [
      -0.1544,
-     2.2279,
+     2.3162,
      0.6618
     ],
-    "triangles": 600,
+    "triangles": 532,
     "clips": [
      {
       "kind": "pulse",
@@ -4335,16 +4335,16 @@
  },
  "Wisplet": {
   "height": 3.0,
-  "triangles": 2630,
+  "triangles": 2594,
   "parts": [
    {
     "name": "floatR",
     "pivot": [
-     0.7208,
-     1.3636,
-     -0.1169
+     0.8377,
+     1.4026,
+     -0.2922
     ],
-    "triangles": 148,
+    "triangles": 108,
     "clips": [
      {
       "kind": "bob",
@@ -4366,11 +4366,11 @@
    {
     "name": "floatL",
     "pivot": [
-     -0.8377,
+     -0.8571,
      1.461,
      0.2922
     ],
-    "triangles": 116,
+    "triangles": 104,
     "clips": [
      {
       "kind": "bob",
@@ -4392,11 +4392,11 @@
    {
     "name": "tipR",
     "pivot": [
-     0.6039,
-     0.8961,
-     -0.039
+     0.6818,
+     0.8182,
+     -0.1948
     ],
-    "triangles": 112,
+    "triangles": 76,
     "clips": [
      {
       "kind": "sway",
@@ -4429,12 +4429,12 @@
     0.019
    ],
    "FX_Capture": [
-    -0.077,
-    1.432,
+    -0.073,
+    1.429,
     -0.011
    ],
    "FX_Work": [
-    -0.077,
+    -0.073,
     1.227,
     -0.409
    ]

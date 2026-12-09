@@ -325,7 +325,7 @@ local species: { [string]: Types.RigRow } = {
 	Nobody = {
 		height = 3,
 		parts = {
-			{ name = "ring", pivot = { 0, 1.2692, 0 }, clips = { { kind = "wag", amp = 9, period = 6, phase = 0, axis = "y" }, { kind = "bob", amp = 0.06, period = 2.2, phase = 0, axis = "y" } } },
+			{ name = "ring", pivot = { 0, 1.2692, 0 }, clips = { { kind = "wag", amp = 5, period = 6, phase = 0, axis = "y" }, { kind = "bob", amp = 0.06, period = 2.2, phase = 0, axis = "y" } } },
 			{ name = "shard", pivot = { -0.9231, 2.5385, -0.0288 }, clips = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
@@ -376,7 +376,7 @@ local species: { [string]: Types.RigRow } = {
 	Panpipe = {
 		height = 3,
 		parts = {
-			{ name = "pipesR", pivot = { -0.1544, 2.2279, 0.6618 }, clips = { { kind = "pulse", amp = 0.03, period = 4, phase = 0, axis = "y" } } },
+			{ name = "pipesR", pivot = { -0.1544, 2.3162, 0.6618 }, clips = { { kind = "pulse", amp = 0.03, period = 4, phase = 0, axis = "y" } } },
 			{ name = "tail", pivot = { -0.1324, 1.3676, 1.5 }, clips = { { kind = "wag", amp = 14, period = 2.8, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "squash", amp = 0.025, period = 3.4, phase = 0, axis = "y" } },
@@ -674,9 +674,9 @@ local species: { [string]: Types.RigRow } = {
 	Wisplet = {
 		height = 3,
 		parts = {
-			{ name = "floatR", pivot = { 0.7208, 1.3636, -0.1169 }, clips = { { kind = "bob", amp = 0.15, period = 2.2, phase = 0, axis = "y" }, { kind = "orbit", amp = 0.1, period = 4.4, phase = 0, axis = "y" } } },
-			{ name = "floatL", pivot = { -0.8377, 1.461, 0.2922 }, clips = { { kind = "bob", amp = 0.15, period = 2.2, phase = 0, axis = "y" }, { kind = "orbit", amp = 0.1, period = 4.4, phase = 0, axis = "y" } } },
-			{ name = "tipR", pivot = { 0.6039, 0.8961, -0.039 }, clips = { { kind = "sway", amp = 10, period = 0.9, phase = 0, axis = "z" }, { kind = "pulse", amp = 0.15, period = 0.7, phase = 0, axis = "y" } } },
+			{ name = "floatR", pivot = { 0.8377, 1.4026, -0.2922 }, clips = { { kind = "bob", amp = 0.15, period = 2.2, phase = 0, axis = "y" }, { kind = "orbit", amp = 0.1, period = 4.4, phase = 0, axis = "y" } } },
+			{ name = "floatL", pivot = { -0.8571, 1.461, 0.2922 }, clips = { { kind = "bob", amp = 0.15, period = 2.2, phase = 0, axis = "y" }, { kind = "orbit", amp = 0.1, period = 4.4, phase = 0, axis = "y" } } },
+			{ name = "tipR", pivot = { 0.6818, 0.8182, -0.1948 }, clips = { { kind = "sway", amp = 10, period = 0.9, phase = 0, axis = "z" }, { kind = "pulse", amp = 0.15, period = 0.7, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "squash", amp = 0.06, period = 1.4, phase = 0, axis = "y" } },
 		flourish = {

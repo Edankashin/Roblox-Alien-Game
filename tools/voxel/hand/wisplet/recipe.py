@@ -56,8 +56,10 @@ FILL = [("front", 34, 47, 0, 6, "#A9D2F2", goldish), ("front", 30, 50, 44, 49, "
         ("left", 56, 66, 0, 6, "#A9D2F2", goldish)]
 FINE = 4
 # moving parts: front columns (viewer's left = alien's right), right columns (0 = face side), rows
+# The wisps are plain blue-white in the reference. The boxes stop short of the lantern frame's loose yellow and orange pieces
+# beside them (columns 8-9 and 13), which stay with the body (independent motion review 2026-12-09).
 PARTS = [
-    {"name": "floatR", "front": (0, 12), "right": (0, 30), "rows": (34, 48), "pivot": "centre"},
+    {"name": "floatR", "front": (0, 7), "right": (0, 30), "rows": (34, 48), "pivot": "centre"},
     {"name": "floatL", "front": (46, 55), "right": (0, 30), "rows": (32, 48), "pivot": "centre"},
-    {"name": "tipR", "front": (0, 16), "right": (0, 30), "rows": (55, 66), "pivot": "top"},
+    {"name": "tipR", "front": (0, 12), "right": (0, 30), "rows": (55, 66), "pivot": "top"},
 ]

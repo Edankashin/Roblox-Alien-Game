@@ -42,8 +42,8 @@ def _c(kind, amp, period, axis, phase=0.0):
 
 
 MOTION_FIX = {
-    # at 20 degrees the ring's flower ornament swung across to the right eye (motion sheet 2026-12-09); the face stays clear at 9
-    ("Nobody", "ring"): [_c("wag", 9, 6.0, "y"), _c("bob", 0.06, 2.2, "y")],
+    # at 20 degrees the ring's flower ornament swung across to the right eye (motion sheet 2026-12-09); 9 still crowded it for an independent reviewer, 5 keeps clear
+    ("Nobody", "ring"): [_c("wag", 5, 6.0, "y"), _c("bob", 0.06, 2.2, "y")],
     # the halo's pivot is its foot on the leaves, not its centre: a full spin swung it upright and off the leaves
     ("Radish", "halo"): [_c("bob", 0.05, 2.4, "y"), _c("sway", 3.0, 3.2, "z")],
     # 18 degrees threw the ear out until its edge looked detached
