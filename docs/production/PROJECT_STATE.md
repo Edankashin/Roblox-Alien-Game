@@ -93,6 +93,10 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - 2026-12-09 core loop and onboarding by the real path (thirteenth run of the remote test record): fresh profile, catch, auto-seat, gather, pay, build Hull Frame, all seven tutorial steps out of order, funnel T1 to Done once each, FirstCatchSeconds and FirstModuleSeconds sent. No error. V5 section 5 'broken core loops' and 'onboarding': server side passes; on-screen side unseen.
 - AQ-2 recommendation (owner's call): 4,000 for ordinary aliens, about 6,000 for Legendaries.
 - Known open: pose and proportions of long-bodied and four-legged Legendaries; five models over 4,000 triangles (Panpipe 5,100, Snailbyte 4,834, Opal 4,278, Zapfinch 4,116, Pebblet 4,102); twenty models use a 1024 texture (memory check wanted); `tools/studio/build_export_test.luau` multiplies the atlas by 4 and must not do that for 512 and 1024 atlases.
+- 2026-12-09 (night) Studio closed itself with a normal exit mid-Play; reopened by the overnight procedure on `build/world1_1209b.rbxl` (one process). Later `src` edits are patched into the open place by script; a fresh build is `build/world1_1209c.rbxl` (not opened).
+- 2026-12-09 (night) Mobile performance, shadow casters: ground-cover props (`shadow = false` in `data/Props`: FlowerPatch, LilyPad; a look change to confirm by eye) and fully enclosed ground parts (no visible change) cast nothing; about 2,300 fewer casters in World 1, 895 fewer ground casters in World 2. Counts in the vault's Performance note.
+- 2026-12-09 (night) Export: small loose pieces within 3 cubes of a moving part go with it (Wisplet's rod, two Panpipe crumbs); 46 pass geomcheck.
+- 2026-12-09 (night) Field Notes chains of Worlds 1 and 2 pass end to end by the real path on fresh profiles, every refusal included (remote fuzz review, sections 14 and 15).
 
 ## Next ready tasks
 1. Act on review 2: fix rounds for FIX models, a different body layout for the REDO ones; trim the five over-cap models; see one FINE model in Studio.

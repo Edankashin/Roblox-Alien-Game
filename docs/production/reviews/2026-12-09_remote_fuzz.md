@@ -209,3 +209,17 @@ Driven from the client through the real remotes (`CaptureStart`/`CaptureHit`, `C
 | end | claim again; horn again | `Done`; `WrongStep` |
 
 The horn stays in the items by design (`data/Quests` HornItem, never consumed). Not seen: any of the screens, the shrine scene, the Warden's entrance (screen locked).
+
+## 15. World 2 Field Notes, the whole chain by the real path (fresh profile)
+
+Same method as section 14, place booted as World 2. All pass, no error in the log.
+
+| Step | What was done | Result |
+|---|---|---|
+| 1 | eight catches | progress 8; claim true |
+| 2 | one catch at night, one Frost Core collected | both 1; claim true |
+| 3 | Glow Lure bought, Reindazzle (Rare) caught | both 1; claim true |
+| 4 | Frostfang (Epic) in clear weather, then in the blizzard | clear: no progress; blizzard: 1; claim true |
+| 5 | horn by day; at night at the shrine; claim before the catch; Skaddle (Legendary) caught in three rounds; claim; claim again | `NotNight`; true; `NotComplete`; progress 1; true; `Done` |
+
+Worlds 3 to 7 have no chain in `data/Quests` yet.
