@@ -1,22 +1,22 @@
 {
  "alien": "Yuki",
- "triangles": 3822,
- "quads": 1911,
+ "triangles": 3802,
+ "quads": 1901,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 270976,
+ "texels_used": 272000,
  "height_studs": 3.0,
  "cube_studs": 0.05357,
  "size_studs": [
   3.536,
   3.0,
-  4.929
+  5.036
  ],
  "parts": {
   "Body": {
-   "triangles": 3822,
+   "triangles": 3802,
    "pivot": [
     0.0,
     0.0,

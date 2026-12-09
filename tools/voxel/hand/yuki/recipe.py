@@ -6,7 +6,7 @@ CHUNK = 2
 CRUMBS = 6
 CALM = 14
 SMOOTH = 1
-COLOURS = 72
+COLOURS = 160
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
@@ -44,7 +44,7 @@ def blob(c, r, colour=WHITE, p=2.6):
 
 # head: skull, muzzle, cheek fluff, neck (the board's white head is missing from its outlines)
 blob((33, 18, 17), (9, 8, 7))
-blob((33, 6, 22.5), (3, 7, 2.6))
+blob((33, 4.5, 22.5), (3, 8.5, 2.6))
 blob((33, 17, 25), (11, 7, 3.5))
 blob((33, 23, 31), (8, 7.5, 7))
 blob((33, 0.8, 21.5), (1.6, 1.2, 1.6), "#2A1C24")
@@ -96,6 +96,12 @@ blob((26, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
 blob((40, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
 blob((22, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)   # bell earrings
 blob((44, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)
+def ghost(r, g, b):
+    return not (r > 225 and g > 215 and b > 215) and not (r > 170 and g < 90 and b < 100) and not (r > 200 and g > 150 and b < 120)
+
+
+FILL = [("right", 26, 55, 14, 56, WHITE, ghost), ("front", 26, 55, 8, 58, WHITE, ghost),
+        ("right", 51, 55, 14, 56, RED, lambda r, g, b: True), ("front", 51, 55, 22, 46, RED, lambda r, g, b: True)]
 FINE = 4
 PAINT = False
 CALM = 0
