@@ -1,0 +1,48 @@
+{
+ "key": {
+  "Drippo": {
+   "A": "old",
+   "B": "new"
+  },
+  "Puffpuff": {
+   "A": "new",
+   "B": "old"
+  }
+ },
+ "judge1": {
+  "Drippo": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's orange cheeks are larger and closer to the reference blocks, and its eyes and mouth read slightly cleaner."
+  },
+  "Puffpuff": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's cheeks are a bit more visible and its eyes show fewer streak artifacts at the side of the head in the left-front view."
+  }
+ },
+ "judge2": {
+  "Drippo": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps the eyebrows and orange cheeks a bit clearer and has fewer stray marks around the eyes than B."
+  },
+  "Puffpuff": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "B shows white streaks beside the eyes in both views, while A's face area is cleaner."
+  }
+ },
+ "judge3": {
+  "Drippo": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's orange cheek blocks are larger and cleaner, closer to the reference's chunky cheeks, while B's are thinner and more fragmented."
+  },
+  "Puffpuff": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes show clearer square white highlights at the top-left like the reference, while A's highlights are smaller and weaker."
+  }
+ }
+}

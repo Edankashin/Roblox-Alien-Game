@@ -13,3 +13,6 @@ FINE = 4
 PARTS = [
     {"name": "stem", "front": (19, 28), "right": (15, 24), "rows": (42, 49), "pivot": "top"},
 ]
+# streaks beside the eyes: side views paint pupil and shine onto the flank; take only near-black navy and near-white, never pink or mouth red
+_stray = lambda r, g, b: (r < 150 and g < 140 and b < 190) or (r > 243 and g > 238 and b > 234)
+FILL = [("right", 15, 34, 0, 7, "#f6dcd5", _stray), ("left", 15, 34, 33, 40, "#f6dcd5", _stray)]
