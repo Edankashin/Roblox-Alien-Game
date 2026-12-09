@@ -40,3 +40,4 @@ HIGH 1, MEDIUM 2, LOW 5. No unbounded leak was found.
 - Finding 2 (Aliens screen rebuilds every card on each push while open) and finding 3 (one raycast per shown companion per frame, capped at 24): not changed; tracked as T-PERF-002. Both need a frame-time measurement on a phone-sized profile before and after, which needs Studio.
 - Low findings: left as listed; tidy-ups for T-PERF-002.
 - No unbounded leak was found; the wild alien renderer, species effects, spectacle, sounds and toasts are culled, pooled or throttled.
+- Finding 6 (ribbon sway listed the part's children every frame): fixed, the Beams are listed once per part.

@@ -55,6 +55,24 @@ local fallDrift = 0
 local waterTextures: { Texture } = {}
 local fallTextures: { Texture } = {}
 local waterCollectedAt = -math.huge
+-- A ribbon part's Beams, listed once (they are all made when the ribbon is built), so the sway does not call GetChildren
+-- every frame. Weak keys: a destroyed part drops its list.
+local beamsOf: { [Instance]: { Beam } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function ribbonBeams(part: Instance): { Beam }
+	local list = beamsOf[part]
+	if list == nil then
+		local found: { Beam } = {}
+		for _, child in ipairs(part:GetChildren()) do
+			if child:IsA("Beam") then
+				table.insert(found, child)
+			end
+		end
+		list = found
+		beamsOf[part] = found
+	end
+	return list :: { Beam }
+end
 
 local function collectTextures(tag: string, origin: Vector3): { Texture }
 	local out: { Texture } = {}
@@ -332,10 +350,10 @@ local function step(dt: number)
 			end
 		elseif row.sort == "ribbon" and entry.part then
 			local swing = math.sin(now / row.swaySeconds * math.pi * 2)
-			for _, child in ipairs((entry.part :: Part):GetChildren()) do
-				if child:IsA("Beam") and child.Enabled then
-					child.CurveSize0 = row.sway * swing
-					child.CurveSize1 = -row.sway * swing * 0.7
+			for _, beam in ipairs(ribbonBeams(entry.part :: Part)) do
+				if beam.Enabled then
+					beam.CurveSize0 = row.sway * swing
+					beam.CurveSize1 = -row.sway * swing * 0.7
 				end
 			end
 		end
