@@ -33,6 +33,10 @@ return {
 	CatchUpDistance = 40, -- farther than this (a teleport, a fly) the companion snaps to its spot
 	FaceTravelStuds = 0.5, -- a companion still farther than this from its spot faces its travel; nearer, it faces where the owner looks
 	Scale = 0.8, -- model scale over the species' own, times the size band and growth
+	-- A follower's ground height is found with a ray. The answer is kept while its spot has moved less than GroundRecastStuds
+	-- (flat distance) and is younger than GroundRecastSeconds, so companions behind a player who stands still cast no rays.
+	GroundRecastStuds = 0.2,
+	GroundRecastSeconds = 0.5,
 	BobStuds = 0.2,
 	BobHz = 0.8,
 	RenderDistance = 120, -- other players' companions farther than this from the camera are not drawn

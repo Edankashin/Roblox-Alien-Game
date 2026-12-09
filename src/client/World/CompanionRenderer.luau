@@ -84,6 +84,9 @@ type Follower = {
 	feet: Vector3, -- where its feet rest on the ground, before the bob
 	turn: CFrame, -- its facing, an orientation with no position
 	placed: boolean, -- false until it has been put at its spot since it was last hidden
+	groundSpot: Vector3?, -- where the last ground ray was cast for it (nil: cast again)
+	groundY: number, -- what that ray answered
+	groundClock: number, -- when
 	shown: boolean, -- parented under the folder
 	fxTarget: BasePart | Model, -- what SpeciesFx is attached to: the mesh clone, else the placeholder part
 	fxCleanup: () -> (), -- releases the species effects
@@ -303,6 +306,9 @@ local function build(row: Types.CompanionRow, def: Types.SpeciesDef, from: Follo
 		height = height,
 		upright = upright,
 		phase = if from then from.phase else rng:NextNumber(0, math.pi * 2),
+		groundSpot = nil,
+		groundY = 0,
+		groundClock = 0,
 		feet = if from then from.feet else Vector3.zero,
 		turn = if from then from.turn else CFrame.identity,
 		placed = if from then from.placed else false,
@@ -331,6 +337,7 @@ local function setShown(follower: Follower, shown: boolean)
 			model.Parent = nil
 		end
 		follower.placed = false -- it snaps to its spot when it is drawn again
+		follower.groundSpot = nil
 	end
 end
 
@@ -642,7 +649,14 @@ local function onRender(dt: number)
 				continue
 			end
 			local spot = (rootFrame * CFrame.new((arcIndex - (count + 1) / 2) * Companions.FollowSpacing, 0, Companions.FollowDistance)).Position
-			local target = Vector3.new(spot.X, groundAt(spot, root, hipHeight), spot.Z)
+			local cast = follower.groundSpot
+			if not cast or now - follower.groundClock > Companions.GroundRecastSeconds
+				or (spot.X - cast.X) ^ 2 + (spot.Z - cast.Z) ^ 2 > Companions.GroundRecastStuds ^ 2 or math.abs(spot.Y - cast.Y) > Companions.GroundRecastStuds then
+				follower.groundSpot = spot
+				follower.groundY = groundAt(spot, root, hipHeight)
+				follower.groundClock = now
+			end
+			local target = Vector3.new(spot.X, follower.groundY, spot.Z)
 			local remaining = target - follower.feet
 			local travel = Vector3.zero
 			if not follower.placed or remaining.Magnitude > Companions.CatchUpDistance then
