@@ -1,10 +1,10 @@
 """Sol recipe for hullpaint.py. 48 rows. A phoenix as parts: board cells on head, neck, body and wing roots (FINE 4);
 SPIKES for beak, crest flames, two fans of wing feathers (red to yellow), curling tail chains, legs and talons."""
 BLOCKS_TALL = 48
-CRUMBS = 10
-CALM = 12
-SMOOTH = 1
-COLOURS = 72
+CHUNK = 2
+CHUNK_FILL = 0.25
+CRUMBS = 8
+COLOURS = 160
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
@@ -48,8 +48,14 @@ VOLUMES += paint3("right", (20, 34, 3, 35), (30, 43), infl=1)          # body
 VOLUMES += paint3("right", (13, 22, 3, 16), (32, 40), infl=1)          # neck
 VOLUMES += [{"view": "right", "box": (21, 28, 3, 11), "span": (34, 38), "inflate": 1, "paint": "#FFE070", "test": yellow, "mix": 0.3}]  # chest
 VOLUMES += [{"view": "right", "box": (4, 13, 0, 15), "span": (32, 40), "inflate": 1, "paint": RED, "mix": 0.35}]  # head
-VOLUMES += paint3("front", (10, 29, 17, 30), (10, 18), (8, 16), infl=0.5)   # left wing root
-VOLUMES += paint3("front", (10, 29, 42, 55), (10, 18), (8, 16), infl=0.5)   # right wing root
+#x, (10, 18), (8, 16), infl=0.5)   # left wing root
+#x, (10, 18), (8, 16), infl=0.5)   # right wing root
+
+# wings: front-view volumes, no paint, board feathers on both faces; tip at the back, root thick
+VOLUMES += [{"view": "front", "box": (0, 28, 0, 28), "span": (22, 25), "span_to": (16, 20), "along": "cols", "inflate": 0.6, "outside": True},
+            {"view": "front", "box": (0, 28, 44, 72), "span": (16, 20), "span_to": (22, 25), "along": "cols", "inflate": 0.6, "outside": True}]
+# tail plumes
+VOLUMES += [{"view": "front", "box": (29, 47, 14, 56), "span": (26, 29), "span_to": (36, 39), "inflate": 0.5, "outside": True}]
 
 SPIKES = []
 G, OR, Y, R, DR = "#FFD928", "#FF9A1E", "#FFF060", "#D8283A", "#A81848"
@@ -57,26 +63,8 @@ G, OR, Y, R, DR = "#FFD928", "#FF9A1E", "#FFF060", "#D8283A", "#A81848"
 SPIKES += [{"a": (36, 7, 8), "b": (36, 0, 10.5), "r": 3.0, "r_tip": 0.6, "colour": "#FFC820", "colour_to": "#FFE860"},
            {"a": (36, 6, 10), "b": (36, 2, 11.5), "r": 1.6, "r_tip": 0.5, "colour": "#FFA010"}]
 # crest flames
-for dx, tx, ty, tz in [(-2, -6, 14, 0), (0, 0, 17, 0), (2, 6, 14, 0), (-1, -3, 22, 2), (1, 3, 22, 2)]:
+for dx, tx, ty, tz in [(-2, -6, 14, 0), (0, 0, 17, 0), (2, 6, 14, 0)]:
     SPIKES += [{"a": (36 + dx, 11, 5), "b": (36 + tx, ty, tz), "r": 1.7, "r_tip": 0.5, "colour": R, "colour_to": Y}]
-# wing feathers: bases along the arm (shoulder to wrist), tips on the board's wing outline, red root to yellow tip
-feathers = [(9, 0), (3, 3), (0, 8), (1, 13), (3, 18), (6, 22), (10, 26), (15, 29), (21, 31), (27, 33), (14, 5), (8, 11), (5, 16)]
-for k, (tx, tz) in enumerate(feathers):
-    ay = 14 if k % 2 else 17
-    a = (28, ay, 19 + (k % 3) - 1)
-    b = (tx, ay + (1 if k % 2 else -1), tz)
-    mid = tuple(a[i] + (b[i] - a[i]) * 0.5 for i in range(3))
-    SPIKES += both({"a": a, "b": mid, "r": 2.1, "r_tip": 1.7, "colour": R, "colour_to": "#F0501E"})
-    SPIKES += both({"a": mid, "b": b, "r": 1.7, "r_tip": 1.3, "colour": "#F0501E", "colour_to": G})
-# wing arm roll of gold coverts
-SPIKES += both({"a": (29, 15, 19), "b": (20, 15, 9), "r": 2.4, "r_tip": 2.0, "colour": OR, "colour_to": Y})
-# tail chains (curling): centre, inner pair, outer pair
-SPIKES += chain([(36, 27, 30), (36, 31, 36), (35, 34, 41), (37, 37, 45), (40, 38, 47)], 2.4, 1.2, R, G)
-for sgn in (1, -1):
-    def px(x):
-        return 36 + sgn * (x - 36) if sgn == 1 else 35 - (x - 36)
-    SPIKES += chain([(px(33), 26, 30), (px(29), 29, 35), (px(26), 32, 40), (px(25), 35, 44), (px(28), 37, 46)], 2.2, 1.2, DR, Y)
-    SPIKES += chain([(px(31), 25, 29), (px(22), 27, 33), (px(15), 30, 38), (px(12), 33, 42), (px(14), 36, 45), (px(19), 36, 46)], 2.2, 1.3, R, G)
 # legs and talons
 for sgn, x in ((1, 32), (-1, 39)):
     SPIKES += [{"a": (x, 18, 30), "b": (x - sgn * 1, 16, 36), "r": 2.0, "r_tip": 1.2, "colour": "#E8A020"}]
@@ -91,3 +79,4 @@ SHAPES = [
 ]
 STAMP = [("front", 5, 14, 29, 42, dark)]
 FINE = 4
+SPIKE_STEP = 2
