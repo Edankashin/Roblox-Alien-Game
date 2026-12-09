@@ -261,7 +261,8 @@ def build(alien):
             for j in range(M % ch, ny - ch + 1, ch):
                 for k in range(M % ch, nz - ch + 1, ch):
                     solid[i:i + ch, j:j + ch, k:k + ch] = solid[i:i + ch, j:j + ch, k:k + ch].mean() >= getattr(rec, "CHUNK_FILL", 0.5)
-        solid |= spike_keep
+        if getattr(rec, "SPIKES_SHARP", True):  # False: spikes are snapped to the CHUNK blocks like the rest (chunkier, far fewer triangles)
+            solid |= spike_keep
     # 2. relief
     colour = np.zeros((nx, ny, nz, 3)); painted = np.zeros((nx, ny, nz), bool); locked = np.zeros((nx, ny, nz), bool)
 
@@ -527,6 +528,7 @@ def build(alien):
     colour, fcol = degreen(colour), degreen(fcol)
     surf_cols = np.unique(np.round(np.concatenate([colour[solid & painted], fcol[fhas]])), axis=0)
     cen = mp.quantise(surf_cols, getattr(rec, "COLOURS", 28))
+    cen = degreen(cen)
     pal = {f"q{i:02d}": "#%02X%02X%02X" % tuple(int(round(x)) for x in c) for i, c in enumerate(cen)}
     g = kit.Grid(nx, ny, nz, pal)
     g.line_every = getattr(rec, "LINE_EVERY", 1)

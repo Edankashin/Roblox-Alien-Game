@@ -104,3 +104,4 @@ FILL = [("right", 26, 46, 14, 52, WHITE, ghost), ("front", 26, 46, 8, 58, WHITE,
 FINE = 4
 PAINT = False
 CALM = 0
+SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks

@@ -43,3 +43,4 @@ for _fx in (22, 41):
     for _ry in (21, 45):
         SHAPES.append({"c": (_fx, _ry, 57), "r": (6, 6.5, 3.8), "p": 4, "paint": True, "outside": True, "colour": "#a583d6"})
         SHAPES.append({"c": (_fx, _ry, 62.5), "r": (6, 6.5, 3.2), "p": 4, "paint": True, "outside": True, "colour": "#eadfc8"})
+SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks

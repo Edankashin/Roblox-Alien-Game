@@ -115,3 +115,4 @@ STAMP = [
     ("front", 31, 50, 40, 58, gold),     # the crest
 ]
 FINE = 4
+SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks

@@ -143,12 +143,11 @@ def export(alien, height=3.0, studio=None):
             UV.append((u / width, v / width))
         I += [base, base + 1, base + 2, base, base + 2, base + 3]
     for _ in range(2):  # gutters take their neighbours' colour, so a filtered sample at a rectangle's edge never darkens
-        acc = np.zeros(atlas.shape, float); cnt = np.zeros(filled.shape, float)
+        got = np.zeros(filled.shape, bool); src = atlas.copy()  # a copy of ONE neighbour, never an average: averaging yellow and blue rectangles made green texels (Sora must have none)
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
-            sh = np.roll(np.roll(filled, dy, 0), dx, 1)
-            acc += np.roll(np.roll(atlas, dy, 0), dx, 1) * sh[..., None]; cnt += sh
-        new = ~filled & (cnt > 0)
-        atlas[new] = (acc[new] / cnt[new][:, None]).round().astype(np.uint8); filled |= new
+            sh = np.roll(np.roll(filled, dy, 0), dx, 1) & ~filled & ~got
+            atlas[sh] = np.roll(np.roll(src, dy, 0), dx, 1)[sh]; got |= sh
+        filled |= got
     buf = io.BytesIO()
     Image.fromarray(atlas).save(buf, "PNG")
     png = buf.getvalue()

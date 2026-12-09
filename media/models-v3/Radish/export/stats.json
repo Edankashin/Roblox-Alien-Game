@@ -1,22 +1,22 @@
 {
  "alien": "Radish",
- "triangles": 3348,
- "quads": 1674,
+ "triangles": 3744,
+ "quads": 1872,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 264320,
+ "texels_used": 265824,
  "height_studs": 3.0,
- "cube_studs": 0.03488,
+ "cube_studs": 0.03448,
  "size_studs": [
-  2.023,
+  2.0,
   3.0,
-  1.186
+  1.172
  ],
  "parts": {
   "Body": {
-   "triangles": 3348,
+   "triangles": 3744,
    "pivot": [
     0.0,
     0.0,

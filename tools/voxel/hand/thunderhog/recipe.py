@@ -81,3 +81,4 @@ STAMP = [("right", 17, 25, 4, 14, lambda r, g, b: r + g + b < 150 or (r > 200 an
 FINE = 4
 PAINT = False
 CALM = 0
+SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks

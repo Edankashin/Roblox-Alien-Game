@@ -1,12 +1,12 @@
 {
  "alien": "Chipmole",
- "triangles": 1862,
- "quads": 931,
+ "triangles": 2226,
+ "quads": 1113,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 219648,
+ "texels_used": 221184,
  "height_studs": 3.0,
  "cube_studs": 0.06818,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1862,
+   "triangles": 2226,
    "pivot": [
     0.0,
     0.0,
