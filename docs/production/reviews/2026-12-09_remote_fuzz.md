@@ -318,3 +318,18 @@ The saved profile is about 200 bytes an alien, so even several times this count 
 | Profile afterwards | `shipCelebrated = { "ship:1": true }` and nothing else changed |
 
 Nothing is granted on either remote, so the worst a client can do is mark its own finished ship as celebrated.
+
+## 23. Every feature flag on at once (open place only; all off again after)
+
+`AlienIndex`, `ShipCelebration`, `AlienStates`, `AlienDetail` and `CollectionGallery` set true together, World 1, one player.
+
+| Check | Result |
+|---|---|
+| Boot | clean: no error or warning line in the Output |
+| `SetFavorite` for three caught species | true each; `favorites` on the profile holds exactly those three |
+| Index (the Codex with the flag), 8 species caught | first open 45 ms and 1,930 instances, reopen 4 ms |
+| Detail view on a caught species | 9 ms, 277 instances; on an unknown id it opens nothing and does not error |
+| Gallery with three favourites | 13 ms, 322 instances |
+| `StationOptimize` with alien states on, 12 seated, 8 s watched | no error line |
+
+Script time only, on private copies of the screen modules; none of it was seen on screen. One line did appear, `client: alien list gap (had delta 28, got 30); pulled the snapshot`: that is this test's own `GetProfile` pulls, each of which advances the server's delta number without the game's client hearing of it. The client recovered as designed.
