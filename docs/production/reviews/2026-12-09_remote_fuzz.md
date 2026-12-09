@@ -252,3 +252,5 @@ Flat on every count (ten samples, workspace within 10 instances, heap between 8.
 | `ReleaseAliens` with three unseated uids | true, gained 15, count 57 |
 | the same three again | `NotOwned` |
 | one real catch | Caught, record written, count 58 |
+
+**A non-paying start, with the new switch.** `Flags.StudioNoPasses` (false in the repo; Studio only) makes `Monetization.checkPasses` skip the ownership question, so the creator's account starts with no pass. With it on in the open place only: `GetPurchases` shows no purchase and no pass; gear is radar 0, no boots, no hoverboard, no glider; every station has one slot; no companion. Six real catches: all Caught, two seated (Gather and Build; Spark stays empty until an alien with that job is caught, as `seatNewcomer` is written). Boot line: `Monetization: Flags.StudioNoPasses is on, <name> starts with no pass`. The flag was set back to false in the open place.

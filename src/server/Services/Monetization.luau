@@ -32,6 +32,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Types = require(Shared.types.Types)
 local Config = require(Shared.data.Config)
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local ShopData = require(Shared.data.Shop)
 local Species = require(Shared.data.Species)
 local AnalyticsData = require(Shared.data.Analytics)
@@ -315,6 +316,11 @@ end
 -- until every answer is in (or given up), so the OnLoaded callbacks after this one (Economy's offline
 -- cap) already see the passes. With no live pass ids nothing yields.
 local function checkPasses(player: Player)
+	if Flags.StudioNoPasses and RunService:IsStudio() then
+		-- The creator's account owns every live pass; with the flag on a Studio session starts as a player who owns none.
+		print(("[%s] Monetization: Flags.StudioNoPasses is on, %s starts with no pass"):format(Config.WorkingTitle, player.Name))
+		return
+	end
 	local userId = player.UserId
 	local owned = ownedPasses(userId)
 	local pending = 0

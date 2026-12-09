@@ -38,3 +38,5 @@ The mixed-argument script is `tools/studio/remote_fuzz_chunk.luau`.
 ## The Studio player owns every pass (found 2026-12-09)
 
 The account Studio signs in with is the game's creator, and `UserOwnsGamePassAsync` answers true for all six live passes. A fresh profile in Play therefore has storage cap 160, two extra slots per station, the fourth companion slot, AutoOptimize and the Explorer Pack. To test a non-paying player's limit, send `/pass <id> off` first (works for the flag passes StorageBoost and AutoOptimize; one-time grants such as slots and gear stay for the session). Check with the `GetPurchases` remote.
+
+For a whole session as a non-paying player (slots and gear included), set `Flags.StudioNoPasses = true` in the open place before Play (never in the repo): the server then skips the pass check in Studio and prints a line saying so.
