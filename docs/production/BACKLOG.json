@@ -611,7 +611,7 @@
    ],
    "priority": "P3",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "unassigned",
    "files": [
     "tools/deadcode.py",
@@ -619,8 +619,10 @@
    ],
    "acceptance": "Regenerating both notes preserves their hand-written tails.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "Add marker handling."
+   "artifacts": [
+    "tools/vault_note.py"
+   ],
+   "next_action": "2026-12-09: write_note(keep_tail=True) in tools/vault_note.py, used by both scripts; proven on deadcode.py. Left: perf_report.py fails before writing (KeyError 'NearbyRefreshSeconds': the config key it reads no longer exists); fix the key, then regenerate both notes so they carry the marker."
   },
   {
    "id": "T-BOARD-004",

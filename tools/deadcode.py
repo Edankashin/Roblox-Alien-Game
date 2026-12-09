@@ -75,7 +75,7 @@ def report(root=ROOT):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=ROOT);p.add_argument('--write',action='store_true');a=p.parse_args()
     content,counts=report(a.root)
-    if a.write:write_note(a.root/'docs/vault/02-how-we-work/Dead-Code.md',content,['how-we-work','tooling','generated'],['Dead code'],'How-We-Work')
+    if a.write:write_note(a.root/'docs/vault/02-how-we-work/Dead-Code.md',content,['how-we-work','tooling','generated'],['Dead code'],'How-We-Work',keep_tail=True)
     print(content,end='')
     return 0
 

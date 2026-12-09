@@ -214,7 +214,7 @@ def main():
         parser.error('--players must be positive')
     content = report(args.root, args.players)
     if args.write:
-        write_note(args.root / 'docs/vault/04-roblox-engine/Performance.md', content, ['roblox-engine', 'engine', 'generated'], ['Performance budget'], 'Roblox-Engine')
+        write_note(args.root / 'docs/vault/04-roblox-engine/Performance.md', content, ['roblox-engine', 'engine', 'generated'], ['Performance budget'], 'Roblox-Engine',keep_tail=True)
     print(content, end='')
     return 0
 
