@@ -232,7 +232,7 @@ def build(alien):
                     if 0 <= q[0] < nx and 0 <= q[1] < ny and (allowed[q] or vol.get("outside")):
                         solid[q] = True; vmask[q] = True
         if vol.get("paint"):  # the whole part in one clean colour; "keep": test(r, g, b) leaves the board's cells that pass it (eyes, a badge)
-            fixed.append((vmask, [int(vol["paint"][i:i + 2], 16) for i in (1, 3, 5)], vol.get("keep")))
+            fixed.append((vmask, [int(vol["paint"][i:i + 2], 16) for i in (1, 3, 5)], vol.get("keep"), vol.get("mix", 0)))
     ch = getattr(rec, "CHUNK", 0)  # the body is built of big blocks (ch cubes a side): snap the base to them, so the outline steps like the board's; relief stays fine
     if ch:
         for i in range(M % ch, nx - ch + 1, ch):
@@ -411,6 +411,9 @@ def build(alien):
                 med = np.median(src_c[near], axis=1)
                 ii = tp[a0:a0 + 400]
                 fcol[d, ii[:, 0], ii[:, 1], ii[:, 2]] = med; fhas[d, ii[:, 0], ii[:, 1], ii[:, 2]] = True
+    if ch and ch > 1 and fixed:  # the big-block snap moved the surface after the parts were marked: each painted part also claims the cubes within a block of it (earlier parts first, exact parts after, so overlaps keep their order)
+        from scipy import ndimage
+        fixed = [(ndimage.binary_dilation(fx[0], structure=np.ones((3, 3, 3)), iterations=ch - 1),) + tuple(fx[1:]) for fx in fixed] + fixed
     for fx in fixed:
         m, rgbv, kp = fx[0], fx[1], (fx[2] if len(fx) > 2 else None)
         sel = m & solid
@@ -420,6 +423,10 @@ def build(alien):
             sel_c = sel & ~kv(colour[..., 0], colour[..., 1], colour[..., 2])
             colour[sel_c] = rgbv; painted[sel_c] = True
             fhas[:, sel] &= fk[:, sel]
+        elif len(fx) > 3 and fx[3]:  # "mix": that share of the board's own colour stays, so stone keeps its blocks and fur its shading without the confetti
+            mx = fx[3]
+            colour[sel] = np.array(rgbv) * (1 - mx) + colour[sel] * mx; painted[sel] = True
+            fcol[:, sel] = np.array(rgbv) * (1 - mx) + fcol[:, sel] * mx
         else:
             colour[sel] = rgbv; painted[sel] = True; fhas[:, sel] = False
     for st in getattr(rec, "STAMP", []):  # (view, r0, r1, c0, c1[, test]): after all painting, the board's own cells in this box go back onto whatever surface that view sees first (a face on a painted head)
