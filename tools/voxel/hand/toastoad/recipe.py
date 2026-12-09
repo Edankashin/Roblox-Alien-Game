@@ -17,6 +17,8 @@ VOLUMES = [
     {"view": "front", "box": (46, 53, 34, 50), "span": (38, 50), "inflate": 0.5},
 ]
 CHUNK = 2
+_stray = lambda r, g, b: (r + g + b < 330) or (r > 200 and g > 190 and b > 120)   # eye whites and pupils the side views paint onto the head's flank
+FILL = [("right", 19, 30, 0, 24, "#a9cf1c", _stray), ("left", 19, 30, 0, 24, "#a9cf1c", _stray)]
 # added: orange flower on the shell's right flank (cross of petals round a centre), and feet with toes under the four legs
 _OR = "#f7a21b"
 def _petal(fc, rc, row, col):

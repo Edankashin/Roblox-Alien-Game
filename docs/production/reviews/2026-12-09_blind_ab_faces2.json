@@ -1,0 +1,143 @@
+{
+ "key": {
+  "Toastoad": {
+   "A": "old",
+   "B": "new"
+  },
+  "Bob": {
+   "A": "old",
+   "B": "new"
+  },
+  "Pengoo": {
+   "A": "new",
+   "B": "old"
+  },
+  "Snailbyte": {
+   "A": "old",
+   "B": "new"
+  },
+  "Thunderhog": {
+   "A": "old",
+   "B": "new"
+  },
+  "Kenshi": {
+   "A": "new",
+   "B": "old"
+  },
+  "Sora": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Bob": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's eye is cleaner with intact outline, while B has scattered white speckle noise on the eye's right side."
+  },
+  "Kenshi": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A shows the dark eye mask with yellow eyes more clearly, as in the reference; B's eyes are washed out."
+  },
+  "Pengoo": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's eyes and cheeks match the reference, while B has a stray white patch on the side of the head."
+  },
+  "Snailbyte": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows the pink cheeks and open mouth slightly more faithfully to the reference."
+  },
+  "Sora": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "No difference that matters is visible between the two."
+  },
+  "Thunderhog": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's face and eye read a touch clearer and closer to the reference."
+  },
+  "Toastoad": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B's eyes are clean white with black pupils like the reference, while A has white streak artifacts on the right eye."
+  }
+ },
+ "judge2": {
+  "Bob": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has a clean white eye with dark outline and the red cheek mark, while B has white streaks and checker noise to the right of the eye."
+  },
+  "Kenshi": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps the dark mask band and yellow eyes in the face like the reference, while B's face is washed out and white."
+  },
+  "Pengoo": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "B shows a stray white patch on the side of the head in the wide view that the reference lacks; A's head side is clean."
+  },
+  "Snailbyte": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has a slightly crisper mouth and eye marks and a less see-through shell than B, though they are very close."
+  },
+  "Sora": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "The two models look essentially identical in every visible part."
+  },
+  "Thunderhog": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "No difference that matters in snout, mask, mane or limbs."
+  },
+  "Toastoad": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "A has stray white streaks beside the eyes that the reference lacks; B's eyes are clean."
+  }
+ },
+ "judge3": {
+  "Bob": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A keeps a clean white eye ring with the red cheek beside it as in the reference, while B has streaky white and checker artifacts across the eye side."
+  },
+  "Kenshi": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A shows the dark visor band with yellow eyes under the helmet like the reference, while B's face is washed to cream with the eyes faint."
+  },
+  "Pengoo": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "B's side-quarter view leaks a white patch onto the purple side of the head, which the reference does not have; A keeps the side purple."
+  },
+  "Snailbyte": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "B shows more grey translucent patching around the eyestalks and shell top, while A is a little cleaner."
+  },
+  "Sora": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "No difference in face or head sides that changes fidelity to the reference."
+  },
+  "Thunderhog": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Face, snout and cheek differences are too small to favour either against the reference."
+  },
+  "Toastoad": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "A has white streaky artifacts beside the right eye that are absent in B and in the reference."
+  }
+ }
+}

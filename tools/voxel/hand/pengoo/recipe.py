@@ -22,7 +22,10 @@ VOLUMES = [
     {"view": "right", "box": (32, 35, 7, 19), "span": (7, 14)},         # feet
     {"view": "right", "box": (32, 35, 7, 19), "span": (20, 27)},
 ]
-FILL = [("front", 7, 12, 5, 30, "#4A3A68", lambda r, g, b: b > r and g > 90 and b > 150)]   # roll-blue speckle on the head top
+FILL = [("front", 7, 12, 5, 30, "#4A3A68", lambda r, g, b: b > r and g > 90 and b > 150),   # roll-blue speckle on the head top
+    # side views carry the eye whites, pupils and cheek: streaks on the head flank, to the skin tone
+    ("right", 8, 21, 2, 11, "#4B3964", lambda r, g, b: min(r, g, b) > 150 or (r < 75 and g < 70 and b < 80)),
+    ("left", 8, 21, 2, 11, "#4B3964", lambda r, g, b: min(r, g, b) > 150 or (r < 75 and g < 70 and b < 80))]
 
 # moving parts, in recipe cells: front columns, right columns (0 = the face side), rows
 PARTS = [
