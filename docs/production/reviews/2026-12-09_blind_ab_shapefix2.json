@@ -1,0 +1,124 @@
+{
+ "key": {
+  "Atlas": {
+   "A": "old",
+   "B": "new"
+  },
+  "Frostfang": {
+   "A": "old",
+   "B": "new"
+  },
+  "Opal": {
+   "A": "old",
+   "B": "new"
+  },
+  "Emberchin": {
+   "A": "new",
+   "B": "old"
+  },
+  "Gaiabloom": {
+   "A": "new",
+   "B": "old"
+  },
+  "Shimmerlynx": {
+   "A": "new",
+   "B": "old"
+  }
+ },
+ "judge1": {
+  "Atlas": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has fisted hands with fingers and glowing edges like the reference, while B's hands are plain pot-like blocks."
+  },
+  "Emberchin": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has more yellow-tipped spikes all around like the reference, though its yellow wedges are extra."
+  },
+  "Frostfang": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has longer thin tusks and a fuller crystal mane closer to the reference."
+  },
+  "Gaiabloom": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a cleaner cream head, bigger pink ears and the yellow chest pendant like the reference."
+  },
+  "Opal": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's tentacles read as hanging tentacles with cyan ends, whereas B has blocky columns."
+  },
+  "Shimmerlynx": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has dark purple ears like the reference, while B's left ear is white."
+  }
+ },
+ "judge2": {
+  "Atlas": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has finger-segmented fists and small moss caps like the reference, while B has plain pot-like box fists and oversized green blobs."
+  },
+  "Emberchin": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has more varied orange and yellow spikes around the body, closer to the reference, though its yellow horn shapes are extra."
+  },
+  "Frostfang": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has taller swept crystal spikes like the reference, whereas A's crest is a cluttered lump."
+  },
+  "Gaiabloom": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's head and face read more like the reference deer, and its body and leaf cape look slightly cleaner."
+  },
+  "Opal": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's tentacles curl and taper like the reference, while B ends in blocky stubs."
+  },
+  "Shimmerlynx": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has darker purple ears like the reference, while B's ears are mostly white."
+  }
+ },
+ "judge3": {
+  "Atlas": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's large cube fists with glowing tops and big mossy shoulders match the reference mass better than A's small finger-shaped hands."
+  },
+  "Emberchin": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "A adds large yellow horn-like wings on the crown that the reference lacks; B has the cleaner spiky flame crown."
+  },
+  "Frostfang": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's distinct tall crystal spikes along the back resemble the reference's crest better than A's muddled crystal clutter."
+  },
+  "Gaiabloom": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the larger pink ears and cleaner yellow chest emblem like the reference, while A's face is cluttered with flowers."
+  },
+  "Opal": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's tentacles hang longer and more distinct, closer to the reference's long dangling arms."
+  },
+  "Shimmerlynx": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps the dark purple ears of the reference while B turned them white and shrank the head contrast."
+  }
+ }
+}

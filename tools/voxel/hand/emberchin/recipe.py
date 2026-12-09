@@ -59,6 +59,15 @@ for f in (15, 47):
     SHAPES += spike(f, 5, 48, "front", 6)
 for f in range(14, 49, 4):
     SHAPES.append(box((f, 6, 16), (2, 1.4, 1.0), COLS[(f // 4) % 2]))
+
+def tick(a, b, r=3.0):
+    return {"a": a, "b": b, "r": r, "r_tip": r * 0.8, "square": True, "colour": "#C8281E", "colour_to": "#F8D830"}
+SPIKES = []
+for side, x0, x1 in [(-1, 13, -4), (1, 49, 65)]:
+    for d, row in [(12, 33), (38, 26), (40, 40), (26, 25), (10, 46)]:
+        SPIKES.append(tick((x0, d, row), (x1, d, row), 3.6))
+    for d, row in [(14, 21), (38, 22)]:
+        SPIKES.append(tick((x0 - side * 3, d, row + 2), (x1 + (7 if side < 0 else -7), d, row - 11), 3.6))
 PIXELS = [("front", r, c, "#2A0A30") for r in (44, 45, 46) for c in range(27, 37)]
 STAMP = [("front", 41, 47, 26, 38, dark)]
 FINE = 4

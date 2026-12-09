@@ -49,6 +49,19 @@ TALL = [{"a": (28, 24, 22), "b": (26, 24, 2), "r": 4.0, "r_tip": 1.2, "colour": 
         {"a": (38, 28, 22), "b": (41, 28, 1), "r": 4.0, "r_tip": 1.2, "colour": CY, "colour_to": PK, "square": True}]
 SPIKES = SPIKES + EAR + TALL
 
+def _prism(a, b, r, rt):
+    return {"a": a, "b": b, "r": r, "r_tip": rt, "colour": CY, "colour_to": PK, "square": True}
+PRISMS = [
+    _prism((26, 26, 27), (22, 26, 3), 4.0, 2.2),
+    _prism((37, 27, 27), (40, 27, 3), 4.0, 2.2),
+    _prism((44, 28, 27), (57, 28, 6), 4.5, 2.2),
+    _prism((47, 36, 34), (60, 36, 20), 3.5, 2.0),
+    _prism((12, 22, 29), (3, 22, 22), 3.5, 2.0),
+    _prism((12, 22, 33), (2, 22, 32), 3.5, 2.0),
+    _prism((11, 24, 38), (5, 26, 45), 3.2, 2.0),
+]
+SPIKES = SPIKES + PRISMS
+
 SHAPES = []
 for _fx in (22, 41):
     for _ry in (21, 45):

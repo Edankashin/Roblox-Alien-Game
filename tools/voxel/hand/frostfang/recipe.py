@@ -17,12 +17,12 @@ VOLUMES = [
     {"view": "right", "box": (32, 45, 56, 71), "span": (15, 26), "span_to": (18, 23), "along": "cols", "inflate": 1},    # tail
     {"view": "right", "box": (25, 34, 58, 71), "span": (17, 24), "span_to": (20, 21), "along": "cols", "outside": True, "inflate": 1},   # tail spike
     # crystal spikes: tip row first (narrow, leaning), base row last (wide)
-    {"view": "right", "box": (11, 22, 11, 17), "span": (13, 15), "span_to": (9, 20), "outside": True},
-    {"view": "right", "box": (7, 22, 18, 24), "span": (29, 31), "span_to": (10, 31), "outside": True},
-    {"view": "right", "box": (2, 22, 25, 31), "span": (13, 15), "span_to": (9, 32), "outside": True},
-    {"view": "right", "box": (0, 20, 32, 38), "span": (29, 31), "span_to": (10, 31), "outside": True},
-    {"view": "right", "box": (3, 20, 39, 45), "span": (7, 9), "span_to": (10, 29), "outside": True},
-    {"view": "right", "box": (13, 22, 46, 52), "span": (26, 28), "span_to": (12, 28), "outside": True},
+    {"view": "right", "box": (15, 22, 11, 17), "span": (13, 15), "span_to": (9, 20), "outside": True},
+    {"view": "right", "box": (14, 22, 18, 24), "span": (29, 31), "span_to": (10, 31), "outside": True},
+    {"view": "right", "box": (14, 22, 25, 31), "span": (13, 15), "span_to": (9, 32), "outside": True},
+    {"view": "right", "box": (14, 20, 32, 38), "span": (29, 31), "span_to": (10, 31), "outside": True},
+    {"view": "right", "box": (14, 20, 39, 45), "span": (7, 9), "span_to": (10, 29), "outside": True},
+    {"view": "right", "box": (15, 22, 46, 52), "span": (26, 28), "span_to": (12, 28), "outside": True},
     {"view": "right", "box": (19, 30, 53, 59), "span": (14, 16), "span_to": (14, 26), "outside": True},
     {"view": "right", "box": (44, 49, 12, 26), "span": (5, 15), "inflate": 0.4},       # front legs
     {"view": "right", "box": (44, 49, 12, 26), "span": (26, 36), "inflate": 0.4},
@@ -34,9 +34,11 @@ CHUNK = 2
 SPIKES = [
     {"a": (13, 5, 31), "b": (13, 1, 44), "r": 1.7, "r_tip": 0.6, "colour": "#ecd08e", "colour_to": "#fff0c4", "square": True},   # tusk
     {"a": (28, 5, 31), "b": (28, 1, 44), "r": 1.7, "r_tip": 0.6, "colour": "#ecd08e", "colour_to": "#fff0c4", "square": True},
-    {"a": (20, 36, 12), "b": (19, 40, 0), "r": 4.2, "r_tip": 1.0, "colour": "#a8dcff", "colour_to": "#5fe8ff", "square": True},   # mane
-    {"a": (24, 44, 14), "b": (28, 50, 3), "r": 4.2, "r_tip": 1.0, "colour": "#b8d0ff", "colour_to": "#6ff0ff", "square": True},
-    {"a": (22, 32, 10), "b": (24, 34, 0), "r": 4.2, "r_tip": 1.0, "colour": "#c8b8ff", "colour_to": "#7fe8ff", "square": True},
+    {"a": (16, 20, 18), "b": (14, 28, 1), "r": 3.8, "r_tip": 1.0, "colour": "#4fc8ff", "colour_to": "#bdeeff", "square": True},   # tall crystal spikes, leaning back
+    {"a": (22, 28, 18), "b": (24, 38, 0), "r": 4.2, "r_tip": 1.0, "colour": "#38b8f0", "colour_to": "#c9a8ff", "square": True},
+    {"a": (18, 36, 18), "b": (16, 47, 3), "r": 3.4, "r_tip": 0.8, "colour": "#8fa0ff", "colour_to": "#b8f0ff", "square": True},
+    {"a": (24, 44, 18), "b": (26, 56, 6), "r": 3.0, "r_tip": 0.8, "colour": "#45d0e8", "colour_to": "#c8f8f0", "square": True},
+    {"a": (20, 20, 20), "b": (21, 12, 7), "r": 2.6, "r_tip": 0.7, "colour": "#58b8ff", "colour_to": "#d0f0ff", "square": True},
     {"a": (22, 50, 16), "b": (21, 58, 8), "r": 2.5, "r_tip": 0.7, "colour": "#a8c8ff", "colour_to": "#7ff0ff", "square": True},
 ]
 STAMP = [("front", 22, 38, 3, 38, lambda r, g, b: (r + g + b < 200) or (r > 200 and g < 160 and b > 120))]

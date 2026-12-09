@@ -1,22 +1,22 @@
 {
  "alien": "Shimmerlynx",
- "triangles": 3500,
- "quads": 1750,
+ "triangles": 3424,
+ "quads": 1712,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 400192,
+ "texels_used": 406080,
  "height_studs": 3.0,
  "cube_studs": 0.04545,
  "size_studs": [
-  2.727,
+  2.818,
   3.0,
   3.364
  ],
  "parts": {
   "Body": {
-   "triangles": 2108,
+   "triangles": 2026,
    "pivot": [
     0.0,
     0.0,
@@ -26,7 +26,7 @@
   "legFR": {
    "triangles": 100,
    "pivot": [
-    0.3409,
+    0.3864,
     0.5455,
     -0.6591
    ]
@@ -34,7 +34,7 @@
   "legFL": {
    "triangles": 178,
    "pivot": [
-    -0.4773,
+    -0.4318,
     0.5455,
     -0.6591
    ]
@@ -42,7 +42,7 @@
   "legBR": {
    "triangles": 98,
    "pivot": [
-    0.3409,
+    0.3864,
     0.5455,
     0.4091
    ]
@@ -50,7 +50,7 @@
   "legBL": {
    "triangles": 142,
    "pivot": [
-    -0.4773,
+    -0.4318,
     0.5455,
     0.4091
    ]
@@ -58,13 +58,13 @@
   "tail": {
    "triangles": 396,
    "pivot": [
-    -0.4545,
+    -0.4091,
     0.6364,
     1.25
    ]
   },
   "crestL": {
-   "triangles": 214,
+   "triangles": 242,
    "pivot": [
     -1.1591,
     1.4545,
@@ -72,9 +72,9 @@
    ]
   },
   "crestR": {
-   "triangles": 264,
+   "triangles": 242,
    "pivot": [
-    1.1136,
+    1.1591,
     1.3182,
     -0.8636
    ]

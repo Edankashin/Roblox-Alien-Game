@@ -419,16 +419,16 @@
  },
  "Emberchin": {
   "height": 3.0,
-  "triangles": 2148,
+  "triangles": 3250,
   "parts": [
    {
     "name": "quillR",
     "pivot": [
      1.2923,
      1.1769,
-     -0.0923
+     -0.0692
     ],
-    "triangles": 198,
+    "triangles": 362,
     "clips": [
      {
       "kind": "wag",
@@ -445,9 +445,9 @@
     "pivot": [
      -1.3154,
      1.1769,
-     -0.0923
+     -0.0692
     ],
-    "triangles": 198,
+    "triangles": 338,
     "clips": [
      {
       "kind": "wag",
@@ -462,11 +462,11 @@
    {
     "name": "ember",
     "pivot": [
-     -0.0,
+     -0.0231,
      1.9846,
-     -0.2077
+     -0.1846
     ],
-    "triangles": 652,
+    "triangles": 784,
     "clips": [
      {
       "kind": "pulse",
@@ -734,7 +734,7 @@
  },
  "Frostfang": {
   "height": 3.0,
-  "triangles": 3056,
+  "triangles": 3402,
   "parts": [
    {
     "name": "legFR",
@@ -2559,12 +2559,12 @@
  },
  "Shimmerlynx": {
   "height": 3.0,
-  "triangles": 3500,
+  "triangles": 3424,
   "parts": [
    {
     "name": "legFR",
     "pivot": [
-     0.3409,
+     0.3864,
      0.5455,
      -0.6591
     ],
@@ -2583,7 +2583,7 @@
    {
     "name": "legFL",
     "pivot": [
-     -0.4773,
+     -0.4318,
      0.5455,
      -0.6591
     ],
@@ -2602,7 +2602,7 @@
    {
     "name": "legBR",
     "pivot": [
-     0.3409,
+     0.3864,
      0.5455,
      0.4091
     ],
@@ -2621,7 +2621,7 @@
    {
     "name": "legBL",
     "pivot": [
-     -0.4773,
+     -0.4318,
      0.5455,
      0.4091
     ],
@@ -2640,7 +2640,7 @@
    {
     "name": "tail",
     "pivot": [
-     -0.4545,
+     -0.4091,
      0.6364,
      1.25
     ],
@@ -2663,7 +2663,7 @@
      1.4545,
      -0.5909
     ],
-    "triangles": 214,
+    "triangles": 242,
     "clips": [
      {
       "kind": "sway",
@@ -2678,11 +2678,11 @@
    {
     "name": "crestR",
     "pivot": [
-     1.1136,
+     1.1591,
      1.3182,
      -0.8636
     ],
-    "triangles": 264,
+    "triangles": 242,
     "clips": [
      {
       "kind": "wag",
