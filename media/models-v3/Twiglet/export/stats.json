@@ -1,0 +1,27 @@
+{
+ "alien": "Twiglet",
+ "triangles": 972,
+ "quads": 486,
+ "atlas": [
+  128,
+  128
+ ],
+ "texels_used": 4936,
+ "height_studs": 3.0,
+ "cube_studs": 0.075,
+ "size_studs": [
+  1.95,
+  3.0,
+  3.375
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 972,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

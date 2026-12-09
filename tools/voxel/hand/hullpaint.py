@@ -374,5 +374,21 @@ def main(alien):
     print("cubes", int((g.v > 0).sum()), "grid", g.n)
 
 
+def print_cells(alien, views=VIEWS):
+    """the board cell maps with row and column rulers: what recipe boxes are measured on"""
+    rec = importlib.import_module(alien.lower() + ".recipe")
+    mp = Maps(alien, rec.BLOCKS_TALL, getattr(rec, "PIXELS", ()), getattr(rec, "CLEAR", ()))
+    for v in views:
+        o = mp.cells[v][0]
+        print(v, "rows x cols", o.shape)
+        print("    " + "".join(str(i // 10 % 10) for i in range(o.shape[1])))
+        print("    " + "".join(str(i % 10) for i in range(o.shape[1])))
+        for r in range(o.shape[0]):
+            print("%3d " % r + "".join("#" if x else "." for x in o[r]))
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if len(sys.argv) > 2 and sys.argv[2] == "--cells":
+        print_cells(sys.argv[1], sys.argv[3:] or VIEWS)
+    else:
+        main(sys.argv[1])
