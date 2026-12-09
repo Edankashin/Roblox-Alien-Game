@@ -984,7 +984,7 @@
     "tools/voxel/hand/rigrows.py",
     "media/models-v3/rig_rows.json (sockets)"
    ],
-   "next_action": "2026-12-09: socket positions computed from each built model and staged in rig_rows.json (FX_Root, FX_Capture, FX_Work, studs). Left: create the three Attachments from them on import (needs Studio) and check effects attach; the game already falls back to bounds."
+   "next_action": "2026-12-09: socket positions computed from each built model and staged in rig_rows.json (FX_Root, FX_Capture, FX_Work, studs). Left: create the three Attachments from them on import (needs Studio) and check effects attach; the game already falls back to bounds. 2026-12-09: idle clips previewed offline for the 44 aliens with parts (media/models-v3/_motion, tools/voxel/hand/motion_preview.py); 39 clean, 5 corrected (MOTION_FIX in rigrows.py). Flourishes and the in-game look still need Studio."
   },
   {
    "id": "T-RIG-002",

@@ -855,20 +855,20 @@
     "clips": [
      {
       "kind": "wag",
-      "amp": 18.0,
+      "amp": 9.0,
       "period": 5.0,
       "phase": 0.0,
       "axis": "z"
      },
      {
       "kind": "sway",
-      "amp": 5.0,
+      "amp": 3.0,
       "period": 3.0,
       "phase": 0.25,
       "axis": "x"
      }
     ],
-    "clips_from": "old row"
+    "clips_from": "motion review 2026-12-09"
    },
    {
     "name": "earL",
@@ -881,20 +881,20 @@
     "clips": [
      {
       "kind": "wag",
-      "amp": -18.0,
+      "amp": -9.0,
       "period": 5.0,
       "phase": 0.0,
       "axis": "z"
      },
      {
       "kind": "sway",
-      "amp": 5.0,
+      "amp": 3.0,
       "period": 3.0,
       "phase": 0.25,
       "axis": "x"
      }
     ],
-    "clips_from": "old row"
+    "clips_from": "motion review 2026-12-09"
    }
   ],
   "face": false,
@@ -1689,13 +1689,13 @@
     "clips": [
      {
       "kind": "sway",
-      "amp": 15.0,
+      "amp": 2.0,
       "period": 2.4,
       "phase": 0.0,
       "axis": "x"
      }
     ],
-    "clips_from": "old row"
+    "clips_from": "motion review 2026-12-09"
    }
   ],
   "face": false,
@@ -2486,13 +2486,13 @@
     "clips": [
      {
       "kind": "sway",
-      "amp": 8,
+      "amp": 16.0,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.0,
       "axis": "x"
      }
     ],
-    "clips_from": "default"
+    "clips_from": "motion review 2026-12-09"
    },
    {
     "name": "legFL",
@@ -2505,13 +2505,13 @@
     "clips": [
      {
       "kind": "sway",
-      "amp": 8,
+      "amp": 16.0,
       "period": 1.6,
       "phase": 0.5,
       "axis": "x"
      }
     ],
-    "clips_from": "default"
+    "clips_from": "motion review 2026-12-09"
    },
    {
     "name": "legBR",
@@ -2524,13 +2524,13 @@
     "clips": [
      {
       "kind": "sway",
-      "amp": 8,
+      "amp": 16.0,
       "period": 1.6,
       "phase": 0.5,
       "axis": "x"
      }
     ],
-    "clips_from": "default"
+    "clips_from": "motion review 2026-12-09"
    },
    {
     "name": "legBL",
@@ -2543,13 +2543,13 @@
     "clips": [
      {
       "kind": "sway",
-      "amp": 8,
+      "amp": 16.0,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.0,
       "axis": "x"
      }
     ],
-    "clips_from": "default"
+    "clips_from": "motion review 2026-12-09"
    },
    {
     "name": "cairn",
@@ -2562,13 +2562,20 @@
     "clips": [
      {
       "kind": "bob",
-      "amp": 0.05,
+      "amp": 0.09,
       "period": 2.0,
-      "phase": 0,
+      "phase": 0.0,
       "axis": "y"
+     },
+     {
+      "kind": "sway",
+      "amp": 4.0,
+      "period": 2.8,
+      "phase": 0.0,
+      "axis": "z"
      }
     ],
-    "clips_from": "default"
+    "clips_from": "motion review 2026-12-09"
    }
   ],
   "face": true,
@@ -2768,14 +2775,21 @@
     "triangles": 1044,
     "clips": [
      {
-      "kind": "spin",
-      "amp": 360.0,
-      "period": 12.0,
+      "kind": "bob",
+      "amp": 0.05,
+      "period": 2.4,
+      "phase": 0.0,
+      "axis": "y"
+     },
+     {
+      "kind": "sway",
+      "amp": 3.0,
+      "period": 3.2,
       "phase": 0.0,
       "axis": "z"
      }
     ],
-    "clips_from": "old row"
+    "clips_from": "motion review 2026-12-09"
    },
    {
     "name": "legR",
@@ -3524,20 +3538,20 @@
     "clips": [
      {
       "kind": "sway",
-      "amp": 10.0,
+      "amp": 6.0,
       "period": 2.6,
       "phase": 0.0,
       "axis": "z"
      },
      {
       "kind": "wag",
-      "amp": 15.0,
+      "amp": 8.0,
       "period": 4.0,
       "phase": 0.0,
       "axis": "x"
      }
     ],
-    "clips_from": "old row"
+    "clips_from": "motion review 2026-12-09"
    },
    {
     "name": "earL",
@@ -3550,13 +3564,13 @@
     "clips": [
      {
       "kind": "sway",
-      "amp": -10.0,
+      "amp": -6.0,
       "period": 2.6,
       "phase": 0.0,
       "axis": "z"
      }
     ],
-    "clips_from": "old row"
+    "clips_from": "motion review 2026-12-09"
    },
    {
     "name": "tail",

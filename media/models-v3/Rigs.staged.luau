@@ -127,8 +127,8 @@ local species: { [string]: Types.RigRow } = {
 	Flufflet = {
 		height = 3,
 		parts = {
-			{ name = "earR", pivot = { 1.4688, 1.5938, -0.0625 }, clips = { { kind = "wag", amp = 18, period = 5, phase = 0, axis = "z" }, { kind = "sway", amp = 5, period = 3, phase = 0.25, axis = "x" } } },
-			{ name = "earL", pivot = { -1.5, 1.5938, 0 }, clips = { { kind = "wag", amp = -18, period = 5, phase = 0, axis = "z" }, { kind = "sway", amp = 5, period = 3, phase = 0.25, axis = "x" } } },
+			{ name = "earR", pivot = { 1.4688, 1.5938, -0.0625 }, clips = { { kind = "wag", amp = 9, period = 5, phase = 0, axis = "z" }, { kind = "sway", amp = 3, period = 3, phase = 0.25, axis = "x" } } },
+			{ name = "earL", pivot = { -1.5, 1.5938, 0 }, clips = { { kind = "wag", amp = -9, period = 5, phase = 0, axis = "z" }, { kind = "sway", amp = 3, period = 3, phase = 0.25, axis = "x" } } },
 		},
 		root = { { kind = "squash", amp = 0.04, period = 2.8, phase = 0, axis = "y" } },
 	},
@@ -227,7 +227,7 @@ local species: { [string]: Types.RigRow } = {
 		height = 3,
 		parts = {
 			{ name = "lid", pivot = { 0, 2.3182, -0.1364 }, clips = { { kind = "bob", amp = 0.04, period = 0.5, phase = 0, axis = "y" }, { kind = "wag", amp = 6, period = 4, phase = 0, axis = "z" } } },
-			{ name = "handle", pivot = { -1.7386, 2.0455, 0 }, clips = { { kind = "sway", amp = 15, period = 2.4, phase = 0, axis = "x" } } },
+			{ name = "handle", pivot = { -1.7386, 2.0455, 0 }, clips = { { kind = "sway", amp = 2, period = 2.4, phase = 0, axis = "x" } } },
 		},
 		root = { { kind = "sway", amp = 3, period = 3, phase = 0, axis = "z" } },
 	},
@@ -331,11 +331,11 @@ local species: { [string]: Types.RigRow } = {
 	Pebblet = {
 		height = 3,
 		parts = {
-			{ name = "legFR", pivot = { 0.5172, 0.3103, -0.5172 }, clips = { { kind = "sway", amp = 8, period = 1.6, phase = 0, axis = "x" } } },
-			{ name = "legFL", pivot = { -0.569, 0.3103, -0.5172 }, clips = { { kind = "sway", amp = 8, period = 1.6, phase = 0.5, axis = "x" } } },
-			{ name = "legBR", pivot = { 0.5172, 0.3103, 0.5172 }, clips = { { kind = "sway", amp = 8, period = 1.6, phase = 0.5, axis = "x" } } },
-			{ name = "legBL", pivot = { -0.569, 0.3103, 0.5172 }, clips = { { kind = "sway", amp = 8, period = 1.6, phase = 0, axis = "x" } } },
-			{ name = "cairn", pivot = { 0, 2.5862, 0 }, clips = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } } },
+			{ name = "legFR", pivot = { 0.5172, 0.3103, -0.5172 }, clips = { { kind = "sway", amp = 16, period = 1.6, phase = 0, axis = "x" } } },
+			{ name = "legFL", pivot = { -0.569, 0.3103, -0.5172 }, clips = { { kind = "sway", amp = 16, period = 1.6, phase = 0.5, axis = "x" } } },
+			{ name = "legBR", pivot = { 0.5172, 0.3103, 0.5172 }, clips = { { kind = "sway", amp = 16, period = 1.6, phase = 0.5, axis = "x" } } },
+			{ name = "legBL", pivot = { -0.569, 0.3103, 0.5172 }, clips = { { kind = "sway", amp = 16, period = 1.6, phase = 0, axis = "x" } } },
+			{ name = "cairn", pivot = { 0, 2.5862, 0 }, clips = { { kind = "bob", amp = 0.09, period = 2, phase = 0, axis = "y" }, { kind = "sway", amp = 4, period = 2.8, phase = 0, axis = "z" } } },
 		},
 		root = { { kind = "squash", amp = 0.05, period = 0.8, phase = 0, axis = "y" } },
 	},
@@ -359,7 +359,7 @@ local species: { [string]: Types.RigRow } = {
 	Radish = {
 		height = 3,
 		parts = {
-			{ name = "halo", pivot = { -0.1379, 2.4483, 0.4138 }, clips = { { kind = "spin", amp = 360, period = 12, phase = 0, axis = "z" } } },
+			{ name = "halo", pivot = { -0.1379, 2.4483, 0.4138 }, clips = { { kind = "bob", amp = 0.05, period = 2.4, phase = 0, axis = "y" }, { kind = "sway", amp = 3, period = 3.2, phase = 0, axis = "z" } } },
 			{ name = "legR", pivot = { -0.1207, 0.2414, -0.0345 }, clips = { { kind = "sway", amp = 8, period = 1.6, phase = 0, axis = "x" } } },
 			{ name = "legL", pivot = { -0.431, 0.2414, -0.0345 }, clips = { { kind = "sway", amp = 8, period = 1.6, phase = 0.5, axis = "x" } } },
 			{ name = "pendant", pivot = { 0.7931, 2.1379, 0.1379 }, clips = { { kind = "sway", amp = 12, period = 1.9, phase = 0, axis = "x" } } },
@@ -490,8 +490,8 @@ local species: { [string]: Types.RigRow } = {
 	Snowbun = {
 		height = 3,
 		parts = {
-			{ name = "earR", pivot = { 0.5, 2.2143, 0.0714 }, clips = { { kind = "sway", amp = 10, period = 2.6, phase = 0, axis = "z" }, { kind = "wag", amp = 15, period = 4, phase = 0, axis = "x" } } },
-			{ name = "earL", pivot = { -0.5714, 2.2143, 0.0714 }, clips = { { kind = "sway", amp = -10, period = 2.6, phase = 0, axis = "z" } } },
+			{ name = "earR", pivot = { 0.5, 2.2143, 0.0714 }, clips = { { kind = "sway", amp = 6, period = 2.6, phase = 0, axis = "z" }, { kind = "wag", amp = 8, period = 4, phase = 0, axis = "x" } } },
+			{ name = "earL", pivot = { -0.5714, 2.2143, 0.0714 }, clips = { { kind = "sway", amp = -6, period = 2.6, phase = 0, axis = "z" } } },
 			{ name = "tail", pivot = { -0.0357, 1.2143, 1.1786 }, clips = { { kind = "pulse", amp = 0.08, period = 4.5, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "squash", amp = 0.05, period = 1, phase = 0, axis = "y" } },

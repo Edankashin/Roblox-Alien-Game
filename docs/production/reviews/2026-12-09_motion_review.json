@@ -1,0 +1,217 @@
+{
+ "method": "tools/voxel/hand/motion_preview.py sheets (rest + idle clips at 0.45, 1.15, 1.9, 2.75 s), two reviewers, 22 sheets each",
+ "result": {
+  "Atlas": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Bob": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Buzzlebee": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Capybubble": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Chipmole": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Drippo": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Emberchin": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Fenripup": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Flapsicle": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Flufflet": {
+   "verdict": "fault",
+   "faults": [
+    {
+     "part": "earR",
+     "type": "TOO FAR",
+     "frame": 3,
+     "note": "ear swings far out from head, edge looks detached"
+    }
+   ]
+  },
+  "Frostfang": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Gaiabloom": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Glimmo": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Gloomoth": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Kenshi": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Kettlepuff": {
+   "verdict": "fault",
+   "faults": [
+    {
+     "part": "handle",
+     "type": "TOO FAR",
+     "frame": 3,
+     "note": "handle tilts out, top end lifts off body"
+    }
+   ]
+  },
+  "Lanternewt": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Moop": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Nebulyn": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Nobody": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Opal": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Otis": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Panpipe": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Pebblet": {
+   "verdict": "fault",
+   "faults": [
+    {
+     "part": "legFR/legFL/legBR/legBL/cairn",
+     "type": "STATIC",
+     "frame": 1,
+     "note": "almost no visible motion across the four frames"
+    }
+   ]
+  },
+  "Pengoo": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Puffpuff": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Radish": {
+   "verdict": "fault",
+   "faults": [
+    {
+     "part": "halo",
+     "type": "TOO FAR",
+     "frame": 4,
+     "note": "halo tilts nearly upright and lifts off the leaves"
+    }
+   ]
+  },
+  "Reindazzle": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Rocklobber": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Shellberg": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Shimmerlynx": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Skaddle": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Snailbyte": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Snowbun": {
+   "verdict": "fault",
+   "faults": [
+    {
+     "part": "earL",
+     "type": "DETACHED",
+     "frame": 1,
+     "note": "ear bends so its lower segment looks split from the head"
+    }
+   ]
+  },
+  "Sol": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Sora": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Sparkfox": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Spookum": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Thunderhog": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Toastoad": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Twiglet": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Wisplet": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Yuki": {
+   "verdict": "ok",
+   "faults": []
+  },
+  "Zapfinch": {
+   "verdict": "ok",
+   "faults": []
+  }
+ },
+ "fixed": "Radish halo, Flufflet ears, Kettlepuff handle, Snowbun ears, Pebblet cairn and legs: clips corrected in rigrows.py MOTION_FIX, sheets re-rendered and checked by the coordinator (all parts stay attached)"
+}

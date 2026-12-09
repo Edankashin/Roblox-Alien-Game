@@ -32,6 +32,30 @@ PROPOSED_HEIGHT = {"Atlas": 3.48, "Opal": 3.48, "Yuki": 3.48, "Kenshi": 3.44, "K
                    "Bob": 3.5, "Nobody": 3.5, "Otis": 3.26, "Moop": 2.87}
 
 
+# Clips corrected after the motion review of 2026-12-09 (motion_preview.py sheets in media/models-v3/_motion, two reviewers):
+# the old row's clip was written for the old model's part and pivot and tears or over-swings on the new one.
+def _c(kind, amp, period, axis, phase=0.0):
+    return {"kind": kind, "amp": amp, "period": period, "phase": phase, "axis": axis}
+
+
+MOTION_FIX = {
+    # the halo's pivot is its foot on the leaves, not its centre: a full spin swung it upright and off the leaves
+    ("Radish", "halo"): [_c("bob", 0.05, 2.4, "y"), _c("sway", 3.0, 3.2, "z")],
+    # 18 degrees threw the ear out until its edge looked detached
+    ("Flufflet", "earR"): [_c("wag", 9.0, 5.0, "z"), _c("sway", 3.0, 3.0, "x", 0.25)],
+    ("Flufflet", "earL"): [_c("wag", -9.0, 5.0, "z"), _c("sway", 3.0, 3.0, "x", 0.25)],
+    # the handle joins the body at both ends: any real turn lifts one end off
+    ("Kettlepuff", "handle"): [_c("sway", 2.0, 2.4, "x")],
+    # the ear bent until its lower segment looked split from the head
+    ("Snowbun", "earR"): [_c("sway", 6.0, 2.6, "z"), _c("wag", 8.0, 4.0, "x")],
+    ("Snowbun", "earL"): [_c("sway", -6.0, 2.6, "z")],
+    # nothing visibly moved: short legs at 8 degrees and a 0.05 stud bob
+    ("Pebblet", "cairn"): [_c("bob", 0.09, 2.0, "y"), _c("sway", 4.0, 2.8, "z")],
+    ("Pebblet", "legFR"): [_c("sway", 16.0, 1.6, "x", 0.0)], ("Pebblet", "legBL"): [_c("sway", 16.0, 1.6, "x", 0.0)],
+    ("Pebblet", "legFL"): [_c("sway", 16.0, 1.6, "x", 0.5)], ("Pebblet", "legBR"): [_c("sway", 16.0, 1.6, "x", 0.5)],
+}
+
+
 def old_heights():
     s = open(os.path.join(root, "src", "shared", "data", "Rigs.luau")).read()
     return {m.group(1): float(m.group(2)) for m in re.finditer(r'^\t(\w+) = \{\n\t\theight = ([\d.]+)', s, flags=re.M)}
@@ -89,6 +113,8 @@ def main():
                 clips = [{"kind": k, "amp": amp * sign, "period": per, "phase": phase, "axis": ax}]; src = "default"
                 if nm.startswith("ring") and k == "wag":  # a whole ring turns and bobs; two halves (ringR, ringL) only bob, together, or the ring would tear
                     clips.append({"kind": "bob", "amp": 0.06, "period": 2.2, "phase": 0, "axis": "y"})
+            if (a, nm) in MOTION_FIX:
+                clips = [dict(c) for c in MOTION_FIX[(a, nm)]]; src = "motion review 2026-12-09"
             parts.append({"name": nm, "pivot": info["pivot"], "triangles": info["triangles"], "clips": clips, "clips_from": src})
         missing = sorted(set(old.get(a, {})) - {p["name"] for p in parts})
         rows[a] = {"height": st["height_studs"], "triangles": st["triangles"], "parts": parts, "face": "FacePlate" in st["parts"], "old_names_without_part": missing,
