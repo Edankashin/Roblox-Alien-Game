@@ -101,3 +101,21 @@ client, so the script reached each node and the ship by setting its position (77
 A modified client can therefore stand "beside" any node, alien or the Peddler at once. It gains travel time only: what each
 action pays, and how often, is still the server's. Whether to add a server-side movement check is a mechanics decision for the
 owner (Roblox's own answer is its server-authority movement mode); recorded in the log, not queued as a defect.
+
+## Seventh run: World 2 and the home place (same Studio window, Workspace attribute `WorldId` set to 2, then 0, then back to 1)
+
+Both places boot with no script error (World 2: 460 props, heaters on, warden Skaddle; home: no spawns, nodes, Peddler or
+Field Notes, home build on).
+
+- Heater (World 2): NoBlizzard in clear weather; in a forced blizzard NotEnoughScrap with none; 10 calls at once place 2 (the
+  limit), 150 Scrap each, the rest Limit or RateLimited.
+- Outposts: NoOutpost before the player has moved on and for the current world; NoWorld for 9, 1.5 and a string; after two
+  hours 10 collects at once pay once (the next answers TooSoon); two upgrades each charged.
+- Home build: NotEnoughScrap, OffPlot (too far and negative cells), BadArgs (a turn of 7, a fractional cell), Unknown item,
+  Taken on an occupied cell; 10 placements of one Bench on one cell place one; removing an item twice answers Unknown.
+- Habitat: an alien that is not owned, a bench as the habitat, and a seated alien are refused; a habitat of capacity 3 takes
+  three and answers Full for a fourth; a displayed alien cannot be released (InUse) or made to follow (Displayed); income for
+  3 hours is paid once (a second settle pays nothing more) and 100 hours pays the 24 hour limit; removing a habitat brings its
+  aliens back (no record stays marked displayed).
+
+Not covered here: waves and visits (a second player), the look of any of it.
