@@ -25,6 +25,7 @@ def box(c, r, col):
     return {"c": c, "r": r, "p": 8, "paint": True, "colour": col, "outside": True}
 def spike(f, d, row, direction, length, t=2.0):
     """f = front column, d = right column, row = where it leaves the body; direction up / left / right / back / front"""
+    length *= 1.5
     out, seg = [], length / 3.0
     for i in range(3):
         m = (i + 0.5) * seg
