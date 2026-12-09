@@ -14,10 +14,10 @@ gold = lambda r, g, b: r > 200 and g > 140 and b < 170
 leafy = lambda r, g, b: (g > r + 15 and g > b + 15) or (r > 180 and g < 150)
 VOLUMES = [
     {"view": "front", "box": (0, 31, 8, 58), "span": (30, 36), "outside": True, "test": gold, "paint": "#F5C518"},      # sun rim, rays, star
-    {"view": "front", "box": (21, 45, 4, 24), "span": (6, 26), "inflate": 1, "outside": True, "test": leafy, "paint": "#4CB848"},       # leaf, left
-    {"view": "front", "box": (21, 45, 22, 40), "span": (6, 25), "inflate": 1, "outside": True, "test": leafy, "paint": "#7CCB3C"},      # leaf, centre left
-    {"view": "front", "box": (21, 45, 38, 52), "span": (6, 25), "inflate": 1, "outside": True, "test": leafy, "paint": "#5BBE45"},      # leaf, centre right
-    {"view": "front", "box": (21, 45, 50, 62), "span": (6, 26), "inflate": 1, "outside": True, "test": leafy, "paint": "#3FA043"},      # leaf, right
+    {"view": "front", "box": (21, 45, 4, 24), "span": (6, 26), "inflate": 1, "test": leafy, "paint": "#4CB848"},       # leaf, left
+    {"view": "front", "box": (21, 45, 22, 40), "span": (6, 25), "inflate": 1, "test": leafy, "paint": "#7CCB3C"},      # leaf, centre left
+    {"view": "front", "box": (21, 45, 38, 52), "span": (6, 25), "inflate": 1, "test": leafy, "paint": "#5BBE45"},      # leaf, centre right
+    {"view": "front", "box": (21, 45, 50, 62), "span": (6, 26), "inflate": 1, "test": leafy, "paint": "#3FA043"},      # leaf, right
     {"view": "front", "box": (24, 52, 0, 16), "span": (15, 17), "outside": True, "test": gold, "paint": "#F5C518"},   # gold arm
 ]
 SHAPES = [
@@ -43,4 +43,4 @@ SHAPES = [
     {"c": (59.5, 20, 68), "r": (2.4, 1.8, 3.0), "p": 2.0, "paint": True, "colour": "#F5C518", "outside": True},         # tassel right
 ]
 RINGS = [{"c": (38.5, 20, 64), "r": (24.9, 19.4), "tilt": 0, "dip": 0, "t": 1.6, "colour": "#F5C518"}]                   # gold belt
-CLEAR = [("right", 21, 45, 0, 45), ("front", 46, 75, 14, 62), ("right", 46, 75, 0, 45)]
+CLEAR = [("front", 46, 75, 14, 62), ("right", 46, 75, 0, 45)]
