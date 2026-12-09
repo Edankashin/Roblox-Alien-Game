@@ -6,7 +6,10 @@ local data = Http:JSONDecode(Http:GetAsync(URL))
 local m = data.meta
 local q = {}
 for n in string.gmatch(data.quads, "-?%d+") do q[#q + 1] = tonumber(n) end
-local W, H, K = m.width, m.used, 4
+local W, H = m.width, m.used
+local F = m.fine or 1 -- board pixels per cube face (recipe FINE)
+local K = math.max(1, math.floor(1024 / math.max(W, H))) -- image pixels per texel, kept within the 1024 EditableImage limit
+K = math.min(K, 4)
 local s = m.height / m.tall
 local em = AssetService:CreateEditableMesh()
 local normals = {}
@@ -22,8 +25,8 @@ for i = 1, #q, 9 do
 		local p = { 0, 0, 0 }
 		p[axis + 1] = layer + ((sign > 0) and 1 or 0); p[o1] = c[1]; p[o2] = c[2]
 		vs[k] = em:AddVertex(P(p[1], p[2], p[3]))
-		local u = px + (c[1] - a) + ((c[1] == a) and 0.02 or -0.02)
-		local v = py + (c[2] - b) + ((c[2] == b) and 0.02 or -0.02)
+		local u = px + (c[1] - a) * F + ((c[1] == a) and 0.02 or -0.02)
+		local v = py + (c[2] - b) * F + ((c[2] == b) and 0.02 or -0.02)
 		uvs[k] = em:AddUV(Vector2.new(u / W, v / H))
 	end
 	local nv = { 0, 0, 0 }; nv[axis + 1] = sign

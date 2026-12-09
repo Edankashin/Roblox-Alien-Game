@@ -203,9 +203,9 @@ def export(alien, height=3.0, studio=None):
     Image.fromarray(atlas).save(os.path.join(out, alien + "_atlas.png"))
     if studio:  # a payload tools/studio/build_export_test.luau builds in the open place as an EditableMesh (no upload); parts are not separated in it
         rows = used + 2
-        json.dump({"meta": {"z0": z0, "tall": tall, "cx": float(cx), "cy": float(cy), "used": rows, "width": width, "height": height},
+        json.dump({"meta": {"z0": z0, "tall": tall, "cx": float(cx), "cy": float(cy), "used": min(rows, width), "width": width, "height": height, "fine": K},
                    "quads": ",".join(str(v) for q, (px, py) in zip(qs, pos) for v in (*q[:7], px, py)),
-                   "hex": atlas[:rows].tobytes().hex()}, open(studio, "w"))
+                   "hex": atlas[:min(rows, width)].tobytes().hex()}, open(studio, "w"))
     stats = {"alien": alien, "triangles": tris, "quads": len(qs), "atlas": [width, width], "texels_used": area,
              "height_studs": height, "cube_studs": round(s, 5), "size_studs": [round(float(x), 3) for x in size], "parts": part_stats}
     json.dump(stats, open(os.path.join(out, "stats.json"), "w"), indent=1)
