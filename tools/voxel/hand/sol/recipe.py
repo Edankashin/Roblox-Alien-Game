@@ -44,9 +44,9 @@ def paint3(view, box, span, span_to=None, infl=0.5, mix=0.35):
             dict(base, paint="#FFD928", test=yellow, mix=mix)]
 
 VOLUMES = []
-VOLUMES += paint3("right", (20, 34, 3, 35), (30, 43), infl=1)          # body
-VOLUMES += paint3("right", (13, 22, 3, 16), (32, 40), infl=1)          # neck
-VOLUMES += [{"view": "right", "box": (21, 28, 3, 11), "span": (34, 38), "inflate": 1, "paint": "#FFE070", "test": yellow, "mix": 0.3}]  # chest
+VOLUMES += paint3("right", (20, 34, 15, 35), (30, 43), infl=1)         # body, back part
+VOLUMES += paint3("right", (25, 34, 3, 14), (30, 43), infl=1)          # body, chest lowered to leave a long neck
+VOLUMES += [{"view": "right", "box": (26, 31, 3, 11), "span": (34, 38), "inflate": 1, "paint": "#FFE070", "test": yellow, "mix": 0.3}]  # chest
 VOLUMES += [{"view": "right", "box": (4, 13, 0, 15), "span": (32, 40), "inflate": 1, "paint": RED, "mix": 0.35}]  # head
 #x, (10, 18), (8, 16), infl=0.5)   # left wing root
 #x, (10, 18), (8, 16), infl=0.5)   # right wing root
@@ -54,14 +54,20 @@ VOLUMES += [{"view": "right", "box": (4, 13, 0, 15), "span": (32, 40), "inflate"
 # wings: front-view volumes, no paint, board feathers on both faces; tip at the back, root thick
 VOLUMES += [{"view": "front", "box": (0, 28, 0, 28), "span": (22, 25), "span_to": (16, 20), "along": "cols", "inflate": 0.6, "outside": True},
             {"view": "front", "box": (0, 28, 44, 72), "span": (16, 20), "span_to": (22, 25), "along": "cols", "inflate": 0.6, "outside": True}]
-# tail plumes
-VOLUMES += [{"view": "front", "box": (29, 47, 14, 56), "span": (26, 29), "span_to": (36, 39), "inflate": 0.5, "outside": True}]
 
 SPIKES = []
 G, OR, Y, R, DR = "#FFD928", "#FF9A1E", "#FFF060", "#D8283A", "#A81848"
 # beak
 SPIKES += [{"a": (36, 7, 8), "b": (36, 0, 10.5), "r": 3.0, "r_tip": 0.6, "colour": "#FFC820", "colour_to": "#FFE860"},
            {"a": (36, 6, 10), "b": (36, 2, 11.5), "r": 1.6, "r_tip": 0.5, "colour": "#FFA010"}]
+# long curved neck: chest up to the head, S-curve
+NECK = [(36, 8, 28), (36, 5, 23), (36, 4, 18), (36, 7, 13)]
+SPIKES += [dict(b, square=True) for b in chain(NECK, 3.8, 3.0, "#E02838", "#F05A28")]
+SPIKES += chain([(36, 4, 27), (36, 2, 22), (36, 2, 17), (36, 5, 13)], 2.0, 1.7, "#FFC030", "#FFD84A")
+# tail: long sweeping feathers trailing behind and below
+for tip, mid in [((12, 41, 46), (25, 36, 38)), ((28, 42, 47), (32, 36, 39)),
+                 ((44, 42, 47), (40, 36, 39)), ((60, 41, 46), (47, 36, 38))]:
+    SPIKES += [dict(b, square=True) for b in chain([(36, 30, 29), mid, tip], 2.3, 1.0, "#B01848", "#FFC02A")]
 # crest flames
 for dx, tx, ty, tz in [(-2, -6, 14, 0), (0, 0, 17, 0), (2, 6, 14, 0)]:
     SPIKES += [{"a": (36 + dx, 11, 5), "b": (36 + tx, ty, tz), "r": 1.7, "r_tip": 0.5, "colour": R, "colour_to": Y}]

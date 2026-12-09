@@ -1097,16 +1097,16 @@
  },
  "Glimmo": {
   "height": 3.0,
-  "triangles": 930,
+  "triangles": 1156,
   "parts": [
    {
     "name": "tendril",
     "pivot": [
-     -0.075,
+     0.075,
      1.8,
-     0.075
+     0.0375
     ],
-    "triangles": 98,
+    "triangles": 206,
     "clips": [
      {
       "kind": "sway",
@@ -1121,11 +1121,11 @@
    {
     "name": "bulb",
     "pivot": [
-     -0.0,
-     2.7,
-     0.825
+     0.15,
+     2.925,
+     0.8625
     ],
-    "triangles": 92,
+    "triangles": 138,
     "clips": [
      {
       "kind": "sway",
@@ -1140,11 +1140,11 @@
    {
     "name": "wingL",
     "pivot": [
-     -1.1625,
-     1.05,
-     0.675
+     -1.125,
+     0.9,
+     0.525
     ],
-    "triangles": 78,
+    "triangles": 116,
     "clips": [
      {
       "kind": "flap",
@@ -1421,7 +1421,7 @@
  },
  "Kevin": {
   "height": 3.0,
-  "triangles": 3706,
+  "triangles": 3816,
   "parts": [],
   "face": false,
   "old_names_without_part": []
@@ -2883,16 +2883,16 @@
  },
  "Sol": {
   "height": 3.0,
-  "triangles": 2444,
+  "triangles": 3828,
   "parts": [
    {
     "name": "wingR",
     "pivot": [
-     1.5,
-     2.0204,
-     0.2143
+     1.47,
+     2.04,
+     -0.03
     ],
-    "triangles": 426,
+    "triangles": 402,
     "clips": [
      {
       "kind": "flap",
@@ -2907,11 +2907,11 @@
    {
     "name": "wingL",
     "pivot": [
-     -1.5612,
-     2.0204,
-     0.2143
+     -1.53,
+     2.04,
+     -0.03
     ],
-    "triangles": 354,
+    "triangles": 342,
     "clips": [
      {
       "kind": "flap",

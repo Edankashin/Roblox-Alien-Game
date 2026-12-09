@@ -1,22 +1,22 @@
 {
  "alien": "Kevin",
- "triangles": 3706,
- "quads": 1853,
+ "triangles": 3816,
+ "quads": 1908,
  "atlas": [
   512,
   512
  ],
- "texels_used": 71584,
+ "texels_used": 73536,
  "height_studs": 3.0,
- "cube_studs": 0.10714,
+ "cube_studs": 0.10345,
  "size_studs": [
-  3.643,
+  3.621,
   3.0,
-  3.75
+  3.517
  ],
  "parts": {
   "Body": {
-   "triangles": 3706,
+   "triangles": 3816,
    "pivot": [
     0.0,
     0.0,

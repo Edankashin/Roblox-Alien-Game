@@ -9,12 +9,12 @@ LINE_EVERY = 2
 TONE = (1.06, 1.15)
 TRIM = [("front", 0, 31, 0, 33), ("right", 0, 31, 0, 32)]
 SHAPES = [{"c": (17, 16.5, 16), "r": (14, 13.5, 14.5), "p": 2.2, "colour": "#F4EEF8"}]
-def _arc(a0, a1, col, t=0.85):
-    return {"c": (17, 16.5, 16), "r": (17.5, 16.5), "tilt": 18, "dip": 40, "t": t, "colour": col, "arc": (a0, a1)}
-# a broken ring: purple and blue runs at the back, gold stones at the front, gaps between
-RINGS = [_arc(190, 215, "#7A4CE8"), _arc(218, 232, "#F0B020", 1.0), _arc(235, 262, "#9A6CF4"), _arc(265, 275, "#4A7CF0", 1.0),
-         _arc(278, 308, "#E070E8"), _arc(311, 322, "#F0B020", 1.0), _arc(325, 352, "#7A4CE8"),
-         _arc(140, 170, "#F0B020", 0.8), _arc(173, 192, "#B49AF0"), _arc(100, 130, "#A45CF0")]
+def _arc(a0, a1, col, t=0.7):
+    return {"c": (17, 16.5, 17), "r": (18, 16.5), "tilt": 16, "dip": 55, "t": t, "colour": col, "arc": (a0, a1)}
+# one continuous ring: purple and blue at the back, pink at the right, gold stones at left and front, no gaps
+RINGS = [_arc(0, 60, "#E070E8"), _arc(60, 140, "#A45CF0"), _arc(140, 175, "#F0B020", 0.9),
+         _arc(175, 232, "#7A4CE8"), _arc(232, 252, "#F0B020", 0.9), _arc(252, 295, "#9A6CF4"),
+         _arc(295, 315, "#4A7CF0", 0.9), _arc(315, 360, "#E070E8")]
 iris = lambda r, g, b: b > 120 and r > 80 and g < 120 and r + g + b < 560
 RELIEF = [{"view": "front", "box": (7, 25, 3, 21), "test": iris, "amount": 1}]
 FINE = 4
