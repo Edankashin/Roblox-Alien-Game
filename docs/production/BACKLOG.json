@@ -988,6 +988,31 @@
   },
   {
    "id": "T-RIG-002",
+   "title": "Rig import readiness: effects re-hung for the new models, face rows, generator tests",
+   "source": "docs/production/reviews/2026-12-09_rig_import_readiness.md",
+   "requirement_ids": [
+    "R-RIG-004"
+   ],
+   "priority": "P2",
+   "depends_on": [
+    "T-MODEL-004"
+   ],
+   "status": "BLOCKED",
+   "owner": "coordinator",
+   "files": [
+    "src/shared/data/Effects.luau",
+    "src/shared/data/Rigs.luau",
+    "tools/voxel/hand/rigluau.py"
+   ],
+   "acceptance": "With the staged rig rows in data/Rigs: data lint clean, tool tests and headless specs green, every effect piece either rides a real part or sits on the body.",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-09_rig_import_readiness.md"
+   ],
+   "next_action": "Blocked on the models being in the game (AQ-16, then the owner's decision to replace the current models): 71 effect layer ends on 16 aliens name old parts; no face rows staged; Mossbop or Moop; two generator tests to move. The per-prop choice (split it off as a part, or fix it to the body) needs the model on screen."
+  },
+  {
+   "id": "T-RIG-002",
    "title": "Travel, work and discovery-clue effects (needs new server state for clues; local only, no global ping)",
    "source": "docs/vault/08-log/2026-12-07.md; V4 s5",
    "requirement_ids": [
