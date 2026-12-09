@@ -25,6 +25,13 @@ def old_rows():
     return out
 
 
+# Heights proposed for the aliens that have no row in Rigs.luau yet: the mean built height of the existing rows of the same tier
+# (Common 2.54, Uncommon 2.80, Rare 3.26, Epic 3.44, Legendary 3.48, Cosmic and Secret 3.50; tiers from
+# media/alien-production-v4/species_proposals.json), Moop its legacy height. A proposal: the owner can change any of them at import.
+PROPOSED_HEIGHT = {"Atlas": 3.48, "Opal": 3.48, "Yuki": 3.48, "Kenshi": 3.44, "Kevin": 3.44, "Levi": 3.5, "Sol": 3.5, "Sora": 3.5,
+                   "Bob": 3.5, "Nobody": 3.5, "Otis": 3.26, "Moop": 2.87}
+
+
 def old_heights():
     s = open(os.path.join(root, "src", "shared", "data", "Rigs.luau")).read()
     return {m.group(1): float(m.group(2)) for m in re.finditer(r'^\t(\w+) = \{\n\t\theight = ([\d.]+)', s, flags=re.M)}
@@ -87,7 +94,7 @@ def main():
         rows[a] = {"height": st["height_studs"], "triangles": st["triangles"], "parts": parts, "face": "FacePlate" in st["parts"], "old_names_without_part": missing,
                    "sockets": sockets(a, st["height_studs"]),
                    # the height the game's row gives this alien today; exports are all 3.0, so pivots and sockets scale by target / height on import
-                   "target_height": heights.get(a)}
+                   "target_height": heights.get(a, PROPOSED_HEIGHT.get(a)), "target_height_from": "Rigs.luau" if a in heights else "proposed by tier" if a in PROPOSED_HEIGHT else None}
         lines.append(f'| {a} | {st["height_studs"]} | {", ".join(p["name"] for p in parts) or "none"} | {", ".join(missing) or ("no old row" if a not in old else "")} |')
     json.dump(rows, open(os.path.join(mdir, "rig_rows.json"), "w"), indent=1)
     n = sum(len(r["parts"]) for r in rows.values()); none = [a for a, r in rows.items() if not r["parts"]]

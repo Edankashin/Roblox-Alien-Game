@@ -99,7 +99,8 @@
     -0.24
    ]
   },
-  "target_height": null
+  "target_height": 3.48,
+  "target_height_from": "proposed by tier"
  },
  "Bob": {
   "height": 3.0,
@@ -163,7 +164,8 @@
     -1.682
    ]
   },
-  "target_height": null
+  "target_height": 3.5,
+  "target_height_from": "proposed by tier"
  },
  "Buzzlebee": {
   "height": 3.0,
@@ -230,7 +232,8 @@
     -1.5
    ]
   },
-  "target_height": 2.581
+  "target_height": 2.581,
+  "target_height_from": "Rigs.luau"
  },
  "Capybubble": {
   "height": 3.0,
@@ -391,7 +394,8 @@
     -1.875
    ]
   },
-  "target_height": 3.253
+  "target_height": 3.253,
+  "target_height_from": "Rigs.luau"
  },
  "Chipmole": {
   "height": 3.0,
@@ -457,7 +461,8 @@
     -1.5
    ]
   },
-  "target_height": 2.375
+  "target_height": 2.375,
+  "target_height_from": "Rigs.luau"
  },
  "Drippo": {
   "height": 3.0,
@@ -523,7 +528,8 @@
     -0.865
    ]
   },
-  "target_height": 2.5
+  "target_height": 2.5,
+  "target_height_from": "Rigs.luau"
  },
  "Emberchin": {
   "height": 3.0,
@@ -609,7 +615,8 @@
     -0.992
    ]
   },
-  "target_height": 2.75
+  "target_height": 2.75,
+  "target_height_from": "Rigs.luau"
  },
  "Fenripup": {
   "height": 3.0,
@@ -725,7 +732,8 @@
     -1.768
    ]
   },
-  "target_height": 3.5
+  "target_height": 3.5,
+  "target_height_from": "Rigs.luau"
  },
  "Flapsicle": {
   "height": 3.0,
@@ -829,7 +837,8 @@
     -0.909
    ]
   },
-  "target_height": 2.875
+  "target_height": 2.875,
+  "target_height_from": "Rigs.luau"
  },
  "Flufflet": {
   "height": 3.0,
@@ -910,7 +919,8 @@
     -1.375
    ]
   },
-  "target_height": 2.5
+  "target_height": 2.5,
+  "target_height_from": "Rigs.luau"
  },
  "Frostfang": {
   "height": 3.0,
@@ -1077,7 +1087,8 @@
     -2.0
    ]
   },
-  "target_height": 3.397
+  "target_height": 3.397,
+  "target_height_from": "Rigs.luau"
  },
  "Gaiabloom": {
   "height": 3.0,
@@ -1309,7 +1320,8 @@
     -1.065
    ]
   },
-  "target_height": 3.5
+  "target_height": 3.5,
+  "target_height_from": "Rigs.luau"
  },
  "Glimmo": {
   "height": 3.0,
@@ -1394,7 +1406,8 @@
     -1.35
    ]
   },
-  "target_height": 2.493
+  "target_height": 2.493,
+  "target_height_from": "Rigs.luau"
  },
  "Gloomoth": {
   "height": 3.0,
@@ -1529,7 +1542,8 @@
     -0.938
    ]
   },
-  "target_height": 3.46
+  "target_height": 3.46,
+  "target_height_from": "Rigs.luau"
  },
  "Kenshi": {
   "height": 3.0,
@@ -1631,7 +1645,8 @@
     -1.759
    ]
   },
-  "target_height": null
+  "target_height": 3.44,
+  "target_height_from": "proposed by tier"
  },
  "Kettlepuff": {
   "height": 3.0,
@@ -1705,7 +1720,8 @@
     -1.227
    ]
   },
-  "target_height": 2.5
+  "target_height": 2.5,
+  "target_height_from": "Rigs.luau"
  },
  "Kevin": {
   "height": 3.0,
@@ -1730,7 +1746,8 @@
     -1.552
    ]
   },
-  "target_height": null
+  "target_height": 3.44,
+  "target_height_from": "proposed by tier"
  },
  "Lanternewt": {
   "height": 3.0,
@@ -1861,7 +1878,8 @@
     -2.132
    ]
   },
-  "target_height": 2.75
+  "target_height": 2.75,
+  "target_height_from": "Rigs.luau"
  },
  "Levi": {
   "height": 3.0,
@@ -1886,7 +1904,8 @@
     -2.667
    ]
   },
-  "target_height": null
+  "target_height": 3.5,
+  "target_height_from": "proposed by tier"
  },
  "Moop": {
   "height": 3.0,
@@ -2026,7 +2045,8 @@
     -1.222
    ]
   },
-  "target_height": null
+  "target_height": 2.87,
+  "target_height_from": "proposed by tier"
  },
  "Nebulyn": {
   "height": 3.0,
@@ -2121,7 +2141,8 @@
     -1.333
    ]
   },
-  "target_height": 3.5
+  "target_height": 3.5,
+  "target_height_from": "Rigs.luau"
  },
  "Nobody": {
   "height": 3.0,
@@ -2204,7 +2225,8 @@
     -0.837
    ]
   },
-  "target_height": null
+  "target_height": 3.5,
+  "target_height_from": "proposed by tier"
  },
  "Opal": {
   "height": 3.0,
@@ -2325,7 +2347,8 @@
     -0.667
    ]
   },
-  "target_height": null
+  "target_height": 3.48,
+  "target_height_from": "proposed by tier"
  },
  "Otis": {
   "height": 3.0,
@@ -2370,7 +2393,8 @@
     -1.038
    ]
   },
-  "target_height": null
+  "target_height": 3.26,
+  "target_height_from": "proposed by tier"
  },
  "Panpipe": {
   "height": 3.0,
@@ -2444,7 +2468,8 @@
     -1.809
    ]
   },
-  "target_height": 3.5
+  "target_height": 3.5,
+  "target_height_from": "Rigs.luau"
  },
  "Pebblet": {
   "height": 3.0,
@@ -2569,7 +2594,8 @@
     -0.931
    ]
   },
-  "target_height": 2.75
+  "target_height": 2.75,
+  "target_height_from": "Rigs.luau"
  },
  "Pengoo": {
   "height": 3.0,
@@ -2674,7 +2700,8 @@
     -1.375
    ]
   },
-  "target_height": 3.114
+  "target_height": 3.114,
+  "target_height_from": "Rigs.luau"
  },
  "Puffpuff": {
   "height": 3.0,
@@ -2724,7 +2751,8 @@
     -1.312
    ]
   },
-  "target_height": 2.5
+  "target_height": 2.5,
+  "target_height_from": "Rigs.luau"
  },
  "Radish": {
   "height": 3.0,
@@ -2835,7 +2863,8 @@
     -0.517
    ]
   },
-  "target_height": 3.5
+  "target_height": 3.5,
+  "target_height_from": "Rigs.luau"
  },
  "Reindazzle": {
   "height": 3.0,
@@ -2977,7 +3006,8 @@
     -0.775
    ]
   },
-  "target_height": 3.422
+  "target_height": 3.422,
+  "target_height_from": "Rigs.luau"
  },
  "Rocklobber": {
   "height": 3.0,
@@ -3061,7 +3091,8 @@
     -1.432
    ]
   },
-  "target_height": 3.125
+  "target_height": 3.125,
+  "target_height_from": "Rigs.luau"
  },
  "Shellberg": {
   "height": 3.0,
@@ -3131,7 +3162,8 @@
     -2.108
    ]
   },
-  "target_height": 3.0
+  "target_height": 3.0,
+  "target_height_from": "Rigs.luau"
  },
  "Shimmerlynx": {
   "height": 3.0,
@@ -3299,7 +3331,8 @@
     -1.682
    ]
   },
-  "target_height": 3.425
+  "target_height": 3.425,
+  "target_height_from": "Rigs.luau"
  },
  "Skaddle": {
   "height": 3.0,
@@ -3373,7 +3406,8 @@
     -0.891
    ]
   },
-  "target_height": 3.426
+  "target_height": 3.426,
+  "target_height_from": "Rigs.luau"
  },
  "Snailbyte": {
   "height": 3.0,
@@ -3472,7 +3506,8 @@
     -1.282
    ]
   },
-  "target_height": 2.75
+  "target_height": 2.75,
+  "target_height_from": "Rigs.luau"
  },
  "Snowbun": {
   "height": 3.0,
@@ -3564,7 +3599,8 @@
     -1.571
    ]
   },
-  "target_height": 2.471
+  "target_height": 2.471,
+  "target_height_from": "Rigs.luau"
  },
  "Sol": {
   "height": 3.0,
@@ -3628,7 +3664,8 @@
     -1.26
    ]
   },
-  "target_height": null
+  "target_height": 3.5,
+  "target_height_from": "proposed by tier"
  },
  "Sora": {
   "height": 3.0,
@@ -3711,7 +3748,8 @@
     -0.616
    ]
   },
-  "target_height": null
+  "target_height": 3.5,
+  "target_height_from": "proposed by tier"
  },
  "Sparkfox": {
   "height": 3.0,
@@ -3819,7 +3857,8 @@
     -1.21
    ]
   },
-  "target_height": 3.1
+  "target_height": 3.1,
+  "target_height_from": "Rigs.luau"
  },
  "Spookum": {
   "height": 3.0,
@@ -3889,7 +3928,8 @@
     -1.324
    ]
   },
-  "target_height": 3.455
+  "target_height": 3.455,
+  "target_height_from": "Rigs.luau"
  },
  "Thunderhog": {
   "height": 3.0,
@@ -4000,7 +4040,8 @@
     -1.364
    ]
   },
-  "target_height": 3.449
+  "target_height": 3.449,
+  "target_height_from": "Rigs.luau"
  },
  "Toastoad": {
   "height": 3.0,
@@ -4108,7 +4149,8 @@
     -1.833
    ]
   },
-  "target_height": 2.75
+  "target_height": 2.75,
+  "target_height_from": "Rigs.luau"
  },
  "Twiglet": {
   "height": 3.0,
@@ -4271,7 +4313,8 @@
     -1.537
    ]
   },
-  "target_height": 2.486
+  "target_height": 2.486,
+  "target_height_from": "Rigs.luau"
  },
  "Wisplet": {
   "height": 3.0,
@@ -4379,7 +4422,8 @@
     -0.409
    ]
   },
-  "target_height": 3.494
+  "target_height": 3.494,
+  "target_height_from": "Rigs.luau"
  },
  "Yuki": {
   "height": 3.0,
@@ -4500,7 +4544,8 @@
     -1.554
    ]
   },
-  "target_height": null
+  "target_height": 3.48,
+  "target_height_from": "proposed by tier"
  },
  "Zapfinch": {
   "height": 3.0,
@@ -4626,6 +4671,7 @@
     -0.607
    ]
   },
-  "target_height": 3.458
+  "target_height": 3.458,
+  "target_height_from": "Rigs.luau"
  }
 }
