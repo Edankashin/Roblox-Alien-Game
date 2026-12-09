@@ -1825,8 +1825,21 @@ local function build()
 	end)
 
 	-- Server pushes: redraw whenever the mirror changes (cheap while closed: refresh returns early).
+	-- One server action often changes several topics in the same frame (assigning a worker moves stations, rate and
+	-- companions together), and each used to rebuild every card: the pushes of one frame now share one rebuild.
+	local refreshQueued = false
+	local function queueRefresh()
+		if refreshQueued then
+			return
+		end
+		refreshQueued = true
+		task.defer(function()
+			refreshQueued = false
+			refresh()
+		end)
+	end
 	for _, topic in ipairs({ "stations", "rate", "companions", "home", "visit" }) do
-		State.OnChanged(topic :: State.Topic, refresh)
+		State.OnChanged(topic :: State.Topic, queueRefresh)
 	end
 	for _, topic in ipairs({ "inventory", "purchases" }) do
 		State.OnChanged(topic :: State.Topic, refreshCompanionRows)

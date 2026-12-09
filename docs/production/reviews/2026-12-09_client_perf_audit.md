@@ -41,3 +41,4 @@ HIGH 1, MEDIUM 2, LOW 5. No unbounded leak was found.
 - Low findings: left as listed; tidy-ups for T-PERF-002.
 - No unbounded leak was found; the wild alien renderer, species effects, spectacle, sounds and toasts are culled, pooled or throttled.
 - Finding 6 (ribbon sway listed the part's children every frame): fixed, the Beams are listed once per part.
+- Finding 2, first step: the Aliens screen's five update topics now share one rebuild per frame (deferred), where each push rebuilt every card. The full fix (update changed cards only) still needs the frame-time measurement (T-PERF-002).
