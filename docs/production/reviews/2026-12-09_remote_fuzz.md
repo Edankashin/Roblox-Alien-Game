@@ -135,3 +135,14 @@ warning. Worlds 3 to 7 are block placeholders with no quest chain and no sightin
 
 On World 7: `Launch` answers WrongWorld while the profile is on another world and NoNextWorld on the last world whether or not
 the ship is complete. `FlyTo`: NoWorld for 8, -1 and 2.5; Locked for a world not unlocked (0 and 3 here); SameWorld for 7.
+
+## Ninth run: companions, mounts, visiting, quests
+
+- Follow: an alien not owned (NotOwned), a seated one (Seated) and a non-boolean flag (BadArgs) are refused; four follow on
+  this account (3 base slots plus the +1 Companion pass), following one twice is harmless, a follower cannot be released
+  (InUse). Tokens: NoToken with none; one token raises the slots to 5, the next answers MaxSlots and is not spent (2 of 3
+  tokens still held); a sixth follower answers Full. Unfollowing twice is harmless.
+- Ride: a Common follower answers NotRideable, a non-follower NotFollowing; getting off with nothing ridden is fine. A slot
+  mount that is not in the table answers BadArgs.
+- Visit: Self for one's own id; 0, 1.5 and a string are BadArgs. Wave with no visit: NotVisiting.
+- Field Notes: `QuestClaim` paid step 1 once its objective was met by the granted aliens; `SoundHorn` without the horn: NoHorn.
