@@ -18,7 +18,7 @@ VOLUMES = [
     {"view": "right", "box": (51, 59, 23, 34), "span": (6, 14)},      # back legs
     {"view": "right", "box": (51, 59, 23, 34), "span": (17, 25)},
 ]
-CLEAR = [("front", 50, 59, 15, 16), ("right", 55, 59, 22, 23), ("front", 54, 59, 14, 17)]
+CLEAR = [("front", 58, 59, 14, 16)]
 RELIEF = [
     {"view": "front", "box": (18, 27, 3, 30), "test": lambda r, g, b: b > 170 and r < 150, "amount": 2},   # eyes
     {"view": "front", "box": (28, 40, 9, 24), "test": lambda r, g, b: b > 170 and r < 150, "amount": 2},   # chest gem

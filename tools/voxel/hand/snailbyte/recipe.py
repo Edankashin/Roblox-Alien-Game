@@ -10,9 +10,13 @@ TONE = (1.06, 1.15)
 TRIM = [("front", 0, 59, 0, 42), ("right", 0, 59, 0, 59)]
 VOLUMES = [
     {"view": "right", "box": (0, 10, 28, 37), "span": (18, 24)},                      # antenna light
-    {"view": "right", "box": (10, 58, 17, 59), "span": (9, 33), "inflate": 0.5, "inflate_reach": 4},   # shell disc
-    {"view": "right", "box": (30, 59, 0, 59), "span": (9, 33), "inflate": 1, "inflate_reach": 4},        # body and foot
-    {"view": "right", "box": (16, 45, 0, 20), "span": (6, 36), "inflate": 1, "inflate_reach": 3},        # head
-    {"view": "right", "box": (8, 30, 2, 17), "span": (5, 12)},                      # left eye stalk and eye
-    {"view": "right", "box": (8, 30, 2, 17), "span": (28, 36)},                     # right eye stalk and eye
+    {"view": "right", "box": (10, 58, 19, 59), "span": (12, 30), "inflate": 0.5, "inflate_reach": 4},   # shell disc
+    {"view": "right", "box": (32, 59, 0, 59), "span": (8, 34), "inflate": 1, "inflate_reach": 5},        # body and foot
+    {"view": "right", "box": (22, 46, 0, 19), "span": (8, 34), "inflate": 1, "inflate_reach": 4},        # head
+    {"view": "right", "box": (19, 31, 9, 18), "span": (10, 13)},                    # left eye stalk
+    {"view": "right", "box": (19, 31, 9, 18), "span": (29, 32)},                    # right eye stalk
+]
+SHAPES = [
+    {"c": (11, 6, 16.5), "r": (5.5, 5.5, 5), "p": 2.5},     # left eye
+    {"c": (31.5, 6, 16.5), "r": (5.5, 5.5, 5), "p": 2.5},   # right eye
 ]
