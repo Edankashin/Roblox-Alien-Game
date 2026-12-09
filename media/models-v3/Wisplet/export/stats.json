@@ -1,0 +1,27 @@
+{
+ "alien": "Wisplet",
+ "triangles": 2916,
+ "quads": 1458,
+ "atlas": [
+  256,
+  256
+ ],
+ "texels_used": 10198,
+ "height_studs": 3.0,
+ "cube_studs": 0.03896,
+ "size_studs": [
+  1.948,
+  3.0,
+  1.052
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 2916,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
