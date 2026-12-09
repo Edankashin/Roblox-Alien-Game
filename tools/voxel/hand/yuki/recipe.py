@@ -26,9 +26,6 @@ def v(box, span, inflate, paint=WHITE, mix=0.35, view="right"):
 
 VOLUMES = [
     v((26, 42, 15, 51), (25, 41), 1),          # body
-    v((10, 27, 3, 32), (22, 44), 0.8),         # head
-    v((1, 12, 18, 33), (22, 29), 0.6),         # ears
-    v((1, 12, 18, 33), (38, 45), 0.6),
     v((40, 55, 15, 29), (23, 31), 0.5),        # legs
     v((40, 55, 15, 29), (37, 45), 0.5),
     v((40, 55, 42, 56), (23, 31), 0.5),
@@ -39,6 +36,22 @@ VOLUMES = [
     v((51, 55, 42, 56), (37, 45), 0, RED, 0),
 ]
 SHAPES = []
+
+
+def blob(c, r, colour=WHITE, p=2.6):
+    SHAPES.append({"c": c, "r": r, "p": p, "paint": True, "colour": colour, "outside": True})
+
+
+# head: skull, muzzle, cheek fluff, neck (the board's white head is missing from its outlines)
+blob((33, 18, 17), (9, 8, 7))
+blob((33, 6, 22.5), (3, 7, 2.6))
+blob((33, 17, 25), (11, 7, 3.5))
+blob((33, 23, 31), (8, 7.5, 7))
+blob((33, 0.8, 21.5), (1.6, 1.2, 1.6), "#2A1C24")
+blob((25, 21, 7), (3.2, 2.8, 6), p=2.4)      # ears
+blob((41, 21, 7), (3.2, 2.8, 6), p=2.4)
+blob((24, 21.5, 3), (2.4, 2.2, 3), RED, p=2.4)
+blob((42, 21.5, 3), (2.4, 2.2, 3), RED, p=2.4)
 
 
 def tail(pts, r0, r1, red_from=3):
@@ -53,7 +66,7 @@ def line(a, b, k):
     return [tuple(a[j] + (b[j] - a[j]) * i / (k - 1) for j in range(3)) for i in range(k)]
 
 
-R = (33, 50, 30)
+R = (33, 53, 30)
 
 
 def bez(a, c, b, k):
@@ -70,9 +83,16 @@ def mirror(p):
 
 for end, ctrl in [((33, 62, 3), (33, 52, 16)), ((20, 66, 4), (26, 54, 16)), ((6, 68, 14), (16, 54, 22)),
                   ((3, 68, 34), (12, 56, 36))]:
-    tail(bez(R, ctrl, end, 9), 5.2, 3.0, 6)
+    tail(bez(R, ctrl, end, 9), 4.6, 2.6, 6)
     if end[0] != 33:
-        tail(bez(R, mirror(ctrl), mirror(end), 9), 5.2, 3.0, 6)
-tail(bez(R, (33, 66, 24), (33, 88, 8), 9), 5.2, 3.0, 6)
-tail(bez(R, (33, 74, 40), (33, 88, 46), 9), 5.2, 3.0, 6)
+        tail(bez(R, mirror(ctrl), mirror(end), 9), 4.6, 2.6, 6)
+tail(bez(R, (33, 66, 24), (33, 88, 8), 9), 4.6, 2.6, 6)
+tail(bez(R, (33, 74, 40), (33, 88, 46), 9), 4.6, 2.6, 6)
 STAMP = [("front", 8, 27, 24, 44, face)]
+GOLD = "#F2B91E"
+RINGS = [{"c": (33, 22, 33), "r": (8.5, 7.5), "tilt": 0, "dip": 25, "t": 1.4, "colour": RED}]
+blob((33, 15, 38), (3, 2.6, 3), GOLD, p=2.4)       # bell on the collar
+blob((26, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
+blob((40, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
+blob((22, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)   # bell earrings
+blob((44, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)
