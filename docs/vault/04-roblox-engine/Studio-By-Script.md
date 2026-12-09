@@ -27,6 +27,7 @@ Studio restarts itself for updates and comes back with no place. With one Studio
 - Remotes: `ReplicatedStorage.Shared.Remotes.<Name>:InvokeServer(...)` inside `task.spawn` with a wait loop and a timeout, so a handler that never answers shows up as "no answer" instead of hanging the call.
 - Duplication attempts: fire the same call 10 times in one instant from `task.spawn`, then compare the profile before and after.
 - Position: the script may set `HumanoidRootPart.CFrame` to stand beside a node, an alien or the Peddler (the server accepts it; see [[Exploit-Review]]).
+- Client modules: `require` gives a fresh copy, which is a way in as well as a limit. A UI or world module that keeps its own state (`UI/Screens`, `UI/Builder`) can be required from the Client datamodel and driven with stand-ins (a fake screen, a hidden Part), and what it sends reaches the real server. Used for the screen-open event and the 3D sound limit on 2026-12-09.
 - Reading results: the newest `~/Library/Logs/Roblox/*Studio*_last.log`, lines tagged `CreatorOutput`, `CreatorWarning`, `CreatorError`, from the last "Joining game" line on.
 - Analytics lines (`[AlienGame] analytics: event ...`, Studio print mode) are in the same log; a reader that filters them out for quiet will hide them, so grep the raw log when the event is the thing under test.
 - Calling `GetProfile` or `GetAliens` by script bumps the alien list number, so the game's own client reports "alien list gap" and re-pulls. Harmless; expect the line.

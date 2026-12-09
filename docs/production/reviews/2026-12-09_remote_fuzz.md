@@ -167,3 +167,10 @@ not seen (no frame is drawn with the screen locked, and the sequence did not fin
 `UiOpened("Codex")` logs `event UiOpen value=1 screen=Codex` once. `"Nope"`, `42`, a table and no argument log nothing. Thirty
 `"Aliens"` opens half a second apart log 20 (the session cap). Twenty `"Gallery"` calls in one instant log 2 (the rate limit).
 No error. The client's path was then run through the same `UI/Screens` code with stand-in screens (a script cannot reach the game's own registry): opening the Codex logs once, opening it again while open logs nothing, opening the Ship (not a reported screen) logs nothing, and toggling the Codex open again logs once. Only the physical tap on the menu button is unseen.
+
+## Twelfth run: the 3D sound limit (`Builder.playSoundAt`, `data/Sounds` Limits.Positional), counted in Play
+
+Ten starts of one cue in one instant: 1 starts. Ten more 0.1 s apart: 3 more start, 4 sounds on the part, the limit. A
+different cue at that moment still starts; a silent id never does. After the 3 second lifetime no sound is left and the cue
+starts again. Destroying a host with a sound on it gives its count back (the next six starts give 4). Nothing was heard:
+the Mac's screen is locked.

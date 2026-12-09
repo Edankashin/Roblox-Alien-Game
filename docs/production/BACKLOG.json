@@ -1083,7 +1083,7 @@
     "src/client/UI/Builder.luau (playSound limits)",
     "src/shared/data/Sounds.luau (Limits)"
    ],
-   "next_action": "Listen in Studio: rapid catches and scrap ticks no longer stack. Owner decision: a separate saved Alerts volume needs a new Settings key and a save-schema migration (not done). 2026-12-09: 3D one-shots now limited too (data/Sounds Limits.Positional, 4 copies of one cue and 0.08 s between starts, counted in Builder.playSoundAt, which Spectacle, SpeciesFx and the train chime all use). To hear: a crowd of one species no longer stacks its sound."
+   "next_action": "Listen in Studio: rapid catches and scrap ticks no longer stack. Owner decision: a separate saved Alerts volume needs a new Settings key and a save-schema migration (not done). 2026-12-09: 3D one-shots now limited too (data/Sounds Limits.Positional, 4 copies of one cue and 0.08 s between starts, counted in Builder.playSoundAt, which Spectacle, SpeciesFx and the train chime all use). Counted in Play 2026-12-09: 10 starts at once give 1, 10 starts 0.1 s apart reach 4 and stop, another cue still plays, the count is given back when a sound ends or its host is destroyed. To hear: a crowd of one species no longer stacks its sound."
   },
   {
    "id": "T-LAUNCH-001",
