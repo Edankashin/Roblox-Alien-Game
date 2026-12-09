@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-09",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -72,9 +72,10 @@
    "acceptance": "Each alien has a model with outline IoU and rubric review by an independent reviewer and no hard fail (target 95).",
    "attempts": 0,
    "artifacts": [
-    "media/models-v3/Pebblet/H7_sheet.jpg"
+    "media/models-v3/overview_export.jpg",
+    "docs/production/reviews/2026-12-09_models_independent_3.md"
    ],
-   "next_action": "Finish pipeline tasks T-MODEL-001..005 before scaling beyond Pebblet."
+   "next_action": "2026-12-09: all 46 exported under 4,000 triangles; review 3 gives 5 pass, 36 fix, 5 redo, mean 69.3 (target 95 not met). Remaining faults: texture noise from generated side views, thin parts, spike clusters. Next: cleaner side views or hand modelling for the hard Legendaries; owner decision AQ-2 on the Legendary triangle cap; in-engine check once a place is open in Studio."
   },
   {
    "id": "T-MS-004",
@@ -260,15 +261,20 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "VERIFIED",
    "owner": "worker",
    "files": [
     "media/models-v3/Pebblet/"
    ],
    "acceptance": "A reviewer score with per-category reasons and a hard-fail yes/no, written under media/models-v3/Pebblet/review/.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "Spawn a fresh reviewer that sees H7_sheet.jpg and the board only; no builder claims."
+   "artifacts": [
+    "docs/production/reviews/2026-12-08_models_independent.md",
+    "docs/production/reviews/2026-12-08_models_independent_2.md",
+    "docs/production/reviews/2026-12-09_models_independent_3.md",
+    "docs/production/reviews/2026-12-09_blind_ab_result.json"
+   ],
+   "next_action": "Done and superseded 2026-12-09: three independent rubric reviews of all 46 (not only Pebblet) plus a blind before/after comparison. Absolute scores carry about 7 points of reviewer noise; use blind A/B to decide keep or revert."
   },
   {
    "id": "T-MODEL-006",
@@ -320,7 +326,7 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "IN_PROGRESS",
    "owner": "worker",
    "files": [
     "tools/voxel/hand/score.py"
@@ -328,7 +334,7 @@
    "acceptance": "score.py prints landmark error percent and a geometry-check pass/fail for Pebblet H7.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Extend score.py; mark N/A with reason where views disagree."
+   "next_action": "2026-12-09: worker writing tools/voxel/hand/geomcheck.py (normals, duplicate faces, closed volume, UVs, bounds, budget) and a report under docs/production/reviews/."
   },
   {
    "id": "T-MODEL-009",
@@ -1090,7 +1096,7 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "IN_PROGRESS",
    "owner": "worker",
    "files": [
     "docs/production/"
@@ -1098,7 +1104,7 @@
    "acceptance": "A plan listing each flag, its dependency and a revert step.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Write docs/production/RELEASE_PLAN.md only after coordinator approves adding a file."
+   "next_action": "2026-12-09: coordinator approved the file; worker drafting docs/production/RELEASE_PLAN.md."
   },
   {
    "id": "T-LAUNCH-003",
