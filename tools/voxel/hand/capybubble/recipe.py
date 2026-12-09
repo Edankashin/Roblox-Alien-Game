@@ -24,3 +24,14 @@ SHAPES = [
     {"c": (23, 19, 12), "r": (2.6, 3, 2.8), "p": 3.5, "paint": True, "colour": "#8a5638", "outside": True},
 ]
 FINE = 4
+
+# moving parts, in recipe cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "earR", "front": (0, 5), "right": (14, 24), "rows": (9, 14), "pivot": "bottom"},
+    {"name": "earL", "front": (20, 26), "right": (14, 24), "rows": (9, 14), "pivot": "bottom"},
+    {"name": "leafL", "front": (8, 19), "right": (21, 33), "rows": (0, 3), "pivot": "bottom"},
+    {"name": "legFR", "front": (0, 10), "right": (14, 25), "rows": (36, 42), "pivot": "top"},
+    {"name": "legFL", "front": (15, 26), "right": (14, 25), "rows": (36, 42), "pivot": "top"},
+    {"name": "legBR", "front": (0, 10), "right": (35, 47), "rows": (36, 42), "pivot": "top"},
+    {"name": "legBL", "front": (15, 26), "right": (35, 47), "rows": (36, 42), "pivot": "top"},
+]

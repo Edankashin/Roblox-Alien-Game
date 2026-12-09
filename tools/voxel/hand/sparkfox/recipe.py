@@ -59,3 +59,10 @@ STAMP = [("front", 23, 33, 3, 29)]
 FINE = 4
 PAINT = False
 CALM = 0
+
+# moving parts, in recipe cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "earR", "front": (0, 16), "right": (8, 26), "rows": (0, 23), "pivot": "bottom"},
+    {"name": "earL", "front": (17, 34), "right": (8, 26), "rows": (0, 23), "pivot": "bottom"},
+    {"name": "tailR", "front": (0, 34), "right": (29, 53), "rows": (6, 52), "pivot": "bottom"},
+]

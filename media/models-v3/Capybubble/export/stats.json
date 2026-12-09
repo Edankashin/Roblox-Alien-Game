@@ -1,12 +1,12 @@
 {
  "alien": "Capybubble",
- "triangles": 740,
- "quads": 370,
+ "triangles": 840,
+ "quads": 420,
  "atlas": [
   512,
   512
  ],
- "texels_used": 106624,
+ "texels_used": 113376,
  "height_studs": 3.0,
  "cube_studs": 0.075,
  "size_studs": [
@@ -16,11 +16,67 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 740,
+   "triangles": 522,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "earR": {
+   "triangles": 48,
+   "pivot": [
+    0.75,
+    1.875,
+    -0.45
+   ]
+  },
+  "earL": {
+   "triangles": 62,
+   "pivot": [
+    -0.75,
+    1.875,
+    -0.4125
+   ]
+  },
+  "leafL": {
+   "triangles": 50,
+   "pivot": [
+    -0.075,
+    2.7,
+    0.0375
+   ]
+  },
+  "legFR": {
+   "triangles": 42,
+   "pivot": [
+    0.525,
+    0.3,
+    -0.3
+   ]
+  },
+  "legFL": {
+   "triangles": 42,
+   "pivot": [
+    -0.675,
+    0.3,
+    -0.3
+   ]
+  },
+  "legBR": {
+   "triangles": 38,
+   "pivot": [
+    0.525,
+    0.3,
+    1.2
+   ]
+  },
+  "legBL": {
+   "triangles": 36,
+   "pivot": [
+    -0.675,
+    0.3,
+    1.2
    ]
   }
  }

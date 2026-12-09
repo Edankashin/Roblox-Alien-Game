@@ -23,3 +23,11 @@ VOLUMES = [
     {"view": "right", "box": (32, 35, 7, 19), "span": (20, 27)},
 ]
 FILL = [("front", 7, 12, 5, 30, "#4A3A68", lambda r, g, b: b > r and g > 90 and b > 150)]   # roll-blue speckle on the head top
+
+# moving parts, in recipe cells: front columns, right columns (0 = the face side), rows
+PARTS = [
+    {"name": "wingR", "front": (0, 6), "right": (8, 26), "rows": (19, 31), "pivot": "top"},
+    {"name": "wingL", "front": (31, 40), "right": (8, 26), "rows": (19, 31), "pivot": "top"},
+    {"name": "legR", "front": (6, 16), "right": (2, 21), "rows": (33, 38), "pivot": "top"},
+    {"name": "legL", "front": (20, 29), "right": (2, 21), "rows": (33, 38), "pivot": "top"},
+]

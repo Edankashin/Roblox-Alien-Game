@@ -19,3 +19,8 @@ VOLUMES = [
 notred = lambda r, g, b: not (r > 150 and g < 90)
 FILL = [("right", 10, 38, 0, 22, "#C8262C", notred), ("left", 10, 38, 22, 44, "#C8262C", notred)]   # the turned side views painted the spout onto the flank
 FINE = 4
+# moving parts: front columns, right columns, rows
+PARTS = [
+    {"name": "lid", "front": (14, 48), "right": (11, 41), "rows": (0, 9), "pivot": "bottom"},
+    {"name": "handle", "front": (51, 62), "right": (0, 48), "rows": (14, 38), "pivot": "top"},
+]

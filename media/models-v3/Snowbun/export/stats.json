@@ -1,12 +1,12 @@
 {
  "alien": "Snowbun",
- "triangles": 1020,
- "quads": 510,
+ "triangles": 1064,
+ "quads": 532,
  "atlas": [
   512,
   512
  ],
- "texels_used": 147200,
+ "texels_used": 152448,
  "height_studs": 3.0,
  "cube_studs": 0.07143,
  "size_studs": [
@@ -16,11 +16,27 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1020,
+   "triangles": 764,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "earR": {
+   "triangles": 136,
+   "pivot": [
+    0.5,
+    2.2143,
+    0.0714
+   ]
+  },
+  "earL": {
+   "triangles": 164,
+   "pivot": [
+    -0.5714,
+    2.2143,
+    0.0714
    ]
   }
  }

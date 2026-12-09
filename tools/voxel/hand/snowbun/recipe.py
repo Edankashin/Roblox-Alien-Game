@@ -31,3 +31,8 @@ SHAPES = [
 ]
 # the board drew the feet as grey ground shadow: make them white fur like the reference
 FILL = [("front", 36, 41, 0, 37, "#E4D9EC"), ("right", 36, 41, 0, 50, "#E4D9EC")]
+# moving parts: front columns, right columns, rows
+PARTS = [
+    {"name": "earR", "front": (4, 18), "right": (20, 34), "rows": (0, 10), "pivot": "bottom"},   # the alien's right is the viewer's left
+    {"name": "earL", "front": (19, 34), "right": (20, 34), "rows": (0, 10), "pivot": "bottom"},
+]

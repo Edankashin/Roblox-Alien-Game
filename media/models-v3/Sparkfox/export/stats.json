@@ -1,12 +1,12 @@
 {
  "alien": "Sparkfox",
- "triangles": 2678,
- "quads": 1339,
+ "triangles": 2842,
+ "quads": 1421,
  "atlas": [
-  512,
-  512
+  1024,
+  1024
  ],
- "texels_used": 179776,
+ "texels_used": 210240,
  "height_studs": 3.0,
  "cube_studs": 0.04839,
  "size_studs": [
@@ -16,11 +16,35 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2678,
+   "triangles": 814,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "earR": {
+   "triangles": 770,
+   "pivot": [
+    0.4113,
+    1.7419,
+    -0.5323
+   ]
+  },
+  "earL": {
+   "triangles": 744,
+   "pivot": [
+    -0.4113,
+    1.7419,
+    -0.5323
+   ]
+  },
+  "tailR": {
+   "triangles": 514,
+   "pivot": [
+    -0.1452,
+    0.3387,
+    0.7016
    ]
   }
  }

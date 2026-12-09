@@ -66,3 +66,10 @@ SHAPES += [
     blob((50, 5, 21), (1.6, 0.9, 1.6), "#35D8F5", 4),        # cyan gem, right arm
 ]
 FINE = 4
+# moving parts: front columns, right columns, rows
+PARTS = [
+    {"name": "armR", "front": (0, 18), "right": (0, 21), "rows": (2, 45), "pivot": "top"},    # the alien's right is the viewer's left
+    {"name": "armL", "front": (44, 62), "right": (0, 21), "rows": (2, 45), "pivot": "top"},
+    {"name": "legR", "front": (19, 34), "right": (0, 21), "rows": (30, 50), "pivot": "top"},
+    {"name": "legL", "front": (35, 43), "right": (0, 21), "rows": (30, 50), "pivot": "top"},
+]

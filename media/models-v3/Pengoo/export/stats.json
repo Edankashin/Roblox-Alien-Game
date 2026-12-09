@@ -1,12 +1,12 @@
 {
  "alien": "Pengoo",
- "triangles": 478,
- "quads": 239,
+ "triangles": 506,
+ "quads": 253,
  "atlas": [
   512,
   512
  ],
- "texels_used": 107136,
+ "texels_used": 118048,
  "height_studs": 3.0,
  "cube_studs": 0.08333,
  "size_studs": [
@@ -16,11 +16,43 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 478,
+   "triangles": 332,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "wingR": {
+   "triangles": 90,
+   "pivot": [
+    1.1667,
+    1.4167,
+    -0.1667
+   ]
+  },
+  "wingL": {
+   "triangles": 36,
+   "pivot": [
+    -1.2917,
+    1.1667,
+    -0.2917
+   ]
+  },
+  "legR": {
+   "triangles": 24,
+   "pivot": [
+    0.5417,
+    0.25,
+    -0.4167
+   ]
+  },
+  "legL": {
+   "triangles": 24,
+   "pivot": [
+    -0.5833,
+    0.25,
+    -0.4167
    ]
   }
  }
