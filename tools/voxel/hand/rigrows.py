@@ -2,14 +2,14 @@
 python3 -I tools/voxel/hand/rigrows.py
 Reads media/models-v3/<Alien>/export/stats.json (parts and pivots in studs) and src/shared/data/Rigs.luau (the rows of the old
 models). For every moving part it proposes clips: the old row's clips when the old row has a part of that name, otherwise a
-default by the kind of part (wing flap, ear wag, tail wag, leg sway, antenna/horn sway, floating thing bob). Writes
+default by the kind of part (wing flap, ear wag, tail wag, leg sway with four legs trotting, antenna/horn sway, ring turn and bob, numbered parts in sequence, floating thing bob). Writes
 media/models-v3/rig_rows.json (staging: nothing under src changes; the game still reads Rigs.luau) and
 docs/production/reviews/rig_parts_table.md (alien, parts, old-row names with no part on the new model)."""
 import os, re, json
 import numpy as np
 
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.abspath(os.path.join(here, "..", "..", ".."))
-DEF = [(r"^wing", ("flap", 18, 0.5, "z")), (r"^ear|^crest", ("wag", 12, 3.2, "z")), (r"^tail", ("wag", 14, 2.4, "y")),
+DEF = [(r"^ring[RL]$", ("bob", 0.06, 2.2, "y")), (r"^ring", ("wag", 20, 6.0, "y")), (r"^tusk", ("sway", 2, 3.6, "z")), (r"^wing", ("flap", 18, 0.5, "z")), (r"^ear|^crest", ("wag", 12, 3.2, "z")), (r"^tail", ("wag", 14, 2.4, "y")),
        (r"^leg|^foot|^arm|^claw|^pick", ("sway", 8, 1.6, "x")), (r"^antenna|^horn|^antler|^feeler|^chime|^tendril|^leaf|^quill|^tusk|^tentacle", ("sway", 6, 2.8, "z")),
        (r".", ("bob", 0.05, 2.0, "y"))]
 
@@ -72,7 +72,16 @@ def main():
             if not clips:
                 k, amp, per, ax = next(d for pat, d in DEF if re.search(pat, nm))
                 sign = -1 if nm.endswith("L") and k in ("flap", "wag") else 1
-                clips = [{"kind": k, "amp": amp * sign, "period": per, "phase": 0.5 if nm.endswith("L") and k == "sway" else 0, "axis": ax}]; src = "default"
+                phase = 0.5 if nm.endswith("L") and k == "sway" else 0
+                if re.match(r"^leg[FB][RL]$", nm):
+                    phase = 0 if nm[3:] in ("FR", "BL") else 0.5  # four legs: a trot, diagonal pairs together
+                num_ = re.search(r"(\d+)$", nm)
+                if num_:  # tentacle1..5, tail1..9: the same clip, each a step later, so they move in sequence
+                    sibs = [q for q in st["parts"] if re.sub(r"\d+$", "", q) == re.sub(r"\d+$", "", nm)]
+                    phase = round((int(num_.group(1)) - 1) / max(1, len(sibs)), 3)
+                clips = [{"kind": k, "amp": amp * sign, "period": per, "phase": phase, "axis": ax}]; src = "default"
+                if nm.startswith("ring") and k == "wag":  # a whole ring turns and bobs; two halves (ringR, ringL) only bob, together, or the ring would tear
+                    clips.append({"kind": "bob", "amp": 0.06, "period": 2.2, "phase": 0, "axis": "y"})
             parts.append({"name": nm, "pivot": info["pivot"], "triangles": info["triangles"], "clips": clips, "clips_from": src})
         missing = sorted(set(old.get(a, {})) - {p["name"] for p in parts})
         rows[a] = {"height": st["height_studs"], "triangles": st["triangles"], "parts": parts, "face": "FacePlate" in st["parts"], "old_names_without_part": missing,

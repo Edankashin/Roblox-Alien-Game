@@ -344,7 +344,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -363,7 +363,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -967,7 +967,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -986,7 +986,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -1022,8 +1022,8 @@
     "clips": [
      {
       "kind": "sway",
-      "amp": 6,
-      "period": 2.8,
+      "amp": 2,
+      "period": 3.6,
       "phase": 0,
       "axis": "z"
      }
@@ -1041,8 +1041,8 @@
     "clips": [
      {
       "kind": "sway",
-      "amp": 6,
-      "period": 2.8,
+      "amp": 2,
+      "period": 3.6,
       "phase": 0.5,
       "axis": "z"
      }
@@ -1238,7 +1238,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -1257,7 +1257,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -1567,7 +1567,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -1605,7 +1605,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -1787,7 +1787,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -1806,7 +1806,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -1981,7 +1981,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -2000,7 +2000,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -2043,8 +2043,8 @@
     "clips": [
      {
       "kind": "bob",
-      "amp": 0.05,
-      "period": 2.0,
+      "amp": 0.06,
+      "period": 2.2,
       "phase": 0,
       "axis": "y"
      }
@@ -2062,8 +2062,8 @@
     "clips": [
      {
       "kind": "bob",
-      "amp": 0.05,
-      "period": 2.0,
+      "amp": 0.06,
+      "period": 2.2,
       "phase": 0,
       "axis": "y"
      }
@@ -2138,8 +2138,8 @@
     "clips": [
      {
       "kind": "bob",
-      "amp": 0.05,
-      "period": 2.0,
+      "amp": 0.06,
+      "period": 2.2,
       "phase": 0,
       "axis": "y"
      }
@@ -2157,8 +2157,8 @@
     "clips": [
      {
       "kind": "bob",
-      "amp": 0.05,
-      "period": 2.0,
+      "amp": 0.06,
+      "period": 2.2,
       "phase": 0,
       "axis": "y"
      }
@@ -2223,7 +2223,7 @@
       "kind": "sway",
       "amp": 6,
       "period": 2.8,
-      "phase": 0,
+      "phase": 0.0,
       "axis": "z"
      }
     ],
@@ -2242,7 +2242,7 @@
       "kind": "sway",
       "amp": 6,
       "period": 2.8,
-      "phase": 0,
+      "phase": 0.2,
       "axis": "z"
      }
     ],
@@ -2261,7 +2261,7 @@
       "kind": "sway",
       "amp": 6,
       "period": 2.8,
-      "phase": 0,
+      "phase": 0.4,
       "axis": "z"
      }
     ],
@@ -2280,7 +2280,7 @@
       "kind": "sway",
       "amp": 6,
       "period": 2.8,
-      "phase": 0,
+      "phase": 0.6,
       "axis": "z"
      }
     ],
@@ -2299,7 +2299,7 @@
       "kind": "sway",
       "amp": 6,
       "period": 2.8,
-      "phase": 0,
+      "phase": 0.8,
       "axis": "z"
      }
     ],
@@ -2501,7 +2501,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -2520,7 +2520,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -3188,7 +3188,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -3207,7 +3207,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -3946,7 +3946,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -3965,7 +3965,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -4057,7 +4057,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -4076,7 +4076,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -4203,7 +4203,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -4222,7 +4222,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
@@ -4436,7 +4436,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0,
+      "phase": 0.5,
       "axis": "x"
      }
     ],
@@ -4455,7 +4455,7 @@
       "kind": "sway",
       "amp": 8,
       "period": 1.6,
-      "phase": 0.5,
+      "phase": 0,
       "axis": "x"
      }
     ],
