@@ -1,0 +1,124 @@
+{
+ "key": {
+  "Sol": {
+   "A": "new",
+   "B": "old"
+  },
+  "Gaiabloom": {
+   "A": "old",
+   "B": "new"
+  },
+  "Fenripup": {
+   "A": "new",
+   "B": "old"
+  },
+  "Nebulyn": {
+   "A": "new",
+   "B": "old"
+  },
+  "Panpipe": {
+   "A": "new",
+   "B": "old"
+  },
+  "Sora": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Fenripup": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has the big fluffy white-blue chest ruff and gold chain of the reference, while B is slimmer with a plain white face block."
+  },
+  "Gaiabloom": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A's branching antlers with blossoms and slimmer body read like the reference, while B has messy blobs and a boxy body."
+  },
+  "Nebulyn": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B keeps a compact round body with the pink ring circling it, while A adds a large boxy slab on its right side that the reference lacks."
+  },
+  "Panpipe": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's curled purple horns are closer to the reference ram horns, though the white clutter on top counts against it, while B's horns are blobby."
+  },
+  "Sol": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a long trailing tail and a gold chest stripe like the phoenix, while A has stubby blocky legs and no tail."
+  },
+  "Sora": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has cleaner white cloud base and a clearer blue serpent body, while B's lower area is noisy blue speckle."
+  }
+ },
+ "judge2": {
+  "Fenripup": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has the bulkier white mane and chest fur with chain of the reference, while B is thinner with a flat white face."
+  },
+  "Gaiabloom": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A keeps a slender deer body with long branching blossom antlers, while B has a boxy bulky body and blobby antler clusters."
+  },
+  "Nebulyn": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B is a compact round body with the ring circling it like the reference, while A adds a large boxy slab that is not in the reference."
+  },
+  "Panpipe": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has curled purple ram horns and a larger floating pipe frame, while B's horns are shapeless purple blocks."
+  },
+  "Sol": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has long trailing tail feathers and a golden chest like the reference, while A has a stubby legged lower body."
+  },
+  "Sora": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A shows a more serpentine blue body with a cloud base, while B's lower half is noisier and less clear."
+  }
+ },
+ "judge3": {
+  "Fenripup": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B keeps a darker slimmer body with the glowing flank rune, white face and gold chain, closer to the reference than A's bulky white-fluff mass."
+  },
+  "Gaiabloom": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A keeps a slender deer body with wide branching antlers, while B turns the body into a chunky block with antlers fused to the head."
+  },
+  "Nebulyn": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B is a compact cube body with the pink ring wrapping around it, whereas A has a strange extended slab body."
+  },
+  "Panpipe": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has curled ram horns at the sides like the reference, though cluttered on top; B's horns are shapeless purple blocks."
+  },
+  "Sol": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B has the long trailing tail feathers and tall chest of the phoenix, while A has stubby leg-like blocks and no tail."
+  },
+  "Sora": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has a cleaner serpent body and white clouds matching the reference; B is noisier with blue cloud bits."
+  }
+ }
+}

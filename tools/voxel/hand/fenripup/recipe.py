@@ -34,6 +34,8 @@ VOLUMES = [
     {"view": "right", "box": (39, 48, 10, 28), "span": (15, 32), "inflate": 1, "inflate_reach": 4, "paint": "#D8D0F5", "test": white, "keep": gold},  # chest step
     {"view": "right", "box": (6, 31, 6, 32), "span": (18, 29), "inflate": 1, "inflate_reach": 4, "paint": "#4A3AA0", "keep": face},      # head
     {"view": "right", "box": (21, 31, 0, 13), "span": (22, 25), "inflate": 0.6, "paint": "#F2EEFF", "keep": dark},                      # narrow snout
+    {"view": "front", "box": (14, 36, 0, 47), "span": (14, 32), "inflate": 1, "inflate_reach": 7},   # mane flanks, full width seen from the front
+    {"view": "front", "box": (37, 61, 0, 47), "span": (8, 33), "inflate": 1, "inflate_reach": 6},   # chest, haunch and paw flanks
 ]
 SHAPES = []
 SPIKES = [

@@ -24,15 +24,25 @@ VOLUMES = [
     {"view": "right", "box": box(17, 28, 0, 6), "span": sp(9, 18)},                    # reed pipes: a block no wider than the muzzle
     {"view": "front", "box": box(9, 14, 0, 5), "span": sp(11, 17)},      # left ear
     {"view": "front", "box": box(9, 14, 22, 27), "span": sp(11, 17)},    # right ear
-    {"view": "right", "box": box(19, 28, 9, 36), "span": sp(6, 21)},   # torso
+    {"view": "right", "box": box(19, 28, 9, 36), "span": (12, 54)},   # torso
     {"view": "right", "box": box(20, 28, 4, 15), "span": sp(4, 23), "inflate": 1,
      "test": lambda r, g, b: r > 200 and g > 185 and b > 165},                          # chest wool, a little deeper
     {"view": "right", "box": box(18, 23, 37, 41), "span": sp(12, 14)},   # tail
     {"view": "right", "box": box(24, 33, 12, 20), "span": sp(5, 10)},  # front legs
-    {"view": "right", "box": box(24, 33, 12, 20), "span": sp(17, 22)},
+    {"view": "right", "box": box(24, 33, 12, 20), "span": sp(17, 26)},
     {"view": "right", "box": box(24, 33, 30, 38), "span": sp(5, 10)},  # back legs
-    {"view": "right", "box": box(24, 33, 30, 38), "span": sp(17, 22)},
+    {"view": "right", "box": box(24, 33, 30, 38), "span": sp(17, 26)},
+    {"view": "front", "box": (0, 8, 12, 49), "span": (27, 31), "outside": True},       # charm bar across the front, as the front figure draws it
+    {"view": "front", "box": (9, 18, 4, 24), "span": (20, 32), "outside": True},      # left horn, face on
+    {"view": "front", "box": (9, 18, 31, 51), "span": (20, 32), "outside": True},     # right horn, face on
+    {"view": "front", "box": (19, 30, 3, 20), "span": (14, 34), "outside": True},     # horn lower curls and ear tops
+    {"view": "front", "box": (19, 30, 35, 52), "span": (14, 34), "outside": True},
+    {"view": "front", "box": (29, 37, 0, 12), "span": (22, 35)},                        # ear lower, wider
+    {"view": "front", "box": (29, 45, 43, 54), "span": (22, 38)},
+    {"view": "right", "box": (17, 34, 36, 47), "span": (8, 20), "outside": True},         # horn arc, side view
+    {"view": "right", "box": (17, 34, 36, 47), "span": (33, 46), "outside": True},
     {"view": "right", "box": box(0, 2, 18, 39), "span": (27, 30), "outside": True},      # charm bar, clean, along the body
+    {"view": "right", "box": (22, 34, 52, 80), "span": (27, 31), "outside": True},       # hanging charms
     {"view": "right", "box": box(3, 7, 18, 22), "span": (27, 30), "outside": True},      # front charm
     {"view": "right", "box": box(3, 7, 34, 38), "span": (27, 30), "outside": True},      # back charm
     {"view": "right", "box": box(3, 10, 23, 32), "span": (27, 30), "outside": True},     # centre emblem and short post
