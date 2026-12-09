@@ -17,3 +17,14 @@ Reusable recipes and failed approaches. Add a dated line when something is learn
 ## Studio
 - An alien off screen is not animated; point the camera at it before judging motion.
 - Frame probes in Studio on this Mac read about 15 fps with Blender open, flags on or off. Not a performance number.
+
+## 2026-12-08 generator lessons
+- One colour a cube is the cause of speckle and stripes on stepped surfaces. Colour belongs to the face: a side face shows the board cell of the view it faces. After that the straight-on views repeat the board cell for cell.
+- Top and bottom faces have no view. Do not give them the cube's side colour (it smears into streaks); use the median of the nearest side faces.
+- Front width times side depth is right only for a creature that is one round body. A creature made of parts (legs, tail, wings, horns) needs each part's width given by hand (VOLUMES, SHAPES); the outlines then carve the exact form. Twiglet went from a slab to a creature with nine volumes and one shape.
+- Triangle count is a property of the shape once colour lives in a texture: 700 to 4,100 triangles for the models so far, against 13,000 as coloured quads.
+- A model can be seen in Studio without any upload: EditableMesh and EditableImage built from a localhost payload.
+- A shell wait loop that greps for a script name matches itself; wait on a file or a pid instead.
+- A headless Blender render left across a Mac sleep hung for seven hours; use `caffeinate -i` for batches and a time limit a render.
+- Two Blender batches at once make each three to five times slower on this Mac.
+

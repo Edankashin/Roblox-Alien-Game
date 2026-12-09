@@ -28,14 +28,19 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Pebblet H7, independent Sonnet reviewer, V4 rubric: about 65 of 100, not staged-review-ready. Real points: fine cubes read as noise where the board has chunky blocks; eye is a flat disc that reads as a slab from the side; cheeks, tongue and moss drips too slight; stack stones not distinct. Measured, not real: "squat" (front outline width at seven heights matches the board within 0.03 of height; the impression comes from the hero camera and dark lower body). Response in progress: two-scale colouring (`TWO_SCALE`, `LINE_EVERY = 2`), tag H8.
 - Index, favourites and ship-celebration remotes: sound. Secret row replicated to clients: T-SEC-001.
 
-## Model versions (2026-12-08)
-- Pebblet H11, Moop P7, Zapfinch P6 are the current generator builds (sheets under `media/models-v3/<Alien>/`). None has had an independent review since Pebblet H7 (65 of 100). The generator now has `CHUNK` (big-block body) and Zapfinch uses VOLUMES for fan, wing plates, beak and antennae.
-- A headless render hung overnight across a Mac sleep; run renders with a timeout.
+## Model route (2026-12-08, evening)
+- Route: `tools/voxel/hand/hullpaint.py` with one recipe an alien; guide `tools/voxel/hand/RECIPE_GUIDE.md`; one step `tools/voxel/hand/iterate.sh <Alien> <tag>`; whole roster `batch.py`; game file `export.py` (colour in a 256 atlas, one mesh a moving part on its pivot).
+- All 46 have a first pass (tag A2); picture of the roster: `media/models-v3/overview_A2.jpg`. Round one-body aliens come out recognisable; aliens made of parts come out as slabs until their recipe gives each part a volume.
+- Hand recipes so far: Pebblet (7 parts, 4,102 triangles, eye disc is the FacePlate), Moop, Zapfinch (still poor from the front), Twiglet (parts as volumes, 972 triangles).
+- In Studio: Pebblet and Moop were built as EditableMesh from the export and looked right; nothing saved, nothing uploaded.
+- Wave 1 of Sonnet recipe workers (one alien each, eight runs at most): Sparkfox, Fenripup, Lanternewt, Reindazzle, Panpipe, Skaddle. Their recipes are in `tools/voxel/hand/<alien>/recipe.py`; coordinator reviews each before the next wave.
+- No independent rubric review since Pebblet H7 (65 of 100).
 
-## Next three ready tasks
-1. Zapfinch: front view still muddled after three attempts (P4 to P6); author the fan and white wing arch as layered parts from the original WebP, remove stray specks; Moop: separate flowers instead of a speckled band; Pebblet: distinct stack stones. Then one independent rubric review of all three. Stop rule: three attempts without gain per part.
-2. Face-count budget: import Pebblet H11 to Studio beside the current models, measure, decide a per-alien budget and a far LOD (AQ-2).
-3. T-SEC-001: move Secret species rows server-only before Bob gets a live id.
+## Next ready tasks
+1. Review wave 1; if the route holds, waves for the other multi-part aliens (Atlas, Emberchin, Flapsicle, Frostfang, Gaiabloom, Gloomoth, Kenshi, Levi, Opal, Radish, Shimmerlynx, Snailbyte, Sol, Sora, Thunderhog, Wisplet, Yuki, Zapfinch) and a relief pass for the round ones.
+2. One independent rubric review of the best five.
+3. PARTS for each alien from its Rigs.luau row; rewrite Rigs pivots from `export/stats.json`; FBX and `assets/models` layout only after the owner approves replacing the current models.
+4. Thirty models on screen in Studio for a frame-time number; owner agrees the triangle cap (AQ-2).
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.
