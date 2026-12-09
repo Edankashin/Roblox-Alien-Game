@@ -740,6 +740,9 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 	local campI = math.floor((0 - origin) / cell)
 	local floorNamed = false
 
+	-- ENCLOSED: a cap or body whose side bits are 0 has ground at least as high on all four sides. Any sunlight that would pass
+	-- through it leaves the ground through a part that does show a side (and that one casts), or through the bottom, so its own
+	-- shadow can never be seen. It casts none: the shadow pass skips it (docs/vault/04-roblox-engine/Performance.md, 2026-12-09).
 	local caps = gen.Caps
 	for r = 1, #caps, WorldGrid.Stride.Caps do
 		local i, j, w, d, top = caps[r], caps[r + 1], caps[r + 2], caps[r + 3], caps[r + 4]
@@ -753,6 +756,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 			kind.color, if textured then Enum.Material.SmoothPlastic else enumMaterial(kind.material),
 			if isFloor then world else chunkOf(chunks, groundFolder, gen, i, j))
 		floorNamed = floorNamed or isFloor
+		part.CastShadow = caps[r + 6] ~= 0 -- see ENCLOSED below
 		addTexture(part, kind.top, Enum.NormalId.Top)
 		for _, side in ipairs(SIDE_FACES) do
 			if bit32.band(caps[r + 6], side.bit) ~= 0 then
@@ -774,6 +778,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 			Vector3.new(origin + (i + w / 2) * cell, floorTop + gen.Base + height / 2, origin + (j + d / 2) * cell),
 			kind.bodyColor, if textured then Enum.Material.SmoothPlastic else enumMaterial(BlockTiles.FallbackMaterial[kind.body] or kind.material),
 			chunkOf(chunks, groundFolder, gen, i, j))
+		part.CastShadow = bodies[r + 6] ~= 0 -- see ENCLOSED below
 		for _, side in ipairs(SIDE_FACES) do
 			if bit32.band(bodies[r + 6], side.bit) ~= 0 then
 				addTexture(part, kind.body, side.face, top)
