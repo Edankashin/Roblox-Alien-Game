@@ -233,7 +233,7 @@
     "tools/voxel/hand/rigluau.py",
     "tools/voxel/hand/rigrows.py"
    ],
-   "next_action": "2026-12-09 (night): 162 moving parts on 45 of 46 (Kevin's ring added through a thin-structure selector, Nebulyn's and Nobody's two ring halves replaced by one whole ring each; Levi none, its tail cut waits on the cap, AQ-2). Earlier: 163 moving parts on 44 of 46 (Kevin, Levi none), all pass geomcheck. Staged for import: media/models-v3/rig_rows.json (pivots, clips, effect sockets, target heights) and media/models-v3/Rigs.staged.luau (the whole Rigs module in the game's format, type-checked standalone). Left: FacePlate and blink decision; heights for the 12 aliens with no old row; copy the staged file into src only when the models are imported (uploads, owner)."
+   "next_action": "2026-12-09 (night): 162 moving parts on 45 of 46 (Kevin's ring added through a thin-structure selector, Nebulyn's and Nobody's two ring halves replaced by one whole ring each; Levi none, its tail cut waits on the cap, AQ-2). Earlier: 163 moving parts on 44 of 46 (Kevin, Levi none), all pass geomcheck. Staged for import: media/models-v3/rig_rows.json (pivots, clips, effect sockets, target heights) and media/models-v3/Rigs.staged.luau (the whole Rigs module in the game's format, type-checked standalone). Left: FacePlate and blink decision (heights for the 12 aliens with no old row are proposed by tier in rig_rows.json, the owner can change any at import); copy the staged file into src only when the models are imported (uploads, owner)."
   },
   {
    "id": "T-MODEL-004",

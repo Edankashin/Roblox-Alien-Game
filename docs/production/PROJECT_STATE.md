@@ -106,10 +106,11 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - 2026-12-09 (night) T-MODEL-004 moved to REVIEW: all 46 split exports build in Studio with no upload (one MeshPart per part, pivots on the rig pivots, FX sockets as Attachments); triangles, sizes, parts and pivots equal the export's stats on every one. Owed: the look at runtime scale and the real upload path (owner's go-ahead).
 
 ## Next ready tasks
-1. Act on review 2: fix rounds for FIX models, a different body layout for the REDO ones; trim the five over-cap models; see one FINE model in Studio.
-2. One independent rubric review of the best five.
-3. PARTS for each alien from its Rigs.luau row; rewrite Rigs pivots from `export/stats.json`; FBX and `assets/models` layout only after the owner approves replacing the current models.
-4. Thirty models on screen in Studio for a frame-time number; owner agrees the triangle cap (AQ-2).
+(Rewritten 2026-12-09, night; the earlier list was from review 2 and is done or overtaken.)
+1. Owner decisions that unblock the most: AQ-7 (route for the nine weakest models), AQ-16 (upload one model privately), AQ-2 (triangle cap), AQ-15 (a real-save test).
+2. With a drawn Studio window (the Mac unlocked): the look of the split models at runtime scale beside a current one (T-MODEL-004), the Aliens grid after the card-reuse change, toast clean-up count, alien states and rigs (T-QA-016, 017), comfort settings (T-QA-014), layouts at iPhone SE and iPad (T-QA-003, 006, 012), T-QA-010's tap. None of these can run while the screen is locked: the client does not render at all there ([[Studio-By-Script]]).
+3. After AQ-16: import one model as an uploaded asset, copy its staged rig row into `data/Rigs`, see it animate, then thirty on screen for a frame-time number (T-PERF-001).
+4. Everything that can be checked by script on the server side has been (remote fuzz review sections 1 to 25, the D-decisions, storage, gifts, seasons).
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.
