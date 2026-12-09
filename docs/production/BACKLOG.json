@@ -583,7 +583,7 @@
    "acceptance": "Lighting data carries the two fields and every night/weather look passes with Soft forced.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Start with a Studio probe."
+   "next_action": "2026-12-09 probe (Play, client): Lighting.LightingStyle reads Realistic and PrioritizeLightingQuality true, both set from data/Lighting by LightingDirector; Technology cannot be read by a game script. The data half of the acceptance is met. Left: judge every night and weather look with Soft forced, by eye (the tweened values did not move while the screen was locked, so nothing about the looks was learned)."
   },
   {
    "id": "T-BOARD-002",

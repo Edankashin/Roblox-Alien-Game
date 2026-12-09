@@ -11,6 +11,8 @@ How to check server behaviour in Studio when nobody is at the Mac (screen locked
 
 - Works: `execute_luau` in the Edit, Server and Client datamodels, `start_stop_play`, the Output log. `task.wait` runs (it follows Heartbeat).
 - Hangs while the screen is locked: `screen_capture`, mouse and keyboard input, and anything waiting on `RenderStepped`. Do not work around the lock; it is the owner's.
+- Tweens do not advance either: after `/night` the clock changed but the tweened Lighting values stayed where they were. Read only values that are set outright.
+- A fresh profile's tutorial holds the event banners and the event music; send `/tutorial 8` before testing Showers, Rushes or seasons.
 - An `execute_luau` call that runs past about two minutes loses its result (the script keeps running). Split long runs into chunks.
 - `require` from `execute_luau` returns a fresh copy of a ModuleScript, so a service's state cannot be read that way. Read state through the game's own remotes (`GetProfile`) or its Output lines.
 - An unpublished local file has no DataStore or MemoryStore: profiles are memory-only whatever `Config.UseDataStoreInStudio` says. Save behaviour needs a published test place.
