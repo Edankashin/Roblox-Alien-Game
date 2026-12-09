@@ -282,3 +282,15 @@ Earlier runs could not test these, because the Studio account owns every pass.
 | `GetPurchases` | | no purchase, no pass |
 
 Not tested: Auto Optimize (it has no remote; the pass only changes what the server does after a catch) and the Explorer Pack's gear beyond the profile showing none.
+
+## 20. Gear by Scrap as a player who owns no pass
+
+| Call | Result |
+|---|---|
+| `ShopBuy gear Boots` with 0 Scrap | `NotEnoughScrap` |
+| with 100,000 Scrap: Boots (800), Hoverboard (5,000) | true, true; Scrap down by exactly the price each |
+| Glider, JetBoost | `Locked` (no launch yet; no rule yet) |
+| Radar1 (1,500), again | true, `AlreadyOwned` |
+| Radar2, Radar3 | `Locked` |
+
+Boots and the Hoverboard are buyable from the first minute although `data/Gear` lists unlocks for them ("FieldNotes1", "Codex50"). That is as written in `Services/Shop` ("their unlock is an alternative route, not a requirement"), not a hole. Side note: `/dupes` counts toward the Field Notes catch objective (it goes through the grant path); that is a dev command and no player route.
