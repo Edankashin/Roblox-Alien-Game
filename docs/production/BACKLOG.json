@@ -1298,7 +1298,7 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "src/shared/data/BlockTiles.luau"
@@ -1306,7 +1306,7 @@
    "acceptance": "Grass reads as the new palette in Play.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Retint tiles."
+   "next_action": "2026-12-09 ledger check: already built on 2026-12-03 (log lines 28 to 39 of docs/vault/08-log/2026-12-03.md): the seven Verdant tiles were redrawn from the reference picture, uploaded with the owner's approval and their ids are in data/BlockTiles (GrassTop, GrassSide, Path, Stone, VerdantRock, VerdantDirt, VerdantWater). Left: the owner's look at the grass in Play against the acceptance line."
   },
   {
    "id": "T-WORLD-003",
