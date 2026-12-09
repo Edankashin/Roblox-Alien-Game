@@ -1,5 +1,6 @@
 """Yuki recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 56 rows.
-A nine-tailed white fox of painted parts: head with ears, body, four legs, fanned tails behind."""
+A nine-tailed white fox of painted parts: head with ears (face stamped), body, four legs with red feet, nine tails built as chains
+of painted shapes fanning out from the rump with red tips."""
 BLOCKS_TALL = 56
 CHUNK = 2
 CRUMBS = 6
@@ -10,32 +11,56 @@ TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
 TRIM = [("front", 0, 55, 0, 64), ("right", 0, 55, 0, 90)]
-WHITE = "#F3EAEA"
-FEET = "#D82832"
-dark = lambda r, g, b: r + g + b < 260
+WHITE = "#F6EEEE"
+RED = "#D82832"
+face = lambda r, g, b: (r + g + b < 260) or (r > 180 and g < 110 and b < 120) or (r > 200 and g > 150 and b < 120)
+P = {"paint": WHITE, "mix": 0.35}
+
+
+def v(box, span, inflate, paint=WHITE, mix=0.35, view="right"):
+    d = {"view": view, "box": box, "span": span, "inflate": inflate, "paint": paint}
+    if mix:
+        d["mix"] = mix
+    return d
+
+
 VOLUMES = [
-    # body
-    {"view": "right", "box": (26, 42, 15, 50), "span": (24, 42), "inflate": 0.7},
-    # head
-    {"view": "right", "box": (10, 27, 3, 32), "span": (22, 46), "inflate": 0.8},
-    # ears
-    {"view": "right", "box": (1, 12, 18, 33), "span": (22, 30), "inflate": 0.6},
-    {"view": "right", "box": (1, 12, 18, 33), "span": (38, 46), "inflate": 0.6},
-    # legs
-    {"view": "right", "box": (40, 55, 15, 29), "span": (23, 32), "inflate": 0.5},
-    {"view": "right", "box": (40, 55, 15, 29), "span": (37, 45), "inflate": 0.5},
-    {"view": "right", "box": (40, 55, 42, 56), "span": (23, 32), "inflate": 0.5},
-    {"view": "right", "box": (40, 55, 42, 56), "span": (37, 45), "inflate": 0.5},
-    # tails: left and right fans (built from the front cells alone)
-    {"view": "front", "box": (10, 50, 0, 18), "span": (58, 76), "span_to": (62, 84), "inflate": 1, "outside": True},
-    {"view": "front", "box": (10, 50, 47, 64), "span": (58, 76), "span_to": (62, 84), "inflate": 1, "outside": True},
-    {"view": "front", "box": (0, 10, 0, 18), "span": (58, 70), "inflate": 1, "outside": True},
-    {"view": "front", "box": (0, 10, 47, 64), "span": (58, 70), "inflate": 1, "outside": True},
+    v((26, 42, 15, 51), (25, 41), 1),          # body
+    v((10, 27, 3, 32), (22, 44), 0.8),         # head
+    v((1, 12, 18, 33), (22, 29), 0.6),         # ears
+    v((1, 12, 18, 33), (38, 45), 0.6),
+    v((40, 55, 15, 29), (23, 31), 0.5),        # legs
+    v((40, 55, 15, 29), (37, 45), 0.5),
+    v((40, 55, 42, 56), (23, 31), 0.5),
+    v((40, 55, 42, 56), (37, 45), 0.5),
+    v((51, 55, 15, 29), (23, 31), 0, RED, 0),  # feet
+    v((51, 55, 15, 29), (37, 45), 0, RED, 0),
+    v((51, 55, 42, 56), (23, 31), 0, RED, 0),
+    v((51, 55, 42, 56), (37, 45), 0, RED, 0),
 ]
-STAMP = [("front", 6, 30, 22, 46, dark)]
-SHAPES = [
-    {"c": (33, 60, 16), "r": (6, 6, 15), "p": 2.6, "paint": True, "colour": "#F3E6E8", "outside": True},
-    {"c": (33, 60, 3), "r": (4, 4, 4), "p": 2.6, "paint": True, "colour": "#D82832", "outside": True},
-    {"c": (33, 76, 22), "r": (5, 8, 11), "p": 2.6, "paint": True, "colour": "#F3E6E8", "outside": True},
-    {"c": (33, 78, 10), "r": (5, 7, 4), "p": 2.6, "paint": True, "colour": "#D82832", "outside": True},
-]
+SHAPES = []
+
+
+def tail(pts, r0, r1, red_from=3):
+    """pts: list of (front col, right col, row) from the rump out; shapes get thinner; the last ones are red."""
+    n = len(pts)
+    for i, c in enumerate(pts):
+        rad = r0 + (r1 - r0) * i / max(1, n - 1)
+        SHAPES.append({"c": c, "r": (rad, rad, rad), "p": 2.4, "paint": True, "colour": RED if i >= red_from else WHITE, "outside": True})
+
+
+def line(a, b, k):
+    return [tuple(a[j] + (b[j] - a[j]) * i / (k - 1) for j in range(3)) for i in range(k)]
+
+
+R = (33, 50, 30)
+tail(line(R, (33, 58, 4), 6), 6, 3.5, 5)
+tail(line(R, (22, 60, 6), 6), 5.5, 3.5, 5)
+tail(line(R, (44, 60, 6), 6), 5.5, 3.5, 5)
+tail(line(R, (10, 62, 14), 6), 5.5, 3.5, 5)
+tail(line(R, (56, 62, 14), 6), 5.5, 3.5, 5)
+tail(line(R, (5, 64, 36), 6), 5.5, 3.5, 5)
+tail(line(R, (61, 64, 36), 6), 5.5, 3.5, 5)
+tail(line(R, (33, 84, 10), 7), 5.5, 3.5, 5)
+tail(line(R, (33, 84, 44), 7), 5.5, 3.5, 5)
+STAMP = [("front", 8, 27, 24, 44, face)]
