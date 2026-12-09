@@ -1,10 +1,18 @@
-"""Spookum recipe for hullpaint.py: first pass from batch.py (outline, big-block body, cell colours; no relief or volumes yet).
-Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 36 rows (pitch guess [(40, 0.19, 18.0), (24, 0.176, 30.0)])."""
+"""Spookum recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 36 rows.
+A round pumpkin (the base keeps it) with a witch hat (disc brim shape, cone volume bending to its tip) and two thin wings."""
 BLOCKS_TALL = 36
-ROUND = 2.8
+ROUND = 2.3
 CHUNK = 2
 SMOOTH = 1
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
+TRIM = [("front", 0, 7, 0, 45), ("right", 0, 7, 0, 29),
+        ("front", 14, 30, 0, 9), ("front", 14, 30, 37, 45)]
+VOLUMES = [
+    {"view": "front", "box": (0, 9, 20, 40), "span": (7, 20), "span_to": (11, 16), "inflate": 0.5, "carve": False},   # hat cone
+    {"view": "front", "box": (14, 30, 0, 10), "span": (11, 17), "inflate": 1, "carve": False},      # wing, viewer's left
+    {"view": "front", "box": (14, 30, 36, 45), "span": (11, 17), "inflate": 1, "carve": False},     # wing, viewer's right
+]
+SHAPES = [{"c": (22, 13, 10), "r": (13, 11, 1.5), "p": 2.3, "outside": True}]   # hat brim disc

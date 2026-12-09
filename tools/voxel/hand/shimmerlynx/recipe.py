@@ -2,8 +2,9 @@
 A lynx of parts: head, crystal fan on the back, chest ruff, torso, curled tail and four legs are VOLUMES."""
 BLOCKS_TALL = 66
 COLOURS = 56
-SMOOTH = 1
-NOGREY = lambda r, g, b: not (abs(r - g) < 30 and b > r + 6 and r > 100)
+SMOOTH = 2
+CHUNK = 2
+NOGREY = lambda r, g, b: not (abs(r - g) < 30 and b > r + 6 and 100 < r < 205)
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
