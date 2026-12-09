@@ -1,12 +1,12 @@
 {
  "alien": "Nobody",
- "triangles": 1808,
- "quads": 904,
+ "triangles": 1918,
+ "quads": 959,
  "atlas": [
   512,
   512
  ],
- "texels_used": 176768,
+ "texels_used": 177120,
  "height_studs": 3.0,
  "cube_studs": 0.05769,
  "size_studs": [
@@ -16,27 +16,19 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 1368,
+   "triangles": 992,
    "pivot": [
     0.0,
     0.0,
     0.0
    ]
   },
-  "ringR": {
-   "triangles": 114,
+  "ring": {
+   "triangles": 802,
    "pivot": [
+    -0.0,
     1.2692,
-    1.0962,
-    0.0865
-   ]
-  },
-  "ringL": {
-   "triangles": 202,
-   "pivot": [
-    -1.2692,
-    1.6731,
-    -0.0865
+    0.0
    ]
   },
   "shard": {

@@ -309,8 +309,7 @@ local species: { [string]: Types.RigRow } = {
 	Nebulyn = {
 		height = 3,
 		parts = {
-			{ name = "ringR", pivot = { 1.5, 0.6667, 0 }, clips = { { kind = "bob", amp = 0.06, period = 2.2, phase = 0, axis = "y" } } },
-			{ name = "ringL", pivot = { -1.7083, 1.5, 0 }, clips = { { kind = "bob", amp = 0.06, period = 2.2, phase = 0, axis = "y" } } },
+			{ name = "ring", pivot = { 0, 1.0833, 0 }, clips = { { kind = "wag", amp = 20, period = 6, phase = 0, axis = "y" }, { kind = "bob", amp = 0.06, period = 2.2, phase = 0, axis = "y" } } },
 			{ name = "gem", pivot = { -0.4167, 2.75, -0.0833 }, clips = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "squash", amp = 0.04, period = 3.2, phase = 0, axis = "y" }, { kind = "bob", amp = 0.05, period = 4, phase = 0.25, axis = "y" } },
@@ -326,8 +325,7 @@ local species: { [string]: Types.RigRow } = {
 	Nobody = {
 		height = 3,
 		parts = {
-			{ name = "ringR", pivot = { 1.2692, 1.0962, 0.0865 }, clips = { { kind = "bob", amp = 0.06, period = 2.2, phase = 0, axis = "y" } } },
-			{ name = "ringL", pivot = { -1.2692, 1.6731, -0.0865 }, clips = { { kind = "bob", amp = 0.06, period = 2.2, phase = 0, axis = "y" } } },
+			{ name = "ring", pivot = { 0, 1.2692, 0 }, clips = { { kind = "wag", amp = 9, period = 6, phase = 0, axis = "y" }, { kind = "bob", amp = 0.06, period = 2.2, phase = 0, axis = "y" } } },
 			{ name = "shard", pivot = { -0.9231, 2.5385, -0.0288 }, clips = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
@@ -336,8 +334,6 @@ local species: { [string]: Types.RigRow } = {
 			moves = {
 				{ part = "root", kind = "pop", amp = 0.08, axis = "y", at = 0, length = 0.8 },
 				{ part = "shard", kind = "hop", amp = 0.2, axis = "y", at = 0.3, length = 1 },
-				{ part = "ringL", kind = "hop", amp = 0.1, axis = "y", at = 0.5, length = 1 },
-				{ part = "ringR", kind = "hop", amp = 0.1, axis = "y", at = 0.5, length = 1 },
 			},
 		},
 	},

@@ -34,8 +34,9 @@ VOLUMES = [
 ]
 STAMP = [("front", 20, 31, 17, 38, lambda r, g, b: (r > 170 and g > 100 and b < 160) or (r > 230 and g > 200))]
 PARTS = [
-    {"name": "ringR", "front": (0, 7), "right": (0, 48), "rows": (22, 36), "pivot": "centre"},
-    {"name": "ringL", "front": (49, 58), "right": (0, 48), "rows": (11, 25), "pivot": "centre"},
+    # the whole ring as one part (the thin structure standing off the body), so it can turn; as two boxed halves the arcs across
+    # the front and back stayed on the body and the halves could only bob
+    {"name": "ring", "thin": (2, 1.5, True), "pivot": "centre"},
     {"name": "shard", "front": (39, 49), "right": (24, 34), "rows": (0, 6), "pivot": "centre"},
 ]
 # Eyes rebuilt at the reference's size (5 x 4 cells each, about 0.10 of the head): bright yellow U, pale hot tips and centre, amber corners, dark hollow.

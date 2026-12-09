@@ -1,7 +1,7 @@
 # Rig parts on the hullpaint models
 
 Staging only; written by `tools/voxel/hand/rigrows.py`. `rig_rows.json` also carries `sockets` per alien (FX_Root, FX_Capture, FX_Work in studs, model space), computed from the built grid.
-46 aliens, 164 moving parts; without any: Levi.
+46 aliens, 162 moving parts; without any: Levi.
 
 
 | Alien | Height | Moving parts | Old-row names with no part |
@@ -26,8 +26,8 @@ Staging only; written by `tools/voxel/hand/rigrows.py`. `rig_rows.json` also car
 | Lanternewt | 3.0 | legFR, legFL, legBR, legBL, tail | gillL, gillR |
 | Levi | 3.0 | none | no old row |
 | Moop | 3.0 | leafR, leafL, legFR, legFL, legBR, legBL | no old row |
-| Nebulyn | 3.0 | ringR, ringL, gem | comet, fallenR, orbiters, planetL, puffL, rings, starL, starR, tailR, twinkle2R, twinkleR |
-| Nobody | 3.0 | ringR, ringL, shard | no old row |
+| Nebulyn | 3.0 | ring, gem | comet, fallenR, orbiters, planetL, puffL, rings, starL, starR, tailR, twinkle2R, twinkleR |
+| Nobody | 3.0 | ring, shard | no old row |
 | Opal | 3.0 | tentacle1, tentacle2, tentacle3, tentacle4, tentacle5 | no old row |
 | Otis | 3.0 | antenna | no old row |
 | Panpipe | 3.0 | pipesR, tail | aura, beardR, bellR, earL, earR, echoR, eclipse, gemR, shards |

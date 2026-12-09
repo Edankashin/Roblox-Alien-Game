@@ -565,10 +565,12 @@ def build(alien):
     return g, mp
 
 
-def thin_mask(solid, opening=2, clear=1.5):
+def thin_mask(solid, opening=2, clear=1.5, largest=False):
     """The thin structure that stands off the bulk (Kevin's orbit ring, which no box can cut from the planet): the bulk is the
     largest piece left after `opening` rounds of morphological opening; the part is every cube farther than `clear` cubes from it,
-    as one mask. Where the thin thing lies on the bulk's surface it stays with the bulk. PARTS: {"name", "thin": (opening, clear)}."""
+    as one mask. Where the thin thing lies on the bulk's surface it stays with the bulk. With `largest` only the biggest connected
+    piece (corners count) is taken, for a model that has other thin things as well (Nebulyn's ring beside its crown and gem).
+    PARTS: {"name", "thin": (opening, clear)} or (opening, clear, True)."""
     from scipy import ndimage as ndi
     S = np.ones((3, 3, 3), bool)
     core = ndi.binary_opening(solid, structure=S, iterations=opening)
@@ -576,7 +578,11 @@ def thin_mask(solid, opening=2, clear=1.5):
     if n == 0:
         return np.zeros_like(solid)
     core = lab == 1 + int(np.argmax(np.bincount(lab.ravel())[1:]))
-    return solid & (ndi.distance_transform_edt(~core) > clear)
+    m = solid & (ndi.distance_transform_edt(~core) > clear)
+    if largest and m.any():
+        lab, n = ndi.label(m, structure=S)
+        m = lab == 1 + int(np.argmax(np.bincount(lab.ravel())[1:]))
+    return m
 
 
 def main(alien):

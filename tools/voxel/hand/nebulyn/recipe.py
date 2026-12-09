@@ -28,7 +28,8 @@ RELIEF = [
 ]
 FINE = 4
 PARTS = [
-    {"name": "ringR", "front": (0, 19), "right": (0, 48), "rows": (20, 38), "pivot": "centre"},
-    {"name": "ringL", "front": (43, 58), "right": (0, 48), "rows": (11, 28), "pivot": "centre"},
+    # the whole ring as one part (the thin structure standing off the body), so it can turn; as two boxed halves the arcs across
+    # the front and back stayed on the body and the halves could only bob
+    {"name": "ring", "thin": (2, 1.5, True), "pivot": "centre"},
     {"name": "gem", "front": (31, 39), "right": (20, 27), "rows": (0, 5), "pivot": "centre"},
 ]

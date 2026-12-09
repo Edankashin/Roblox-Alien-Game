@@ -37,6 +37,17 @@ class ThinMask(unittest.TestCase):
         self.assertTrue(m[self.ring].all())
         self.assertFalse(m[self.ball].any())
 
+    def test_largest_takes_the_ring_and_leaves_a_small_spike(self):
+        spike = np.zeros_like(self.ball)
+        c = self.ball.shape[0] // 2
+        spike[c, c, c + 11:c + 16] = True  # a one-cube antenna on top of the ball
+        solid = self.ball | self.ring | spike
+        both = H.thin_mask(solid, 2, 1.5)
+        self.assertTrue(both[spike][2:].any())
+        m = H.thin_mask(solid, 2, 1.5, True)
+        self.assertTrue(m[self.ring].all())
+        self.assertFalse(m[spike].any())
+
     def test_nothing_thin_gives_nothing(self):
         self.assertFalse(H.thin_mask(self.ball, 2, 1.5).any())
 
