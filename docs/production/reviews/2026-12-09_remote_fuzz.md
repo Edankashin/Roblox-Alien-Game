@@ -119,3 +119,19 @@ Field Notes, home build on).
   aliens back (no record stays marked displayed).
 
 Not covered here: waves and visits (a second player), the look of any of it.
+
+## Eighth run: Worlds 3 to 7 boot, and the end of the chain
+
+| World | Boot | Props | Ground parts (budget 4,400) | Field Notes | Next place |
+|---|---|---|---|---|---|
+| 3 Neon Nexus | clean | 215 placeholders, 1 quest pillar | 1,097 | 0 steps, warden Hephaestron | not published |
+| 4 Emberfall | clean | 181 placeholders | 2,851 | 0 steps, warden Vulcanine | not published |
+| 5 Pearlreef | clean | 475 placeholders | 3,453 | 0 steps, warden Poseidolphin | not published |
+| 6 Dreamdrift | clean | 206 placeholders | 2,488 | 0 steps, warden Morpheep | not published |
+| 7 The Eclipse | clean | 173 placeholders | 2,428 | 0 steps, warden Nyxling | last world |
+
+"Clean" means the server and the client start, the profile loads and Output has no script error, stack trace or infinite-yield
+warning. Worlds 3 to 7 are block placeholders with no quest chain and no sighting, as their data says.
+
+On World 7: `Launch` answers WrongWorld while the profile is on another world and NoNextWorld on the last world whether or not
+the ship is complete. `FlyTo`: NoWorld for 8, -1 and 2.5; Locked for a world not unlocked (0 and 3 here); SameWorld for 7.
