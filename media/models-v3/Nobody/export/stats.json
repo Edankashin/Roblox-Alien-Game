@@ -1,0 +1,27 @@
+{
+ "alien": "Nobody",
+ "triangles": 1762,
+ "quads": 881,
+ "atlas": [
+  256,
+  256
+ ],
+ "texels_used": 9456,
+ "height_studs": 3.0,
+ "cube_studs": 0.0625,
+ "size_studs": [
+  3.25,
+  3.0,
+  2.688
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1762,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
