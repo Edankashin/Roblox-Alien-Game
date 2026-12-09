@@ -13,3 +13,26 @@ player), a mixed set, and fractional and empty-string values.
 Limits: one client, one fresh profile, so handlers that return early on "nothing to act on" were not driven past that point with
 bad values in later arguments; no valid-then-tampered sequences (a real catch with a forged timing, see AQ-14); no flood test of
 the rate limits beyond 12 quick calls per remote. The reading audit is `2026-12-09_remote_security_audit.md`.
+
+## Second run: a populated profile, valid ids mixed with bad values
+
+Profile: 100,000 Scrap, 11 to 16 aliens (two species, some Grown), 2 Companion Tokens, 3 banked spins, 3 days played, 2 letters,
+dailies finished, the Haunted Nebula season forced on with every row finished. Each of the 67 RemoteFunctions other than
+`GetProfile` got 20 calls (and 30 more in a first attempt whose result was lost to a tool timeout) of 1 to 3 arguments drawn at
+random (fixed seeds) from: three real alien uids, the station names, species ids, item, quest, season and power-up ids, tier
+names, lists of uids (one with a repeat), 0, 1, 2, 3, 7, -1, 0.5, 1e9, 1e11, NaN, infinity, booleans, empty string and table, and
+a 300 character string. After each remote the profile was pulled and Scrap and the alien count compared.
+The script is `tools/studio/remote_fuzz_chunk.luau` (set FROM and TO, about 18 remotes per `execute_luau` call).
+
+- No server script error, no stack trace, no handler hung.
+- Calls that returned true, all of them ordinary play: `BuyStorageBay` (takes no argument; 20 calls bought levels for 89,954
+  Scrap), `ClaimGift` (Welcome Week days 1 to 3, +346), `Spin` (the banked and free spins), `StationOptimize` (no argument),
+  `UsePowerUp("LuckyCharm")`, `NotifyAskSeen` (marks the prompt seen, any answer but "yes" counts as no). Nothing else moved
+  Scrap by more than passive income or changed the alien count.
+- Settings afterwards hold only values in their allowed ranges.
+- Side effect to know about: a script that calls `GetProfile` or `GetAliens` outside the game's own client code makes the client
+  see a gap in the alien list numbers and re-pull the list ("alien list gap ... pulled the snapshot"). It heals itself.
+
+Limits of this run: random draws, so a handler's deeper branches were reached only by luck (for example no `FuseSpecies` or
+`ReleaseAliens` call happened to carry a valid first argument and a bad second one); 64 RemoteEvents only got the first run's
+sets; single player. A targeted pass per remote, written from each handler's argument list, is the next step.
