@@ -622,7 +622,7 @@
    "artifacts": [
     "tools/vault_note.py"
    ],
-   "next_action": "2026-12-09: write_note(keep_tail=True) in tools/vault_note.py, used by both scripts; proven on deadcode.py. Left: perf_report.py fails before writing (KeyError 'NearbyRefreshSeconds': the config key it reads no longer exists); fix the key, then regenerate both notes so they carry the marker."
+   "next_action": "2026-12-09: write_note(keep_tail=True) in tools/vault_note.py, used by both scripts; proven on deadcode.py. perf_report.py runs again (its row for the deleted Nearby panel now describes RadarColumn; that row needs a real re-audit). Left: before the first --write of each note, move any hand-written lines below the marker by hand, since a note without the marker keeps nothing."
   },
   {
    "id": "T-BOARD-004",
