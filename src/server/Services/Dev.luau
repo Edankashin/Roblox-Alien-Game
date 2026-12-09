@@ -810,7 +810,9 @@ local function habitatCommand(player: Player, text: string)
 	local hours = math.max(0, tonumber(word or "") or HABITAT_BACK_HOURS_DEFAULT)
 	local clock = 0
 	local ok = PlayerData.Update(player, function(profile)
-		profile.home.habitatSettled -= math.floor(hours * 3600) -- hours to seconds, a unit conversion
+		-- a clock that has never been set (0) counts from now, else the result is a negative time and a nonsense age
+		local from = if profile.home.habitatSettled > 0 then profile.home.habitatSettled else os.time()
+		profile.home.habitatSettled = from - math.floor(hours * 3600) -- hours to seconds, a unit conversion
 		clock = profile.home.habitatSettled
 	end)
 	if ok then

@@ -524,7 +524,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+   "next_action": "2026-12-09: Output half run in Studio by script (deltas at join, grant, growth, gap recovery: as designed; see the log). Left: the on-screen half of steps 2 to 6 (cards, seats, camp workers) and the security steps D1/D4/D6, which need a drawn window."
   },
   {
    "id": "T-QA-008",
