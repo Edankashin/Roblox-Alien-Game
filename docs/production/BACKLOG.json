@@ -246,7 +246,7 @@
    "depends_on": [
     "T-MODEL-003"
    ],
-   "status": "BLOCKED",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [
     "assets/models/"
@@ -254,7 +254,7 @@
    "acceptance": "One new model renders in a Studio place beside the current B46 model at runtime scale with no import warnings.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Needs a split export from T-MODEL-003; Studio on the Mac."
+   "next_action": "2026-12-09: proven without any upload. export.py writes a Studio payload with parts and pivots; tools/studio/build_export_test.luau builds one MeshPart per part (EditableMesh, shared texture) with the pivot on the rig pivot and the three FX sockets as Attachments. All 46 built in the open place: triangles, bounding size, part list and every pivot equal the export's stats (0 faults, about 0.5 s a model); a part turns about its pivot, the model moves and scales as one. Owed: the look beside a current model at runtime scale (needs a drawn frame), and the real import path (an uploaded mesh), which needs the owner's go-ahead."
   },
   {
    "id": "T-MODEL-005",
@@ -984,7 +984,7 @@
     "tools/voxel/hand/rigrows.py",
     "media/models-v3/rig_rows.json (sockets)"
    ],
-   "next_action": "2026-12-09: socket positions computed from each built model and staged in rig_rows.json (FX_Root, FX_Capture, FX_Work, studs). Left: create the three Attachments from them on import (needs Studio) and check effects attach; the game already falls back to bounds. 2026-12-09: idle clips previewed offline for the 44 aliens with parts (media/models-v3/_motion, tools/voxel/hand/motion_preview.py); 39 clean, 5 corrected (MOTION_FIX in rigrows.py). Flourishes and the in-game look still need Studio."
+   "next_action": "2026-12-09 (night): the three sockets are created as Attachments on the body from rig_rows.json by tools/studio/build_export_test.luau and land on the staged positions for all 46 (structure only; effects attaching to them still needs the models in the game). 2026-12-09: socket positions computed from each built model and staged in rig_rows.json (FX_Root, FX_Capture, FX_Work, studs). Left: create the three Attachments from them on import (needs Studio) and check effects attach; the game already falls back to bounds. 2026-12-09: idle clips previewed offline for the 44 aliens with parts (media/models-v3/_motion, tools/voxel/hand/motion_preview.py); 39 clean, 5 corrected (MOTION_FIX in rigrows.py). Flourishes and the in-game look still need Studio."
   },
   {
    "id": "T-RIG-002",
