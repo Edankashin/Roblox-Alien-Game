@@ -1,0 +1,27 @@
+{
+ "alien": "Glimmo",
+ "triangles": 886,
+ "quads": 443,
+ "atlas": [
+  512,
+  512
+ ],
+ "texels_used": 89344,
+ "height_studs": 3.0,
+ "cube_studs": 0.075,
+ "size_studs": [
+  2.85,
+  3.0,
+  2.7
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 886,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

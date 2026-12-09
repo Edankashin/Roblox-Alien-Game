@@ -1,0 +1,27 @@
+{
+ "alien": "Pengoo",
+ "triangles": 1038,
+ "quads": 519,
+ "atlas": [
+  512,
+  512
+ ],
+ "texels_used": 105344,
+ "height_studs": 3.0,
+ "cube_studs": 0.08333,
+ "size_studs": [
+  3.0,
+  3.0,
+  3.167
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1038,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

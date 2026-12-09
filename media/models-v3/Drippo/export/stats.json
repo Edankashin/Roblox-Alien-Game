@@ -1,0 +1,27 @@
+{
+ "alien": "Drippo",
+ "triangles": 1210,
+ "quads": 605,
+ "atlas": [
+  512,
+  512
+ ],
+ "texels_used": 105472,
+ "height_studs": 3.0,
+ "cube_studs": 0.06,
+ "size_studs": [
+  2.64,
+  3.0,
+  1.8
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1210,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

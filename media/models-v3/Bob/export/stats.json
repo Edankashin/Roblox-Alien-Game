@@ -1,0 +1,27 @@
+{
+ "alien": "Bob",
+ "triangles": 1076,
+ "quads": 538,
+ "atlas": [
+  512,
+  512
+ ],
+ "texels_used": 95744,
+ "height_studs": 3.0,
+ "cube_studs": 0.08824,
+ "size_studs": [
+  3.353,
+  3.0,
+  3.353
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1076,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

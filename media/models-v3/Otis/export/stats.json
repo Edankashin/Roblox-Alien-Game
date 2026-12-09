@@ -3,10 +3,10 @@
  "triangles": 2694,
  "quads": 1347,
  "atlas": [
-  256,
-  256
+  1024,
+  1024
  ],
- "texels_used": 14008,
+ "texels_used": 224128,
  "height_studs": 3.0,
  "cube_studs": 0.05769,
  "size_studs": [

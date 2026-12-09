@@ -3,15 +3,25 @@
  "triangles": 2268,
  "quads": 1134,
  "atlas": [
-  256,
-  256
+  1024,
+  1024
  ],
- "texels_used": 12900,
+ "texels_used": 206400,
  "height_studs": 3.0,
  "cube_studs": 0.05556,
  "size_studs": [
   2.778,
   3.0,
   2.444
- ]
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 2268,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
 }

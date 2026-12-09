@@ -1,0 +1,27 @@
+{
+ "alien": "Shellberg",
+ "triangles": 1342,
+ "quads": 671,
+ "atlas": [
+  512,
+  512
+ ],
+ "texels_used": 135680,
+ "height_studs": 3.0,
+ "cube_studs": 0.08333,
+ "size_studs": [
+  2.833,
+  3.0,
+  4.333
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1342,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

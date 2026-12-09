@@ -1,0 +1,27 @@
+{
+ "alien": "Flufflet",
+ "triangles": 1900,
+ "quads": 950,
+ "atlas": [
+  512,
+  512
+ ],
+ "texels_used": 194944,
+ "height_studs": 3.0,
+ "cube_studs": 0.0625,
+ "size_studs": [
+  3.5,
+  3.0,
+  2.75
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1900,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
