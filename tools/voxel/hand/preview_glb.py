@@ -33,6 +33,12 @@ cam.data.type = "ORTHO"; cam.data.ortho_scale = 4.2
 d = mathutils.Vector((az, 1.0, 0.25)).normalized()  # the model faces +Y in Blender after import (glTF -Z)
 cam.location = mathutils.Vector((0, 0, 1.4)) + d * 10
 cam.rotation_euler = (mathutils.Vector((0, 0, 1.4)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+# a wide model used to be cut off at the frame edge (13 of 46 on 2026-12-09): zoom out just enough to hold every corner; models that fit keep the 4.2 framing
+bpy.context.view_layer.update()
+inv = cam.matrix_world.inverted()
+reach = max((max(abs(p.x), abs(p.y)) for o in objs for p in (inv @ (o.matrix_world @ v.co) for v in o.data.vertices)), default=0)
+cam.data.ortho_scale = 4.2 if reach <= 2.1 else 2 * reach / 0.94
+print("reach", round(reach, 3), "scale", round(cam.data.ortho_scale, 3))
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun)
 sun.data.energy = 3.0; sun.rotation_euler = (math.radians(50), 0, math.radians(200))
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True

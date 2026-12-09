@@ -1,0 +1,105 @@
+{
+ "key": {
+  "Panpipe": {
+   "A": "new",
+   "B": "old"
+  },
+  "Otis": {
+   "A": "new",
+   "B": "old"
+  },
+  "Chipmole": {
+   "A": "new",
+   "B": "old"
+  },
+  "Reindazzle": {
+   "A": "old",
+   "B": "new"
+  },
+  "Nebulyn": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Chipmole": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the rounded dark spiky back mass like the reference, while A has a stray upright tail and sparse spikes."
+  },
+  "Nebulyn": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's ring is thinner and closer to the slim ring in the reference; B's ring is chunky and heavy."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's tentacles show slightly more pink sucker colour and the dome reads a little clearer, though both are very close."
+  },
+  "Panpipe": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's horns are thick masses closer to the reference curled horns, whereas B's are thin floating rings."
+  },
+  "Reindazzle": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has branching ice antlers like the reference, while B has flat pale slabs."
+  }
+ },
+ "judge2": {
+  "Chipmole": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the rounded dark quill dome on the back like the reference, while A adds a tail-like protrusion the reference lacks."
+  },
+  "Nebulyn": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's ring is thinner and closer to the reference's slim halo, whereas B's ring is chunkier."
+  },
+  "Otis": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's backpack is more compact with cyan lights like the reference, while A's is an elongated banana shape."
+  },
+  "Panpipe": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's horns are thick and massive like the reference's ram horns, while B's are thin hoops."
+  },
+  "Reindazzle": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A's antlers are branching with darker blue tones like the reference, while B's are flat pale slabs."
+  }
+ },
+ "judge3": {
+  "Chipmole": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B has the rounded quill-covered body of the reference, while A adds a tail-like spike sticking up at the back that the reference lacks."
+  },
+  "Nebulyn": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's thinner ring and cyan-tinted crown are closer to the reference, while B's thick ring covers more of the body and face."
+  },
+  "Otis": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's backpack is shorter and more compact beside the helmet like the reference, whereas A's backpack is a long extended bar."
+  },
+  "Panpipe": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's horns are thick and chunky like the reference ram horns, while B's are thin wire hoops."
+  },
+  "Reindazzle": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A's antlers are branching and mid-blue like the reference, while B's are pale flat slabs."
+  }
+ }
+}

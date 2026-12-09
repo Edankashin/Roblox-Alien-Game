@@ -54,7 +54,14 @@ def horn(cx, side, steps=8):
         out.append({"a": tuple(round(v, 1) for v in pts[k]), "b": tuple(round(v, 1) for v in pts[k + 1]),
                     "r": r0, "r_tip": r1, "colour": "#7b3fc4"})
     return out
-SPIKES = horn(17, -1) + horn(37, 1)
+def thick(cx, side):
+    out = []
+    for o in horn(cx, side, 8):
+        o = dict(o); o["r"] = o["r"] * 1.35; o["r_tip"] = o["r_tip"] * 1.35; o["colour_to"] = "#a468e0"; o["step"] = 2
+        out.append(o)
+    out.append({"a": (cx, 27.0, 29.0), "b": (cx, 30.0, 26.0), "r": 4.0, "r_tip": 3.0, "colour": "#7b3fc4", "square": True})
+    return out
+SPIKES = horn(17, -1) + horn(37, 1) + thick(17, -1) + thick(37, 1)
 FINE = 4
 # moving parts, in 68-row cells: front columns, right columns (0 = the face side), rows
 # (the two ear rings are diagonal loops that cannot be boxed cleanly: left out)
