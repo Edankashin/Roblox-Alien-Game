@@ -496,6 +496,12 @@ def build(alien):
             want = (o_.shape[1] * FK, n * FK)
             fc = np.asarray(_Im.fromarray(np.clip(fc, 0, 255).astype(np.uint8)).resize(want, _Im.NEAREST)).astype(float)
             fo = np.asarray(_Im.fromarray((fo * 255).astype(np.uint8)).resize(want, _Im.NEAREST)) > 127
+            fcalm = getattr(rec, "FINE_CALM", 0)  # FINE_CALM = r: a median over (2r+1) fine pixels before the faces take them: speckle and baked shading noise go, edges and marks wider than r stay
+            if fcalm:
+                filled = fc.copy(); filled[~fo] = np.nan
+                mean_in = np.nanmean(filled.reshape(-1, 3), 0); filled[~fo] = mean_in
+                med = np.stack([ndimage.median_filter(filled[..., c3], size=2 * int(fcalm) + 1, mode="nearest") for c3 in range(3)], -1)
+                fc = np.where(fo[..., None], med, fc)
             d = FACE[v]
             for (i, j, k) in zip(*np.nonzero(fhas[d])):
                 if k not in rz:

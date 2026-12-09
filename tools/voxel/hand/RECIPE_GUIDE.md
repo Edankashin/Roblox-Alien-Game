@@ -86,3 +86,6 @@ creature is how wide or how deep. Colours come from the board by themselves.
 - Change only `tools/voxel/hand/<alien>/recipe.py` (and its outputs under `media/models-v3/<Alien>/`). Do not edit the
   generator, other aliens or anything under `media/alien-production-v4/` or `media/models-v2/`. No git commands.
 - Do not invent features the board does not show, and do not drop ones it shows.
+
+- `FINE_CALM = r`: a median over (2r+1) fine pixels of the board before the faces take them. Tried at 2 on Thunderhog, Fenripup and Sora (2026-12-09): the change is barely visible. Their noise is drawn into the generated side views as shapes, not speckle, so a filter does not remove it; repaint with a "mix" volume or redraw the view instead.
+- `PARTS` boxes: choose and check them with `python3 -I tools/voxel/hand/partmap.py <Alien>` (rulers in recipe units, each part tinted). A box takes every solid cube inside it; later entries win overlaps; columns outside the frame go down to -5. See the parts posed with `preview_glb.py ... <azimuth> pose`.
