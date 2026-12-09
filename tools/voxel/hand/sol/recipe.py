@@ -46,6 +46,8 @@ def paint3(view, box, span, span_to=None, infl=0.5, mix=0.35):
 VOLUMES = []
 VOLUMES += paint3("right", (20, 34, 15, 35), (30, 43), infl=1)         # body, back part
 VOLUMES += paint3("right", (25, 34, 3, 14), (30, 43), infl=1)          # body, chest lowered to leave a long neck
+VOLUMES += paint3("right", (14, 24, 3, 14), (33, 38), (31, 41), infl=0.5)   # neck: on the centre line, 4 to 6 wide, side outline carves the S
+VOLUMES += paint3("right", (20, 31, 33, 42), (33, 38), infl=0.5)            # rear plumes of the side figure, behind the body
 VOLUMES += [{"view": "right", "box": (26, 31, 3, 11), "span": (34, 38), "inflate": 1, "paint": "#FFE070", "test": yellow, "mix": 0.3}]  # chest
 VOLUMES += [{"view": "right", "box": (4, 13, 0, 15), "span": (32, 40), "inflate": 1, "paint": RED, "mix": 0.35}]  # head
 #x, (10, 18), (8, 16), infl=0.5)   # left wing root
@@ -60,22 +62,23 @@ G, OR, Y, R, DR = "#FFD928", "#FF9A1E", "#FFF060", "#D8283A", "#A81848"
 # beak
 SPIKES += [{"a": (36, 8, 10), "b": (36, 0, 11.5), "r": 3.4, "r_tip": 1.4, "colour": "#FFC820", "colour_to": "#FFE860", "square": True},
            {"a": (36, 2, 11.5), "b": (36, 0, 14.5), "r": 1.6, "r_tip": 0.8, "colour": "#FFA010", "square": True}]
-# long curved neck: chest up to the head, S-curve
-NECK = [(36, 8, 28), (36, 5, 23), (36, 4, 18), (36, 7, 13)]
-SPIKES += [dict(b, square=True) for b in chain(NECK, 3.8, 3.0, "#E02838", "#F05A28")]
-SPIKES += chain([(36, 4, 27), (36, 2, 22), (36, 2, 17), (36, 5, 13)], 2.0, 1.7, "#FFC030", "#FFD84A")
-# tail: long sweeping feathers trailing behind and below
-for tip, mid in [((12, 41, 46), (25, 36, 38)), ((28, 42, 47), (32, 36, 39)),
-                 ((44, 42, 47), (40, 36, 39)), ((60, 41, 46), (47, 36, 38))]:
-    SPIKES += [dict(b, square=True) for b in chain([(36, 30, 29), mid, tip], 2.3, 1.0, "#B01848", "#FFC02A")]
+# tail: three strand types, centre and two pairs, placed to fit the side figure (hook forward) and the front figure (streamers hanging)
+def strand(pts, r0=2.4, r1=1.4, c0="#B01848", c1="#FFC02A"):
+    return [dict(b, square=True) for b in chain(pts, r0, r1, c0, c1)]
+SPIKES += strand([(36, 24, 31), (36, 22, 38), (36, 19, 44), (36, 12, 45.5), (36, 9, 41.5)])
+for s_ in (1, -1):
+    SPIKES += [dict(b, a=(CX - b["a"][0], b["a"][1], b["a"][2]), b=(CX - b["b"][0], b["b"][1], b["b"][2])) if s_ < 0 else b
+               for b in strand([(31, 29, 31), (29, 33, 38), (27, 31, 43)], 2.2, 1.4)]
+    SPIKES += [dict(b, a=(CX - b["a"][0], b["a"][1], b["a"][2]), b=(CX - b["b"][0], b["b"][1], b["b"][2])) if s_ < 0 else b
+               for b in strand([(28, 27, 31), (21, 30, 36), (20, 30, 41), (21, 27, 43.5)], 2.2, 1.4)]
 # crest flames
-for dx, tx, ty, tz in [(-2, -6, 14, 0), (0, 0, 17, 0), (2, 6, 14, 0)]:
-    SPIKES += [{"a": (36 + dx, 11, 5), "b": (36 + tx, ty, tz), "r": 1.7, "r_tip": 0.5, "colour": R, "colour_to": Y}]
+for dx, tx, ty, tz in [(-2, -6, 16, 1.5), (0, 0, 23, 0.5), (2, 6, 17, 2)]:
+    SPIKES += [{"a": (36 + dx, 12, 6), "b": (36 + tx, ty, tz), "r": 1.7, "r_tip": 0.5, "colour": R, "colour_to": Y}]
 # legs and talons
 for sgn, x in ((1, 32), (-1, 39)):
-    SPIKES += [{"a": (x, 18, 30), "b": (x - sgn * 1, 16, 36), "r": 2.0, "r_tip": 1.2, "colour": "#E8A020"}]
-    for tx, ty in ((-2.5, 12), (0, 11), (2.5, 12)):
-        SPIKES += [{"a": (x - sgn, 16, 36), "b": (x - sgn + tx, ty, 38.5), "r": 1.0, "r_tip": 0.4, "colour": "#FFD040", "colour_to": "#7A4A10"}]
+    SPIKES += [{"a": (x, 13, 31), "b": (x - sgn * 1, 11, 36), "r": 2.0, "r_tip": 1.2, "colour": "#E8A020"}]
+    for tx, ty in ((-2.5, 7), (0, 6), (2.5, 7)):
+        SPIKES += [{"a": (x - sgn, 11, 36), "b": (x - sgn + tx, ty, 38.5), "r": 1.0, "r_tip": 0.4, "colour": "#FFD040", "colour_to": "#7A4A10"}]
 
 SHAPES = [
     {"c": (30.5, 4.5, 8.5), "r": (1.5, 1.5, 1.6), "p": 4, "paint": True, "colour": "#FFE020", "outside": True},
