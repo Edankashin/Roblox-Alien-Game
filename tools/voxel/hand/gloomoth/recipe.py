@@ -3,7 +3,7 @@ A moth of painted parts: head, collar, torso, legs, antennae, two swept-back win
 BLOCKS_TALL = 46
 CHUNK = 2
 CRUMBS = 6
-CALM = 12
+CALM = 10
 SMOOTH = 1
 COLOURS = 72
 TWO_SCALE = 55
@@ -42,7 +42,7 @@ VOLUMES = [
     {"view": "right", "box": (43, 45, 17, 27), "span": (34, 40), "paint": "#7A3FD0"},
 ]
 def tas(fc, rc, r0, h, col):
-    return {"c": (fc, rc, r0 + h / 2), "r": (1.6, 1.6, h / 2), "p": 2.6, "paint": True, "colour": col, "outside": True}
+    return {"c": (fc, rc, r0 + h / 2), "r": (1.9, 1.9, h / 2), "p": 2.6, "paint": True, "colour": col, "outside": True}
 SHAPES = [tas(4, 22, 31, 6, "#E87AD8"), tas(8, 22, 34, 6, "#4FD6F0"), tas(15, 22, 37, 7, "#E87AD8"),
           tas(59, 22, 31, 6, "#E87AD8"), tas(54, 22, 33, 6, "#4FD6F0"), tas(49, 22, 37, 7, "#E87AD8")]
 SHAPES += [{"c": (28.5, 3, 13), "r": (1.8, 1.5, 2.2), "p": 2.6, "paint": True, "colour": "#1E8CF0", "outside": True},

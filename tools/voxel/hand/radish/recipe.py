@@ -22,8 +22,8 @@ VOLUMES = [
     {"view": "front", "box": (24, 52, 0, 16), "span": (15, 17), "outside": True, "test": gold, "paint": "#F5C518"},   # gold arm
 ]
 SHAPES = [
-    {"c": (38.5, 20, 60.5), "r": (24.5, 19, 19.5), "p": 2.0, "paint": True, "colour": "#D81E7E"},                         # radish body
-    {"c": (38.5, 7, 57), "r": (12, 5, 8.5), "p": 2.2, "paint": True, "colour": "#FBE4EC"},                              # cream face patch
+    {"c": (38.5, 20, 60.5), "r": (24.5, 19, 19.5), "p": 2.0, "paint": True, "colour": "#D81E7E", "outside": True},                         # radish body
+    {"c": (38.5, 7, 57), "r": (12, 5, 8.5), "p": 2.2, "paint": True, "colour": "#FBE4EC", "outside": True},                              # cream face patch
     {"c": (33.5, 3, 55), "r": (2.8, 1.6, 0.7), "p": 2.5, "paint": True, "colour": "#3A1038", "outside": True},          # eye left
     {"c": (43.5, 3, 55), "r": (2.8, 1.6, 0.7), "p": 2.5, "paint": True, "colour": "#3A1038", "outside": True},          # eye right
     {"c": (38.5, 2.5, 59.5), "r": (2.4, 1.6, 0.9), "p": 2.5, "paint": True, "colour": "#8A1E5A", "outside": True},      # mouth

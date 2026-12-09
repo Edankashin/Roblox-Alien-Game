@@ -29,6 +29,8 @@ VOLUMES = [
     # head, muzzle and cheeks, eyes and nose kept from the board
     {"view": "right", "box": (20, 36, 0, 25), "span": (6, 26), "inflate": 0.6, "inflate_reach": 3, "paint": ORANGE, "keep": face},
     {"view": "front", "box": (24, 33, 5, 27), "span": (0, 12), "test": face, "paint": ORANGE, "keep": face},   # eyes, shine
+    {"view": "front", "box": (23, 33, 5, 27), "span": (0, 14), "test": cyan, "paint": "#27C6E8"},   # iris
+    {"view": "front", "box": (23, 33, 5, 27), "span": (0, 14), "test": dark, "paint": "#1A1210"},   # lids, pupils
     {"view": "front", "box": (28, 37, 2, 31), "span": (0, 14), "test": white, "paint": WHITE, "inflate": 0.4, "keep": dark},
     {"view": "right", "box": (28, 36, 0, 12), "span": (10, 22), "test": white, "paint": WHITE, "inflate": 0.6, "keep": dark},
     # torso: long and low, narrowing to the hips

@@ -24,7 +24,7 @@ VOLUMES = [
     {"view": "right", "box": (56, 61, 38, 60), "span": (8, 18), "inflate": 0.5, "paint": "#DAD2F2"},
     {"view": "right", "box": (56, 61, 38, 60), "span": (29, 39), "inflate": 0.5, "paint": "#DAD2F2"},
     {"view": "right", "box": (28, 53, 26, 62), "span": (14, 33), "inflate": 1, "inflate_reach": 5, "paint": "#2C2368", "keep": gold},   # long, low torso
-    {"view": "right", "box": (42, 60, 56, 76), "span": (25, 28), "span_to": (26, 28), "outside": True, "paint": "#C070F0", "test": blade},   # crystal blade
+    {"view": "right", "box": (47, 58, 58, 75), "span": (25, 29), "span_to": (26, 28), "along": "cols", "outside": True, "paint": "#C070F0"},   # crystal blade
     {"view": "right", "box": (42, 47, 56, 76), "span": (21, 27), "span_to": (22, 28), "along": "cols", "outside": True, "paint": "#3A2F8A"},   # tail root
     {"view": "right", "box": (30, 43, 62, 76), "span": (22, 28), "span_to": (24, 29), "outside": True, "paint": "#3A2F8A"},   # tail rises
     {"view": "right", "box": (28, 37, 58, 70), "span": (24, 28), "span_to": (23, 27), "along": "cols", "outside": True, "paint": "#4A3FA8"},   # hook end
