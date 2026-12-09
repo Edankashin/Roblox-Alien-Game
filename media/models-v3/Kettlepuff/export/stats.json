@@ -1,12 +1,12 @@
 {
  "alien": "Kettlepuff",
- "triangles": 1076,
- "quads": 538,
+ "triangles": 1312,
+ "quads": 656,
  "atlas": [
   512,
   512
  ],
- "texels_used": 173568,
+ "texels_used": 177376,
  "height_studs": 3.0,
  "cube_studs": 0.06818,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 788,
+   "triangles": 1024,
    "pivot": [
     0.0,
     0.0,

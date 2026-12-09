@@ -1365,7 +1365,7 @@
  },
  "Kettlepuff": {
   "height": 3.0,
-  "triangles": 1076,
+  "triangles": 1312,
   "parts": [
    {
     "name": "lid",
@@ -1812,14 +1812,14 @@
  },
  "Opal": {
   "height": 3.0,
-  "triangles": 3740,
+  "triangles": 3974,
   "parts": [
    {
     "name": "tentacle1",
     "pivot": [
-     1.2917,
+     1.2083,
      0.8333,
-     -0.3333
+     -0.2083
     ],
     "triangles": 52,
     "clips": [
@@ -1836,9 +1836,9 @@
    {
     "name": "tentacle2",
     "pivot": [
-     0.7292,
+     0.6458,
      0.8333,
-     -0.1667
+     -0.0417
     ],
     "triangles": 362,
     "clips": [
@@ -1855,9 +1855,9 @@
    {
     "name": "tentacle3",
     "pivot": [
-     0.1458,
+     0.0625,
      0.8333,
-     0.375
+     0.5
     ],
     "triangles": 362,
     "clips": [
@@ -1874,9 +1874,9 @@
    {
     "name": "tentacle4",
     "pivot": [
-     -0.5417,
+     -0.625,
      0.8333,
-     0.0833
+     0.2083
     ],
     "triangles": 228,
     "clips": [
@@ -1893,9 +1893,9 @@
    {
     "name": "tentacle5",
     "pivot": [
-     -1.1667,
+     -1.25,
      0.8333,
-     0.5
+     0.625
     ],
     "triangles": 128,
     "clips": [
@@ -3121,7 +3121,7 @@
  },
  "Spookum": {
   "height": 3.0,
-  "triangles": 1184,
+  "triangles": 1172,
   "parts": [
    {
     "name": "armR",

@@ -1,0 +1,162 @@
+{
+ "key": {
+  "Kettlepuff": {
+   "A": "new",
+   "B": "old"
+  },
+  "Opal": {
+   "A": "new",
+   "B": "old"
+  },
+  "Spookum": {
+   "A": "old",
+   "B": "new"
+  },
+  "Moop": {
+   "A": "new",
+   "B": "old"
+  },
+  "Lanternewt": {
+   "A": "old",
+   "B": "new"
+  },
+  "Shellberg": {
+   "A": "old",
+   "B": "new"
+  },
+  "Twiglet": {
+   "A": "new",
+   "B": "old"
+  },
+  "Zapfinch": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Kettlepuff": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has the larger cream spout with a dark brown tip like the reference; B's spout is small with a red top."
+  },
+  "Lanternewt": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has several yellow crystal bumps along the back as in the reference; B has one odd orange lump."
+  },
+  "Moop": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both are near identical in leaf, flowers, eyes and body."
+  },
+  "Opal": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has the continuous yellow ring around the bell like the reference; B's ring is broken and thin."
+  },
+  "Shellberg": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's back crystals are chunkier and closer to the reference; B's are thin and spiky."
+  },
+  "Spookum": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's wider yellow-orange hat band matches the reference band better, though A's hat is cleaner."
+  },
+  "Twiglet": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "The two renders are essentially identical."
+  },
+  "Zapfinch": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's yellow feet with cyan toes are closer to the reference than B's cyan slabs under yellow legs."
+  }
+ },
+ "judge2": {
+  "Kettlepuff": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's spout tip is a big dark brown block on a chunky cream spout like the reference, while B's is thin and partly red."
+  },
+  "Lanternewt": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's back carries a spread of yellow crystals like the reference, while B has an odd single tall spike with orange."
+  },
+  "Moop": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's white flower and face are marginally cleaner and closer to the reference."
+  },
+  "Opal": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has the continuous thin yellow ring around the bell as in the reference, while B's ring is broken and orange-speckled."
+  },
+  "Shellberg": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's back crystals are chunkier and bolder like the reference, while B's are thin spikes."
+  },
+  "Spookum": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows the yellow-orange hat band that the reference has, while A's band is mostly lost."
+  },
+  "Twiglet": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "The two models are practically identical and equally differ from the reference."
+  },
+  "Zapfinch": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both share the same body, tail fan and head; only the feet differ and neither clearly matches better."
+  }
+ },
+ "judge3": {
+  "Kettlepuff": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's cream spout with large dark-brown tip is closer to the reference spout than B's thin red-tinted spout."
+  },
+  "Lanternewt": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has several yellow glowing spikes along the back like the reference, while B has one odd orange blob with a stick."
+  },
+  "Moop": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Differences are negligible; both match the reference similarly."
+  },
+  "Opal": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A's yellow ring is a continuous band extending out past the body as in the reference, whereas B's ring is broken and dashed."
+  },
+  "Shellberg": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's chunky crystal cluster matches the reference's large crystals better than B's thin sticks."
+  },
+  "Spookum": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows a bolder yellow-orange hat band like the reference buckle band, while A's band is small and muddled."
+  },
+  "Twiglet": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "The two models are visually identical in every relevant respect."
+  },
+  "Zapfinch": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's slimmer legs with yellow and cyan toes are closer to the reference than B's thick yellow stumps with flat cyan feet."
+  }
+ }
+}

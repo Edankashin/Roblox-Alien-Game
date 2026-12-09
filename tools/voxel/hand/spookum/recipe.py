@@ -27,6 +27,9 @@ SHAPES = [
     {"c": (30, 19, 2.5), "r": (4, 4, 1.5), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},
     {"c": (33, 22, 1.5), "r": (3, 3, 1.3), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},       # bent tip
     {"c": (36, 24, 0.5), "r": (2.5, 2.5, 1.0), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},
+    {"c": (26, 15, 10.6), "r": (8.4, 7.8, 1.3), "p": 2.3, "outside": True, "paint": True, "colour": "#7A3FD0"},   # dark strip under band
+    {"c": (26, 15, 9.0), "r": (8.2, 7.6, 1.6), "p": 2.3, "outside": True, "paint": True, "colour": "#F5B52A", "colour_to": "#F0A820"},  # hatband, added over the cone base
+    {"c": (24, 8.2, 9.2), "r": (2.4, 1.6, 1.5), "p": 3.0, "outside": True, "paint": True, "colour": "#E58A1C"},     # buckle
 ]
 TAIL = [
     {"c": (23, 12, 29), "r": (9.0, 8.2, 2.2), "p": 2.0, "paint": True, "colour": PURPLE},

@@ -16,6 +16,10 @@ VOLUMES = [
     {"view": "front", "box": (12, 33, 0, 14), "span": (22, 31), "carve": False},     # spout
     {"view": "front", "box": (13, 37, 47, 59), "span": (24, 30), "carve": False},    # handle
 ]
+SPIKES = [
+    {"a": (11, 24, 30), "b": (5, 22, 17), "r": 3.4, "r_tip": 3.0, "colour": "#F2E3C4", "colour_to": "#F6E9CC", "square": True},   # thick cream spout pipe
+    {"a": (5, 22, 17), "b": (4, 22, 15), "r": 3.0, "r_tip": 3.0, "colour": "#4A2A1E", "square": True},   # dark cap
+]
 notred = lambda r, g, b: not (r > 150 and g < 90)
 FILL = [("right", 10, 38, 0, 22, "#C8262C", notred), ("left", 10, 38, 22, 44, "#C8262C", notred)]   # the turned side views painted the spout onto the flank
 FINE = 4
