@@ -259,6 +259,7 @@ local species: { [string]: Types.RigRow } = {
 	Kevin = {
 		height = 3,
 		parts = {
+			{ name = "ring", pivot = { 0, 1.5, 0 }, clips = { { kind = "wag", amp = 20, period = 6, phase = 0, axis = "y" }, { kind = "bob", amp = 0.06, period = 2.2, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
 		flourish = {

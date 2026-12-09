@@ -16,10 +16,18 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 3816,
+   "triangles": 2924,
    "pivot": [
     0.0,
     0.0,
+    0.0
+   ]
+  },
+  "ring": {
+   "triangles": 892,
+   "pivot": [
+    -0.0,
+    1.5,
     0.0
    ]
   }

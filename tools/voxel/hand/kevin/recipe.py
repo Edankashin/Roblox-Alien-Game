@@ -19,4 +19,6 @@ iris = lambda r, g, b: b > 120 and r > 80 and g < 120 and r + g + b < 560
 RELIEF = [{"view": "front", "box": (7, 25, 3, 21), "test": iris, "amount": 1}]
 FINE = 4
 # moving parts, in 32-row cells: front columns, right columns (0 = the face side), rows. The two floating orbit fragments.
-PARTS = []  # the orbit ring cannot be boxed apart from the body (only 20 and 11 cubes came free); the ring needs a RINGS-built part
+# The orbit ring cannot be boxed apart from the planet (only 20 and 11 cubes came free). It is taken as the thin structure standing
+# off the bulk; where it lies on the planet's surface it stays painted on the planet.
+PARTS = [{"name": "ring", "thin": (2, 1.5), "pivot": "centre"}]

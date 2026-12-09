@@ -1726,7 +1726,34 @@
  "Kevin": {
   "height": 3.0,
   "triangles": 3816,
-  "parts": [],
+  "parts": [
+   {
+    "name": "ring",
+    "pivot": [
+     -0.0,
+     1.5,
+     0.0
+    ],
+    "triangles": 892,
+    "clips": [
+     {
+      "kind": "wag",
+      "amp": 20,
+      "period": 6.0,
+      "phase": 0,
+      "axis": "y"
+     },
+     {
+      "kind": "bob",
+      "amp": 0.06,
+      "period": 2.2,
+      "phase": 0,
+      "axis": "y"
+     }
+    ],
+    "clips_from": "default"
+   }
+  ],
   "face": false,
   "old_names_without_part": [],
   "sockets": {
@@ -1736,12 +1763,12 @@
     -0.376
    ],
    "FX_Capture": [
-    0.05,
-    1.549,
-    -0.061
+    0.051,
+    1.55,
+    -0.062
    ],
    "FX_Work": [
-    0.05,
+    0.051,
     1.293,
     -1.552
    ]

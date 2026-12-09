@@ -15,7 +15,7 @@ Steps (one cube = one board cell, N = recipe BLOCKS_TALL rows):
    the colour of the nearest painted cube. Each side face a view sees first then takes that view's cell colour on that face alone
    (so every straight-on view repeats the board cell for cell; recipe FACES = False turns it off). Colours are quantised to recipe COLOURS tones.
 Parts: recipe PARTS cuts moving parts out of the body by boxes of cells ({"name", "front": (col0, col1), "right": (col0, col1),
-"rows": (row0, row1), "pivot": "top" | "bottom" | "centre"}); everything else is "body". export.py gives each its own mesh on its pivot."""
+"rows": (row0, row1), "pivot": "top" | "bottom" | "centre"}); everything else is "body". A part may give "thin": (opening, clear) instead of the boxes (see thin_mask). export.py gives each its own mesh on its pivot."""
 import sys, os, json, importlib
 import numpy as np
 
@@ -553,13 +553,30 @@ def build(alien):
         if m.any():
             g.parts.append(pname); g.part[m] = len(g.parts) - 1; g.pivots[pname] = "centre"
     for prt in getattr(rec, "PARTS", []):
-        (fx0, fx1), (ry0, ry1), (r0, r1) = prt["front"], prt["right"], prt["rows"]
-        m = np.zeros_like(solid)
-        m[M + fx0:M + fx1 + 1, M + ry0:M + ry1 + 1, mp.z(r1):mp.z(r0) + 1] = True
-        m &= solid
+        if "thin" in prt:
+            m = thin_mask(solid, *prt["thin"])
+        else:
+            (fx0, fx1), (ry0, ry1), (r0, r1) = prt["front"], prt["right"], prt["rows"]
+            m = np.zeros_like(solid)
+            m[M + fx0:M + fx1 + 1, M + ry0:M + ry1 + 1, mp.z(r1):mp.z(r0) + 1] = True
+            m &= solid
         if m.any():
             g.parts.append(prt["name"]); g.part[m] = len(g.parts) - 1; g.pivots[prt["name"]] = prt.get("pivot", "top")
     return g, mp
+
+
+def thin_mask(solid, opening=2, clear=1.5):
+    """The thin structure that stands off the bulk (Kevin's orbit ring, which no box can cut from the planet): the bulk is the
+    largest piece left after `opening` rounds of morphological opening; the part is every cube farther than `clear` cubes from it,
+    as one mask. Where the thin thing lies on the bulk's surface it stays with the bulk. PARTS: {"name", "thin": (opening, clear)}."""
+    from scipy import ndimage as ndi
+    S = np.ones((3, 3, 3), bool)
+    core = ndi.binary_opening(solid, structure=S, iterations=opening)
+    lab, n = ndi.label(core)
+    if n == 0:
+        return np.zeros_like(solid)
+    core = lab == 1 + int(np.argmax(np.bincount(lab.ravel())[1:]))
+    return solid & (ndi.distance_transform_edt(~core) > clear)
 
 
 def main(alien):
