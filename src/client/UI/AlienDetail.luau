@@ -49,6 +49,7 @@ local releaseRig: (() -> ())? = nil
 local renderConn: RBXScriptConnection? = nil
 local moveConn: RBXScriptConnection? = nil
 local tagPlate: Frame? = nil
+local plinthPlate: Frame? = nil -- the block behind the model: tinted by the species' tier, as the Index's featured card does
 local nameLabel: TextLabel? = nil
 local flavourLabel: TextLabel? = nil
 local factsLabel: TextLabel? = nil
@@ -108,6 +109,12 @@ local function show(info: Info)
 		releaseRig = RigAnimator.Attach(model, info.id, { always = true })
 	end
 	applyAngle()
+	if plinthPlate then
+		-- The Index's plinth look (FeaturedCard.Fill): the tier colour's lighter tone with the tier colour as its ink.
+		local tierColor = Builder.tierColor(info.tier)
+		Builder.setBlockInk(plinthPlate, tierColor)
+		Builder.setBlockColor(plinthPlate, Builder.lighter(tierColor, Panels.Featured.PlinthTint))
+	end
 	if tagPlate then
 		Builder.setBlockColor(tagPlate, Builder.tierColor(info.tier))
 		local label = tagPlate:FindFirstChild("Text")
@@ -219,6 +226,7 @@ local function build()
 		size = UDim2.fromScale(L.View.W, L.View.H),
 		zIndex = top,
 	})
+	plinthPlate = plinth
 	local host = Builder.frame({
 		parent = plinth,
 		name = "Picture",

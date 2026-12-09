@@ -774,15 +774,15 @@
    ],
    "priority": "P3",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "src/client/UI/AlienDetail.luau"
    ],
    "acceptance": "Viewport background matches the Index plinth in a screenshot.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "Use the Index's plinth builder."
+   "next_action": "2026-12-09: code done. The detail view's plinth was already the Index's block but never took the tier colour, so it stayed Common grey; it now gets the tier's lighter tone and ink on every species shown, as FeaturedCard.Fill does. Analysis clean. Left: the screenshot beside the Index card in Studio (flag AlienDetail on)."
   },
   {
    "id": "T-QA-014",
