@@ -1,22 +1,22 @@
 {
  "alien": "Shellberg",
- "triangles": 842,
- "quads": 421,
+ "triangles": 1122,
+ "quads": 561,
  "atlas": [
   512,
   512
  ],
- "texels_used": 154432,
+ "texels_used": 160096,
  "height_studs": 3.0,
- "cube_studs": 0.08333,
+ "cube_studs": 0.08108,
  "size_studs": [
-  2.833,
+  2.757,
   3.0,
-  4.333
+  4.216
  ],
  "parts": {
   "Body": {
-   "triangles": 678,
+   "triangles": 958,
    "pivot": [
     0.0,
     0.0,
@@ -26,17 +26,17 @@
   "footR": {
    "triangles": 56,
    "pivot": [
-    0.875,
-    0.4167,
-    0.6667
+    0.8514,
+    0.4054,
+    0.6486
    ]
   },
   "footL": {
    "triangles": 108,
    "pivot": [
-    -0.9583,
-    0.4167,
-    0.6667
+    -0.9324,
+    0.4054,
+    0.6486
    ]
   }
  }

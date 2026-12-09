@@ -24,6 +24,13 @@ VOLUMES = [
     {"view": "right", "box": (4, 13, 36, 46), "span": (22, 29), "outside": True},        # diagonal shard
     {"view": "right", "box": (10, 16, 43, 50), "span": (25, 31), "outside": True},       # rear shard
 ]
+SPIKES = [
+    {"a": (11, 23, 12), "b": (9, 22, 1), "r": 2.4, "r_tip": 0.8, "square": True, "colour": "#3fc4ff", "colour_to": "#b8ecff"},
+    {"a": (22, 30, 12), "b": (23, 31, 0), "r": 2.4, "r_tip": 0.8, "square": True, "colour": "#3fc4ff", "colour_to": "#c8f0ff"},
+    {"a": (9, 36, 12), "b": (7, 35, 2), "r": 2.4, "r_tip": 0.8, "square": True, "colour": "#4fc8ff", "colour_to": "#b8ecff"},
+    {"a": (21, 41, 12), "b": (24, 42, 3), "r": 2.4, "r_tip": 0.8, "square": True, "colour": "#4fc8ff", "colour_to": "#d0f2ff"},
+    {"a": (13, 46, 13), "b": (12, 48, 5), "r": 2.2, "r_tip": 0.8, "square": True, "colour": "#5fd0ff", "colour_to": "#d8f4ff"},
+]
 CRUMBS = 8
 # moving parts, in 36-row cells: front columns, right columns (0 = the face side), rows
 PARTS = [

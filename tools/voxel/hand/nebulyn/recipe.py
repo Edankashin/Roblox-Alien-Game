@@ -21,7 +21,7 @@ SHAPES = [
     {"c": (23, 14, 22), "r": (4, 6, 6), "p": 2.2},        # left bump
     {"c": (33, 26, 30), "r": (7, 8, 6), "p": 2.2},        # lower bump
 ]
-RINGS = [{"c": (28.5, 23.5, 25), "r": (27.5, 13), "tilt": 18, "dip": 18, "t": 1.25, "colour": "#F25CF0"}]
+RINGS = [{"c": (28.5, 23.5, 24), "r": (27.5, 16), "tilt": 20, "dip": 22, "t": 1.5, "colour": "#F25CF0"}]
 RELIEF = [
     {"view": "front", "box": (18, 28, 20, 40), "test": lambda r, g, b: r > 200 and g > 150 and b < 140, "amount": 1},   # eyes
     {"view": "front", "box": (8, 20, 26, 36), "test": lambda r, g, b: b > 215 and g > 190, "amount": 1},                # star

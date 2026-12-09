@@ -1,0 +1,124 @@
+{
+ "key": {
+  "Chipmole": {
+   "A": "old",
+   "B": "new"
+  },
+  "Nebulyn": {
+   "A": "new",
+   "B": "old"
+  },
+  "Otis": {
+   "A": "old",
+   "B": "new"
+  },
+  "Shellberg": {
+   "A": "new",
+   "B": "old"
+  },
+  "Gloomoth": {
+   "A": "new",
+   "B": "old"
+  },
+  "Yuki": {
+   "A": "new",
+   "B": "old"
+  }
+ },
+ "judge1": {
+  "Chipmole": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has the bulky rounded brown back mass like the reference, while B adds a stray tail-like wing and spikes the reference lacks."
+  },
+  "Gloomoth": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows fuller layered feathery chest and body fluff in purple and white, closer to the reference."
+  },
+  "Nebulyn": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both share the same body, eyes and pink ring; differences are trivial."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's backpack has detailed boxy orange parts and a cyan antenna like the reference, while B's is a plain yellow blob."
+  },
+  "Shellberg": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has more tall separate crystal spikes on the back like the reference."
+  },
+  "Yuki": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A keeps the red tail tips, red pattern markings and gold bells of the reference, while B is mostly plain white with faded tails."
+  }
+ },
+ "judge2": {
+  "Chipmole": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A keeps the dark brown mane compact on the back like the reference, while B adds stray spikes and a tail-like flap the reference lacks."
+  },
+  "Gloomoth": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the fluffier layered white and purple chest and body plumage that the reference shows."
+  },
+  "Nebulyn": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's ring is bolder and wider around the body as in the reference, while B's is smaller and thinner."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's backpack is more detailed and boxy with cyan lights, while B's is a big plain yellow slab."
+  },
+  "Shellberg": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has taller crystal spikes on the shell closer to the reference, while B's crystals are shorter and blobbier."
+  },
+  "Yuki": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has the red body markings, bigger gold bells and solid red tail tips of the reference, while B is plainer white with faded tails."
+  }
+ },
+ "judge3": {
+  "Chipmole": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A keeps the rounded shaggy brown body mass like the reference, while B adds a stray tail-like protrusion and sparse spikes the reference lacks."
+  },
+  "Gloomoth": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a fuller layered feather ruff and purple fluff on chest and body closer to the reference."
+  },
+  "Nebulyn": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has a thicker, more continuous pink ring wrapping the body as in the reference, while B's ring is thinner and broken."
+  },
+  "Otis": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's backpack is detailed and boxy like the reference, while B's is a smooth yellow slab; the rest is near identical."
+  },
+  "Shellberg": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has more and taller crystal spikes on the shell, closer to the reference crystal cluster."
+  },
+  "Yuki": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has bolder red tail tips, red patterning and a larger yellow collar like the reference, while B's tails fade to white and its markings are sparse."
+  }
+ }
+}

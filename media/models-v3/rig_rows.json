@@ -1670,16 +1670,16 @@
  },
  "Nebulyn": {
   "height": 3.0,
-  "triangles": 1244,
+  "triangles": 1704,
   "parts": [
    {
     "name": "ringR",
     "pivot": [
      1.5,
-     0.6667,
-     0.0833
+     0.5833,
+     0.0
     ],
-    "triangles": 158,
+    "triangles": 260,
     "clips": [
      {
       "kind": "bob",
@@ -1695,10 +1695,10 @@
     "name": "ringL",
     "pivot": [
      -1.7083,
-     1.4167,
-     0.0833
+     1.375,
+     0.0
     ],
-    "triangles": 144,
+    "triangles": 198,
     "clips": [
      {
       "kind": "bob",
@@ -1715,7 +1715,7 @@
     "pivot": [
      -0.4583,
      2.75,
-     0.0
+     -0.0833
     ],
     "triangles": 60,
     "clips": [
@@ -2507,14 +2507,14 @@
  },
  "Shellberg": {
   "height": 3.0,
-  "triangles": 842,
+  "triangles": 1122,
   "parts": [
    {
     "name": "footR",
     "pivot": [
-     0.875,
-     0.4167,
-     0.6667
+     0.8514,
+     0.4054,
+     0.6486
     ],
     "triangles": 56,
     "clips": [
@@ -2531,9 +2531,9 @@
    {
     "name": "footL",
     "pivot": [
-     -0.9583,
-     0.4167,
-     0.6667
+     -0.9324,
+     0.4054,
+     0.6486
     ],
     "triangles": 108,
     "clips": [
@@ -3591,8 +3591,104 @@
  },
  "Yuki": {
   "height": 3.0,
-  "triangles": 3938,
-  "parts": [],
+  "triangles": 3990,
+  "parts": [
+   {
+    "name": "legFR",
+    "pivot": [
+     0.3214,
+     0.5357,
+     -1.125
+    ],
+    "triangles": 84,
+    "clips": [
+     {
+      "kind": "sway",
+      "amp": 8,
+      "period": 1.6,
+      "phase": 0,
+      "axis": "x"
+     }
+    ],
+    "clips_from": "default"
+   },
+   {
+    "name": "legFL",
+    "pivot": [
+     -0.4286,
+     0.5357,
+     -1.125
+    ],
+    "triangles": 98,
+    "clips": [
+     {
+      "kind": "sway",
+      "amp": 8,
+      "period": 1.6,
+      "phase": 0.5,
+      "axis": "x"
+     }
+    ],
+    "clips_from": "default"
+   },
+   {
+    "name": "legBR",
+    "pivot": [
+     0.3214,
+     0.5357,
+     0.2679
+    ],
+    "triangles": 90,
+    "clips": [
+     {
+      "kind": "sway",
+      "amp": 8,
+      "period": 1.6,
+      "phase": 0,
+      "axis": "x"
+     }
+    ],
+    "clips_from": "default"
+   },
+   {
+    "name": "legBL",
+    "pivot": [
+     -0.4286,
+     0.5357,
+     0.2679
+    ],
+    "triangles": 106,
+    "clips": [
+     {
+      "kind": "sway",
+      "amp": 8,
+      "period": 1.6,
+      "phase": 0.5,
+      "axis": "x"
+     }
+    ],
+    "clips_from": "default"
+   },
+   {
+    "name": "tails",
+    "pivot": [
+     -0.0,
+     0.4286,
+     1.6071
+    ],
+    "triangles": 1730,
+    "clips": [
+     {
+      "kind": "wag",
+      "amp": 14,
+      "period": 2.4,
+      "phase": 0,
+      "axis": "y"
+     }
+    ],
+    "clips_from": "default"
+   }
+  ],
   "face": false,
   "old_names_without_part": []
  },

@@ -1,7 +1,7 @@
 # Rig parts on the hullpaint models
 
 Staging only; written by `tools/voxel/hand/rigrows.py`.
-46 aliens, 158 moving parts; without any: Kevin, Levi, Yuki.
+46 aliens, 163 moving parts; without any: Kevin, Levi.
 
 
 | Alien | Height | Moving parts | Old-row names with no part |
@@ -50,5 +50,5 @@ Staging only; written by `tools/voxel/hand/rigrows.py`.
 | Toastoad | 3.0 | legFR, legFL, legBR, legBL | belly, bumpL, bumpR, pebbleR, stoneL |
 | Twiglet | 3.0 | antennaR, antennaL, legFR, legFL, legBR, legBL, tail | antenna, hat, twig |
 | Wisplet | 3.0 | floatR, floatL, tipR | glass, halo, tongueL |
-| Yuki | 3.0 | none | no old row |
+| Yuki | 3.0 | legFR, legFL, legBR, legBL, tails | no old row |
 | Zapfinch | 3.0 | legR, legL, wingR, wingL, tail | arc, bolts, crestL, crestR |

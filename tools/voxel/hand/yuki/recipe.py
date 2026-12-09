@@ -6,7 +6,7 @@ CHUNK = 2
 CRUMBS = 6
 CALM = 14
 SMOOTH = 1
-COLOURS = 160  # 72 merged small accents (moss went yellow, highlights vanished)
+COLOURS = 160
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
@@ -26,10 +26,16 @@ def v(box, span, inflate, paint=WHITE, mix=0.35, view="right"):
 
 VOLUMES = [
     v((26, 42, 15, 51), (25, 41), 1),          # body
+    v((40, 55, 15, 29), (23, 31), 0.5),        # legs
+    v((40, 55, 15, 29), (37, 45), 0.5),
+    v((40, 55, 42, 56), (23, 31), 0.5),
+    v((40, 55, 42, 56), (37, 45), 0.5),
+    v((51, 55, 15, 29), (23, 31), 0, RED, 0),  # feet
+    v((51, 55, 15, 29), (37, 45), 0, RED, 0),
+    v((51, 55, 42, 56), (23, 31), 0, RED, 0),
+    v((51, 55, 42, 56), (37, 45), 0, RED, 0),
 ]
 SHAPES = []
-
-SPIKES = []
 
 
 def blob(c, r, colour=WHITE, p=2.6):
@@ -38,16 +44,14 @@ def blob(c, r, colour=WHITE, p=2.6):
 
 # head: skull, muzzle, cheek fluff, neck (the board's white head is missing from its outlines)
 blob((33, 18, 17), (9, 8, 7))
-blob((33, 6, 22.5), (3, 7, 2.6))
+blob((33, 4.5, 22.5), (3, 8.5, 2.6))
 blob((33, 17, 25), (11, 7, 3.5))
 blob((33, 23, 31), (8, 7.5, 7))
 blob((33, 0.8, 21.5), (1.6, 1.2, 1.6), "#2A1C24")
-for ex in (25, 41):
-    sd = 1 if ex > 33 else -1
-    SPIKES.append({"a": (ex - sd * 1, 21, 16), "b": (ex + sd * 1, 21, 6), "r": 5.6, "r_tip": 3.6, "colour": WHITE})
-    SPIKES.append({"a": (ex + sd * 1, 21, 6), "b": (ex + sd * 2, 21, 0), "r": 3.4, "r_tip": 0.6, "colour": RED})
-blob((24, 24, 9), (2, 1.6, 3.5), "#F2A0B0", p=2.4)
-blob((42, 24, 9), (2, 1.6, 3.5), "#F2A0B0", p=2.4)
+blob((25, 21, 7), (3.2, 2.8, 6), p=2.4)      # ears
+blob((41, 21, 7), (3.2, 2.8, 6), p=2.4)
+blob((24, 21.5, 3), (2.4, 2.2, 3), RED, p=2.4)
+blob((42, 21.5, 3), (2.4, 2.2, 3), RED, p=2.4)
 
 
 def tail(pts, r0, r1, red_from=3):
@@ -62,46 +66,61 @@ def line(a, b, k):
     return [tuple(a[j] + (b[j] - a[j]) * i / (k - 1) for j in range(3)) for i in range(k)]
 
 
-BASE = (33, 50, 32)
-TIPS = [(20, 62, 3), (46, 62, 3), (33, 72, 4), (11, 76, 12), (55, 76, 12), (33, 84, 14), (5, 80, 28), (61, 80, 28), (33, 89, 42)]
+R = (33, 53, 30)
 
 
-def lerp(a, b, t):
-    return tuple(a[j] + (b[j] - a[j]) * t for j in range(3))
+def bez(a, c, b, k):
+    out = []
+    for i in range(k):
+        t = i / (k - 1)
+        out.append(tuple((1 - t) ** 2 * a[j] + 2 * t * (1 - t) * c[j] + t * t * b[j] for j in range(3)))
+    return out
 
 
-for tip in TIPS:
-    base = (BASE[0] + (tip[0] - 33) * 0.4, BASE[1] + (tip[1] - 66) * 0.15, BASE[2] + (tip[2] - 20) * 0.18)
-    k = lerp(base, tip, 0.5)
-    knee = (k[0], min(k[1] + 5, 92), min(k[2] + 3, 50))
-    mid = lerp(knee, tip, 0.3)
-    SPIKES.append({"a": base, "b": knee, "r": 3.2, "r_tip": 3.8, "colour": WHITE})
-    SPIKES.append({"a": knee, "b": mid, "r": 3.7, "r_tip": 3.4, "colour": WHITE})
-    SPIKES.append({"a": mid, "b": tip, "r": 3.6, "r_tip": 1.8, "colour": WHITE, "colour_to": RED})
-    side = 1 if tip[0] >= 33 else -1
-    if tip[0] == 33:
-        side = 1
-    blob((knee[0] + side * 3.8, knee[1], knee[2]), (1.2, 2.4, 2.4), RED, p=2.4)
-    blob((knee[0] + side * 4.4, knee[1], knee[2]), (0.8, 1.2, 1.2), WHITE, p=2.4)
-for lx in (27, 39):
-    SPIKES.append({"a": (lx, 24, 39), "b": (lx, 24, 52), "r": 3.4, "r_tip": 2.7, "colour": WHITE})
-    SPIKES.append({"a": (lx, 47, 37), "b": (lx, 48, 52), "r": 4.2, "r_tip": 2.8, "colour": WHITE})
-    SPIKES.append({"a": (lx, 24, 52), "b": (lx, 21.5, 54), "r": 3.1, "r_tip": 3.0, "colour": RED})
-    SPIKES.append({"a": (lx, 48, 52), "b": (lx, 45.5, 54), "r": 3.1, "r_tip": 3.0, "colour": RED})
+def mirror(p):
+    return (66 - p[0], p[1], p[2])
+
+
+for end, ctrl in [((33, 62, 3), (33, 52, 16)), ((20, 66, 4), (26, 54, 16)), ((6, 68, 14), (16, 54, 22)),
+                  ((3, 68, 34), (12, 56, 36))]:
+    tail(bez(R, ctrl, end, 9), 4.6, 2.6, 6)
+    if end[0] != 33:
+        tail(bez(R, mirror(ctrl), mirror(end), 9), 4.6, 2.6, 6)
+tail(bez(R, (33, 66, 24), (33, 88, 8), 9), 4.6, 2.6, 6)
+tail(bez(R, (33, 74, 40), (33, 88, 46), 9), 4.6, 2.6, 6)
 STAMP = [("front", 8, 27, 24, 44, face)]
 GOLD = "#F2B91E"
 RINGS = [{"c": (33, 22, 33), "r": (8.5, 7.5), "tilt": 0, "dip": 25, "t": 1.4, "colour": RED}]
-blob((33, 15, 38), (3.2, 2.8, 3.2), GOLD, p=2.4)       # bell on the collar
+blob((33, 15, 38), (3, 2.6, 3), GOLD, p=2.4)       # bell on the collar
 blob((26, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
 blob((40, 17, 36), (2.2, 2, 2.2), GOLD, p=2.4)
-blob((22, 22, 21), (1.8, 1.8, 2.4), GOLD, p=2.4)   # bell earrings
-blob((44, 22, 21), (1.8, 1.8, 2.4), GOLD, p=2.4)
+blob((33, 13, 42), (3.6, 3, 3.6), GOLD, p=2.4)    # big hanging bell
+blob((27, 15, 41), (2.4, 2.2, 2.4), GOLD, p=2.4)   # bead gold
+blob((39, 15, 41), (2.4, 2.2, 2.4), GOLD, p=2.4)
+blob((22, 22, 25), (2.2, 2.2, 2.6), GOLD, p=2.4)   # dangling bell under the ear
+blob((44, 22, 25), (2.2, 2.2, 2.6), GOLD, p=2.4)
+blob((22, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)   # bell earrings
+blob((44, 22, 21), (1.8, 1.8, 2.2), GOLD, p=2.4)
 def ghost(r, g, b):
     return not (r > 225 and g > 215 and b > 215) and not (r > 170 and g < 90 and b < 100) and not (r > 200 and g > 150 and b < 120)
 
 
-FILL = [("right", 26, 46, 14, 52, WHITE, ghost), ("front", 26, 46, 8, 58, WHITE, ghost)]
+FILL = [("right", 26, 55, 14, 56, WHITE, ghost), ("front", 26, 55, 8, 58, WHITE, ghost),
+        ("right", 51, 55, 14, 56, RED, lambda r, g, b: True), ("front", 51, 55, 22, 46, RED, lambda r, g, b: True)]
 FINE = 4
 PAINT = False
 CALM = 0
-SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks
+# moving parts: front columns (viewer's left = alien's right), right columns (0 = face side), rows
+PARTS = [
+    {"name": "legFR", "front": (20, 33), "right": (10, 34), "rows": (46, 58), "pivot": "top"},
+    {"name": "legFL", "front": (34, 48), "right": (10, 34), "rows": (46, 58), "pivot": "top"},
+    {"name": "legBR", "front": (20, 33), "right": (40, 60), "rows": (46, 58), "pivot": "top"},
+    {"name": "legBL", "front": (34, 48), "right": (40, 60), "rows": (46, 58), "pivot": "top"},
+    {"name": "tails", "front": (0, 70), "right": (56, 91), "rows": (0, 50), "pivot": "bottom"},
+]
+
+for end, ctrl in [((33, 62, 3), (33, 52, 16)), ((20, 66, 4), (26, 54, 16)), ((3, 68, 34), (12, 56, 36))]:
+    m = bez(R, ctrl, end, 9)[4]
+    for c in (m, mirror(m)) if end[0] != 33 else (m,):
+        SHAPES.append({"c": c, "r": (2.8, 2.8, 2.8), "p": 2.4, "paint": True, "colour": RED, "outside": True})
+        SHAPES.append({"c": c, "r": (1.4, 1.4, 1.4), "p": 2.4, "paint": True, "colour": WHITE, "outside": True})
