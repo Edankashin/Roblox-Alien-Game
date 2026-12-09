@@ -1,0 +1,27 @@
+{
+ "alien": "Kenshi",
+ "triangles": 2870,
+ "quads": 1435,
+ "atlas": [
+  512,
+  512
+ ],
+ "texels_used": 44640,
+ "height_studs": 3.0,
+ "cube_studs": 0.03571,
+ "size_studs": [
+  3.643,
+  3.0,
+  3.857
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 2870,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

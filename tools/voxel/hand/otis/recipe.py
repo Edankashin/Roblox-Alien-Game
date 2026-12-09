@@ -22,8 +22,9 @@ def tent(box, span, span_to=None):
     p["test"] = pink
     return [d, p]
 VOLUMES = []
-VOLUMES += tent((33, 51, 14, 48), (0, 27))
-VOLUMES += tent((33, 51, 14, 48), (20, 48))
+VOLUMES += tent((36, 51, 14, 30), (6, 22), (0, 15))
+VOLUMES += tent((36, 51, 31, 48), (6, 22), (0, 15))
+VOLUMES += tent((36, 51, 14, 48), (20, 38), (30, 48))
 VOLUMES += tent((32, 51, 0, 13), (12, 30))
 VOLUMES += tent((32, 51, 49, 62), (18, 40))
 VOLUMES += [
@@ -34,4 +35,4 @@ VOLUMES += [
     {"view": "front", "box": (0, 17, 52, 56), "span": (40, 44), "outside": True},                # antenna
 ]
 SHAPES = [{"c": (31, 22, 36), "r": (15, 13, 6), "p": 2.4, "paint": True, "colour": PU}]          # mantle under the helmet
-STAMP = [("front", 0, 37, 0, 62, lambda r, g, b: True)]
+STAMP = [("front", 0, 31, 0, 62, lambda r, g, b: True), ("front", 32, 37, 25, 38, lambda r, g, b: r + g + b > 250)]
