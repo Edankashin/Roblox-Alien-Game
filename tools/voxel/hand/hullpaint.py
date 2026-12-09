@@ -48,13 +48,21 @@ def main_runs(row, limb=0.4):
 
 class Maps:
     """the four board cell maps laid into grid coordinates: occ[view][col, z], col[view][col, z, 3]; and the view column of a cube"""
-    def __init__(self, alien, n, pixels=(), clear=(), two_scale=0):
+    def __init__(self, alien, n, pixels=(), clear=(), two_scale=0, fill=()):
         ms = score._measure()
         self.cells = {v: ms["cells"](alien, v, n) for v in VIEWS}
         for (v, r, k, hx) in pixels:  # hand corrections to the board cells: (view, row, col, "#RRGGBB" or None to empty the cell)
             self.cells[v][0][r, k] = hx is not None
             if hx:
                 self.cells[v][1][r, k] = [int(hx[i:i + 2], 16) for i in (1, 3, 5)]
+        for it in fill:  # recolour occupied cells in a box: (view, r0, r1, c0, c1, "#RRGGBB"[, test]) -- for a view that painted the wrong thing there
+            v, r0, r1, c0, c1, hx = it[:6]
+            o, c = self.cells[v]
+            rgbv = [int(hx[i:i + 2], 16) for i in (1, 3, 5)]
+            for r in range(max(0, r0), min(o.shape[0] - 1, r1) + 1):
+                for k in range(max(0, c0), min(o.shape[1] - 1, c1) + 1):
+                    if o[r, k] and (len(it) < 7 or it[6](*c[r, k])):
+                        c[r, k] = rgbv
         for (v, r0, r1, c0, c1) in clear:  # boxes of board cells that are not the creature (ground glare between the feet)
             self.cells[v][0][r0:r1 + 1, c0:c1 + 1] = False
         if two_scale:  # a big block (2x2 cells) whose cells are nearly one colour becomes one flat colour: chunky blocks, no speckle; detail stays fine
@@ -97,7 +105,7 @@ class Maps:
 def build(alien):
     rec = importlib.import_module(alien.lower() + ".recipe")
     n = rec.BLOCKS_TALL
-    mp = Maps(alien, n, getattr(rec, "PIXELS", ()), getattr(rec, "CLEAR", ()), getattr(rec, "TWO_SCALE", 0))
+    mp = Maps(alien, n, getattr(rec, "PIXELS", ()), getattr(rec, "CLEAR", ()), getattr(rec, "TWO_SCALE", 0), getattr(rec, "FILL", ()))
     nx, ny, nz = mp.nx, mp.ny, mp.nz
     X, Y, Z = np.meshgrid(np.arange(nx), np.arange(ny), np.arange(nz), indexing="ij")
     solid = np.zeros((nx, ny, nz), bool)
@@ -149,12 +157,30 @@ def build(alien):
     for vol in getattr(rec, "VOLUMES", []):
         view, (r0, r1, c0, c1), (d0, d1), test = vol["view"], vol["box"], vol["span"], vol.get("test")
         o, c = mp.cells[view]
+        infl = vol.get("inflate", 0)  # 0 = a slab of the full span everywhere; 1 = pillowed: full span in the middle of the part, thinning to one cube at its outline (tails, ears, limbs, torsos taper by themselves)
+        if infl:
+            from scipy import ndimage
+            reg = np.zeros(o.shape, bool)
+            ra, rb, ca, cb = max(0, r0), min(n - 1, r1) + 1, max(0, c0), min(o.shape[1] - 1, c1) + 1
+            reg[ra:rb, ca:cb] = o[ra:rb, ca:cb]
+            if test:
+                for r in range(ra, rb):
+                    for kk in range(ca, cb):
+                        reg[r, kk] = reg[r, kk] and bool(test(*c[r, kk]))
+            dist = ndimage.distance_transform_edt(np.pad(reg, 1))[1:-1, 1:-1]
+            dmax = max(1.0, min(float(dist.max()), vol.get("inflate_reach", 1e9)))
         for r in range(max(0, r0), min(n - 1, r1) + 1):
             for kk in range(max(0, c0), min(o.shape[1] - 1, c1) + 1):
                 if not o[r, kk] or (test and not test(*c[r, kk])):
                     continue
                 col, z = mp.start[view] + kk, mp.z(r)
-                for dd in range(d0, d1 + 1):  # span is in cells of the view at right angles (right-view columns for front/back, front-view columns for right/left)
+                e0, e1 = d0, d1
+                if infl:
+                    t = min(1.0, dist[r, kk] / dmax)
+                    frac = (1 - infl) + infl * np.sqrt(max(0.0, 1 - (1 - t) ** 2))
+                    half = max(0.5, frac * (d1 - d0 + 1) / 2.0); mid = (d0 + d1 + 1) / 2.0
+                    e0, e1 = int(round(mid - half)), int(round(mid + half)) - 1
+                for dd in range(e0, e1 + 1):  # span is in cells of the view at right angles (right-view columns for front/back, front-view columns for right/left)
                     q = (col, M + dd, z) if view == "front" else (nx - 1 - col, M + dd, z) if view == "back" else (M + dd, col, z) if view == "right" else (M + dd, ny - 1 - col, z)
                     if 0 <= q[0] < nx and 0 <= q[1] < ny and (allowed[q] or vol.get("outside")):
                         solid[q] = True

@@ -1,10 +1,20 @@
-"""Kettlepuff recipe for hullpaint.py: first pass from batch.py (outline, big-block body, cell colours; no relief or volumes yet).
-Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 44 rows (pitch guess [(40, 0.109, 21.8), (44, 0.102, 19.8)])."""
+"""Kettlepuff recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 44 rows.
+A round pot (the base keeps it) with a spout on the alien's right and a handle on its left, both thin: volumes from the front view.
+The board's side views are turned a little and show the spout as if it pointed forward; the front view is followed."""
 BLOCKS_TALL = 44
-ROUND = 2.8
+ROUND = 3.0
 CHUNK = 2
 SMOOTH = 1
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
+TRIM = [("front", 12, 33, 0, 12), ("front", 13, 37, 49, 59), ("right", 12, 37, 0, 9)]
+CLEAR = [("front", 18, 30, 49, 54), ("back", 18, 30, 5, 10),     # the hole in the handle
+         ("front", 41, 43, 23, 37), ("back", 41, 43, 22, 38), ("right", 41, 43, 21, 32), ("left", 41, 43, 12, 24)]   # ground shadow between the feet
+VOLUMES = [
+    {"view": "front", "box": (12, 33, 0, 14), "span": (22, 31), "carve": False},     # spout
+    {"view": "front", "box": (13, 37, 47, 59), "span": (24, 30), "carve": False},    # handle
+]
+notred = lambda r, g, b: not (r > 150 and g < 90)
+FILL = [("right", 10, 38, 0, 22, "#C8262C", notred), ("left", 10, 38, 22, 44, "#C8262C", notred)]   # the turned side views painted the spout onto the flank

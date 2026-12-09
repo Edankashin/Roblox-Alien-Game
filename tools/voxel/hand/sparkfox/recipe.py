@@ -1,10 +1,20 @@
-"""Sparkfox recipe for hullpaint.py: first pass from batch.py (outline, big-block body, cell colours; no relief or volumes yet).
-Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 60 rows (pitch guess [(8, 0.226, 190.5), (32, 0.226, 47.6)])."""
+"""Sparkfox recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 60 rows.
+A fox made of parts: head, two big ears, torso, four legs, a fire tail. The base is trimmed and each part is a volume."""
 BLOCKS_TALL = 60
-ROUND = 2.8
 CHUNK = 2
 SMOOTH = 1
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
+TRIM = [("front", 0, 59, 0, 33), ("right", 0, 59, 0, 52)]
+VOLUMES = [
+    {"view": "front", "box": (0, 17, 0, 33), "span": (5, 26), "inflate": 0.6},        # ears: the side outline gives lean and depth
+    {"view": "right", "box": (18, 34, 0, 25), "span": (6, 26), "inflate": 0.6, "inflate_reach": 4},       # head
+    {"view": "right", "box": (34, 50, 7, 28), "span": (10, 23), "inflate": 0.7},      # torso, narrower than the head
+    {"view": "right", "box": (19, 50, 26, 52), "span": (14, 31), "inflate": 1},     # tail: a round plume
+    {"view": "right", "box": (51, 59, 12, 22), "span": (8, 14)},      # front legs
+    {"view": "right", "box": (51, 59, 12, 22), "span": (17, 24)},
+    {"view": "right", "box": (51, 59, 23, 34), "span": (8, 14)},      # back legs
+    {"view": "right", "box": (51, 59, 23, 34), "span": (17, 24)},
+]

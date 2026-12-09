@@ -1,10 +1,23 @@
-"""Panpipe recipe for hullpaint.py: first pass from batch.py (outline, big-block body, cell colours; no relief or volumes yet).
-Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 34 rows (pitch guess [(40, 0.129, 17.3), (24, 0.122, 28.8)])."""
+"""Panpipe recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 34 rows.
+A goat made of parts: base trimmed, every part its own volume (head, pipes, horns, torso, legs, tail, hanging charm bar)."""
 BLOCKS_TALL = 34
-ROUND = 2.8
-CHUNK = 2
-SMOOTH = 1
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
+TRIM = [("front", 0, 33, 0, 27), ("right", 0, 33, 0, 41)]
+CLEAR = [("right", 29, 33, 21, 30)]
+VOLUMES = [
+    {"view": "right", "box": (15, 23, 0, 17), "span": (8, 19)},      # head
+    {"view": "right", "box": (17, 28, 0, 6), "span": (7, 20)},       # reed pipes under the chin
+    {"view": "front", "box": (3, 19, 0, 9), "span": (9, 17)},        # left horn
+    {"view": "front", "box": (3, 19, 18, 27), "span": (9, 17)},      # right horn
+    {"view": "right", "box": (19, 28, 9, 36), "span": (5, 22)},      # torso
+    {"view": "right", "box": (13, 22, 32, 41), "span": (11, 15)},    # tail
+    {"view": "right", "box": (24, 33, 12, 20), "span": (5, 10)},     # front legs
+    {"view": "right", "box": (24, 33, 12, 20), "span": (17, 22)},
+    {"view": "right", "box": (24, 33, 30, 38), "span": (5, 10)},     # back legs
+    {"view": "right", "box": (24, 33, 30, 38), "span": (17, 22)},
+    {"view": "right", "box": (0, 14, 18, 38), "span": (12, 15)},     # charm bar (one arm), post and charms: thin in width
+    {"view": "front", "box": (0, 14, 0, 27), "span": (27, 29)},      # the other arm of the cross, thin in depth
+]

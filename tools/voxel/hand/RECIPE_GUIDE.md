@@ -30,6 +30,10 @@ creature is how wide or how deep. Colours come from the board by themselves.
    ]
    SHAPES = [{"c": (front_col, right_col, row), "r": (rx, ry, rz), "p": 2.3}]   # a rounded solid: p 2 = ellipsoid, 4 and up = box
    ```
+   A volume is a slab: the same width over its whole box. Add `"inflate": 1` to pillow it: full width in the middle of the part,
+   thinning to one cube at the part's outline, so a tail, an ear, a leg or a torso rounds and tapers by itself (0.5 = half
+   way between slab and pillow). `"inflate_reach": 3` reaches full width 3 cells in from the outline (a flatter pillow).
+   Use inflate on organic parts; leave it off for things the board draws as boxes.
    Everything is cut to the four outlines afterwards, so a volume may be generous; the outlines carve the exact form.
    A mixed case is fine: keep the base for a round body (TRIM only the rows or columns of the limbs) and add volumes.
 
@@ -47,10 +51,14 @@ creature is how wide or how deep. Colours come from the board by themselves.
 - A slab between the legs or under the belly: the board drew ground shadow there. `CLEAR = [(view, r0, r1, c0, c1)]` empties cells.
 - Thin parts (antennae, whiskers) vanish with `CHUNK = 2`: leave CHUNK out when the creature has parts one or two cells thin.
 - A flat round thing (leaf, hat brim, wing seen from above) as a volume comes out square from above: use a SHAPE.
+- A branching part (antlers, coral, crystals) breaks into floating fragments: its outlines in two views disagree, so cutting by both leaves crumbs. Give that volume `"outside": True`; it is then built from its own view's cells alone, at the span you give, with no cutting.
+- Floating crumbs anywhere else mean a volume's span reaches where another view has only a few stray cells: narrow the span or the box.
+- Do not stop at the first run that is "recognisable". Look at the face: eyes, nose and mouth must be the board's size and all visible in the preview.
 - The board's side views sometimes disagree with each other (three legs, a tail on the wrong side). Follow the hero picture.
 - Things that stand proud of a surface (eyes, cheeks, gems, belts): `RELIEF = [{"view": "front", "box": (...), "test": lambda r, g, b: ..., "amount": 2}]`
   raises the cells in the box whose colour passes the test; `"flat": True` makes one flat disc; `"part": "FacePlate"` on the eye
   item makes it the blink part.
+- A side view painted something onto a surface that is not there (the boards' side views are sometimes turned a little): `FILL = [(view, r0, r1, c0, c1, "#RRGGBB", test)]` recolours the occupied cells in the box whose colour passes the optional test.
 - `BLOCKS_TALL` must stay even. Doubling it gives finer detail; then every box doubles too (see `S` in pebblet/recipe.py).
   Only do that when the 40 to 60 row map visibly loses the face.
 
