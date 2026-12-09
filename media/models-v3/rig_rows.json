@@ -180,7 +180,7 @@
  },
  "Capybubble": {
   "height": 3.0,
-  "triangles": 840,
+  "triangles": 1052,
   "parts": [
    {
     "name": "earR",
@@ -208,7 +208,7 @@
      1.875,
      -0.4125
     ],
-    "triangles": 62,
+    "triangles": 76,
     "clips": [
      {
       "kind": "wag",
@@ -224,10 +224,10 @@
     "name": "leafL",
     "pivot": [
      -0.075,
-     2.7,
-     0.0375
+     2.625,
+     -0.0375
     ],
-    "triangles": 50,
+    "triangles": 226,
     "clips": [
      {
       "kind": "sway",
@@ -1164,16 +1164,16 @@
  },
  "Gloomoth": {
   "height": 3.0,
-  "triangles": 1798,
+  "triangles": 2236,
   "parts": [
    {
     "name": "wingR",
     "pivot": [
-     1.5333,
-     0.4667,
-     0.6667
+     1.4375,
+     0.4375,
+     0.625
     ],
-    "triangles": 310,
+    "triangles": 354,
     "clips": [
      {
       "kind": "flap",
@@ -1195,11 +1195,11 @@
    {
     "name": "wingL",
     "pivot": [
-     -1.5333,
-     0.4667,
-     0.6667
+     -1.4375,
+     0.4375,
+     0.625
     ],
-    "triangles": 290,
+    "triangles": 380,
     "clips": [
      {
       "kind": "flap",
@@ -1221,11 +1221,11 @@
    {
     "name": "antennaR",
     "pivot": [
-     0.5,
-     2.6667,
-     -0.4
+     0.4375,
+     2.5,
+     -0.375
     ],
-    "triangles": 48,
+    "triangles": 126,
     "clips": [
      {
       "kind": "sway",
@@ -1247,11 +1247,11 @@
    {
     "name": "antennaL",
     "pivot": [
-     -0.5,
-     2.6667,
-     -0.3333
+     -0.4688,
+     2.5,
+     -0.3125
     ],
-    "triangles": 54,
+    "triangles": 128,
     "clips": [
      {
       "kind": "sway",

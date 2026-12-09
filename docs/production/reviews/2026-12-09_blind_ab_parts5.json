@@ -1,0 +1,86 @@
+{
+ "key": {
+  "Gloomoth": {
+   "A": "old",
+   "B": "new"
+  },
+  "Pebblet": {
+   "A": "old",
+   "B": "new"
+  },
+  "Capybubble": {
+   "A": "new",
+   "B": "old"
+  },
+  "Fenripup": {
+   "A": "new",
+   "B": "old"
+  }
+ },
+ "judge1": {
+  "Capybubble": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's fruit hat is orange with a sprout, closer to the reference than B's lemon-yellow hat with a flat green top."
+  },
+  "Fenripup": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B is more compact and has fewer stray pale cyan spikes, with purple ears and blue tail nearer the reference."
+  },
+  "Gloomoth": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the hanging crystal pendants and cyan-tipped antennae the reference shows, though its pendants are chunky."
+  },
+  "Pebblet": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both reproduce the face, moss, stacked rocks and feet nearly identically."
+  }
+ },
+ "judge2": {
+  "Capybubble": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A's topper is orange like the reference with a small sprout, while B's is lemon yellow with a wide flat green leaf cap."
+  },
+  "Fenripup": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B lacks A's large pale-blue wing blocks on the back that the reference does not have, and keeps the purple body with a pink crystal tail."
+  },
+  "Gloomoth": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's thin hanging crystals and purple antennae are closer in size and colour to the reference than B's chunky pink and cyan blocks and oversized cyan antennae."
+  },
+  "Pebblet": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the heavier moss on top and sides that the reference shows, otherwise the two are nearly identical."
+  }
+ },
+ "judge3": {
+  "Capybubble": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A's fruit is orange with a small sprout like the reference, while B's is lemon-yellow with a wide flat leaf cap."
+  },
+  "Fenripup": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B lacks A's stray pale cyan wing-like blobs on the shoulders that the reference does not have, and keeps the curled tail and purple body."
+  },
+  "Gloomoth": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has longer dangling crystal pendants and a feathery antler crest like the reference, though they are chunkier than the reference's."
+  },
+  "Pebblet": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B carries more moss over the top and shoulders as in the reference, otherwise the two are nearly identical."
+  }
+ }
+}

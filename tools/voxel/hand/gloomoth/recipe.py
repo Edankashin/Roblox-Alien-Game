@@ -47,14 +47,16 @@ SPIKES = [crys(4, 28, 9, "#E87AD8", "#4FD6F0"), crys(8, 29, 9, "#4FD6F0", "#E87A
           crys(59, 28, 9, "#E87AD8", "#4FD6F0"), crys(54, 31, 9, "#4FD6F0", "#E87AD8"), crys(49, 35, 9, "#E87AD8", "#4FD6F0")]
 def ant(sx):
     f = lambda d: 32 + sx * d
-    out = [{"a": (f(-4), 9, 8), "b": (f(-12), 9, 0), "r": 0.8, "r_tip": 0.4, "colour": "#B070F0", "square": True}]
+    out = [{"a": (f(-5), 9, 6), "b": (f(-15), 9, 1), "r": 1.7, "r_tip": 0.9, "colour": "#B070F0", "colour_to": "#7FE0F5", "square": True}]
     for k in range(3):
-        t = k / 3.0
-        bx, br = f(-5 - 2.5 * k), 6 - 2.2 * k
-        out.append({"a": (bx, 9, br), "b": (bx - sx * 1.5, 9, br - 3.5), "r": 0.55, "r_tip": 0.3, "colour": "#7FE0F5", "square": True})
-        out.append({"a": (bx, 9, br), "b": (bx + sx * 4, 9, br - 3), "r": 0.55, "r_tip": 0.3, "colour": "#7FE0F5", "square": True})
+        bx, br = f(-7 - 3 * k), 5 - 1.7 * k
+        out.append({"a": (bx, 9, br), "b": (bx - sx * 2, 9, br - 3), "r": 1.1, "r_tip": 0.7, "colour": "#E39BF0", "colour_to": "#7FE0F5", "square": True})
+        out.append({"a": (bx, 9, br), "b": (bx + sx * 3, 9, br - 3), "r": 1.1, "r_tip": 0.7, "colour": "#E39BF0", "colour_to": "#7FE0F5", "square": True})
     return out
 SPIKES += ant(-1) + ant(1)
+def pend(fc, r0, h):
+    return {"a": (fc, 25, r0), "b": (fc, 25, r0 + h), "r": 1.8, "r_tip": 0.6, "colour": "#E87AD8", "colour_to": "#4FD6F0", "square": True}
+SPIKES += [pend(4, 32, 9), pend(10, 36, 8), pend(59, 32, 9), pend(53, 36, 8)]
 STAMP = [("front", 8, 17, 26, 39)]
 FINE = 4
 PAINT = False

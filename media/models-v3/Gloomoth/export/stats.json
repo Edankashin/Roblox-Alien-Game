@@ -1,22 +1,22 @@
 {
  "alien": "Gloomoth",
- "triangles": 1798,
- "quads": 899,
+ "triangles": 2236,
+ "quads": 1118,
  "atlas": [
   512,
   512
  ],
- "texels_used": 157824,
+ "texels_used": 175296,
  "height_studs": 3.0,
- "cube_studs": 0.06667,
+ "cube_studs": 0.0625,
  "size_studs": [
-  4.267,
+  4.0,
   3.0,
-  2.0
+  1.875
  ],
  "parts": {
   "Body": {
-   "triangles": 1096,
+   "triangles": 1248,
    "pivot": [
     0.0,
     0.0,
@@ -24,35 +24,35 @@
    ]
   },
   "wingR": {
-   "triangles": 310,
+   "triangles": 354,
    "pivot": [
-    1.5333,
-    0.4667,
-    0.6667
+    1.4375,
+    0.4375,
+    0.625
    ]
   },
   "wingL": {
-   "triangles": 290,
+   "triangles": 380,
    "pivot": [
-    -1.5333,
-    0.4667,
-    0.6667
+    -1.4375,
+    0.4375,
+    0.625
    ]
   },
   "antennaR": {
-   "triangles": 48,
+   "triangles": 126,
    "pivot": [
-    0.5,
-    2.6667,
-    -0.4
+    0.4375,
+    2.5,
+    -0.375
    ]
   },
   "antennaL": {
-   "triangles": 54,
+   "triangles": 128,
    "pivot": [
-    -0.5,
-    2.6667,
-    -0.3333
+    -0.4688,
+    2.5,
+    -0.3125
    ]
   }
  }

@@ -34,3 +34,7 @@ PARTS = [
 ]
 FINE = 4
 BLOCKS_TALL = 58  # 62 gave 4,102 triangles, over the 4,000 cap
+# the carved spiral on the alien's right flank (in the reference, not on the board's side views): flat peach, lines two cells (one cube) wide
+_P = "#f5c88e"
+FILL = [("left",) + b + (_P,) for b in [
+    (36, 37, 18, 27), (44, 45, 18, 27), (36, 45, 26, 27), (40, 45, 18, 19), (40, 41, 18, 23), (40, 43, 22, 23)]]
