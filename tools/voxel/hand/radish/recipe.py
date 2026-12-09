@@ -14,11 +14,10 @@ gold = lambda r, g, b: r > 200 and g > 140 and b < 170
 leafy = lambda r, g, b: (g > r + 15 and g > b + 15) or (r > 180 and g < 150)
 VOLUMES = [
     {"view": "front", "box": (0, 31, 8, 58), "span": (30, 36), "outside": True, "test": gold, "paint": "#F5C518"},      # sun rim, rays, star
-    {"view": "front", "box": (21, 45, 4, 24), "span": (6, 26), "inflate": 1, "test": leafy, "paint": "#4CB848"},       # leaf, left
-    {"view": "front", "box": (21, 45, 22, 40), "span": (6, 25), "inflate": 1, "test": leafy, "paint": "#7CCB3C"},      # leaf, centre left
-    {"view": "front", "box": (21, 45, 38, 52), "span": (6, 25), "inflate": 1, "test": leafy, "paint": "#5BBE45"},      # leaf, centre right
-    {"view": "front", "box": (21, 45, 50, 62), "span": (6, 26), "inflate": 1, "test": leafy, "paint": "#3FA043"},      # leaf, right
-    {"view": "front", "box": (76, 87, 14, 50), "span": (11, 29), "inflate": 1, "paint": "#F1C9B0"},                    # roots
+    {"view": "front", "box": (21, 45, 4, 24), "span": (6, 26), "inflate": 1, "outside": True, "test": leafy, "paint": "#4CB848"},       # leaf, left
+    {"view": "front", "box": (21, 45, 22, 40), "span": (6, 25), "inflate": 1, "outside": True, "test": leafy, "paint": "#7CCB3C"},      # leaf, centre left
+    {"view": "front", "box": (21, 45, 38, 52), "span": (6, 25), "inflate": 1, "outside": True, "test": leafy, "paint": "#5BBE45"},      # leaf, centre right
+    {"view": "front", "box": (21, 45, 50, 62), "span": (6, 26), "inflate": 1, "outside": True, "test": leafy, "paint": "#3FA043"},      # leaf, right
     {"view": "front", "box": (24, 52, 0, 16), "span": (15, 17), "outside": True, "test": gold, "paint": "#F5C518"},   # gold arm
 ]
 SHAPES = [
@@ -38,6 +37,10 @@ SHAPES = [
     {"c": (12, 16, 46), "r": (1.6, 4.2, 1.6), "p": 2.2, "paint": True, "colour": "#F5C518", "outside": True},           # orb gold band
     {"c": (11.5, 17, 63), "r": (2.4, 1.8, 3.0), "p": 2.0, "paint": True, "colour": "#F5C518", "outside": True},         # tassel left
     {"c": (16, 17, 74), "r": (2.4, 1.8, 3.0), "p": 2.0, "paint": True, "colour": "#F5C518", "outside": True},           # tassel left low
+    {"c": (26, 18, 81), "r": (3.2, 3, 5.5), "p": 2.2, "paint": True, "colour": "#E58FC0", "outside": True},            # root
+    {"c": (38.5, 20, 82.5), "r": (3.4, 3.2, 4.5), "p": 2.2, "paint": True, "colour": "#F4C9B4", "outside": True},      # root centre
+    {"c": (51, 18, 81), "r": (3.2, 3, 5.5), "p": 2.2, "paint": True, "colour": "#E58FC0", "outside": True},            # root
     {"c": (59.5, 20, 68), "r": (2.4, 1.8, 3.0), "p": 2.0, "paint": True, "colour": "#F5C518", "outside": True},         # tassel right
 ]
-RINGS = []
+RINGS = [{"c": (38.5, 20, 64), "r": (24.9, 19.4), "tilt": 0, "dip": 0, "t": 1.6, "colour": "#F5C518"}]                   # gold belt
+CLEAR = [("right", 21, 45, 0, 45), ("front", 46, 75, 14, 62), ("right", 46, 75, 0, 45)]

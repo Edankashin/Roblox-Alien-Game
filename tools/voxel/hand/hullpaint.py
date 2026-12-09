@@ -422,6 +422,19 @@ def build(alien):
             fhas[:, sel] &= fk[:, sel]
         else:
             colour[sel] = rgbv; painted[sel] = True; fhas[:, sel] = False
+    for st in getattr(rec, "STAMP", []):  # (view, r0, r1, c0, c1[, test]): after all painting, the board's own cells in this box go back onto whatever surface that view sees first (a face on a painted head)
+        v, r0, r1, c0, c1 = st[:5]
+        o, c = mp.cells[v]
+        for r in range(max(0, r0), min(o.shape[0] - 1, r1) + 1):
+            for kk in range(max(0, c0), min(o.shape[1] - 1, c1) + 1):
+                if not o[r, kk] or (len(st) > 5 and not st[5](*c[r, kk])):
+                    continue
+                cc, k = mp.start[v] + kk, mp.z(r)
+                d = int(dep[v][cc, k])
+                q = (cc, d, k) if v == "front" else (nx - 1 - cc, d, k) if v == "back" else (d, cc, k) if v == "right" else (d, ny - 1 - cc, k)
+                if 0 <= q[0] < nx and 0 <= q[1] < ny and solid[q]:
+                    colour[q] = c[r, kk]; painted[q] = True
+                    fcol[(FACE[v],) + q] = c[r, kk]; fhas[(FACE[v],) + q] = True
     # quantise
     gain, sat = getattr(rec, "TONE", (1.0, 1.0))  # the render lights the model again, so the board's baked shading can be lifted a little
     grey = colour.mean(-1, keepdims=True)

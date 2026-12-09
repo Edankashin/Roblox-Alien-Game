@@ -8,7 +8,7 @@ LINE_EVERY = 2
 TONE = (1.06, 1.15)
 CHUNK = 2
 CRUMBS = 8
-CALM = 12
+CALM = 0
 TRIM = [("front", 0, 59, 0, 33), ("right", 0, 59, 0, 52)]
 ORANGE, DEEP, WHITE, YELLOW, CYAN = "#F58A1F", "#E8681A", "#FBF3E6", "#FFD52E", "#7FEFF2"
 dark = lambda r, g, b: r + g + b < 200
@@ -52,3 +52,4 @@ VOLUMES = [
     {"view": "right", "box": (19, 50, 26, 52), "span": (16, 29), "inflate": 1, "test": yellow, "paint": YELLOW},
     {"view": "right", "box": (19, 50, 26, 52), "span": (18, 27), "inflate": 1, "test": cyan, "paint": CYAN},
 ]
+STAMP = [("front", 18, 27, 2, 29)]
