@@ -53,3 +53,6 @@ VOLUMES = [
     {"view": "right", "box": (19, 50, 26, 52), "span": (18, 27), "inflate": 1, "test": cyan, "paint": CYAN},
 ]
 STAMP = [("front", 18, 27, 2, 29)]
+FINE = 4
+PAINT = False
+CALM = 0

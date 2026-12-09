@@ -39,3 +39,4 @@ SHAPES = [
     {"c": (34.5, 44, 38), "r": (1.8, 6, 6), "p": 2.2, "paint": True, "colour": "#3CD6F0", "outside": True},   # rune disc, far flank
 ]
 CLEAR = [("front", 56, 61, 21, 26)]
+FINE = 4

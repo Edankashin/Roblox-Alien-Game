@@ -23,3 +23,4 @@ RELIEF = [
     {"view": "front", "box": (18, 28, 20, 40), "test": lambda r, g, b: r > 200 and g > 150 and b < 140, "amount": 1},   # eyes
     {"view": "front", "box": (8, 20, 26, 36), "test": lambda r, g, b: b > 215 and g > 190, "amount": 1},                # star
 ]
+FINE = 4

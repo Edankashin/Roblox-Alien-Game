@@ -15,3 +15,4 @@ VOLUMES = [
     {"view": "front", "box": (34, 58, 0, 33), "span": (17, 23), "inflate": 0.4, "carve": False},    # wing on the alien's right
     {"view": "front", "box": (34, 58, 66, 99), "span": (17, 23), "inflate": 0.4, "carve": False},   # wing on the alien's left
 ]
+FINE = 4

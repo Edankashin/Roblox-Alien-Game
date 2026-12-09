@@ -92,3 +92,4 @@ STAMP = [
     ("front", 52, 74, 35, 60),     # the face
     ("front", 31, 50, 40, 58, gold),     # the crest
 ]
+FINE = 4

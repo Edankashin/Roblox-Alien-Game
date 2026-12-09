@@ -70,14 +70,24 @@ def export(alien, height=3.0, studio=None):
     g = mod.build()
     rgb = (np.array(g.rgb) * (255 if np.max(g.rgb) <= 1.0 else 1)).round().astype(np.uint8)
     qs = shape_quads(g)
-    sizes = [(q[4] - q[3] + 1, q[6] - q[5] + 1) for q in qs]
-    area = sum(w * h for w, h in sizes)
-    width = 64
+    fine, K = {}, 1  # recipe FINE: board pixels per cube face (hullpaint saved a K x K patch for every face that shows a board cell)
+    gz = np.load(os.path.join(here, alien.lower(), "grid.npz"), allow_pickle=True)
+    if "fine_idx" in gz.files:
+        K = int(gz["fine_px"].shape[1])
+        fine = {tuple(int(x) for x in ix): px for ix, px in zip(gz["fine_idx"], gz["fine_px"])}
     while True:
-        pos, used = pack(sizes, width)
-        if used <= width:
+        sizes = [((q[4] - q[3] + 1) * K, (q[6] - q[5] + 1) * K) for q in qs]
+        width = 64
+        while True:
+            pos, used = pack(sizes, width)
+            if used <= width:
+                break
+            width *= 2
+        if width <= 1024 or K == 1:
             break
-        width *= 2
+        K //= 2  # the texture must stay within 1024: halve the detail
+        fine = {ix: px[::2, ::2] for ix, px in fine.items()}
+    area = sum(w * h for w, h in sizes)
     atlas = np.zeros((width, width, 3), np.uint8)
     filled = np.zeros((width, width), bool)
     solid = g.v > 0
@@ -110,8 +120,10 @@ def export(alien, height=3.0, studio=None):
                 c = [0, 0, 0]
                 c[axis], c[o[0]], c[o[1]] = layer, aa, bb
                 ci = int(g.face[d][tuple(c)]) if g.face is not None else 0
-                atlas[py + (bb - b), px + (aa - a)] = rgb[(ci or int(g.v[tuple(c)])) - 1]
-                filled[py + (bb - b), px + (aa - a)] = True
+                y0, x0 = py + (bb - b) * K, px + (aa - a) * K
+                patch = fine.get((d,) + tuple(c))
+                atlas[y0:y0 + K, x0:x0 + K] = patch if patch is not None else rgb[(ci or int(g.v[tuple(c)])) - 1]
+                filled[y0:y0 + K, x0:x0 + K] = True
         corners = [(a, b), (a2 + 1, b), (a2 + 1, b2 + 1), (a, b2 + 1)]
         if (sign > 0) == (axis == 1):
             corners = corners[::-1]
@@ -126,8 +138,8 @@ def export(alien, height=3.0, studio=None):
             w = to_game(p)
             P.append((w[0] - pv[0], w[1] - pv[1], w[2] - pv[2]))
             N.append((-nrm[0], nrm[2], nrm[1]))
-            u = px + (aa - a) + (INSET if aa == a else -INSET)
-            v = py + (bb - b) + (INSET if bb == b else -INSET)
+            u = px + (aa - a) * K + (INSET if aa == a else -INSET)
+            v = py + (bb - b) * K + (INSET if bb == b else -INSET)
             UV.append((u / width, v / width))
         I += [base, base + 1, base + 2, base, base + 2, base + 3]
     for _ in range(2):  # gutters take their neighbours' colour, so a filtered sample at a rectangle's edge never darkens

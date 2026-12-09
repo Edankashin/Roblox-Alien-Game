@@ -26,3 +26,4 @@ STAMP = [("front", 26, 41, 15, 37, lambda r, g, b: not pale(r, g, b))]
 SHAPES = [
     {"c": (26, 11, 49), "r": (7.5, 7, 8), "p": 2.2, "paint": True, "colour": "#FFF3A8", "outside": True},
 ]
+FINE = 4

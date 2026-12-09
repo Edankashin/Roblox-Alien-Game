@@ -41,3 +41,4 @@ SHAPES = [
     sh(14, 19.5, 6, 1.5, 1.5, 3),      # charm at the front end
     sh(14, 36.5, 6, 1.5, 1.5, 3),      # charm at the back end
 ]
+FINE = 4

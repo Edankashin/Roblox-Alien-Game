@@ -40,3 +40,4 @@ RELIEF = [
     {"view": "back", "box": box(10, 31, 0, 40), "test": white, "amount": 3},    # medallions bulge out of the fan
     {"view": "back", "box": box(0, 31, 0, 40), "test": yellow, "amount": 1},    # yellow feather rims stand one cube proud
 ]
+FINE = 4

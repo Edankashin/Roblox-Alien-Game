@@ -32,3 +32,4 @@ PARTS = [
     {"name": "legBL", "front": (30, 48), "right": (29, 48), "rows": (54, 61), "pivot": "top"},
     {"name": "cairn", "front": (0, 53), "right": (0, 52), "rows": (0, 7), "pivot": "bottom"},
 ]
+FINE = 4

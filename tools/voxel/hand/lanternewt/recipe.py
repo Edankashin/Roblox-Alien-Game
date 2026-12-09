@@ -22,3 +22,4 @@ VOLUMES = [
     {"view": "right", "box": (31, 39, 36, 46), "span": (16, 23), "inflate": 1},
     {"view": "front", "box": (0, 16, 8, 17), "span": (36, 50)},       # tail tip glow / lantern from front
 ]
+FINE = 4

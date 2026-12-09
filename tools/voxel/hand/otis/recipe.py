@@ -37,3 +37,4 @@ VOLUMES += [
 SHAPES = [{"c": (31, 23, 17.5), "r": (19.5, 14.5, 16.5), "p": 2.0, "paint": True, "colour": "#B4CDF0", "outside": True},   # glass helmet
           {"c": (31, 22, 36), "r": (15, 13, 6), "p": 2.4, "paint": True, "colour": PU}]          # mantle under the helmet
 STAMP = [("front", 8, 31, 0, 62, lambda r, g, b: True), ("front", 32, 37, 25, 38, lambda r, g, b: r + g + b > 250)]
+FINE = 4

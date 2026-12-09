@@ -12,3 +12,4 @@ SHAPES = [{"c": (17, 16.5, 16), "r": (14, 13.5, 14.5), "p": 2.2, "colour": "#F4E
 RINGS = [{"c": (17, 16.5, 16), "r": (17.5, 16.5), "tilt": 18, "dip": 40, "t": 0.8, "colour": "#A45CF0"}]
 iris = lambda r, g, b: b > 120 and r > 80 and g < 120 and r + g + b < 560
 RELIEF = [{"view": "front", "box": (7, 25, 3, 21), "test": iris, "amount": 1}]
+FINE = 4

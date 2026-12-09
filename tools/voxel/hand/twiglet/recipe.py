@@ -20,3 +20,4 @@ VOLUMES = [
     {"view": "right", "box": (31, 39, 33, 39), "span": (15, 19)},
 ]
 SHAPES = [{"c": (13, 14.5, 14.5), "r": (13.5, 15.5, 5.5), "p": 2.3}]   # leaf canopy: a flat round disc, cut by the outlines
+FINE = 4

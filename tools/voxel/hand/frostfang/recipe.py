@@ -31,3 +31,4 @@ VOLUMES = [
     {"view": "right", "box": (44, 49, 38, 53), "span": (6, 15), "inflate": 0.4},       # back legs
     {"view": "right", "box": (44, 49, 38, 53), "span": (26, 35), "inflate": 0.4},
 ]
+FINE = 4

@@ -40,3 +40,4 @@ SHAPES = [
     {"c": (40, 14, 33), "r": (1.8, 1.8, 3), "p": 4, "paint": True, "colour": "#FFD928", "outside": True},
 ]
 STAMP = [("front", 5, 14, 29, 42, dark), ("right", 4, 9, 0, 10, dark)]
+FINE = 4

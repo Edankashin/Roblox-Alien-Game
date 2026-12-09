@@ -44,3 +44,4 @@ SHAPES = [
 ]
 RINGS = [{"c": (38.5, 20, 64), "r": (24.9, 19.4), "tilt": 0, "dip": 0, "t": 1.6, "colour": "#F5C518"}]                   # gold belt
 CLEAR = [("front", 46, 75, 14, 62), ("right", 46, 75, 0, 45)]
+FINE = 4

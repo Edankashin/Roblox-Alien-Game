@@ -24,3 +24,4 @@ VOLUMES = [
     {"view": "right", "box": (54, 70, 43, 53), "span": (51, 60), "inflate": 0.6},
     {"view": "right", "box": (41, 69, 56, 68), "span": (36, 46), "inflate": 0.6},
 ]
+FINE = 4

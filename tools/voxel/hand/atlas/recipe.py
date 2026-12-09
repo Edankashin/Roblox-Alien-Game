@@ -65,3 +65,4 @@ SHAPES += [
     blob((12, 5, 21), (1.6, 0.9, 1.6), "#35D8F5", 4),        # cyan gem, left arm
     blob((50, 5, 21), (1.6, 0.9, 1.6), "#35D8F5", 4),        # cyan gem, right arm
 ]
+FINE = 4

@@ -58,3 +58,4 @@ for f in (15, 47):
 for f in range(14, 49, 4):
     SHAPES.append(box((f, 6, 16), (2, 1.4, 1.0), COLS[(f // 4) % 2]))
 STAMP = [("front", 46, 52, 22, 38, dark)]
+FINE = 4

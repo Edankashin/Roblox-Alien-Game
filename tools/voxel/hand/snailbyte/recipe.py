@@ -23,3 +23,4 @@ SHAPES = [
 ]
 gstalk = lambda r, g, b: not (g > r and g > b + 20)
 FILL = [("front", 19, 27, 8, 16, "#9DE8B0", gstalk), ("front", 19, 27, 27, 35, "#9DE8B0", gstalk)]
+FINE = 4

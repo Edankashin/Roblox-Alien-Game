@@ -18,3 +18,4 @@ VOLUMES = [
 ]
 notred = lambda r, g, b: not (r > 150 and g < 90)
 FILL = [("right", 10, 38, 0, 22, "#C8262C", notred), ("left", 10, 38, 22, 44, "#C8262C", notred)]   # the turned side views painted the spout onto the flank
+FINE = 4

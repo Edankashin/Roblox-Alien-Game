@@ -28,3 +28,4 @@ orange = lambda r, g, b: r > 200 and g < 210 and b < 140
 FILL = [("front", 14, 30, 0, 9, "#B58CF0", orange), ("back", 14, 30, 36, 45, "#B58CF0", orange),
         ("right", 14, 30, 6, 29, "#B58CF0", lambda r, g, b: r > 200 and g < 120 and b < 90), ("left", 14, 30, 0, 23, "#B58CF0", lambda r, g, b: r > 200 and g < 120 and b < 90),
         ("front", 14, 30, 37, 45, "#E58FE8", orange), ("back", 14, 30, 0, 8, "#E58FE8", orange)]
+FINE = 4

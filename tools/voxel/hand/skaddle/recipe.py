@@ -32,3 +32,4 @@ RELIEF = [
     {"view": "front", "box": (24, 36, 38, 70), "test": lambda r, g, b: r < 70 and g < 70 and b < 70, "amount": 2},   # eye outlines
     {"view": "front", "box": (24, 40, 42, 64), "test": yellow, "amount": 3},   # beak
 ]
+FINE = 4

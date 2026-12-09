@@ -49,3 +49,6 @@ SHAPES += [{"c": (28.5, 3, 13), "r": (1.8, 1.5, 2.2), "p": 2.6, "paint": True, "
            {"c": (36.5, 3, 13), "r": (1.8, 1.5, 2.2), "p": 2.6, "paint": True, "colour": "#1E8CF0", "outside": True},
            {"c": (28.5, 2, 13), "r": (0.9, 0.8, 1.2), "p": 2.6, "paint": True, "colour": "#1A1A5A", "outside": True},
            {"c": (36.5, 2, 13), "r": (0.9, 0.8, 1.2), "p": 2.6, "paint": True, "colour": "#1A1A5A", "outside": True}]
+FINE = 4
+PAINT = False
+CALM = 0

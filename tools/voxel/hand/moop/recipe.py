@@ -15,3 +15,4 @@ RELIEF = [
 ]
 for _v in ("front", "right", "back", "left"):
     RELIEF.append({"view": _v, "box": (16, 30, 0, 50), "test": flower, "amount": 2})   # flowers sit on the surface
+FINE = 4

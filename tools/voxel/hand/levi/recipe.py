@@ -37,3 +37,4 @@ def eyeball(fc, sgn):
     return [{"c": (fc, 9, 29), "r": (2.4, 2.4, 2.4), "p": 2.6, "paint": True, "colour": "#F5C21A", "outside": True},
             {"c": (fc + sgn * 1.2, 8, 29), "r": (1.5, 1.5, 1.5), "p": 2.6, "paint": True, "colour": "#3FE0F5", "outside": True}]
 SHAPES = eyeball(9, -1) + eyeball(33, 1)
+FINE = 4

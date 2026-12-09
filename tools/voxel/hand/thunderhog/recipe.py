@@ -46,3 +46,4 @@ SHAPES = [
     {"c": (27, 30, 41.5), "r": (3, 2.5, 1.5), "p": 3, "paint": True, "colour": "#EDEAF8", "outside": True},
 ]
 CLEAR = [("right", 40, 43, 0, 49), ("front", 40, 43, 0, 35)]
+FINE = 4

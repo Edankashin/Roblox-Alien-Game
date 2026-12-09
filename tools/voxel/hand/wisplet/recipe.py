@@ -47,3 +47,4 @@ RELIEF = [
     {"view": "front", "box": (56, 60, 22, 29), "test": teal, "amount": 2},
     {"view": "front", "box": (2, 5, 22, 28), "test": teal, "amount": 1},
 ]
+FINE = 4

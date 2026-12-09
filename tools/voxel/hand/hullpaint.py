@@ -411,6 +411,8 @@ def build(alien):
                 med = np.median(src_c[near], axis=1)
                 ii = tp[a0:a0 + 400]
                 fcol[d, ii[:, 0], ii[:, 1], ii[:, 2]] = med; fhas[d, ii[:, 0], ii[:, 1], ii[:, 2]] = True
+    if not getattr(rec, "PAINT", True):  # PAINT = False: ignore the "paint" of every VOLUME in the recipe (to compare painted parts with the board's own pixels under FINE)
+        fixed = [fx for fx in fixed if len(fx) < 3]  # rings and painted shapes keep their colour; painted volumes show the board
     if ch and ch > 1 and fixed:  # the big-block snap moved the surface after the parts were marked: each painted part also claims the cubes within a block of it (earlier parts first, exact parts after, so overlaps keep their order)
         from scipy import ndimage
         fixed = [(ndimage.binary_dilation(fx[0], structure=np.ones((3, 3, 3)), iterations=ch - 1),) + tuple(fx[1:]) for fx in fixed] + fixed
@@ -442,6 +444,41 @@ def build(alien):
                 if 0 <= q[0] < nx and 0 <= q[1] < ny and solid[q]:
                     colour[q] = c[r, kk]; painted[q] = True
                     fcol[(FACE[v],) + q] = c[r, kk]; fhas[(FACE[v],) + q] = True
+    # fine texture: a face that shows a board cell also carries that cell's own pixels at FINE x FINE in the export's texture (detail costs texels, not triangles)
+    fine_idx, fine_px = [], []
+    FK = getattr(rec, "FINE", 0)
+    if FK:
+        from PIL import Image as _Im
+        ms_ = score._measure()
+        rz = {mp.z(r): r for r in range(n)}
+        gain_, sat_ = getattr(rec, "TONE", (1.0, 1.0))
+        for v in VIEWS:
+            o_, c_ = mp.cells[v]
+            fo, fc = ms_["cells"](alien, v, n * FK)
+            want = (o_.shape[1] * FK, n * FK)
+            fc = np.asarray(_Im.fromarray(np.clip(fc, 0, 255).astype(np.uint8)).resize(want, _Im.NEAREST)).astype(float)
+            fo = np.asarray(_Im.fromarray((fo * 255).astype(np.uint8)).resize(want, _Im.NEAREST)) > 127
+            d = FACE[v]
+            for (i, j, k) in zip(*np.nonzero(fhas[d])):
+                if k not in rz:
+                    continue
+                r, kk = rz[k], mp.vcol(v, i, j) - mp.start[v]
+                if not (0 <= kk < o_.shape[1]):
+                    continue
+                pm = fo[r * FK:(r + 1) * FK, kk * FK:(kk + 1) * FK]
+                if pm.sum() < FK * FK * 0.6:
+                    continue  # an outline cell: keep the flat colour, no background in the texture
+                px = fc[r * FK:(r + 1) * FK, kk * FK:(kk + 1) * FK].copy()
+                if np.abs(px[pm].mean(0) - fcol[d, i, j, k]).sum() > getattr(rec, "FINE_TOL", 110):
+                    continue  # the recipe repainted this face (FILL, PIXELS, paint): its flat colour stands
+                px[~pm] = px[pm].mean(0)
+                px = px[::-1]  # rows run down the board, the texture runs up the model
+                nb = mp.vcol(v, i + 1, j) if v in ("front", "back") else mp.vcol(v, i, j + 1)
+                if nb < mp.vcol(v, i, j):
+                    px = px[:, ::-1]
+                gy_ = px.mean(-1, keepdims=True)
+                px = np.clip((gy_ + (px - gy_) * sat_) * gain_, 0, 255)
+                fine_idx.append((d, i, j, k)); fine_px.append(px.astype(np.uint8))
     # quantise
     gain, sat = getattr(rec, "TONE", (1.0, 1.0))  # the render lights the model again, so the board's baked shading can be lifted a little
     grey = colour.mean(-1, keepdims=True)
@@ -453,6 +490,7 @@ def build(alien):
     pal = {f"q{i:02d}": "#%02X%02X%02X" % tuple(int(round(x)) for x in c) for i, c in enumerate(cen)}
     g = kit.Grid(nx, ny, nz, pal)
     g.line_every = getattr(rec, "LINE_EVERY", 1)
+    g.fine = (fine_idx, fine_px)
     idx = ((colour[..., None, :] - cen[None, None, None]) ** 2).sum(-1).argmin(-1) + 1
     g.v[:] = np.where(solid, idx, 0)
     if fhas.any():
@@ -479,7 +517,7 @@ def build(alien):
 def main(alien):
     g, mp = build(alien)
     pkg = os.path.join(here, alien.lower())
-    np.savez_compressed(os.path.join(pkg, "grid.npz"), v=g.v, part=g.part, names=np.array(g.names), line_every=getattr(g, "line_every", 1), rgb=np.array(g.rgb), parts=np.array(g.parts), **({"face": g.face} if g.face is not None else {}))
+    np.savez_compressed(os.path.join(pkg, "grid.npz"), v=g.v, part=g.part, names=np.array(g.names), line_every=getattr(g, "line_every", 1), rgb=np.array(g.rgb), parts=np.array(g.parts), **({"face": g.face} if g.face is not None else {}), **({"fine_idx": np.array(g.fine[0], np.int32), "fine_px": np.array(g.fine[1], np.uint8)} if getattr(g, "fine", None) and g.fine[0] else {}))
     json.dump(getattr(g, "pivots", {}), open(os.path.join(pkg, "pivots.json"), "w"))
     fp = os.path.join(pkg, "frame.json")
     cfg = json.load(open(fp)) if os.path.exists(fp) else {}

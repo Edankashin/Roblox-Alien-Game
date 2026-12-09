@@ -14,3 +14,4 @@ VOLUMES = [
     {"view": "front", "box": (10, 14, 0, 4), "span": (13, 18), "carve": False},     # ear on the alien's right
     {"view": "front", "box": (10, 14, 23, 27), "span": (13, 18), "carve": False},   # ear on the alien's left
 ]
+FINE = 4

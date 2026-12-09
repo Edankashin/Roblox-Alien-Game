@@ -41,3 +41,4 @@ VOLUMES = [
     {"view": "front", "box": (16, 38, 43, 61), "span": (0, 15), "inflate": 1, "paint": ROCKD, "mix": 0.3, "test": greyd},
 ]
 STAMP = [("front", 19, 31, 22, 40, face)]
+FINE = 4
