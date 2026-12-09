@@ -213,7 +213,7 @@ def lint_shapes(tables, strings, types):
         for key in tables[name]:
             check(type(key) is int or key in allowed, f'{name}.{key}: unexpected non-numeric row key')
     # Explicit owners prevent a new Order family silently validating against unrelated ids.
-    owners = {'CatchVariants': 'Rows', 'Jobs': 'Jobs', 'Lures': 'Lures',
+    owners = {'AlienStates': 'States', 'CatchVariants': 'Rows', 'Jobs': 'Jobs', 'Lures': 'Lures',
               'Overlays': 'Overlays', 'Tiers': 'Tiers', 'Settings': 'Order', 'Weekly': 'Rotation'}
     for name, table in sorted(tables.items()):
         for path, key, values, parent in walk(table):
