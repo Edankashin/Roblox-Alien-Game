@@ -1287,7 +1287,7 @@
    "acceptance": "The world3 place shows the violet sky glow, tiles and its own quest banner in Studio.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Probe fog application on the client first."
+   "next_action": "2026-12-09 probe (Play as world 3, client): the look is applied as written in data/Lighting: clock fixed at 0, Atmosphere density 0.38, colour 70,44,130, decay 150,54,180, haze 2.4, ColorShift_Top 40,20,80, ColorCorrection tint 220,226,255. So the violet glow is on the client; legacy FogColor and FogEnd are untouched (the Atmosphere replaces them). The row's Sky values (StarCount 2500, SunAngularSize 8) are not applied because a Sky is only made once a face id is real; the engine default (3000 stars) stands in. Left: whether the glow reads as wanted (by eye), tiles (no art, ids 0), quest banner, spawns, music rows, train ride."
   },
   {
    "id": "T-WORLD-002",
