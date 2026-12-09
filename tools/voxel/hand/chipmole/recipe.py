@@ -41,3 +41,5 @@ PARTS = [
     {"name": "pickR", "front": (0, 18), "right": (0, 13), "rows": (31, 44), "pivot": "top"},   # the alien's right is the viewer's left
     {"name": "pickL", "front": (35, 48), "right": (0, 13), "rows": (31, 44), "pivot": "top"},
 ]
+
+FLANK = (0.88, 90, 3)  # corner cubes where the side figure disagrees take the front figure (blind vote 3 new, 1 same, 0 old, 2026-12-09)
