@@ -177,6 +177,18 @@ def build(alien):
             fixed.append((m & allowed, [int(sh["colour"][i:i + 2], 16) for i in (1, 3, 5)]))
         if sh.get("colour"):  # cubes of this shape that no view sees first (behind a wing plate) take this colour, not their neighbour's
             shape_fill.append((m & allowed, [int(sh["colour"][i:i + 2], 16) for i in (1, 3, 5)]))
+    # 1a1. spikes: a tapering bar from a base point to a tip point (crystal shards, mane and back spikes, horns, a curved tail as a chain of them). No outline can give a slanted point.
+    for sp in getattr(rec, "SPIKES", []):  # a, b (front column, right column, row) base and tip; r base radius, r_tip tip radius (default 0.5); colour paints it, else the board shows
+        pa = np.array([sp["a"][0] + M, sp["a"][1] + M, M + n - sp["a"][2]], float); pb = np.array([sp["b"][0] + M, sp["b"][1] + M, M + n - sp["b"][2]], float)
+        ab = pb - pa; L2 = max(1e-6, float(ab @ ab))
+        P = np.stack([X + 0.5, Y + 0.5, Z + 0.5], -1) - pa
+        t = np.clip((P @ ab) / L2, 0, 1)
+        dist = np.linalg.norm(P - t[..., None] * ab, axis=-1)
+        m = dist <= sp.get("r", 2.0) + (sp.get("r_tip", 0.5) - sp.get("r", 2.0)) * t
+        allowed = allowed | m
+        solid |= m
+        if sp.get("colour"):
+            fixed.append((m, [int(sp["colour"][i:i + 2], 16) for i in (1, 3, 5)]))
     # 1a2. rings: an orbit band no outline can give (the board shows it edge-on or cut). Built whole, in one colour.
     for rg in getattr(rec, "RINGS", []):  # c (front column, right column, row), r (radius across, radius in depth), tilt (degrees: the alien's left side of the ring rises), t (half thickness in cubes), colour, arc (start, end degrees; 0 = alien's right... 90 = front)
         from scipy import ndimage

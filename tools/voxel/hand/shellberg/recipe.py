@@ -1,11 +1,27 @@
-"""Shellberg recipe for hullpaint.py: first pass from batch.py (outline, big-block body, cell colours; no relief or volumes yet).
-Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 36 rows (pitch guess [(44, 0.14, 18.2), (40, 0.115, 20.0)])."""
+"""Shellberg recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 36 rows.
+A turtle made of parts: head, belly, four legs, a stepped shell, and separate crystal shards on top."""
 BLOCKS_TALL = 36
-ROUND = 2.8
-CHUNK = 2
-SMOOTH = 1
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
 FINE = 4
+TRIM = [("front", 0, 35, 0, 33), ("right", 0, 35, 0, 51)]
+VOLUMES = [
+    {"view": "right", "box": (14, 30, 0, 13), "span": (7, 26), "inflate": 0},          # head
+    {"view": "right", "box": (24, 30, 10, 50), "span": (8, 25), "inflate": 0.5},           # belly
+    {"view": "right", "box": (19, 25, 11, 51), "span": (0, 33), "inflate": 0},         # shell skirt
+    {"view": "right", "box": (15, 18, 11, 51), "span": (2, 31), "inflate": 0},         # shell middle step
+    {"view": "right", "box": (11, 14, 12, 49), "span": (5, 28), "inflate": 0},         # shell top step
+    {"view": "right", "box": (26, 35, 20, 31), "span": (0, 11), "inflate": 0},         # front legs
+    {"view": "right", "box": (26, 35, 20, 31), "span": (22, 33), "inflate": 0},
+    {"view": "right", "box": (26, 35, 36, 48), "span": (0, 11), "inflate": 0},         # back legs
+    {"view": "right", "box": (26, 35, 36, 48), "span": (22, 33), "inflate": 0},
+    {"view": "right", "box": (4, 12, 19, 26), "span": (5, 13), "outside": True},         # near shard (left lump)
+    {"view": "right", "box": (0, 12, 26, 29), "span": (14, 19), "outside": True},        # tall central shard
+    {"view": "right", "box": (4, 12, 30, 33), "span": (16, 22), "outside": True},        # second shard, set back
+    {"view": "right", "box": (3, 12, 34, 37), "span": (11, 16), "outside": True},        # third shard, set forward
+    {"view": "right", "box": (4, 13, 36, 46), "span": (22, 29), "outside": True},        # diagonal shard
+    {"view": "right", "box": (10, 16, 43, 50), "span": (25, 31), "outside": True},       # rear shard
+]
+CRUMBS = 8
