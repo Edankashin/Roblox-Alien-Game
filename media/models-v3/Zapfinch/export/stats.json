@@ -1,22 +1,22 @@
 {
  "alien": "Zapfinch",
- "triangles": 4116,
- "quads": 2058,
+ "triangles": 2260,
+ "quads": 1130,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 331392,
+ "texels_used": 290944,
  "height_studs": 3.0,
  "cube_studs": 0.03571,
  "size_studs": [
   2.643,
   3.0,
-  2.036
+  2.071
  ],
  "parts": {
   "Body": {
-   "triangles": 4116,
+   "triangles": 2260,
    "pivot": [
     0.0,
     0.0,
