@@ -16,24 +16,24 @@ blade = lambda r, g, b: b > 170 and r > g + 25 and r > 120
 lblue = lambda r, g, b: b > 200 and g > 150 and r < 210 and b > r + 20
 white = lambda r, g, b: r > 185 and g > 180 and b > 205
 VOLUMES = [
-    {"view": "right", "box": (46, 55, 6, 36), "span": (10, 17), "inflate": 0.4, "paint": "#3A2E80"},              # legs
-    {"view": "right", "box": (46, 55, 6, 36), "span": (30, 37), "inflate": 0.4, "paint": "#3A2E80"},
-    {"view": "right", "box": (46, 55, 38, 58), "span": (10, 17), "inflate": 0.4, "paint": "#3A2E80"},
-    {"view": "right", "box": (46, 55, 38, 58), "span": (30, 37), "inflate": 0.4, "paint": "#3A2E80"},
-    {"view": "right", "box": (56, 61, 4, 36), "span": (8, 18), "inflate": 0.5, "paint": "#DAD2F2"},               # big pale paws
-    {"view": "right", "box": (56, 61, 4, 36), "span": (29, 39), "inflate": 0.5, "paint": "#DAD2F2"},
-    {"view": "right", "box": (56, 61, 38, 60), "span": (8, 18), "inflate": 0.5, "paint": "#DAD2F2"},
-    {"view": "right", "box": (56, 61, 38, 60), "span": (29, 39), "inflate": 0.5, "paint": "#DAD2F2"},
-    {"view": "right", "box": (28, 53, 26, 62), "span": (14, 33), "inflate": 1, "inflate_reach": 5, "paint": "#2C2368", "keep": gold},   # long, low torso
+    {"view": "right", "box": (46, 55, 6, 36), "span": (14, 20), "inflate": 0.4, "paint": "#3A2E80"},              # legs
+    {"view": "right", "box": (46, 55, 6, 36), "span": (27, 33), "inflate": 0.4, "paint": "#3A2E80"},
+    {"view": "right", "box": (46, 55, 38, 58), "span": (14, 20), "inflate": 0.4, "paint": "#3A2E80"},
+    {"view": "right", "box": (46, 55, 38, 58), "span": (27, 33), "inflate": 0.4, "paint": "#3A2E80"},
+    {"view": "right", "box": (56, 61, 4, 36), "span": (13, 21), "inflate": 0.5, "paint": "#DAD2F2"},               # big pale paws
+    {"view": "right", "box": (56, 61, 4, 36), "span": (26, 34), "inflate": 0.5, "paint": "#DAD2F2"},
+    {"view": "right", "box": (56, 61, 38, 60), "span": (13, 21), "inflate": 0.5, "paint": "#DAD2F2"},
+    {"view": "right", "box": (56, 61, 38, 60), "span": (26, 34), "inflate": 0.5, "paint": "#DAD2F2"},
+    {"view": "right", "box": (28, 53, 26, 62), "span": (13, 34), "span_to": (17, 30), "along": "cols", "inflate": 1, "inflate_reach": 5, "paint": "#2C2368", "keep": gold},   # long, low torso
     {"view": "right", "box": (47, 58, 58, 75), "span": (25, 29), "span_to": (26, 28), "along": "cols", "outside": True, "paint": "#C070F0"},   # crystal blade
     {"view": "right", "box": (42, 47, 56, 76), "span": (21, 27), "span_to": (22, 28), "along": "cols", "outside": True, "paint": "#3A2F8A"},   # tail root
     {"view": "right", "box": (30, 43, 62, 76), "span": (22, 28), "span_to": (24, 29), "outside": True, "paint": "#3A2F8A"},   # tail rises
     {"view": "right", "box": (28, 37, 58, 70), "span": (24, 28), "span_to": (23, 27), "along": "cols", "outside": True, "paint": "#4A3FA8"},   # hook end
-    {"view": "right", "box": (16, 36, 8, 40), "span": (13, 34), "inflate": 1, "inflate_reach": 5, "paint": "#8CCBF0", "test": lblue},   # ruff: blue top layer
-    {"view": "right", "box": (24, 47, 6, 36), "span": (12, 35), "inflate": 1, "inflate_reach": 5, "paint": "#EFEAFF", "test": white, "keep": gold},   # white middle
-    {"view": "right", "box": (39, 48, 10, 28), "span": (14, 33), "inflate": 1, "inflate_reach": 4, "paint": "#D8D0F5", "test": white, "keep": gold},  # chest step
-    {"view": "right", "box": (6, 31, 6, 32), "span": (17, 30), "inflate": 1, "inflate_reach": 4, "paint": "#4A3AA0", "keep": face},      # head
-    {"view": "right", "box": (21, 31, 0, 13), "span": (21, 26), "inflate": 0.6, "paint": "#F2EEFF", "keep": dark},                      # narrow snout
+    {"view": "right", "box": (16, 36, 8, 40), "span": (15, 32), "inflate": 1, "inflate_reach": 5, "paint": "#8CCBF0", "test": lblue},   # ruff: blue top layer
+    {"view": "right", "box": (24, 47, 6, 36), "span": (15, 32), "inflate": 1, "inflate_reach": 5, "paint": "#EFEAFF", "test": white, "keep": gold},   # white middle
+    {"view": "right", "box": (39, 48, 10, 28), "span": (15, 32), "inflate": 1, "inflate_reach": 4, "paint": "#D8D0F5", "test": white, "keep": gold},  # chest step
+    {"view": "right", "box": (6, 31, 6, 32), "span": (18, 29), "inflate": 1, "inflate_reach": 4, "paint": "#4A3AA0", "keep": face},      # head
+    {"view": "right", "box": (21, 31, 0, 13), "span": (22, 25), "inflate": 0.6, "paint": "#F2EEFF", "keep": dark},                      # narrow snout
 ]
 SHAPES = []
 SPIKES = [

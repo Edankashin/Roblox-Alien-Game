@@ -1,0 +1,29 @@
+{
+ "key": {
+  "Fenripup": {
+   "A": "new",
+   "B": "old"
+  }
+ },
+ "judge1": {
+  "Fenripup": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has a cleaner, more compact wolf silhouette with a clearer white muzzle, gold chain and curled tail, while B is boxier with messier legs and lower body."
+  }
+ },
+ "judge2": {
+  "Fenripup": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps a more prominent gold chain, a longer white muzzle and a more distinct curled tail with slightly taller legs, while B is squatter and its legs read as a dark purple block."
+  }
+ },
+ "judge3": {
+  "Fenripup": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps the taller, leaner chest and head stance with a clearer gold chain and legs like the reference, while B is squatter and wider with blobbier legs, though B's face is a little more detailed."
+  }
+ }
+}

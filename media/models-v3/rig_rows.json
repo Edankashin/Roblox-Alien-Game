@@ -487,16 +487,16 @@
  },
  "Fenripup": {
   "height": 3.0,
-  "triangles": 2868,
+  "triangles": 2540,
   "parts": [
    {
     "name": "earR",
     "pivot": [
-     0.3214,
+     0.4018,
      2.7857,
-     -0.6696
+     -0.5357
     ],
-    "triangles": 58,
+    "triangles": 46,
     "clips": [
      {
       "kind": "wag",
@@ -511,7 +511,7 @@
    {
     "name": "earL",
     "pivot": [
-     -0.3214,
+     -0.2679,
      2.7857,
      -0.5357
     ],
@@ -534,7 +534,7 @@
      1.7143,
      1.6875
     ],
-    "triangles": 164,
+    "triangles": 162,
     "clips": [
      {
       "kind": "wag",
@@ -549,7 +549,7 @@
    {
     "name": "mane",
     "pivot": [
-     -0.0,
+     0.0536,
      1.875,
      0.7232
     ],
