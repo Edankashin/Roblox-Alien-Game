@@ -174,3 +174,22 @@ Ten starts of one cue in one instant: 1 starts. Ten more 0.1 s apart: 3 more sta
 different cue at that moment still starts; a silent id never does. After the 3 second lifetime no sound is left and the cue
 starts again. Destroying a host with a sound on it gives its count back (the next six starts give 4). Nothing was heard:
 the Mac's screen is locked.
+
+## Thirteenth run: a first session by the real path (no dev command until the end)
+
+A brand-new profile on World 1, driven only through the remotes a player's client uses, with the character moved by script.
+
+1. Three catches (Mossbop, Puffpuff, Mossbop), each tap sent when the ticker was on the zone: all Perfect, all Caught; the
+   aliens were seated by themselves (Gather and Build); Scrap 0 to 171.
+2. Three Wreck Plates collected (the tutorial's first step, now met: step 1 to 2).
+3. Hull Frame: pay (60 Scrap) true, pay again AlreadyPaid; one key insert takes all three plates, the next answers
+   AlreadyFull. 30 seconds of assembly later the module carries `completedAt`.
+4. The tutorial, done out of order on purpose (catches before plates, the module built before its step): the next Mossbop
+   catch moves step 2 to 4 (the "start the Hull Frame" step is already met and is skipped), a Puffpuff to 5, three more
+   catches to 7 (the "finish the Hull Frame" step skipped the same way), standing in the Forest finishes it.
+5. Analytics, in order: funnel steps T1 to T7 then Done, each once; `FirstCatchSeconds` 32; `ModuleComplete` HullFrame;
+   `FirstModuleSeconds` 74; no `FirstShipSeconds` (right: one module of five).
+6. After the tutorial a forced Meteor Shower prints its music line at once (the banner hold is released).
+
+No script error. So the core loop (catch, earn, gather, pay, build) and the whole onboarding hold on the server by the
+real path, in any order. Unseen: every hint, arrow and panel of it.
