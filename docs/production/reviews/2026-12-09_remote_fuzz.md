@@ -193,3 +193,19 @@ A brand-new profile on World 1, driven only through the remotes a player's clien
 
 No script error. So the core loop (catch, earn, gather, pay, build) and the whole onboarding hold on the server by the
 real path, in any order. Unseen: every hint, arrow and panel of it.
+
+## 14. World 1 Field Notes, the whole chain by the real path (fresh profile)
+
+Driven from the client through the real remotes (`CaptureStart`/`CaptureHit`, `CollectMaterial`, `ShopBuy`, `SoundHorn`, `QuestClaim`); dev chat commands only set the conditions (`/night`, `/rain`, `/clear`, `/scrap`, `/spawn`). All pass, no error or warning in the log.
+
+| Step | What was done | Result |
+|---|---|---|
+| 1 | five Common catches | progress 5; claim true, Boots granted; a second claim `NotComplete` |
+| 2 | one catch at night, one Cave Crystal collected | both objectives 1; claim true |
+| 3 | Glow Lure bought (`ShopBuy lure Lure2`), Zapfinch (Rare) caught | both objectives 1; claim true, one spin banked |
+| 4 | Thunderhog (Epic) caught in clear weather, then in rain | clear: no progress; rain: 1; claim true, Warden Horn in items |
+| 5 | horn by day; at night away from the shrine; at night at the shrine; again | `NotNight`; `TooFar`; true, Gaiabloom (Legendary) 7 studs away; `Active` |
+| 5 | claim before the catch; Gaiabloom caught (three rounds); claim | `NotComplete`; progress 1; claim true |
+| end | claim again; horn again | `Done`; `WrongStep` |
+
+The horn stays in the items by design (`data/Quests` HornItem, never consumed). Not seen: any of the screens, the shrine scene, the Warden's entrance (screen locked).
