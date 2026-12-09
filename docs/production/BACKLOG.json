@@ -1,1455 +1,1455 @@
 {
- "updated": "2026-12-09",
- "tasks": [
-  {
-   "id": "T-MS-001",
-   "title": "V4 Milestone A: audit repo and reference gaps, reconcile 46/47, baseline and plan",
-   "source": "docs/vault/07-alien-game/Alien-Roster-Manifest.md; docs/vault/08-log/2026-12-06.md",
-   "requirement_ids": [
-    "R-V4-010",
-    "R-V5-003"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "VERIFIED",
-   "owner": "coordinator",
-   "files": [
-    "docs/vault/07-alien-game/Alien-Roster-Manifest.md"
-   ],
-   "acceptance": "Crosswalk written and 46-vs-47 answered in the manifest.",
-   "attempts": 0,
-   "artifacts": [
-    "docs/vault/07-alien-game/Alien-Roster-Manifest.md"
-   ],
-   "next_action": "none; keep crosswalk current"
-  },
-  {
-   "id": "T-MS-002",
-   "title": "V4 Milestone B: common rig/animation/FX interface, comfort settings, representative pilot (built behind flags)",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-V4-011",
-    "R-RIG-001"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "coordinator",
-   "files": [
-    "src/shared/data/AlienStates.luau",
-    "src/client/World/StateFx.luau",
-    "src/shared/data/Flags.luau"
-   ],
-   "acceptance": "State layer, state effects and comfort settings run in Studio without errors on a wild alien and measured per-state motion.",
-   "attempts": 0,
-   "artifacts": [
-    "media/studio/2026-12-07/"
-   ],
-   "next_action": "Run the unseen steps: workers in Work at a station, ship-cheer, markers live, Reduced Motion with states (docs/TESTING.md 'Alien states')."
-  },
-  {
-   "id": "T-MS-003",
-   "title": "V4 Milestone C: 46 board-accurate models staged, true renders, independent review",
-   "source": "docs/vault/08-log/2026-12-07.md; docs/vault/07-alien-game/Alien-Roster-Manifest.md",
-   "requirement_ids": [
-    "R-V4-012",
-    "R-MODEL-001"
-   ],
-   "priority": "P1",
-   "depends_on": [
-    "T-MODEL-001",
-    "T-MODEL-002",
-    "T-MODEL-003",
-    "T-MODEL-004",
-    "T-MODEL-005"
-   ],
-   "status": "IN_PROGRESS",
-   "owner": "coordinator",
-   "files": [
-    "tools/voxel/hand/",
-    "media/models-v3/"
-   ],
-   "acceptance": "Each alien has a model with outline IoU and rubric review by an independent reviewer and no hard fail (target 95).",
-   "attempts": 0,
-   "artifacts": [
-    "media/models-v3/overview_export.jpg",
-    "docs/production/reviews/2026-12-09_models_independent_3.md"
-   ],
-   "next_action": "2026-12-09: review 5 gives 8 pass, 29 fix, 9 redo, mean 69.1 (flat over reviews 3 to 5). Recipe route exhausted for the nine REDO; next is redrawn side and front figures (AQ-7)."
-  },
-  {
-   "id": "T-MS-004",
-   "title": "V4 Milestone D: species animation, VFX/audio assets, integration behind flags, ship celebration, Index, detail view, gallery",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-V4-013",
-    "R-COLL-001",
-    "R-COLL-005"
-   ],
-   "priority": "P1",
-   "depends_on": [
-    "T-MS-002"
-   ],
-   "status": "IN_PROGRESS",
-   "owner": "coordinator",
-   "files": [
-    "Flags.luau"
-   ],
-   "acceptance": "All five flags on in a test place with each feature's TESTING steps passing at iPhone SE and iPad.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Close the not-seen lists under T-COLL-001..005, T-RIG-001, T-AUD-001; species audio waits on owner."
-  },
-  {
-   "id": "T-MS-005",
-   "title": "V4 Milestone E: whole-roster playtest at scale, accessibility, multiplayer, asset permissions, save compatibility, rollback plan",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-V4-014",
-    "R-LAUNCH-007"
-   ],
-   "priority": "P1",
-   "depends_on": [
-    "T-MS-003",
-    "T-MS-004"
-   ],
-   "status": "BLOCKED",
-   "owner": "unassigned",
-   "files": [],
-   "acceptance": "Scale playtest report, regression pass and written rollback plan exist.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Waits on models (Milestone C), a real phone and published place; draft the rollback plan now (T-LAUNCH-003)."
-  },
-  {
-   "id": "T-MS-006",
-   "title": "V4 Milestone F: concise owner review with side-by-side model and motion evidence, defects, costs, release order",
-   "source": "docs/production/MASTER_PROMPT_V5.md s6",
-   "requirement_ids": [
-    "R-V4-015"
-   ],
-   "priority": "P2",
-   "depends_on": [
-    "T-MS-005"
-   ],
-   "status": "BLOCKED",
-   "owner": "unassigned",
-   "files": [],
-   "acceptance": "Owner review document with evidence per alien delivered.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Waits on Milestone E."
-  },
-  {
-   "id": "T-MS-007",
-   "title": "Whole-game audit, fix and optimise track (V5 s5) after model production",
-   "source": "docs/production/MASTER_PROMPT_V5.md s5; AQ-1",
-   "requirement_ids": [
-    "R-V5-023",
-    "R-V5-024",
-    "R-ASK-001"
-   ],
-   "priority": "P0",
-   "depends_on": [
-    "T-OWN-001",
-    "T-MS-003"
-   ],
-   "status": "BLOCKED",
-   "owner": "coordinator",
-   "files": [],
-   "acceptance": "Priority-ordered audit list with baseline and regression result per fix.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Ask owner for the Desktop handoff summary (T-OWN-001); until then run the V5 s5 list only."
-  },
-  {
-   "id": "T-MODEL-001",
-   "title": "Generator part volumes: recipe gives thin parts (leaves, wings, tails, antennae, fans) their own volumes; redo Moop, retry Zapfinch",
-   "source": "docs/production/PROJECT_STATE.md next task 1; docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-MODEL-003"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "worker",
-   "files": [
-    "tools/voxel/hand/hullpaint.py",
-    "tools/voxel/hand/pebblet/recipe.py"
-   ],
-   "acceptance": "Moop and Zapfinch hullpaint builds show their thin parts as separate volumes with outline IoU >= 0.90 on all four views and one connected piece.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Recipe has TRIM, VOLUMES, SHAPES, CHUNK, per-face colour. Zapfinch front still muddled (P7). Left: layered fan and wing arch."
-  },
-  {
-   "id": "T-MODEL-002",
-   "title": "Face-count budget for phones: measure Pebblet H7 (~9,700 quads) in Studio beside current models; define per-alien budget and far LOD",
-   "source": "AQ-2; docs/vault/01-game-design/Redesign-Review.md",
-   "requirement_ids": [
-    "R-MODEL-004",
-    "R-PERF-002"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "worker",
-   "files": [
-    "tools/voxel/hand/"
-   ],
-   "acceptance": "A table of triangles and measured frame cost per model at 1/10/25 aliens, with a budget number the owner can approve.",
-   "attempts": 1,
-   "artifacts": [
-    "tools/voxel/hand/export.py",
-    "tools/studio/build_export_test.luau",
-    "media/studio/2026-12-08_export_test_moop_pebblet.jpg"
-   ],
-   "next_action": "Done 2026-12-08: export merges faces by shape and carries colour in a 256 atlas. Pebblet 3,886 triangles, Moop 2,268, Zapfinch about 4,100; seen in Studio as EditableMesh. Left: owner agrees a cap (old cap 2,500; proposal 4,000 near, Roblox automatic LOD far), and a phone frame-rate check with 30 on screen."
-  },
-  {
-   "id": "T-MODEL-003",
-   "title": "Rig split into moving parts at the board's pivots for the hullpaint route (head, limbs, tail, ears)",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-MODEL-005"
-   ],
-   "priority": "P1",
-   "depends_on": [
-    "T-MODEL-001"
-   ],
-   "status": "REVIEW",
-   "owner": "worker",
-   "files": [
-    "tools/voxel/hand/assembly.py",
-    "tools/voxel/hand/hullpaint.py"
-   ],
-   "acceptance": "Pebblet exports as named parts with pivots; recombined render equals the one-piece render.",
-   "attempts": 1,
-   "artifacts": [
-    "docs/production/reviews/rig_parts_table.md",
-    "media/models-v3/Rigs.staged.luau",
-    "media/models-v3/rig_rows.json",
-    "tools/voxel/hand/partmap.py",
-    "tools/voxel/hand/rigluau.py",
-    "tools/voxel/hand/rigrows.py"
-   ],
-   "next_action": "2026-12-09: 163 moving parts on 44 of 46 (Kevin, Levi none), all pass geomcheck. Staged for import: media/models-v3/rig_rows.json (pivots, clips, effect sockets, target heights) and media/models-v3/Rigs.staged.luau (the whole Rigs module in the game's format, type-checked standalone). Left: FacePlate and blink decision; heights for the 12 aliens with no old row; copy the staged file into src only when the models are imported (uploads, owner)."
-  },
-  {
-   "id": "T-MODEL-004",
-   "title": "Roblox import proof: export one board-accurate model, import into Studio, check scale, materials, rig compatibility and runtime cost",
-   "source": "V5 s3; import-model skill",
-   "requirement_ids": [
-    "R-MODEL-006"
-   ],
-   "priority": "P1",
-   "depends_on": [
-    "T-MODEL-003"
-   ],
-   "status": "BLOCKED",
-   "owner": "coordinator",
-   "files": [
-    "assets/models/"
-   ],
-   "acceptance": "One new model renders in a Studio place beside the current B46 model at runtime scale with no import warnings.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Needs a split export from T-MODEL-003; Studio on the Mac."
-  },
-  {
-   "id": "T-MODEL-005",
-   "title": "Independent reviewer rubric (V4 weights) on Pebblet H7 using only renders, overlays and the board",
-   "source": "PROJECT_STATE.md next task 3",
-   "requirement_ids": [
-    "R-MODEL-007",
-    "R-V5-019"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "VERIFIED",
-   "owner": "worker",
-   "files": [
-    "media/models-v3/Pebblet/"
-   ],
-   "acceptance": "A reviewer score with per-category reasons and a hard-fail yes/no, written under media/models-v3/Pebblet/review/.",
-   "attempts": 0,
-   "artifacts": [
-    "docs/production/reviews/2026-12-08_models_independent.md",
-    "docs/production/reviews/2026-12-08_models_independent_2.md",
-    "docs/production/reviews/2026-12-09_models_independent_3.md",
-    "docs/production/reviews/2026-12-09_blind_ab_result.json"
-   ],
-   "next_action": "Done and superseded 2026-12-09: three independent rubric reviews of all 46 (not only Pebblet) plus a blind before/after comparison. Absolute scores carry about 7 points of reviewer noise; use blind A/B to decide keep or revert."
-  },
-  {
-   "id": "T-MODEL-006",
-   "title": "Roll the hullpaint route across the other 45 aliens in batches after Pebblet passes review (one batch per tier)",
-   "source": "docs/production/MODEL_MANIFEST.json",
-   "requirement_ids": [
-    "R-MODEL-001"
-   ],
-   "priority": "P1",
-   "depends_on": [
-    "T-MODEL-001",
-    "T-MODEL-005"
-   ],
-   "status": "BLOCKED",
-   "owner": "coordinator",
-   "files": [
-    "tools/voxel/hand/"
-   ],
-   "acceptance": "Each batch alien has a recipe, a sheet and a review; manifest updated.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Waits on part volumes and the reviewer result."
-  },
-  {
-   "id": "T-MODEL-007",
-   "title": "Benchmark record: one table comparing generator vs hand cubes vs hullpaint on Zapfinch, Bob, Moop and a Common",
-   "source": "docs/production/MASTER_PROMPT_V5.md s3",
-   "requirement_ids": [
-    "R-V5-012"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "worker",
-   "files": [
-    "docs/production/LESSONS.md"
-   ],
-   "acceptance": "A table with score.py outline IoU, face count and rounds per route for four aliens.",
-   "attempts": 0,
-   "artifacts": [
-    "docs/production/LESSONS.md"
-   ],
-   "next_action": "2026-12-09: table and four lessons appended to LESSONS.md from recorded numbers only (11 cells not recorded)."
-  },
-  {
-   "id": "T-MODEL-008",
-   "title": "Add landmark error, in-game absolute bounds and geometry checks (normals, holes, duplicate faces) to score.py output",
-   "source": "docs/production/MASTER_PROMPT_V5.md s3 item 4",
-   "requirement_ids": [
-    "R-V5-017"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "worker",
-   "files": [
-    "tools/voxel/hand/score.py"
-   ],
-   "acceptance": "score.py prints landmark error percent and a geometry-check pass/fail for Pebblet H7.",
-   "attempts": 0,
-   "artifacts": [
-    "tools/voxel/hand/geomcheck.py",
-    "docs/production/reviews/2026-12-09_geometry_check.md"
-   ],
-   "next_action": "2026-12-09: geomcheck.py (normals, duplicate faces, closed volume and ray test, UVs, bounds, budget) passes on all 46 exports. Landmark error not done: needs landmarks marked per board; left open."
-  },
-  {
-   "id": "T-MODEL-009",
-   "title": "Resolve Zapfinch to the original WebP benchmark on the hullpaint route (fan as ringed separate feathers)",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-MODEL-008"
-   ],
-   "priority": "P1",
-   "depends_on": [
-    "T-MODEL-001"
-   ],
-   "status": "BLOCKED",
-   "owner": "worker",
-   "files": [
-    "tools/voxel/hand/zapfinch.py"
-   ],
-   "acceptance": "Zapfinch overlay on the approved original has IoU >= 0.90 and fan feathers visible as separate rings.",
-   "attempts": 20,
-   "artifacts": [],
-   "next_action": "Waits on part volumes."
-  },
-  {
-   "id": "T-MODEL-010",
-   "title": "Cache input hashes and skip identical renders/metrics",
-   "source": "docs/production/MASTER_PROMPT_V5.md s3",
-   "requirement_ids": [
-    "R-V5-013"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "DEFERRED",
-   "owner": "unassigned",
-   "files": [
-    "tools/voxel/hand/"
-   ],
-   "acceptance": "Re-running an unchanged recipe does no render work.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Revisit after the pipeline stabilises."
-  },
-  {
-   "id": "T-QA-001",
-   "title": "Studio queue: milestone 46 re-check (resting, Back to play, menus count as play)",
-   "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 46",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "owner",
-   "files": [
-    "docs/STUDIO-QUEUE.md",
-    "docs/TESTING.md"
-   ],
-   "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
-  },
-  {
-   "id": "T-QA-002",
-   "title": "Studio queue: 49 playtime gifts (step 4 on real saves)",
-   "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 49",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "owner",
-   "files": [
-    "docs/STUDIO-QUEUE.md",
-    "docs/TESTING.md"
-   ],
-   "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-09: server half of steps 2, 3 and 6 run in Studio by script and passing (locked before time, each gift once, bad indexes refused, the egg grants a Rare, reset clears). Left: step 4 on real saves (needs a published place), and the panel, badge and toasts (need a drawn window)."
-  },
-  {
-   "id": "T-QA-003",
-   "title": "Studio queue: 50 and 50b storage cap and Storage Bay at iPhone SE and iPad",
-   "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 50, 50b",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "owner",
-   "files": [
-    "docs/STUDIO-QUEUE.md",
-    "docs/TESTING.md"
-   ],
-   "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-09: server half run in Studio by script and passing: cap 60, 180 with modules, bay levels and prices, NeedsWorld at level 6, Max at 10, pass +100; at the cap a new catch stores nothing, pays the release value and still fills the codex; a release frees a slot; release-all keeps aliens in use. Left: the Aliens screen at iPhone SE and iPad (needs a drawn window) and the hard-cap step 7 (a scratch data edit)."
-  },
-  {
-   "id": "T-QA-004",
-   "title": "Studio queue: 47 cinematics (arrival fly-through, Skip, Legendary push-in)",
-   "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 47",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "owner",
-   "files": [
-    "docs/STUDIO-QUEUE.md",
-    "docs/TESTING.md"
-   ],
-   "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
-  },
-  {
-   "id": "T-QA-005",
-   "title": "Studio queue: 51a music system (silent tracks, Music: <state> line, Legendary rumble)",
-   "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 51a",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "owner",
-   "files": [
-    "docs/STUDIO-QUEUE.md",
-    "docs/TESTING.md"
-   ],
-   "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
-  },
-  {
-   "id": "T-QA-006",
-   "title": "Studio queue: UI fit pass at iPhone SE and iPad",
-   "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING UI fit pass",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "owner",
-   "files": [
-    "docs/STUDIO-QUEUE.md",
-    "docs/TESTING.md"
-   ],
-   "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
-  },
-  {
-   "id": "T-QA-007",
-   "title": "Studio queue: alien list deltas and security hardening D1/D4/D6",
-   "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING sections of those names",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "owner",
-   "files": [
-    "docs/STUDIO-QUEUE.md",
-    "docs/TESTING.md"
-   ],
-   "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-09: server half run in Studio by script and passing: deltas (join, grant, growth, gap recovery), D4 launch and Star Chart refusals (InFlight, Busy, clear after the delay), D6 claims (once each, repeats and bad ids refused). Left, needing a drawn window: the cards, seats, camp workers, toasts and Reveal; also the heater on World 2, D1 by hand and D6's refused-alien path."
-  },
-  {
-   "id": "T-QA-008",
-   "title": "Studio queue: runtime model loader, assembly effect, real-currency lines",
-   "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING sections of those names",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "owner",
-   "files": [
-    "docs/STUDIO-QUEUE.md",
-    "docs/TESTING.md"
-   ],
-   "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
-  },
-  {
-   "id": "T-QA-009",
-   "title": "Studio queue: the rest of the 29 milestones (multi-client, real saves, published game) per docs/STUDIO-QUEUE.md",
-   "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; STUDIO-QUEUE.md",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "owner",
-   "files": [
-    "docs/STUDIO-QUEUE.md",
-    "docs/TESTING.md"
-   ],
-   "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
-  },
-  {
-   "id": "T-BOARD-001",
-   "title": "Lighting: LightingStyle and PrioritizeLightingQuality instead of Technology value (B31); judge night/weather looks with shadows off and Soft",
-   "source": "Board.md 'Next'",
-   "requirement_ids": [
-    "R-WORLD-016"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "unassigned",
-   "files": [
-    "src/shared/data/Lighting.luau"
-   ],
-   "acceptance": "Lighting data carries the two fields and every night/weather look passes with Soft forced.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Start with a Studio probe."
-  },
-  {
-   "id": "T-BOARD-002",
-   "title": "Co-play: a 'catch with a friend' Field Notes step",
-   "source": "Board.md 'Next'",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "BLOCKED_OWNER",
-   "owner": "unassigned",
-   "files": [
-    "src/shared/data/Quests.luau"
-   ],
-   "acceptance": "A Field Notes step completes only when a friend catch is recorded.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-09: not added. The row's acceptance (a step that completes only on a friend catch) contradicts GAME_DESIGN section 13 (\"faster with a party\") and would gate solo players before the finale; it is a progression change, so the owner's call. Queued as AQ-13 with a recommendation (double-count friend catches in one catch-count step, behind a flag)."
-  },
-  {
-   "id": "T-BOARD-003",
-   "title": "Make deadcode.py and perf_report.py keep a hand-written tail below a marker",
-   "source": "Board.md 'Next'",
-   "requirement_ids": [
-    "R-GAME-008"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "unassigned",
-   "files": [
-    "tools/deadcode.py",
-    "tools/perf_report.py"
-   ],
-   "acceptance": "Regenerating both notes preserves their hand-written tails.",
-   "attempts": 0,
-   "artifacts": [
-    "tools/vault_note.py"
-   ],
-   "next_action": "2026-12-09: write_note(keep_tail=True) in tools/vault_note.py, used by both scripts; proven on deadcode.py. perf_report.py runs again (its row for the deleted Nearby panel now describes RadarColumn; that row needs a real re-audit). Left: before the first --write of each note, move any hand-written lines below the marker by hand, since a note without the marker keeps nothing."
-  },
-  {
-   "id": "T-BOARD-004",
-   "title": "Moonlit/Starhollow Forest props and NightDresser; map dressing per place; home prop models",
-   "source": "Board.md 'Next'",
-   "requirement_ids": [
-    "R-WORLD-001",
-    "R-GAME-011"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "DEFERRED",
-   "owner": "unassigned",
-   "files": [],
-   "acceptance": "Props placed per Map-Dressing rules.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Re-triage; Board rows predate the redesign."
-  },
-  {
-   "id": "T-BOARD-005",
-   "title": "Collaborator setup and Admin.luau DeveloperUserIds line",
-   "source": "Board.md 'Now'/'Next'",
-   "requirement_ids": [
-    "R-ASK-010"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    "src/shared/data/Admin.luau"
-   ],
-   "acceptance": "Collaborator joins and passes analyze and tests.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Owner/collaborator action (Handoff 13.1-13.3)."
-  },
-  {
-   "id": "T-BOARD-006",
-   "title": "Install the five Studio plugins; update Tools-Status rows",
-   "source": "Board.md 'Next'",
-   "requirement_ids": [
-    "R-GAME-012",
-    "R-GAME-013"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    "docs/vault/02-how-we-work/Tools-Status.md"
-   ],
-   "acceptance": "Each plugin row says in use, verified on the Mac.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Owner approves paid ones."
-  },
-  {
-   "id": "T-BOARD-007",
-   "title": "Sound picks: acquire WardenAppear, Mount and Wiggle sounds; pick Menus music",
-   "source": "Board.md 'Next'",
-   "requirement_ids": [
-    "R-AUD-003",
-    "R-AUD-005"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    "src/shared/data/Sounds.luau",
-    "src/shared/data/Music.luau"
-   ],
-   "acceptance": "The three ids and the Menus id are non-zero and played in the place.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Owner or Mac supplies ids."
-  },
-  {
-   "id": "T-QA-010",
-   "title": "Celebration step 6: a celebration behind a catch reveal (queue order)",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-COLL-003"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "coordinator",
-   "files": [
-    "docs/TESTING.md",
-    "src/shared/ShipCelebrationMath.luau"
-   ],
-   "acceptance": "With /dupes and /complete in one session the reveal plays first then the celebration, neither lost.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Run in Studio with the flags on; use /dupes <id> [N]."
-  },
-  {
-   "id": "T-QA-011",
-   "title": "Two real sessions: join notice for a finished ship and favourite survival across rejoin",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-COLL-002",
-    "R-COLL-008"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    "docs/TESTING.md"
-   ],
-   "acceptance": "A rejoining player gets exactly one notice and the favourite persists.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Needs a profile that persists (published place or Config.UseDataStoreInStudio); owner-run."
-  },
-  {
-   "id": "T-QA-012",
-   "title": "Index and detail view at phone and tablet size; touch drag to turn; Index card fixes (iPad fact line on bottom edge, desktop flavour line '...')",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-COLL-005",
-    "R-COLL-009"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "coordinator",
-   "files": [
-    "src/client/UI/CodexScreen.luau",
-    "src/client/UI/AlienDetail.luau"
-   ],
-   "acceptance": "Screens at iPhone SE and iPad with no clipped text and drag-to-turn working.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Device simulator from Luau; fix then re-shoot to media/studio/."
-  },
-  {
-   "id": "T-QA-013",
-   "title": "Detail view background: Index plinth look instead of plain grey",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-COLL-010"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "worker",
-   "files": [
-    "src/client/UI/AlienDetail.luau"
-   ],
-   "acceptance": "Viewport background matches the Index plinth in a screenshot.",
-   "attempts": 1,
-   "artifacts": [],
-   "next_action": "2026-12-09: code done. The detail view's plinth was already the Index's block but never took the tier colour, so it stayed Common grey; it now gets the tier's lighter tone and ink on every species shown, as FeaturedCard.Fill does. Analysis clean. Left: the screenshot beside the Index card in Studio (flag AlienDetail on)."
-  },
-  {
-   "id": "T-QA-014",
-   "title": "Comfort settings: see each setting's effect on screen (fewer particles, no flash, no shake, skipped celebration)",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-PERF-003"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "coordinator",
-   "files": [
-    "docs/TESTING.md 'Comfort settings'"
-   ],
-   "acceptance": "Each of the four settings visibly changes the behaviour and nothing else.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Studio steps in TESTING."
-  },
-  {
-   "id": "T-QA-015",
-   "title": "Redesign CaptureBar flashZone below three flashes per second under Flashes off and default",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-VFX-008"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "worker",
-   "files": [
-    "src/client/UI/CaptureBar.luau"
-   ],
-   "acceptance": "No burst of more than three flashes per second in any capture state.",
-   "attempts": 1,
-   "artifacts": [],
-   "next_action": "Implemented 2026-12-08: flashZone is one out-and-back over Spectacle.Look.FlashPeriod (0.34 s); analyze clean. Left: see a near miss in Studio with Flashes on and off."
-  },
-  {
-   "id": "T-QA-016",
-   "title": "Alien states: workers in Work at a station, cheer at completion, markers heard, Reduced Motion with states",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-RIG-001",
-    "R-COLL-004"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "coordinator",
-   "files": [
-    "docs/TESTING.md 'Alien states'"
-   ],
-   "acceptance": "Each listed step passes in Studio with a worker assigned.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Assign a worker in the test session first."
-  },
-  {
-   "id": "T-QA-017",
-   "title": "State effects: judge the look of each puff by eye; run /perf with flags on and off in front, clean Studio",
-   "source": "docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-VFX-003",
-    "R-PERF-001"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "coordinator",
-   "files": [
-    "src/client/World/StateFx.luau"
-   ],
-   "acceptance": "Screenshots of each state's effect and /perf numbers with nothing else running.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Close Blender and file servers first."
-  },
-  {
-   "id": "T-QA-018",
-   "title": "Real-phone performance: /perf on a low-end phone at 1/10/25 aliens",
-   "source": "docs/production/MASTER_PROMPT_V5.md s5; docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-PERF-001",
-    "R-PERF-010"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    "src/client/World/PerfProbe.luau"
-   ],
-   "acceptance": "p50/p95 frame times on a phone recorded in docs/vault/04-roblox-engine/Performance.md.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Owner runs on a phone."
-  },
-  {
-   "id": "T-QA-019",
-   "title": "Index and Favorites payload audit: no secret name, count or id reaches an unauthorised client",
-   "source": "media/alien-production-v4/COLLECTION_AND_SHIP_FEATURES.md s3",
-   "requirement_ids": [
-    "R-COLL-006"
-   ],
-   "priority": "P0",
-   "depends_on": [],
-   "status": "VERIFIED",
-   "owner": "worker",
-   "files": [
-    "src/server/Services/Favorites.luau",
-    "src/client/UI/CodexScreen.luau"
-   ],
-   "acceptance": "Code review plus Studio probe show no Secret data in any remote payload for an uncaught player.",
-   "attempts": 0,
-   "artifacts": [
-    "docs/vault/08-log/2026-12-07.md#coordinator-v5-contract"
-   ],
-   "next_action": "Done: remotes sound; the leak found is tracked as T-SEC-001."
-  },
-  {
-   "id": "T-COLL-001",
-   "title": "Gallery: owner-chosen display slots (new saved field decision), camp pedestals visible to visitors, server ownership check remote, static-far/single-active budget",
-   "source": "media/alien-production-v4/COLLECTION_AND_SHIP_FEATURES.md s2; docs/vault/08-log/2026-12-07.md",
-   "requirement_ids": [
-    "R-COLL-011",
-    "R-COLL-012"
-   ],
-   "priority": "P2",
-   "depends_on": [
-    "T-MS-003"
-   ],
-   "status": "BLOCKED",
-   "owner": "coordinator",
-   "files": [
-    "src/client/UI/GalleryScreen.luau"
-   ],
-   "acceptance": "Display only owned species; visitor cannot edit; no duplicate on rejoin.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Needs real models and an approval for the saved field; owner said pedestals at recommendation, private until models exist."
-  },
-  {
-   "id": "T-COLL-002",
-   "title": "Detail view: pinch/zoom, optional muted sound preview, controller navigation",
-   "source": "media/alien-production-v4/COLLECTION_AND_SHIP_FEATURES.md s4",
-   "requirement_ids": [
-    "R-COLL-010"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "DEFERRED",
-   "owner": "unassigned",
-   "files": [
-    "src/client/UI/AlienDetail.luau"
-   ],
-   "acceptance": "Zoom within bounds on touch; sound off by default.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "After models."
-  },
-  {
-   "id": "T-COLL-003",
-   "title": "Collection analytics events (index opens, preview use) via existing analytics only",
-   "source": "media/alien-production-v4/COLLECTION_AND_SHIP_FEATURES.md UX",
-   "requirement_ids": [
-    "R-COLL-015"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "DEFERRED",
-   "owner": "unassigned",
-   "files": [],
-   "acceptance": "Events fire without new telemetry channels.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Check instrument-analytics skill when picked up."
-  },
-  {
-   "id": "T-RIG-001",
-   "title": "FX_* sockets (FX_Root, FX_Work, FX_Capture) on models and data aliases",
-   "source": "docs/vault/08-log/2026-12-07.md gap audit",
-   "requirement_ids": [
-    "R-RIG-004"
-   ],
-   "priority": "P2",
-   "depends_on": [
-    "T-MODEL-003"
-   ],
-   "status": "BLOCKED",
-   "owner": "worker",
-   "files": [
-    "src/shared/data/AlienStates.luau"
-   ],
-   "acceptance": "State effects attach to named sockets, falling back to the root.",
-   "attempts": 1,
-   "artifacts": [
-    "tools/voxel/hand/rigrows.py",
-    "media/models-v3/rig_rows.json (sockets)"
-   ],
-   "next_action": "2026-12-09: socket positions computed from each built model and staged in rig_rows.json (FX_Root, FX_Capture, FX_Work, studs). Left: create the three Attachments from them on import (needs Studio) and check effects attach; the game already falls back to bounds. 2026-12-09: idle clips previewed offline for the 44 aliens with parts (media/models-v3/_motion, tools/voxel/hand/motion_preview.py); 39 clean, 5 corrected (MOTION_FIX in rigrows.py). Flourishes and the in-game look still need Studio."
-  },
-  {
-   "id": "T-RIG-002",
-   "title": "Travel, work and discovery-clue effects (needs new server state for clues; local only, no global ping)",
-   "source": "docs/vault/08-log/2026-12-07.md; V4 s5",
-   "requirement_ids": [
-    "R-VFX-001",
-    "R-VFX-002"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "DEFERRED",
-   "owner": "coordinator",
-   "files": [],
-   "acceptance": "Clues appear only around legitimately spawned aliens near the player.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Needs a server-state design and owner OK (spawn rules unchanged)."
-  },
-  {
-   "id": "T-RIG-003",
-   "title": "Species-specific signature motions for all 46 (per species_proposals.json)",
-   "source": "docs/production/MASTER_PROMPT_V5.md s4; V4 s4",
-   "requirement_ids": [
-    "R-RIG-002",
-    "R-VFX-006"
-   ],
-   "priority": "P2",
-   "depends_on": [
-    "T-MODEL-003"
-   ],
-   "status": "DEFERRED",
-   "owner": "unassigned",
-   "files": [],
-   "acceptance": "Each species has a signature that differs from its family default.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "After rigs."
-  },
-  {
-   "id": "T-RIG-004",
-   "title": "Locomotion stride/speed and root-drift check",
-   "source": "V4 contract",
-   "requirement_ids": [
-    "R-RIG-005"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "DEFERRED",
-   "owner": "unassigned",
-   "files": [],
-   "acceptance": "No visible foot slide at walking speed.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "After models."
-  },
-  {
-   "id": "T-AUDIO-001",
-   "title": "Species audio: about 8 shared sounds plus one chirp per alien family, with provenance",
-   "source": "docs/production/APPROVAL_QUEUE.md AQ-4",
-   "requirement_ids": [
-    "R-AUD-001",
-    "R-AUD-002"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    "src/shared/data/Sounds.luau",
-    "src/shared/data/Species.luau"
-   ],
-   "acceptance": "Every species has a non-zero sound id and an audio manifest row with source and licence.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Owner supplies assets; then wire ids."
-  },
-  {
-   "id": "T-AUDIO-002",
-   "title": "Audio groups, concurrency limits and independent volume settings",
-   "source": "V4 contract",
-   "requirement_ids": [
-    "R-AUD-004"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "worker",
-   "files": [
-    "src/client/Sounds.luau",
-    "src/shared/data/Settings.luau"
-   ],
-   "acceptance": "Music, effects and alerts have separate saved volumes; capture sounds do not stack.",
-   "attempts": 1,
-   "artifacts": [
-    "src/client/UI/Builder.luau (playSound limits)",
-    "src/shared/data/Sounds.luau (Limits)"
-   ],
-   "next_action": "Listen in Studio: rapid catches and scrap ticks no longer stack. Owner decision: a separate saved Alerts volume needs a new Settings key and a save-schema migration (not done). Open: same limits on playSoundAt and Spectacle sounds."
-  },
-  {
-   "id": "T-LAUNCH-001",
-   "title": "Owner runs python3 -I tools/publish.py --apply to put the playtest fixes, B59 and redesign pacing live",
-   "source": "docs/production/APPROVAL_QUEUE.md AQ-5; Now.md",
-   "requirement_ids": [
-    "R-LAUNCH-002"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    "tools/publish.py"
-   ],
-   "acceptance": "Live place versions advance past World 1 v135, World 2 v8, Home v7.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Owner action; dry-run passed at 95dee73."
-  },
-  {
-   "id": "T-LAUNCH-002",
-   "title": "Draft the rollback and release plan including flag turn-on order",
-   "source": "docs/production/MASTER_PROMPT_V5.md s6; V4 s8",
-   "requirement_ids": [
-    "R-LAUNCH-007",
-    "R-V4-014"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "REVIEW",
-   "owner": "worker",
-   "files": [
-    "docs/production/"
-   ],
-   "acceptance": "A plan listing each flag, its dependency and a revert step.",
-   "attempts": 0,
-   "artifacts": [
-    "docs/production/RELEASE_PLAN.md"
-   ],
-   "next_action": "Draft written 2026-12-09 (5 flags, 4 stages, rollback, 13 open questions for the owner). Owner to answer the open questions; main risk: schema 20 has no down-migration, so older code refuses newer saves."
-  },
-  {
-   "id": "T-LAUNCH-003",
-   "title": "Cancel HF PRO / paid generator after publish; keep under 20 dollars",
-   "source": "docs/vault/07-alien-game/Decisions.md B73",
-   "requirement_ids": [
-    "R-LAUNCH-006",
-    "R-V4-018"
-   ],
-   "priority": "P2",
-   "depends_on": [
-    "T-LAUNCH-001"
-   ],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [],
-   "acceptance": "No active generator subscription after publish.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Reminder: 9 dollars a month from 2026-12-04."
-  },
-  {
-   "id": "T-LAUNCH-004",
-   "title": "Open Cloud key hygiene, group creation, launch date, 16+ hold clearing",
-   "source": "Board.md; Now.md",
-   "requirement_ids": [
-    "R-LAUNCH-003",
-    "R-LAUNCH-004",
-    "R-LAUNCH-005"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [],
-   "acceptance": "Owner confirms each item.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Owner action."
-  },
-  {
-   "id": "T-LAUNCH-005",
-   "title": "Second outside playtest round with the Playtest-Brief; record device and minutes",
-   "source": "docs/playtests/README.md",
-   "requirement_ids": [
-    "R-GAME-007"
-   ],
-   "priority": "P1",
-   "depends_on": [
-    "T-LAUNCH-001"
-   ],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    "docs/playtests/"
-   ],
-   "acceptance": "A second dated playtest note exists.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Needs the fixes live and testers."
-  },
-  {
-   "id": "T-OWN-001",
-   "title": "DESKTOP_HANDOFF_MISSING: owner exports or pastes the Desktop session summary (audit, fix, optimise, retention) to docs/production/DESKTOP_HANDOFF.md",
-   "source": "docs/production/MASTER_PROMPT_V5.md s1; AQ-1",
-   "requirement_ids": [
-    "R-ASK-001",
-    "R-V5-004"
-   ],
-   "priority": "P1",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    "docs/production/DESKTOP_HANDOFF.md"
-   ],
-   "acceptance": "The file exists and its items are merged into REQUIREMENTS.md.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Ask owner for an exported summary."
-  },
-  {
-   "id": "T-OWN-002",
-   "title": "Approve or amend the hooks proposal for a ledger check (PreCompact/Stop)",
-   "source": "AQ-3",
-   "requirement_ids": [
-    "R-V5-010",
-    "R-ASK-007"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [
-    ".claude/settings.json"
-   ],
-   "acceptance": "Hook runs a lightweight ledger check and does not bypass permissions.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "The proposal block already exists in docs/vault/00-start-here/Decide-Now.md (hooks item, options a to d, recommend b); owner pastes it. AQ-3."
-  },
-  {
-   "id": "T-OWN-003",
-   "title": "Whole-game improvement ideas ranked backlog with benefit, cost, risk, rollback",
-   "source": "docs/production/MASTER_PROMPT_V5.md s5",
-   "requirement_ids": [
-    "R-V5-025"
-   ],
-   "priority": "P3",
-   "depends_on": [
-    "T-OWN-001"
-   ],
-   "status": "DEFERRED",
-   "owner": "coordinator",
-   "files": [],
-   "acceptance": "A ranked list with success and rollback criteria per idea.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "After the audit."
-  },
-  {
-   "id": "T-OWN-004",
-   "title": "Open owner decisions with no recorded answer: manual Work/take-off (Decide-Now 57), rejoin notifications, storage-cap catch pay, Substance licence, hooks",
-   "source": "docs/vault/00-start-here/Decide-Now.md 57; Board.md",
-   "requirement_ids": [
-    "R-GAME-004",
-    "R-GAME-005",
-    "R-GAME-006",
-    "R-ASK-008",
-    "R-ASK-009"
-   ],
-   "priority": "P3",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "owner",
-   "files": [],
-   "acceptance": "Each has an answer recorded in Decisions.md.",
-   "attempts": 0,
-   "artifacts": [
-    "docs/production/APPROVAL_QUEUE.md"
-   ],
-   "next_action": "Batched into APPROVAL_QUEUE.md as AQ-8 to AQ-11 (2026-12-09); hooks is AQ-3. Waits on the owner's answers, then record each in Decisions.md."
-  },
-  {
-   "id": "T-WORLD-001",
-   "title": "Neon Nexus pilot open items: sky glow, ground tiles, quest banner, spawns, music, train ride check",
-   "source": "docs/vault/08-log/2026-12-03.md",
-   "requirement_ids": [
-    "R-WORLD-002",
-    "R-WORLD-003"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "worker",
-   "files": [
-    "src/shared/data/WorldGen3.luau",
-    "src/shared/data/Lighting.luau"
-   ],
-   "acceptance": "The world3 place shows the violet sky glow, tiles and its own quest banner in Studio.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Probe fog application on the client first."
-  },
-  {
-   "id": "T-WORLD-002",
-   "title": "Verdant ground tiles recoloured (tile image masks the new palette)",
-   "source": "docs/vault/08-log/2026-12-03.md",
-   "requirement_ids": [
-    "R-WORLD-001"
-   ],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "worker",
-   "files": [
-    "src/shared/data/BlockTiles.luau"
-   ],
-   "acceptance": "Grass reads as the new palette in Play.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Retint tiles."
-  },
-  {
-   "id": "T-WORLD-003",
-   "title": "Starter mount alien model and mount slot UI check",
-   "source": "docs/vault/07-alien-game/Decisions.md B63(mounts)",
-   "requirement_ids": [
-    "R-WORLD-009"
-   ],
-   "priority": "P2",
-   "depends_on": [
-    "T-MODEL-003"
-   ],
-   "status": "BLOCKED",
-   "owner": "unassigned",
-   "files": [
-    "src/shared/data/Mounts.luau"
-   ],
-   "acceptance": "The starter mount shows a real model after Hull Frame completion.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Needs a model."
-  },
-  {
-   "id": "T-WORLD-004",
-   "title": "Worlds 4-7 one at a time after the Neon pilot",
-   "source": "media/redesign-2026-12/design/START_HERE.md",
-   "requirement_ids": [
-    "R-WORLD-007"
-   ],
-   "priority": "P3",
-   "depends_on": [
-    "T-WORLD-001"
-   ],
-   "status": "DEFERRED",
-   "owner": "unassigned",
-   "files": [],
-   "acceptance": "Each world passes TESTING for its core verb.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Owner order."
-  },
-  {
-   "id": "T-WORLD-005",
-   "title": "Register expansion aliens (Kenshi, Yuki first) as species rows with world set and no spawn row",
-   "source": "docs/vault/01-game-design/Redesign-Review.md",
-   "requirement_ids": [
-    "R-MODEL-010",
-    "R-WORLD-012"
-   ],
-   "priority": "P3",
-   "depends_on": [
-    "T-MODEL-006"
-   ],
-   "status": "DEFERRED",
-   "owner": "unassigned",
-   "files": [
-    "src/shared/data/Species.luau"
-   ],
-   "acceptance": "Codex shows them as coming-soon silhouettes only.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Needs owner OK for ids."
-  },
-  {
-   "id": "T-PERF-001",
-   "title": "LOD for board-accurate models (full near, simplified far) and capped emitters",
-   "source": "V4 contract s7",
-   "requirement_ids": [
-    "R-PERF-002"
-   ],
-   "priority": "P1",
-   "depends_on": [
-    "T-MODEL-002"
-   ],
-   "status": "BLOCKED",
-   "owner": "worker",
-   "files": [],
-   "acceptance": "At 25 aliens the phone budget holds in /perf.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Waits on face-count budget."
-  },
-  {
-   "id": "T-SEC-001",
-   "title": "Secret species rows are replicated to every client in Shared/data/Species",
-   "source": "T-QA-019 review, 2026-12-07",
-   "requirement_ids": [],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "BLOCKED_OWNER",
-   "owner": "coordinator",
-   "files": [
-    "src/shared/data/Species.luau",
-    "src/shared/IndexMath.luau",
-    "src/client/UI/CodexScreen.luau"
-   ],
-   "acceptance": "A client that has not caught a Secret cannot read its id, name, concept, condition or count from ReplicatedStorage or any remote; a client that has caught it sees it as before; all tests pass.",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "Owner decision AQ-6. Coordinator view 2026-12-08: the Secret row also appears in strings, icons, habitats and 25 other shared modules, so hiding it means a server-only data path for every one of them; the only harm is a spoiler found by a data miner, not cheating (catches stay server-decided). Recommended: accept, and keep secret names out of the shared tables only for future secrets if the owner wants surprises kept."
-  },
-  {
-   "id": "T-SAVE-001",
-   "title": "Save layer hardening: the seven low findings of the 2026-12-09 audit",
-   "source": "docs/production/reviews/2026-12-09_save_layer_audit.md",
-   "requirement_ids": [],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "READY",
-   "owner": "unassigned",
-   "files": [
-    "src/server/Services/PlayerData.luau",
-    "src/server/Services/Monetization.luau",
-    "src/server/Services/Mail.luau",
-    "src/server/Services/Visiting.luau",
-    "src/server/Services/Social.luau"
-   ],
-   "acceptance": "Each of findings 4 to 10 is fixed with a test or closed with a written reason; findings 7 (once-only product, second receipt) and 9 (mail drops a letter with a reward) have the owner's answer first.",
-   "attempts": 0,
-   "artifacts": [
-    "docs/production/reviews/2026-12-09_save_layer_audit.md"
-   ],
-   "next_action": "2026-12-09: 8 done (OnReleasing callbacks run inside release, so shutdown gets them) and 10 done (shared/Finite.Scrub with tests; a failed save sets non-finite numbers to 0 and logs the fields). 4 done (two saves in a row refused because another server holds the lock end the session with ERR_LOCKED). Left: 5 (write transform checks lock owner and schema; needs a DataStore test in Studio before it is trusted), 6 (inbox credit ordering), 7 and 9 (owner's word first). Then verify all save fixes in Studio with Config.UseDataStoreInStudio. 6 read and accepted: both drains already put the credit back when the player has left, and the profile holds the credit in memory if SaveNow fails; the only loss left is a server crash inside that window, and a two-step hand-over is not worth the added store calls. 5, the safe half done: a save is refused when the stored profile comes from a newer schema (same check the load uses). The other half (refuse when the stored lock is not ours) still waits for a real DataStore test."
-  },
-  {
-   "id": "T-PERF-002",
-   "title": "Client performance: Aliens screen card rebuild, companion raycasts, and the low findings of the 2026-12-09 audit",
-   "source": "docs/production/reviews/2026-12-09_client_perf_audit.md",
-   "requirement_ids": [],
-   "priority": "P2",
-   "depends_on": [],
-   "status": "BLOCKED",
-   "owner": "unassigned",
-   "files": [
-    "src/client/UI/AliensScreen.luau",
-    "src/client/World/CompanionRenderer.luau"
-   ],
-   "acceptance": "Frame time measured with /perf before and after at a phone-sized profile with 25+ aliens owned; the Aliens screen updates changed cards only (or builds in batches); companion ground checks run every few frames.",
-   "attempts": 0,
-   "artifacts": [
-    "docs/production/reviews/2026-12-09_client_perf_audit.md"
-   ],
-   "next_action": "2026-12-09: first step done without Studio (the Aliens screen's coincident pushes share one rebuild per frame). Per-frame findings 5 and 7 read and left: one attribute read per active rig (12 at most) and one table lookup per frame are not worth a change. Left, needing the /perf measurement in Studio: update changed cards only; companion ground checks every few frames; Spectacle's per-alien tick beyond cull distance."
-  }
- ]
+  "updated": "2026-12-09",
+  "tasks": [
+    {
+      "id": "T-MS-001",
+      "title": "V4 Milestone A: audit repo and reference gaps, reconcile 46/47, baseline and plan",
+      "source": "docs/vault/07-alien-game/Alien-Roster-Manifest.md; docs/vault/08-log/2026-12-06.md",
+      "requirement_ids": [
+        "R-V4-010",
+        "R-V5-003"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "VERIFIED",
+      "owner": "coordinator",
+      "files": [
+        "docs/vault/07-alien-game/Alien-Roster-Manifest.md"
+      ],
+      "acceptance": "Crosswalk written and 46-vs-47 answered in the manifest.",
+      "attempts": 0,
+      "artifacts": [
+        "docs/vault/07-alien-game/Alien-Roster-Manifest.md"
+      ],
+      "next_action": "none; keep crosswalk current"
+    },
+    {
+      "id": "T-MS-002",
+      "title": "V4 Milestone B: common rig/animation/FX interface, comfort settings, representative pilot (built behind flags)",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-V4-011",
+        "R-RIG-001"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "coordinator",
+      "files": [
+        "src/shared/data/AlienStates.luau",
+        "src/client/World/StateFx.luau",
+        "src/shared/data/Flags.luau"
+      ],
+      "acceptance": "State layer, state effects and comfort settings run in Studio without errors on a wild alien and measured per-state motion.",
+      "attempts": 0,
+      "artifacts": [
+        "media/studio/2026-12-07/"
+      ],
+      "next_action": "Run the unseen steps: workers in Work at a station, ship-cheer, markers live, Reduced Motion with states (docs/TESTING.md 'Alien states')."
+    },
+    {
+      "id": "T-MS-003",
+      "title": "V4 Milestone C: 46 board-accurate models staged, true renders, independent review",
+      "source": "docs/vault/08-log/2026-12-07.md; docs/vault/07-alien-game/Alien-Roster-Manifest.md",
+      "requirement_ids": [
+        "R-V4-012",
+        "R-MODEL-001"
+      ],
+      "priority": "P1",
+      "depends_on": [
+        "T-MODEL-001",
+        "T-MODEL-002",
+        "T-MODEL-003",
+        "T-MODEL-004",
+        "T-MODEL-005"
+      ],
+      "status": "IN_PROGRESS",
+      "owner": "coordinator",
+      "files": [
+        "tools/voxel/hand/",
+        "media/models-v3/"
+      ],
+      "acceptance": "Each alien has a model with outline IoU and rubric review by an independent reviewer and no hard fail (target 95).",
+      "attempts": 0,
+      "artifacts": [
+        "media/models-v3/overview_export.jpg",
+        "docs/production/reviews/2026-12-09_models_independent_3.md"
+      ],
+      "next_action": "2026-12-09: review 5 gives 8 pass, 29 fix, 9 redo, mean 69.1 (flat over reviews 3 to 5). Recipe route exhausted for the nine REDO; next is redrawn side and front figures (AQ-7)."
+    },
+    {
+      "id": "T-MS-004",
+      "title": "V4 Milestone D: species animation, VFX/audio assets, integration behind flags, ship celebration, Index, detail view, gallery",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-V4-013",
+        "R-COLL-001",
+        "R-COLL-005"
+      ],
+      "priority": "P1",
+      "depends_on": [
+        "T-MS-002"
+      ],
+      "status": "IN_PROGRESS",
+      "owner": "coordinator",
+      "files": [
+        "Flags.luau"
+      ],
+      "acceptance": "All five flags on in a test place with each feature's TESTING steps passing at iPhone SE and iPad.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Close the not-seen lists under T-COLL-001..005, T-RIG-001, T-AUD-001; species audio waits on owner."
+    },
+    {
+      "id": "T-MS-005",
+      "title": "V4 Milestone E: whole-roster playtest at scale, accessibility, multiplayer, asset permissions, save compatibility, rollback plan",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-V4-014",
+        "R-LAUNCH-007"
+      ],
+      "priority": "P1",
+      "depends_on": [
+        "T-MS-003",
+        "T-MS-004"
+      ],
+      "status": "BLOCKED",
+      "owner": "unassigned",
+      "files": [],
+      "acceptance": "Scale playtest report, regression pass and written rollback plan exist.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Waits on models (Milestone C), a real phone and published place; draft the rollback plan now (T-LAUNCH-003)."
+    },
+    {
+      "id": "T-MS-006",
+      "title": "V4 Milestone F: concise owner review with side-by-side model and motion evidence, defects, costs, release order",
+      "source": "docs/production/MASTER_PROMPT_V5.md s6",
+      "requirement_ids": [
+        "R-V4-015"
+      ],
+      "priority": "P2",
+      "depends_on": [
+        "T-MS-005"
+      ],
+      "status": "BLOCKED",
+      "owner": "unassigned",
+      "files": [],
+      "acceptance": "Owner review document with evidence per alien delivered.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Waits on Milestone E."
+    },
+    {
+      "id": "T-MS-007",
+      "title": "Whole-game audit, fix and optimise track (V5 s5) after model production",
+      "source": "docs/production/MASTER_PROMPT_V5.md s5; AQ-1",
+      "requirement_ids": [
+        "R-V5-023",
+        "R-V5-024",
+        "R-ASK-001"
+      ],
+      "priority": "P0",
+      "depends_on": [
+        "T-OWN-001",
+        "T-MS-003"
+      ],
+      "status": "BLOCKED",
+      "owner": "coordinator",
+      "files": [],
+      "acceptance": "Priority-ordered audit list with baseline and regression result per fix.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Ask owner for the Desktop handoff summary (T-OWN-001); until then run the V5 s5 list only."
+    },
+    {
+      "id": "T-MODEL-001",
+      "title": "Generator part volumes: recipe gives thin parts (leaves, wings, tails, antennae, fans) their own volumes; redo Moop, retry Zapfinch",
+      "source": "docs/production/PROJECT_STATE.md next task 1; docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-MODEL-003"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "worker",
+      "files": [
+        "tools/voxel/hand/hullpaint.py",
+        "tools/voxel/hand/pebblet/recipe.py"
+      ],
+      "acceptance": "Moop and Zapfinch hullpaint builds show their thin parts as separate volumes with outline IoU >= 0.90 on all four views and one connected piece.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Recipe has TRIM, VOLUMES, SHAPES, CHUNK, per-face colour. Zapfinch front still muddled (P7). Left: layered fan and wing arch."
+    },
+    {
+      "id": "T-MODEL-002",
+      "title": "Face-count budget for phones: measure Pebblet H7 (~9,700 quads) in Studio beside current models; define per-alien budget and far LOD",
+      "source": "AQ-2; docs/vault/01-game-design/Redesign-Review.md",
+      "requirement_ids": [
+        "R-MODEL-004",
+        "R-PERF-002"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "worker",
+      "files": [
+        "tools/voxel/hand/"
+      ],
+      "acceptance": "A table of triangles and measured frame cost per model at 1/10/25 aliens, with a budget number the owner can approve.",
+      "attempts": 1,
+      "artifacts": [
+        "tools/voxel/hand/export.py",
+        "tools/studio/build_export_test.luau",
+        "media/studio/2026-12-08_export_test_moop_pebblet.jpg"
+      ],
+      "next_action": "Done 2026-12-08: export merges faces by shape and carries colour in a 256 atlas. Pebblet 3,886 triangles, Moop 2,268, Zapfinch about 4,100; seen in Studio as EditableMesh. Left: owner agrees a cap (old cap 2,500; proposal 4,000 near, Roblox automatic LOD far), and a phone frame-rate check with 30 on screen."
+    },
+    {
+      "id": "T-MODEL-003",
+      "title": "Rig split into moving parts at the board's pivots for the hullpaint route (head, limbs, tail, ears)",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-MODEL-005"
+      ],
+      "priority": "P1",
+      "depends_on": [
+        "T-MODEL-001"
+      ],
+      "status": "REVIEW",
+      "owner": "worker",
+      "files": [
+        "tools/voxel/hand/assembly.py",
+        "tools/voxel/hand/hullpaint.py"
+      ],
+      "acceptance": "Pebblet exports as named parts with pivots; recombined render equals the one-piece render.",
+      "attempts": 1,
+      "artifacts": [
+        "docs/production/reviews/rig_parts_table.md",
+        "media/models-v3/Rigs.staged.luau",
+        "media/models-v3/rig_rows.json",
+        "tools/voxel/hand/partmap.py",
+        "tools/voxel/hand/rigluau.py",
+        "tools/voxel/hand/rigrows.py"
+      ],
+      "next_action": "2026-12-09: 163 moving parts on 44 of 46 (Kevin, Levi none), all pass geomcheck. Staged for import: media/models-v3/rig_rows.json (pivots, clips, effect sockets, target heights) and media/models-v3/Rigs.staged.luau (the whole Rigs module in the game's format, type-checked standalone). Left: FacePlate and blink decision; heights for the 12 aliens with no old row; copy the staged file into src only when the models are imported (uploads, owner)."
+    },
+    {
+      "id": "T-MODEL-004",
+      "title": "Roblox import proof: export one board-accurate model, import into Studio, check scale, materials, rig compatibility and runtime cost",
+      "source": "V5 s3; import-model skill",
+      "requirement_ids": [
+        "R-MODEL-006"
+      ],
+      "priority": "P1",
+      "depends_on": [
+        "T-MODEL-003"
+      ],
+      "status": "BLOCKED",
+      "owner": "coordinator",
+      "files": [
+        "assets/models/"
+      ],
+      "acceptance": "One new model renders in a Studio place beside the current B46 model at runtime scale with no import warnings.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Needs a split export from T-MODEL-003; Studio on the Mac."
+    },
+    {
+      "id": "T-MODEL-005",
+      "title": "Independent reviewer rubric (V4 weights) on Pebblet H7 using only renders, overlays and the board",
+      "source": "PROJECT_STATE.md next task 3",
+      "requirement_ids": [
+        "R-MODEL-007",
+        "R-V5-019"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "VERIFIED",
+      "owner": "worker",
+      "files": [
+        "media/models-v3/Pebblet/"
+      ],
+      "acceptance": "A reviewer score with per-category reasons and a hard-fail yes/no, written under media/models-v3/Pebblet/review/.",
+      "attempts": 0,
+      "artifacts": [
+        "docs/production/reviews/2026-12-08_models_independent.md",
+        "docs/production/reviews/2026-12-08_models_independent_2.md",
+        "docs/production/reviews/2026-12-09_models_independent_3.md",
+        "docs/production/reviews/2026-12-09_blind_ab_result.json"
+      ],
+      "next_action": "Done and superseded 2026-12-09: three independent rubric reviews of all 46 (not only Pebblet) plus a blind before/after comparison. Absolute scores carry about 7 points of reviewer noise; use blind A/B to decide keep or revert."
+    },
+    {
+      "id": "T-MODEL-006",
+      "title": "Roll the hullpaint route across the other 45 aliens in batches after Pebblet passes review (one batch per tier)",
+      "source": "docs/production/MODEL_MANIFEST.json",
+      "requirement_ids": [
+        "R-MODEL-001"
+      ],
+      "priority": "P1",
+      "depends_on": [
+        "T-MODEL-001",
+        "T-MODEL-005"
+      ],
+      "status": "BLOCKED",
+      "owner": "coordinator",
+      "files": [
+        "tools/voxel/hand/"
+      ],
+      "acceptance": "Each batch alien has a recipe, a sheet and a review; manifest updated.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Waits on part volumes and the reviewer result."
+    },
+    {
+      "id": "T-MODEL-007",
+      "title": "Benchmark record: one table comparing generator vs hand cubes vs hullpaint on Zapfinch, Bob, Moop and a Common",
+      "source": "docs/production/MASTER_PROMPT_V5.md s3",
+      "requirement_ids": [
+        "R-V5-012"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "worker",
+      "files": [
+        "docs/production/LESSONS.md"
+      ],
+      "acceptance": "A table with score.py outline IoU, face count and rounds per route for four aliens.",
+      "attempts": 0,
+      "artifacts": [
+        "docs/production/LESSONS.md"
+      ],
+      "next_action": "2026-12-09: table and four lessons appended to LESSONS.md from recorded numbers only (11 cells not recorded)."
+    },
+    {
+      "id": "T-MODEL-008",
+      "title": "Add landmark error, in-game absolute bounds and geometry checks (normals, holes, duplicate faces) to score.py output",
+      "source": "docs/production/MASTER_PROMPT_V5.md s3 item 4",
+      "requirement_ids": [
+        "R-V5-017"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "worker",
+      "files": [
+        "tools/voxel/hand/score.py"
+      ],
+      "acceptance": "score.py prints landmark error percent and a geometry-check pass/fail for Pebblet H7.",
+      "attempts": 0,
+      "artifacts": [
+        "tools/voxel/hand/geomcheck.py",
+        "docs/production/reviews/2026-12-09_geometry_check.md"
+      ],
+      "next_action": "2026-12-09: geomcheck.py (normals, duplicate faces, closed volume and ray test, UVs, bounds, budget) passes on all 46 exports. Landmark error not done: needs landmarks marked per board; left open."
+    },
+    {
+      "id": "T-MODEL-009",
+      "title": "Resolve Zapfinch to the original WebP benchmark on the hullpaint route (fan as ringed separate feathers)",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-MODEL-008"
+      ],
+      "priority": "P1",
+      "depends_on": [
+        "T-MODEL-001"
+      ],
+      "status": "BLOCKED",
+      "owner": "worker",
+      "files": [
+        "tools/voxel/hand/zapfinch.py"
+      ],
+      "acceptance": "Zapfinch overlay on the approved original has IoU >= 0.90 and fan feathers visible as separate rings.",
+      "attempts": 20,
+      "artifacts": [],
+      "next_action": "Waits on part volumes."
+    },
+    {
+      "id": "T-MODEL-010",
+      "title": "Cache input hashes and skip identical renders/metrics",
+      "source": "docs/production/MASTER_PROMPT_V5.md s3",
+      "requirement_ids": [
+        "R-V5-013"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "DEFERRED",
+      "owner": "unassigned",
+      "files": [
+        "tools/voxel/hand/"
+      ],
+      "acceptance": "Re-running an unchanged recipe does no render work.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Revisit after the pipeline stabilises."
+    },
+    {
+      "id": "T-QA-001",
+      "title": "Studio queue: milestone 46 re-check (resting, Back to play, menus count as play)",
+      "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 46",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "owner",
+      "files": [
+        "docs/STUDIO-QUEUE.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+    },
+    {
+      "id": "T-QA-002",
+      "title": "Studio queue: 49 playtime gifts (step 4 on real saves)",
+      "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 49",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "owner",
+      "files": [
+        "docs/STUDIO-QUEUE.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "2026-12-09: server half of steps 2, 3 and 6 run in Studio by script and passing (locked before time, each gift once, bad indexes refused, the egg grants a Rare, reset clears). Left: step 4 on real saves (needs a published place), and the panel, badge and toasts (need a drawn window)."
+    },
+    {
+      "id": "T-QA-003",
+      "title": "Studio queue: 50 and 50b storage cap and Storage Bay at iPhone SE and iPad",
+      "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 50, 50b",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "owner",
+      "files": [
+        "docs/STUDIO-QUEUE.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "2026-12-09: server half run in Studio by script and passing: cap 60, 180 with modules, bay levels and prices, NeedsWorld at level 6, Max at 10, pass +100; at the cap a new catch stores nothing, pays the release value and still fills the codex; a release frees a slot; release-all keeps aliens in use. Left: the Aliens screen at iPhone SE and iPad (needs a drawn window) and the hard-cap step 7 (a scratch data edit)."
+    },
+    {
+      "id": "T-QA-004",
+      "title": "Studio queue: 47 cinematics (arrival fly-through, Skip, Legendary push-in)",
+      "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 47",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "owner",
+      "files": [
+        "docs/STUDIO-QUEUE.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+    },
+    {
+      "id": "T-QA-005",
+      "title": "Studio queue: 51a music system (silent tracks, Music: <state> line, Legendary rumble)",
+      "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING 51a",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "owner",
+      "files": [
+        "docs/STUDIO-QUEUE.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "2026-12-09: the state lines of steps 1, 5, 6 and the start of 9 run in Studio by script and match (day and night once per flip, Shower over Rush, Shower over resting, season, Launch and its stinger). Events print nothing until the tutorial is past its banner hold (`/tutorial 8` first). Left for the Mac session: catch lines (steps 2 to 4), panels (7), home (8), the bed returning after a launch, and everything heard."
+    },
+    {
+      "id": "T-QA-006",
+      "title": "Studio queue: UI fit pass at iPhone SE and iPad",
+      "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING UI fit pass",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "owner",
+      "files": [
+        "docs/STUDIO-QUEUE.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+    },
+    {
+      "id": "T-QA-007",
+      "title": "Studio queue: alien list deltas and security hardening D1/D4/D6",
+      "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING sections of those names",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "owner",
+      "files": [
+        "docs/STUDIO-QUEUE.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "2026-12-09: server half run in Studio by script and passing: deltas (join, grant, growth, gap recovery), D4 launch and Star Chart refusals (InFlight, Busy, clear after the delay), D6 claims (once each, repeats and bad ids refused). Left, needing a drawn window: the cards, seats, camp workers, toasts and Reveal; also the heater on World 2, D1 by hand and D6's refused-alien path."
+    },
+    {
+      "id": "T-QA-008",
+      "title": "Studio queue: runtime model loader, assembly effect, real-currency lines",
+      "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; TESTING sections of those names",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "owner",
+      "files": [
+        "docs/STUDIO-QUEUE.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+    },
+    {
+      "id": "T-QA-009",
+      "title": "Studio queue: the rest of the 29 milestones (multi-client, real saves, published game) per docs/STUDIO-QUEUE.md",
+      "source": "docs/vault/00-start-here/Board.md 'Next'; docs/STUDIO-QUEUE.md; STUDIO-QUEUE.md",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "owner",
+      "files": [
+        "docs/STUDIO-QUEUE.md",
+        "docs/TESTING.md"
+      ],
+      "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+    },
+    {
+      "id": "T-BOARD-001",
+      "title": "Lighting: LightingStyle and PrioritizeLightingQuality instead of Technology value (B31); judge night/weather looks with shadows off and Soft",
+      "source": "Board.md 'Next'",
+      "requirement_ids": [
+        "R-WORLD-016"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "unassigned",
+      "files": [
+        "src/shared/data/Lighting.luau"
+      ],
+      "acceptance": "Lighting data carries the two fields and every night/weather look passes with Soft forced.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Start with a Studio probe."
+    },
+    {
+      "id": "T-BOARD-002",
+      "title": "Co-play: a 'catch with a friend' Field Notes step",
+      "source": "Board.md 'Next'",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "BLOCKED_OWNER",
+      "owner": "unassigned",
+      "files": [
+        "src/shared/data/Quests.luau"
+      ],
+      "acceptance": "A Field Notes step completes only when a friend catch is recorded.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "2026-12-09: not added. The row's acceptance (a step that completes only on a friend catch) contradicts GAME_DESIGN section 13 (\"faster with a party\") and would gate solo players before the finale; it is a progression change, so the owner's call. Queued as AQ-13 with a recommendation (double-count friend catches in one catch-count step, behind a flag)."
+    },
+    {
+      "id": "T-BOARD-003",
+      "title": "Make deadcode.py and perf_report.py keep a hand-written tail below a marker",
+      "source": "Board.md 'Next'",
+      "requirement_ids": [
+        "R-GAME-008"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "unassigned",
+      "files": [
+        "tools/deadcode.py",
+        "tools/perf_report.py"
+      ],
+      "acceptance": "Regenerating both notes preserves their hand-written tails.",
+      "attempts": 0,
+      "artifacts": [
+        "tools/vault_note.py"
+      ],
+      "next_action": "2026-12-09: write_note(keep_tail=True) in tools/vault_note.py, used by both scripts; proven on deadcode.py. perf_report.py runs again (its row for the deleted Nearby panel now describes RadarColumn; that row needs a real re-audit). Left: before the first --write of each note, move any hand-written lines below the marker by hand, since a note without the marker keeps nothing."
+    },
+    {
+      "id": "T-BOARD-004",
+      "title": "Moonlit/Starhollow Forest props and NightDresser; map dressing per place; home prop models",
+      "source": "Board.md 'Next'",
+      "requirement_ids": [
+        "R-WORLD-001",
+        "R-GAME-011"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "DEFERRED",
+      "owner": "unassigned",
+      "files": [],
+      "acceptance": "Props placed per Map-Dressing rules.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Re-triage; Board rows predate the redesign."
+    },
+    {
+      "id": "T-BOARD-005",
+      "title": "Collaborator setup and Admin.luau DeveloperUserIds line",
+      "source": "Board.md 'Now'/'Next'",
+      "requirement_ids": [
+        "R-ASK-010"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        "src/shared/data/Admin.luau"
+      ],
+      "acceptance": "Collaborator joins and passes analyze and tests.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Owner/collaborator action (Handoff 13.1-13.3)."
+    },
+    {
+      "id": "T-BOARD-006",
+      "title": "Install the five Studio plugins; update Tools-Status rows",
+      "source": "Board.md 'Next'",
+      "requirement_ids": [
+        "R-GAME-012",
+        "R-GAME-013"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        "docs/vault/02-how-we-work/Tools-Status.md"
+      ],
+      "acceptance": "Each plugin row says in use, verified on the Mac.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Owner approves paid ones."
+    },
+    {
+      "id": "T-BOARD-007",
+      "title": "Sound picks: acquire WardenAppear, Mount and Wiggle sounds; pick Menus music",
+      "source": "Board.md 'Next'",
+      "requirement_ids": [
+        "R-AUD-003",
+        "R-AUD-005"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        "src/shared/data/Sounds.luau",
+        "src/shared/data/Music.luau"
+      ],
+      "acceptance": "The three ids and the Menus id are non-zero and played in the place.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Owner or Mac supplies ids."
+    },
+    {
+      "id": "T-QA-010",
+      "title": "Celebration step 6: a celebration behind a catch reveal (queue order)",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-COLL-003"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "coordinator",
+      "files": [
+        "docs/TESTING.md",
+        "src/shared/ShipCelebrationMath.luau"
+      ],
+      "acceptance": "With /dupes and /complete in one session the reveal plays first then the celebration, neither lost.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Run in Studio with the flags on; use /dupes <id> [N]."
+    },
+    {
+      "id": "T-QA-011",
+      "title": "Two real sessions: join notice for a finished ship and favourite survival across rejoin",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-COLL-002",
+        "R-COLL-008"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        "docs/TESTING.md"
+      ],
+      "acceptance": "A rejoining player gets exactly one notice and the favourite persists.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Needs a profile that persists (published place or Config.UseDataStoreInStudio); owner-run."
+    },
+    {
+      "id": "T-QA-012",
+      "title": "Index and detail view at phone and tablet size; touch drag to turn; Index card fixes (iPad fact line on bottom edge, desktop flavour line '...')",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-COLL-005",
+        "R-COLL-009"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "coordinator",
+      "files": [
+        "src/client/UI/CodexScreen.luau",
+        "src/client/UI/AlienDetail.luau"
+      ],
+      "acceptance": "Screens at iPhone SE and iPad with no clipped text and drag-to-turn working.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Device simulator from Luau; fix then re-shoot to media/studio/."
+    },
+    {
+      "id": "T-QA-013",
+      "title": "Detail view background: Index plinth look instead of plain grey",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-COLL-010"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "worker",
+      "files": [
+        "src/client/UI/AlienDetail.luau"
+      ],
+      "acceptance": "Viewport background matches the Index plinth in a screenshot.",
+      "attempts": 1,
+      "artifacts": [],
+      "next_action": "2026-12-09: code done. The detail view's plinth was already the Index's block but never took the tier colour, so it stayed Common grey; it now gets the tier's lighter tone and ink on every species shown, as FeaturedCard.Fill does. Analysis clean. Left: the screenshot beside the Index card in Studio (flag AlienDetail on)."
+    },
+    {
+      "id": "T-QA-014",
+      "title": "Comfort settings: see each setting's effect on screen (fewer particles, no flash, no shake, skipped celebration)",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-PERF-003"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "coordinator",
+      "files": [
+        "docs/TESTING.md 'Comfort settings'"
+      ],
+      "acceptance": "Each of the four settings visibly changes the behaviour and nothing else.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Studio steps in TESTING."
+    },
+    {
+      "id": "T-QA-015",
+      "title": "Redesign CaptureBar flashZone below three flashes per second under Flashes off and default",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-VFX-008"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "worker",
+      "files": [
+        "src/client/UI/CaptureBar.luau"
+      ],
+      "acceptance": "No burst of more than three flashes per second in any capture state.",
+      "attempts": 1,
+      "artifacts": [],
+      "next_action": "Implemented 2026-12-08: flashZone is one out-and-back over Spectacle.Look.FlashPeriod (0.34 s); analyze clean. Left: see a near miss in Studio with Flashes on and off."
+    },
+    {
+      "id": "T-QA-016",
+      "title": "Alien states: workers in Work at a station, cheer at completion, markers heard, Reduced Motion with states",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-RIG-001",
+        "R-COLL-004"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "coordinator",
+      "files": [
+        "docs/TESTING.md 'Alien states'"
+      ],
+      "acceptance": "Each listed step passes in Studio with a worker assigned.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Assign a worker in the test session first."
+    },
+    {
+      "id": "T-QA-017",
+      "title": "State effects: judge the look of each puff by eye; run /perf with flags on and off in front, clean Studio",
+      "source": "docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-VFX-003",
+        "R-PERF-001"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "coordinator",
+      "files": [
+        "src/client/World/StateFx.luau"
+      ],
+      "acceptance": "Screenshots of each state's effect and /perf numbers with nothing else running.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Close Blender and file servers first."
+    },
+    {
+      "id": "T-QA-018",
+      "title": "Real-phone performance: /perf on a low-end phone at 1/10/25 aliens",
+      "source": "docs/production/MASTER_PROMPT_V5.md s5; docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-PERF-001",
+        "R-PERF-010"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        "src/client/World/PerfProbe.luau"
+      ],
+      "acceptance": "p50/p95 frame times on a phone recorded in docs/vault/04-roblox-engine/Performance.md.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Owner runs on a phone."
+    },
+    {
+      "id": "T-QA-019",
+      "title": "Index and Favorites payload audit: no secret name, count or id reaches an unauthorised client",
+      "source": "media/alien-production-v4/COLLECTION_AND_SHIP_FEATURES.md s3",
+      "requirement_ids": [
+        "R-COLL-006"
+      ],
+      "priority": "P0",
+      "depends_on": [],
+      "status": "VERIFIED",
+      "owner": "worker",
+      "files": [
+        "src/server/Services/Favorites.luau",
+        "src/client/UI/CodexScreen.luau"
+      ],
+      "acceptance": "Code review plus Studio probe show no Secret data in any remote payload for an uncaught player.",
+      "attempts": 0,
+      "artifacts": [
+        "docs/vault/08-log/2026-12-07.md#coordinator-v5-contract"
+      ],
+      "next_action": "Done: remotes sound; the leak found is tracked as T-SEC-001."
+    },
+    {
+      "id": "T-COLL-001",
+      "title": "Gallery: owner-chosen display slots (new saved field decision), camp pedestals visible to visitors, server ownership check remote, static-far/single-active budget",
+      "source": "media/alien-production-v4/COLLECTION_AND_SHIP_FEATURES.md s2; docs/vault/08-log/2026-12-07.md",
+      "requirement_ids": [
+        "R-COLL-011",
+        "R-COLL-012"
+      ],
+      "priority": "P2",
+      "depends_on": [
+        "T-MS-003"
+      ],
+      "status": "BLOCKED",
+      "owner": "coordinator",
+      "files": [
+        "src/client/UI/GalleryScreen.luau"
+      ],
+      "acceptance": "Display only owned species; visitor cannot edit; no duplicate on rejoin.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Needs real models and an approval for the saved field; owner said pedestals at recommendation, private until models exist."
+    },
+    {
+      "id": "T-COLL-002",
+      "title": "Detail view: pinch/zoom, optional muted sound preview, controller navigation",
+      "source": "media/alien-production-v4/COLLECTION_AND_SHIP_FEATURES.md s4",
+      "requirement_ids": [
+        "R-COLL-010"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "DEFERRED",
+      "owner": "unassigned",
+      "files": [
+        "src/client/UI/AlienDetail.luau"
+      ],
+      "acceptance": "Zoom within bounds on touch; sound off by default.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "After models."
+    },
+    {
+      "id": "T-COLL-003",
+      "title": "Collection analytics events (index opens, preview use) via existing analytics only",
+      "source": "media/alien-production-v4/COLLECTION_AND_SHIP_FEATURES.md UX",
+      "requirement_ids": [
+        "R-COLL-015"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "DEFERRED",
+      "owner": "unassigned",
+      "files": [],
+      "acceptance": "Events fire without new telemetry channels.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Check instrument-analytics skill when picked up."
+    },
+    {
+      "id": "T-RIG-001",
+      "title": "FX_* sockets (FX_Root, FX_Work, FX_Capture) on models and data aliases",
+      "source": "docs/vault/08-log/2026-12-07.md gap audit",
+      "requirement_ids": [
+        "R-RIG-004"
+      ],
+      "priority": "P2",
+      "depends_on": [
+        "T-MODEL-003"
+      ],
+      "status": "BLOCKED",
+      "owner": "worker",
+      "files": [
+        "src/shared/data/AlienStates.luau"
+      ],
+      "acceptance": "State effects attach to named sockets, falling back to the root.",
+      "attempts": 1,
+      "artifacts": [
+        "tools/voxel/hand/rigrows.py",
+        "media/models-v3/rig_rows.json (sockets)"
+      ],
+      "next_action": "2026-12-09: socket positions computed from each built model and staged in rig_rows.json (FX_Root, FX_Capture, FX_Work, studs). Left: create the three Attachments from them on import (needs Studio) and check effects attach; the game already falls back to bounds. 2026-12-09: idle clips previewed offline for the 44 aliens with parts (media/models-v3/_motion, tools/voxel/hand/motion_preview.py); 39 clean, 5 corrected (MOTION_FIX in rigrows.py). Flourishes and the in-game look still need Studio."
+    },
+    {
+      "id": "T-RIG-002",
+      "title": "Travel, work and discovery-clue effects (needs new server state for clues; local only, no global ping)",
+      "source": "docs/vault/08-log/2026-12-07.md; V4 s5",
+      "requirement_ids": [
+        "R-VFX-001",
+        "R-VFX-002"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "DEFERRED",
+      "owner": "coordinator",
+      "files": [],
+      "acceptance": "Clues appear only around legitimately spawned aliens near the player.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Needs a server-state design and owner OK (spawn rules unchanged)."
+    },
+    {
+      "id": "T-RIG-003",
+      "title": "Species-specific signature motions for all 46 (per species_proposals.json)",
+      "source": "docs/production/MASTER_PROMPT_V5.md s4; V4 s4",
+      "requirement_ids": [
+        "R-RIG-002",
+        "R-VFX-006"
+      ],
+      "priority": "P2",
+      "depends_on": [
+        "T-MODEL-003"
+      ],
+      "status": "DEFERRED",
+      "owner": "unassigned",
+      "files": [],
+      "acceptance": "Each species has a signature that differs from its family default.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "After rigs."
+    },
+    {
+      "id": "T-RIG-004",
+      "title": "Locomotion stride/speed and root-drift check",
+      "source": "V4 contract",
+      "requirement_ids": [
+        "R-RIG-005"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "DEFERRED",
+      "owner": "unassigned",
+      "files": [],
+      "acceptance": "No visible foot slide at walking speed.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "After models."
+    },
+    {
+      "id": "T-AUDIO-001",
+      "title": "Species audio: about 8 shared sounds plus one chirp per alien family, with provenance",
+      "source": "docs/production/APPROVAL_QUEUE.md AQ-4",
+      "requirement_ids": [
+        "R-AUD-001",
+        "R-AUD-002"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        "src/shared/data/Sounds.luau",
+        "src/shared/data/Species.luau"
+      ],
+      "acceptance": "Every species has a non-zero sound id and an audio manifest row with source and licence.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Owner supplies assets; then wire ids."
+    },
+    {
+      "id": "T-AUDIO-002",
+      "title": "Audio groups, concurrency limits and independent volume settings",
+      "source": "V4 contract",
+      "requirement_ids": [
+        "R-AUD-004"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "worker",
+      "files": [
+        "src/client/Sounds.luau",
+        "src/shared/data/Settings.luau"
+      ],
+      "acceptance": "Music, effects and alerts have separate saved volumes; capture sounds do not stack.",
+      "attempts": 1,
+      "artifacts": [
+        "src/client/UI/Builder.luau (playSound limits)",
+        "src/shared/data/Sounds.luau (Limits)"
+      ],
+      "next_action": "Listen in Studio: rapid catches and scrap ticks no longer stack. Owner decision: a separate saved Alerts volume needs a new Settings key and a save-schema migration (not done). Open: same limits on playSoundAt and Spectacle sounds."
+    },
+    {
+      "id": "T-LAUNCH-001",
+      "title": "Owner runs python3 -I tools/publish.py --apply to put the playtest fixes, B59 and redesign pacing live",
+      "source": "docs/production/APPROVAL_QUEUE.md AQ-5; Now.md",
+      "requirement_ids": [
+        "R-LAUNCH-002"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        "tools/publish.py"
+      ],
+      "acceptance": "Live place versions advance past World 1 v135, World 2 v8, Home v7.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Owner action; dry-run passed at 95dee73."
+    },
+    {
+      "id": "T-LAUNCH-002",
+      "title": "Draft the rollback and release plan including flag turn-on order",
+      "source": "docs/production/MASTER_PROMPT_V5.md s6; V4 s8",
+      "requirement_ids": [
+        "R-LAUNCH-007",
+        "R-V4-014"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "REVIEW",
+      "owner": "worker",
+      "files": [
+        "docs/production/"
+      ],
+      "acceptance": "A plan listing each flag, its dependency and a revert step.",
+      "attempts": 0,
+      "artifacts": [
+        "docs/production/RELEASE_PLAN.md"
+      ],
+      "next_action": "Draft written 2026-12-09 (5 flags, 4 stages, rollback, 13 open questions for the owner). Owner to answer the open questions; main risk: schema 20 has no down-migration, so older code refuses newer saves."
+    },
+    {
+      "id": "T-LAUNCH-003",
+      "title": "Cancel HF PRO / paid generator after publish; keep under 20 dollars",
+      "source": "docs/vault/07-alien-game/Decisions.md B73",
+      "requirement_ids": [
+        "R-LAUNCH-006",
+        "R-V4-018"
+      ],
+      "priority": "P2",
+      "depends_on": [
+        "T-LAUNCH-001"
+      ],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [],
+      "acceptance": "No active generator subscription after publish.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Reminder: 9 dollars a month from 2026-12-04."
+    },
+    {
+      "id": "T-LAUNCH-004",
+      "title": "Open Cloud key hygiene, group creation, launch date, 16+ hold clearing",
+      "source": "Board.md; Now.md",
+      "requirement_ids": [
+        "R-LAUNCH-003",
+        "R-LAUNCH-004",
+        "R-LAUNCH-005"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [],
+      "acceptance": "Owner confirms each item.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Owner action."
+    },
+    {
+      "id": "T-LAUNCH-005",
+      "title": "Second outside playtest round with the Playtest-Brief; record device and minutes",
+      "source": "docs/playtests/README.md",
+      "requirement_ids": [
+        "R-GAME-007"
+      ],
+      "priority": "P1",
+      "depends_on": [
+        "T-LAUNCH-001"
+      ],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        "docs/playtests/"
+      ],
+      "acceptance": "A second dated playtest note exists.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Needs the fixes live and testers."
+    },
+    {
+      "id": "T-OWN-001",
+      "title": "DESKTOP_HANDOFF_MISSING: owner exports or pastes the Desktop session summary (audit, fix, optimise, retention) to docs/production/DESKTOP_HANDOFF.md",
+      "source": "docs/production/MASTER_PROMPT_V5.md s1; AQ-1",
+      "requirement_ids": [
+        "R-ASK-001",
+        "R-V5-004"
+      ],
+      "priority": "P1",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        "docs/production/DESKTOP_HANDOFF.md"
+      ],
+      "acceptance": "The file exists and its items are merged into REQUIREMENTS.md.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Ask owner for an exported summary."
+    },
+    {
+      "id": "T-OWN-002",
+      "title": "Approve or amend the hooks proposal for a ledger check (PreCompact/Stop)",
+      "source": "AQ-3",
+      "requirement_ids": [
+        "R-V5-010",
+        "R-ASK-007"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [
+        ".claude/settings.json"
+      ],
+      "acceptance": "Hook runs a lightweight ledger check and does not bypass permissions.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "The proposal block already exists in docs/vault/00-start-here/Decide-Now.md (hooks item, options a to d, recommend b); owner pastes it. AQ-3."
+    },
+    {
+      "id": "T-OWN-003",
+      "title": "Whole-game improvement ideas ranked backlog with benefit, cost, risk, rollback",
+      "source": "docs/production/MASTER_PROMPT_V5.md s5",
+      "requirement_ids": [
+        "R-V5-025"
+      ],
+      "priority": "P3",
+      "depends_on": [
+        "T-OWN-001"
+      ],
+      "status": "DEFERRED",
+      "owner": "coordinator",
+      "files": [],
+      "acceptance": "A ranked list with success and rollback criteria per idea.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "After the audit."
+    },
+    {
+      "id": "T-OWN-004",
+      "title": "Open owner decisions with no recorded answer: manual Work/take-off (Decide-Now 57), rejoin notifications, storage-cap catch pay, Substance licence, hooks",
+      "source": "docs/vault/00-start-here/Decide-Now.md 57; Board.md",
+      "requirement_ids": [
+        "R-GAME-004",
+        "R-GAME-005",
+        "R-GAME-006",
+        "R-ASK-008",
+        "R-ASK-009"
+      ],
+      "priority": "P3",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "owner",
+      "files": [],
+      "acceptance": "Each has an answer recorded in Decisions.md.",
+      "attempts": 0,
+      "artifacts": [
+        "docs/production/APPROVAL_QUEUE.md"
+      ],
+      "next_action": "Batched into APPROVAL_QUEUE.md as AQ-8 to AQ-11 (2026-12-09); hooks is AQ-3. Waits on the owner's answers, then record each in Decisions.md."
+    },
+    {
+      "id": "T-WORLD-001",
+      "title": "Neon Nexus pilot open items: sky glow, ground tiles, quest banner, spawns, music, train ride check",
+      "source": "docs/vault/08-log/2026-12-03.md",
+      "requirement_ids": [
+        "R-WORLD-002",
+        "R-WORLD-003"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "worker",
+      "files": [
+        "src/shared/data/WorldGen3.luau",
+        "src/shared/data/Lighting.luau"
+      ],
+      "acceptance": "The world3 place shows the violet sky glow, tiles and its own quest banner in Studio.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Probe fog application on the client first."
+    },
+    {
+      "id": "T-WORLD-002",
+      "title": "Verdant ground tiles recoloured (tile image masks the new palette)",
+      "source": "docs/vault/08-log/2026-12-03.md",
+      "requirement_ids": [
+        "R-WORLD-001"
+      ],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "worker",
+      "files": [
+        "src/shared/data/BlockTiles.luau"
+      ],
+      "acceptance": "Grass reads as the new palette in Play.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Retint tiles."
+    },
+    {
+      "id": "T-WORLD-003",
+      "title": "Starter mount alien model and mount slot UI check",
+      "source": "docs/vault/07-alien-game/Decisions.md B63(mounts)",
+      "requirement_ids": [
+        "R-WORLD-009"
+      ],
+      "priority": "P2",
+      "depends_on": [
+        "T-MODEL-003"
+      ],
+      "status": "BLOCKED",
+      "owner": "unassigned",
+      "files": [
+        "src/shared/data/Mounts.luau"
+      ],
+      "acceptance": "The starter mount shows a real model after Hull Frame completion.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Needs a model."
+    },
+    {
+      "id": "T-WORLD-004",
+      "title": "Worlds 4-7 one at a time after the Neon pilot",
+      "source": "media/redesign-2026-12/design/START_HERE.md",
+      "requirement_ids": [
+        "R-WORLD-007"
+      ],
+      "priority": "P3",
+      "depends_on": [
+        "T-WORLD-001"
+      ],
+      "status": "DEFERRED",
+      "owner": "unassigned",
+      "files": [],
+      "acceptance": "Each world passes TESTING for its core verb.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Owner order."
+    },
+    {
+      "id": "T-WORLD-005",
+      "title": "Register expansion aliens (Kenshi, Yuki first) as species rows with world set and no spawn row",
+      "source": "docs/vault/01-game-design/Redesign-Review.md",
+      "requirement_ids": [
+        "R-MODEL-010",
+        "R-WORLD-012"
+      ],
+      "priority": "P3",
+      "depends_on": [
+        "T-MODEL-006"
+      ],
+      "status": "DEFERRED",
+      "owner": "unassigned",
+      "files": [
+        "src/shared/data/Species.luau"
+      ],
+      "acceptance": "Codex shows them as coming-soon silhouettes only.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Needs owner OK for ids."
+    },
+    {
+      "id": "T-PERF-001",
+      "title": "LOD for board-accurate models (full near, simplified far) and capped emitters",
+      "source": "V4 contract s7",
+      "requirement_ids": [
+        "R-PERF-002"
+      ],
+      "priority": "P1",
+      "depends_on": [
+        "T-MODEL-002"
+      ],
+      "status": "BLOCKED",
+      "owner": "worker",
+      "files": [],
+      "acceptance": "At 25 aliens the phone budget holds in /perf.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Waits on face-count budget."
+    },
+    {
+      "id": "T-SEC-001",
+      "title": "Secret species rows are replicated to every client in Shared/data/Species",
+      "source": "T-QA-019 review, 2026-12-07",
+      "requirement_ids": [],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "BLOCKED_OWNER",
+      "owner": "coordinator",
+      "files": [
+        "src/shared/data/Species.luau",
+        "src/shared/IndexMath.luau",
+        "src/client/UI/CodexScreen.luau"
+      ],
+      "acceptance": "A client that has not caught a Secret cannot read its id, name, concept, condition or count from ReplicatedStorage or any remote; a client that has caught it sees it as before; all tests pass.",
+      "attempts": 0,
+      "artifacts": [],
+      "next_action": "Owner decision AQ-6. Coordinator view 2026-12-08: the Secret row also appears in strings, icons, habitats and 25 other shared modules, so hiding it means a server-only data path for every one of them; the only harm is a spoiler found by a data miner, not cheating (catches stay server-decided). Recommended: accept, and keep secret names out of the shared tables only for future secrets if the owner wants surprises kept."
+    },
+    {
+      "id": "T-SAVE-001",
+      "title": "Save layer hardening: the seven low findings of the 2026-12-09 audit",
+      "source": "docs/production/reviews/2026-12-09_save_layer_audit.md",
+      "requirement_ids": [],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "READY",
+      "owner": "unassigned",
+      "files": [
+        "src/server/Services/PlayerData.luau",
+        "src/server/Services/Monetization.luau",
+        "src/server/Services/Mail.luau",
+        "src/server/Services/Visiting.luau",
+        "src/server/Services/Social.luau"
+      ],
+      "acceptance": "Each of findings 4 to 10 is fixed with a test or closed with a written reason; findings 7 (once-only product, second receipt) and 9 (mail drops a letter with a reward) have the owner's answer first.",
+      "attempts": 0,
+      "artifacts": [
+        "docs/production/reviews/2026-12-09_save_layer_audit.md"
+      ],
+      "next_action": "2026-12-09: 8 done (OnReleasing callbacks run inside release, so shutdown gets them) and 10 done (shared/Finite.Scrub with tests; a failed save sets non-finite numbers to 0 and logs the fields). 4 done (two saves in a row refused because another server holds the lock end the session with ERR_LOCKED). Left: 5 (write transform checks lock owner and schema; needs a DataStore test in Studio before it is trusted), 6 (inbox credit ordering), 7 and 9 (owner's word first). Then verify all save fixes in Studio with Config.UseDataStoreInStudio. 6 read and accepted: both drains already put the credit back when the player has left, and the profile holds the credit in memory if SaveNow fails; the only loss left is a server crash inside that window, and a two-step hand-over is not worth the added store calls. 5, the safe half done: a save is refused when the stored profile comes from a newer schema (same check the load uses). The other half (refuse when the stored lock is not ours) still waits for a real DataStore test."
+    },
+    {
+      "id": "T-PERF-002",
+      "title": "Client performance: Aliens screen card rebuild, companion raycasts, and the low findings of the 2026-12-09 audit",
+      "source": "docs/production/reviews/2026-12-09_client_perf_audit.md",
+      "requirement_ids": [],
+      "priority": "P2",
+      "depends_on": [],
+      "status": "BLOCKED",
+      "owner": "unassigned",
+      "files": [
+        "src/client/UI/AliensScreen.luau",
+        "src/client/World/CompanionRenderer.luau"
+      ],
+      "acceptance": "Frame time measured with /perf before and after at a phone-sized profile with 25+ aliens owned; the Aliens screen updates changed cards only (or builds in batches); companion ground checks run every few frames.",
+      "attempts": 0,
+      "artifacts": [
+        "docs/production/reviews/2026-12-09_client_perf_audit.md"
+      ],
+      "next_action": "2026-12-09: first step done without Studio (the Aliens screen's coincident pushes share one rebuild per frame). Per-frame findings 5 and 7 read and left: one attribute read per active rig (12 at most) and one table lookup per frame are not worth a change. Left, needing the /perf measurement in Studio: update changed cards only; companion ground checks every few frames; Spectacle's per-alien tick beyond cull distance."
+    }
+  ]
 }

@@ -146,3 +146,18 @@ the ship is complete. `FlyTo`: NoWorld for 8, -1 and 2.5; Locked for a world not
   mount that is not in the table answers BadArgs.
 - Visit: Self for one's own id; 0, 1.5 and a string are BadArgs. Wave with no visit: NotVisiting.
 - Field Notes: `QuestClaim` paid step 1 once its objective was met by the granted aliens; `SoundHorn` without the horn: NoHorn.
+
+## Tenth run: music state lines (Milestone 51a, by the client's Output)
+
+| Command | Line printed |
+|---|---|
+| boot | `Music: VerdantDay`, once |
+| `/night`, `/night`, `/day` | `VerdantNight` once, nothing for the repeat, `VerdantDay` |
+| `/shower`, `/rush`, `/shower end`, `/rush end` | `MeteorShower`, nothing (the Shower keeps the mix), `CatchRush`, `VerdantDay` |
+| `/afk`, `/shower`, `/shower end`, `/afk off` | `Resting`, `MeteorShower`, `Resting`, `VerdantDay` |
+| `/season HauntedNebula`, `/season off` | `HauntedNebula`, `VerdantDay` |
+| `/complete`, then Launch | `Launch`, `stinger Launch` |
+
+On a brand-new profile the event commands print no music line: the tutorial holds the event banners and the music with them
+until its banner step, as `eventMusic` in the client says. `/tutorial 8` first. The world bed returning after the launch was
+not seen (no frame is drawn with the screen locked, and the sequence did not finish in the 25 seconds watched).

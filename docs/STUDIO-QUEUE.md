@@ -1,6 +1,6 @@
 # Studio run queue
 
-Generated from `PRE_PRODUCTION.md` §5b and `TESTING.md`; input fingerprint `196d93a6b5369252`.
+Generated from `PRE_PRODUCTION.md` §5b and `TESTING.md`; input fingerprint `53a84dc8bfdfb0b2`.
 Regenerate: `python3 -I tools/studio_queue.py --write`. Check: `python3 -I tools/studio_queue.py` (also in `tools/lint.sh`).
 
 **29 pending milestones; 103 numbered steps; each milestone appears once.** Do the place-only blocks first, then multiplayer, persistence and published-server checks. Multi-requirement milestones stay together in the strongest prerequisite block; keep each project open for adjacent entries. Empty groups mean no independent pending check.
@@ -279,7 +279,7 @@ For every entry send: commit/build, project and WorldId, player count, original 
 
 **TESTING step 8.** The home place (`home.project.json` synced): Output `Music: Home`, and `/night` prints no new line, because Home is one track day and night. Visiting a friend's home also plays Home.
 
-**TESTING step 9.** Launch. Complete the ship (`/complete`), press Launch: Output `Music: Launch` and `Music: stinger Launch (silent)` at the lift-off; Studio skips teleports even with the published place ID, so after the black hold the camp returns and `Music: VerdantDay` prints again. The launch cue is not ducked by its own hit.
+**TESTING step 9.** Launch. Complete the ship (`/complete`), press Launch: Output `Music: Launch` and `Music: stinger Launch` at the lift-off (the launch hit has a sound id, so the line carries no "(silent)"); Studio skips teleports even with the published place ID, so after the black hold the camp returns and `Music: VerdantDay` prints again. The launch cue is not ducked by its own hit.
 
 **TESTING step 10.** When the Mac session fills ids (needs a real track): paste the plain number into a row's `assetId` in `src/shared/data/Music.luau`, press Play and check, with headphones and the device emulator's speaker, the day and night crossfade (about 3 seconds), the catch bed coming in and out within a third of a second, the intense bed on a Legendary, a Reveal stinger dipping the bed for its length and the bed returning within a second after it, and the Music setting scaling the whole mix. While the row plays, Explorer shows one Sound per voice under SoundService > Music; a row still at 0 shows none, and a silent winner leaves the next row down playing.
 
