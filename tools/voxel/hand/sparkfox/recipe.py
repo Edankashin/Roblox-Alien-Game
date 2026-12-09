@@ -13,10 +13,10 @@ VOLUMES = [
     {"view": "right", "box": (18, 34, 0, 25), "span": (6, 26), "inflate": 0.6, "inflate_reach": 4},       # head
     {"view": "right", "box": (35, 52, 6, 36), "span": (9, 24), "inflate": 0.4},      # torso, narrower than the head
     {"view": "right", "box": (19, 50, 26, 52), "span": (13, 31), "inflate": 1, "inflate_reach": 3},     # tail: a round plume
-    {"view": "right", "box": (51, 59, 12, 22), "span": (8, 13)},      # front legs
-    {"view": "right", "box": (51, 59, 12, 22), "span": (18, 24)},
-    {"view": "right", "box": (51, 59, 23, 34), "span": (8, 13)},      # back legs
-    {"view": "right", "box": (51, 59, 23, 34), "span": (18, 24)},
+    {"view": "right", "box": (51, 59, 12, 22), "span": (6, 14)},      # front legs
+    {"view": "right", "box": (51, 59, 12, 22), "span": (17, 25)},
+    {"view": "right", "box": (51, 59, 23, 34), "span": (6, 14)},      # back legs
+    {"view": "right", "box": (51, 59, 23, 34), "span": (17, 25)},
 ]
 CLEAR = [("front", 50, 59, 15, 16), ("right", 55, 59, 22, 23), ("front", 54, 59, 14, 17)]
 RELIEF = [

@@ -253,6 +253,14 @@ def build(alien):
                     solid[tuple(q)] = True; colour[tuple(q)] = cc; painted[tuple(q)] = True; locked[tuple(q)] = True; keep[tuple(q)] = True
         if item.get("part"):
             relief_part[item["part"]] = relief_part.get(item["part"], np.zeros_like(solid)) | (solid & ~before)
+    crumbs = getattr(rec, "CRUMBS", 8)  # loose pieces smaller than this many cubes are dropped (stray cells where two views disagree); 0 keeps everything
+    if crumbs:
+        from scipy import ndimage
+        lab, cnt = ndimage.label(solid, structure=np.ones((3, 3, 3)))
+        if cnt > 1:
+            sizes = ndimage.sum(solid, lab, range(1, cnt + 1))
+            small = np.isin(lab, [i + 1 for i, sz in enumerate(sizes) if sz < crumbs])
+            solid &= ~small; locked &= ~small; painted &= ~small; keep &= ~small
     def depths():
         """per view, [col, z] -> the coordinate (y for front and back, x for right and left) of the first cube that view sees, -1 if none"""
         out = {}

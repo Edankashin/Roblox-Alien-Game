@@ -52,6 +52,7 @@ creature is how wide or how deep. Colours come from the board by themselves.
 - Thin parts (antennae, whiskers) vanish with `CHUNK = 2`: leave CHUNK out when the creature has parts one or two cells thin.
 - A flat round thing (leaf, hat brim, wing seen from above) as a volume comes out square from above: use a SHAPE.
 - A branching part (antlers, coral, crystals) breaks into floating fragments: its outlines in two views disagree, so cutting by both leaves crumbs. Give that volume `"outside": True`; it is then built from its own view's cells alone, at the span you give, with no cutting.
+- Loose pieces under 8 cubes are dropped automatically (`CRUMBS = 8`; set a larger number to drop bigger debris, 0 to keep everything, for a creature with tiny floating parts).
 - Floating crumbs anywhere else mean a volume's span reaches where another view has only a few stray cells: narrow the span or the box.
 - Do not stop at the first run that is "recognisable". Look at the face: eyes, nose and mouth must be the board's size and all visible in the preview.
 - The board's side views sometimes disagree with each other (three legs, a tail on the wrong side). Follow the hero picture.

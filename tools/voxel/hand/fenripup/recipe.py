@@ -12,7 +12,7 @@ VOLUMES = [
     {"view": "right", "box": (5, 31, 6, 36), "span": (14, 33), "inflate": 1, "inflate_reach": 5},  # head, ears, crest
     {"view": "right", "box": (26, 47, 8, 36), "span": (10, 37), "inflate": 1, "inflate_reach": 6},  # ruff
     {"view": "right", "box": (27, 54, 28, 60), "span": (13, 34), "inflate": 1, "inflate_reach": 5},  # torso, longer
-    {"view": "right", "box": (28, 47, 60, 76), "span": (21, 27), "inflate": 1},                    # curled tail
+    {"view": "right", "box": (28, 47, 60, 76), "span": (21, 27), "outside": True},                    # curled tail
     {"view": "right", "box": (46, 55, 6, 36), "span": (9, 17), "inflate": 0.5},                    # legs
     {"view": "right", "box": (46, 55, 6, 36), "span": (30, 38), "inflate": 0.5},
     {"view": "right", "box": (46, 55, 38, 58), "span": (10, 17), "inflate": 0.5},
