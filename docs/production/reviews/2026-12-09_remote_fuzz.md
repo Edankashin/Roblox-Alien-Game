@@ -85,3 +85,19 @@ been driven with valid state are: release, release-all, fuse, spin, Welcome Week
 quests, codes, lures, the Storage Bay, the capture bar. Not yet driven with valid state: the Peddler (needs its ship landed
 and the player beside it), outposts (need a second world), habitats and waves (the home place and a second player), module
 payments with real materials, Robux receipts.
+
+## Sixth run: pickups, module payment and the Peddler (with the character moved by script)
+
+- `CollectMaterial`: TooFar from 77 studs; beside the node it pays one Wreck Plate; the same node again answers Taken; a second
+  node claimed 10 times in one instant pays once.
+- Modules: paying a later module out of order answers NotActive; `ModulePay("HullFrame")` 10 at once is paid once (60 Scrap),
+  then AlreadyPaid; `ModuleInsertKey` puts in the 3 plates held in one call (allowed before the Scrap is paid), then
+  AlreadyFull; the profile ends at 0 Scrap and 0 plates.
+- Peddler: TooFar away from the ship; beside it NotEnoughScrap with none; an offer bought 10 times at once is bought once for its
+  price (then AlreadyBought); offers 0, 4 and 1.5 are BadArgs.
+
+Observation, not a handler fault: every distance check reads the character's position, and the character is moved by its own
+client, so the script reached each node and the ship by setting its position (77 studs in one step) and the server accepted it.
+A modified client can therefore stand "beside" any node, alien or the Peddler at once. It gains travel time only: what each
+action pays, and how often, is still the server's. Whether to add a server-side movement check is a mechanics decision for the
+owner (Roblox's own answer is its server-authority movement mode); recorded in the log, not queued as a defect.
