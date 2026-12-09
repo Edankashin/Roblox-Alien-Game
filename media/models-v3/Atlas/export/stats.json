@@ -1,12 +1,12 @@
 {
  "alien": "Atlas",
- "triangles": 1752,
- "quads": 876,
+ "triangles": 1958,
+ "quads": 979,
  "atlas": [
   512,
   512
  ],
- "texels_used": 166720,
+ "texels_used": 185920,
  "height_studs": 3.0,
  "cube_studs": 0.06,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 612,
+   "triangles": 698,
    "pivot": [
     0.0,
     0.0,
@@ -24,7 +24,7 @@
    ]
   },
   "armR": {
-   "triangles": 472,
+   "triangles": 484,
    "pivot": [
     1.23,
     2.76,
@@ -32,7 +32,7 @@
    ]
   },
   "armL": {
-   "triangles": 390,
+   "triangles": 434,
    "pivot": [
     -1.32,
     2.76,
@@ -40,19 +40,19 @@
    ]
   },
   "legR": {
-   "triangles": 166,
+   "triangles": 216,
    "pivot": [
     0.18,
     1.08,
-    0.06
+    -0.06
    ]
   },
   "legL": {
-   "triangles": 112,
+   "triangles": 126,
    "pivot": [
     -0.57,
     1.08,
-    0.06
+    -0.06
    ]
   }
  }

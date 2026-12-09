@@ -51,7 +51,17 @@ SPIKES += [
     bar((26, 103, 34), (26, 107, 52), 1.6, 0.8, gold, "#FFE27A"),
 ]
 STAMP = [("front", 26, 41, 15, 37, lambda r, g, b: not pale(r, g, b))]
+import math
+_ring = [(58 + 7 * math.cos(math.radians(a)), 65.5 + 5 * math.sin(math.radians(a))) for a in range(0, 361, 45)]
+for _i in range(len(_ring) - 1):
+    SPIKES.append(bar((26, round(_ring[_i][0]), round(_ring[_i][1])), (26, round(_ring[_i + 1][0]), round(_ring[_i + 1][1])), 1.1, 1.1, gold))
+SPIKES += [bar((26, 66 + 4 * k, 64), (26 + (k - 1) * 3, 70 + 4 * k, 71), 1.4, 0.5, "#4D8CF0", "#9CC8FF") for k in range(3)]
+_cl = "#E6E4F8"
 SHAPES = [
+    {"c": (26, 26, 65), "r": (11, 9, 4.5), "p": 2.4, "paint": True, "colour": _cl, "outside": True},
+    {"c": (26, 41, 67), "r": (10, 8, 4), "p": 2.4, "paint": True, "colour": "#D6D2F0", "outside": True},
+    {"c": (26, 81, 61), "r": (10, 8, 4), "p": 2.4, "paint": True, "colour": _cl, "outside": True},
+    {"c": (26, 96, 59), "r": (10, 9, 5), "p": 2.4, "paint": True, "colour": "#D6D2F0", "outside": True},
     {"c": (26, 11, 49), "r": (7.5, 7, 8), "p": 2.2, "paint": True, "colour": "#FFF3A8", "outside": True},
 ]
 FINE = 4

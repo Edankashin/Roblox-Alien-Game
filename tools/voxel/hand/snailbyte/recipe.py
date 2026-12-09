@@ -21,6 +21,19 @@ SHAPES = [
     {"c": (11, 7, 13.5), "r": (6, 6, 6), "p": 2.0, "outside": True, "colour": "#F6E3BC"},     # left eye
     {"c": (31.5, 7, 13.5), "r": (6, 6, 6), "p": 2.0, "outside": True, "colour": "#F6E3BC"},   # right eye
 ]
+SPIKES = [
+    {"a": (21, 32, 10), "b": (21, 32, 4), "r": 1.2, "r_tip": 1.2, "square": True, "colour": "#8FDB3A"},    # antenna stalk
+    {"a": (21, 32, 3), "b": (21, 32, 1), "r": 2.6, "r_tip": 2.6, "square": True, "colour": "#D5F54A", "colour_to": "#B6EE2E"},   # lime light cube
+]
+SHAPES += [
+    {"c": (21, 32, 10), "r": (8, 8, 1.5), "p": 3.0, "outside": True, "paint": True, "colour": "#9A9AAE"},   # upper turret disc
+    {"c": (21, 32, 12), "r": (10, 10, 1.5), "p": 3.0, "outside": True, "paint": True, "colour": "#2FB5B0"},  # teal band disc
+]
+SHAPES += [
+    {"c": (11, 36, 15), "r": (4, 7, 3), "p": 4.0, "outside": True, "paint": True, "colour": "#B3B3C4"},   # gear plate, shell top left
+    {"c": (31, 36, 15), "r": (4, 7, 3), "p": 4.0, "outside": True, "paint": True, "colour": "#B3B3C4"},   # gear plate, shell top right
+    {"c": (21, 44, 17), "r": (9, 3, 4), "p": 4.0, "outside": True, "paint": True, "colour": "#A8A8BC"},   # gear plate, shell back rim
+]
 gstalk = lambda r, g, b: not (g > r and g > b + 20)
 FILL = [("front", 19, 27, 8, 16, "#9DE8B0", gstalk), ("front", 19, 27, 27, 35, "#9DE8B0", gstalk)]
 FINE = 4
@@ -31,4 +44,5 @@ STAMP = [("front", 10, 21, 6, 18, eyecol), ("front", 10, 21, 25, 37, eyecol)]
 PARTS = [
     {"name": "feelerR", "front": (6, 19), "right": (3, 12), "rows": (8, 28), "pivot": "bottom"},    # the alien's right is the viewer's left
     {"name": "feelerL", "front": (26, 38), "right": (3, 12), "rows": (8, 28), "pivot": "bottom"},
+    {"name": "antenna", "front": (18, 24), "right": (27, 37), "rows": (0, 9), "pivot": "bottom"},   # light on the shell
 ]

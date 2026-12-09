@@ -1,22 +1,22 @@
 {
  "alien": "Snailbyte",
- "triangles": 2554,
- "quads": 1277,
+ "triangles": 3034,
+ "quads": 1517,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 209760,
+ "texels_used": 224512,
  "height_studs": 3.0,
- "cube_studs": 0.05769,
+ "cube_studs": 0.04839,
  "size_studs": [
-  1.846,
+  1.548,
   3.0,
-  3.288
+  2.758
  ],
  "parts": {
   "Body": {
-   "triangles": 1730,
+   "triangles": 2166,
    "pivot": [
     0.0,
     0.0,
@@ -26,17 +26,25 @@
   "feelerR": {
    "triangles": 376,
    "pivot": [
-    0.4615,
-    1.7885,
-    -1.2404
+    0.3871,
+    1.5,
+    -1.0403
    ]
   },
   "feelerL": {
    "triangles": 448,
    "pivot": [
-    -0.6058,
-    1.7885,
-    -1.2404
+    -0.5081,
+    1.5,
+    -1.0403
+   ]
+  },
+  "antenna": {
+   "triangles": 44,
+   "pivot": [
+    -0.0242,
+    2.4194,
+    0.1452
    ]
   }
  }

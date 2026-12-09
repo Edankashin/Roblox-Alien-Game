@@ -1,7 +1,7 @@
 # Rig parts on the hullpaint models
 
 Staging only; written by `tools/voxel/hand/rigrows.py`.
-46 aliens, 161 moving parts; without any: Kevin, Levi.
+46 aliens, 163 moving parts; without any: Kevin, Levi.
 
 
 | Alien | Height | Moving parts | Old-row names with no part |
@@ -40,8 +40,8 @@ Staging only; written by `tools/voxel/hand/rigrows.py`.
 | Shellberg | 3.0 | footR, footL | dripL, flagL, flags, shardsR, tail |
 | Shimmerlynx | 3.0 | legFR, legFL, legBR, legBL, tail, crestL, crestR | earL, earR, moteL, pendant, sparks, tailR, whiskerL, whiskerR |
 | Skaddle | 3.0 | wingR, wingL | crestL, frost, halo, hindwingL, hindwingR, quiverL, scarfR, tuftL, tuftR |
-| Snailbyte | 3.0 | feelerR, feelerL | dishR |
-| Snowbun | 3.0 | earR, earL | nose, tail |
+| Snailbyte | 3.0 | feelerR, feelerL, antenna | dishR |
+| Snowbun | 3.0 | earR, earL, tail | nose |
 | Sol | 3.0 | wingR, wingL | no old row |
 | Sora | 3.0 | hornR, hornL, pearl | no old row |
 | Sparkfox | 3.0 | earR, earL, tailR | floatR, paints, paletteL |

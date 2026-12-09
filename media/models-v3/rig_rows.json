@@ -1,7 +1,7 @@
 {
  "Atlas": {
   "height": 3.0,
-  "triangles": 1752,
+  "triangles": 1958,
   "parts": [
    {
     "name": "armR",
@@ -10,7 +10,7 @@
      2.76,
      -0.12
     ],
-    "triangles": 472,
+    "triangles": 484,
     "clips": [
      {
       "kind": "sway",
@@ -29,7 +29,7 @@
      2.76,
      -0.12
     ],
-    "triangles": 390,
+    "triangles": 434,
     "clips": [
      {
       "kind": "sway",
@@ -46,9 +46,9 @@
     "pivot": [
      0.18,
      1.08,
-     0.06
+     -0.06
     ],
-    "triangles": 166,
+    "triangles": 216,
     "clips": [
      {
       "kind": "sway",
@@ -65,9 +65,9 @@
     "pivot": [
      -0.57,
      1.08,
-     0.06
+     -0.06
     ],
-    "triangles": 112,
+    "triangles": 126,
     "clips": [
      {
       "kind": "sway",
@@ -180,14 +180,14 @@
  },
  "Capybubble": {
   "height": 3.0,
-  "triangles": 840,
+  "triangles": 1132,
   "parts": [
    {
     "name": "earR",
     "pivot": [
-     0.75,
-     1.875,
-     -0.45
+     0.7143,
+     1.7857,
+     -0.4286
     ],
     "triangles": 48,
     "clips": [
@@ -204,9 +204,9 @@
    {
     "name": "earL",
     "pivot": [
-     -0.75,
-     1.875,
-     -0.4125
+     -0.7143,
+     1.7857,
+     -0.3929
     ],
     "triangles": 62,
     "clips": [
@@ -223,11 +223,11 @@
    {
     "name": "leafL",
     "pivot": [
-     -0.075,
-     2.7,
-     0.0375
+     -0.0714,
+     2.5714,
+     0.0357
     ],
-    "triangles": 50,
+    "triangles": 96,
     "clips": [
      {
       "kind": "sway",
@@ -242,11 +242,11 @@
    {
     "name": "legFR",
     "pivot": [
-     0.525,
-     0.3,
-     -0.3
+     0.4643,
+     0.4286,
+     -0.2857
     ],
-    "triangles": 42,
+    "triangles": 80,
     "clips": [
      {
       "kind": "sway",
@@ -261,11 +261,11 @@
    {
     "name": "legFL",
     "pivot": [
-     -0.675,
-     0.3,
-     -0.3
+     -0.5357,
+     0.4286,
+     -0.2857
     ],
-    "triangles": 42,
+    "triangles": 70,
     "clips": [
      {
       "kind": "sway",
@@ -280,11 +280,11 @@
    {
     "name": "legBR",
     "pivot": [
-     0.525,
-     0.3,
-     1.2
+     0.4643,
+     0.4286,
+     1.1071
     ],
-    "triangles": 38,
+    "triangles": 76,
     "clips": [
      {
       "kind": "sway",
@@ -299,11 +299,11 @@
    {
     "name": "legBL",
     "pivot": [
-     -0.675,
-     0.3,
-     1.2
+     -0.5357,
+     0.4286,
+     1.1071
     ],
-    "triangles": 36,
+    "triangles": 68,
     "clips": [
      {
       "kind": "sway",
@@ -2559,7 +2559,7 @@
  },
  "Shimmerlynx": {
   "height": 3.0,
-  "triangles": 3334,
+  "triangles": 3500,
   "parts": [
    {
     "name": "legFR",
@@ -2765,14 +2765,14 @@
  },
  "Snailbyte": {
   "height": 3.0,
-  "triangles": 2554,
+  "triangles": 3034,
   "parts": [
    {
     "name": "feelerR",
     "pivot": [
-     0.4615,
-     1.7885,
-     -1.2404
+     0.3871,
+     1.5,
+     -1.0403
     ],
     "triangles": 376,
     "clips": [
@@ -2796,9 +2796,9 @@
    {
     "name": "feelerL",
     "pivot": [
-     -0.6058,
-     1.7885,
-     -1.2404
+     -0.5081,
+     1.5,
+     -1.0403
     ],
     "triangles": 448,
     "clips": [
@@ -2818,6 +2818,25 @@
      }
     ],
     "clips_from": "old row"
+   },
+   {
+    "name": "antenna",
+    "pivot": [
+     -0.0242,
+     2.4194,
+     0.1452
+    ],
+    "triangles": 44,
+    "clips": [
+     {
+      "kind": "sway",
+      "amp": 6,
+      "period": 2.8,
+      "phase": 0,
+      "axis": "z"
+     }
+    ],
+    "clips_from": "default"
    }
   ],
   "face": false,
@@ -2827,7 +2846,7 @@
  },
  "Snowbun": {
   "height": 3.0,
-  "triangles": 1064,
+  "triangles": 1224,
   "parts": [
    {
     "name": "earR",
@@ -2873,12 +2892,30 @@
      }
     ],
     "clips_from": "old row"
+   },
+   {
+    "name": "tail",
+    "pivot": [
+     -0.0357,
+     1.2143,
+     1.1786
+    ],
+    "triangles": 192,
+    "clips": [
+     {
+      "kind": "pulse",
+      "amp": 0.08,
+      "period": 4.5,
+      "phase": 0.0,
+      "axis": "y"
+     }
+    ],
+    "clips_from": "old row"
    }
   ],
   "face": false,
   "old_names_without_part": [
-   "nose",
-   "tail"
+   "nose"
   ]
  },
  "Sol": {
@@ -2929,7 +2966,7 @@
  },
  "Sora": {
   "height": 3.0,
-  "triangles": 3242,
+  "triangles": 3690,
   "parts": [
    {
     "name": "hornR",

@@ -38,6 +38,17 @@ SPIKES = (
     + chain([(11, 24, 38), (4, 26, 46)], [3.4, 0.8], [CY])
 )
 
+DK = "#4b3079"
+EAR = (
+    [{"a": (17, 15, 25), "b": (17, 15, 16), "r": 5.0, "r_tip": 2.5, "colour": DK, "square": True},
+     {"a": (44, 15, 25), "b": (44, 15, 16), "r": 5.0, "r_tip": 2.5, "colour": DK, "square": True},
+     {"a": (17, 10, 24), "b": (17, 10, 19), "r": 3.0, "r_tip": 1.5, "colour": "#f2b9c4", "square": True},
+     {"a": (44, 10, 24), "b": (44, 10, 19), "r": 3.0, "r_tip": 1.5, "colour": "#f2b9c4", "square": True}]
+)
+TALL = [{"a": (28, 24, 22), "b": (26, 24, 2), "r": 4.0, "r_tip": 1.2, "colour": CY, "colour_to": PK, "square": True},
+        {"a": (38, 28, 22), "b": (41, 28, 1), "r": 4.0, "r_tip": 1.2, "colour": CY, "colour_to": PK, "square": True}]
+SPIKES = SPIKES + EAR + TALL
+
 SHAPES = []
 for _fx in (22, 41):
     for _ry in (21, 45):

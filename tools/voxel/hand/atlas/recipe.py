@@ -65,6 +65,23 @@ SHAPES += [
     blob((12, 5, 21), (1.6, 0.9, 1.6), "#35D8F5", 4),        # cyan gem, left arm
     blob((50, 5, 21), (1.6, 0.9, 1.6), "#35D8F5", 4),        # cyan gem, right arm
 ]
+
+# ADDED: floating rock orbs and wide stacked feet, as the reference shows them
+def orb(fc, rc, row, r, moss=True, gem=None):
+    out = [blob((fc, rc, row), (r, r, r * 1.05), "#8A62B4", 4), blob((fc, rc, row + r * 0.55), (r * 0.8, r * 0.8, r * 0.35), "#6E4A98", 4)]
+    if moss:
+        out += [blob((fc, rc, row - r * 0.95), (r * 0.7, r * 0.7, 0.6), MOSS, 6), blob((fc - r * 0.2, rc, row - r * 1.5), (r * 0.3, r * 0.3, 0.5), MOSS, 6)]
+    if gem:
+        out.append(blob((fc - r * 0.8, rc - r * 0.8, row), (0.45, 0.4, 0.45), "#35D8F5", 4))
+    return out
+SHAPES += orb(25, 6, 33, 3.3, True, True) + orb(37, 6, 33, 3.3, True, True)
+SHAPES += orb(22, 4.5, 25.5, 2.4) + orb(41, 4.5, 26, 2.4)
+SHAPES += orb(50.5, 9, 5, 3.3, False) + [blob((50.5, 9, 9.7), (1.3, 1.3, 1.1), "#FFB02A", 3)]
+SHAPES += [blob((45, 9, 7), (1.2, 1.2, 1.2), "#9A70C0", 4), blob((20, 9, 9), (1.2, 1.2, 1.2), "#9A70C0", 4)]
+for fc in (23.5, 39.5):
+    SHAPES += [blob((fc, 9.5, 45.4), (6.0, 6.5, 1.6), "#8A6A8E", 5), blob((fc - 2.5, 9.5, 46.2), (2.5, 6.8, 0.9), "#A4809E", 5),
+               blob((fc + 3, 9.5, 43.5), (2.2, 5.5, 1.0), "#6E4A98", 5), blob((fc - 3.5, 7, 44.2), (1.6, 1.2, 0.6), MOSS, 6),
+               blob((fc, 9.5, 36.2), (1.8, 1.8, 0.8), "#FF9A1A", 3)]
 FINE = 4
 # moving parts: front columns, right columns, rows
 PARTS = [

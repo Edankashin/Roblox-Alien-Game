@@ -23,6 +23,16 @@ SHAPES = [
     {"c": (4, 19, 12), "r": (2.6, 3, 2.8), "p": 3.5, "paint": True, "colour": "#8a5638", "outside": True},
     {"c": (23, 19, 12), "r": (2.6, 3, 2.8), "p": 3.5, "paint": True, "colour": "#8a5638", "outside": True},
 ]
+SHAPES += [
+    {"c": (4.5, 20.5, 36.5), "r": (2.4, 3.2, 3.5), "p": 4, "paint": True, "colour": "#7a4a30", "outside": True},
+    {"c": (21.5, 20.5, 36.5), "r": (2.4, 3.2, 3.5), "p": 4, "paint": True, "colour": "#7a4a30", "outside": True},
+    {"c": (4.5, 40.5, 36.5), "r": (2.4, 3.2, 3.5), "p": 4, "paint": True, "colour": "#7a4a30", "outside": True},
+    {"c": (21.5, 40.5, 36.5), "r": (2.4, 3.2, 3.5), "p": 4, "paint": True, "colour": "#7a4a30", "outside": True},
+]
+SPIKES = [
+    {"a": (13.5, 24.5, 2), "b": (8.5, 24.5, 0), "r": 1.3, "r_tip": 1.0, "square": True, "colour": "#58c026", "colour_to": "#8fe03a"},
+    {"a": (13.5, 24.5, 2), "b": (18.5, 24.5, 0), "r": 1.3, "r_tip": 1.0, "square": True, "colour": "#58c026", "colour_to": "#8fe03a"},
+]
 FINE = 4
 
 # moving parts, in recipe cells: front columns, right columns (0 = the face side), rows
@@ -30,8 +40,8 @@ PARTS = [
     {"name": "earR", "front": (0, 5), "right": (14, 24), "rows": (9, 14), "pivot": "bottom"},
     {"name": "earL", "front": (20, 26), "right": (14, 24), "rows": (9, 14), "pivot": "bottom"},
     {"name": "leafL", "front": (8, 19), "right": (21, 33), "rows": (0, 3), "pivot": "bottom"},
-    {"name": "legFR", "front": (0, 10), "right": (14, 25), "rows": (36, 42), "pivot": "top"},
-    {"name": "legFL", "front": (15, 26), "right": (14, 25), "rows": (36, 42), "pivot": "top"},
-    {"name": "legBR", "front": (0, 10), "right": (35, 47), "rows": (36, 42), "pivot": "top"},
-    {"name": "legBL", "front": (15, 26), "right": (35, 47), "rows": (36, 42), "pivot": "top"},
+    {"name": "legFR", "front": (0, 10), "right": (14, 25), "rows": (34, 42), "pivot": "top"},
+    {"name": "legFL", "front": (15, 26), "right": (14, 25), "rows": (34, 42), "pivot": "top"},
+    {"name": "legBR", "front": (0, 10), "right": (35, 47), "rows": (34, 42), "pivot": "top"},
+    {"name": "legBL", "front": (15, 26), "right": (35, 47), "rows": (34, 42), "pivot": "top"},
 ]

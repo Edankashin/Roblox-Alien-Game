@@ -1,22 +1,22 @@
 {
  "alien": "Capybubble",
- "triangles": 840,
- "quads": 420,
+ "triangles": 1132,
+ "quads": 566,
  "atlas": [
   512,
   512
  ],
- "texels_used": 113376,
+ "texels_used": 125216,
  "height_studs": 3.0,
- "cube_studs": 0.075,
+ "cube_studs": 0.07143,
  "size_studs": [
-  1.95,
+  1.857,
   3.0,
-  3.75
+  3.571
  ],
  "parts": {
   "Body": {
-   "triangles": 522,
+   "triangles": 632,
    "pivot": [
     0.0,
     0.0,
@@ -26,57 +26,57 @@
   "earR": {
    "triangles": 48,
    "pivot": [
-    0.75,
-    1.875,
-    -0.45
+    0.7143,
+    1.7857,
+    -0.4286
    ]
   },
   "earL": {
    "triangles": 62,
    "pivot": [
-    -0.75,
-    1.875,
-    -0.4125
+    -0.7143,
+    1.7857,
+    -0.3929
    ]
   },
   "leafL": {
-   "triangles": 50,
+   "triangles": 96,
    "pivot": [
-    -0.075,
-    2.7,
-    0.0375
+    -0.0714,
+    2.5714,
+    0.0357
    ]
   },
   "legFR": {
-   "triangles": 42,
+   "triangles": 80,
    "pivot": [
-    0.525,
-    0.3,
-    -0.3
+    0.4643,
+    0.4286,
+    -0.2857
    ]
   },
   "legFL": {
-   "triangles": 42,
+   "triangles": 70,
    "pivot": [
-    -0.675,
-    0.3,
-    -0.3
+    -0.5357,
+    0.4286,
+    -0.2857
    ]
   },
   "legBR": {
-   "triangles": 38,
+   "triangles": 76,
    "pivot": [
-    0.525,
-    0.3,
-    1.2
+    0.4643,
+    0.4286,
+    1.1071
    ]
   },
   "legBL": {
-   "triangles": 36,
+   "triangles": 68,
    "pivot": [
-    -0.675,
-    0.3,
-    1.2
+    -0.5357,
+    0.4286,
+    1.1071
    ]
   }
  }
