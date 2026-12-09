@@ -12,4 +12,5 @@ python3 -I tools/voxel/hand/sheet.py $A $T | tail -1
 python3 -I tools/voxel/hand/export.py $A $H | cut -c1-110
 $B -b --python tools/voxel/hand/preview_glb.py -- media/models-v3/$A/export/$A.glb media/models-v3/$A/export/preview.png -0.45 > /dev/null 2>&1
 $B -b --python tools/voxel/hand/preview_glb.py -- media/models-v3/$A/export/$A.glb media/models-v3/$A/export/preview_left.png 0.45 > /dev/null 2>&1
-echo "sheet media/models-v3/$A/${T}_sheet.jpg ; previews media/models-v3/$A/export/preview.png preview_left.png"
+$B -b --python tools/voxel/hand/preview_glb.py -- media/models-v3/$A/export/$A.glb media/models-v3/$A/export/preview_hero.png -0.95 > /dev/null 2>&1
+echo "sheet media/models-v3/$A/${T}_sheet.jpg ; previews media/models-v3/$A/export/preview.png preview_left.png preview_hero.png (the wider angle most boards are drawn from)"

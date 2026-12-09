@@ -55,6 +55,9 @@ def one(name, tag="A1"):
     return {"alien": name, "built": built, "sheet": s.stdout.strip().splitlines()[-1] if s.stdout.strip() else s.stderr[-200:]}
 
 
+SIDE_ON = {"Fenripup", "Levi", "Sora", "Yuki", "Frostfang", "Gaiabloom", "Thunderhog", "Sparkfox", "Shimmerlynx", "Lanternewt", "Panpipe", "Snailbyte", "Shellberg", "Toastoad", "Twiglet", "Reindazzle", "Capybubble", "Chipmole", "Bob", "Zapfinch", "Kenshi"}  # boards drawn from the side-quarter: the overview shows these from the wider angle
+
+
 def finish(name):
     """rebuild with the current generator, export the game file and render it from both front quarters (no comparison sheet)"""
     r = subprocess.run([sys.executable, "-I", os.path.join(here, "hullpaint.py"), name], capture_output=True, text=True)
@@ -65,7 +68,7 @@ def finish(name):
         return {"alien": name, "error": e.stderr[-300:]}
     st = json.loads(e.stdout.strip().splitlines()[-1])
     glb = f"media/models-v3/{name}/export/{name}.glb"
-    for out, az in (("preview.png", "-0.45"), ("preview_left.png", "0.45")):
+    for out, az in (("preview.png", "-0.45"), ("preview_left.png", "0.45"), ("preview_hero.png", "-0.95")):
         try:
             subprocess.run([BLENDER, "-b", "--python", os.path.join(here, "preview_glb.py"), "--", glb, f"media/models-v3/{name}/export/{out}", az], capture_output=True, timeout=240)
         except subprocess.TimeoutExpired:
@@ -78,7 +81,7 @@ def overview(tag, names, out):
     from PIL import Image, ImageDraw
     cell, per_row, tiles = 220, 5, []
     for nm in names:
-        b, m = f"media/models-v2/{nm}/board1/hero.png", (f"media/models-v3/{nm}/export/preview.png" if tag == "export" else f"media/models-v3/{nm}/{tag}_hero.png")
+        b, m = f"media/models-v2/{nm}/board1/hero.png", ((f"media/models-v3/{nm}/export/preview_hero.png" if os.path.exists(f"media/models-v3/{nm}/export/preview_hero.png") and nm in SIDE_ON else f"media/models-v3/{nm}/export/preview.png") if tag == "export" else f"media/models-v3/{nm}/{tag}_hero.png")
         if not (os.path.exists(b) and os.path.exists(m)):
             continue
         t = Image.new("RGB", (cell * 2, cell + 18), "white")
