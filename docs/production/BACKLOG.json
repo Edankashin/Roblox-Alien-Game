@@ -524,7 +524,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-09: server half run in Studio by script and passing: deltas (join, grant, growth, gap recovery), D4 launch and Star Chart refusals (InFlight, Busy, clear after the delay), D6 claims (once each, repeats and bad ids refused). Left, needing a drawn window: the cards, seats, camp workers, toasts and Reveal; also the heater on World 2, D1 by hand and D6's refused-alien path."
+   "next_action": "2026-12-09: server half run in Studio by script and passing: deltas (join, grant, growth, gap recovery), D4 launch and Star Chart refusals (InFlight, Busy, clear after the delay), D6 claims (once each, repeats and bad ids refused). Left, needing a drawn window: the cards, seats, camp workers, toasts and Reveal; also the heater on World 2 and D1 by hand. D6's refused-alien path passed by script the same night (open place only, last row's alien swapped for a missing species: Refused twice, nothing paid, row still unclaimed, the server warning printed, the Scrap row beside it still pays; patch restored)."
   },
   {
    "id": "T-QA-008",
