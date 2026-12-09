@@ -9,3 +9,25 @@ TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
 FINE = 4
+N = 50
+FRONT_COLS = 51
+RIGHT_COLS = 30
+TRIM = [
+    ("front", 0, 8, 0, 50),
+    ("right", 0, 8, 0, 29),
+    ("front", 20, 30, 0, 9),
+    ("front", 35, 42, 43, 50),
+    ("front", 44, 49, 0, 50),
+    ("right", 44, 49, 0, 29),
+]
+VOLUMES = [
+    {"view": "front", "box": (20, 30, 2, 9), "span": (10, 15), "paint": "#9CCBF2", "mix": 0.4},
+    {"view": "front", "box": (35, 42, 43, 50), "span": (11, 16), "paint": "#9CCBF2", "mix": 0.4},
+    {"view": "right", "box": (44, 49, 8, 18), "span": (16, 24)},
+    {"view": "right", "box": (44, 49, 8, 18), "span": (30, 38)},
+]
+SHAPES = [
+    {"c": (29, 14, 1.5), "r": (2.5, 2.5, 2.5), "p": 4, "paint": True, "colour": "#EAF6FF", "outside": True},
+    {"c": (29, 14, 5), "r": (4, 4, 2), "p": 4, "paint": True, "colour": "#C6E4FB", "outside": True},
+    {"c": (29, 14, 8), "r": (5.5, 5.5, 2), "p": 4, "paint": True, "colour": "#A3D1F5", "outside": True},
+]

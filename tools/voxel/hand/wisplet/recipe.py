@@ -6,8 +6,8 @@ SMOOTH = 1
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
-TONE = (1.06, 1.15)
-CRUMBS = 4
+TONE = (1.1, 1.05)
+CRUMBS = 12
 TRIM = [("front", 0, 77, 0, 49), ("right", 0, 77, 0, 26)]
 VOLUMES = [
     # handle arch: thin in depth
@@ -25,15 +25,15 @@ VOLUMES = [
     {"view": "front", "box": (38, 55, 6, 14), "span": (10, 17), "inflate": 0.4},
     {"view": "front", "box": (38, 55, 37, 45), "span": (10, 17), "inflate": 0.4},
     # floating wisps
-    {"view": "front", "box": (36, 46, 0, 6), "span": (3, 8), "outside": True},       # left upper wisp
-    {"view": "front", "box": (34, 47, 43, 49), "span": (18, 23), "outside": True},     # right wisp
-    {"view": "front", "box": (56, 59, 2, 9), "span": (3, 8), "outside": True},       # left lower wisp
-    {"view": "front", "box": (60, 64, 3, 12), "span": (8, 13), "outside": True},
+    {"view": "front", "box": (36, 46, 0, 6), "span": (3, 8), "outside": True, "inflate": 1},       # left upper wisp
+    {"view": "front", "box": (34, 47, 43, 49), "span": (18, 23), "outside": True, "inflate": 1},     # right wisp
+    {"view": "front", "box": (56, 59, 2, 9), "span": (3, 8), "outside": True, "inflate": 1},       # left lower wisp
+    {"view": "front", "box": (60, 64, 3, 12), "span": (8, 13), "outside": True, "inflate": 1},
     # tail wisp, thinning downward
     {"view": "front", "box": (62, 77, 18, 33), "span": (9, 17), "span_to": (11, 16), "outside": True},
 ]
 SHAPES = [
-    {"c": (26, 14, 45.5), "r": (13.5, 11.5, 11.2), "p": 2.4},                   # ghost body
+    {"c": (26, 14, 45.5), "r": (13.5, 11.5, 11.2), "p": 2.8},                   # ghost body
     {"c": (25, 13, 23), "r": (9, 6.5, 3), "p": 2.0, "paint": True, "colour": "#A9CBEF"},    # flame base
     {"c": (25, 13, 20), "r": (6.5, 5, 3), "p": 2.0, "paint": True, "colour": "#BAD6F3"},
     {"c": (25, 13, 17), "r": (4.5, 3.8, 3), "p": 2.0, "paint": True, "colour": "#CFE4F8"},
@@ -43,8 +43,15 @@ SHAPES = [
 navy = lambda r, g, b: r < 95 and g < 95 and b < 160
 teal = lambda r, g, b: g > 130 and r < 90 and b > 110
 RELIEF = [
-    {"view": "front", "box": (44, 53, 14, 38), "test": navy, "amount": 1},
     {"view": "front", "box": (56, 60, 22, 29), "test": teal, "amount": 2},
     {"view": "front", "box": (2, 5, 22, 28), "test": teal, "amount": 1},
 ]
+facekeep = lambda r, g, b: (r < 95 and g < 95 and b < 160) or (r > g + 15 and r > 200)
+STAMP = [("front", 44, 53, 16, 37, facekeep)]
+FACE_MIN = 0.3
+goldish = lambda r, g, b: r > b + 10
+FILL = [("front", 34, 47, 0, 6, "#A9D2F2", goldish), ("front", 30, 50, 44, 49, "#A9D2F2", goldish),
+        ("front", 56, 65, 0, 12, "#A9D2F2", goldish), ("right", 30, 66, 0, 6, "#A9D2F2", goldish),
+        ("right", 58, 66, 20, 26, "#A9D2F2", goldish), ("left", 30, 66, 20, 26, "#A9D2F2", goldish),
+        ("left", 56, 66, 0, 6, "#A9D2F2", goldish)]
 FINE = 4

@@ -1,7 +1,6 @@
-"""Snowbun recipe for hullpaint.py: first pass from batch.py (outline, big-block body, cell colours; no relief or volumes yet).
-Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive. 42 rows (pitch guess [(36, 0.137, 21.4), (40, 0.127, 19.2)])."""
+"""Snowbun recipe for hullpaint.py. Boxes are (row0, row1, col0, col1) in board cells of that view, inclusive.
+42 rows. Parts: head (wide slab, face forward), body, tail puff, two leaning ears, four hand-placed feet."""
 BLOCKS_TALL = 42
-ROUND = 2.8
 CHUNK = 2
 SMOOTH = 1
 COLOURS = 72
@@ -9,3 +8,26 @@ TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
 FINE = 4
+
+FOOT = "#E4D9EC"
+TRIM = [("front", 0, 41, 0, 37), ("right", 0, 41, 0, 50)]
+VOLUMES = [
+    # head: the front cells carry the face, depth 0..27 from the front
+    {"view": "front", "box": (15, 35, 0, 37), "span": (0, 26), "inflate": 0.35, "inflate_reach": 3},
+    # body behind the head
+    {"view": "front", "box": (17, 35, 2, 35), "span": (19, 37), "inflate": 0.6, "inflate_reach": 4},
+    # tail puff
+    {"view": "right", "box": (14, 35, 33, 50), "span": (5, 32), "inflate": 1, "inflate_reach": 6},
+    # ears: lean back going up (span at the top row first, then at the bottom row)
+    {"view": "front", "box": (0, 14, 5, 17), "span": (26, 33), "span_to": (17, 24), "inflate": 0.5, "outside": True},
+    {"view": "front", "box": (0, 14, 20, 34), "span": (26, 33), "span_to": (17, 24), "inflate": 0.5, "outside": True},
+]
+# feet: (front col, right col, row), radii (across, depth, tall); front feet under the head, back feet under the body
+SHAPES = [
+    {"c": (12.5, 14.5, 38.7), "r": (3.8, 4.0, 3.4), "p": 4, "paint": True, "colour": FOOT, "outside": True},
+    {"c": (24.5, 14.5, 38.7), "r": (3.8, 4.0, 3.4), "p": 4, "paint": True, "colour": FOOT, "outside": True},
+    {"c": (12.5, 25.5, 38.7), "r": (3.8, 3.8, 3.4), "p": 4, "paint": True, "colour": FOOT, "outside": True},
+    {"c": (24.5, 25.5, 38.7), "r": (3.8, 3.8, 3.4), "p": 4, "paint": True, "colour": FOOT, "outside": True},
+]
+# the board drew the feet as grey ground shadow: make them white fur like the reference
+FILL = [("front", 36, 41, 0, 37, "#E4D9EC"), ("right", 36, 41, 0, 50, "#E4D9EC")]

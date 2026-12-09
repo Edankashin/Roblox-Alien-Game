@@ -16,3 +16,12 @@ RELIEF = [
 for _v in ("front", "right", "back", "left"):
     RELIEF.append({"view": _v, "box": (16, 30, 0, 50), "test": flower, "amount": 2})   # flowers sit on the surface
 FINE = 4
+
+# sprout: trim the board's slab, rebuild stem and the two leaves as thin sheets
+TRIM = [("front", 0, 16, 0, 48), ("right", 0, 16, 0, 42)]
+VOLUMES = [
+    {"view": "front", "box": (14, 17, 24, 27), "span": (20, 25), "outside": True, "paint": "#4C9A22"},   # stem
+    {"view": "front", "box": (0, 13, 26, 44), "span": (21, 27), "span_to": (18, 24), "outside": True, "paint": "#A8DA18", "mix": 0.3},   # big leaf, swept up and right
+    {"view": "front", "box": (7, 13, 11, 24), "span": (19, 23), "outside": True, "paint": "#8CCB1E", "mix": 0.3},   # small leaf, left
+    {"view": "right", "box": (17, 20, 3, 40), "span": (7, 41), "paint": "#7FC225", "mix": 0.45},   # calm crown, flowers kept
+]
