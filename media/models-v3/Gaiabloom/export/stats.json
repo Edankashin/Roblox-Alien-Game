@@ -1,0 +1,27 @@
+{
+ "alien": "Gaiabloom",
+ "triangles": 2796,
+ "quads": 1398,
+ "atlas": [
+  256,
+  256
+ ],
+ "texels_used": 12920,
+ "height_studs": 3.0,
+ "cube_studs": 0.05,
+ "size_studs": [
+  2.3,
+  3.0,
+  2.2
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 2796,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

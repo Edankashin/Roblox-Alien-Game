@@ -35,6 +35,7 @@ VOLUMES = [
     {"view": "right", "box": (50, 59, 30, 36), "span": (16, 22), "paint": LEG},
     {"view": "right", "box": (50, 59, 30, 36), "span": (39, 45), "paint": LEG},
     {"view": "right", "box": (16, 54, 5, 44), "span": (11, 51), "paint": "#4C1A4E"},    # body
+    {"view": "front", "box": (16, 54, 11, 51), "span": (5, 44), "paint": "#4C1A4E"},    # body from the front
 ]
 def eye(c):
     return [{"c": (c, 5, 34.5), "r": (3.8, 2.6, 6.5), "p": 4, "paint": True, "colour": "#E8B02A", "outside": True},
@@ -42,5 +43,8 @@ def eye(c):
 SHAPES = [{"c": (31, 24.5, 34.5), "r": (20.5, 20, 18.5), "p": 5, "paint": True, "colour": "#4C1A4E", "outside": True}]
 SHAPES += eye(22) + eye(40)
 flame = lambda r, g, b: r > 190 and b < 120
-RELIEF = [{"view": "front", "box": (40, 52, 12, 50), "test": flame, "amount": 3},
-          {"view": "right", "box": (26, 52, 6, 44), "test": flame, "amount": 3}]
+RELIEF = [{"view": "front", "box": (14, 24, 14, 52), "test": flame, "amount": 2},
+          {"view": "front", "box": (40, 52, 12, 50), "test": flame, "amount": 3},
+          {"view": "right", "box": (14, 26, 5, 46), "test": flame, "amount": 2},
+          {"view": "right", "box": (27, 52, 6, 44), "test": lambda r, g, b: r > 190 and b < 150, "amount": 4}]
+STAMP = [("front", 46, 52, 22, 38, dark)]
