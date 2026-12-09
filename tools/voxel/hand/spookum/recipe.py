@@ -43,3 +43,8 @@ FILL = [("front", 14, 30, 0, 9, "#B58CF0", orange), ("back", 14, 30, 36, 45, "#B
         ("right", 14, 30, 6, 29, "#B58CF0", lambda r, g, b: r > 200 and g < 120 and b < 90), ("left", 14, 30, 0, 23, "#B58CF0", lambda r, g, b: r > 200 and g < 120 and b < 90),
         ("front", 14, 30, 37, 45, "#E58FE8", orange), ("back", 14, 30, 0, 8, "#E58FE8", orange)]
 FINE = 4
+# moving parts: front columns (viewer's left = alien's right), right columns (0 = face side), rows
+PARTS = [
+    {"name": "armR", "front": (0, 9), "right": (0, 29), "rows": (16, 30), "pivot": "centre"},
+    {"name": "armL", "front": (37, 45), "right": (0, 29), "rows": (16, 30), "pivot": "centre"},
+]

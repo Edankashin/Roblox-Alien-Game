@@ -34,3 +34,11 @@ SPIKES = [
     {"a": (33, 31, 28), "b": (30, 30, 11), "r": 1.3, "r_tip": 1.7, "colour": YEL, "colour_to": CYAN, "square": True},
     {"a": (43, 33, 28), "b": (46, 32, 11), "r": 1.3, "r_tip": 1.7, "colour": YEL, "colour_to": CYAN, "square": True},
 ]
+# moving parts: front columns (viewer's left = alien's right), right columns (0 = face side), rows
+PARTS = [
+    {"name": "legR", "front": (24, 36), "right": (0, 70), "rows": (70, 86), "pivot": "top"},
+    {"name": "legL", "front": (38, 52), "right": (0, 70), "rows": (70, 86), "pivot": "top"},
+    {"name": "wingR", "front": (0, 20), "right": (40, 59), "rows": (29, 63), "pivot": "centre"},
+    {"name": "wingL", "front": (58, 76), "right": (40, 59), "rows": (29, 63), "pivot": "centre"},
+    {"name": "tail", "front": (21, 57), "right": (46, 59), "rows": (0, 68), "pivot": "bottom"},
+]

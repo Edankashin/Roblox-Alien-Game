@@ -105,3 +105,11 @@ FILL = [("right", 26, 55, 14, 56, WHITE, ghost), ("front", 26, 55, 8, 58, WHITE,
 FINE = 4
 PAINT = False
 CALM = 0
+# moving parts: front columns (viewer's left = alien's right), right columns (0 = face side), rows
+PARTS = [
+    {"name": "legFR", "front": (20, 33), "right": (10, 34), "rows": (46, 58), "pivot": "top"},
+    {"name": "legFL", "front": (34, 48), "right": (10, 34), "rows": (46, 58), "pivot": "top"},
+    {"name": "legBR", "front": (20, 33), "right": (40, 60), "rows": (46, 58), "pivot": "top"},
+    {"name": "legBL", "front": (34, 48), "right": (40, 60), "rows": (46, 58), "pivot": "top"},
+    {"name": "tails", "front": (0, 70), "right": (56, 91), "rows": (0, 50), "pivot": "bottom"},
+]

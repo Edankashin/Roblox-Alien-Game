@@ -55,3 +55,9 @@ FILL = [("front", 34, 47, 0, 6, "#A9D2F2", goldish), ("front", 30, 50, 44, 49, "
         ("right", 58, 66, 20, 26, "#A9D2F2", goldish), ("left", 30, 66, 20, 26, "#A9D2F2", goldish),
         ("left", 56, 66, 0, 6, "#A9D2F2", goldish)]
 FINE = 4
+# moving parts: front columns (viewer's left = alien's right), right columns (0 = face side), rows
+PARTS = [
+    {"name": "floatR", "front": (0, 12), "right": (0, 30), "rows": (34, 48), "pivot": "centre"},
+    {"name": "floatL", "front": (46, 55), "right": (0, 30), "rows": (32, 48), "pivot": "centre"},
+    {"name": "tipR", "front": (0, 16), "right": (0, 30), "rows": (55, 66), "pivot": "top"},
+]

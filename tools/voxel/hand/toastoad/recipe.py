@@ -17,3 +17,10 @@ VOLUMES = [
     {"view": "front", "box": (46, 53, 34, 50), "span": (38, 50), "inflate": 0.5},
 ]
 CHUNK = 2
+# moving parts: front columns (viewer's left = alien's right), right columns (0 = face side), rows
+PARTS = [
+    {"name": "legFR", "front": (0, 13), "right": (0, 30), "rows": (46, 55), "pivot": "top"},
+    {"name": "legFL", "front": (44, 55), "right": (0, 30), "rows": (46, 55), "pivot": "top"},
+    {"name": "legBR", "front": (0, 13), "right": (31, 70), "rows": (46, 55), "pivot": "top"},
+    {"name": "legBL", "front": (44, 55), "right": (31, 70), "rows": (46, 55), "pivot": "top"},
+]

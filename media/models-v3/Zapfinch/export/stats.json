@@ -1,12 +1,12 @@
 {
  "alien": "Zapfinch",
- "triangles": 2260,
- "quads": 1130,
+ "triangles": 2572,
+ "quads": 1286,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 290944,
+ "texels_used": 350912,
  "height_studs": 3.0,
  "cube_studs": 0.03571,
  "size_studs": [
@@ -16,11 +16,51 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2260,
+   "triangles": 1128,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "legR": {
+   "triangles": 128,
+   "pivot": [
+    0.1964,
+    0.5,
+    0.2857
+   ]
+  },
+  "legL": {
+   "triangles": 128,
+   "pivot": [
+    -0.3571,
+    0.5,
+    0.2857
+   ]
+  },
+  "wingR": {
+   "triangles": 240,
+   "pivot": [
+    0.9464,
+    1.3214,
+    0.9286
+   ]
+  },
+  "wingL": {
+   "triangles": 182,
+   "pivot": [
+    -1.0357,
+    1.3571,
+    0.9286
+   ]
+  },
+  "tail": {
+   "triangles": 766,
+   "pivot": [
+    -0.0893,
+    0.5357,
+    0.8214
    ]
   }
  }

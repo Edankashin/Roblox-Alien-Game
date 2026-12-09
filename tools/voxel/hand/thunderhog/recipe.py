@@ -87,3 +87,10 @@ FINE = 4
 PAINT = False
 CALM = 0
 SPIKES_SHARP = False  # this recipe was tuned with spikes snapped to the CHUNK blocks
+# moving parts: front columns (viewer's left = alien's right), right columns (0 = face side), rows
+PARTS = [
+    {"name": "legFR", "front": (3, 13), "right": (9, 20), "rows": (36, 45), "pivot": "top"},
+    {"name": "legFL", "front": (22, 32), "right": (9, 20), "rows": (36, 45), "pivot": "top"},
+    {"name": "legBR", "front": (3, 13), "right": (27, 39), "rows": (36, 45), "pivot": "top"},
+    {"name": "legBL", "front": (22, 32), "right": (27, 39), "rows": (36, 45), "pivot": "top"},
+]
