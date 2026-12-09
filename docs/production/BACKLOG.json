@@ -1096,15 +1096,17 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "docs/production/"
    ],
    "acceptance": "A plan listing each flag, its dependency and a revert step.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-09: coordinator approved the file; worker drafting docs/production/RELEASE_PLAN.md."
+   "artifacts": [
+    "docs/production/RELEASE_PLAN.md"
+   ],
+   "next_action": "Draft written 2026-12-09 (5 flags, 4 stages, rollback, 13 open questions for the owner). Owner to answer the open questions; main risk: schema 20 has no down-migration, so older code refuses newer saves."
   },
   {
    "id": "T-LAUNCH-003",
