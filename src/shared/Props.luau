@@ -151,6 +151,9 @@ function Props.Place(name: string, cframe: CFrame, scale: number, parent: Instan
 			descendant.CanCollide = plan.canCollide
 			descendant.CanQuery = false
 			descendant.CanTouch = false
+			if row and row.shadow == false then
+				descendant.CastShadow = false -- ground cover (data/Props `shadow`)
+			end
 			if fidelity and descendant:IsA("MeshPart") then
 				setFidelity(descendant, fidelity)
 			end

@@ -92,7 +92,9 @@ export type PropSlotCollisions = {
 }
 -- `origin` places a prop by another point than its bottom centre: that point from the mesh's bottom centre, studs at scale 1 in the
 -- spec note's axes (its frontmatter `origin`): a sign arm by its post's foot, the camp flag by its pole.
-export type PropRow = { collision: PropCollision, slots: PropSlotCollisions?, origin: { number }? }
+-- shadow false: the prop's parts cast no shadow (ground cover a stud or so tall, placed by the hundred: their shadows cannot be told from the ground
+-- but every caster is drawn again in the shadow pass; measured 2026-12-09, docs/vault/04-roblox-engine/Performance.md).
+export type PropRow = { collision: PropCollision, slots: PropSlotCollisions?, origin: { number }?, shadow: boolean? }
 
 -- The generated worlds in block cells (tools/blocky/world_gen.py writes data/WorldGen1, WorldGen2 and WorldKit; Shared/WorldGrid reads
 -- them; Services/Meadow builds them). A ground kind: its tile keys (data/BlockTiles ids), the fallback colours and Roblox Material

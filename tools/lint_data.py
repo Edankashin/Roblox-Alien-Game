@@ -681,9 +681,11 @@ def lint_props(tables, exported=None, exported_slots=None, exported_origins=None
         where = f'Props.Rows.{name}'
         if name not in names and name not in exported:
             failures.append(f'{where}: not in ModelAssets.PropNames and no block-cell export in assets/models/props/{name}')
-        if not isinstance(row, dict) or 'collision' not in row or set(row) - {'collision', 'slots', 'origin'}:
-            failures.append(f'{where}: expected a row with just collision (and optional slots, origin)')
+        if not isinstance(row, dict) or 'collision' not in row or set(row) - {'collision', 'slots', 'origin', 'shadow'}:
+            failures.append(f'{where}: expected a row with just collision (and optional slots, origin, shadow)')
             continue
+        if 'shadow' in row and row['shadow'] is not False:
+            failures.append(f'{where}: shadow may only be false (a prop casts a shadow unless its row says not to)')
         origin = row.get('origin')
         if origin is not None:
             values = [origin.get(k) for k in (1, 2, 3)] if isinstance(origin, dict) and set(origin) == {1, 2, 3} else None
