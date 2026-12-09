@@ -1,13 +1,31 @@
 """Render an exported GLB at several moments of its staged idle clips (what the rig row will do in the game), to look for
 parts that tear off, open holes or pass through the body before the model is imported.
-Blender -b --python tools/voxel/hand/motion_preview.py -- <Alien> <out_prefix> [t1,t2,...]
+Blender -b --python tools/voxel/hand/motion_preview.py -- <Alien> <out_prefix> [t1,t2,...|flourish]
+With `flourish` it renders the celebration flourish staged in media/models-v3/Rigs.staged.luau at the peak of each part's
+move (hop, turn, flare, swish, pop, squash; RigMath.AccumulateMove), on top of the idle clips; nothing is written when the
+alien has no flourish.
 Reads media/models-v3/<Alien>/export/<Alien>.glb and the alien's row in media/models-v3/rig_rows.json. Clip maths is
 src/shared/RigMath.luau's (bob, sway, flap, spin, wag, pulse, squash, orbit) with u = t / period + phase. Game axes to
 Blender after the glTF import: x -> x, y (up) -> z, z -> -y. Writes <out_prefix>_<i>.png, view from the right front."""
 import bpy, sys, math, json, mathutils
 args = sys.argv[sys.argv.index("--") + 1:]
 alien, prefix = args[0], args[1]
-times = [float(x) for x in args[2].split(",")] if len(args) > 2 else [0.45, 1.15, 1.9, 2.75]
+FLOURISH = len(args) > 2 and args[2] == "flourish"
+times = [0.45, 1.15, 1.9, 2.75] if len(args) < 3 or FLOURISH else [float(x) for x in args[2].split(",")]
+moves = []
+if FLOURISH:
+    import re
+    block = re.search(r'^\t%s = \{\n(.*?)^\t\},\n' % alien, open("media/models-v3/Rigs.staged.luau").read(), flags=re.M | re.S)
+    fl = re.search(r'flourish = \{(.*?)^\t\t\},', block.group(1), flags=re.M | re.S) if block else None
+    if fl:
+        for m in re.finditer(r'\{ part = "(\w+)", kind = "(\w+)", amp = (-?[\d.]+), axis = "(\w)", at = ([\d.]+), length = ([\d.]+) \}', fl.group(1)):
+            moves.append({"part": m.group(1), "kind": m.group(2), "amp": float(m.group(3)), "axis": m.group(4), "at": float(m.group(5)), "length": float(m.group(6))})
+    if not moves:
+        print("no flourish"); sys.exit(0)
+    PEAK = {"hop": 0.5, "turn": 1.0, "flare": 0.5, "swish": 0.11, "pop": 0.5, "squash": 0.25}
+    part_moves = [m for m in moves if m["part"] != "root"] or moves
+    times = sorted({round(m["at"] + m["length"] * PEAK.get(m["kind"], 0.5), 3) for m in part_moves})[:4]
+    print("flourish moves", [(m["part"], m["kind"], m["amp"]) for m in moves], "times", times)
 row = json.load(open("media/models-v3/rig_rows.json"))[alien]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=f"media/models-v3/{alien}/export/{alien}.glb")
@@ -44,6 +62,20 @@ def pose(part, t):
         elif k == "orbit":
             others = [v for n, v in AX.items() if v != ax]
             off += others[0] * amp * math.cos(TAU * u) + others[1] * amp * math.sin(TAU * u)
+    for m in moves:  # the flourish's moves on this part at t seconds into the flourish
+        if m["part"] != part["name"] or m["length"] <= 0 or t < m["at"] or t > m["at"] + m["length"]:
+            continue
+        s_ = (t - m["at"]) / m["length"]; amp = m["amp"]; ax = AX[m["axis"]]; k = m["kind"]
+        if k == "hop":
+            off += ax * amp * math.sin(math.pi * s_)
+        elif k in ("turn", "flare", "swish"):
+            a = {"turn": s_ * s_ * (3 - 2 * s_), "flare": math.sin(math.pi * s_), "swish": math.sin(2 * TAU * s_) * (1 - s_)}[k]
+            rot = mathutils.Matrix.Rotation(math.radians(amp) * a, 4, ax) @ rot
+        elif k == "pop":
+            scl *= 1 + amp * math.sin(math.pi * s_)
+        elif k == "squash":
+            q = amp * math.sin(TAU * s_); along = mathutils.Vector((abs(ax.x), abs(ax.y), abs(ax.z)))
+            scl = mathutils.Vector(tuple(scl[i] * ((1 + q) if along[i] else (1 - q / 2)) for i in range(3)))
     T = mathutils.Matrix.Translation
     S = mathutils.Matrix.Diagonal((scl.x, scl.y, scl.z, 1))
     return T(off) @ T(piv) @ rot @ S @ T(-piv)
@@ -72,10 +104,12 @@ sc.view_settings.view_transform = "Standard"
 sc.render.resolution_x = sc.render.resolution_y = 480
 missing = [p["name"] for p in row["parts"] if p["name"] not in by]
 print("parts", [p["name"] for p in row["parts"]], "missing in glb", missing)
+ROOT = {"name": "root", "pivot": [0, 0, 0], "clips": []}
 for i, t in enumerate(times):
-    for p in row["parts"]:
-        o = by.get(p["name"])
-        if o is not None:
-            o.matrix_world = pose(p, t) @ rest[o.name]
+    whole = pose(ROOT, t) if moves else mathutils.Matrix.Identity(4)
+    named = {p["name"]: p for p in row["parts"]}
+    for o in objs:
+        p = named.get(o.name.split(".")[0])
+        o.matrix_world = whole @ (pose(p, t) if p else mathutils.Matrix.Identity(4)) @ rest[o.name]
     sc.render.filepath = f"{prefix}_{i}.png"
     bpy.ops.render.render(write_still=True)

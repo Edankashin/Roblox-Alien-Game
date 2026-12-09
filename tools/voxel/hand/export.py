@@ -109,7 +109,11 @@ def export(alien, height=3.0, studio=None):
         xs_, ys_, zs_ = np.nonzero(g.part == pi)
         mode = pivmode.get(pn, "top")
         zc = zs_.max() + 1 if mode == "top" else zs_.min() if mode == "bottom" else (zs_.min() + zs_.max() + 1) / 2.0
-        pivot[pi] = to_game(((xs_.min() + xs_.max() + 1) / 2.0, (ys_.min() + ys_.max() + 1) / 2.0, zc))
+        xc = (xs_.min() + xs_.max() + 1) / 2.0
+        if mode == "inner":  # a wing, arm or claw that reaches sideways: hinge at its edge nearest the body's centre line, mid height,
+            # so a flare turns it about the shoulder (the bounding-box centre made the root swing off the body; motion review 2026-12-09)
+            xc = xs_.max() + 1 if xc < cx else xs_.min()
+        pivot[pi] = to_game((xc, (ys_.min() + ys_.max() + 1) / 2.0, zc))
     geo = {pi: ([], [], [], []) for pi in range(1, len(g.parts))}
     for q, (px, py) in zip(qs, pos):
         axis, sign, layer, a, a2, b, b2, part = q

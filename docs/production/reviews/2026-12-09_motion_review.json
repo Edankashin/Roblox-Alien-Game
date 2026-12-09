@@ -213,5 +213,142 @@
    "faults": []
   }
  },
- "fixed": "Radish halo, Flufflet ears, Kettlepuff handle, Snowbun ears, Pebblet cairn and legs: clips corrected in rigrows.py MOTION_FIX, sheets re-rendered and checked by the coordinator (all parts stay attached)"
+ "fixed": "Radish halo, Flufflet ears, Kettlepuff handle, Snowbun ears, Pebblet cairn and legs: clips corrected in rigrows.py MOTION_FIX, sheets re-rendered and checked by the coordinator (all parts stay attached)",
+ "flourish": {
+  "method": "motion_preview.py flourish mode, one reviewer, 18 sheets",
+  "result": {
+   "Capybubble": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Fenripup": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Frostfang": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Gaiabloom": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Gloomoth": {
+    "verdict": "fault",
+    "faults": [
+     {
+      "part": "wingL/wingR",
+      "type": "DETACHED",
+      "frame": 1,
+      "note": "wings fan far out with gaps to body and scattered loose cubes"
+     },
+     {
+      "part": "wingL/wingR",
+      "type": "TOO FAR",
+      "frame": 1,
+      "note": "flare breaks wing apart"
+     }
+    ]
+   },
+   "Nebulyn": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Panpipe": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Radish": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Reindazzle": {
+    "verdict": "fault",
+    "faults": [
+     {
+      "part": "noseL/noseR",
+      "type": "DETACHED",
+      "frame": 2,
+      "note": "pop makes nose look oversized and floating off muzzle (minor)"
+     }
+    ]
+   },
+   "Rocklobber": {
+    "verdict": "fault",
+    "faults": [
+     {
+      "part": "clawL/clawR",
+      "type": "DETACHED",
+      "frame": 1,
+      "note": "claws swung out with visible gap to body"
+     },
+     {
+      "part": "clawL/clawR",
+      "type": "TOO FAR",
+      "frame": 1,
+      "note": "flare 35 deg swings claws sideways; a small orange chunk floats below body"
+     }
+    ]
+   },
+   "Shellberg": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Shimmerlynx": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Skaddle": {
+    "verdict": "fault",
+    "faults": [
+     {
+      "part": "wingL/wingR",
+      "type": "DETACHED",
+      "frame": 1,
+      "note": "both wings fully separated from body with big gaps, loose fragments"
+     },
+     {
+      "part": "wingL/wingR",
+      "type": "TOO FAR",
+      "frame": 1,
+      "note": "wings float away rather than flare"
+     }
+    ]
+   },
+   "Sparkfox": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Spookum": {
+    "verdict": "fault",
+    "faults": [
+     {
+      "part": "armL",
+      "type": "DETACHED",
+      "frame": 1,
+      "note": "arm hangs off the side separated from body, looks broken"
+     },
+     {
+      "part": "armL",
+      "type": "TOO FAR",
+      "frame": 1,
+      "note": "flare swings arm down and out"
+     }
+    ]
+   },
+   "Thunderhog": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Wisplet": {
+    "verdict": "ok",
+    "faults": []
+   },
+   "Zapfinch": {
+    "verdict": "ok",
+    "faults": []
+   }
+  },
+  "fixed": "Skaddle and Gloomoth wings, Spookum arms, Rocklobber claws: pivot moved from the part's bounding-box centre to its edge nearest the body (export.py pivot mode 'inner', set in each pivots.json), re-exported; Reindazzle nose pop 0.4 to 0.2 (rigluau.py FLOURISH_AMP). Re-rendered and checked by the coordinator; not re-reviewed by an independent reviewer."
+ }
 }

@@ -12,6 +12,11 @@ num = lambda x: (("%.4f" % (x + 0.0)).rstrip("0").rstrip(".").replace("-0", "0")
 clip = lambda c: f'{{ kind = "{c["kind"]}", amp = {num(float(c["amp"]))}, period = {num(float(c["period"]))}, phase = {num(float(c["phase"]))}, axis = "{c["axis"]}" }}'
 
 
+# Flourish amounts corrected after the motion review of 2026-12-09 (motion_preview.py flourish sheets): the old row's amount
+# was written for the old model's part. Reindazzle's nose grew 40% and read as floating off the muzzle.
+FLOURISH_AMP = {("Reindazzle", "noseL", "pop"): 0.2}
+
+
 def main():
     src = open(os.path.join(root, "src", "shared", "data", "Rigs.luau")).read()
     head = src[:src.index("local species")]
@@ -36,6 +41,9 @@ def main():
                 pm = re.search(r'\{ part = "(\w+)"', l)
                 if pm and pm.group(1) not in names:
                     dropped.setdefault(a, []).append(pm.group(1)); continue
+                km = re.search(r'kind = "(\w+)", amp = (-?[\d.]+)', l)
+                if pm and km and (a, pm.group(1), km.group(1)) in FLOURISH_AMP:  # corrected after the motion review
+                    l = l.replace(f'amp = {km.group(2)}', f'amp = {FLOURISH_AMP[(a, pm.group(1), km.group(1))]}')
                 keep.append(l)
             if any('part = "' in l for l in keep):
                 out.append("\n".join(keep).rstrip("\n"))
