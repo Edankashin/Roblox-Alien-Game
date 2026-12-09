@@ -1,0 +1,29 @@
+{
+ "key": {
+  "Skaddle": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Skaddle": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A has bolder blue wings and larger, more distinct brown skis that match the reference, while B's wings and skis are smaller and paler."
+  }
+ },
+ "judge2": {
+  "Skaddle": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's wings are fuller with solid blue tops over cream undersides and its skis read more clearly, closer to the reference, though it has a few stray pixels and wings held flatter than the raised reference."
+  }
+ },
+ "judge3": {
+  "Skaddle": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's wings keep the saturated blue upper coverts over cream feathers and its brown skis read more clearly, closer to the reference, though it has a few stray floating voxels."
+  }
+ }
+}
