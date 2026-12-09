@@ -103,4 +103,5 @@ These live in `docs/`, where Obsidian cannot open them, so each has a short poin
 - [[STORE-PAGE]]: the store page draft, the launch morning checklist and the dashboard run sheet.
 - [[TESTING]]: the Studio test script per milestone.
 - [[STUDIO-QUEUE]]: the generated run queue of the pending Studio checks.
+- [[Alien-Roster-Manifest]]: one row per roster entry of the v4 package with its lifecycle state, and the live-id crosswalk.
 - [[Fake-Player-QA]]: the four fake players and the leave-at-the-worst-moment audit (2026-12-02): what was fixed and what waits on a call.

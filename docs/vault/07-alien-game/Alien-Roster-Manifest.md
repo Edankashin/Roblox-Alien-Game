@@ -1,3 +1,7 @@
+---
+tags: [alien-game, models]
+up: "[[Alien-Game]]"
+---
 # Alien Roster Manifest
 
 One row per roster entry for the v4 production package (`media/alien-production-v4/`, installed 2026-12-03, verify PASS 614 files). Lifecycle: SOURCE_AUDITED, MODEL_STAGED, MESH_RENDER_VERIFIED, RIG_VERIFIED, MOTION_PREVIEWED, FX_AUDIO_PREVIEWED, INTEGRATION_TESTED, PERFORMANCE_TESTED, OWNER_APPROVED, SHIPPED; or BLOCKED / REJECTED with a reason. Method and history: [[Alien-Game]], [[Decisions]], daily notes in `08-log`.
