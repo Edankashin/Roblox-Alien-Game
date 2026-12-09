@@ -2,6 +2,7 @@
 A wolf of painted parts: legs, long low torso, stepped ruff, forward head, narrow snout, curled tail, crystal blade, rune discs."""
 BLOCKS_TALL = 62
 CHUNK = 2
+CHUNK_FILL = 0.3
 CRUMBS = 8
 COLOURS = 72
 TWO_SCALE = 55
@@ -34,11 +35,17 @@ VOLUMES = [
     {"view": "right", "box": (6, 31, 6, 32), "span": (17, 30), "inflate": 1, "inflate_reach": 4, "paint": "#4A3AA0", "keep": face},      # head
     {"view": "right", "box": (21, 31, 0, 13), "span": (21, 26), "inflate": 0.6, "paint": "#F2EEFF", "keep": dark},                      # narrow snout
 ]
-SHAPES = [
-    {"c": (12.5, 44, 38), "r": (1.8, 6, 6), "p": 2.2, "paint": True, "colour": "#3CD6F0", "outside": True},   # rune disc, near flank
-    {"c": (34.5, 44, 38), "r": (1.8, 6, 6), "p": 2.2, "paint": True, "colour": "#3CD6F0", "outside": True},   # rune disc, far flank
+SHAPES = []
+SPIKES = [
+    {"a": (19.5, 26, 19), "b": (16.5, 30, 6), "r": 4.5, "r_tip": 0.6, "colour": "#3A2E80", "colour_to": "#5A48C0"},   # near ear
+    {"a": (27.5, 26, 19), "b": (30.5, 30, 6), "r": 4.5, "r_tip": 0.6, "colour": "#3A2E80", "colour_to": "#5A48C0"},   # far ear
+    {"a": (21.0, 4, 29), "b": (21.0, 6, 39), "r": 2.0, "r_tip": 0.4, "colour": "#F4F0FF", "colour_to": "#FFFFFF"},   # fang
+    {"a": (26.0, 4, 29), "b": (26.0, 6, 39), "r": 2.0, "r_tip": 0.4, "colour": "#F4F0FF", "colour_to": "#FFFFFF"},
+    {"a": (23.5, 56, 41), "b": (23.5, 70, 57), "r": 3.6, "r_tip": 0.8, "colour": "#9050E0", "colour_to": "#F0A8FF"},   # hip crystal
+    {"a": (23.5, 44, 30), "b": (23.5, 54, 22), "r": 3.2, "r_tip": 0.8, "colour": "#9050E0", "colour_to": "#D090FF"},   # back crystal
 ]
 CLEAR = [("front", 56, 61, 21, 26)]
+STAMP = [("front", 9, 28, 14, 34, lambda r, g, b: (r > 200 and g > 120 and b < 130) or r + g + b < 120)]
 FINE = 4
 PAINT = False
 CALM = 0

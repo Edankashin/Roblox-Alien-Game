@@ -178,6 +178,7 @@ def build(alien):
         if sh.get("colour"):  # cubes of this shape that no view sees first (behind a wing plate) take this colour, not their neighbour's
             shape_fill.append((m & allowed, [int(sh["colour"][i:i + 2], 16) for i in (1, 3, 5)]))
     # 1a1. spikes: a tapering bar from a base point to a tip point (crystal shards, mane and back spikes, horns, a curved tail as a chain of them). No outline can give a slanted point.
+    spike_keep = np.zeros(solid.shape, bool)  # spikes are thin on purpose: CHUNK must not erode them
     for sp in getattr(rec, "SPIKES", []):  # a, b (front column, right column, row) base and tip; r base radius, r_tip tip radius (default 0.5); colour paints it, else the board shows
         pa = np.array([sp["a"][0] + M, sp["a"][1] + M, M + n - sp["a"][2]], float); pb = np.array([sp["b"][0] + M, sp["b"][1] + M, M + n - sp["b"][2]], float)
         ab = pb - pa; L2 = max(1e-6, float(ab @ ab))
@@ -187,7 +188,7 @@ def build(alien):
         dist = np.abs(perp).max(-1) if sp.get("square") else np.linalg.norm(perp, axis=-1)  # "square": a square cross-section (blocky shards and feathers; flat sides cost far fewer triangles than round ones)
         m = dist <= sp.get("r", 2.0) + (sp.get("r_tip", 0.5) - sp.get("r", 2.0)) * t
         allowed = allowed | m
-        solid |= m
+        solid |= m; spike_keep |= m
         if sp.get("colour"):
             c0_ = np.array([int(sp["colour"][i:i + 2], 16) for i in (1, 3, 5)], float)
             if sp.get("colour_to"):  # the colour runs from "colour" at the base to "colour_to" at the tip, in five steps
@@ -259,6 +260,7 @@ def build(alien):
             for j in range(M % ch, ny - ch + 1, ch):
                 for k in range(M % ch, nz - ch + 1, ch):
                     solid[i:i + ch, j:j + ch, k:k + ch] = solid[i:i + ch, j:j + ch, k:k + ch].mean() >= getattr(rec, "CHUNK_FILL", 0.5)
+        solid |= spike_keep
     # 2. relief
     colour = np.zeros((nx, ny, nz, 3)); painted = np.zeros((nx, ny, nz), bool); locked = np.zeros((nx, ny, nz), bool)
 
