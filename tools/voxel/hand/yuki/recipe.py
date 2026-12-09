@@ -26,9 +26,16 @@ VOLUMES = [
     {"view": "right", "box": (40, 55, 15, 29), "span": (37, 45), "inflate": 0.5},
     {"view": "right", "box": (40, 55, 42, 56), "span": (23, 32), "inflate": 0.5},
     {"view": "right", "box": (40, 55, 42, 56), "span": (37, 45), "inflate": 0.5},
-    # tails: left fan, right fan, centre
-    {"view": "front", "box": (0, 50, 0, 20), "span": (53, 84), "inflate": 1},
-    {"view": "front", "box": (0, 50, 46, 64), "span": (53, 84), "inflate": 1},
-    {"view": "front", "box": (0, 36, 20, 46), "span": (52, 80), "inflate": 1},
+    # tails: left and right fans (built from the front cells alone)
+    {"view": "front", "box": (10, 50, 0, 18), "span": (58, 76), "span_to": (62, 84), "inflate": 1, "outside": True},
+    {"view": "front", "box": (10, 50, 47, 64), "span": (58, 76), "span_to": (62, 84), "inflate": 1, "outside": True},
+    {"view": "front", "box": (0, 10, 0, 18), "span": (58, 70), "inflate": 1, "outside": True},
+    {"view": "front", "box": (0, 10, 47, 64), "span": (58, 70), "inflate": 1, "outside": True},
 ]
 STAMP = [("front", 6, 30, 22, 46, dark)]
+SHAPES = [
+    {"c": (33, 60, 16), "r": (6, 6, 15), "p": 2.6, "paint": True, "colour": "#F3E6E8", "outside": True},
+    {"c": (33, 60, 3), "r": (4, 4, 4), "p": 2.6, "paint": True, "colour": "#D82832", "outside": True},
+    {"c": (33, 76, 22), "r": (5, 8, 11), "p": 2.6, "paint": True, "colour": "#F3E6E8", "outside": True},
+    {"c": (33, 78, 10), "r": (5, 7, 4), "p": 2.6, "paint": True, "colour": "#D82832", "outside": True},
+]
