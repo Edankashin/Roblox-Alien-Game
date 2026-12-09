@@ -15,6 +15,16 @@ RINGS = [{"c": (27.5, 23, 24), "r": (27, 20), "tilt": 16, "dip": 22, "t": 1.0, "
          {"c": (27.5, 23, 24), "r": (27, 20), "tilt": 16, "dip": 22, "t": 1.15, "colour": "#FFB020", "arc": (25, 62)},
          {"c": (27.5, 23, 24), "r": (27, 20), "tilt": 16, "dip": 22, "t": 1.15, "colour": "#FFB020", "arc": (150, 200)}]
 FINE = 4
+SHAPES = [
+    {"c": (29, 20, 3), "r": (6, 2.6, 2.2), "p": 4, "paint": True, "colour": "#FFB020", "outside": True},
+    {"c": (29, 20, 3), "r": (2.2, 2.6, 6), "p": 4, "paint": True, "colour": "#FFB020", "outside": True},
+    {"c": (29, 20, 3), "r": (2.8, 3.6, 2.8), "p": 4, "paint": True, "colour": "#FF3CF0", "outside": True},
+    {"c": (48, 8, 18), "r": (6, 2.6, 2.2), "p": 4, "paint": True, "colour": "#FFB020", "outside": True},
+    {"c": (48, 8, 18), "r": (2.2, 2.6, 6), "p": 4, "paint": True, "colour": "#FFB020", "outside": True},
+    {"c": (48, 8, 18), "r": (2.8, 3.6, 2.8), "p": 4, "paint": True, "colour": "#FF3CF0", "outside": True},
+    {"c": (21, 4, 34), "r": (6, 2.6, 2.2), "p": 4, "paint": True, "colour": "#FFB020", "outside": True},
+    {"c": (21, 4, 34), "r": (2.2, 2.6, 6), "p": 4, "paint": True, "colour": "#FFB020", "outside": True},
+    {"c": (21, 4, 34), "r": (2.8, 3.6, 2.8), "p": 4, "paint": True, "colour": "#FF3CF0", "outside": True}]
 GOLD = lambda r, g, b: r > 170 and g > 90 and b < 140 and r > b + 80
 FILL = [("right", 0, 47, 0, 39, "#5B2FA0", GOLD), ("left", 0, 47, 0, 39, "#5B2FA0", GOLD)]
 BRIGHT = lambda r, g, b: (r > 170 and g > 90 and b < 140 and r > b + 80) or (r > 200 and g > 160)

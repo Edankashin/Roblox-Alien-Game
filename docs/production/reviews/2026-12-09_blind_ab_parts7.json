@@ -1,0 +1,105 @@
+{
+ "key": {
+  "Rocklobber": {
+   "A": "new",
+   "B": "old"
+  },
+  "Shimmerlynx": {
+   "A": "old",
+   "B": "new"
+  },
+  "Sol": {
+   "A": "old",
+   "B": "new"
+  },
+  "Kenshi": {
+   "A": "old",
+   "B": "new"
+  },
+  "Nobody": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Kenshi": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has thin dangling red tassels beside the face like the reference, while B has big blocky red and yellow slabs."
+  },
+  "Nobody": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B shows the chunky gold and magenta diamond ornaments on the ring that the reference has, while A has only thin ring bits."
+  },
+  "Rocklobber": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a tidier body and leg silhouette, while A has messy stepped orange blocks spreading out at the sides."
+  },
+  "Shimmerlynx": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps the glowing cyan rune on the flank and a similar purple tail, while B loses the rune."
+  },
+  "Sol": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both are near-identical: same head, wings and a loose tail that only partly matches the reference."
+  }
+ },
+ "judge2": {
+  "Kenshi": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has small tassels hanging at the face like the reference, while B has oversized red-and-yellow blocks."
+  },
+  "Nobody": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B has the gold diamond ornaments with magenta gems on the ring that the reference shows; A lacks them."
+  },
+  "Rocklobber": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has fewer stray orange wedges at the sides, so it is slightly cleaner and closer to the thin legs."
+  },
+  "Shimmerlynx": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A shows the cyan rune marking on the flank that the reference has and B omits."
+  },
+  "Sol": {
+   "pick": "SAME",
+   "strength": "slight",
+   "reason": "Both are nearly identical in head, wings and tail feathers, with no difference that matters."
+  }
+ },
+ "judge3": {
+  "Kenshi": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's red-and-gold tassels beside the face read like the reference, while A's are tiny with stray floating voxels."
+  },
+  "Nobody": {
+   "pick": "B",
+   "strength": "clear",
+   "reason": "B adds the chunky gold diamond and pink gem ornaments on the ring that the reference shows and A lacks."
+  },
+  "Rocklobber": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has a tidier compact body, while A has stepped orange wedge protrusions at the sides that the reference lacks."
+  },
+  "Shimmerlynx": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A keeps the glowing rune on the flank, which B lacks, and the rest is nearly identical."
+  },
+  "Sol": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's lower tail feathers are cleaner and more streamer-like, while B has a bulkier translucent orange blob."
+  }
+ }
+}
