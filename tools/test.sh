@@ -20,9 +20,9 @@ import sys
 import time
 
 root = Path.cwd()
-# Only the pure schema is bundled from server; services remain unavailable.
+# Only the pure schema and save gate are bundled from server; services remain unavailable.
 files = (sorted((root / 'src/shared').rglob('*.luau'))
-         + [root / 'src/server/ProfileSchema.luau']
+         + [root / 'src/server/ProfileSchema.luau', root / 'src/server/SaveGate.luau']
          + sorted((root / 'tests').glob('*.luau')))
 specs = sorted((root / 'tests').glob('*.spec.luau'))
 if not specs:

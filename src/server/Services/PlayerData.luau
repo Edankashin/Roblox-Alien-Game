@@ -19,6 +19,7 @@ local MountsData = require(Shared.data.Mounts)
 local Net = require(Shared.Net)
 local AlienSync = require(script.Parent.AlienSync)
 local ProfileSchema = require(script.Parent.Parent.ProfileSchema)
+local SaveGate = require(script.Parent.Parent.SaveGate)
 local schema = ProfileSchema.new(Config, SettingsData, Jobs, CinematicsData, MountsData)
 local template: () -> Types.Profile = schema.template
 local migrate: (any) -> Types.Profile = schema.migrate
@@ -54,15 +55,9 @@ local function keyFor(player: Player): string
 	return keyOf(player.UserId)
 end
 
-local function lockIsHeldElsewhere(data: any): boolean
-	local lock = data and data.lock
-	if type(lock) ~= "table" then
-		return false
-	end
-	if lock.jobId == game.JobId then
-		return false
-	end
-	return (os.time() - (tonumber(lock.time) or 0)) < Config.SessionLockSeconds
+-- May this server write over the stored value? (Server.SaveGate: the lock and the newer-version test, pure and under test.)
+local function judge(old: any): SaveGate.Verdict
+	return SaveGate.Judge(old, game.JobId, os.time(), Config.SessionLockSeconds, isFromTheFuture)
 end
 
 local function tryLoad(player: Player): (Types.Profile?, string?)
@@ -74,11 +69,12 @@ local function tryLoad(player: Player): (Types.Profile?, string?)
 	local newer = false
 	local ok, result = pcall(function()
 		return ds:UpdateAsync(keyFor(player), function(old)
-			if old ~= nil and lockIsHeldElsewhere(old) then
+			local verdict = judge(old)
+			if verdict == "Locked" then
 				locked = true
 				return nil -- cancel: another server holds this profile
 			end
-			if old ~= nil and isFromTheFuture(old) then
+			if verdict == "Newer" then
 				newer = true
 				return nil -- cancel: a newer game version wrote this save; this server must not own it
 			end
@@ -117,13 +113,11 @@ local function save(player: Player, releaseLock: boolean): boolean
 	local written = false
 	local ok, err = pcall(function()
 		ds:UpdateAsync(keyFor(player), function(old)
-			if old ~= nil and lockIsHeldElsewhere(old) then
+			-- "Locked": never overwrite a profile another server now owns. "Newer": a newer game version has written this
+			-- key since the load, and an old server must not put its shape back.
+			if judge(old) ~= "Write" then
 				written = false
-				return nil -- never overwrite a profile another server now owns
-			end
-			if old ~= nil and isFromTheFuture(old) then
-				written = false
-				return nil -- a newer game version has written this key since the load: an old server must not put its shape back
+				return nil
 			end
 			local data = table.clone(snapshot)
 			local unlock = releaseLock or releasing[player.UserId] == true
