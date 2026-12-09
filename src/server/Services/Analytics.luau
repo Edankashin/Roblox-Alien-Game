@@ -9,7 +9,7 @@
 -- on leave), so the income tick does not spam. Funnel steps go out once per player per session, through Roblox's onboarding
 -- funnel call, which counts each step once per user: a returning player who re-sends the steps it already passed is not
 -- counted again (a recurring funnel call with no session id would count it every session).
--- Requires run one way: this module requires Config and its data table only; every service requires it.
+-- Requires run one way: this module requires Config, its data table and Shared/Net only; every service requires it.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.data.Config)
 local AnalyticsData = require(Shared.data.Analytics)
+local Net = require(Shared.Net)
 
 local Analytics = {}
 
@@ -189,6 +190,9 @@ local function onPlayerAdded(player: Player)
 	joinedAt[player.UserId] = os.time()
 end
 
+-- Screen opens reported this session, per player and screen (onUiOpened below caps them).
+local uiOpens: { [number]: { [string]: number } } = {}
+
 -- Leaving: the pending income goes out, then the session length, then every per-player table clears.
 local function onPlayerRemoving(player: Player)
 	local userId = player.UserId
@@ -200,9 +204,35 @@ local function onPlayerRemoving(player: Player)
 	joinedAt[userId] = nil
 	funnelSent[userId] = nil
 	income[userId] = nil
+	uiOpens[userId] = nil
 end
 
--- Nothing to create at Init: no remotes, no instances. Everything here is server-side only.
+-- UiOpened(screen), client to server: a collection screen was opened. Only the names in AnalyticsData.UiOpen.Screens count,
+-- each at most MaxPerSession times a session; anything else is dropped without an answer. It changes nothing in the game.
+local function onUiOpened(player: Player, screen: any)
+	if not Net.allow(player, "UiOpened", AnalyticsData.UiOpen.RatePerSecond) then
+		return
+	end
+	if type(screen) ~= "string" or not AnalyticsData.UiOpen.Screens[screen] then
+		return
+	end
+	local counts = uiOpens[player.UserId]
+	if not counts then
+		counts = {}
+		uiOpens[player.UserId] = counts
+	end
+	local seen = counts[screen] or 0
+	if seen >= AnalyticsData.UiOpen.MaxPerSession then
+		return
+	end
+	counts[screen] = seen + 1
+	Analytics.Event(player, AnalyticsData.Events.UiOpen, 1, { screen = screen })
+end
+
+-- The one remote this service owns: the client's screen-open report.
+function Analytics.Init()
+	Net.event("UiOpened").OnServerEvent:Connect(onUiOpened)
+end
 
 function Analytics.Start()
 	Players.PlayerAdded:Connect(onPlayerAdded)

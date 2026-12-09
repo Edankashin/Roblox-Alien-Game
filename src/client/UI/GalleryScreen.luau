@@ -20,6 +20,7 @@ local GalleryMath = require(Shared:WaitForChild("GalleryMath"))
 local Builder = require(script.Parent.Builder)
 local SpeciesThumb = require(script.Parent.SpeciesThumb)
 local AlienDetail = require(script.Parent.AlienDetail)
+local Screens = require(script.Parent.Screens)
 local State = require(script.Parent.Parent.State)
 
 local GalleryScreen = {}
@@ -290,6 +291,7 @@ function GalleryScreen.Open(find: (string) -> AlienDetail.Info?)
 	if open or not root or not body then
 		return
 	end
+	Screens.Report("Gallery")
 	open = true
 	lookup = find
 	page = 1

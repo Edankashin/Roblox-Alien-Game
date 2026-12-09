@@ -23,6 +23,7 @@ local Collection = require(Shared:WaitForChild("data"):WaitForChild("Collection"
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local GalleryMath = require(Shared:WaitForChild("GalleryMath"))
 local Builder = require(script.Parent.Builder)
+local Screens = require(script.Parent.Screens)
 local SpeciesThumb = require(script.Parent.SpeciesThumb)
 local RigAnimator = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("RigAnimator"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
@@ -361,6 +362,9 @@ function AlienDetail.Open(list: { string }, id: string, lookup: (string) -> Info
 	local info = lookup(id)
 	if not info then
 		return
+	end
+	if not open then
+		Screens.Report("AlienDetail")
 	end
 	build()
 	local root, body = gui, panel

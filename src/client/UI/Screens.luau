@@ -3,7 +3,20 @@
 -- Codex, later Shop and Quests) registers its Open / Close / IsOpen here; opening one closes whatever
 -- else is up, and the bootstrap asks IsAnyOpen before it offers Catch!, Collect or Build.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared:WaitForChild("Net"))
+local AnalyticsData = require(Shared:WaitForChild("data"):WaitForChild("Analytics"))
+
 local Screens = {}
+
+-- Tells the server a collection screen was opened (data/Analytics UiOpen.Screens; the server counts and caps it). Other
+-- names send nothing. Also called by the screens that are not registered here (Gallery, AlienDetail).
+function Screens.Report(name: string)
+	if AnalyticsData.UiOpen.Screens[name] then
+		Net.event("UiOpened"):FireServer(name)
+	end
+end
 
 export type Screen = { Open: () -> (), Close: () -> (), IsOpen: () -> boolean }
 
@@ -57,6 +70,7 @@ function Screens.Open(name: string)
 	end
 	if not screen.IsOpen() then
 		screen.Open()
+		Screens.Report(name)
 	end
 end
 

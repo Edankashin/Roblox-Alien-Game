@@ -954,13 +954,13 @@
    ],
    "priority": "P3",
    "depends_on": [],
-   "status": "DEFERRED",
+   "status": "REVIEW",
    "owner": "unassigned",
    "files": [],
    "acceptance": "Events fire without new telemetry channels.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Check instrument-analytics skill when picked up."
+   "next_action": "2026-12-09: built. Opening the Codex, the Aliens screen, the Gallery or the detail view sends UiOpened(name); the server accepts only those four names, at most 20 each a session, and logs the custom event UiOpen with field screen. To check in Studio: open the Codex and read the Output line `event UiOpen value=1 screen=Codex`; send a made-up name from the command bar and see nothing logged."
   },
   {
    "id": "T-RIG-001",

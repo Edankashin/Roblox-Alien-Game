@@ -44,12 +44,20 @@ return {
 		Rest = "Rest", -- value: seconds rested; field earned (the Scrap the crew made meanwhile); on waking or leaving
 		Visit = "Visit", -- value 1; fields owner (the home's owner user id), how (here: the view switched in this server; trip: a reserved server)
 		Wave = "Wave", -- value: the Scrap paid the visitor; fields owner, species
+		UiOpen = "UiOpen", -- value 1; field screen (one of UiOpen.Screens below): a collection screen was opened (R-COLL-015)
 		TutorialSkipped = "TutorialSkipped", -- value: the step left behind when a profile left World 1 mid-tutorial; field world (the one moved to)
 	},
 	Economy = {
 		Currency = "Scrap",
 		Sources = { Catch = "Catch", Codex = "Codex", Income = "Income", Gift = "Gift", Playtime = "Playtime", Spin = "Spin", Offline = "Offline", Outpost = "Outpost", Social = "Social", Rush = "Rush", Habitat = "Habitat", Mail = "Mail", Wave = "Wave", Release = "Release", Overflow = "Overflow" }, -- Release: aliens released for Scrap; Overflow: a catch past the storage cap (data/Storage) turned into Scrap
 		Sinks = { Module = "Module", Shop = "Shop", Peddler = "Peddler", Heater = "Heater", Outpost = "Outpost", Home = "Home", StorageBay = "StorageBay" }, -- StorageBay: a Storage Bay level bought (data/Storage)
+	},
+	-- Screen opens the client may report (the UiOpened event). Only these names are accepted, each at most MaxPerSession times
+	-- a session, so a modified client cannot invent event names or flood the charts.
+	UiOpen = {
+		Screens = { Codex = true, Aliens = true, Gallery = true, AlienDetail = true } :: { [string]: boolean },
+		MaxPerSession = 20,
+		RatePerSecond = 2,
 	},
 	IncomeFlushSeconds = 60, -- passive income is reported as one source event per player every this many seconds
 }
