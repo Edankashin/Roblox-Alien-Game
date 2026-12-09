@@ -45,3 +45,23 @@ HIGH 1, MEDIUM 2, LOW 5. No unbounded leak was found.
 - Finding 3, first step (same day, later): a follower's ground ray is kept while its spot has moved less than `Companions.GroundRecastStuds` (0.2) and is younger than `GroundRecastSeconds` (0.5), so companions behind a player who stands still cast no rays (up to 24 a frame before). Walking still casts every frame, so slopes read the same. Strict analysis clean and the client boots clean with it; the follow itself has not been run, because no frame is drawn while the Mac's screen is locked (RenderStepped fired 0 times in a second).
 - Finding 7, node renderer: World 1 has 16 material nodes (boot line), so its per-frame loop is 16 CFrame writes; left as is. Not counted: the home and camp renderers.
 - Finding 2, measured and second step (2026-12-09, night). Clocked in Studio Play on a private copy of the client modules with a full storage (160 aliens, the pass owner's cap): opening the screen or any refresh rebuilds every card, about 135 ms and a tree of some 7,000 instances on this Mac (a phone will be several times slower). `rebuildGrid` now compares a signature of everything a card shows (each record's uid, species, level, overlay, size, station, habitat, following, riding, speed, name, growth stage and the growth chip's words, in order, plus the selection) with the grid standing, and skips the rebuild when they are equal. After: a refresh or a reopen that changes nothing 9 to 14 ms; one alien added, a full rebuild (about 150 ms) as before. Still open: a real change rebuilds all cards where it could touch one; that needs eyes on the grid's layout and stays under T-PERF-002. Not seen on screen (no frame is drawn while the Mac is locked); the cards are the same instances as before a skipped refresh, so there is nothing new to look at in that case.
+
+## Screen open cost, clocked (2026-12-09, night)
+
+Studio Play on this Mac, a private copy of each screen module with the profile mirror set (95 aliens, eight species), `os.clock` round `Open()`. Script time only: layout and drawing are not in it, and a phone is several times slower.
+
+| Screen | First open | Reopen | Instances made |
+|---|---|---|---|
+| Aliens (160 aliens) | 145 ms | 9 to 14 ms unchanged (was 135), about 150 after a change | about 7,000 |
+| Shop | 65 ms | 12 ms | 2,763 |
+| Leaderboard | 38 ms | 0.3 ms | 1,638 |
+| Codex | 37 ms | 10 ms | 1,715 |
+| Star Chart | 28 ms | 2 ms | 1,093 |
+| Mail | 23 ms | 0.3 ms | 936 |
+| Settings | 21 ms | 1 ms | 912 |
+| Gifts | 20 ms | 6 ms | 1,183 |
+| Quests | 20 ms | 1 ms | 1,192 |
+| Ship | 18 ms | 1 ms | 922 |
+| Build | 8 ms | 0.5 ms | 368 |
+
+Only the Aliens screen stands out, and only when its cards really change. Playtime could not be driven this way (it opened nothing).
