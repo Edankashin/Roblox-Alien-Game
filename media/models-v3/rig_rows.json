@@ -1,7 +1,7 @@
 {
  "Atlas": {
   "height": 3.0,
-  "triangles": 1990,
+  "triangles": 2002,
   "parts": [
    {
     "name": "armR",
@@ -90,8 +90,8 @@
    ],
    "FX_Capture": [
     -0.084,
-    1.935,
-    -0.019
+    1.951,
+    -0.03
    ],
    "FX_Work": [
     -0.084,

@@ -21,7 +21,7 @@ STONE = "#7650A0"
 SKIN = "#8A5A62"
 FIST = "#A8665A"
 VOLUMES = [
-    {"view": "front", "box": (0, 12, 22, 39), "span": (3, 13), "inflate": 0.5, "paint": STONE, "mix": 0.25},                 # head
+    {"view": "front", "box": (0, 13, 20, 41), "span": (3, 13), "inflate": 0.5, "paint": STONE, "mix": 0.25},                 # head
     {"view": "front", "box": (0, 6, 22, 39), "span": (3, 12), "inflate": 0.5, "paint": "#78C422", "test": moss},
     {"view": "front", "box": (13, 30, 18, 45), "span": (3, 18), "span_to": (4, 17), "inflate": 0.8, "paint": SKIN, "mix": 0.25},  # torso
     {"view": "front", "box": (13, 30, 18, 45), "span": (4, 17), "inflate": 0.5, "paint": "#78C422", "test": moss},
@@ -54,11 +54,13 @@ MOSS = "#78C422"
 SHAPES += (moss_cap(31, 7, 1.0, 5.5, 4.5) + moss_cap(11, 10, 14.0, 6, 5) + moss_cap(51, 10, 14.0, 6, 5)
           + moss_cap(22, 9, 11.0, 3, 2.5) + moss_cap(41, 9, 11.0, 3, 2.5))
 SHAPES += [
-    blob((31, 3.6, 5.0), (7.0, 1.6, 0.9), "#5A3E70", 5),      # brow ridge
-    blob((28, 3.0, 8.2), (3.2, 1.5, 0.75), "#FFA818", 3),    # left eye
-    blob((35, 3.0, 8.2), (3.2, 1.5, 0.75), "#FFA818", 3),    # right eye
-    blob((28.5, 2.5, 7.8), (0.7, 0.5, 0.5), "#FFF4C0", 2.6),
-    blob((34.5, 2.5, 7.8), (0.7, 0.5, 0.5), "#FFF4C0", 2.6),
+    blob((31, 3.0, 4.2), (8.6, 2.4, 1.2), "#9A70C0", 4),      # brow ridge, top slab overhanging
+    blob((31, 3.0, 5.7), (8.2, 2.0, 0.6), "#5A3E70", 4),      # brow underside, dark
+    blob((26.5, 3.2, 8.4), (2.8, 1.6, 1.5), "#FFA818", 3),    # left eye
+    blob((35.5, 3.2, 8.4), (2.8, 1.6, 1.5), "#FFA818", 3),    # right eye
+    blob((27.5, 2.2, 8.2), (1.2, 0.6, 0.6), "#FFF4C0", 3),
+    blob((34.5, 2.2, 8.2), (1.2, 0.6, 0.6), "#FFF4C0", 3),
+    blob((31, 4.5, 8.4), (2.0, 2.0, 1.8), "#7E5A8E", 4),      # nose bridge
     blob((31, 3.0, 10.8), (4.5, 1.2, 1.3), "#B79CB0", 5),     # brick mouth
     blob((31, 2.0, 10.8), (3.5, 0.6, 0.35), "#4A3550", 5),
     blob((31, 2.5, 21), (5.5, 2, 5.5), "#FF9A1A", 1.4),       # core: orange surround

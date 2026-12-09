@@ -1,12 +1,12 @@
 {
  "alien": "Atlas",
- "triangles": 1990,
- "quads": 995,
+ "triangles": 2002,
+ "quads": 1001,
  "atlas": [
   512,
   512
  ],
- "texels_used": 190912,
+ "texels_used": 191808,
  "height_studs": 3.0,
  "cube_studs": 0.06,
  "size_studs": [
@@ -16,7 +16,7 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 720,
+   "triangles": 732,
    "pivot": [
     0.0,
     0.0,

@@ -1,0 +1,67 @@
+{
+ "key": {
+  "Atlas": {
+   "A": "old",
+   "B": "new"
+  },
+  "Sparkfox": {
+   "A": "new",
+   "B": "old"
+  },
+  "Thunderhog": {
+   "A": "new",
+   "B": "old"
+  }
+ },
+ "judge1": {
+  "Atlas": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's bold glowing orange eyes under a dark brow match the reference face better than A's small eyes with a mouth the reference lacks."
+  },
+  "Sparkfox": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's ears show the cyan and white inner with orange outer rim closer to the reference, and the face reads a little cleaner."
+  },
+  "Thunderhog": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's spines mix yellow and blue like the reference, while A has an odd flat cyan slab on top of the back."
+  }
+ },
+ "judge2": {
+  "Atlas": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the dark heavy brow band over wide glowing eyes like the reference angry face, while A's face is a small pale mask under a hat-like cap."
+  },
+  "Sparkfox": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's ears keep the orange outer edge with a white inner like the reference, while A's ears are mostly cyan and dotted."
+  },
+  "Thunderhog": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's mane mixes yellow and blue spikes across the back as in the reference, while A has a flat cyan slab on top and a less balanced mane."
+  }
+ },
+ "judge3": {
+  "Atlas": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B has the dark brow band over wide glowing orange eyes like the reference, while A's small eyes and mouth look less like the glowing stone face."
+  },
+  "Sparkfox": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's ears show white inner with cyan rim and orange outer, closer to the reference than A's cyan-filled ears."
+  },
+  "Thunderhog": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's spikes mix yellow and blue like the reference, while A has an unreferenced light-blue slab on top."
+  }
+ }
+}
