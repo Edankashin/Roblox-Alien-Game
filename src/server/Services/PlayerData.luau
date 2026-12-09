@@ -121,6 +121,10 @@ local function save(player: Player, releaseLock: boolean): boolean
 				written = false
 				return nil -- never overwrite a profile another server now owns
 			end
+			if old ~= nil and isFromTheFuture(old) then
+				written = false
+				return nil -- a newer game version has written this key since the load: an old server must not put its shape back
+			end
 			local data = table.clone(snapshot)
 			local unlock = releaseLock or releasing[player.UserId] == true
 			data.lock = if unlock then nil else { jobId = game.JobId, time = os.time() }
