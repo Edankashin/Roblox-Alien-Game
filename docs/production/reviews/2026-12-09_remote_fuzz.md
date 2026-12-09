@@ -223,3 +223,16 @@ Same method as section 14, place booted as World 2. All pass, no error in the lo
 | 5 | horn by day; at night at the shrine; claim before the catch; Skaddle (Legendary) caught in three rounds; claim; claim again | `NotNight`; true; `NotComplete`; progress 1; true; `Done` |
 
 Worlds 3 to 7 have no chain in `data/Quests` yet.
+
+## 16. Server soak, World 1 (about five minutes, one player)
+
+A sampler on the server logged every 30 s while the client sent 108 event commands (night, rain, shower, rush, sighting, their ends, day, clear, nine times round) and moved the character round a 160-stud ring nine times so spawns were placed and culled.
+
+| Seconds | Workspace instances | Wild aliens | Other (ServerStorage, ReplicatedStorage, Players) | Server Lua heap | Heartbeat |
+|---|---|---|---|---|---|
+| 2 | 23,658 | 9 | 1,627 | 11.8 MB | 60/s |
+| 92 | 23,666 | 16 | 1,627 | 9.7 MB | 60/s |
+| 182 | 23,662 | 12 | 1,627 | 8.7 MB | 60/s |
+| 273 | 23,665 | 16 | 1,627 | 9.2 MB | 60/s |
+
+Flat on every count (ten samples, workspace within 10 instances, heap between 8.7 and 9.7 MB after the first), no error or warning in the log. Limits: one player, five minutes, Studio; it says nothing about a full server or about hours.
