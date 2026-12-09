@@ -310,15 +310,17 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "docs/production/LESSONS.md"
    ],
    "acceptance": "A table with score.py outline IoU, face count and rounds per route for four aliens.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "Collect numbers already in the logs and models-v2/v3 stats.json files."
+   "artifacts": [
+    "docs/production/LESSONS.md"
+   ],
+   "next_action": "2026-12-09: table and four lessons appended to LESSONS.md from recorded numbers only (11 cells not recorded)."
   },
   {
    "id": "T-MODEL-008",

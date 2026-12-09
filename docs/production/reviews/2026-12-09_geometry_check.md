@@ -54,3 +54,5 @@
 | Zapfinch | pass | pass | pass | pass | pass | pass | tris 2260, h 3.000, min y 0.0e+00, x/z off 0.0/0.0% |
 
 Limits: the ray test works on whole merged quads (a missing half-quad shows only in the volume test); zero-area UV count is 0 everywhere (UVs are inset 0.02 texel).
+
+Note 2026-12-09: the triangle counts in this report were taken before the rig split; cutting moving parts adds triangles. Current counts are in each `export/stats.json`; rerun `python3 -I tools/voxel/hand/geomcheck.py` for the current result (46 pass after the split).
