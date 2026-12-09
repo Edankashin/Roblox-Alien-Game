@@ -23,22 +23,23 @@ LEGS = [{"view": "front", "box": b, "span": d, "paint": ORG, "mix": 0.15}
         for b in ((34, 39, 13, 22), (34, 39, 38, 48), (38, 39, 6, 11), (38, 39, 50, 55))]
 VOLUMES = [
     # boulder pile on the back
-    {"view": "front", "box": (0, 28, 13, 49), "span": (17, 44), "inflate": 1, "paint": ROCK, "mix": 0.2},
-    {"view": "front", "box": (1, 13, 24, 39), "span": (20, 38), "inflate": 1, "paint": "#F5A41C", "test": orange},
-    {"view": "front", "box": (6, 17, 10, 21), "span": (22, 34), "inflate": 1, "paint": "#F58A1C", "test": orange},
-    {"view": "front", "box": (9, 21, 40, 52), "span": (22, 34), "inflate": 1, "paint": "#F58A1C", "test": orange},
+    {"view": "front", "box": (0, 28, 13, 49), "span": (17, 44), "inflate": 1, "paint": ROCK, "mix": 0.9},
+    {"view": "front", "box": (1, 13, 24, 39), "span": (24, 34), "inflate": 1, "paint": "#F5A41C", "test": orange},
+    {"view": "front", "box": (6, 17, 10, 21), "span": (26, 34), "inflate": 1, "paint": "#F58A1C", "test": orange},
+    {"view": "front", "box": (9, 21, 40, 52), "span": (26, 34), "inflate": 1, "paint": "#F58A1C", "test": orange},
     # body under the pile
     {"view": "front", "box": (29, 34, 16, 46), "span": (6, 42), "inflate": 0.5, "paint": ORG, "mix": 0.15},
     # head
-    {"view": "front", "box": (18, 32, 21, 41), "span": (3, 17), "paint": ORG, "mix": 0.15},
+    {"view": "front", "box": (18, 32, 21, 41), "span": (3, 17), "paint": ORG, "mix": 0.4},
     # legs
     *LEGS,
-    {"view": "front", "box": (0, 28, 13, 49), "span": (17, 44), "inflate": 1, "paint": ROCKD, "mix": 0.3, "test": greyd},
+    {"view": "front", "box": (0, 28, 13, 49), "span": (17, 44), "inflate": 1, "paint": ROCKD, "mix": 0.85, "test": greyd},
     # claws
-    {"view": "front", "box": (16, 38, 0, 18), "span": (0, 15), "inflate": 1, "paint": ROCK, "mix": 0.45},
-    {"view": "front", "box": (16, 38, 43, 61), "span": (0, 15), "inflate": 1, "paint": ROCK, "mix": 0.45},
-    {"view": "front", "box": (16, 38, 0, 18), "span": (0, 15), "inflate": 1, "paint": ROCKD, "mix": 0.3, "test": greyd},
-    {"view": "front", "box": (16, 38, 43, 61), "span": (0, 15), "inflate": 1, "paint": ROCKD, "mix": 0.3, "test": greyd},
+    {"view": "front", "box": (16, 38, 0, 18), "span": (0, 15), "inflate": 1, "paint": ROCK, "mix": 0.75},
+    {"view": "front", "box": (16, 38, 43, 61), "span": (0, 15), "inflate": 1, "paint": ROCK, "mix": 0.75},
+    {"view": "front", "box": (16, 38, 0, 18), "span": (0, 15), "inflate": 1, "paint": ROCKD, "mix": 0.55, "test": greyd},
+    {"view": "front", "box": (16, 38, 43, 61), "span": (0, 15), "inflate": 1, "paint": ROCKD, "mix": 0.55, "test": greyd},
 ]
 STAMP = [("front", 19, 31, 22, 40, face)]
+FILL = [("front", 19, 33, 21, 41, ORG, moss)]
 FINE = 4

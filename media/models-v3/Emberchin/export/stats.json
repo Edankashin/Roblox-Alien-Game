@@ -1,22 +1,22 @@
 {
  "alien": "Emberchin",
- "triangles": 1194,
- "quads": 597,
+ "triangles": 2046,
+ "quads": 1023,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 291872,
+ "texels_used": 372800,
  "height_studs": 3.0,
  "cube_studs": 0.04615,
  "size_studs": [
   3.323,
   3.0,
-  2.862
+  2.908
  ],
  "parts": {
   "Body": {
-   "triangles": 1194,
+   "triangles": 2046,
    "pivot": [
     0.0,
     0.0,

@@ -10,17 +10,20 @@ TONE = (1.06, 1.15)
 TRIM = [("front", 0, 59, 0, 42), ("right", 0, 59, 0, 59)]
 VOLUMES = [
     {"view": "right", "box": (0, 10, 28, 37), "span": (18, 24)},                      # antenna light
-    {"view": "right", "box": (10, 58, 19, 59), "span": (8, 35), "inflate": 1, "inflate_reach": 6},   # shell disc
-    {"view": "right", "box": (32, 59, 0, 40), "span": (8, 35), "inflate": 1, "inflate_reach": 5},        # body and foot
+    {"view": "right", "box": (10, 58, 19, 59), "span": (9, 34), "inflate": 1, "inflate_reach": 2},   # shell disc
+    {"view": "right", "box": (32, 59, 0, 40), "span": (8, 35), "inflate": 1, "inflate_reach": 3},        # body and foot
     {"view": "right", "box": (32, 59, 38, 59), "span": (8, 35), "span_to": (16, 27), "along": "cols", "inflate": 1, "inflate_reach": 4},   # tail taper
     {"view": "right", "box": (28, 46, 0, 14), "span": (10, 32), "inflate": 1, "inflate_reach": 4},        # head
-    {"view": "right", "box": (18, 31, 6, 18), "span": (10, 15)},                    # left eye stalk
-    {"view": "right", "box": (18, 31, 6, 18), "span": (27, 32)},                    # right eye stalk
 ]
 SHAPES = [
-    {"c": (11, 7, 13.5), "r": (5.5, 5.5, 5.5), "p": 2.0, "outside": True, "colour": "#F6E3BC"},     # left eye
-    {"c": (31.5, 7, 13.5), "r": (5.5, 5.5, 5.5), "p": 2.0, "outside": True, "colour": "#F6E3BC"},   # right eye
+    {"c": (12, 7, 26), "r": (1.4, 1.4, 7.5), "p": 2.0, "outside": True, "paint": True, "colour": "#9DE8B0"},   # left stalk
+    {"c": (31, 7, 26), "r": (1.4, 1.4, 7.5), "p": 2.0, "outside": True, "paint": True, "colour": "#9DE8B0"},   # right stalk
+    {"c": (11, 7, 13.5), "r": (6, 6, 6), "p": 2.0, "outside": True, "colour": "#F6E3BC"},     # left eye
+    {"c": (31.5, 7, 13.5), "r": (6, 6, 6), "p": 2.0, "outside": True, "colour": "#F6E3BC"},   # right eye
 ]
 gstalk = lambda r, g, b: not (g > r and g > b + 20)
 FILL = [("front", 19, 27, 8, 16, "#9DE8B0", gstalk), ("front", 19, 27, 27, 35, "#9DE8B0", gstalk)]
 FINE = 4
+CLEAR = [("front", 22, 26, 2, 3), ("right", 36, 46, 50, 59)]
+eyecol = lambda r, g, b: (r + g + b < 200) or (g > 170 and b < 120 and r > 100) or (r > 235 and g > 235 and b > 235)
+STAMP = [("front", 10, 21, 6, 18, eyecol), ("front", 10, 21, 25, 37, eyecol)]

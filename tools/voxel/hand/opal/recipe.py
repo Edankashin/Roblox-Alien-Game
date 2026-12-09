@@ -3,7 +3,7 @@ A galaxy jellyfish: a kept round bell, a tilted gold ring (built as a RING), and
 BLOCKS_TALL = 72
 ROUND = 2.6
 CHUNK = 2
-SMOOTH = 2
+SMOOTH = 4
 COLOURS = 72
 TWO_SCALE = 55
 LINE_EVERY = 2
@@ -16,12 +16,12 @@ TRIM = [
 ]
 RINGS = [{"c": (43, 37, 26), "r": (39, 32), "tilt": 14, "dip": 18, "t": 1.0, "colour": "#F5C030"}]
 VOLUMES = [
-    {"view": "front", "box": (41, 60, 19, 62), "span": (22, 58), "inflate": 0.6, "inflate_reach": 3},
-    {"view": "front", "box": (41, 69, 11, 24), "span": (24, 34), "inflate": 0.6},
-    {"view": "front", "box": (41, 69, 64, 78), "span": (40, 50), "span_to": (50, 60), "inflate": 0.6},
-    {"view": "right", "box": (41, 69, 12, 21), "span": (22, 32), "inflate": 0.6},
-    {"view": "right", "box": (54, 70, 23, 34), "span": (37, 49), "inflate": 0.6},
-    {"view": "right", "box": (54, 70, 43, 53), "span": (51, 60), "inflate": 0.6},
-    {"view": "right", "box": (41, 69, 56, 68), "span": (36, 46), "inflate": 0.6},
+    {"view": "front", "box": (41, 71, 19, 62), "span": (22, 58), "span_to": (28, 50), "inflate": 0.3, "inflate_reach": 3},
+    {"view": "front", "box": (41, 69, 11, 24), "span": (24, 34), "inflate": 0.3},
+    {"view": "front", "box": (41, 69, 64, 78), "span": (40, 50), "span_to": (50, 60), "inflate": 0.3},
+    {"view": "right", "box": (41, 69, 12, 21), "span": (22, 32), "inflate": 0.3},
+    {"view": "right", "box": (54, 70, 23, 34), "span": (37, 49), "inflate": 0.3},
+    {"view": "right", "box": (54, 70, 43, 53), "span": (51, 60), "inflate": 0.3},
+    {"view": "right", "box": (41, 69, 56, 68), "span": (36, 46), "inflate": 0.3},
 ]
 FINE = 4
