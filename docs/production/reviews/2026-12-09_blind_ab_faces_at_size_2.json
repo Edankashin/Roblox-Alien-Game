@@ -1,0 +1,48 @@
+{
+ "key": {
+  "Yuki": {
+   "A": "old",
+   "B": "new"
+  },
+  "Panpipe": {
+   "A": "old",
+   "B": "new"
+  }
+ },
+ "judge1": {
+  "Yuki": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes are larger with the dark outline and red-yellow iris reading closer to the reference's fierce eye, while A's eyes are smaller and fainter."
+  },
+  "Panpipe": {
+   "pick": "A",
+   "strength": "clear",
+   "reason": "A has small dark eyes with a shine and a brow like the reference, whereas B has oversized black squares on flat white plates the reference lacks."
+  }
+ },
+ "judge2": {
+  "Yuki": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes have the dark outline with yellow-red iris like the reference, while A's eyes are smaller and less defined."
+  },
+  "Panpipe": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's eyes are small with a slanted brow like the reference, whereas B's are oversized black square blocks."
+  }
+ },
+ "judge3": {
+  "Yuki": {
+   "pick": "B",
+   "strength": "slight",
+   "reason": "B's eyes are larger with dark outline and red/yellow iris, closer to the reference's fierce outlined eye, while A's eyes are small and washed out."
+  },
+  "Panpipe": {
+   "pick": "A",
+   "strength": "slight",
+   "reason": "A's eyes are small dark pupils with white like the reference, whereas B's eyes are oversized black squares that look too big and bug-eyed."
+  }
+ }
+}

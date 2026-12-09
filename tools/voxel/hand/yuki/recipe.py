@@ -124,3 +124,17 @@ for end, ctrl in [((33, 62, 3), (33, 52, 16)), ((20, 66, 4), (26, 54, 16)), ((3,
     for c in (m, mirror(m)) if end[0] != 33 else (m,):
         SHAPES.append({"c": c, "r": (2.8, 2.8, 2.8), "p": 2.4, "paint": True, "colour": RED, "outside": True})
         SHAPES.append({"c": c, "r": (1.4, 1.4, 1.4), "p": 2.4, "paint": True, "colour": WHITE, "outside": True})
+
+# face at the reference's size: 7x5-cell eyes (dark lid, red iris, gold ring, slit pupil, white shine), nose, pink inner ears (flush colour)
+_EK, _ER, _EO, _EY, _EW = "#1A0A0C", "#FC1418", "#F5470A", "#EDD305", "#FFFFFF"
+_EYE = ["KKKKKKK", "KRRRRRK", "KOYKYOK", "KRYKYRK", "KKRRRKK"]
+_hx = {"K": _EK, "R": _ER, "O": _EO, "Y": _EY, "W": _EW}
+PIXELS = [("front", 17 + i, c0 + j, _hx[ch]) for c0 in (25, 37) for i, rw in enumerate(_EYE) for j, ch in enumerate(rw)]
+PIXELS += [("front", 19, 26, _EW), ("front", 19, 38, _EW)]
+PIXELS += [("front", 24, c, "#2A1C24") for c in (33, 34, 35)] + [("front", 25, 34, "#2A1C24")]
+_PINK = "#F2A6B8"
+PIXELS += [("front", r, c, _PINK) for r, cs in {5: (24, 25), 6: (24, 25, 26), 7: (24, 25, 26), 8: (25, 26)}.items() for c in cs]
+PIXELS += [("front", r, 66 - c, _PINK) for r, cs in {5: (24, 25), 6: (24, 25, 26), 7: (24, 25, 26), 8: (25, 26)}.items() for c in cs]
+_streak = lambda r, g, b: (r + g + b < 300) or (r > 180 and g < 130 and b < 130) or (r > 200 and g > 150 and b < 120)
+FILL = FILL + [("right", 14, 24, 4, 11, WHITE, _streak), ("left", 14, 24, 54, 62, WHITE, _streak)]
+PIXELS += [("right", r, c, _PINK) for r in (5, 6, 7, 8) for c in (17, 18)] + [("left", r, c, _PINK) for r in (5, 6, 7, 8) for c in (73, 74)]
