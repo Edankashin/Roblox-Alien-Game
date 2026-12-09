@@ -75,3 +75,13 @@ the save boundary (a claim, then a rejoin before the save), which needs a real d
   Nothing is refused, by decision D1. A script that misses 2 taps in every 40 stays under the line.
 
 This is a property of a timing game scored from a client stamp, not a bug in the handler; what to do about it is AQ-14.
+
+## Fifth run: codes, settings, mail and daily quests (targeted)
+
+Each handler was called with its documented good and bad cases (list in `docs/vault/08-log/2026-12-09.md`): every answer
+matched the handler's documented reasons, a letter and a finished daily quest each paid once when claimed 10 times in one
+instant, and no setting accepted a value outside its range. With this, the handlers that pay Scrap, items or aliens and have
+been driven with valid state are: release, release-all, fuse, spin, Welcome Week, season, playtime, mail, daily and weekly
+quests, codes, lures, the Storage Bay, the capture bar. Not yet driven with valid state: the Peddler (needs its ship landed
+and the player beside it), outposts (need a second world), habitats and waves (the home place and a second player), module
+payments with real materials, Robux receipts.
