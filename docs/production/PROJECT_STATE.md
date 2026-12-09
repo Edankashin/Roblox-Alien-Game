@@ -34,10 +34,13 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Hand recipes so far: Pebblet (7 parts, 4,102 triangles, eye disc is the FacePlate), Moop, Zapfinch (still poor from the front), Twiglet (parts as volumes, 972 triangles).
 - In Studio: Pebblet and Moop were built as EditableMesh from the export and looked right; nothing saved, nothing uploaded.
 - Wave 1 of Sonnet recipe workers (one alien each, eight runs at most): Sparkfox, Fenripup, Lanternewt, Reindazzle, Panpipe, Skaddle. Their recipes are in `tools/voxel/hand/<alien>/recipe.py`; coordinator reviews each before the next wave.
+- Wave 1 result after two or three rounds each (coordinator's eye, no independent review): good Reindazzle; fair Skaddle (64 rows), Lanternewt (tail stands like a neck); poor Sparkfox, Fenripup, Panpipe (third round at 68 rows). Hand recipes added: Kettlepuff, Buzzlebee, Flapsicle, Capybubble (all read well). Wave 2 workers: Frostfang, Shimmerlynx, Snailbyte.
+- Generator since wave 1: `"inflate"` (pillowed volumes), `FILL`, `CRUMBS` (loose pieces under 8 cubes dropped), `batch.py --finish` (rebuild, export, preview, `media/models-v3/overview_export.jpg`).
+- Open limit: a volume has one width for all its rows; workers asked twice for a width that changes along a part (leaning ears, tapering bodies, curled tails in depth). Not built.
 - No independent rubric review since Pebblet H7 (65 of 100).
 
 ## Next ready tasks
-1. Review wave 1; if the route holds, waves for the other multi-part aliens (Atlas, Emberchin, Flapsicle, Frostfang, Gaiabloom, Gloomoth, Kenshi, Levi, Opal, Radish, Shimmerlynx, Snailbyte, Sol, Sora, Thunderhog, Wisplet, Yuki, Zapfinch) and a relief pass for the round ones.
+1. Review wave 2 and the sixteen round aliens in `overview_export.jpg`; build the per-row width; then recipes for Atlas, Emberchin, Gaiabloom, Gloomoth, Kenshi, Levi, Opal, Radish, Sol, Sora, Thunderhog, Wisplet, Yuki, and second passes on Sparkfox, Fenripup, Panpipe, Zapfinch.
 2. One independent rubric review of the best five.
 3. PARTS for each alien from its Rigs.luau row; rewrite Rigs pivots from `export/stats.json`; FBX and `assets/models` layout only after the owner approves replacing the current models.
 4. Thirty models on screen in Studio for a frame-time number; owner agrees the triangle cap (AQ-2).
