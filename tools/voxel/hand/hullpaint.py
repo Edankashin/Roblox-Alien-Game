@@ -346,6 +346,7 @@ def build(alien):
 
     dep = depths()
     sees = lambda v, i, j, k: dep[v][mp.vcol(v, i, j), k] == (j if v in ("front", "back") else i)
+    raised = locked.copy()  # every cube a RELIEF item raised or locked, whichever view sees it (the FLANK rule leaves them alone)
     # a raised cube keeps its cell's colour only where its own view sees it first; its other faces are painted like any surface
     for (i, j, k) in zip(*np.nonzero(locked)):
         if not keep[i, j, k] and not any(sees(v, i, j, k) for v in relief_views):
@@ -408,6 +409,41 @@ def build(alien):
                     continue  # a step on a flank: the surface there faces another view, whose colour the cube already has
                 if mp.occ[v][c, k] and sees(v, i, j, k):
                     fcol[FACE[v], i, j, k] = mp.col[v][c, k]; fhas[FACE[v], i, j, k] = True
+    # flanks: on a surface turned between two views (a corner of the body) each stair face shows its own view's cell, and where the
+    # two figures disagree (the side figure's sliver of an eye or an arm against the front figure's drawing of the same place) the
+    # corner comes out in stripes. recipe FLANK = (turn, distance, gap): a cube that faces its best view by less than `turn`
+    # (cosine), whose two views both come within `gap` cubes of really seeing it and give colours more than `distance` apart (a row
+    # either way counts as agreeing: a belt one row higher in the other figure is the same belt), takes the front or back figure's
+    # cell, on the cube and on its side faces. The face is drawn on the front figure, so that is the one to believe. Where the
+    # views agree, and on every cube a RELIEF item raised, nothing changes.
+    flank = getattr(rec, "FLANK", None)
+    if flank:
+        f_turn, f_dist, f_gap = flank[:3]
+        f_face = len(flank) < 4 or flank[3] != "own"  # a fourth entry "own": the cube keeps the colour of the view it faces best, and only its faces stop alternating
+        surf = solid & ~(pads[2:, 1:-1, 1:-1] & pads[:-2, 1:-1, 1:-1] & pads[1:-1, 2:, 1:-1] & pads[1:-1, :-2, 1:-1])
+        flank_changed = 0
+        for (i, j, k) in zip(*np.nonzero(surf & ~locked & ~keep & ~raised)):
+            hyp = np.hypot(gx[i, j, k], gy[i, j, k]) + 1e-9
+            cands = []
+            for v in VIEWS:
+                dv = DIRS[v]
+                turn = -(gx[i, j, k] * dv[0] + gy[i, j, k] * dv[1]) / hyp
+                if turn <= 0.2:
+                    continue
+                c = mp.vcol(v, i, j)
+                if not mp.occ[v][c, k] or abs(int(dep[v][c, k]) - (j if v in ("front", "back") else i)) > f_gap:
+                    continue
+                rows = [mp.col[v][c, kk] for kk in (k - 1, k, k + 1) if 0 <= kk < nz and mp.occ[v][c, kk]]
+                cands.append((turn, mp.col[v][c, k], rows, v in ("front", "back")))
+            if len(cands) != 2 or max(t for t, _, _, _ in cands) >= f_turn or cands[0][3] == cands[1][3]:
+                continue
+            (_, ca, ra, a_face), (_, cb, rb, _) = cands
+            if min(np.abs(ca - r).sum() for r in rb) > f_dist and min(np.abs(cb - r).sum() for r in ra) > f_dist:
+                if f_face:
+                    colour[i, j, k] = ca if a_face else cb; painted[i, j, k] = True
+                fhas[:4, i, j, k] = False
+                flank_changed += 1
+        print("flank: %d corner cubes where the side figure disagreed took the front or back figure's cell" % flank_changed)
     # up and down faces: no view shows them, and the cube's own colour is a cell from the outline's edge, which smears into streaks.
     # They take the median colour of the nearest side faces instead (recipe TOPS = False turns it off).
     if getattr(rec, "TOPS", True) and fhas[:4].any():

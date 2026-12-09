@@ -30,3 +30,4 @@ PARTS = [
     {"name": "antennaR", "front": (9, 15), "right": (11, 16), "rows": (0, 7), "pivot": "bottom"},   # the alien's right is the viewer's left
     {"name": "antennaL", "front": (24, 30), "right": (11, 16), "rows": (0, 7), "pivot": "bottom"},
 ]
+FLANK = (0.88, 90, 3)  # corner cubes where the side figure disagrees take the front figure (blind vote 4 of 4, 2026-12-09)
