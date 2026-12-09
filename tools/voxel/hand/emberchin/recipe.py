@@ -2,7 +2,6 @@
 A creature of parts: a painted purple cube body, four dark legs, two raised eyes, and flame spikes built by hand as stacked
 boxy painted shapes (red base, orange middle, yellow tip) pointing straight up or straight out."""
 BLOCKS_TALL = 60
-CHUNK = 2
 CRUMBS = 6
 CALM = 14
 SMOOTH = 1
@@ -24,7 +23,7 @@ VOLUMES = [
 COLS = ["#C8281E", "#F07818", "#F8D830"]
 def box(c, r, col):
     return {"c": c, "r": r, "p": 8, "paint": True, "colour": col, "outside": True}
-def spike(f, d, row, direction, length, t=1.5):
+def spike(f, d, row, direction, length, t=2.0):
     """f = front column, d = right column, row = where it leaves the body; direction up / left / right / back / front"""
     out, seg = [], length / 3.0
     for i in range(3):
@@ -54,5 +53,5 @@ for f, row, L in [(18, 24, 8), (31, 30, 10), (44, 36, 9), (24, 42, 8), (38, 47, 
 for f in (15, 47):
     SHAPES += spike(f, 5, 48, "front", 6)
 for f in range(14, 49, 4):
-    SHAPES.append(box((f, 6, 16), (2, 1.6, 1.4), COLS[(f // 4) % 2]))
+    SHAPES.append(box((f, 6, 16), (2, 1.4, 1.0), COLS[(f // 4) % 2]))
 STAMP = [("front", 46, 52, 22, 38, dark)]

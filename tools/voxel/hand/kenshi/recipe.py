@@ -49,9 +49,9 @@ VOLUMES = [
     # underside of the body
     {"view": "right", "box": (46, 72, 28, 94), "span": (28, 73), "inflate": 1, "paint": "#4A1620"},
 ]
-VOLUMES += leg(27, 40, (24, 33), (10, 19), True)
+VOLUMES += leg(27, 40, (24, 34), (9, 20), True)
 VOLUMES += leg(53, 66, (28, 36), (24, 32), False)
-VOLUMES += leg(73, 90, (24, 33), (10, 20), True)
+VOLUMES += leg(73, 90, (24, 34), (9, 21), True)
 shell = {"view": "right", "box": (18, 63, 32, 108), "span": (22, 79), "inflate": 1}
 VOLUMES += [two(shell, RED), {"view": "right", "box": (18, 63, 32, 108), "span": (49, 52), "paint": GOLD}]
 # side plates (shoulder guards) of the helmet
@@ -66,10 +66,15 @@ VOLUMES += [two(head, "#F3E0BE")]
 # horns: outside volumes sweeping back
 for box in ((0, 46, 14, 38), (0, 46, 63, 87)):
     VOLUMES += [{"view": "front", "box": box, "span": (22, 28), "span_to": (8, 20), "outside": True, "paint": GOLD}]
-# antennae
-for box in ((10, 31, 36, 47), (10, 31, 55, 66)):
-    VOLUMES += [{"view": "front", "box": box, "span": (27, 32), "outside": True, "paint": "#3A2C34"}]
 SHAPES = [
+    {"c": (44, 29.5, 27), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
+    {"c": (57.5, 29.5, 27), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
+    {"c": (43, 29.5, 23), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
+    {"c": (58.5, 29.5, 23), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
+    {"c": (42, 29.5, 19), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
+    {"c": (59.5, 29.5, 19), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
+    {"c": (41, 29.5, 15.5), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
+    {"c": (60.5, 29.5, 15.5), "r": (2.4, 2.4, 2.8), "p": 2.6, "paint": True, "colour": "#3A2C34", "outside": True},
     {"c": (40.5, 29.5, 13), "r": (3.6, 3.6, 3.6), "p": 3, "paint": True, "colour": GOLD, "outside": True},
     {"c": (61, 29.5, 13), "r": (3.6, 3.6, 3.6), "p": 3, "paint": True, "colour": GOLD, "outside": True},
     # wings: three flattened leaves stepping outward and down on each side

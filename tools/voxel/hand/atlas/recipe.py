@@ -22,13 +22,13 @@ SKIN = "#A87A86"
 FIST = "#BD8A78"
 VOLUMES = [
     {"view": "front", "box": (0, 12, 22, 39), "span": (3, 12), "inflate": 0.5, "paint": STONE, "mix": 0.35},                 # head
-    {"view": "front", "box": (0, 6, 22, 39), "span": (3, 12), "inflate": 0.5, "paint": "#98B526", "test": moss},
+    {"view": "front", "box": (0, 6, 22, 39), "span": (3, 12), "inflate": 0.5, "paint": "#6CB02A", "test": moss},
     {"view": "front", "box": (13, 30, 18, 45), "span": (3, 18), "span_to": (4, 17), "inflate": 0.8, "paint": SKIN, "mix": 0.35},  # torso
-    {"view": "front", "box": (13, 30, 18, 45), "span": (4, 17), "inflate": 0.5, "paint": "#98B526", "test": moss},
+    {"view": "front", "box": (13, 30, 18, 45), "span": (4, 17), "inflate": 0.5, "paint": "#6CB02A", "test": moss},
     {"view": "front", "box": (12, 28, 3, 18), "span": (6, 15), "inflate": 0.5, "paint": STONE, "mix": 0.35},                   # upper arm L
     {"view": "front", "box": (12, 28, 43, 59), "span": (6, 15), "inflate": 0.5, "paint": STONE, "mix": 0.35},                  # upper arm R
-    {"view": "front", "box": (12, 28, 3, 18), "span": (6, 15), "inflate": 0.5, "paint": "#98B526", "test": moss},
-    {"view": "front", "box": (12, 28, 43, 59), "span": (6, 15), "inflate": 0.5, "paint": "#98B526", "test": moss},
+    {"view": "front", "box": (12, 28, 3, 18), "span": (6, 15), "inflate": 0.5, "paint": "#6CB02A", "test": moss},
+    {"view": "front", "box": (12, 28, 43, 59), "span": (6, 15), "inflate": 0.5, "paint": "#6CB02A", "test": moss},
     {"view": "front", "box": (26, 43, 0, 17), "span": (0, 11), "inflate": 0.5, "paint": FIST, "mix": 0.35},                    # fist L
     {"view": "front", "box": (26, 43, 44, 61), "span": (0, 11), "inflate": 0.5, "paint": FIST, "mix": 0.35},                   # fist R
     {"view": "front", "box": (36, 47, 18, 29), "span": (6, 14), "inflate": 0.5, "paint": STONE, "mix": 0.35},                  # leg L
@@ -42,7 +42,7 @@ VOLUMES = [
 ]
 def blob(c, r, col, p=2.4):
     return {"c": c, "r": r, "p": p, "paint": True, "colour": col, "outside": True}
-MOSS = "#98B526"
+MOSS = "#6CB02A"
 def moss_cap(fc, rc, row, w, d):  # stepped: a wide low slab with two smaller blocks on top
     return [blob((fc, rc, row), (w * 0.8, d * 0.8, 0.8), MOSS, 6), blob((fc - w * 0.35, rc, row - 1.6), (w * 0.3, d * 0.4, 0.8), MOSS, 6),
             blob((fc + w * 0.4, rc - 1, row - 1.2), (w * 0.22, d * 0.3, 0.7), MOSS, 6)]
