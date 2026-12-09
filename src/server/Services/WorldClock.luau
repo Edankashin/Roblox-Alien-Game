@@ -19,6 +19,8 @@ local Net = require(Shared.Net)
 
 local world: Worlds.WorldDef = Worlds[Place.WorldId()] -- the place's world: its weather list and special weather
 
+local CLOCK_PULL_RATE_PER_SECOND = 2 -- GetClock calls per player per second (the client asks once at boot)
+
 local WorldClock = {}
 
 local rng = Random.new()
@@ -237,7 +239,7 @@ function WorldClock.Init()
 
 	-- Late joiners ask for the current state once their HUD exists.
 	Net.func("GetClock").OnServerInvoke = function(player: Player)
-		if not Net.allow(player, "GetClock", 2) then
+		if not Net.allow(player, "GetClock", CLOCK_PULL_RATE_PER_SECOND) then
 			return nil
 		end
 		return snapshot()

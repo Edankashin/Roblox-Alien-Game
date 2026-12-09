@@ -74,6 +74,8 @@ type Encounter = {
 -- The world this place runs: catching its warden drops the Warden's Core, the key material no node holds.
 local WARDEN_SPECIES: string = Worlds[Place.WorldId()].warden
 local WARDEN_CORE = "WardenCore" -- KeyMaterials row (condition "Quest", nodes 0)
+local START_RATE_PER_SECOND = 2 -- CaptureStart calls per player per second (one encounter at a time)
+local HIT_RATE_PER_SECOND = 6 -- CaptureHit calls per player per second (taps on the bar; faster than a thumb, slower than a flood)
 
 local rng = Random.new()
 local encounters: { [number]: Encounter } = {} -- by UserId
@@ -249,7 +251,7 @@ end
 -- CaptureStart(spawnId) -> (result, reason). Reasons: RateLimited, BadArgs, NoProfile, InFlight (a launch or
 -- flight is in progress), Busy, NoSpawn, Reserved (another player's Warden), Taken, NoCharacter, TooFar.
 local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStartResult?, string?)
-	if not Net.allow(player, "CaptureStart", 2) then
+	if not Net.allow(player, "CaptureStart", START_RATE_PER_SECOND) then
 		return nil, "RateLimited"
 	end
 	if type(spawnId) ~= "string" then
@@ -359,7 +361,7 @@ local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStart
 end
 
 local function onCaptureHit(player: Player, token: any, clientTapTime: any): Types.CaptureHitResult?
-	if not Net.allow(player, "CaptureHit", 6) then
+	if not Net.allow(player, "CaptureHit", HIT_RATE_PER_SECOND) then
 		return nil
 	end
 	local encounter = encounters[player.UserId]

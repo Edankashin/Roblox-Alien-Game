@@ -29,6 +29,7 @@ local PlayerData = {}
 
 local STORE_NAME = "PlayerData"
 local ALIENS_PULL_RATE_PER_SECOND = 2 -- GetAliens calls per player per second (a pull follows a missed delta, so it is rare)
+local PROFILE_PULL_RATE_PER_SECOND = 2 -- GetProfile calls per player per second (the boot pull and a rare retry; each answer is the whole profile)
 
 local profiles: { [number]: Types.Profile } = {}
 -- UserIds whose leave (or shutdown) save is running: a second release waits for the first instead of writing again, and a
@@ -401,7 +402,7 @@ function PlayerData.Start()
 	-- The client may start after ProfileLoaded already fired (Studio loads memory profiles instantly),
 	-- so it can also pull the sanitized profile once its scripts are running.
 	Net.func("GetProfile").OnServerInvoke = function(player: Player)
-		if not Net.allow(player, "GetProfile", 2) then
+		if not Net.allow(player, "GetProfile", PROFILE_PULL_RATE_PER_SECOND) then
 			return nil
 		end
 		local profile = profiles[player.UserId]
