@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Types = require(Shared.types.Types)
 local Config = require(Shared.data.Config)
+local Finite = require(Shared.Finite)
 local SettingsData = require(Shared.data.Settings)
 local Jobs = require(Shared.data.Jobs)
 local CinematicsData = require(Shared.data.Cinematics)
@@ -125,6 +126,12 @@ local function save(player: Player, releaseLock: boolean): boolean
 	end)
 	if not ok then
 		warn(("[%s] save failed for %s: %s"):format(Config.WorkingTitle, player.Name, tostring(err)))
+		-- A NaN or an infinity anywhere in the profile fails every save of it. Replace them with 0 so the next save (the
+		-- autosave, a receipt's retry, the leave save's retry) can land, and say which fields they were.
+		local scrubbed = Finite.Scrub(profile :: any)
+		if #scrubbed > 0 then
+			warn(("[%s] non-finite numbers set to 0 in %s's profile: %s"):format(Config.WorkingTitle, player.Name, table.concat(scrubbed, ", ")))
+		end
 		return false
 	end
 	return written
@@ -145,6 +152,8 @@ local function forClient(player: Player, profile: Types.Profile): Types.Profile
 	return copy
 end
 
+local releasingCallbacks: { (Player) -> () } = {}
+
 -- The leave and shutdown save: writes the profile with the lock released, retrying a failed write
 -- (Config.ReleaseSaveRetries, the pause doubling from ReleaseSaveRetrySeconds), then drops the profile. Runs once per
 -- player at a time: PlayerRemoving and BindToClose both call it during a shutdown, and the second waits for the first.
@@ -159,6 +168,15 @@ local function release(player: Player)
 	local leaving = profiles[userId]
 	if not leaving then
 		return
+	end
+	-- Last words first: a service that owes the leaving player something (Catching's lure refund) writes it here, before the
+	-- leave save starts. Here and not in PlayerRemoving, so a shutdown (BindToClose calls release directly) runs them too.
+	-- Once per session: the guard above and the profile check keep a second call out. Callbacks must not yield.
+	for _, callback in ipairs(releasingCallbacks) do
+		local ok, err = (pcall :: any)(callback, player)
+		if not ok then
+			warn(("[%s] a leave callback failed for %s: %s"):format(Config.WorkingTitle, player.Name, tostring(err)))
+		end
 	end
 	releasing[userId] = true
 	local pause = Config.ReleaseSaveRetrySeconds
@@ -252,18 +270,8 @@ local function onPlayerAdded(player: Player)
 	print(("[%s] profile loaded for %s (scrap=%d, memoryOnly=%s)"):format(Config.WorkingTitle, player.Name, profile.scrap, tostring(memoryOnly)))
 end
 
-local releasingCallbacks: { (Player) -> () } = {}
-
 local function onPlayerRemoving(player: Player)
-	-- Last words first: a service that owes the leaving player something (Catching's lure refund) writes it here, before the
-	-- leave save starts, and never depends on the order PlayerRemoving handlers were connected in. Callbacks must not yield.
-	for _, callback in ipairs(releasingCallbacks) do
-		local ok, err = (pcall :: any)(callback, player)
-		if not ok then
-			warn(("[%s] a leave callback failed for %s: %s"):format(Config.WorkingTitle, player.Name, tostring(err)))
-		end
-	end
-	release(player)
+	release(player) -- runs the OnReleasing callbacks, then the leave save
 	AlienSync.Forget(player)
 	Net.forget(player)
 end

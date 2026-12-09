@@ -1429,7 +1429,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-09_save_layer_audit.md"
    ],
-   "next_action": "Start with 5 (write transform checks the lock owner and schema), 8 (run releasing callbacks inside release) and 10 (non-finite number guard): none changes a rule. Then verify findings 1 to 3 in Studio with Config.UseDataStoreInStudio."
+   "next_action": "2026-12-09: 8 done (OnReleasing callbacks run inside release, so shutdown gets them) and 10 done (shared/Finite.Scrub with tests; a failed save sets non-finite numbers to 0 and logs the fields). Left: 4 (kick when the lock is lost), 5 (write transform checks lock owner and schema; needs a DataStore test in Studio before it is trusted), 6 (inbox credit ordering), 7 and 9 (owner's word first). Then verify all save fixes in Studio with Config.UseDataStoreInStudio."
   }
  ]
 }
