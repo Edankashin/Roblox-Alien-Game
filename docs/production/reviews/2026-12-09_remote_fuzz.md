@@ -294,3 +294,14 @@ Not tested: Auto Optimize (it has no remote; the pass only changes what the serv
 | Radar2, Radar3 | `Locked` |
 
 Boots and the Hoverboard are buyable from the first minute although `data/Gear` lists unlocks for them ("FieldNotes1", "Codex50"). That is as written in `Services/Shop` ("their unlock is an alternative route, not a requirement"), not a hole. Side note: `/dupes` counts toward the Field Notes catch objective (it goes through the grant path); that is a dev command and no player route.
+
+## 21. A full storage from the server's side (160 aliens, pass owner)
+
+| Measure | Value |
+|---|---|
+| Profile as JSON, empty | 2,135 bytes |
+| Profile as JSON, 160 aliens | 33,987 bytes (aliens 31,007; one record 146 bytes, its uid also being its key) |
+| `AliensDelta` pushes while 160 were granted | 223 pushes, 101,682 bytes in all (about 640 bytes a grant, seat changes included) |
+| Server heartbeat with the 160 seated or stored | 60.0 a second over 10 s, longest gap 20.8 ms; Lua heap 6.4 MB |
+
+The saved profile is about 200 bytes an alien, so even several times this count is far under the DataStore's 4 MB a key. One player in Studio.
