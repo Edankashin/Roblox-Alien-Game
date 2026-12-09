@@ -487,7 +487,7 @@
  },
  "Fenripup": {
   "height": 3.0,
-  "triangles": 2868,
+  "triangles": 2580,
   "parts": [
    {
     "name": "earR",
@@ -1747,7 +1747,7 @@
  },
  "Nobody": {
   "height": 3.0,
-  "triangles": 1844,
+  "triangles": 1616,
   "parts": [
    {
     "name": "ringR",
@@ -1772,10 +1772,10 @@
     "name": "ringL",
     "pivot": [
      -1.4688,
-     1.875,
+     1.8125,
      0.0312
     ],
-    "triangles": 100,
+    "triangles": 156,
     "clips": [
      {
       "kind": "bob",
@@ -1791,10 +1791,10 @@
     "name": "shard",
     "pivot": [
      -1.0,
-     2.8125,
+     2.7812,
      0.2812
     ],
-    "triangles": 54,
+    "triangles": 66,
     "clips": [
      {
       "kind": "bob",

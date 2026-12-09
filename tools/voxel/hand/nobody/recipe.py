@@ -2,7 +2,7 @@
 A round void body with a gold-framed hood (the base keeps it) and a thin pink orbit ring. The board shows the ring only as
 stubs at the sides, which would make slabs, so they are trimmed and the ring is built whole as a RING."""
 BLOCKS_TALL = 48
-ROUND = 2.1
+ROUND = 2.0
 CRUMBS = 40
 CHUNK = 2
 SMOOTH = 1
@@ -11,10 +11,18 @@ TWO_SCALE = 55
 LINE_EVERY = 2
 TONE = (1.06, 1.15)
 TRIM = [("front", 0, 47, 0, 8), ("front", 0, 47, 47, 55), ("right", 28, 36, 0, 8), ("right", 14, 22, 36, 39)]
-RINGS = [{"c": (27.5, 23, 24), "r": (27, 20), "tilt": 16, "dip": 22, "t": 1.0, "colour": "#E870F2"}]
+RINGS = [{"c": (27.5, 23, 24), "r": (27, 20), "tilt": 16, "dip": 22, "t": 1.0, "colour": "#E870F2"},
+         {"c": (27.5, 23, 24), "r": (27, 20), "tilt": 16, "dip": 22, "t": 1.15, "colour": "#FFB020", "arc": (25, 62)},
+         {"c": (27.5, 23, 24), "r": (27, 20), "tilt": 16, "dip": 22, "t": 1.15, "colour": "#FFB020", "arc": (150, 200)}]
 FINE = 4
 GOLD = lambda r, g, b: r > 170 and g > 90 and b < 140 and r > b + 80
 FILL = [("right", 0, 47, 0, 39, "#5B2FA0", GOLD), ("left", 0, 47, 0, 39, "#5B2FA0", GOLD)]
+BRIGHT = lambda r, g, b: (r > 170 and g > 90 and b < 140 and r > b + 80) or (r > 200 and g > 160)
+VOLUMES = [
+    {"view": "front", "box": (6, 40, 8, 50), "span": (8, 36), "paint": "#5A2EA8", "mix": 0.25, "keep": BRIGHT, "inflate": 1, "inflate_reach": 13},
+    {"view": "front", "box": (15, 34, 16, 40), "span": (8, 22), "paint": "#12081E", "mix": 0.3, "keep": lambda r, g, b: r > 170 and g > 100 and b < 160},
+]
+STAMP = [("front", 20, 31, 17, 38, lambda r, g, b: (r > 170 and g > 100 and b < 160) or (r > 230 and g > 200))]
 PARTS = [
     {"name": "ringR", "front": (0, 7), "right": (0, 48), "rows": (22, 36), "pivot": "centre"},
     {"name": "ringL", "front": (49, 58), "right": (0, 48), "rows": (11, 25), "pivot": "centre"},
