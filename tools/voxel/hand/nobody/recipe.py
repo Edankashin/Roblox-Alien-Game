@@ -15,3 +15,8 @@ RINGS = [{"c": (27.5, 23, 24), "r": (27, 20), "tilt": 16, "dip": 22, "t": 1.0, "
 FINE = 4
 GOLD = lambda r, g, b: r > 170 and g > 90 and b < 140 and r > b + 80
 FILL = [("right", 0, 47, 0, 39, "#5B2FA0", GOLD), ("left", 0, 47, 0, 39, "#5B2FA0", GOLD)]
+PARTS = [
+    {"name": "ringR", "front": (0, 7), "right": (0, 48), "rows": (22, 36), "pivot": "centre"},
+    {"name": "ringL", "front": (49, 58), "right": (0, 48), "rows": (11, 25), "pivot": "centre"},
+    {"name": "shard", "front": (39, 49), "right": (24, 34), "rows": (0, 6), "pivot": "centre"},
+]

@@ -1,12 +1,12 @@
 {
  "alien": "Opal",
- "triangles": 3702,
- "quads": 1851,
+ "triangles": 3740,
+ "quads": 1870,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 415232,
+ "texels_used": 448512,
  "height_studs": 3.0,
  "cube_studs": 0.04167,
  "size_studs": [
@@ -16,11 +16,51 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 3702,
+   "triangles": 2608,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "tentacle1": {
+   "triangles": 52,
+   "pivot": [
+    1.2917,
+    0.8333,
+    -0.3333
+   ]
+  },
+  "tentacle2": {
+   "triangles": 362,
+   "pivot": [
+    0.7292,
+    0.8333,
+    -0.1667
+   ]
+  },
+  "tentacle3": {
+   "triangles": 362,
+   "pivot": [
+    0.1458,
+    0.8333,
+    0.375
+   ]
+  },
+  "tentacle4": {
+   "triangles": 228,
+   "pivot": [
+    -0.5417,
+    0.8333,
+    0.0833
+   ]
+  },
+  "tentacle5": {
+   "triangles": 128,
+   "pivot": [
+    -1.1667,
+    0.8333,
+    0.5
    ]
   }
  }

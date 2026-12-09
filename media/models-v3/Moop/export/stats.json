@@ -1,12 +1,12 @@
 {
  "alien": "Moop",
- "triangles": 2268,
- "quads": 1134,
+ "triangles": 2534,
+ "quads": 1267,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 206400,
+ "texels_used": 243488,
  "height_studs": 3.0,
  "cube_studs": 0.05556,
  "size_studs": [
@@ -16,11 +16,59 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 2268,
+   "triangles": 1906,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "leafR": {
+   "triangles": 108,
+   "pivot": [
+    0.4444,
+    2.2222,
+    0.1389
+   ]
+  },
+  "leafL": {
+   "triangles": 206,
+   "pivot": [
+    -0.6944,
+    2.2222,
+    0.3333
+   ]
+  },
+  "legFR": {
+   "triangles": 72,
+   "pivot": [
+    0.5278,
+    0.3889,
+    -0.4444
+   ]
+  },
+  "legFL": {
+   "triangles": 92,
+   "pivot": [
+    -0.5,
+    0.3889,
+    -0.4444
+   ]
+  },
+  "legBR": {
+   "triangles": 74,
+   "pivot": [
+    0.5278,
+    0.3889,
+    0.4167
+   ]
+  },
+  "legBL": {
+   "triangles": 76,
+   "pivot": [
+    -0.5,
+    0.3889,
+    0.4167
    ]
   }
  }

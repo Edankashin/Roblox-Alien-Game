@@ -1,12 +1,12 @@
 {
  "alien": "Lanternewt",
- "triangles": 898,
- "quads": 449,
+ "triangles": 990,
+ "quads": 495,
  "atlas": [
   512,
   512
  ],
- "texels_used": 96896,
+ "texels_used": 104064,
  "height_studs": 3.0,
  "cube_studs": 0.07895,
  "size_studs": [
@@ -16,11 +16,51 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 898,
+   "triangles": 674,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "legFR": {
+   "triangles": 34,
+   "pivot": [
+    0.5526,
+    0.3158,
+    -1.0263
+   ]
+  },
+  "legFL": {
+   "triangles": 34,
+   "pivot": [
+    -0.5526,
+    0.3158,
+    -1.0263
+   ]
+  },
+  "legBR": {
+   "triangles": 36,
+   "pivot": [
+    0.6316,
+    0.3158,
+    1.0263
+   ]
+  },
+  "legBL": {
+   "triangles": 36,
+   "pivot": [
+    -0.6316,
+    0.3158,
+    1.0263
+   ]
+  },
+  "tail": {
+   "triangles": 176,
+   "pivot": [
+    -0.0789,
+    1.5,
+    1.3026
    ]
   }
  }

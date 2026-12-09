@@ -25,3 +25,10 @@ VOLUMES = [
     {"view": "right", "box": (41, 69, 56, 68), "span": (36, 46), "inflate": 0},
 ]
 FINE = 4
+PARTS = [
+    {"name": "tentacle1", "front": (8, 19), "right": (0, 70), "rows": (52, 73), "pivot": "top"},
+    {"name": "tentacle2", "front": (20, 34), "right": (0, 70), "rows": (52, 73), "pivot": "top"},
+    {"name": "tentacle3", "front": (35, 50), "right": (0, 70), "rows": (52, 73), "pivot": "top"},
+    {"name": "tentacle4", "front": (53, 64), "right": (0, 70), "rows": (52, 73), "pivot": "top"},
+    {"name": "tentacle5", "front": (66, 82), "right": (0, 70), "rows": (52, 73), "pivot": "top"},
+]

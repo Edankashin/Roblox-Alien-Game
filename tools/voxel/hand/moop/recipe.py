@@ -16,3 +16,11 @@ RELIEF = [
 for _v in ("front", "right", "back", "left"):
     RELIEF.append({"view": _v, "box": (16, 30, 0, 50), "test": flower, "amount": 2})   # flowers sit on the surface
 FINE = 4
+PARTS = [
+    {"name": "leafR", "front": (6, 23), "right": (13, 32), "rows": (5, 13), "pivot": "bottom"},
+    {"name": "leafL", "front": (29, 46), "right": (18, 39), "rows": (0, 13), "pivot": "bottom"},
+    {"name": "legFR", "front": (9, 21), "right": (7, 20), "rows": (47, 54), "pivot": "top"},
+    {"name": "legFL", "front": (27, 40), "right": (7, 20), "rows": (47, 54), "pivot": "top"},
+    {"name": "legBR", "front": (9, 21), "right": (23, 35), "rows": (47, 54), "pivot": "top"},
+    {"name": "legBL", "front": (27, 40), "right": (23, 35), "rows": (47, 54), "pivot": "top"},
+]

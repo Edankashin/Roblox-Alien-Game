@@ -27,3 +27,8 @@ RELIEF = [
     {"view": "front", "box": (8, 20, 26, 36), "test": lambda r, g, b: b > 215 and g > 190, "amount": 1},                # star
 ]
 FINE = 4
+PARTS = [
+    {"name": "ringR", "front": (0, 19), "right": (0, 48), "rows": (22, 35), "pivot": "centre"},
+    {"name": "ringL", "front": (43, 58), "right": (0, 48), "rows": (13, 26), "pivot": "centre"},
+    {"name": "gem", "front": (31, 39), "right": (20, 27), "rows": (0, 5), "pivot": "centre"},
+]

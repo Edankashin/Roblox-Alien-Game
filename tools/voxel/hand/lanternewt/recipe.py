@@ -35,3 +35,10 @@ SHAPES = [
     {"c": (19, 42, 24), "r": (1.5, 1.5, 1.5), "p": 4, "paint": True, "outside": True, "colour": "#ffd21f"},
 ]  # chunky yellow body spots
 FINE = 4
+PARTS = [
+    {"name": "legFR", "front": (0, 10), "right": (7, 18), "rows": (36, 41), "pivot": "top"},
+    {"name": "legFL", "front": (16, 27), "right": (7, 18), "rows": (36, 41), "pivot": "top"},
+    {"name": "legBR", "front": (0, 10), "right": (35, 45), "rows": (36, 41), "pivot": "top"},
+    {"name": "legBL", "front": (16, 27), "right": (35, 45), "rows": (36, 41), "pivot": "top"},
+    {"name": "tail", "front": (5, 19), "right": (33, 56), "rows": (0, 20), "pivot": "bottom"},
+]
