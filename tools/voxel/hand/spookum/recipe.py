@@ -16,7 +16,7 @@ VOLUMES = [
     {"view": "front", "box": (14, 30, 36, 45), "span": (11, 17), "inflate": 0.5, "carve": False},     # wing, viewer's right
 ]
 SHAPES = [
-    {"c": (22, 13, 10), "r": (12.5, 10.5, 0.8), "p": 2.3, "outside": True, "paint": True, "colour": PURPLE},   # brim disc
+    {"c": (22, 13, 9.5), "r": (12.5, 10.5, 1.5), "p": 2.3, "outside": True, "paint": True, "colour": PURPLE},   # brim disc
     {"c": (26, 15, 7.5), "r": (7.6, 7, 1.0), "p": 2.3, "outside": True, "paint": True, "colour": "#F0A820"},    # hatband
     {"c": (26, 15, 5.5), "r": (6.8, 6.3, 1.8), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},       # cone, stacked
     {"c": (28, 17, 4), "r": (5.5, 5, 1.8), "p": 2.0, "outside": True, "paint": True, "colour": PURPLE},
