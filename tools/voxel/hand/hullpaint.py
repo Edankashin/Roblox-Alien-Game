@@ -150,6 +150,8 @@ def build(alien):
     for sh in getattr(rec, "SHAPES", []):  # centre (front column, right column, row), radii (same order), exponent (2 = ellipsoid, higher = boxier)
         (cx, cy, cr), (rx, ry, rz), q = sh["c"], sh["r"], sh.get("p", 2.0)
         m = (np.abs((X + 0.5 - (cx + M)) / rx) ** q + np.abs((Y + 0.5 - (cy + M)) / ry) ** q + np.abs((Z + 0.5 - (M + n - cr)) / rz) ** q) <= 1.0
+        if sh.get("outside"):  # keep the whole shape even where a sparse outline would cut it (eyeballs on stalks)
+            allowed = allowed | m
         solid |= m & allowed
         if sh.get("colour"):  # cubes of this shape that no view sees first (behind a wing plate) take this colour, not their neighbour's
             shape_fill.append((m & allowed, [int(sh["colour"][i:i + 2], 16) for i in (1, 3, 5)]))

@@ -1,0 +1,27 @@
+{
+ "alien": "Snailbyte",
+ "triangles": 2452,
+ "quads": 1226,
+ "atlas": [
+  256,
+  256
+ ],
+ "texels_used": 15690,
+ "height_studs": 3.0,
+ "cube_studs": 0.05882,
+ "size_studs": [
+  2.0,
+  3.0,
+  3.235
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 2452,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
