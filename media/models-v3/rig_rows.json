@@ -1092,7 +1092,7 @@
  },
  "Gaiabloom": {
   "height": 3.0,
-  "triangles": 3208,
+  "triangles": 3220,
   "parts": [
    {
     "name": "antlerR",
@@ -1101,7 +1101,7 @@
      2.0806,
      -0.2419
     ],
-    "triangles": 718,
+    "triangles": 758,
     "clips": [
      {
       "kind": "sway",
@@ -1127,7 +1127,7 @@
      2.0806,
      -0.3871
     ],
-    "triangles": 886,
+    "triangles": 926,
     "clips": [
      {
       "kind": "sway",
@@ -1149,11 +1149,11 @@
    {
     "name": "earR",
     "pivot": [
-     0.4839,
+     0.4597,
      1.7903,
      -0.4597
     ],
-    "triangles": 134,
+    "triangles": 100,
     "clips": [
      {
       "kind": "sway",
@@ -1175,11 +1175,11 @@
    {
     "name": "earL",
     "pivot": [
-     -0.5081,
+     -0.4839,
      1.8387,
      -0.4839
     ],
-    "triangles": 100,
+    "triangles": 66,
     "clips": [
      {
       "kind": "sway",

@@ -176,8 +176,8 @@ local species: { [string]: Types.RigRow } = {
 		parts = {
 			{ name = "antlerR", pivot = { 0.5806, 2.0806, -0.2419 }, clips = { { kind = "sway", amp = 4, period = 4.2, phase = 0.2, axis = "z" }, { kind = "sway", amp = 2, period = 2.9, phase = 0.6, axis = "x" } } },
 			{ name = "antlerL", pivot = { -0.4839, 2.0806, -0.3871 }, clips = { { kind = "sway", amp = -4, period = 4.2, phase = 0.2, axis = "z" }, { kind = "sway", amp = 2, period = 2.9, phase = 0.6, axis = "x" } } },
-			{ name = "earR", pivot = { 0.4839, 1.7903, -0.4597 }, clips = { { kind = "sway", amp = 10, period = 3, phase = 0, axis = "z" }, { kind = "wag", amp = 8, period = 5.5, phase = 0.3, axis = "y" } } },
-			{ name = "earL", pivot = { -0.5081, 1.8387, -0.4839 }, clips = { { kind = "sway", amp = -10, period = 3, phase = 0, axis = "z" }, { kind = "wag", amp = -8, period = 5.5, phase = 0.3, axis = "y" } } },
+			{ name = "earR", pivot = { 0.4597, 1.7903, -0.4597 }, clips = { { kind = "sway", amp = 10, period = 3, phase = 0, axis = "z" }, { kind = "wag", amp = 8, period = 5.5, phase = 0.3, axis = "y" } } },
+			{ name = "earL", pivot = { -0.4839, 1.8387, -0.4839 }, clips = { { kind = "sway", amp = -10, period = 3, phase = 0, axis = "z" }, { kind = "wag", amp = -8, period = 5.5, phase = 0.3, axis = "y" } } },
 			{ name = "legFR", pivot = { 0.1694, 0.629, -0.7742 }, clips = { { kind = "sway", amp = 3, period = 2.6, phase = 0, axis = "x" } } },
 			{ name = "legFL", pivot = { -0.1694, 0.629, -0.7742 }, clips = { { kind = "sway", amp = 3, period = 2.6, phase = 0.5, axis = "x" } } },
 			{ name = "legBR", pivot = { 0.1694, 0.629, 0.4113 }, clips = { { kind = "sway", amp = 3, period = 2.6, phase = 0.5, axis = "x" } } },

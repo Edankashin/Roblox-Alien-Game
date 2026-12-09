@@ -75,6 +75,7 @@ def adopt_islands(g):
         part = g.part.copy()
         lab, n = ndi.label((part == 1) & (g.v > 0))
         movers = [pi for pi, pn in enumerate(g.parts) if pi > 1 and pn != "FacePlate"]
+        plate = list(g.parts).index("FacePlate") if "FacePlate" in list(g.parts) else -1
         if n > 1:
             sizes = ndi.sum(lab > 0, lab, range(1, n + 1))
             main = 1 + int(np.argmax(sizes))
@@ -101,8 +102,11 @@ def adopt_islands(g):
                     continue
                 sl = tuple(slice(max(0, k.start - 1), k.stop + 1) for k in sl)
                 mm = lab2[sl] == c
+                # a crumb that touches its own part by an edge or a corner is a tuft of that part and stays (review 2026-12-09)
+                if (part[sl][ndi.binary_dilation(mm, structure=np.ones((3, 3, 3), bool)) & ~mm] == pi).any():
+                    continue
                 nb = part[sl][ndi.binary_dilation(mm) & ~mm]
-                nb = nb[(nb > 0) & (nb != pi)]
+                nb = nb[(nb > 0) & (nb != pi) & (nb != plate)]
                 if len(nb):
                     part[sl][mm] = np.bincount(nb).argmax()
         g.part = part

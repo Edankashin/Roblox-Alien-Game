@@ -1,12 +1,12 @@
 {
  "alien": "Gaiabloom",
- "triangles": 3208,
- "quads": 1604,
+ "triangles": 3220,
+ "quads": 1610,
  "atlas": [
   512,
   512
  ],
- "texels_used": 176576,
+ "texels_used": 177472,
  "height_studs": 3.0,
  "cube_studs": 0.04839,
  "size_studs": [
@@ -24,7 +24,7 @@
    ]
   },
   "antlerR": {
-   "triangles": 718,
+   "triangles": 758,
    "pivot": [
     0.5806,
     2.0806,
@@ -32,7 +32,7 @@
    ]
   },
   "antlerL": {
-   "triangles": 886,
+   "triangles": 926,
    "pivot": [
     -0.4839,
     2.0806,
@@ -40,17 +40,17 @@
    ]
   },
   "earR": {
-   "triangles": 134,
+   "triangles": 100,
    "pivot": [
-    0.4839,
+    0.4597,
     1.7903,
     -0.4597
    ]
   },
   "earL": {
-   "triangles": 100,
+   "triangles": 66,
    "pivot": [
-    -0.5081,
+    -0.4839,
     1.8387,
     -0.4839
    ]
