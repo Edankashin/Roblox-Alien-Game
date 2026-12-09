@@ -678,10 +678,10 @@ local function onLoaded(player: Player, _profile: Types.Profile)
 		if away < Config.OfflineMinSeconds then
 			return
 		end
-		-- Shared Economy.offlineScrap's formula. The cap is the same for everyone: the long stretch belongs to resting
+		-- Shared Economy.offlineScrap (under tests/Economy.spec.luau). The cap is the same for everyone: the long stretch belongs to resting
 		-- in the game (data/Afk), not to a pass (the Longer Offline pass was withdrawn on 2026-10-07).
 		local cap = Config.OfflineCapSeconds
-		local gain = math.floor(Economy.totalRate(profile) * Config.OfflineRate * math.clamp(away, 0, cap))
+		local gain = Economy.offlineScrap(profile, away)
 		profile.scrap += gain
 		local completed = snapshotModules(profile) -- assembly ran on the wall clock while away
 		completedAway = completed
