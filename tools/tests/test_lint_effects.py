@@ -15,7 +15,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import lint_data  # noqa: E402
-import pixel_sprites  # noqa: E402
+try:
+    import pixel_sprites  # noqa: E402
+except ImportError:  # Pillow is not installed (CI): the lint cases still run, the sprite cases skip
+    pixel_sprites = None
 
 NAMES = ("Effects", "Tiers", "Icons", "Species", "Sounds", "Rigs")
 
@@ -119,6 +122,7 @@ class EffectsLint(unittest.TestCase):
         self.assertFails("a sheet needs a SpriteFallback")
 
 
+@unittest.skipIf(pixel_sprites is None, "Pillow not installed")
 class PixelSprites(unittest.TestCase):
     def test_it_draws_exactly_the_pixel_keys(self):
         drawn = set(pixel_sprites.sprites())
