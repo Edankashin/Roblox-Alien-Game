@@ -10,7 +10,10 @@ import numpy as np
 
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.abspath(os.path.join(here, "..", "..", ".."))
 DEF = [(r"^ring[RL]$", ("bob", 0.06, 2.2, "y")), (r"^ring", ("wag", 20, 6.0, "y")), (r"^tusk", ("sway", 2, 3.6, "z")), (r"^wing", ("flap", 18, 0.5, "z")), (r"^ear|^crest", ("wag", 12, 3.2, "z")), (r"^tail", ("wag", 14, 2.4, "y")),
-       (r"^leg|^foot|^arm|^claw|^pick", ("sway", 8, 1.6, "x")), (r"^antenna|^horn|^antler|^feeler|^chime|^tendril|^leaf|^quill|^tusk|^tentacle", ("sway", 6, 2.8, "z")),
+       # legs: a slow shift of weight, not a walk. The rig has one always-on loop and no walking state (the leash walk is a
+       # whole-body pose from World.Spectacle), so a real trot would step in place while the alien stands; the old rows gave
+       # leg clips to only two of 35 species. Arms, claws and picks keep the livelier sway.
+       (r"^leg|^foot", ("sway", 3, 2.6, "x")), (r"^arm|^claw|^pick", ("sway", 8, 1.6, "x")), (r"^antenna|^horn|^antler|^feeler|^chime|^tendril|^leaf|^quill|^tusk|^tentacle", ("sway", 6, 2.8, "z")),
        (r".", ("bob", 0.05, 2.0, "y"))]
 
 
@@ -49,10 +52,10 @@ MOTION_FIX = {
     # the ear bent until its lower segment looked split from the head
     ("Snowbun", "earR"): [_c("sway", 6.0, 2.6, "z"), _c("wag", 8.0, 4.0, "x")],
     ("Snowbun", "earL"): [_c("sway", -6.0, 2.6, "z")],
-    # nothing visibly moved: short legs at 8 degrees and a 0.05 stud bob
+    # nothing visibly moved (a 0.05 stud bob): the cairn carries the motion; the legs only shift a little more than the default
     ("Pebblet", "cairn"): [_c("bob", 0.09, 2.0, "y"), _c("sway", 4.0, 2.8, "z")],
-    ("Pebblet", "legFR"): [_c("sway", 16.0, 1.6, "x", 0.0)], ("Pebblet", "legBL"): [_c("sway", 16.0, 1.6, "x", 0.0)],
-    ("Pebblet", "legFL"): [_c("sway", 16.0, 1.6, "x", 0.5)], ("Pebblet", "legBR"): [_c("sway", 16.0, 1.6, "x", 0.5)],
+    ("Pebblet", "legFR"): [_c("sway", 5.0, 2.6, "x", 0.0)], ("Pebblet", "legBL"): [_c("sway", 5.0, 2.6, "x", 0.0)],
+    ("Pebblet", "legFL"): [_c("sway", 5.0, 2.6, "x", 0.5)], ("Pebblet", "legBR"): [_c("sway", 5.0, 2.6, "x", 0.5)],
 }
 
 
