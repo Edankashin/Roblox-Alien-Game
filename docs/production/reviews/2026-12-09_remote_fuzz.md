@@ -305,3 +305,16 @@ Boots and the Hoverboard are buyable from the first minute although `data/Gear` 
 | Server heartbeat with the 160 seated or stored | 60.0 a second over 10 s, longest gap 20.8 ms; Lua heap 6.4 MB |
 
 The saved profile is about 200 bytes an alien, so even several times this count is far under the DataStore's 4 MB a key. One player in Studio.
+
+## 22. Ship celebration receipts (`ShipCelebrated`, `ShipNotice`), flag on in the open place only
+
+| Call | Result |
+|---|---|
+| Before the ship is complete: `ShipNotice()`, `ShipCelebrated("ship:1")` | nil, false; no receipt on the profile |
+| Right after `/complete`: `ShipNotice()`, then again | `ship:1` once, then nil |
+| `ShipCelebrated` with 1, true, `"ship:2"`, `"ship:0"`, `"ship:1 "`, a 5,000 character string, a table, nothing | false every time |
+| `ShipCelebrated("ship:1")`, and again | true, true (the receipt is one flag, written again) |
+| Eight calls in a row | true, five refused by the rate limit (2 a second), then true, true |
+| Profile afterwards | `shipCelebrated = { "ship:1": true }` and nothing else changed |
+
+Nothing is granted on either remote, so the worst a client can do is mark its own finished ship as celebrated.

@@ -1320,7 +1320,7 @@ local function rebuildGrid(profile: Types.Profile)
 		updatePills()
 		return
 	end
-	gridSignature = signature
+	gridSignature = nil -- set once every card stands: a build that fails leaves the next refresh to go over the grid again
 	local wanted: { [string]: string } = {}
 	for index, entry in ipairs(entries) do
 		wanted[entry.record.uid] = signatures[index]
@@ -1352,6 +1352,10 @@ local function rebuildGrid(profile: Types.Profile)
 			end
 		else
 			local viewsBefore, fitsBefore = #cardViews, #badgeFits
+			local stale = tileByUid[uid] -- a card left half built by a failed pass
+			if stale then
+				stale:Destroy()
+			end
 			buildCard(frame, index, entry)
 			local fits: { (number) -> () } = {}
 			for at = fitsBefore + 1, #badgeFits do
@@ -1366,6 +1370,7 @@ local function rebuildGrid(profile: Types.Profile)
 	for id, tile in pairs(tileByUid) do
 		Builder.setBlockInk(tile, if id == selectedUid then SELECTED_INK else TILE_INK) -- a kept card may carry the old selection's ink
 	end
+	gridSignature = signature
 	layoutGrid()
 	task.defer(syncCardViews) -- once the grid layout has placed the new cards
 	updatePills()
