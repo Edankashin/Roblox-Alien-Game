@@ -26,6 +26,15 @@ local species: { [string]: Types.RigRow } = {
 			{ name = "legL", pivot = { -0.57, 1.08, -0.06 }, clips = { { kind = "sway", amp = 8, period = 1.6, phase = 0.5, axis = "x" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 14, length = 2.2,
+			moves = {
+				{ part = "root", kind = "squash", amp = 0.08, axis = "y", at = 0, length = 0.6 },
+				{ part = "armL", kind = "flare", amp = -10, axis = "z", at = 0.3, length = 1 },
+				{ part = "armR", kind = "flare", amp = 10, axis = "z", at = 0.3, length = 1 },
+				{ part = "root", kind = "hop", amp = 0.15, axis = "y", at = 1.3, length = 0.5 },
+			},
+		},
 	},
 	Bob = {
 		height = 3,
@@ -34,6 +43,14 @@ local species: { [string]: Types.RigRow } = {
 			{ name = "antennaL", pivot = { -0.7273, 2.3636, -0.4091 }, clips = { { kind = "sway", amp = 6, period = 2.8, phase = 0.5, axis = "z" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 16, length = 1,
+			moves = {
+				{ part = "root", kind = "hop", amp = 0.12, axis = "y", at = 0, length = 0.4 },
+				{ part = "antennaL", kind = "swish", amp = -8, axis = "z", at = 0.2, length = 0.8 },
+				{ part = "antennaR", kind = "swish", amp = 8, axis = "z", at = 0.2, length = 0.8 },
+			},
+		},
 	},
 	Buzzlebee = {
 		height = 3,
@@ -222,6 +239,14 @@ local species: { [string]: Types.RigRow } = {
 			{ name = "legBL", pivot = { -1.2586, 0.8276, 1.1724 }, clips = { { kind = "sway", amp = 8, period = 1.6, phase = 0, axis = "x" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 11, length = 2,
+			moves = {
+				{ part = "root", kind = "hop", amp = 0.25, axis = "y", at = 0, length = 0.5 },
+				{ part = "root", kind = "turn", amp = 360, axis = "y", at = 0.1, length = 1.2 },
+				{ part = "root", kind = "squash", amp = 0.06, axis = "y", at = 1.4, length = 0.5 },
+			},
+		},
 	},
 	Kettlepuff = {
 		height = 3,
@@ -236,6 +261,13 @@ local species: { [string]: Types.RigRow } = {
 		parts = {
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 11, length = 2.2,
+			moves = {
+				{ part = "root", kind = "pop", amp = 0.1, axis = "y", at = 0, length = 0.6 },
+				{ part = "root", kind = "turn", amp = 360, axis = "y", at = 0.2, length = 1.6 },
+			},
+		},
 	},
 	Lanternewt = {
 		height = 3,
@@ -253,6 +285,13 @@ local species: { [string]: Types.RigRow } = {
 		parts = {
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 18, length = 3,
+			moves = {
+				{ part = "root", kind = "hop", amp = 0.3, axis = "y", at = 0, length = 0.8 },
+				{ part = "root", kind = "turn", amp = 360, axis = "y", at = 0.3, length = 2.2 },
+			},
+		},
 	},
 	Moop = {
 		height = 3,
@@ -291,6 +330,15 @@ local species: { [string]: Types.RigRow } = {
 			{ name = "shard", pivot = { -0.9231, 2.5673, 0.3173 }, clips = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 18, length = 2.4,
+			moves = {
+				{ part = "root", kind = "pop", amp = 0.08, axis = "y", at = 0, length = 0.8 },
+				{ part = "shard", kind = "hop", amp = 0.2, axis = "y", at = 0.3, length = 1 },
+				{ part = "ringL", kind = "hop", amp = 0.1, axis = "y", at = 0.5, length = 1 },
+				{ part = "ringR", kind = "hop", amp = 0.1, axis = "y", at = 0.5, length = 1 },
+			},
+		},
 	},
 	Opal = {
 		height = 3,
@@ -302,6 +350,17 @@ local species: { [string]: Types.RigRow } = {
 			{ name = "tentacle5", pivot = { -1.25, 0.8333, 0.625 }, clips = { { kind = "sway", amp = 6, period = 2.8, phase = 0.8, axis = "z" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 14, length = 2.6,
+			moves = {
+				{ part = "root", kind = "hop", amp = 0.35, axis = "y", at = 0, length = 0.8 },
+				{ part = "tentacle1", kind = "flare", amp = 12, axis = "x", at = 0.3, length = 1 },
+				{ part = "tentacle2", kind = "flare", amp = -12, axis = "x", at = 0.45, length = 1 },
+				{ part = "tentacle3", kind = "flare", amp = 12, axis = "x", at = 0.6, length = 1 },
+				{ part = "tentacle4", kind = "flare", amp = -12, axis = "x", at = 0.75, length = 1 },
+				{ part = "tentacle5", kind = "flare", amp = 12, axis = "x", at = 0.9, length = 1 },
+			},
+		},
 	},
 	Otis = {
 		height = 3,
@@ -309,6 +368,13 @@ local species: { [string]: Types.RigRow } = {
 			{ name = "antenna", pivot = { -1.3269, 2.25, 0.75 }, clips = { { kind = "sway", amp = 6, period = 2.8, phase = 0, axis = "z" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 10, length = 2,
+			moves = {
+				{ part = "root", kind = "hop", amp = 0.25, axis = "y", at = 0, length = 0.5 },
+				{ part = "antenna", kind = "swish", amp = 18, axis = "z", at = 0.3, length = 1.2 },
+			},
+		},
 	},
 	Panpipe = {
 		height = 3,
@@ -503,6 +569,15 @@ local species: { [string]: Types.RigRow } = {
 			{ name = "wingL", pivot = { -1.53, 2.04, 0 }, clips = { { kind = "flap", amp = -18, period = 0.5, phase = 0, axis = "z" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 18, length = 3,
+			moves = {
+				{ part = "root", kind = "hop", amp = 0.4, axis = "y", at = 0, length = 0.9 },
+				{ part = "wingL", kind = "flare", amp = -22, axis = "z", at = 0.1, length = 1.4 },
+				{ part = "wingR", kind = "flare", amp = 22, axis = "z", at = 0.1, length = 1.4 },
+				{ part = "root", kind = "turn", amp = 360, axis = "y", at = 1.2, length = 1.6 },
+			},
+		},
 	},
 	Sora = {
 		height = 3,
@@ -512,6 +587,14 @@ local species: { [string]: Types.RigRow } = {
 			{ name = "pearl", pivot = { 0.0822, 0.9247, -1.7877 }, clips = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 18, length = 3,
+			moves = {
+				{ part = "root", kind = "hop", amp = 0.3, axis = "y", at = 0, length = 0.8 },
+				{ part = "pearl", kind = "pop", amp = 0.25, axis = "y", at = 0.4, length = 0.8 },
+				{ part = "root", kind = "turn", amp = 360, axis = "y", at = 1, length = 1.8 },
+			},
+		},
 	},
 	Sparkfox = {
 		height = 3,
@@ -621,6 +704,13 @@ local species: { [string]: Types.RigRow } = {
 			{ name = "tails", pivot = { 0, 0.4286, 1.6071 }, clips = { { kind = "wag", amp = 14, period = 2.4, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
+		flourish = {
+			every = 14, length = 2.6,
+			moves = {
+				{ part = "root", kind = "hop", amp = 0.3, axis = "y", at = 0, length = 0.6 },
+				{ part = "tails", kind = "swish", amp = 15, axis = "z", at = 0.4, length = 1.6 },
+			},
+		},
 	},
 	Zapfinch = {
 		height = 3,

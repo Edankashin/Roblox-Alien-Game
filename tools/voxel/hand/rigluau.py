@@ -16,6 +16,23 @@ clip = lambda c: f'{{ kind = "{c["kind"]}", amp = {num(float(c["amp"]))}, period
 # was written for the old model's part. Reindazzle's nose grew 40% and read as floating off the muzzle.
 FLOURISH_AMP = {("Reindazzle", "noseL", "pop"): 0.2}
 
+# Celebration flourishes proposed for the Rare-and-up aliens that have no old row to take one from (every, length, moves as
+# (part, kind, amp, axis, at, length)). Modest amounts, checked with motion_preview.py; a proposal the owner can change at import.
+# Bob stays mundane on purpose (owner rule): a tiny hop and a twitch of the antennae, nothing more.
+NEW_FLOURISH = {
+    "Atlas": (14, 2.2, [("root", "squash", 0.08, "y", 0, 0.6), ("armL", "flare", -10, "z", 0.3, 1.0), ("armR", "flare", 10, "z", 0.3, 1.0), ("root", "hop", 0.15, "y", 1.3, 0.5)]),
+    "Bob": (16, 1.0, [("root", "hop", 0.12, "y", 0, 0.4), ("antennaL", "swish", -8, "z", 0.2, 0.8), ("antennaR", "swish", 8, "z", 0.2, 0.8)]),
+    "Kenshi": (11, 2.0, [("root", "hop", 0.25, "y", 0, 0.5), ("root", "turn", 360, "y", 0.1, 1.2), ("root", "squash", 0.06, "y", 1.4, 0.5)]),
+    "Kevin": (11, 2.2, [("root", "pop", 0.1, "y", 0, 0.6), ("root", "turn", 360, "y", 0.2, 1.6)]),
+    "Levi": (18, 3.0, [("root", "hop", 0.3, "y", 0, 0.8), ("root", "turn", 360, "y", 0.3, 2.2)]),
+    "Nobody": (18, 2.4, [("root", "pop", 0.08, "y", 0, 0.8), ("shard", "hop", 0.2, "y", 0.3, 1.0), ("ringL", "hop", 0.1, "y", 0.5, 1.0), ("ringR", "hop", 0.1, "y", 0.5, 1.0)]),
+    "Opal": (14, 2.6, [("root", "hop", 0.35, "y", 0, 0.8), ("tentacle1", "flare", 12, "x", 0.3, 1.0), ("tentacle2", "flare", -12, "x", 0.45, 1.0), ("tentacle3", "flare", 12, "x", 0.6, 1.0), ("tentacle4", "flare", -12, "x", 0.75, 1.0), ("tentacle5", "flare", 12, "x", 0.9, 1.0)]),
+    "Otis": (10, 2.0, [("root", "hop", 0.25, "y", 0, 0.5), ("antenna", "swish", 18, "z", 0.3, 1.2)]),
+    "Sol": (18, 3.0, [("root", "hop", 0.4, "y", 0, 0.9), ("wingL", "flare", -22, "z", 0.1, 1.4), ("wingR", "flare", 22, "z", 0.1, 1.4), ("root", "turn", 360, "y", 1.2, 1.6)]),
+    "Sora": (18, 3.0, [("root", "hop", 0.3, "y", 0, 0.8), ("pearl", "pop", 0.25, "y", 0.4, 0.8), ("root", "turn", 360, "y", 1.0, 1.8)]),
+    "Yuki": (14, 2.6, [("root", "hop", 0.3, "y", 0, 0.6), ("tails", "swish", 15, "z", 0.4, 1.6)]),
+}
+
 
 def main():
     src = open(os.path.join(root, "src", "shared", "data", "Rigs.luau")).read()
@@ -35,8 +52,9 @@ def main():
         m = re.search(r'^\t\troot = \{.*\},$', o, flags=re.M)
         out.append(m.group(0) if m else '\t\troot = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },')
         f = re.search(r'^\t\tflourish = \{\n(.*?)^\t\t\},\n', o, flags=re.M | re.S)
+        keep = []
         if f:
-            lines = f.group(0).split("\n"); keep = []
+            lines = f.group(0).split("\n")
             for l in lines:
                 pm = re.search(r'\{ part = "(\w+)"', l)
                 if pm and pm.group(1) not in names:
@@ -49,6 +67,13 @@ def main():
                 out.append("\n".join(keep).rstrip("\n"))
             else:
                 dropped.setdefault(a, []).append("(whole flourish)")
+        if a in NEW_FLOURISH and not (f and any('part = "' in l for l in keep)):
+            every, length, moves = NEW_FLOURISH[a]
+            out.append("\t\tflourish = {"); out.append(f"\t\t\tevery = {num(every)}, length = {num(length)},"); out.append("\t\t\tmoves = {")
+            for part, kind, amp, axis, at, ln in moves:
+                if part == "root" or part in names:
+                    out.append(f'\t\t\t\t{{ part = "{part}", kind = "{kind}", amp = {num(amp)}, axis = "{axis}", at = {num(at)}, length = {num(ln)} }},')
+            out.append("\t\t\t},"); out.append("\t\t},")
         out.append("\t},")
     out.append("}\n\nreturn {\n\tSpecies = species,\n\tBudget = budget,\n}\n")
     dst = os.path.join(root, "media", "models-v3", "Rigs.staged.luau")
