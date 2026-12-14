@@ -1,6 +1,6 @@
 # Project state
 
-Last update: 2026-12-07 (evening), coordinator session on the Mac. Branch `claude/alien-system-research`, pushed.
+Last update: 2026-12-14, coordinator session on the Mac, owner present. Branch `claude/alien-system-research`. Target from the owner: everything finished by Sunday 2026-12-20.
 
 ## Milestone
 V4 Milestone B is built behind flags (state machine, effects, comfort settings, Index, detail view, gallery, ship celebration). Milestone C (the 46 board-accurate models) is the work in hand: one alien (Pebblet) is close, none is reviewed, rigged, imported or approved. Milestones D to F have not started. The V5 contract arrived this evening; its ledger is being set up.
@@ -106,12 +106,19 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - 2026-12-09 (night) T-MODEL-004 moved to REVIEW: all 46 split exports build in Studio with no upload (one MeshPart per part, pivots on the rig pivots, FX sockets as Attachments); triangles, sizes, parts and pivots equal the export's stats on every one. Owed: the look at runtime scale and the real upload path (owner's go-ahead).
 - 2026-12-09 (late night): CI is green again after sitting red since 2026-12-07 (a data-lint rule for data/AlienStates, then a test importing Pillow); `./tools/check.sh` now runs every CI step locally. A trial swap of the staged rig rows into data/Rigs is written up in `reviews/2026-12-09_rig_import_readiness.md` (new row T-RIG-002: 71 effect layer ends on 16 aliens name old parts, no face rows, Mossbop or Moop). By script: D6's refused-alien path and the storage hard cap pass. Measured: under the screen lock the client's render step does not run at all, which is why every remaining client check waits for an unlocked Mac.
 
+## 2026-12-14
+- Owner answered AQ-7, AQ-16, AQ-2, AQ-15 (Decisions B78 to B81): the nine weak models are accepted; all 46 may be uploaded privately; cap 4,000 with 5,500 for Kevin, Levi, Yuki, Radish; one real-save test on the owner's live profile.
+- All 46 cube models are uploaded as private Model assets (`media/models-v3/asset_ids.json`, tool `tools/voxel/hand/upload_cubes.py`). Flapsicle checked in Studio from its asset id: parts, size, texture, facing as exported.
+- Kevin (ring twice as thick, 5,344 triangles) and Levi (tail a moving part, 4,054) rebuilt under the 5,500 cap, coordinator's look only. Yuki and Radish unchanged: no recorded fuller version exists. 163 moving parts on 46 of 46.
+- Cube models are in the game behind `Flags.CubeModels` (false): `data/CubeAssets` (ids and per-species scale), `data/RigsCube` (staged rows), `Shared/RigSource`, loader change in `Services/Models`; generator `tools/voxel/hand/cubedata.py`. `./tools/check.sh` passes. NOT yet seen in Play.
+- Studio draws frames again; a QA worker is running the on-screen checks owed since 2026-12-09.
+
 ## Next ready tasks
-(Rewritten 2026-12-09, night; the earlier list was from review 2 and is done or overtaken.)
-1. Owner decisions that unblock the most: AQ-7 (route for the nine weakest models), AQ-16 (upload one model privately), AQ-2 (triangle cap), AQ-15 (a real-save test).
-2. With a drawn Studio window (the Mac unlocked): the look of the split models at runtime scale beside a current one (T-MODEL-004), the Aliens grid after the card-reuse change, toast clean-up count, alien states and rigs (T-QA-016, 017), comfort settings (T-QA-014), layouts at iPhone SE and iPad (T-QA-003, 006, 012), T-QA-010's tap. None of these can run while the screen is locked: the client does not render at all there ([[Studio-By-Script]]).
-3. After AQ-16: import one model as an uploaded asset, copy its staged rig row into `data/Rigs`, see it animate, then thirty on screen for a frame-time number (T-PERF-001).
-4. Everything that can be checked by script on the server side has been (remote fuzz review sections 1 to 25, the D-decisions, storage, gifts, seasons).
+(Rewritten 2026-12-14.)
+1. In Studio with `Flags.CubeModels` on: the 35 live species at the right height, facing and animating; effects that fall back to the body; thirty on screen for a frame time (T-INT-001, T-PERF-001, T-RIG-002).
+2. Fix what the on-screen QA finds (T-QA-003, 006, 010, 012, 014, 016, 017).
+3. Real-save test on the owner's profile (T-SAVE-002, B81).
+4. Owner: remaining approval queue rows (AQ-1, 3 to 6, 8 to 14), the 13 questions in `RELEASE_PLAN.md`, species sounds, the publish itself, a real phone.
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.
