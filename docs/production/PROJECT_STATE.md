@@ -113,12 +113,17 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Cube models are in the game behind `Flags.CubeModels` (false): `data/CubeAssets` (ids and per-species scale), `data/RigsCube` (staged rows), `Shared/RigSource`, loader change in `Services/Models`; generator `tools/voxel/hand/cubedata.py`. `./tools/check.sh` passes. NOT yet seen in Play.
 - Studio draws frames again; a QA worker is running the on-screen checks owed since 2026-12-09.
 
+- Later the same day: new models seen in play on ten species with `Flags.CubeModels` on (facing, size, parts, pictures in the Index and Aliens screens all right; evidence `media/studio/2026-12-14/cube_*.jpg`). QA at iPhone SE and most of iPad done, five layout fixes committed. Real-save test passed on five of six cases and the owner's profile was restored (log). Live profiles are on schema 18.
+
+## Open after 2026-12-14
+- Models: Radish floats up to 0.84 studs over its pad and its halo and pendant showed no motion; effects still hang on the body where the old part is gone (T-RIG-002); no blink on the new models; card pictures are three-quarter views.
+- UI: Menu drop shows 5 of 9 rows on iPad with no scroll cue; the Friends row opens nothing; the Shop "Featured" tab's badge sits on the last letter; "Reduced motion" does not stop the camp and companion bob (by design in code; the label promises more).
+- Not yet seen: Mail, Playtime, Shop, Starter, Storage Bay at iPad size; the desktop flavour line; Flashes and Shake settings by eye; the Index detail tap.
+- Not possible here: a real phone, two real players, species sounds, the publish.
+
 ## Next ready tasks
-(Rewritten 2026-12-14.)
-1. In Studio with `Flags.CubeModels` on: the 35 live species at the right height, facing and animating; effects that fall back to the body; thirty on screen for a frame time (T-INT-001, T-PERF-001, T-RIG-002).
-2. Fix what the on-screen QA finds (T-QA-003, 006, 010, 012, 014, 016, 017).
-3. Real-save test on the owner's profile (T-SAVE-002, B81).
-4. Owner: remaining approval queue rows (AQ-1, 3 to 6, 8 to 14), the 13 questions in `RELEASE_PLAN.md`, species sounds, the publish itself, a real phone.
+1. Fix the open model and UI items above, then re-look.
+2. Owner: turn `CubeModels` and the five feature flags on for release or not; the remaining approval queue rows; the 13 release questions (question 1 is answered: live is on schema 18); publish.
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.

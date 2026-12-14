@@ -444,7 +444,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-09: server half run in Studio by script and passing: cap 60, 180 with modules, bay levels and prices, NeedsWorld at level 6, Max at 10, pass +100; at the cap a new catch stores nothing, pays the release value and still fills the codex; a release frees a slot; release-all keeps aliens in use. Left: the Aliens screen at iPhone SE and iPad (needs a drawn window) only. Step 7 (hard cap) passed by script the same night with HardCap 150 in the open place only: cap parts sum 480, cap 150, fill stops at 150, three more grants store nothing and pay Scrap; value restored."
+   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). 2026-12-09: server half run in Studio by script and passing: cap 60, 180 with modules, bay levels and prices, NeedsWorld at level 6, Max at 10, pass +100; at the cap a new catch stores nothing, pays t"
   },
   {
    "id": "T-QA-004",
@@ -504,7 +504,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). Mac session runs the steps; note Board.md rows may predate later work (check log first)."
   },
   {
    "id": "T-QA-007",
@@ -763,7 +763,7 @@
    "acceptance": "Screens at iPhone SE and iPad with no clipped text and drag-to-turn working.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Device simulator from Luau; fix then re-shoot to media/studio/."
+   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). Device simulator from Luau; fix then re-shoot to media/studio/."
   },
   {
    "id": "T-QA-013",
@@ -801,7 +801,7 @@
    "acceptance": "Each of the four settings visibly changes the behaviour and nothing else.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Studio steps in TESTING."
+   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). Studio steps in TESTING."
   },
   {
    "id": "T-QA-015",
@@ -840,7 +840,7 @@
    "acceptance": "Each listed step passes in Studio with a worker assigned.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Assign a worker in the test session first."
+   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). Assign a worker in the test session first."
   },
   {
    "id": "T-QA-017",
@@ -1529,7 +1529,7 @@
    "requirement_ids": [],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [
     "docs/vault/04-roblox-engine/Roblox-Engine.md"
@@ -1537,7 +1537,7 @@
    "acceptance": "Leave and rejoin, a lost lock, a refused newer-schema save and offline pay once, each observed against the live store from Studio on the owner's profile only, profile intact afterwards.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Method: vault note Roblox-Engine, \"Real saves from a local place file\". Take a copy of the profile first."
+   "next_action": "2026-12-14: load and migration, offline pay once, leave save, rejoin, lost lock (autosave and leave save both refused), refused join under a foreign lock: all pass against the live store; profile restored and compared equal. Not run on the real store: the newer-schema refusal (setup write refused by the permission check); spec only. Log 2026-12-14."
   }
  ]
 }
