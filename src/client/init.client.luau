@@ -821,6 +821,8 @@ local function onFriendChipTap()
 				SocialService:PromptGameInvite(localPlayer)
 			end)
 		end
+		-- a log line either way: the native sheet is drawn by Roblox's app and does not show in Studio
+		print(("[%s] invite: %s"):format(Config.WorkingTitle, if prompted then "native invite sheet raised (SocialService:PromptGameInvite)" else "sheet unavailable, toast shown"))
 		if not prompted then
 			Toast.Show(Strings.TOAST_INVITE_UNAVAILABLE, Theme.Rarity.Common)
 		end

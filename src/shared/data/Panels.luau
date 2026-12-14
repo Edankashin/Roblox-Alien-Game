@@ -248,8 +248,9 @@ Panels.Featured = {
 		ButtonH = 0.72,
 		NameY = 0.05,
 		NameH = 0.46,
-		FlavourY = 0.55,
-		FlavourH = 0.4,
+		FlavourY = 0.5, -- (it was 0.55 and 0.4: a 69 px desktop strip then gave the line 27 px, under two lines of 14 px)
+		FlavourH = 0.48,
+		TwoLinePx = 32, -- the flavour box's height in px from which its 14 px line wraps to two (two lines of 14 px are about 32): a desktop strip is about 100 px tall, an iPhone SE's about 60
 		TagW = 0.46, -- of the column: "Common" at 14 px is about 50 px and the column is about 140 px on an iPhone SE (it was 0.34, 48 px, and the word spilled)
 		TagH = 0.4,
 	},

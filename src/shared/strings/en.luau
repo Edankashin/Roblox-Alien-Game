@@ -443,6 +443,7 @@ return {
 	MENU_StarterPack = "Starter", -- the HUD offer button (data/Shop HudOffer); its face is the pixel present
 	MENU_GLYPH_StarterPack = "+",
 	MENU_GLYPH_Playtime = ">",
+	MENU_MORE = "More", -- the Menu drop-down's scroll cue, at the foot of the window while rows wait below it
 	MENU_Menu = "Menu", -- the left-edge button that drops the list of screens (Decision B53)
 	MENU_GLYPH_Menu = "=",
 	MENU_Mail = "Mail", -- a Menu row: the mailbox, from anywhere

@@ -74,6 +74,7 @@ local MENU_BADGE_SIZE = 0.34 -- the left buttons' notification dot, as a fractio
 local MENU_ID = "Menu" -- the drop-down's button: id, label (MENU_Menu) and icon
 local MENU_SLOT_INDEX = 2 -- the Menu button's slot: under the Shop (slot 0) and Aliens (slot 1, Decide-Now 54a)
 local BESIDE_GAP = 0.15 -- the gap between the Shop and the offer beside it, as a fraction of the Shop slot's width
+local MENU_CUE_ROWS = 3 -- the "More" cue is a flat block: the fewest rows a stepped corner takes
 local MENU_LAYER = 3 -- the drop-down's panel sits over its outside-tap layer (1) and the left buttons (2)
 local MENU_INK_SLACK = 1.15 -- the panel's scroll window is inset by its ink (Theme.Block.Ink cells) times this, so a row never touches the ink
 local MENU_ROW_LIFT = 0.12 -- a row's face is the trough lightened this much; a press or a hover lightens it once more
@@ -127,8 +128,10 @@ local menuBackdrop: TextButton? = nil -- a clear layer under the panel: a tap ou
 local menuHolder: Frame? = nil -- the panel's clip: it shows only what has dropped
 local menuSlide: Frame? = nil -- the panel itself, slid down into the holder on open
 local menuScroll: ScrollingFrame? = nil
+local menuCue: Frame? = nil -- "More": a pill at the window's foot while rows wait below it (a phone: the panel scrolls)
 local menuOpen = false
 local menuToken = 0 -- a newer open or close cancels an older close's hide
+local refreshMenuCue: () -> () -- defined with layoutMenu
 local layoutKey = "" -- the numbers layoutMenu last used: a call with the same ones does nothing
 
 -- The goal plate and the chips (data/Hud: where they stand, and how tall on a short screen). The compass strip (UI/Compass: 0.006 to
@@ -406,6 +409,16 @@ local function refreshMenuBadge()
 	menuBadgeTotal = total
 end
 
+-- The "More" cue shows while the rows scroll and the last one is not yet in view.
+function refreshMenuCue()
+	local cue, scroll = menuCue, menuScroll
+	if not cue or not scroll then
+		return
+	end
+	local rest = scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y - scroll.CanvasPosition.Y
+	cue.Visible = cue:GetAttribute("Scrolls") == true and rest > 2
+end
+
 -- Sizes and places the panel and its rows from the screen: the panel hangs from the Menu slot, is as tall as its rows (up to the
 -- bottom margin; past that the rows scroll), and each row is at least the 44 px tap floor tall. Does nothing when the numbers
 -- have not changed since the last call.
@@ -430,7 +443,11 @@ local function layoutMenu()
 	local rowH = MenuMath.RowHeight(screen.Y, MenuData.RowHeight, MenuData.MinRowPx)
 	local inkH = Theme.Block.Ink * Theme.Block.Cell * MENU_INK_SLACK
 	-- Level with the Menu button's top, or higher where three whole rows would not fit under it (job 82: Roblox's bar is 58 px now)
-	local top = MenuMath.DropTop(dropTop(screen), MenuData.Bottom, #shown, rowH, MenuData.RowGap, MenuData.Pad, MenuData.MinWholeRows, 2 * inkH + MenuData.WholeRowSlack)
+	-- Where every row fits above the bottom margin (a tablet) the panel rises until none scrolls; where not (a phone) it keeps the
+	-- three whole rows and the "More" cue.
+	local extra = 2 * inkH + MenuData.WholeRowSlack
+	local top = MenuMath.FitTop(dropTop(screen), MenuData.Bottom, #shown, rowH, MenuData.RowGap, MenuData.Pad, extra)
+		or MenuMath.DropTop(dropTop(screen), MenuData.Bottom, #shown, rowH, MenuData.RowGap, MenuData.Pad, MenuData.MinWholeRows, extra)
 	local window = MenuMath.Panel(#shown, rowH, MenuData.RowGap, MenuData.Pad, MenuData.Bottom - top - 2 * inkH)
 	local height = if window.height > 0 then window.height + 2 * inkH else 0
 	local width = MenuMath.PanelWidth(screen.X, screen.Y, rowH, MenuData.WidthAspect, MenuData.MaxWidth)
@@ -451,6 +468,14 @@ local function layoutMenu()
 	scroll.Size = UDim2.fromScale(1 - 2 * inkW, window.height / height)
 	scroll.CanvasSize = UDim2.fromScale(0, window.canvas)
 	scroll.ScrollingEnabled = window.scrolls
+	local cue = menuCue
+	if cue then
+		cue.AnchorPoint = Vector2.new(1, 1)
+		cue.Position = UDim2.fromScale(1 - inkW - MenuData.CueRight, (inkH + window.height) / height - 0.01) -- bottom right: the rows' right edge is empty, so no label is covered
+		cue.Size = UDim2.fromScale(MenuData.CueWidth, MenuData.CueHeight * rowH / height)
+		cue:SetAttribute("Scrolls", window.scrolls)
+		refreshMenuCue()
+	end
 	local scrollW = width * screen.X * (1 - 2 * inkW)
 	local padX = MenuData.Pad * screen.Y / scrollW
 	local rowAspect = scrollW * (1 - 2 * padX) / (rowH * screen.Y) -- a row's width over its height, in px
@@ -547,12 +572,17 @@ local function buildMenuPanel(root: ScreenGui)
 	scroll.BorderSizePixel = 0
 	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
 	scroll.CanvasSize = UDim2.fromScale(0, 1)
-	scroll.ScrollBarThickness = 4
-	scroll.ScrollBarImageColor3 = Theme.Colors.Panel
+	scroll.ScrollBarThickness = MenuData.ScrollBarPx
+	scroll.ScrollBarImageColor3 = Theme.Colors.Featured
 	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.None
 	scroll.ZIndex = Theme.Block.Layer.Content + 2
 	scroll.Parent = slide
 	menuScroll = scroll
+	local cue = Builder.blockPlate({ parent = slide, name = "MoreCue", color = Theme.Colors.Featured, rows = MENU_CUE_ROWS, cells = false, zIndex = Theme.Block.Layer.Content + 4 })
+	Builder.label({ parent = cue, name = "Text", text = Builder.text("MENU_MORE"), color = Theme.Colors.Outline, stroke = 0, textSize = Theme.TextSize.Label, size = UDim2.fromScale(0.8, 0.8), position = UDim2.fromScale(0.1, 0.1), zIndex = Builder.blockTop(cue) })
+	cue.Visible = false
+	menuCue = cue
+	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(refreshMenuCue)
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutMenu)
 end
 

@@ -16,6 +16,10 @@ local Menu = {
 	MaxWidth = 0.4, -- of the screen width, at most
 	IconShare = 0.74, -- the icon tile's height, as a fraction of the row's
 	BadgeShare = 0.5, -- a row's red count, as a fraction of the row's height
+	ScrollBarPx = 8, -- the rows' scrollbar: wide enough to see (it was 4 px in the panel colour, invisible)
+	CueHeight = 0.34, -- the "More" cue's height, as a fraction of a row's: shown at the window's foot while rows wait below
+	CueWidth = 0.22, -- and its width, as a fraction of the panel's
+	CueRight = 0.03, -- its gap from the window's right edge, as a fraction of the panel's width
 	Dim = 0.3, -- the outside-tap layer's dim over the world while the drop-down is open (0 clear, 1 black)
 }
 

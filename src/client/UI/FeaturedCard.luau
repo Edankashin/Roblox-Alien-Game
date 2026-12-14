@@ -92,10 +92,13 @@ function FeaturedCard.UnscaledSize(gui: GuiObject): Vector2
 end
 
 -- Places a label's text for the shape it has now: the side card's flavour line wraps to two lines and scales to its box, the strip's is
--- one 14 px line that ends in an ellipsis (a TextScaled label narrower than its text wraps it mid-word).
-local function quietLine(label: TextLabel, oneLine: boolean, left: boolean)
-	label.TextWrapped = not oneLine
+-- one 14 px line that ends in an ellipsis (a TextScaled label narrower than its text wraps it mid-word). `twoLines` (a strip whose
+-- flavour box is tall enough, Panels.Featured.StripCard.TwoLinePx: a desktop window) sets the 14 px text on two lines, so a line
+-- such as "A fuzzy moss ball that hums when it is happy." is not cut to "...hums..."; it still ends in an ellipsis if it needs a third.
+local function quietLine(label: TextLabel, oneLine: boolean, left: boolean, twoLines: boolean?)
+	label.TextWrapped = not oneLine or twoLines == true
 	label.TextScaled = not oneLine
+	label.TextYAlignment = if twoLines == true then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center
 	if oneLine then
 		label.TextSize = Panels.Featured.FactSize
 		label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -161,7 +164,7 @@ local function layout(card: Card)
 		card.name.TextXAlignment = Enum.TextXAlignment.Left
 		setBox(card.tag, col.x + col.w - tagW, c.NameY + (c.NameH - c.TagH) / 2, tagW, c.TagH)
 		setBox(card.flavour, col.x, c.FlavourY, col.w, c.FlavourH)
-		quietLine(card.flavour, true, true)
+		quietLine(card.flavour, true, true, c.FlavourH * h >= c.TwoLinePx)
 		for _, line in ipairs(card.facts) do
 			line.Visible = false -- the strip is for the name, the line and the button
 		end

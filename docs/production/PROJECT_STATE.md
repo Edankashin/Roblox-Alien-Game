@@ -115,15 +115,16 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 
 - Later the same day: new models seen in play on ten species with `Flags.CubeModels` on (facing, size, parts, pictures in the Index and Aliens screens all right; evidence `media/studio/2026-12-14/cube_*.jpg`). QA at iPhone SE and most of iPad done, five layout fixes committed. Real-save test passed on five of six cases and the owner's profile was restored (log). Live profiles are on schema 18.
 
-## Open after 2026-12-14
-- Models: Radish floats up to 0.84 studs over its pad and its halo and pendant showed no motion; effects still hang on the body where the old part is gone (T-RIG-002); no blink on the new models; card pictures are three-quarter views.
-- UI: Menu drop shows 5 of 9 rows on iPad with no scroll cue; the Friends row opens nothing; the Shop "Featured" tab's badge sits on the last letter; "Reduced motion" does not stop the camp and companion bob (by design in code; the label promises more).
-- Not yet seen: Mail, Playtime, Shop, Starter, Storage Bay at iPad size; the desktop flavour line; Flashes and Shake settings by eye; the Index detail tap.
+## Open after 2026-12-14 (round 3 done)
+- Fixed and seen in round 3: Menu drop (all 9 rows on iPad; scroll cue and "More" on a phone), Shop "Featured" badge, desktop Index flavour line (two lines), remaining iPad screens. "Invite friends" raises Roblox's own invite sheet, which Studio does not draw (the call is made; an Output line says so).
+- Radish is not a fault: Radish and Nebulyn hover by design (`data/Effects` Hover) on top of the camp bob; bounds and pivot are right. Camp workers get no rig animation while `Flags.AlienStates` is off, which is why its halo stood still.
+- Still open, small: at iPhone SE the Index flavour line is one truncated line; the compass label "Peddler 27m" touches the "Ship 0%" bar; iPad Shop header text is small; effects re-hang per prop (T-RIG-002); no blink on the new models; "Reduced motion" does not stop the camp and companion bob (owner's call).
+- Not run: the newer-schema refusal against the real store; Flashes and Shake settings by eye.
 - Not possible here: a real phone, two real players, species sounds, the publish.
 
 ## Next ready tasks
-1. Fix the open model and UI items above, then re-look.
-2. Owner: turn `CubeModels` and the five feature flags on for release or not; the remaining approval queue rows; the 13 release questions (question 1 is answered: live is on schema 18); publish.
+1. Owner: turn `CubeModels` and the five feature flags on for release or not; the remaining approval queue rows (AQ-1, 3 to 6, 8 to 14); the release questions in `RELEASE_PLAN.md` (question 1 is answered: live is on schema 18, so the publish is a one-way migration); publish.
+2. The small open items above; T-RIG-002 once the flag decision is made.
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.

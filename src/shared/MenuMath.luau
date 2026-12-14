@@ -74,6 +74,21 @@ function MenuMath.DropTop(top: number, bottom: number, count: number, rowH: numb
 	return math.max(0, math.min(top, bottom - needed))
 end
 
+-- Where the panel's top stands so that ALL `count` rows show whole with no scrolling: level with the Menu button's top (`top`) when
+-- they fit between there and `bottom`, otherwise as far above it as they need; nil when they do not fit even from the screen's top
+-- (a phone: the caller then keeps DropTop's partial window and the scroll cue).
+function MenuMath.FitTop(top: number, bottom: number, count: number, rowH: number, gap: number, pad: number, extra: number): number?
+	local rows = math.max(0, math.floor(count))
+	if rows == 0 then
+		return top
+	end
+	local needed = 2 * pad + rows * rowH + (rows - 1) * gap + extra
+	if bottom - needed < 0 then
+		return nil
+	end
+	return math.min(top, bottom - needed)
+end
+
 -- The panel's width as a fraction of the screen width: a row is `aspect` times as wide as it is tall in pixels, never wider than
 -- `maxFrac` of the screen (a narrow phone in portrait takes the cap).
 function MenuMath.PanelWidth(screenW: number, screenH: number, rowH: number, aspect: number, maxFrac: number): number

@@ -1386,7 +1386,7 @@ local function buildTab(parent: Frame, index: number, category: Shop.Category): 
 		end
 	end)
 	local chip = SHELF.Chip
-	-- The red "!" at the tab's right edge: a square flat block (the aspect keeps it square on any window) in a white ink.
+	-- The red "!" on the tab's top right corner: a square flat block (the aspect keeps it square on any window) in a white ink.
 	local bang = Builder.blockPlate({
 		parent = button,
 		name = "Bang",
@@ -1395,7 +1395,7 @@ local function buildTab(parent: Frame, index: number, category: Shop.Category): 
 		aspect = 1,
 		rows = FLAT_ROWS,
 		cells = false,
-		position = UDim2.fromScale(1, 0.5),
+		position = UDim2.fromScale(chip.BangX, chip.BangY),
 		size = UDim2.fromScale(chip.BangW, chip.Bang),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = 14,
