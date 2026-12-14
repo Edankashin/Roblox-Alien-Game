@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-14",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -75,7 +75,7 @@
     "media/models-v3/overview_export.jpg",
     "docs/production/reviews/2026-12-09_models_independent_3.md"
    ],
-   "next_action": "2026-12-09: review 5 gives 8 pass, 29 fix, 9 redo, mean 69.1 (flat over reviews 3 to 5). Recipe route exhausted for the nine REDO; next is redrawn side and front figures (AQ-7)."
+   "next_action": "2026-12-14: AQ-7 answered (B78): the nine weak models are accepted as they are. Left: the four at the 5,500 cap (T-MODEL-010), uploads of all 46 (B79, tools/voxel/hand/upload_cubes.py), in-game look behind Flags.CubeModels (T-INT-001)."
   },
   {
    "id": "T-MS-004",
@@ -246,7 +246,7 @@
    "depends_on": [
     "T-MODEL-003"
    ],
-   "status": "REVIEW",
+   "status": "VERIFIED",
    "owner": "coordinator",
    "files": [
     "assets/models/"
@@ -254,7 +254,7 @@
    "acceptance": "One new model renders in a Studio place beside the current B46 model at runtime scale with no import warnings.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-09: proven without any upload. export.py writes a Studio payload with parts and pivots; tools/studio/build_export_test.luau builds one MeshPart per part (EditableMesh, shared texture) with the pivot on the rig pivot and the three FX sockets as Attachments. All 46 built in the open place: triangles, bounding size, part list and every pivot equal the export's stats (0 faults, about 0.5 s a model); a part turns about its pivot, the model moves and scales as one. Owed: the look beside a current model at runtime scale (needs a drawn frame), and the real import path (an uploaded mesh), which needs the owner's go-ahead."
+   "next_action": "2026-12-14: real upload path proven (B79). Flapsicle uploaded as a private Model asset (82908009988144), loaded with InsertService in Studio: five MeshParts named as the rig parts, each under a <part>_Node Model, TextureID set by Roblox from the embedded atlas, bounding size 4.455 x 3.0 x 1.818 as stats.json, faces +Z. Evidence in the 2026-12-14 log."
   },
   {
    "id": "T-MODEL-005",
@@ -742,7 +742,7 @@
    "acceptance": "A rejoining player gets exactly one notice and the favourite persists.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Needs a profile that persists (published place or Config.UseDataStoreInStudio); owner-run."
+   "next_action": "2026-12-14: B81 allows one real-save test on the owner's live profile; run with T-SAVE-002."
   },
   {
    "id": "T-QA-012",
@@ -1021,13 +1021,13 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "DEFERRED",
+   "status": "READY",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Clues appear only around legitimately spawned aliens near the player.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Needs a server-state design and owner OK (spawn rules unchanged)."
+   "next_action": "2026-12-14: unblocked (B79). Models go in behind Flags.CubeModels with the staged rows as data/RigsCube (T-INT-001); effects that name old parts fall back to the body. Re-hang per prop once seen on screen."
   },
   {
    "id": "T-RIG-003",
@@ -1406,13 +1406,13 @@
    "depends_on": [
     "T-MODEL-002"
    ],
-   "status": "BLOCKED",
+   "status": "READY",
    "owner": "worker",
    "files": [],
    "acceptance": "At 25 aliens the phone budget holds in /perf.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Waits on face-count budget."
+   "next_action": "2026-12-14: unblocked by B79/B80. Thirty uploaded cube models on screen, frame time against thirty current models; then decide on LOD."
   },
   {
    "id": "T-SEC-001",
@@ -1475,6 +1475,69 @@
     "docs/production/reviews/2026-12-09_client_perf_audit.md"
    ],
    "next_action": "2026-12-09 (night): Aliens screen rebuild measured (135 ms at 160 aliens) and skipped when unchanged (9 to 14 ms); unchanged cards kept on a real change (one added 31 ms, one released 20 ms), look by eye still owed; companion ground rays cached while standing; enclosed ground casts no shadow. 2026-12-09 (later): census taken in Play and ground-cover shadows turned off in data (1,096 fewer casters; Performance note). 2026-12-09: first step done without Studio (the Aliens screen's coincident pushes share one rebuild per frame). Per-frame findings 5 and 7 read and left: one attribute read per active rig (12 at most) and one table lookup per frame are not worth a change. Left, needing the /perf measurement in Studio: update changed cards only; companion ground checks every few frames; Spectacle's per-alien tick beyond cull distance."
+  },
+  {
+   "id": "T-MODEL-010",
+   "title": "Finish Kevin, Levi, Yuki, Radish at the 5,500 cap (B80)",
+   "source": "Decisions B80",
+   "requirement_ids": [
+    "R-MODEL-001"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "worker",
+   "files": [
+    "tools/voxel/hand/geomcheck.py",
+    "tools/voxel/hand/*/recipe.py"
+   ],
+   "acceptance": "Per-alien budget in one table; Levi has a moving tail; Kevin ring at reference thickness; geomcheck passes on all 46; changes kept only by blind vote.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Worker running 2026-12-14; coordinator runs the blind vote, then uploads the four."
+  },
+  {
+   "id": "T-INT-001",
+   "title": "Cube models in the game behind Flags.CubeModels (35 live species; staged rig rows as data/RigsCube)",
+   "source": "Decisions B79; reviews/2026-12-09_rig_import_readiness.md",
+   "requirement_ids": [
+    "R-MODEL-001",
+    "R-RIG-001"
+   ],
+   "priority": "P1",
+   "depends_on": [
+    "T-MODEL-004"
+   ],
+   "status": "IN_PROGRESS",
+   "owner": "worker",
+   "files": [
+    "src/shared/data/Flags.luau",
+    "src/server/Services/Models.luau",
+    "src/shared/data/CubeAssets.luau",
+    "src/shared/data/RigsCube.luau",
+    "tools/voxel/hand/cubedata.py"
+   ],
+   "acceptance": "Flag off: nothing changes (lints and tests untouched). Flag on in Studio: the 35 live species spawn as cube models at the right height, facing and animating by their staged rows, no script error.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Worker running 2026-12-14; coordinator checks in Studio."
+  },
+  {
+   "id": "T-SAVE-002",
+   "title": "Real-save test of the 2026-12-09 save fixes on the owner's live profile (B81)",
+   "source": "Decisions B81; AQ-15",
+   "requirement_ids": [],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator",
+   "files": [
+    "docs/vault/04-roblox-engine/Roblox-Engine.md"
+   ],
+   "acceptance": "Leave and rejoin, a lost lock, a refused newer-schema save and offline pay once, each observed against the live store from Studio on the owner's profile only, profile intact afterwards.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Method: vault note Roblox-Engine, \"Real saves from a local place file\". Take a copy of the profile first."
   }
  ]
 }
