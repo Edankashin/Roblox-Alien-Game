@@ -250,7 +250,7 @@ Panels.Featured = {
 		NameH = 0.46,
 		FlavourY = 0.55,
 		FlavourH = 0.4,
-		TagW = 0.34,
+		TagW = 0.46, -- of the column: "Common" at 14 px is about 50 px and the column is about 140 px on an iPhone SE (it was 0.34, 48 px, and the word spilled)
 		TagH = 0.4,
 	},
 	ButtonScreenH = 0.06, -- a card button's height, of the screen's (Builder.blockButtonRows), so its cells match a footer button's

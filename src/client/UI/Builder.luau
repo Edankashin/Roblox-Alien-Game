@@ -1415,6 +1415,8 @@ function Builder.blockButton(props: ButtonProps, onClick: () -> ()): Frame
 	return container
 end
 
+local MARK_ROOM = 0.24 -- the face's left share kept for a button's mark (the Check)
+
 -- Puts a pixel icon (a data/PixelIcons key) at the left of a block button's face, beside its text, or takes it away when `key` is nil
 -- or has no drawing: the Robux mark on a Robux price (UI richness pass, button colour roles), so an orange button is never orange
 -- alone. The icon is a child of the face, so it sinks with the press.
@@ -1430,13 +1432,24 @@ function Builder.setButtonMark(container: Frame?, key: string?)
 	if old then
 		old:Destroy()
 	end
+	-- The word stands in the room the mark leaves (Studio, iPhone SE, 2026-12-14: the Check lay over the "S" of "Saved" on a 72 px button).
+	local pad = face:FindFirstChild("MarkPad")
+	if key and not pad then
+		local made = Instance.new("UIPadding")
+		made.Name = "MarkPad"
+		made.PaddingLeft = UDim.new(MARK_ROOM, 0)
+		made.Parent = face
+	elseif not key and pad then
+		pad:Destroy()
+	end
 	if key then
+		-- A UIPadding also insets the face's children, so the mark's Scale is worked against the room left of the padding.
 		Builder.pixelIcon({
 			parent = face,
 			name = "Mark",
 			key = key,
-			position = UDim2.fromScale(0, 0.5),
-			size = UDim2.fromScale(0.22, 0.8),
+			position = UDim2.fromScale(-MARK_ROOM / (1 - MARK_ROOM), 0.5),
+			size = UDim2.fromScale(0.22 / (1 - MARK_ROOM), 0.8),
 			anchor = Vector2.new(0, 0.5),
 			zIndex = face.ZIndex + 1,
 		})

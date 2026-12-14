@@ -22,10 +22,10 @@ return {
 		PerPage = 6,
 		Columns = 3,
 		Panel = { W = 0.86, H = 0.8 },
-		Grid = { X = 0.03, Y = 0.2, W = 0.94, H = 0.62 },
+		Grid = { X = 0.05, Y = 0.2, W = 0.9, H = 0.62 }, -- inside the panel's border (Studio, iPhone SE, 2026-12-14: at 0.03 the tiles stood on it)
 		Pager = { Y = 0.86, H = 0.11, W = 0.2 },
 		Close = { X = 0.89, Y = 0.03, W = 0.08, H = 0.12 },
-		Title = { X = 0.03, Y = 0.04, W = 0.8, H = 0.12 },
+		Title = { X = 0.06, Y = 0.04, W = 0.77, H = 0.12 }, -- X clears the panel's border on a phone (it began on it at 0.03)
 		Gap = 0.02,
 	},
 }

@@ -440,7 +440,7 @@ return {
 	MENU_Ranks = "Leaderboard", -- the Menu row that opens the Ranks screen
 	MENU_GLYPH_Ranks = "#",
 	MENU_Playtime = "Playtime",
-	MENU_StarterPack = "Starter Pack", -- the HUD offer button (data/Shop HudOffer); its face is the pixel present
+	MENU_StarterPack = "Starter", -- the HUD offer button (data/Shop HudOffer); its face is the pixel present
 	MENU_GLYPH_StarterPack = "+",
 	MENU_GLYPH_Playtime = ">",
 	MENU_Menu = "Menu", -- the left-edge button that drops the list of screens (Decision B53)
