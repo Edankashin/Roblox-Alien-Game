@@ -1433,23 +1433,41 @@ function Builder.setButtonMark(container: Frame?, key: string?)
 		old:Destroy()
 	end
 	-- The word stands in the room the mark leaves (Studio, iPhone SE, 2026-12-14: the Check lay over the "S" of "Saved" on a 72 px button).
-	local pad = face:FindFirstChild("MarkPad")
-	if key and not pad then
+	-- The face already carries one UIPadding (the Builder's own, left and right in Scale of the width, the label is TextScaled); a second
+	-- UIPadding is ignored, so the room is added to that one (its left, remembered in the "BaseLeft" attribute) and taken off again with the mark.
+	-- Seen on screen 2026-12-14 (round 2): a second "MarkPad" moved nothing, the mark stood 24 px outside the button's left edge.
+	local pad: UIPadding? = face:FindFirstChildOfClass("UIPadding")
+	if not pad and key then
 		local made = Instance.new("UIPadding")
 		made.Name = "MarkPad"
-		made.PaddingLeft = UDim.new(MARK_ROOM, 0)
 		made.Parent = face
-	elseif not key and pad then
-		pad:Destroy()
+		pad = made
+	end
+	if pad then
+		local base = pad:GetAttribute("BaseLeft")
+		if key then
+			if base == nil then
+				base = pad.PaddingLeft.Scale
+				pad:SetAttribute("BaseLeft", base)
+			end
+			pad.PaddingLeft = UDim.new((base :: number) + MARK_ROOM, 0)
+		elseif base ~= nil then
+			pad.PaddingLeft = UDim.new(base :: number, 0)
+			pad:SetAttribute("BaseLeft", nil)
+		end
 	end
 	if key then
-		-- A UIPadding also insets the face's children, so the mark's Scale is worked against the room left of the padding.
+		-- A UIPadding insets the face's children too: the mark's Scale is worked against the room that is left of both paddings, and
+		-- puts the mark at the face's old padding edge, just left of the word.
+		local left = if pad then pad.PaddingLeft.Scale else 0
+		local right = if pad then pad.PaddingRight.Scale else 0
+		local basis = math.max(1 - left - right, 0.1)
 		Builder.pixelIcon({
 			parent = face,
 			name = "Mark",
 			key = key,
-			position = UDim2.fromScale(-MARK_ROOM / (1 - MARK_ROOM), 0.5),
-			size = UDim2.fromScale(0.22 / (1 - MARK_ROOM), 0.8),
+			position = UDim2.fromScale(-MARK_ROOM / basis, 0.5),
+			size = UDim2.fromScale(0.22 / basis, 0.8),
 			anchor = Vector2.new(0, 0.5),
 			zIndex = face.ZIndex + 1,
 		})
