@@ -1,12 +1,12 @@
 {
  "alien": "Levi",
- "triangles": 3992,
- "quads": 1996,
+ "triangles": 4054,
+ "quads": 2027,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 242208,
+ "texels_used": 247008,
  "height_studs": 3.0,
  "cube_studs": 0.05556,
  "size_studs": [
@@ -16,11 +16,19 @@
  ],
  "parts": {
   "Body": {
-   "triangles": 3992,
+   "triangles": 3452,
    "pivot": [
     0.0,
     0.0,
     0.0
+   ]
+  },
+  "tail": {
+   "triangles": 602,
+   "pivot": [
+    -0.0,
+    1.1667,
+    1.9444
    ]
   }
  }

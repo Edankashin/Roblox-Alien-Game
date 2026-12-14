@@ -244,4 +244,43 @@ function ModelInstall.CollisionPlan(collision: PropCollision?, collide: boolean)
 	return { canCollide = true, fidelity = collision }
 end
 
+-- The cube models (data/CubeAssets, behind data/Flags.CubeModels) ------------------------------------------------------
+
+-- The asset id a species loads and whether it is a cube model: its CubeAssets id when the flag is on and the id is positive,
+-- else its ModelAssets id (nil when it has none). The flag off gives every name its old id.
+function ModelInstall.ModelId(cubeOn: boolean, name: string, oldIds: { [string]: number }, cubeIds: { [string]: number }): (number?, boolean)
+	if cubeOn then
+		local cube = cubeIds[name]
+		if cube ~= nil and cube > 0 then
+			return cube, true
+		end
+	end
+	return oldIds[name], false
+end
+
+-- One MeshPart of a loaded cube model: its name and how many ancestors lie between it and the model (a part directly in the
+-- model is depth 1; `Body` in `Body_Node` is depth 2).
+export type CubePart = { name: string, depth: number }
+export type FlattenPlan = { move: { number }, duplicates: { string } }
+
+-- Which parts the installer lifts to be direct children of the model: those deeper than 1. `duplicates` lists names that occur
+-- twice (the rig animator finds parts by name, so a repeat moves together; reported, not fixed).
+function ModelInstall.FlattenPlan(parts: { CubePart }): FlattenPlan
+	local move: { number } = {}
+	local duplicates: { string } = {}
+	local seen: { [string]: boolean } = {}
+	local reported: { [string]: boolean } = {}
+	for index, part in ipairs(parts) do
+		if part.depth > 1 then
+			table.insert(move, index)
+		end
+		if seen[part.name] and not reported[part.name] then
+			reported[part.name] = true
+			table.insert(duplicates, part.name)
+		end
+		seen[part.name] = true
+	end
+	return { move = move, duplicates = duplicates }
+end
+
 return ModelInstall

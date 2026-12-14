@@ -35,7 +35,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
-local Rigs = require(Shared:WaitForChild("data"):WaitForChild("Rigs"))
+local Rigs = require(Shared:WaitForChild("data"):WaitForChild("Rigs")) -- the Budget; rows come through RigSource
+local RigSource = require(Shared:WaitForChild("RigSource"))
 local Effects = require(Shared:WaitForChild("data"):WaitForChild("Effects"))
 local SpectacleData = require(Shared:WaitForChild("data"):WaitForChild("Spectacle"))
 local RigMath = require(Shared:WaitForChild("RigMath"))
@@ -52,6 +53,7 @@ local RigAnimator = {}
 local SHADOWED = "Shadowed" -- the model attribute Models.SetShadow keeps
 local FX_ANCHOR = "FxAnchor" -- SpeciesFx's invisible anchor part: never posed here
 local FACE_GUI = "RigFace"
+local CUBE_MODEL = "CubeModel" -- the attribute Services/Models sets on an installed cube model (a cube model has no face plate: row.face is nil, no blink)
 
 export type Options = {
 	always: boolean?, -- animate whatever the distance or the count cap (a model in a viewport)
@@ -433,7 +435,7 @@ end
 -- cleanup is called. A species with no row, or a model in which no moving part and no face plate is found (an old blockout), gets a
 -- no-op. Attaching the same model again replaces the first.
 function RigAnimator.Attach(model: Model, speciesId: string, opts: Options?): () -> ()
-	local row: Types.RigRow? = Rigs.Species[speciesId]
+	local row: Types.RigRow? = RigSource.Row(speciesId, model:GetAttribute(CUBE_MODEL) == true) -- the cube row only for a model the server marked as a cube one
 	if not row then
 		return noop
 	end

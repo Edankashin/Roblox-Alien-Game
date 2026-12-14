@@ -52,3 +52,5 @@ SPIKES = [
     fin(14, 52, 40, 7, 68, 30), fin(28, 52, 40, 35, 68, 30),
     fin(21, 100, 30, 21, 103, 14, 1.8), fin(21, 98, 20, 21, 103, 10, 1.5),
 ]
+# moving part (decision B80 lifts Levi's cap to 5,500): the tail, cut as a box at the joint; pivot at the bottom (the root). 2,798 cubes.
+PARTS = [{"name": "tail", "front": (0, 42), "right": (74, 103), "rows": (5, 38), "pivot": "bottom"}]

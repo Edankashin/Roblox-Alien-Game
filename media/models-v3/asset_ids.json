@@ -1,0 +1,423 @@
+{
+ "Atlas": {
+  "model": {
+   "assetId": 95700152672819,
+   "file": "media/models-v3/Atlas/export/Atlas.glb",
+   "moderation": "Approved",
+   "sha256": "2ec8825e2fa0d3c24ce2662f22f415007e21e5932a1cc696a67a523bef59c8cc",
+   "uploadedAt": "2026-12-14T19:19:35Z"
+  }
+ },
+ "Bob": {
+  "model": {
+   "assetId": 123272749253057,
+   "file": "media/models-v3/Bob/export/Bob.glb",
+   "moderation": "Approved",
+   "sha256": "0fc9820365e375798de2a7c9f3b67e7d4d38e4b6953964a2c5fa14dddd1c8351",
+   "uploadedAt": "2026-12-14T19:19:45Z"
+  }
+ },
+ "Buzzlebee": {
+  "model": {
+   "assetId": 99476227349799,
+   "file": "media/models-v3/Buzzlebee/export/Buzzlebee.glb",
+   "moderation": "Approved",
+   "sha256": "7c3cfdbf52813187a6cd0b43341111eefaba4409d94c385f083a0af0b4f00663",
+   "uploadedAt": "2026-12-14T19:19:55Z"
+  }
+ },
+ "Capybubble": {
+  "model": {
+   "assetId": 110663280693970,
+   "file": "media/models-v3/Capybubble/export/Capybubble.glb",
+   "moderation": "Approved",
+   "sha256": "92d2fa74d0c2134294727488d10d09d627a99896a2520a1a2a211f18ddd56e55",
+   "uploadedAt": "2026-12-14T19:20:05Z"
+  }
+ },
+ "Chipmole": {
+  "model": {
+   "assetId": 129484091244354,
+   "file": "media/models-v3/Chipmole/export/Chipmole.glb",
+   "moderation": "Approved",
+   "sha256": "a833db776d44af37f011b46d9c2b6d0496884a0391cde95ca555ae904156aa46",
+   "uploadedAt": "2026-12-14T19:20:22Z"
+  }
+ },
+ "Drippo": {
+  "model": {
+   "assetId": 73817021245315,
+   "file": "media/models-v3/Drippo/export/Drippo.glb",
+   "moderation": "Approved",
+   "sha256": "886c3bbdace7bd5da7a1b3274215364f5abb0137127513f93d771649deba69bb",
+   "uploadedAt": "2026-12-14T19:20:39Z"
+  }
+ },
+ "Emberchin": {
+  "model": {
+   "assetId": 111874550818295,
+   "file": "media/models-v3/Emberchin/export/Emberchin.glb",
+   "moderation": "Approved",
+   "sha256": "2626b09749bd72d25528b032a03122cdd95c106ce3a24f7cdb93fe9d9322df9c",
+   "uploadedAt": "2026-12-14T19:20:55Z"
+  }
+ },
+ "Fenripup": {
+  "model": {
+   "assetId": 130950899901287,
+   "file": "media/models-v3/Fenripup/export/Fenripup.glb",
+   "moderation": "Approved",
+   "sha256": "6a8edcda6b08538e9598178960ac5286ed4357038b5873d5d6f9d40a49f454e9",
+   "uploadedAt": "2026-12-14T19:21:06Z"
+  }
+ },
+ "Flapsicle": {
+  "atlas": {
+   "assetId": 95948304287705,
+   "file": "media/models-v3/Flapsicle/export/Flapsicle_atlas.png",
+   "moderation": "Reviewing",
+   "sha256": "c22d2305fdc03bcf39e9127140efae7dcabff1578f22e3ca95454f3156811cae",
+   "uploadedAt": "2026-12-14T19:16:10Z"
+  },
+  "model": {
+   "assetId": 82908009988144,
+   "file": "media/models-v3/Flapsicle/export/Flapsicle.glb",
+   "moderation": "Approved",
+   "sha256": "48d2b964ed672d52d8706facb6630d6883434e267c670e26b5a1eda1fe059005",
+   "uploadedAt": "2026-12-14T19:16:08Z"
+  }
+ },
+ "Flufflet": {
+  "model": {
+   "assetId": 98390634934134,
+   "file": "media/models-v3/Flufflet/export/Flufflet.glb",
+   "moderation": "Approved",
+   "sha256": "6d31ff807c67d9ec9da059a1cb3ba0826c6fe8fb12c9c16e96ebbb159bf31706",
+   "uploadedAt": "2026-12-14T19:21:23Z"
+  }
+ },
+ "Frostfang": {
+  "model": {
+   "assetId": 119566144999351,
+   "file": "media/models-v3/Frostfang/export/Frostfang.glb",
+   "moderation": "Approved",
+   "sha256": "ad0d1de281b1ff323b86bc80a5b7fd9b72cde1fd7715373c6e3e83586c6a2df0",
+   "uploadedAt": "2026-12-14T19:21:28Z"
+  }
+ },
+ "Gaiabloom": {
+  "model": {
+   "assetId": 134151948918466,
+   "file": "media/models-v3/Gaiabloom/export/Gaiabloom.glb",
+   "moderation": "Approved",
+   "sha256": "fa47c56194f20962e1d849dc0be0b4df6fb0ef7de7259a760736a4015c0478e4",
+   "uploadedAt": "2026-12-14T19:21:39Z"
+  }
+ },
+ "Glimmo": {
+  "model": {
+   "assetId": 132488903390410,
+   "file": "media/models-v3/Glimmo/export/Glimmo.glb",
+   "moderation": "Approved",
+   "sha256": "d1b347a6958f24a4ff4212c523115820aaadb0400c3389c117a73f2f62073a70",
+   "uploadedAt": "2026-12-14T19:21:49Z"
+  }
+ },
+ "Gloomoth": {
+  "model": {
+   "assetId": 128924520038306,
+   "file": "media/models-v3/Gloomoth/export/Gloomoth.glb",
+   "moderation": "Approved",
+   "sha256": "3b060521f023b12ccbfcc47203e9e212fb1a22a9570f4e44d863ac84d9a4a03a",
+   "uploadedAt": "2026-12-14T19:21:59Z"
+  }
+ },
+ "Kenshi": {
+  "model": {
+   "assetId": 110920273498948,
+   "file": "media/models-v3/Kenshi/export/Kenshi.glb",
+   "moderation": "Approved",
+   "sha256": "1d909bd3db70e723f3e883e456234761e19db440ca8b039cc4ea27261eb052ec",
+   "uploadedAt": "2026-12-14T19:22:09Z"
+  }
+ },
+ "Kettlepuff": {
+  "model": {
+   "assetId": 86681996912628,
+   "file": "media/models-v3/Kettlepuff/export/Kettlepuff.glb",
+   "moderation": "Approved",
+   "sha256": "6eea6c76b5412b9a47874ae6daf4eb6bba033668e5618e4862503cb5d6c76d40",
+   "uploadedAt": "2026-12-14T19:22:42Z"
+  }
+ },
+ "Kevin": {
+  "model": {
+   "assetId": 103408439619601,
+   "file": "media/models-v3/Kevin/export/Kevin.glb",
+   "moderation": "Approved",
+   "sha256": "89ae251e26e9492debd7164be7492ffabb6c008362b18d32b95f30dc5377ffbb",
+   "uploadedAt": "2026-12-14T19:28:22Z"
+  }
+ },
+ "Lanternewt": {
+  "model": {
+   "assetId": 126285648324712,
+   "file": "media/models-v3/Lanternewt/export/Lanternewt.glb",
+   "moderation": "Approved",
+   "sha256": "059380d23ac3f4a646e932ce2151c895829803353b10fb8fe2d5244f95e64aff",
+   "uploadedAt": "2026-12-14T19:23:07Z"
+  }
+ },
+ "Levi": {
+  "model": {
+   "assetId": 91429243448725,
+   "file": "media/models-v3/Levi/export/Levi.glb",
+   "moderation": "Approved",
+   "sha256": "4749ff99d653442a6916a84621748fa2708ac8b40ad98b6e119da084909e39d7",
+   "uploadedAt": "2026-12-14T19:28:39Z"
+  }
+ },
+ "Moop": {
+  "model": {
+   "assetId": 101856001183070,
+   "file": "media/models-v3/Moop/export/Moop.glb",
+   "moderation": "Approved",
+   "sha256": "3a579c68f1d5546399bed7303d7de767297c482c098b25cba19f12b2e2920857",
+   "uploadedAt": "2026-12-14T19:23:13Z"
+  }
+ },
+ "Nebulyn": {
+  "model": {
+   "assetId": 134613969243252,
+   "file": "media/models-v3/Nebulyn/export/Nebulyn.glb",
+   "moderation": "Approved",
+   "sha256": "338bd0ec25a55565aaa55c84aba3d83270a7b8b86be12f833e48c35e5c12bf4b",
+   "uploadedAt": "2026-12-14T19:23:29Z"
+  }
+ },
+ "Nobody": {
+  "model": {
+   "assetId": 76527375388870,
+   "file": "media/models-v3/Nobody/export/Nobody.glb",
+   "moderation": "Approved",
+   "sha256": "8d1bc52b45dadc6608ffd68a493e702f88ed674b7360fed5c99a2644407714ca",
+   "uploadedAt": "2026-12-14T19:23:40Z"
+  }
+ },
+ "Opal": {
+  "model": {
+   "assetId": 96158121425037,
+   "file": "media/models-v3/Opal/export/Opal.glb",
+   "moderation": "Approved",
+   "sha256": "47cbd32ad760c58f3f949579e6d2adb5cff9beac1e369da26fab15e221c58736",
+   "uploadedAt": "2026-12-14T19:23:45Z"
+  }
+ },
+ "Otis": {
+  "model": {
+   "assetId": 115230874769317,
+   "file": "media/models-v3/Otis/export/Otis.glb",
+   "moderation": "Approved",
+   "sha256": "1fe96c0fb5759e2af4c6608b4e74e7e7ef9a4d821b243c6b11662fc23e465313",
+   "uploadedAt": "2026-12-14T19:23:55Z"
+  }
+ },
+ "Panpipe": {
+  "model": {
+   "assetId": 129470005778062,
+   "file": "media/models-v3/Panpipe/export/Panpipe.glb",
+   "moderation": "Approved",
+   "sha256": "8e7ec6e6bd018bf4208f170479a7f966768f286d95cc48e88a1deb2a93ad0f59",
+   "uploadedAt": "2026-12-14T19:24:05Z"
+  }
+ },
+ "Pebblet": {
+  "model": {
+   "assetId": 117015784257677,
+   "file": "media/models-v3/Pebblet/export/Pebblet.glb",
+   "moderation": "Approved",
+   "sha256": "73b815370075cf5b8b18cb8c54605f5c476b64c95d64c70a32dbc2e9e5c1c1eb",
+   "uploadedAt": "2026-12-14T19:24:16Z"
+  }
+ },
+ "Pengoo": {
+  "model": {
+   "assetId": 113847147392537,
+   "file": "media/models-v3/Pengoo/export/Pengoo.glb",
+   "moderation": "Approved",
+   "sha256": "66a7f987baf61d9af161e232f593ea5c201ef42413cd7a013c88f899e96e2fef",
+   "uploadedAt": "2026-12-14T19:24:26Z"
+  }
+ },
+ "Puffpuff": {
+  "model": {
+   "assetId": 83403898325661,
+   "file": "media/models-v3/Puffpuff/export/Puffpuff.glb",
+   "moderation": "Approved",
+   "sha256": "561aaeeda6287bf33176d3d04039e58027daefc7fcebd86e5b72dd100645b53c",
+   "uploadedAt": "2026-12-14T19:24:36Z"
+  }
+ },
+ "Radish": {
+  "model": {
+   "assetId": 126783942182955,
+   "file": "media/models-v3/Radish/export/Radish.glb",
+   "moderation": "Approved",
+   "sha256": "ccb196ad26678ea3584ee1241bbf0ec846d083fe797c89b67e5185ac1b39684a",
+   "uploadedAt": "2026-12-14T19:28:56Z"
+  }
+ },
+ "Reindazzle": {
+  "model": {
+   "assetId": 112122441625484,
+   "file": "media/models-v3/Reindazzle/export/Reindazzle.glb",
+   "moderation": "Approved",
+   "sha256": "9861c205517a23d08b95c549e8279f57bc3ae8792cb3d2c064bd34d84b5c4a53",
+   "uploadedAt": "2026-12-14T19:24:53Z"
+  }
+ },
+ "Rocklobber": {
+  "model": {
+   "assetId": 85012357199118,
+   "file": "media/models-v3/Rocklobber/export/Rocklobber.glb",
+   "moderation": "Approved",
+   "sha256": "d4fa333daba94b0aac595ede43c1e85a604cd77b29ecdb7058704e68e1350bd3",
+   "uploadedAt": "2026-12-14T19:25:10Z"
+  }
+ },
+ "Shellberg": {
+  "model": {
+   "assetId": 127373032064736,
+   "file": "media/models-v3/Shellberg/export/Shellberg.glb",
+   "moderation": "Approved",
+   "sha256": "f6a74a7af53aeac3e6ae6b5e0414ab89c158c383af9faa94af14af76640467a3",
+   "uploadedAt": "2026-12-14T19:25:43Z"
+  }
+ },
+ "Shimmerlynx": {
+  "model": {
+   "assetId": 78206783534478,
+   "file": "media/models-v3/Shimmerlynx/export/Shimmerlynx.glb",
+   "moderation": "Approved",
+   "sha256": "b43b49d07f305c4990d68547aef389e932cf8dfff20b45a5e55919acc5e6055a",
+   "uploadedAt": "2026-12-14T19:26:00Z"
+  }
+ },
+ "Skaddle": {
+  "model": {
+   "assetId": 108210321021664,
+   "file": "media/models-v3/Skaddle/export/Skaddle.glb",
+   "moderation": "Approved",
+   "sha256": "9a4cac5181b7b2fb250e5e8c11a353b1e1a22e33de8b0fef5a5085bed2cc3fd3",
+   "uploadedAt": "2026-12-14T19:26:05Z"
+  }
+ },
+ "Snailbyte": {
+  "model": {
+   "assetId": 86787810467213,
+   "file": "media/models-v3/Snailbyte/export/Snailbyte.glb",
+   "moderation": "Approved",
+   "sha256": "9056eee65d653903de02227cdfd3a37264aaa98313f8905c4b05b5bcc27284cf",
+   "uploadedAt": "2026-12-14T19:26:16Z"
+  }
+ },
+ "Snowbun": {
+  "model": {
+   "assetId": 93390509021896,
+   "file": "media/models-v3/Snowbun/export/Snowbun.glb",
+   "moderation": "Approved",
+   "sha256": "2b8221c99fec18c6ad461682966a4ae955b0726af3c4131064bc99dcc72d8adc",
+   "uploadedAt": "2026-12-14T19:26:26Z"
+  }
+ },
+ "Sol": {
+  "model": {
+   "assetId": 105605377373570,
+   "file": "media/models-v3/Sol/export/Sol.glb",
+   "moderation": "Approved",
+   "sha256": "85e0d043c7cdb74efa63520b26852951b81a8c24aa170b41a761795037b572da",
+   "uploadedAt": "2026-12-14T19:26:36Z"
+  }
+ },
+ "Sora": {
+  "model": {
+   "assetId": 121406821486273,
+   "file": "media/models-v3/Sora/export/Sora.glb",
+   "moderation": "Approved",
+   "sha256": "00bb64c82631a894e63cda4a78f64ac7c79a467324c0c449118a3086b0787ade",
+   "uploadedAt": "2026-12-14T19:26:46Z"
+  }
+ },
+ "Sparkfox": {
+  "model": {
+   "assetId": 72033293688644,
+   "file": "media/models-v3/Sparkfox/export/Sparkfox.glb",
+   "moderation": "Approved",
+   "sha256": "39ac65da9bc77cd68ce366cba89d7e199244dab356f20d81cc8162ef0eea9c74",
+   "uploadedAt": "2026-12-14T19:26:56Z"
+  }
+ },
+ "Spookum": {
+  "model": {
+   "assetId": 114071956949440,
+   "file": "media/models-v3/Spookum/export/Spookum.glb",
+   "moderation": "Approved",
+   "sha256": "40ee8fd116728786f73e048f590c552c6399ebbeaabdcea4748d29e1e47aabad",
+   "uploadedAt": "2026-12-14T19:27:13Z"
+  }
+ },
+ "Thunderhog": {
+  "model": {
+   "assetId": 132144213255752,
+   "file": "media/models-v3/Thunderhog/export/Thunderhog.glb",
+   "moderation": "Approved",
+   "sha256": "68f1a417891a490de2702e7ee014c2ee256bed2dee62dfd04cb0596ff0a5ecc8",
+   "uploadedAt": "2026-12-14T19:27:30Z"
+  }
+ },
+ "Toastoad": {
+  "model": {
+   "assetId": 97514516208701,
+   "file": "media/models-v3/Toastoad/export/Toastoad.glb",
+   "moderation": "Approved",
+   "sha256": "2993eb4e4edac13d067bb071b74c719b462cef4d0c1ee273b830c820e76815e7",
+   "uploadedAt": "2026-12-14T19:27:47Z"
+  }
+ },
+ "Twiglet": {
+  "model": {
+   "assetId": 74781813090431,
+   "file": "media/models-v3/Twiglet/export/Twiglet.glb",
+   "moderation": "Approved",
+   "sha256": "dfadf6c0b25b92c31241d4647347fdc643a22e43c476c149d67c3e246c001b1e",
+   "uploadedAt": "2026-12-14T19:27:52Z"
+  }
+ },
+ "Wisplet": {
+  "model": {
+   "assetId": 119869365425493,
+   "file": "media/models-v3/Wisplet/export/Wisplet.glb",
+   "moderation": "Approved",
+   "sha256": "209fbc87a505a2bcaad0b0a3dae8b840e72d94c6d571ae8ffea0656c6814eaa7",
+   "uploadedAt": "2026-12-14T19:28:02Z"
+  }
+ },
+ "Yuki": {
+  "model": {
+   "assetId": 73062440814562,
+   "file": "media/models-v3/Yuki/export/Yuki.glb",
+   "moderation": "Approved",
+   "sha256": "6424a4b659726f2bbaa7669478ac4c4bae79db669b9771d7a94bb0a9c21302a8",
+   "uploadedAt": "2026-12-14T19:29:06Z"
+  }
+ },
+ "Zapfinch": {
+  "model": {
+   "assetId": 110898542274739,
+   "file": "media/models-v3/Zapfinch/export/Zapfinch.glb",
+   "moderation": "Approved",
+   "sha256": "9c0003ddfcd7c6b1e1c2852945d934d693b7c5a5dbbb529280e53d30c186ffa7",
+   "uploadedAt": "2026-12-14T19:28:13Z"
+  }
+ }
+}

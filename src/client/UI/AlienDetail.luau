@@ -16,7 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
-local Rigs = require(Shared:WaitForChild("data"):WaitForChild("Rigs"))
+local RigSource = require(Shared:WaitForChild("RigSource"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local Collection = require(Shared:WaitForChild("data"):WaitForChild("Collection"))
@@ -82,7 +82,7 @@ local function applyAngle()
 end
 
 local function hasSignature(id: string): boolean
-	local row = Rigs.Species[id]
+	local row = RigSource.Row(id)
 	return row ~= nil and row.flourish ~= nil
 end
 

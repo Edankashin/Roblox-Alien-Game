@@ -1,0 +1,95 @@
+--!strict
+local Shared = game:GetService("ReplicatedStorage").Shared
+local ModelInstall = require(Shared.ModelInstall)
+local RigSource = require(Shared.RigSource)
+local Rigs = require(Shared.data.Rigs)
+local RigsCube = require(Shared.data.RigsCube)
+local CubeAssets = require(Shared.data.CubeAssets)
+local ModelAssets = require(Shared.data.ModelAssets)
+local Species = require(Shared.data.Species)
+
+local OLD_ID, CUBE_ID = 11, 22
+local oldIds = { A = OLD_ID, B = OLD_ID }
+local cubeIds = { A = CUBE_ID, B = 0 }
+local oldRows = { A = { height = 1 }, B = { height = 2 } } :: any
+local cubeRows = { A = { height = 3 }, B = { height = 4 } } :: any
+
+describe("ModelInstall.ModelId (the cube switch)", function()
+	it("flag off: every name keeps its old id", function()
+		for name in pairs(oldIds) do
+			local id, isCube = ModelInstall.ModelId(false, name, oldIds, cubeIds)
+			expect(id).toEqual(OLD_ID)
+			expect(isCube).toEqual(false)
+		end
+	end)
+	it("flag on: the cube id where there is a positive one, else the old id", function()
+		local idA, cubeA = ModelInstall.ModelId(true, "A", oldIds, cubeIds)
+		expect(idA).toEqual(CUBE_ID)
+		expect(cubeA).toEqual(true)
+		local idB, cubeB = ModelInstall.ModelId(true, "B", oldIds, cubeIds)
+		expect(idB).toEqual(OLD_ID)
+		expect(cubeB).toEqual(false)
+	end)
+	it("a name the cube table lacks keeps the old id", function()
+		local id, isCube = ModelInstall.ModelId(true, "C", { C = OLD_ID }, cubeIds)
+		expect(id).toEqual(OLD_ID)
+		expect(isCube).toEqual(false)
+	end)
+end)
+
+describe("ModelInstall.FlattenPlan", function()
+	it("moves only the parts below a wrapper", function()
+		local plan = ModelInstall.FlattenPlan({ { name = "Body", depth = 2 }, { name = "earR", depth = 2 }, { name = "x", depth = 1 } })
+		expect(#plan.move).toEqual(2)
+		expect(plan.move[1]).toEqual(1)
+		expect(plan.move[2]).toEqual(2)
+		expect(#plan.duplicates).toEqual(0)
+	end)
+	it("reports a repeated name once", function()
+		local plan = ModelInstall.FlattenPlan({ { name = "Body", depth = 2 }, { name = "Body", depth = 2 }, { name = "Body", depth = 2 } })
+		expect(#plan.duplicates).toEqual(1)
+		expect(plan.duplicates[1]).toEqual("Body")
+	end)
+end)
+
+describe("RigSource.Pick", function()
+	it("flag off: the old row for every species", function()
+		expect(RigSource.Pick(false, "A", cubeIds, oldRows, cubeRows, true).height).toEqual(1)
+		expect(RigSource.Pick(false, "B", cubeIds, oldRows, cubeRows, nil).height).toEqual(2)
+	end)
+	it("flag on: the cube row for a species with a cube id, the old one otherwise", function()
+		expect(RigSource.Pick(true, "A", cubeIds, oldRows, cubeRows, nil).height).toEqual(3)
+		expect(RigSource.Pick(true, "B", cubeIds, oldRows, cubeRows, nil).height).toEqual(2)
+	end)
+	it("flag on but the model on screen is an old one: the old row", function()
+		expect(RigSource.Pick(true, "A", cubeIds, oldRows, cubeRows, false).height).toEqual(1)
+	end)
+	it("a species with no row anywhere has none", function()
+		expect(RigSource.Pick(true, "Z", cubeIds, oldRows, cubeRows, true)).toEqual(nil)
+	end)
+end)
+
+describe("the shipped data", function()
+	it("the flag is off, so Row is the old table's row", function()
+		for id, row in pairs(Rigs.Species) do
+			expect(RigSource.Row(id, true)).toEqual(row)
+		end
+	end)
+	it("every cube asset is a live species with a positive id and a cube rig row", function()
+		local live = {}
+		for _, def in ipairs(Species.List) do
+			live[def.id] = true
+		end
+		for id, asset in pairs(CubeAssets.AssetIds) do
+			expect(live[id]).toEqual(true)
+			expect(asset > 0).toEqual(true)
+			expect(RigsCube.Species[id] ~= nil).toEqual(true)
+			expect(ModelAssets.AssetIds[id] ~= nil).toEqual(true)
+		end
+	end)
+	it("the model Moop is keyed by its species id", function()
+		expect(RigsCube.Species.Moop).toEqual(nil)
+		expect(RigsCube.Species.Mossbop ~= nil).toEqual(true)
+	end)
+end)
+return true

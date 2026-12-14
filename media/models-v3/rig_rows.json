@@ -1725,7 +1725,7 @@
  },
  "Kevin": {
   "height": 3.0,
-  "triangles": 3816,
+  "triangles": 5344,
   "parts": [
    {
     "name": "ring",
@@ -1734,7 +1734,7 @@
      1.5,
      0.0
     ],
-    "triangles": 892,
+    "triangles": 2420,
     "clips": [
      {
       "kind": "wag",
@@ -1758,19 +1758,19 @@
   "old_names_without_part": [],
   "sockets": {
    "FX_Root": [
-    0.147,
+    0.047,
     0.0,
-    -0.376
+    -0.058
    ],
    "FX_Capture": [
-    0.051,
-    1.55,
-    -0.062
+    0.047,
+    1.547,
+    -0.058
    ],
    "FX_Work": [
-    0.051,
-    1.293,
-    -1.552
+    0.047,
+    1.21,
+    -1.452
    ]
   },
   "target_height": 3.44,
@@ -1910,20 +1910,40 @@
  },
  "Levi": {
   "height": 3.0,
-  "triangles": 3992,
-  "parts": [],
+  "triangles": 4054,
+  "parts": [
+   {
+    "name": "tail",
+    "pivot": [
+     -0.0,
+     1.1667,
+     1.9444
+    ],
+    "triangles": 602,
+    "clips": [
+     {
+      "kind": "wag",
+      "amp": 14,
+      "period": 2.4,
+      "phase": 0,
+      "axis": "y"
+     }
+    ],
+    "clips_from": "default"
+   }
+  ],
   "face": false,
   "old_names_without_part": [],
   "sockets": {
    "FX_Root": [
-    -0.0,
+    -0.028,
     0.0,
-    0.667
+    -0.45
    ],
    "FX_Capture": [
     -0.028,
-    1.204,
-    -0.234
+    1.124,
+    -0.45
    ],
    "FX_Work": [
     -0.028,

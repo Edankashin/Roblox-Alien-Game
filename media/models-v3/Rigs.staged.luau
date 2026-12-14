@@ -284,6 +284,7 @@ local species: { [string]: Types.RigRow } = {
 	Levi = {
 		height = 3,
 		parts = {
+			{ name = "tail", pivot = { 0, 1.1667, 1.9444 }, clips = { { kind = "wag", amp = 14, period = 2.4, phase = 0, axis = "y" } } },
 		},
 		root = { { kind = "bob", amp = 0.05, period = 2, phase = 0, axis = "y" } },
 		flourish = {

@@ -33,6 +33,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.data.Config)
 local ModelAssets = require(Shared.data.ModelAssets)
+local CubeAssets = require(Shared.data.CubeAssets)
+local Flags = require(Shared.data.Flags)
 local ModelInstall = require(Shared.ModelInstall)
 local Textures = require(Shared.data.Textures)
 local Types = require(Shared.types.Types)
@@ -48,6 +50,7 @@ export type Status = {
 }
 
 local POLL_SECONDS = 0.1 -- how often Init checks whether the loads have finished
+local CUBE_MODEL = "CubeModel" -- the attribute an installed cube model carries (read by Shared/RigSource users)
 local FAILED_NAMES_SHOWN = 10 -- the boot warning names this many failed models
 
 -- The generated tables, typed as maps (their literal types list every key).
@@ -202,6 +205,38 @@ local function applyMaterials(model: Model, name: string, rows: { { string | num
 	return coloured
 end
 
+-- A cube model (data/Flags.CubeModels): LoadAsset gives Model > <part>_Node Models > one MeshPart named as the rig part. The
+-- MeshParts become direct children of the model (ModelInstall.FlattenPlan; their world position is kept) and the emptied wrapper
+-- Models go. The parts keep the textures Roblox set from the GLB's atlas: no Materials colouring, no SurfaceAppearance.
+local function flattenCube(model: Model, name: string)
+	local parts: { MeshPart } = {}
+	local entries: { ModelInstall.CubePart } = {}
+	for _, descendant in ipairs(model:GetDescendants()) do
+		if descendant:IsA("MeshPart") then
+			local depth = 0
+			local node: Instance? = descendant
+			while node and node ~= model do
+				depth += 1
+				node = node.Parent
+			end
+			table.insert(parts, descendant)
+			table.insert(entries, { name = descendant.Name, depth = depth })
+		end
+	end
+	local plan = ModelInstall.FlattenPlan(entries)
+	for _, index in ipairs(plan.move) do
+		parts[index].Parent = model
+	end
+	for _, child in ipairs(model:GetChildren()) do
+		if not child:IsA("BasePart") then
+			child:Destroy()
+		end
+	end
+	if #plan.duplicates > 0 then
+		warn(("[%s] Models: cube model %s repeats the part names %s"):format(Config.WorkingTitle, name, table.concat(plan.duplicates, ", ")))
+	end
+end
+
 local function normalise(model: Model, isProp: boolean, hasMaterials: boolean)
 	for _, descendant in ipairs(model:GetDescendants()) do
 		if descendant:IsA("BasePart") then
@@ -224,7 +259,10 @@ local function load(name: string): string?
 	if not models or not props then
 		return "the model folders are missing"
 	end
-	local id = assetIds[name]
+	local id, isCube = ModelInstall.ModelId(Flags.CubeModels, name, assetIds, CubeAssets.AssetIds :: { [string]: number })
+	if not id then
+		return "no asset id"
+	end
 	local ok, loaded = pcall(function(): Instance
 		return InsertService:LoadAsset(id)
 	end)
@@ -244,8 +282,15 @@ local function load(name: string): string?
 	if container ~= model then
 		container:Destroy()
 	end
-	local rows = materialRows[name]
-	if rows then
+	local rows = if isCube then nil else materialRows[name]
+	if isCube then
+		flattenCube(model, name)
+		local scale = (CubeAssets.Scale :: { [string]: number })[name]
+		if scale then
+			model:ScaleTo(scale) -- built at one height, shown at the species' own (data/CubeAssets.Scale)
+		end
+		model:SetAttribute(CUBE_MODEL, true) -- World.RigAnimator reads the cube rig row only for a model carrying this
+	elseif rows then
 		applyMaterials(model, name, rows)
 	end
 	if ModelAssets.Normalise then
@@ -403,7 +448,9 @@ function Models.Init()
 	for _, name in ipairs(names) do
 		local target = if propNames[name] == true then props else models
 		local existing = target:FindFirstChild(name)
-		if existing and existing:IsA("Model") then
+		local _, wantsCube = ModelInstall.ModelId(Flags.CubeModels, name, assetIds, CubeAssets.AssetIds :: { [string]: number })
+		-- a model already in the folder stays, except an old one where the cube one is wanted (a hand-installed Studio model)
+		if existing and existing:IsA("Model") and (not wantsCube or existing:GetAttribute(CUBE_MODEL) == true) then
 			presentCount += 1
 		else
 			table.insert(toLoad, name)

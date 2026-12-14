@@ -169,6 +169,12 @@ def check_bounds(parts, st):
     return not bad, ", ".join(bad), {"height": h, "min_y": lo[1], "x_offset_pct": cxo, "z_offset_pct": czo}
 
 
+# Triangle budget per alien. Decision B80 (owner, 2026-12-14, AQ-2): 4,000 for every alien except these four, which may use up to 5,500
+# so Kevin's full ring, Levi's tail part and the cut parts of Yuki and Radish fit.
+TRI_CAP = 4000
+TRI_CAP_OVERRIDE = {"Kevin": 5500, "Levi": 5500, "Yuki": 5500, "Radish": 5500}
+
+
 def check_alien(name):
     d = os.path.join(ROOT, name, "export")
     st = json.load(open(os.path.join(d, "stats.json")))
@@ -182,7 +188,8 @@ def check_alien(name):
     res["uvs"] = check_uvs(parts, st["atlas"][0])
     res["bounds"] = check_bounds(parts, st)
     bad = []
-    if tris > 4000:
+    cap = TRI_CAP_OVERRIDE.get(name, TRI_CAP)
+    if tris > cap:
         bad.append("%d triangles" % tris)
     if max(st["atlas"]) > 1024:
         bad.append("atlas %s" % st["atlas"])
