@@ -713,7 +713,7 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "VERIFIED",
    "owner": "coordinator",
    "files": [
     "docs/TESTING.md",
@@ -722,7 +722,7 @@
    "acceptance": "With /dupes and /complete in one session the reveal plays first then the celebration, neither lost.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-09: by script with the flag on: the celebration plays alone (up 4.2 s) and does not start while a grant reveal is up (30 s watched). Owed: tap the reveal shut and see the celebration (or, after 20 s, its toast). /dupes opens no reveal; use SetStarterChoice then /buy StarterPack, or a real catch, then /celebrate."
+   "next_action": "2026-12-14: seen at iPhone SE: reveal up, /celebrate queued, celebration 0.2 s after the reveal was tapped shut."
   },
   {
    "id": "T-QA-011",
@@ -774,7 +774,7 @@
    ],
    "priority": "P3",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "VERIFIED",
    "owner": "worker",
    "files": [
     "src/client/UI/AlienDetail.luau"
@@ -782,7 +782,7 @@
    "acceptance": "Viewport background matches the Index plinth in a screenshot.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-09: code done. The detail view's plinth was already the Index's block but never took the tier colour, so it stayed Common grey; it now gets the tier's lighter tone and ink on every species shown, as FeaturedCard.Fill does. Analysis clean. Left: the screenshot beside the Index card in Studio (flag AlienDetail on)."
+   "next_action": "2026-12-14: Rare plinth is blue in the detail view at iPhone SE (media/studio/2026-12-14/se_detail_rare_plinth.jpg)."
   },
   {
    "id": "T-QA-014",
@@ -1485,7 +1485,7 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "tools/voxel/hand/geomcheck.py",
@@ -1494,7 +1494,7 @@
    "acceptance": "Per-alien budget in one table; Levi has a moving tail; Kevin ring at reference thickness; geomcheck passes on all 46; changes kept only by blind vote.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Worker running 2026-12-14; coordinator runs the blind vote, then uploads the four."
+   "next_action": "2026-12-14: Kevin ring thickened (5,344), Levi tail a moving part (4,054), both uploaded; coordinator's look only, no blind vote. Yuki and Radish unchanged (no recorded fuller version)."
   },
   {
    "id": "T-INT-001",
@@ -1508,7 +1508,7 @@
    "depends_on": [
     "T-MODEL-004"
    ],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "worker",
    "files": [
     "src/shared/data/Flags.luau",
@@ -1520,7 +1520,7 @@
    "acceptance": "Flag off: nothing changes (lints and tests untouched). Flag on in Studio: the 35 live species spawn as cube models at the right height, facing and animating by their staged rows, no script error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Worker running 2026-12-14; coordinator checks in Studio."
+   "next_action": "2026-12-14: built, check.sh passes; in Play 35 of 35 load at the right height and parts move. Owed: the look in play (QA round 2), effects re-hang (T-RIG-002), owner's decision to turn the flag on for release."
   },
   {
    "id": "T-SAVE-002",
