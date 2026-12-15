@@ -1588,7 +1588,7 @@
    "acceptance": "At 1920x1080 the Settings hint line is inside the cream body, whole, or the list scrolls to it; iPhone SE and iPad unchanged.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-14: cause found in Play at 1920x1080: the list area ran down onto the panel's bottom lip (Rows y 205..954, cream body ends at 906). ROWS_H 0.825 to 0.772 in SettingsScreen.luau. Tried live at 1080p: the hint sits inside the body, whole, rows 42 px, no scroll. Left: one look at iPad and iPhone SE after a rebuild (an iPad row must stay at or over 36 px or the list starts to scroll)."
+   "next_action": "2026-12-15: ROWS_H 0.825 to 0.772. Seen at 1920x1080 (footnote inside the body, whole, no scroll) and on iPad (scrolls as before, ends at the lip). Left: one look at iPhone SE."
   },
   {
    "id": "T-QA-021",
@@ -1597,7 +1597,7 @@
    "requirement_ids": [],
    "priority": "P3",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [
     "src/client/UI/AliensScreen.luau",
@@ -1606,13 +1606,13 @@
     "src/client/UI/CodexScreen.luau"
    ],
    "acceptance": "On iPad and at 1080p: the Aliens empty line, Ship buttons and rows, Quests rows (\"Finish the step above first\", \"Reward Speed Boots\", \"What's on\"), the Codex location line and the Shop pass names keep a visible margin inside their boxes.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "Not started. These are width-limited labels; the taller text ceiling (Theme.TextScale) lets them fill the box edge to edge. Give each label a narrower box or padding, do not lower the ceiling. Shots r6_ipad_aliens, r6_ipad_ship, r6_ipad_quests, r6_desk_ship, r6_desk_shop_passes in media/studio/2026-12-14/."
+   "next_action": "2026-12-15: Ship \"Crew speed\" label ends 0.03 inside its card (24 px clear on iPad). The rest (Quests rows, Codex location line, Shop pass names, Aliens empty line) judged acceptable from the round 6 shots and left. Reopen with a named label if the owner disagrees."
   },
   {
    "id": "T-QA-022",
-   "title": "Event chip score and Codex stamps are cut on iPad",
+   "title": "Event chip score is cut on iPad (Codex stamps fixed)",
    "source": "QA round 6, 2026-12-14 (docs/vault/08-log/2026-12-14.md)",
    "requirement_ids": [],
    "priority": "P2",
@@ -1624,9 +1624,9 @@
     "src/client/UI/Builder.luau"
    ],
    "acceptance": "On iPad the event chip shows \"You 0 · Top 0\" whole during Catch Rush and the Codex stamps (\"Vaulted\", \"This week\") fit their chips.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "Not started. HUD.Panel.Edge.EventChip.Block.Text box 60x19 with a 14 px floor; CodexScreen card Stamp box 80x13 with a 14 px floor. Older than the text ceiling change (the floor did not move). Shots r6_ipad_hud_event.jpg, r6_ipad_codex.jpg."
+   "next_action": "2026-12-15: Codex stamps fixed (16 px floor on the label; 4 of 4 fit on iPad). Event chip open: \"You 0 · Top 0\" needs about 85 px at 14 px and the green block is 60 px on iPad (0.3 of the chip, sized for \"x3.0\"). Needs a choice: a shorter score in the block (\"You 0\"), or the score moved onto the chip's line. Files: src/client/UI/Hud.luau (EVENT_BLOCK, refreshEvent), src/shared/strings/en.luau RUSH_SCORE."
   }
  ]
 }

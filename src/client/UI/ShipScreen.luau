@@ -281,7 +281,7 @@ local function buildRow(parent: GuiObject, index: number): Row
 		text = "",
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(0.6, 0.03),
-		size = UDim2.fromScale(0.39, 0.24),
+		size = UDim2.fromScale(0.37, 0.24), -- ends 0.03 inside the card's edge (0.39 touched it once text grew on big screens)
 		xAlign = Enum.TextXAlignment.Right,
 		zIndex = Builder.blockTop(card),
 	})

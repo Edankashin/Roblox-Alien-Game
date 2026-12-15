@@ -592,6 +592,10 @@ local function buildCell(parent: ScrollingFrame, index: number): Cell
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = STAMP_Z,
 	})
+	-- The 14 px floor needs a box at least that tall: an iPad's smaller cards gave the stamp 13 px and cut the word (round 6).
+	local stampFloor = Instance.new("UISizeConstraint")
+	stampFloor.MinSize = Vector2.new(0, Theme.TextSize.Min + 2)
+	stampFloor.Parent = stamp
 	stamp.Visible = false
 
 	-- An event alien's mark: a small purple flat block where the stamp would stand.
