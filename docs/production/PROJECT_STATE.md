@@ -1,6 +1,6 @@
 # Project state
 
-Last update: 2026-12-14, coordinator session on the Mac, owner present. Branch `claude/alien-system-research`. Target from the owner: everything finished by Sunday 2026-12-20.
+Last update: 2026-12-14 night, coordinator session on the Mac. Branch `claude/alien-system-research`. Target from the owner: everything finished by Sunday 2026-12-20.
 
 ## Milestone
 V4 Milestone B is built behind flags (state machine, effects, comfort settings, Index, detail view, gallery, ship celebration). Milestone C (the 46 board-accurate models) is the work in hand: one alien (Pebblet) is close, none is reviewed, rigged, imported or approved. Milestones D to F have not started. The V5 contract arrived this evening; its ledger is being set up.
@@ -115,16 +115,18 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 
 - Later the same day: new models seen in play on ten species with `Flags.CubeModels` on (facing, size, parts, pictures in the Index and Aliens screens all right; evidence `media/studio/2026-12-14/cube_*.jpg`). QA at iPhone SE and most of iPad done, five layout fixes committed. Real-save test passed on five of six cases and the owner's profile was restored (log). Live profiles are on schema 18.
 
-## Open after 2026-12-14 (round 3 done)
-- Fixed and seen in round 3: Menu drop (all 9 rows on iPad; scroll cue and "More" on a phone), Shop "Featured" badge, desktop Index flavour line (two lines), remaining iPad screens. "Invite friends" raises Roblox's own invite sheet, which Studio does not draw (the call is made; an Output line says so).
-- Radish is not a fault: Radish and Nebulyn hover by design (`data/Effects` Hover) on top of the camp bob; bounds and pivot are right. Camp workers get no rig animation while `Flags.AlienStates` is off, which is why its halo stood still.
-- Still open, small: at iPhone SE the Index flavour line is one truncated line; the compass label "Peddler 27m" touches the "Ship 0%" bar; iPad Shop header text is small; effects re-hang per prop (T-RIG-002); no blink on the new models; "Reduced motion" does not stop the camp and companion bob (owner's call).
-- Not run: the newer-schema refusal against the real store; Flashes and Shake settings by eye.
-- Not possible here: a real phone, two real players, species sounds, the publish.
+## Open after 2026-12-14 (night block done)
+- Built tonight, `./tools/check.sh` passing: species effects placed on the cube models by measurement (`data/EffectsCube`, T-RIG-002 in REVIEW; 24 attachments checked in Play, the look judged on one species only); the compass line no longer touches the ship bar on a short screen (seen by numbers at 1081x547, not at iPhone SE size); panel header titles and pills at their real text size (they drew at 14 px on every screen; the fix is in the repo, not yet seen).
+- Round 4 QA: old and new models both hold 60 frames a second in Studio with 30 aliens at phone size; the new ones are 89,631 triangles against 52,197. Alien states steps 2 and 3 pass; AlienStates costs nothing measurable.
+- Still open, small: no blink on the cube models (T-RIG-006, not started); the Index flavour line at iPhone SE is one truncated line; the section strip label draws at 14 px (same cause as the header); effects on 17 of 18 species not judged by eye.
+- Not run: T-QA-016 steps 1 and 4 to 7; the look of the state puffs; Flashes and Shake by eye; the newer-schema refusal against the real store.
+- Not possible here: a real phone (T-PERF-001 needs one), two real players, species sounds, the publish.
+- Studio: one process, Edit, `build/world1_1214f.rbxl`, flags false. It lacks the header text change; rebuild before looking at headers.
 
 ## Next ready tasks
-1. Owner: turn `CubeModels` and the five feature flags on for release or not; the remaining approval queue rows (AQ-1, 3 to 6, 8 to 14); the release questions in `RELEASE_PLAN.md` (question 1 is answered: live is on schema 18, so the publish is a one-way migration); publish.
-2. The small open items above; T-RIG-002 once the flag decision is made.
+1. Owner: AQ-18 (which flags go into the publish) and AQ-17 (Reduced motion and the bob); the remaining approval queue rows (AQ-1, 3 to 6, 8 to 14); the release questions in `RELEASE_PLAN.md`; publish.
+2. One look at iPhone SE and iPad after a rebuild: header text, compass line, then the section strip label.
+3. T-RIG-006 (blink on the cube models): three species first, judged in Play, then the rest.
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.

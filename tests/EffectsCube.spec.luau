@@ -62,11 +62,12 @@ describe("data/EffectsCube", function()
 			local parts = cubeParts(id)
 			for _, entry in pairs(row) do
 				if entry.part ~= nil then
-					expect(parts[entry.part]).toEqual(true)
+					-- a moving part of the cube row, or the static Body mesh every cube model has
+					expect(entry.part == "Body" or parts[entry.part] == true).toEqual(true)
 					local spot = entry.spot :: { number }
 					expect(#spot).toEqual(3)
 					for _, value in ipairs(spot) do
-						expect(value >= -0.5 and value <= 0.5).toEqual(true)
+						expect(value >= -0.75 and value <= 0.75).toEqual(true)
 					end
 					expect(entry.x).toEqual(nil)
 				else
@@ -121,14 +122,11 @@ describe("EffectsMath.PlaceOn", function()
 		expect(missing.region).toEqual(Effects.Pieces.Sunstones.region)
 	end)
 
-	it("gives a fixed entry its own point of the bounds, whatever parts the model has", function()
-		for _, has in ipairs({ yes, no }) do
-			local place = EffectsMath.PlaceOn("Spookum", "Candles", true, has)
-			expect(place.part).toEqual(nil)
-			local point = place.point :: { x: number, y: number, z: number }
-			expect(point.x).toBeClose(0.33, 1e-9)
-			expect(point.y).toBeClose(0.7, 1e-9)
-		end
+	it("hangs a point of the static body on the Body part, and places a fixed point of a box", function()
+		local place = EffectsMath.PlaceOn("Spookum", "Candles", true, yes)
+		expect(place.part).toEqual("Body")
+		expect(place.modelAxes).toEqual(true)
+		expect(place.point).toEqual(nil)
 		local x, y, z = EffectsMath.PointOffset({ x = 0.25, y = 0.5, z = -0.5 }, -1, 0, -2, 2, 3, 4)
 		expect(x).toBeClose(0.5, 1e-9)
 		expect(y).toBeClose(1.5, 1e-9)

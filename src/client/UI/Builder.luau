@@ -1830,6 +1830,7 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 			pill.frame.Position = UDim2.fromScale(right / bandW, 0.5)
 			pill.frame.Size = UDim2.fromScale(width / bandW, metrics.Pill)
 			pill.label.Size = UDim2.fromScale(1 - metrics.PillPad * pillH / width, 0.84)
+			pill.label.TextSize = pillText
 			right -= width + gap
 		end
 		for _, pill in ipairs(pills) do
@@ -1837,6 +1838,10 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 				pill.frame.Visible = false
 			end
 		end
+		-- TextWrapped = false switches TextScaled off (the engine couples the two), so a one-line label draws at its TextSize: set it
+		-- to the size the widths above were measured at. Without this the title and the pills stood at the 14 px default on every
+		-- screen size (seen on iPad, 2026-12-14: a 66 px band with a 14 px title).
+		title.TextSize = titleText
 		title.Position = UDim2.fromScale(titleX / bandW, 0.5)
 		title.Size = UDim2.fromScale(math.max(0.1, (right - titleX) / bandW), metrics.TitleStep)
 	end

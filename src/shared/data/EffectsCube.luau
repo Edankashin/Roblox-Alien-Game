@@ -4,10 +4,14 @@
 -- boards than the B46 models, so the props data/Effects.Pieces names (a ring, a halo, a comet, three candles) are not parts of
 -- them: without a row here such a layer falls back to its piece's body region. One row a species, one entry a point name (a
 -- piece of Effects.Pieces or a region of Effects.Attach) that needs its own place on that species' cube model:
---   { x, y, z }            a fixed point of the model's bounds, as Effects.Attach writes them (x and z from the centre, -0.5 to
---                          0.5, the face toward -z and the alien's right at +x; y from the feet 0 to the top 1);
---   { part, spot }         on a moving part of the species' data/RigsCube row, so it rides that part: `spot` is fractions of
---                          the part's box from its centre along the MODEL's axes (same directions as above, -0.5 to 0.5 a side).
+--   { part, spot }         on a part of the cube model, so it rides that part: `part` is a moving part of the species'
+--                          data/RigsCube row, or "Body" (the one mesh that holds everything that does not move on its own:
+--                          a point there follows the body's bob and hop and is not thrown off by a swaying tail or ear);
+--                          `spot` is fractions of the part's box from its centre along the MODEL's axes (x: the alien's right
+--                          is +, y: up is +, z: the face is toward -; -0.5 to 0.5 is the box, a little past it is allowed);
+--   { x, y, z }            a fixed point of the whole model's bounds, as Effects.Attach writes them. Not used today: the
+--                          bounds are measured while the rig sways the parts, which moved such a point by up to a quarter of
+--                          the width on a narrow alien with a big tail (Sparkfox, seen in Play 2026-12-14).
 -- Measured, not guessed: `python3 -I tools/voxel/hand/fxsheet.py <Alien> --data` draws the export from the front and the side
 -- with this grid and marks every point of this file. tests/EffectsCube.spec.luau checks the names, parts and ranges, that no
 -- piece a cube species uses is left to fall back, and the placing (EffectsMath.PlaceOn).
@@ -15,21 +19,21 @@ local Types = require(script.Parent.Parent.types.Types)
 
 local points: { [string]: { [string]: Types.FxCubePoint } } = {
 	Capybubble = { -- no planet ring on the cube model: the bubbles stand either side of the fruit on its head
-		Ring = { x = 0.36, y = 0.9, z = 0 },
-		RingB = { x = -0.36, y = 0.9, z = 0 },
+		Ring = { part = "Body", spot = { 0.43, 0.5, 0 } },
+		RingB = { part = "Body", spot = { -0.43, 0.5, 0 } },
 	},
 	Fenripup = { -- no crescent, no satellite ring: over the head, on the neck ruff, at the chest chain
-		Moon = { x = 0, y = 0.98, z = -0.1 },
-		Mane = { x = 0.25, y = 0.62, z = -0.12 },
-		Phases = { x = 0, y = 0.35, z = -0.36 },
+		Moon = { part = "Body", spot = { 0, 0.56, -0.06 } },
+		Mane = { part = "Body", spot = { 0.25, 0.17, -0.08 } },
+		Phases = { part = "Body", spot = { 0, -0.12, -0.35 } },
 	},
 	Frostfang = { -- the tall middle crystals, and the pink crystal on its right
-		Crown = { x = 0, y = 0.95, z = -0.02 },
-		CrownTip = { x = 0.3, y = 0.85, z = -0.14 },
+		Crown = { part = "Body", spot = { 0, 0.45, 0.01 } },
+		CrownTip = { part = "Body", spot = { 0.34, 0.34, -0.12 } },
 	},
 	Gaiabloom = { -- the leaf mantle over the back; the chest ornament
-		Mantle = { x = 0, y = 0.46, z = 0.05 },
-		Medallion = { x = 0, y = 0.45, z = -0.42 },
+		Mantle = { part = "Body", spot = { 0, 0.12, 0.17 } },
+		Medallion = { part = "Body", spot = { 0, 0.11, -0.4 } },
 	},
 	Gloomoth = { -- the big cyan gem of each wing
 		Panes = { part = "wingR", spot = { -0.2, 0.2, -0.4 } },
@@ -41,9 +45,9 @@ local points: { [string]: { [string]: Types.FxCubePoint } } = {
 	},
 	Panpipe = { -- the chime frame's post over the back, the frame's right end, over the chest pipes, the loose notes behind
 		Eclipse = { part = "pipesR", spot = { 0, 0.35, 0 } },
-		EclipseRim = { x = 0.25, y = 0.95, z = 0.2 },
-		Echo = { x = 0, y = 0.42, z = -0.42 },
-		Shards = { x = 0, y = 0.62, z = 0.36 },
+		EclipseRim = { part = "Body", spot = { 0.25, 0.45, 0.25 } },
+		Echo = { part = "Body", spot = { 0, -0.08, -0.41 } },
+		Shards = { part = "Body", spot = { 0, 0.12, 0.43 } },
 	},
 	Radish = { -- the sun disc behind the head is the moving part `halo`: its front face, its back face, above the front
 		Sunstones = { part = "halo", spot = { 0, 0, -0.5 } },
@@ -56,35 +60,35 @@ local points: { [string]: { [string]: Types.FxCubePoint } } = {
 		Mouth = { part = "noseL", spot = { 0, 0, -0.4 } },
 	},
 	Rocklobber = { -- the lit orange crystal on the back
-		Geode = { x = 0.1, y = 0.86, z = 0 },
+		Geode = { part = "Body", spot = { 0.12, 0.36, -0.02 } },
 	},
 	Shellberg = { -- the two tallest ice shards of the shell
-		Summit = { x = -0.15, y = 0.95, z = 0.08 },
-		SummitB = { x = 0.2, y = 0.86, z = 0.32 },
+		Summit = { part = "Body", spot = { -0.15, 0.45, 0.08 } },
+		SummitB = { part = "Body", spot = { 0.2, 0.36, 0.32 } },
 	},
 	Shimmerlynx = { -- the curled tail is the moving part `tail`: its top, its root
 		Plume = { part = "tail", spot = { 0, 0.45, -0.07 } },
 		PlumeBase = { part = "tail", spot = { 0, -0.33, -0.36 } },
 	},
 	Skaddle = { -- no rune halo: the gold crest, and the rune on the scarf
-		Runes = { x = 0, y = 0.94, z = 0 },
-		RunesB = { x = -0.1, y = 0.3, z = -0.32 },
+		Runes = { part = "Body", spot = { -0.05, 0.44, 0 } },
+		RunesB = { part = "Body", spot = { -0.3, -0.2, -0.32 } },
 	},
 	Sparkfox = { -- the cyan chest gem
-		Palette = { x = 0.02, y = 0.31, z = -0.4 },
+		Palette = { part = "Body", spot = { 0.06, -0.04, -0.35 } },
 	},
 	Spookum = { -- no candles: the two ends of the hat brim and the hat's tip
-		Candles = { x = 0.33, y = 0.7, z = -0.15 },
-		CandlesB = { x = -0.33, y = 0.7, z = -0.15 },
-		CandlesC = { x = -0.22, y = 1, z = 0.2 },
+		Candles = { part = "Body", spot = { 0.45, 0.2, -0.15 } },
+		CandlesB = { part = "Body", spot = { -0.45, 0.2, -0.15 } },
+		CandlesC = { part = "Body", spot = { -0.3, 0.5, 0.2 } },
 	},
 	Thunderhog = { -- under the storm mane over the back; the bolt emblem on its right flank
-		Cloud = { x = 0, y = 0.8, z = 0.2 },
-		Charge = { x = 0.4, y = 0.37, z = -0.05 },
+		Cloud = { part = "Body", spot = { 0, 0.28, 0.2 } },
+		Charge = { part = "Body", spot = { 0.4, -0.19, -0.05 } },
 	},
 	Wisplet = { -- the lantern's front and back, at the wisp
-		Glass = { x = 0, y = 0.42, z = -0.4 },
-		GlassB = { x = 0, y = 0.42, z = 0.4 },
+		Glass = { part = "Body", spot = { 0.05, -0.08, -0.4 } },
+		GlassB = { part = "Body", spot = { 0.05, -0.08, 0.4 } },
 	},
 	Zapfinch = { -- the two top corners of the tail fan (the moving part `tail`)
 		Arc = { part = "tail", spot = { 0.42, 0.4, 0 } },
@@ -94,4 +98,7 @@ local points: { [string]: { [string]: Types.FxCubePoint } } = {
 
 return {
 	Points = points,
+	PartYawDegrees = 180, -- how every part of an imported cube model stands turned about Y against the export's axes (measured in
+	-- Play on 15 species, 2026-12-14: a part's own +Z is the alien's face side and its own +X the alien's left); World.SpeciesFx
+	-- turns a spot by it. The model's pivot cannot be used for this: the renderers turn and spin the parts against the pivot.
 }

@@ -504,7 +504,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+   "next_action": "2026-12-14: iPhone SE and iPad passes done (rounds 1 to 3). Fixed after them and not yet seen at device size: the compass line's 17 px floor with the goal plate lower on a short screen; panel header title and pills at their real text size (they drew at 14 px everywhere). Left: one look at both at SE and iPad; the section strip label has the same 14 px fault and is unchanged."
   },
   {
    "id": "T-QA-007",
@@ -801,7 +801,7 @@
    "acceptance": "Each of the four settings visibly changes the behaviour and nothing else.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). Studio steps in TESTING."
+   "next_action": "2026-12-14: Particles measured (round 2); Flashes and Shake switch Off in Settings at SE (round 4). Left: see a Perfect catch with Flashes on and off, and a shake, by eye (a tool cannot time the tap)."
   },
   {
    "id": "T-QA-015",
@@ -840,7 +840,7 @@
    "acceptance": "Each listed step passes in Studio with a worker assigned.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). Assign a worker in the test session first."
+   "next_action": "2026-12-14 (round 4): steps 2 and 3 pass with AlienStates and CubeModels on (every /state changes the worker rigs; Rest and Celebrate in media/studio/2026-12-14/r4_*). Left: steps 1 and 4 to 7."
   },
   {
    "id": "T-QA-017",
@@ -860,7 +860,7 @@
    "acceptance": "Screenshots of each state's effect and /perf numbers with nothing else running.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Close Blender and file servers first."
+   "next_action": "2026-12-14 (round 4): /perf with 30 aliens, AlienStates off p95 18.1 ms, on p95 17.2 ms, 0 frames over 33 ms: no cost seen. Left: the look of each puff (too brief for a still; needs a recording or the owner's eye)."
   },
   {
    "id": "T-QA-018",
@@ -997,7 +997,7 @@
    "depends_on": [
     "T-MODEL-004"
    ],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [
     "src/shared/data/EffectsCube.luau",
@@ -1010,7 +1010,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-09_rig_import_readiness.md"
    ],
-   "next_action": "2026-12-14: effects re-hung for the cube models: data/EffectsCube (42 points on 18 species, each measured on the export with tools/voxel/hand/fxsheet.py), placed by EffectsMath.PlaceOn in World.SpeciesFx; tests/EffectsCube.spec.luau; check.sh passes. Left: see them in Play with Flags.CubeModels on (the part entries turn by the part's rest rotation, which only Studio shows). The blink is its own row, T-RIG-006. The two generator tests move only if the cube rows replace data/Rigs outright."
+   "next_action": "2026-12-14: effects re-hung for the cube models: data/EffectsCube (42 points on 18 species, each a spot on the Body mesh or on a moving part, measured on the export with tools/voxel/hand/fxsheet.py), EffectsMath.PlaceOn, World.SpeciesFx; tests/EffectsCube.spec.luau; check.sh passes. In Play with CubeModels on, 24 attachments on six species stood on the named part at the table's spot. Left: the owner's or a reviewer's eye on each of the 18 in Play. The blink is T-RIG-006."
   },
   {
    "id": "T-RIG-005",
@@ -1436,7 +1436,7 @@
    "acceptance": "At 25 aliens the phone budget holds in /perf.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-14: unblocked by B79/B80. Thirty uploaded cube models on screen, frame time against thirty current models; then decide on LOD."
+   "next_action": "2026-12-14 (QA round 4): 30 wild aliens at 667x375, quality 3, in Studio: old and new models both hold 16.6 ms mean, p95 about 18.3, 0 frames over 33 ms (the 60 a second cap hides any difference). Scene triangles 52,197 old against 89,631 new; MeshParts under the aliens 319 old, 180 new; memory lower with the new. Left: the same scene on a real low-end phone (owner), then decide on LOD."
   },
   {
    "id": "T-SEC-001",
