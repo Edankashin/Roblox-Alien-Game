@@ -40,6 +40,7 @@ local open = false
 local tiles: { Tile } = {}
 local pageLabel: TextLabel? = nil
 local emptyLabel: TextLabel? = nil
+local pagerButtons: { Frame } = {} -- Prev and Next: hidden with the page count when there is one page or none (an empty gallery read "1/1", 2026-12-15)
 local page = 1
 local lookup: ((string) -> AlienDetail.Info?)? = nil
 local connection: RBXScriptConnection? = nil
@@ -87,8 +88,13 @@ local function refresh()
 			end
 		end
 	end
+	local paged = pages > 1
 	if pageLabel then
 		pageLabel.Text = Strings.GALLERY_PAGE:format(current, pages)
+		pageLabel.Visible = paged
+	end
+	for _, button in ipairs(pagerButtons) do
+		button.Visible = paged
 	end
 	if emptyLabel then
 		emptyLabel.Visible = #list == 0
@@ -232,7 +238,7 @@ local function build()
 	emptyLabel = empty
 
 	local function pager(name: string, text: string, x: number, delta: number)
-		Builder.blockButton({
+		local button = Builder.blockButton({
 			parent = body,
 			name = name,
 			text = text,
@@ -248,6 +254,7 @@ local function build()
 			page += delta
 			refresh()
 		end)
+		table.insert(pagerButtons, button)
 	end
 	-- The close X, top right (seen missing in Studio 2026-12-07: only a tap on the dim closed the page).
 	Builder.blockButton({
