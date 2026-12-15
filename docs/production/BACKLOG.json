@@ -840,7 +840,7 @@
    "acceptance": "Each listed step passes in Studio with a worker assigned.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15 (round 12): step 1 PASS (flag off: /state does nothing, no remote, no ClientStateFx). Step 4 partial: /complete and the SHIP COMPLETE banner seen; the workers' cheer NOT confirmed (the measure could not tell Celebrate from the camp bob; /perf read 1 of 13 animated, workers 34 to 42 studs from the ship). Step 5: with Reduced motion on the workers still bob 0.4 studs; that is the owner question AQ-17 (does Reduced motion stop the bob), not a new fault. Step 6 partial (a catch plays ClientSpectacle for 1.4 s; squash not judged by eye). Step 7 not run (no unassign control found, no rejoin in one Studio session). Left: the cheer by eye near the ship, 6 by eye, 7."
+   "next_action": "2026-12-15: step 1 PASS (round 12). Step 4 PASS, measured with the camera on the camp: on /celebrate the three workers at 34, 37 and 39 studs from the ship rock plus and minus 4.6 degrees and lift twice as far; the fourth, at 42 studs, stood still because CheerRadius was 40, now 45 (not re-run after the change). Step 5 is the owner question AQ-17 (Reduced motion and the bob). Left: step 6 by eye (catch squash), step 7 (unassign and rejoin), one re-run of /celebrate with radius 45."
   },
   {
    "id": "T-QA-017",

@@ -12,8 +12,8 @@ return {
 	PulseSeconds = 0.9, -- one gentle pulse of the headline (a slow scale up and back)
 	PulseScale = 1.04,
 	FadeSeconds = 0.25,
-	CheerCap = 4, -- most workers that cheer at once (the Celebrate hook; none built yet)
-	CheerRadius = 40, -- studs from the ship a worker counts as nearby
+	CheerCap = 4, -- most workers that cheer at once (the Celebrate hook)
+	CheerRadius = 45, -- studs from the ship a worker counts as nearby (world 1's stations stand 34 to 42 studs out: at 40 the fourth worker stood still, 2026-12-15)
 	QueueWaitSeconds = 20, -- a celebration blocked by a reveal or capture waits this long, then falls back to a toast
 	QueuePollSeconds = 0.5,
 	ReceiptRatePerSecond = 2, -- ShipCelebrated and ShipNotice calls per player per second (Decision B76)

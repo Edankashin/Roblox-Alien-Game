@@ -56,3 +56,4 @@ For a whole session as a non-paying player (slots and gear included), set `Flags
 
 ## Fact from 2026-12-15
 - `execute_luau` in the Client datamodel resets a Scriptable camera to Custom when it runs (Output: "The execute_luau changed camera type. Resetting from Scriptable back to Custom"). To measure a cinematic, start it and sample the camera inside one call; a second call during the flight ends it.
+- The rig animator skips aliens that are off screen. To measure a rig's motion from a script, point the camera at the models first (a RenderStepped camera inside the same call), or every part reads as still.
