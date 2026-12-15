@@ -9,7 +9,8 @@ local Hud = {
 	-- under it the objective line (the tutorial's hint, UI/TutorialHint). Both are centred; the objective may be a little wider than
 	-- the bar when its text needs it.
 	Goal = {
-		Top = 0.07, -- the ship bar's top
+		Top = 0.07, -- the ship bar's top (lower on a short screen: the compass line above keeps data/Compass LineMinPx)
+		CompassGap = 0.002, -- the air between the compass line's box and the ship bar
 		Width = 0.28, -- the bar's and the objective line's width: 0.36 to 0.64 of the screen
 		ShipHeight = 0.05,
 		LineGap = 0.006, -- between the bar and the objective line

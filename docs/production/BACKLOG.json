@@ -368,7 +368,7 @@
    "next_action": "Waits on part volumes."
   },
   {
-   "id": "T-MODEL-010",
+   "id": "T-MODEL-011",
    "title": "Cache input hashes and skip identical renders/metrics",
    "source": "docs/production/MASTER_PROMPT_V5.md s3",
    "requirement_ids": [
@@ -997,7 +997,7 @@
    "depends_on": [
     "T-MODEL-004"
    ],
-   "status": "BLOCKED",
+   "status": "READY",
    "owner": "coordinator",
    "files": [
     "src/shared/data/Effects.luau",
@@ -1009,10 +1009,10 @@
    "artifacts": [
     "docs/production/reviews/2026-12-09_rig_import_readiness.md"
    ],
-   "next_action": "Blocked on the models being in the game (AQ-16, then the owner's decision to replace the current models): 71 effect layer ends on 16 aliens name old parts; no face rows staged; Mossbop or Moop; two generator tests to move. The per-prop choice (split it off as a part, or fix it to the body) needs the model on screen."
+   "next_action": "2026-12-14: unblocked (B79). Models are in behind Flags.CubeModels with the staged rows as data/RigsCube (T-INT-001); effects that name old parts fall back to the body. Left: re-hang per prop once seen on screen (71 effect layer ends on 16 aliens name old parts); face rows and blink; two generator tests to move."
   },
   {
-   "id": "T-RIG-002",
+   "id": "T-RIG-005",
    "title": "Travel, work and discovery-clue effects (needs new server state for clues; local only, no global ping)",
    "source": "docs/vault/08-log/2026-12-07.md; V4 s5",
    "requirement_ids": [
@@ -1021,13 +1021,13 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "DEFERRED",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Clues appear only around legitimately spawned aliens near the player.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-14: unblocked (B79). Models go in behind Flags.CubeModels with the staged rows as data/RigsCube (T-INT-001); effects that name old parts fall back to the body. Re-hang per prop once seen on screen."
+   "next_action": "Needs a server-state design and owner OK (spawn rules unchanged). (Id was T-RIG-002 until 2026-12-14, when it collided with the rig import row.)"
   },
   {
    "id": "T-RIG-003",

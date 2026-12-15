@@ -48,10 +48,10 @@ local WORLD_FOLDER = "World" -- Workspace.World, made by the server
 local SIGHTINGS_FOLDER = "Sightings" -- Workspace.World.Sightings: the Warden's walking part sits here while a sighting runs
 
 -- Layout, in screen Scale (the strip) and strip Scale (what is inside it).
-local STRIP_TOP = 0.006 -- the strip hugs the top edge; the HUD's centre column starts under it
-local STRIP_H = 0.04 -- about 15 px on a phone in landscape, so the 14 px minimum text fits the band
+local STRIP_TOP = CompassData.StripTop
+local STRIP_H = CompassData.StripHeight
 local STRIP_W = CompassData.StripWidth -- clear of the round top buttons beside the clock chip: the Hud lays them out around it
-local LABEL_H = 0.022 -- the line under the strip fills the gap above the HUD's shifted ship bar
+local LABEL_H = CompassData.LineHeight -- the line under the strip fills the gap above the HUD's ship bar; never under LineMinPx (layoutLine)
 local TRACK_INSET = 0.03 -- of the strip's width: bearings map inside this margin, so a thing at the stepped end still sits in the band
 local LETTER_W = 0.08 -- a cardinal letter's box
 local TICK_W = 0.003
@@ -499,6 +499,12 @@ function Compass.Start()
 	})
 	line.Visible = false
 	lineLabel = line
+	-- The line's box is a share of the screen, but a short screen would squeeze it under its 14 px text: keep the px floor.
+	local function layoutLine()
+		line.Size = UDim2.fromScale(STRIP_W, HudStages.AtLeast(LABEL_H, CompassData.LineMinPx, root.AbsoluteSize.Y))
+	end
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutLine)
+	layoutLine()
 
 	if visible then
 		startTicking()

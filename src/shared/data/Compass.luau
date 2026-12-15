@@ -44,5 +44,10 @@ return {
 	TickEveryDegrees = 15, -- a tick mark this often between the letters
 	MajorTickEveryDegrees = 45,
 	SameSpotStuds = 1, -- a target this close to the waypoint's point is the same thing: one diamond, not two
+	StripTop = 0.006, -- the strip hugs the top edge; the HUD's centre column starts under it
+	StripHeight = 0.04, -- about 15 px on a phone in landscape, so the 14 px minimum text fits the band
+	LineHeight = 0.022, -- the line under the strip ("Peddler 27m"): its box, of the screen's height
+	LineMinPx = 17, -- and never under this many px (one 14 px line with its outline): on a short screen the box grows and the HUD's
+	-- goal plate starts lower (HudStages.GoalSlots), so the line never touches the ship bar (it did at iPhone SE, 2026-12-14)
 	StripWidth = 0.34, -- the strip's width, of the screen. The Hud keeps its round top buttons right of it: at 4:3 the first one starts 0.683 across, so a strip wider than 0.36 touches it (it was 0.38)
 }

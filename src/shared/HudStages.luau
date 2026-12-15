@@ -6,6 +6,8 @@
 -- iPhone SE (667 by 375) and an iPad. UI/Hud, UI/TutorialHint and UI/Compass place the results with Scale only.
 
 local HudData = require(script.Parent.data.Hud)
+local CompassData = require(script.Parent.data.Compass)
+local Notify = require(script.Parent.data.Notify)
 local Tutorial = require(script.Parent.data.Tutorial)
 local RewardIcon = require(script.Parent.RewardIcon)
 
@@ -213,6 +215,7 @@ function HudStages.Stack(top: number, gap: number, heights: { number }, shown: {
 end
 
 export type GoalSlots = {
+	top: number, -- the ship bar's top: data/Hud Goal.Top, or lower where the compass line above needs its px floor
 	shipWidth: number, -- of the screen's width
 	shipHeight: number, -- of the screen's height
 	lineTop: number, -- the objective line's top, under the bar
@@ -227,7 +230,20 @@ function HudStages.GoalSlots(screenW: number, screenH: number, minAspect: number
 	if screenW > 0 and screenH > 0 then
 		width = math.max(width, height * screenH * minAspect / screenW)
 	end
-	return { shipWidth = width, shipHeight = height, lineTop = goal.Top + height + goal.LineGap }
+	-- The bar starts at the data's top unless the compass line above it needs more room for its px floor (a short screen).
+	local compassLine = HudStages.AtLeast(CompassData.LineHeight, CompassData.LineMinPx, screenH)
+	local top = math.max(goal.Top, CompassData.StripTop + CompassData.StripHeight + compassLine + goal.CompassGap)
+	return { top = top, shipWidth = width, shipHeight = height, lineTop = top + height + goal.LineGap }
+end
+
+-- The banner's top slot under the goal plate: data/Notify BannerTop, never above BannerTopMinPx, and lower by as much as the
+-- goal plate itself starts lower on a short screen (GoalSlots' top against data/Hud Goal.Top), so the two keep their distance.
+function HudStages.BannerTop(screenH: number): number
+	local top = HudStages.AtLeast(Notify.BannerTop, Notify.BannerTopMinPx, screenH)
+	if screenH <= 0 then
+		return top
+	end
+	return top + (HudStages.GoalSlots(0, screenH, 0).top - HudData.Goal.Top)
 end
 
 export type Objective = {

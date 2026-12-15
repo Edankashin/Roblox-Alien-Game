@@ -120,10 +120,11 @@ local function measureLines(text: string, boxPx: number): (number, number)
 	return 1, Theme.TextSize.Min
 end
 
--- The banner's top slot: Notify.BannerTop, pushed down on a short screen so it clears the goal plate and the event chip.
+-- The banner's top slot: Notify.BannerTop, pushed down on a short screen so it clears the goal plate and the event chip, and by
+-- as much again as the goal plate itself starts lower there (HudStages.BannerTop).
 local function bannerTop(): number
 	local screen = gui
-	return HudStages.AtLeast(Notify.BannerTop, Notify.BannerTopMinPx, if screen then screen.AbsoluteSize.Y else 0)
+	return HudStages.BannerTop(if screen then screen.AbsoluteSize.Y else 0)
 end
 
 -- Height of one toast in screen Scale, from the width-bound aspect fit (so slots stack tightly). `minPx` is the

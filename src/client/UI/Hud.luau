@@ -943,7 +943,7 @@ local function layoutGoal()
 		return
 	end
 	local slots = HudStages.GoalSlots(screen.X, screen.Y, CHIP_ASPECT)
-	bar.Position = UDim2.fromScale(0.5, HudData.Goal.Top)
+	bar.Position = UDim2.fromScale(0.5, slots.top)
 	bar.Size = UDim2.fromScale(slots.shipWidth, slots.shipHeight)
 end
 

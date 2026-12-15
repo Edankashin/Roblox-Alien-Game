@@ -174,6 +174,22 @@ describe("HudStages layout", function()
 		expect(wide.shipHeight).toEqual(HudData.Goal.ShipHeight)
 		expect(wide.shipWidth).toEqual(HudData.Goal.Width)
 		expect(wide.lineTop).toBeClose(HudData.Goal.Top + HudData.Goal.ShipHeight + HudData.Goal.LineGap, 1e-9)
+		expect(wide.top).toEqual(HudData.Goal.Top)
+	end)
+	it("starts the ship bar under the compass line's px floor on a short screen, and the objective under the bar", function()
+		local CompassData = require(Shared.data.Compass)
+		for _, screen in ipairs({ SE, { w = 720, h = 338 }, WIDE, IPAD }) do
+			local slots = HudStages.GoalSlots(screen.w, screen.h, 4.2)
+			local stripBottomPx = (CompassData.StripTop + CompassData.StripHeight) * screen.h
+			assert(slots.top * screen.h - stripBottomPx >= CompassData.LineMinPx - 1e-6, screen.h .. " px tall: the compass line has " .. slots.top * screen.h - stripBottomPx .. " px")
+			assert(slots.top >= HudData.Goal.Top, "the bar never rises above the data's top")
+			expect(slots.lineTop).toBeClose(slots.top + slots.shipHeight + HudData.Goal.LineGap, 1e-9)
+			-- the banner under the goal moves down by as much as the bar did, so the two keep their distance
+			local Notify = require(Shared.data.Notify)
+			local before = HudStages.AtLeast(Notify.BannerTop, Notify.BannerTopMinPx, screen.h) - HudData.Goal.Top
+			expect(HudStages.BannerTop(screen.h) - slots.top).toBeClose(before, 1e-9)
+		end
+		expect(HudStages.GoalSlots(SE.w, SE.h, 4.2).top > HudData.Goal.Top).toEqual(true)
 	end)
 end)
 
