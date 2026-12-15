@@ -544,7 +544,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15 (round 14): Shop at 667x375: Featured, Passes, Scrap and Boosts have no text that fails to fit; the Starter Pack \"about $2.49\" fits. The test account owns every pass, so the unowned tiles' about-lines were not on screen: that needs Flags.StudioNoPasses on. Left: that, the assembly effect by eye, Reduced motion."
+   "next_action": "2026-12-15 (round 14): Shop at 667x375: Featured, Passes, Scrap and Boosts have no text that fails to fit; the Starter Pack \"about $2.49\" fits. The test account owns every pass, so the unowned tiles' about-lines were not on screen: that needs Flags.StudioNoPasses on. Left: that, the assembly effect by eye, Reduced motion. Later the same day, iPad with Flags.StudioNoPasses on: Shop Featured shows the unowned pass tile with its \"about $4.98\" line; 106 texts, none failing to fit (media/studio/2026-12-15/r17_shop_ipad_unowned.jpg). Not looked at with no passes: iPhone SE, the other tabs."
   },
   {
    "id": "T-QA-009",
@@ -840,7 +840,7 @@
    "acceptance": "Each listed step passes in Studio with a worker assigned.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15: step 1 PASS (round 12). Step 4 PASS, measured with the camera on the camp: on /celebrate the three workers at 34, 37 and 39 studs from the ship rock plus and minus 4.6 degrees and lift twice as far; the fourth, at 42 studs, stood still because CheerRadius was 40, now 45 (not re-run after the change). Step 5 is the owner question AQ-17 (Reduced motion and the bob). Left: step 6 by eye (catch squash), step 7 (unassign and rejoin), one re-run of /celebrate with radius 45."
+   "next_action": "2026-12-15: step 1 PASS (round 12). Step 4 PASS, measured with the camera on the camp: on /celebrate the three workers at 34, 37 and 39 studs from the ship rock plus and minus 4.6 degrees and lift twice as far; the fourth, at 42 studs, stood still because CheerRadius was 40, now 45 (not re-run after the change). Step 5 is the owner question AQ-17 (Reduced motion and the bob). Left: step 6 by eye (catch squash), step 7 (unassign and rejoin), one re-run of /celebrate with radius 45. Re-run with radius 45 and no passes: only one worker seats without the slot passes (34 studs out); it cheered (roll 7.9 degrees). The 42-stud station was not on screen in that run."
   },
   {
    "id": "T-QA-017",
@@ -1626,7 +1626,7 @@
    "acceptance": "On iPad the event chip shows \"You 0 · Top 0\" whole during Catch Rush and the Codex stamps (\"Vaulted\", \"This week\") fit their chips.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15: Codex stamps fixed and seen on iPad (4 of 4 fit). Event chip: RUSH_SCORE is now \"%d / %d\" (yours / the leader's), the same choice as the luck pill (\"x3.0\", no word); about 45 px at 14 px against a 52 px text box on iPad. NOT yet seen in Play (a Rush has to be live). Owner may prefer other wording: string RUSH_SCORE in src/shared/strings/en.luau."
+   "next_action": "2026-12-15: both halves seen on iPad 10th generation. Codex stamps: 4 of 4 fit. Event chip during a live /rush: \"Catch Rush 1m 26s\" fits (135 px in 136), the block reads \"0 / 0\" and fits (36 px in 60). Open only for the owner's word on the \"yours / leader's\" wording (string RUSH_SCORE)."
   }
  ]
 }
