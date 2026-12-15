@@ -1097,7 +1097,7 @@
     "media/models-v3/_eyes/lids_sheet0.jpg",
     "media/models-v3/_eyes/lids_sheet1.jpg"
    ],
-   "next_action": "2026-12-15: all 32 looked at (round 8); colour pick and box growth fixed in the tool, Drippo and Wisplet removed (painted-shut eyes), 30 species in data/BlinkCube. Seen shut in Play with a far camera: Spookum, Lanternewt, Nebulyn, Skaddle, Snailbyte, Capybubble. Left: the blink at real speed on iPhone SE; Fenripup and Gaiabloom (glow hides the face), Flapsicle and Panpipe (not seen from the front)."
+   "next_action": "2026-12-15: all 32 looked at (round 8); colour pick and box growth fixed in the tool, Drippo and Wisplet removed (painted-shut eyes), 30 species in data/BlinkCube. Seen shut in Play with a far camera: Spookum, Lanternewt, Nebulyn, Skaddle, Snailbyte, Capybubble. Left: the blink at real speed on iPhone SE; Fenripup and Gaiabloom (glow hides the face), Flapsicle and Panpipe (not seen from the front). 2026-12-15 later: measured at iPhone SE at real speed: lids show about 0.18 s and are 3.6 to 9.9 px tall at 20 studs on the species that blinked (7 of 10 in a 13 s window; the others were outside the animation budget). Open-lid bounds bug fixed. Left for the owner: whether a 4 px blink on a phone is worth keeping as is, or lids should be taller or slower."
   },
   {
    "id": "T-AUDIO-001",

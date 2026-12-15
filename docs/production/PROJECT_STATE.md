@@ -119,7 +119,7 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Built tonight, `./tools/check.sh` passing: species effects placed on the cube models by measurement (`data/EffectsCube`, T-RIG-002 in REVIEW; 24 attachments checked in Play, the look judged on one species only).
 - Text, seen in Play at iPhone SE and iPad sizes: the compass line clears the ship bar; panel header titles and pills and the section strip labels draw at their real size (they drew at 14 px or less on every screen); text ceilings grow with the screen above 540 px tall, up to 1.5 times (`Theme.TextScale`), so an iPad's text fills its boxes. This last one changes the look of every screen on tablets and tall desktop windows; phones and the default Studio window are unchanged. `Largest = 1` in `Theme.TextScale` switches it off.
 - Round 4 QA: old and new models both hold 60 frames a second in Studio with 30 aliens at phone size; the new ones are 89,631 triangles against 52,197. Alien states steps 2 and 3 pass; AlienStates costs nothing measurable.
-- Blink on the cube models (T-RIG-006 in REVIEW): lids for 30 of 35 species from measured eye boxes (`data/BlinkCube`). All looked at on 2026-12-15 (round 8), colours and sizes corrected in the tool, six seen shut in Play with a far camera. No lids on purpose: Radish, Thunderhog, Zapfinch, Drippo, Wisplet. Not seen at real speed on iPhone SE.
+- Blink on the cube models (T-RIG-006 in REVIEW): lids for 30 of 35 species from measured eye boxes (`data/BlinkCube`). All looked at on 2026-12-15 (round 8), colours and sizes corrected in the tool, six seen shut in Play with a far camera. No lids on purpose: Radish, Thunderhog, Zapfinch, Drippo, Wisplet. Measured at iPhone SE at real speed: 0.18 s, lids 4 to 10 px tall at 20 studs.
 - Round 6 QA (iPad and 1920x1080, every panel but Friends): HUD, Shop, Gifts, Mail, Ranks, Playtime clean; three rows T-QA-020 to 022. Fixed and seen 2026-12-15: the Settings footnote at 1080p, the Codex stamps on iPad, the Ship crew label. Open: the event chip's Rush score is cut on iPad (needs a wording or layout choice).
 - Still open, small: the Index flavour line at iPhone SE is one truncated line; effects on 17 of 18 species not judged by eye.
 - Not run: T-QA-016 steps 1 and 4 to 7; the look of the state puffs; Flashes and Shake by eye; the newer-schema refusal against the real store.
@@ -128,7 +128,7 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 
 ## Next ready tasks
 1. Owner: AQ-18 (which flags go into the publish) and AQ-17 (Reduced motion and the bob); the remaining approval queue rows (AQ-1, 3 to 6, 8 to 14); the release questions in `RELEASE_PLAN.md`; publish.
-2. The blink at real speed on iPhone SE (T-RIG-006); the Rush score on the event chip during a live Rush (T-QA-022).
+2. The Rush score on the event chip during a live Rush (T-QA-022).
 3. The small effect misses listed on T-RIG-002, and one more look at feet and motes after the bounds fix.
 
 ## How to resume
