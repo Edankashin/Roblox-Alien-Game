@@ -1579,16 +1579,16 @@
    "requirement_ids": [],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [
     "src/client/UI/SettingsScreen.luau",
     "src/shared/PanelQuiet.luau"
    ],
    "acceptance": "At 1920x1080 the Settings hint line is inside the cream body, whole, or the list scrolls to it; iPhone SE and iPad unchanged.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "Not started. SettingsScreen.Panel.Rows.Hint, box 1132x32 at y 922 at 1080p: the list (PanelQuiet.SettingsPlan) ends below the body. Shot media/studio/2026-12-14/r6_desk_settings.jpg."
+   "next_action": "2026-12-14: cause found in Play at 1920x1080: the list area ran down onto the panel's bottom lip (Rows y 205..954, cream body ends at 906). ROWS_H 0.825 to 0.772 in SettingsScreen.luau. Tried live at 1080p: the hint sits inside the body, whole, rows 42 px, no scroll. Left: one look at iPad and iPhone SE after a rebuild (an iPad row must stay at or over 36 px or the list starts to scroll)."
   },
   {
    "id": "T-QA-021",
