@@ -35,6 +35,10 @@ Theme.Rarity = {
 }
 
 Theme.TextSize = { Min = 14, Body = 18, Label = 24, Title = 36, Reveal = 48 }
+-- TextSize is a label's ceiling in px on a phone and in the default Studio window (screens up to BaseHeight tall). On a taller
+-- screen (a tablet, a desktop window) the ceiling grows with the height, up to Largest, so text keeps its share of a box that
+-- Scale made bigger (Builder.setTextCap, Builder.textPx; the floor, Min, does not grow). Largest = 1 switches this off.
+Theme.TextScale = { BaseHeight = 540, Smallest = 1, Largest = 1.5 }
 Theme.Corner = { Button = 12, Panel = 16, Card = 10, Pill = 999 }
 -- Text, Button and Panel are the stroke's pixels at ReferenceHeight; Builder.stroke scales them to the real screen height
 -- (Shared/StrokeMath) inside [MinScale, MaxScale], so text keeps 2 to 3 px of outline from a phone to a 4K window.

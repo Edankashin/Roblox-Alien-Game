@@ -121,7 +121,7 @@ local function build()
 	)
 	local titleSizes = title:FindFirstChildOfClass("UITextSizeConstraint")
 	if titleSizes then
-		titleSizes.MaxTextSize = Theme.TextSize.Label
+		Builder.setTextCap(titleSizes, Theme.TextSize.Label)
 	end
 
 	Builder.label({

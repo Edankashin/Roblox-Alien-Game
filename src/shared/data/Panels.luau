@@ -132,6 +132,7 @@ Panels.Strip = {
 	CountHeight = 0.72,
 	CountPad = 0.5,
 	Pad = 0.02,
+	LabelText = 0.6, -- the label's text height as a fraction of the strip's height (clamped 14 to 18 px)
 }
 
 -- Aliens footer (fractions of the panel's width): the button row, left to right: Release, the Storage Bay button; at the right edge

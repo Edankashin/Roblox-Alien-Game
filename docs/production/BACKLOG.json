@@ -504,7 +504,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-14: iPhone SE and iPad passes done (rounds 1 to 3). Fixed after them and not yet seen at device size: the compass line's 17 px floor with the goal plate lower on a short screen; panel header title and pills at their real text size (they drew at 14 px everywhere). Left: one look at both at SE and iPad; the section strip label has the same 14 px fault and is unchanged."
+   "next_action": "2026-12-14 night: seen in Play at iPhone SE size (667x375): compass line 17 px, clear of the ship bar; panel header titles 24 px and pills 16 px, fitting (Gifts, Aliens, Codex); section strip label 14 px. Seen at iPad 10th generation: text ceilings now grow with the screen (Theme.TextScale), Gifts, HUD and Shop read well, no text fails to fit. Left: a 1080p desktop window and the other panels on iPad after the text ceiling change; the Index flavour line at SE is one truncated line."
   },
   {
    "id": "T-QA-007",

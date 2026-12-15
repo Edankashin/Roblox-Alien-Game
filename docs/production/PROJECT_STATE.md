@@ -116,16 +116,17 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Later the same day: new models seen in play on ten species with `Flags.CubeModels` on (facing, size, parts, pictures in the Index and Aliens screens all right; evidence `media/studio/2026-12-14/cube_*.jpg`). QA at iPhone SE and most of iPad done, five layout fixes committed. Real-save test passed on five of six cases and the owner's profile was restored (log). Live profiles are on schema 18.
 
 ## Open after 2026-12-14 (night block done)
-- Built tonight, `./tools/check.sh` passing: species effects placed on the cube models by measurement (`data/EffectsCube`, T-RIG-002 in REVIEW; 24 attachments checked in Play, the look judged on one species only); the compass line no longer touches the ship bar on a short screen (seen by numbers at 1081x547, not at iPhone SE size); panel header titles and pills at their real text size (they drew at 14 px on every screen; the fix is in the repo, not yet seen).
+- Built tonight, `./tools/check.sh` passing: species effects placed on the cube models by measurement (`data/EffectsCube`, T-RIG-002 in REVIEW; 24 attachments checked in Play, the look judged on one species only).
+- Text, seen in Play at iPhone SE and iPad sizes: the compass line clears the ship bar; panel header titles and pills and the section strip labels draw at their real size (they drew at 14 px or less on every screen); text ceilings grow with the screen above 540 px tall, up to 1.5 times (`Theme.TextScale`), so an iPad's text fills its boxes. This last one changes the look of every screen on tablets and tall desktop windows; phones and the default Studio window are unchanged. `Largest = 1` in `Theme.TextScale` switches it off.
 - Round 4 QA: old and new models both hold 60 frames a second in Studio with 30 aliens at phone size; the new ones are 89,631 triangles against 52,197. Alien states steps 2 and 3 pass; AlienStates costs nothing measurable.
-- Still open, small: no blink on the cube models (T-RIG-006, not started); the Index flavour line at iPhone SE is one truncated line; the section strip label draws at 14 px (same cause as the header); effects on 17 of 18 species not judged by eye.
+- Still open, small: no blink on the cube models (T-RIG-006, not started); the Index flavour line at iPhone SE is one truncated line; effects on 17 of 18 species not judged by eye; a 1080p desktop window and most panels on iPad not looked at since the text ceiling change.
 - Not run: T-QA-016 steps 1 and 4 to 7; the look of the state puffs; Flashes and Shake by eye; the newer-schema refusal against the real store.
 - Not possible here: a real phone (T-PERF-001 needs one), two real players, species sounds, the publish.
-- Studio: one process, Edit, `build/world1_1214f.rbxl`, flags false. It lacks the header text change; rebuild before looking at headers.
+- Studio: one process, Edit, `build/world1_1214h.rbxl` (the branch head), flags false, device emulator off.
 
 ## Next ready tasks
 1. Owner: AQ-18 (which flags go into the publish) and AQ-17 (Reduced motion and the bob); the remaining approval queue rows (AQ-1, 3 to 6, 8 to 14); the release questions in `RELEASE_PLAN.md`; publish.
-2. One look at iPhone SE and iPad after a rebuild: header text, compass line, then the section strip label.
+2. A pass over the other panels at iPad size and one 1080p desktop window, after the text ceiling change.
 3. T-RIG-006 (blink on the cube models): three species first, judged in Play, then the rest.
 
 ## How to resume

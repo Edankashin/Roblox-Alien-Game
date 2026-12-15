@@ -291,11 +291,34 @@ function Builder.strokeThickness(referencePx: number): number
 	return StrokeMath.Thickness(referencePx, viewportHeight(), STROKE_SCALE)
 end
 
+-- Text ceilings follow the screen height the same way (Theme.TextScale): a UITextSizeConstraint's MaxTextSize is pixels, so a
+-- 24 px title that fills its band on a phone is a third of the band on a tablet, where Scale made the band twice as tall.
+-- Builder.setTextCap writes the ceiling for this screen and tags the constraint; the listener below sets it again on a resize.
+local TEXT_TAG = "ScaledTextCap"
+local TEXT_PX = "TextCapPx"
+local TEXT_SCALE: StrokeMath.Params = {
+	referenceHeight = Theme.TextScale.BaseHeight,
+	minScale = Theme.TextScale.Smallest,
+	maxScale = Theme.TextScale.Largest,
+}
+
+-- The px on this screen of a text size that is `referencePx` on a phone (Theme.TextSize.Body, Label...): for a label that sets
+-- its own TextSize (a one-line label has no TextScaled) or clamps to a ceiling.
+function Builder.textPx(referencePx: number): number
+	return math.floor(referencePx * StrokeMath.Scale(viewportHeight(), TEXT_SCALE) + 0.5)
+end
+
 local function resizeStrokes()
 	for _, instance in ipairs(CollectionService:GetTagged(STROKE_TAG)) do
 		local referencePx = instance:GetAttribute(STROKE_PX)
 		if instance:IsA("UIStroke") and type(referencePx) == "number" then
 			instance.Thickness = Builder.strokeThickness(referencePx)
+		end
+	end
+	for _, instance in ipairs(CollectionService:GetTagged(TEXT_TAG)) do
+		local referencePx = instance:GetAttribute(TEXT_PX)
+		if instance:IsA("UITextSizeConstraint") and type(referencePx) == "number" then
+			instance.MaxTextSize = math.max(instance.MinTextSize, Builder.textPx(referencePx))
 		end
 	end
 end
@@ -320,6 +343,15 @@ local function watchViewport()
 	end
 	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(follow)
 	follow()
+end
+
+-- Sets a text ceiling, in px on a phone (Theme.TextSize): screens call this, never `sizes.MaxTextSize = ...`, so the ceiling
+-- follows the screen.
+function Builder.setTextCap(sizes: UITextSizeConstraint, referencePx: number)
+	CollectionService:AddTag(sizes, TEXT_TAG)
+	sizes:SetAttribute(TEXT_PX, referencePx)
+	sizes.MaxTextSize = math.max(sizes.MinTextSize, Builder.textPx(referencePx))
+	watchViewport()
 end
 
 -- The pixels a stroke was asked for (its thickness at the reference height): the attribute Builder.stroke wrote, else the
@@ -502,7 +534,7 @@ function Builder.label(props: LabelProps): TextLabel
 	label.ZIndex = props.zIndex or 1
 	local sizes = Instance.new("UITextSizeConstraint")
 	sizes.MinTextSize = Theme.TextSize.Min
-	sizes.MaxTextSize = math.max(Theme.TextSize.Min, props.textSize or Theme.TextSize.Body)
+	Builder.setTextCap(sizes, math.max(Theme.TextSize.Min, props.textSize or Theme.TextSize.Body))
 	sizes.Parent = label
 	local strokeWidth = if props.stroke ~= nil then props.stroke else Theme.Stroke.Text
 	if strokeWidth > 0 then
@@ -586,7 +618,7 @@ function Builder.button(props: ButtonProps, onClick: () -> ()): Frame
 	Builder.gradient(face, props.color)
 	local sizes = Instance.new("UITextSizeConstraint")
 	sizes.MinTextSize = Theme.TextSize.Min
-	sizes.MaxTextSize = props.textSize or Theme.TextSize.Label
+	Builder.setTextCap(sizes, props.textSize or Theme.TextSize.Label)
 	sizes.Parent = face
 	Builder.stroke(face, Theme.Stroke.Text, Theme.Colors.Outline)
 	Builder.gloss(face, Theme.Corner.Button)
@@ -1330,7 +1362,7 @@ function Builder.blockButton(props: ButtonProps, onClick: () -> ()): Frame
 	face.ZIndex = z + 2 -- over the Plate sibling and all of its layers
 	local sizes = Instance.new("UITextSizeConstraint")
 	sizes.MinTextSize = Theme.TextSize.Min
-	sizes.MaxTextSize = props.textSize or Theme.TextSize.Label
+	Builder.setTextCap(sizes, props.textSize or Theme.TextSize.Label)
 	sizes.Parent = face
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(grid.inkX + BLOCK_TEXT_PAD_X * grid.cellX, 0)
@@ -1804,8 +1836,8 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 		local hang = math.max(0, bandRight * panelW - closeLeft) -- how much of the band's right end the X covers
 		local pillsRight = bandW - hang - metrics.PillGap * panelW
 		local pillH = metrics.Pill * bandH
-		local pillText = math.clamp(0.7 * pillH, Theme.TextSize.Min, Theme.TextSize.Body)
-		local titleText = math.clamp(0.6 * bandH, Theme.TextSize.Min, Theme.TextSize.Label)
+		local pillText = math.clamp(0.7 * pillH, Theme.TextSize.Min, Builder.textPx(Theme.TextSize.Body))
+		local titleText = math.clamp(0.6 * bandH, Theme.TextSize.Min, Builder.textPx(Theme.TextSize.Label))
 		local titlePx = measureText(title.Text, titleText)
 		local wanted: { number } = {}
 		local indexes: { number } = {}
@@ -1892,6 +1924,13 @@ function Builder.sectionStrip(body: Instance, text: string, count: string?, colo
 		zIndex = 4,
 	})
 	label.TextWrapped = false
+	-- One line means no TextScaled (see panelHeader's place): the size comes from the strip's height.
+	onResize(frame, function()
+		local h = frame.AbsoluteSize.Y
+		if h > 0 then
+			label.TextSize = math.clamp(strip.LabelText * h, Theme.TextSize.Min, Builder.textPx(Theme.TextSize.Body))
+		end
+	end)
 	if count and count ~= "" then
 		local pill = plainPlate(frame, "Count", Theme.Block.Trough, 4)
 		pill.AnchorPoint = Vector2.new(1, 0.5)
@@ -1914,7 +1953,9 @@ function Builder.sectionStrip(body: Instance, text: string, count: string?, colo
 				return
 			end
 			local pillH = strip.CountHeight * size.Y
-			local textPx = measureText(count, math.clamp(0.7 * pillH, Theme.TextSize.Min, Theme.TextSize.Body))
+			local countText = math.clamp(0.7 * pillH, Theme.TextSize.Min, Builder.textPx(Theme.TextSize.Body))
+			countLabel.TextSize = countText
+			local textPx = measureText(count, countText)
 			local width = PanelHeaderMath.PillWidth(textPx, pillH, strip.CountPad)
 			pill.Position = UDim2.fromScale(1 - strip.Pad, 0.5)
 			pill.Size = UDim2.fromScale(width / size.X, strip.CountHeight)
@@ -2079,7 +2120,7 @@ function Builder.textBox(props: TextBoxProps): TextBox
 	box.ClipsDescendants = true
 	local sizes = Instance.new("UITextSizeConstraint")
 	sizes.MinTextSize = Theme.TextSize.Min
-	sizes.MaxTextSize = math.max(Theme.TextSize.Min, props.textSize or Theme.TextSize.Body)
+	Builder.setTextCap(sizes, math.max(Theme.TextSize.Min, props.textSize or Theme.TextSize.Body))
 	sizes.Parent = box
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0.05, 0)

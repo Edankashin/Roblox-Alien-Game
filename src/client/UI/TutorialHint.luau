@@ -177,7 +177,7 @@ local function layout()
 	-- The words' ceiling: Label through the loud steps, Body otherwise (Builder.label's constraint; the floor stays Min).
 	local sizes = text:FindFirstChildOfClass("UITextSizeConstraint")
 	if sizes then
-		sizes.MaxTextSize = if loud then Theme.TextSize.Label else Theme.TextSize.Body
+		Builder.setTextCap(sizes, if loud then Theme.TextSize.Label else Theme.TextSize.Body)
 	end
 	frame.AnchorPoint = Vector2.new(0.5, 0)
 	frame.Position = UDim2.fromScale(CENTRE, slots.lineTop)

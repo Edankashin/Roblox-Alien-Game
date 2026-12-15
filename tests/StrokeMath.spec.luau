@@ -54,4 +54,23 @@ describe("StrokeMath.Scale", function()
 		expect(StrokeMath.Thickness(PANEL, 0, params)).toEqual(PANEL)
 	end)
 end)
+
+-- The same maths holds a text ceiling (Theme.TextScale: 540, 1, 1.5; Builder.setTextCap): never smaller than its phone pixels,
+-- unchanged in the default Studio window, half as big again on a tablet and up.
+describe("StrokeMath.Scale with the text ceiling's numbers", function()
+	local text: StrokeMath.Params = { referenceHeight = 540, minScale = 1, maxScale = 1.5 }
+	it("leaves every phone at its pixels", function()
+		expect(StrokeMath.Scale(320, text)).toEqual(1)
+		expect(StrokeMath.Scale(PHONE, text)).toEqual(1)
+		expect(StrokeMath.Scale(430, text)).toEqual(1)
+	end)
+	it("moves the default Studio window (547 px tall) by under half a pixel at Label size", function()
+		expect(math.abs(StrokeMath.Thickness(24, 547, text) - 24) < 0.5).toEqual(true)
+	end)
+	it("grows on a tablet and stops at the largest scale", function()
+		expect(StrokeMath.Scale(600, text)).toBeClose(600 / 540, TOLERANCE)
+		expect(StrokeMath.Thickness(24, 820, text)).toEqual(36)
+		expect(StrokeMath.Thickness(24, FOUR_K, text)).toEqual(36)
+	end)
+end)
 return true
