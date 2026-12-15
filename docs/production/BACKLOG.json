@@ -402,9 +402,9 @@
     "docs/TESTING.md"
    ],
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+   "next_action": "2026-12-15 (round 11): step 1 resting PASS (rests by itself, \"Resting for 0:27\", Music: Resting; the Scrap per minute halving not checked, no seated alien); step 2 Back to play PASS (one click, welcome toast, server woke); step 3 menus count as play PASS for 170 s with the Shop open (the step says 3 min). Left: the halving with a seated alien, steps 4 to 6."
   },
   {
    "id": "T-QA-002",
@@ -462,9 +462,9 @@
     "docs/TESTING.md"
    ],
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+   "next_action": "2026-12-15 (round 11, media/studio/2026-12-15/r11_*): step 1 arrival fly-through PASS (camera scripted 14.7 s, then back behind the character); step 2 Skip PASS (button shows at 1.3 s, one click returns the camera and the HUD); step 4 Legendary push-in PASS with a note (21.4 to 9.6 studs in 1.2 s, holds 1.2 s; ends 9.7 studs from the alien, the written step says \"a few studs\"; a Common has none). Step 5 (a catch cancels the cinematic) inconclusive: the Studio tool resets the camera type when it runs code. Left: step 3 Reduced motion, 5 by hand, 6 to 9 (World 2 place, real saves, anchor part, device emulator)."
   },
   {
    "id": "T-QA-005",
@@ -1010,7 +1010,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-09_rig_import_readiness.md"
    ],
-   "next_action": "2026-12-15: all 18 species looked at (round 10, media/studio/2026-12-15/r10_fx_*): effects build on every one, points on or near the named feature. Bounds bug from the blink lids fixed (body-region effects were 3 to 5 studs off). Left, small: Gaiabloom Medallion 0.15 right of the ornament; Panpipe Echo inside the head; Rocklobber Geode buried from behind; Zapfinch no visible arc; Fenripup white sheet over the head; Radish glow too strong; one more look at feet and motes after the bounds fix."
+   "next_action": "2026-12-15: all 18 species looked at (round 10, media/studio/2026-12-15/r10_fx_*): effects build on every one, points on or near the named feature. Bounds bug from the blink lids fixed (body-region effects were 3 to 5 studs off). Left, small: Gaiabloom Medallion 0.15 right of the ornament; Panpipe Echo inside the head; Rocklobber Geode buried from behind; Zapfinch no visible arc; Fenripup white sheet over the head; Radish glow too strong; one more look at feet and motes after the bounds fix. Gaiabloom Medallion and Panpipe Echo rechecked on the measured sheets (fxsheet --data): both on the named feature, no change."
   },
   {
    "id": "T-RIG-005",

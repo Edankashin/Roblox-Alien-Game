@@ -53,3 +53,6 @@ For a whole session as a non-paying player (slots and gear included), set `Flags
 - **`user_mouse_input` x and y are GUI coordinates** (an element's `AbsolutePosition` plus half its size, read in the Client datamodel), not screenshot pixels: a screenshot is scaled and includes the top inset (58 px in the emulator), so a point read off the picture lands too low.
 - **`execute_luau` in the Client datamodel does read `PlayerGui`** during Play (the device skill says it cannot): `AbsoluteSize`, `TextBounds` and `TextFits` are how the text faults were found. Modules required there are a second copy, so call the game's own code through the UI, not `require`.
 
+
+## Fact from 2026-12-15
+- `execute_luau` in the Client datamodel resets a Scriptable camera to Custom when it runs (Output: "The execute_luau changed camera type. Resetting from Scriptable back to Custom"). To measure a cinematic, start it and sample the camera inside one call; a second call during the flight ends it.
