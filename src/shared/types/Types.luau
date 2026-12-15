@@ -243,8 +243,13 @@ export type AttachPoint = { x: number, y: number, z: number } -- x and z from th
 -- each a fraction of that side from its centre (-0.5 to 0.5; the face toward -z at rest). `region` is the body region it falls
 -- back to on a model without that part (an old blockout).
 export type FxPiece = { part: string, spot: { number }, region: string }
--- Where a layer's point resolves on one model (EffectsMath.Place): on the piece's part at the spot, or on a body region.
-export type FxPlace = { part: string?, region: string, x: number, y: number, z: number }
+-- Where a layer's point resolves on one model (EffectsMath.Place, EffectsMath.PlaceOn): on the piece's part at the spot, or on a
+-- body region. On a cube model with a data/EffectsCube entry: `point` set is a fixed point of the model's bounds (it replaces the
+-- region's), and `modelAxes` true says the spot on `part` is written along the model's axes, not the part's own.
+export type FxPlace = { part: string?, region: string, x: number, y: number, z: number, point: AttachPoint?, modelAxes: boolean? }
+-- One entry of data/EffectsCube.Points: a fixed point of the cube model's bounds (x, y, z as an AttachPoint), or a spot on one of
+-- its moving parts (`part` and `spot`: fractions of the part's box from its centre, along the model's axes).
+export type FxCubePoint = { x: number?, y: number?, z: number?, part: string?, spot: { number }? }
 
 export type AlienRecord = {
 	uid: string,

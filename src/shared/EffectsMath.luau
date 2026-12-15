@@ -15,6 +15,7 @@
 -- which beat a moment falls in, SoundDue is the per-alien spacing and TakeSoundSlot the per-second cap across all aliens.
 
 local Effects = require(script.Parent.data.Effects)
+local EffectsCube = require(script.Parent.data.EffectsCube)
 local Icons = require(script.Parent.data.Icons)
 local Types = require(script.Parent.types.Types)
 
@@ -489,6 +490,31 @@ function EffectsMath.Place(name: string, hasPart: (string) -> boolean): Types.Fx
 		return { part = piece.part, region = EffectsMath.RegionOf(name), x = spot[1] or 0, y = spot[2] or 0, z = spot[3] or 0 }
 	end
 	return { part = nil, region = EffectsMath.RegionOf(name), x = 0, y = 0, z = 0 }
+end
+
+-- Where a layer's point resolves on one model of `speciesId`. A cube model (`cube` true: it carries the CubeModel attribute) reads
+-- data/EffectsCube first: an entry on a part the model has hangs there at its spot (along the model's axes), a fixed entry is its
+-- own point of the bounds; a part entry whose part is missing falls back to the piece's region. Every other case is Place.
+function EffectsMath.PlaceOn(speciesId: string, name: string, cube: boolean, hasPart: (string) -> boolean): Types.FxPlace
+	local row = if cube then EffectsCube.Points[speciesId] else nil
+	local entry = if row then row[name] else nil
+	if entry == nil then
+		return EffectsMath.Place(name, hasPart)
+	end
+	local region = EffectsMath.RegionOf(name)
+	local part, spot = entry.part, entry.spot
+	if part ~= nil and spot ~= nil then
+		if hasPart(part) then
+			return { part = part, region = region, x = spot[1] or 0, y = spot[2] or 0, z = spot[3] or 0, modelAxes = true }
+		end
+		return { part = nil, region = region, x = 0, y = 0, z = 0 }
+	end
+	return { part = nil, region = region, x = 0, y = 0, z = 0, point = { x = entry.x or 0, y = entry.y or 0, z = entry.z or 0 } }
+end
+
+-- A fixed point of a box (an AttachPoint: x and z from the centre, y from the feet), as AttachOffset does for a named region.
+function EffectsMath.PointOffset(point: Types.AttachPoint, minX: number, minY: number, minZ: number, sizeX: number, sizeY: number, sizeZ: number): (number, number, number)
+	return minX + sizeX / 2 + point.x * sizeX, minY + point.y * sizeY, minZ + sizeZ / 2 + point.z * sizeZ
 end
 
 -- The parts a species' layers hang on (its pieces' part names, each once, in layer order): what a renderer looks up in the model.

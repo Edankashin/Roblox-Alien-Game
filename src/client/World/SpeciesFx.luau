@@ -65,6 +65,7 @@ local SpriteGuard = require(script.Parent:WaitForChild("SpriteGuard"))
 local SpeciesFx = {}
 
 local ANCHOR_NAME = "FxAnchor"
+local CUBE_MODEL = "CubeModel" -- the attribute Services/Models sets on an installed cube model: its effect points come from data/EffectsCube
 local LIGHT_RANGE_LIMIT = 60 -- the engine's ceiling for PointLight.Range
 local UPRIGHT_Y = 0.9 -- a part whose up vector is at least this vertical is upright; a rolled cylinder is not
 local WHITE = "FFFFFF"
@@ -285,10 +286,35 @@ local function pieceHost(handle: Handle, name: string): BasePart?
 	return found
 end
 
--- A region's position in the host's space.
-local function regionPoint(handle: Handle, region: string): Vector3
+-- The axis of the world nearest `v` (a unit vector along one axis, signed).
+local function nearestAxis(v: Vector3): Vector3
+	local ax, ay, az = math.abs(v.X), math.abs(v.Y), math.abs(v.Z)
+	if ax >= ay and ax >= az then
+		return Vector3.new(if v.X < 0 then -1 else 1, 0, 0)
+	elseif ay >= az then
+		return Vector3.new(0, if v.Y < 0 then -1 else 1, 0)
+	end
+	return Vector3.new(0, 0, if v.Z < 0 then -1 else 1)
+end
+
+-- The right-angle turn nearest a rotation (no position): where a part that the rig sways by a few degrees stands at rest.
+local function restTurn(cf: CFrame): CFrame
+	local right, up = nearestAxis(cf.RightVector), nearestAxis(cf.UpVector)
+	if right:Dot(up) ~= 0 then
+		return CFrame.identity -- turned 45 degrees or more on two axes at once: no rest to read
+	end
+	return CFrame.fromMatrix(Vector3.zero, right, up)
+end
+
+-- A region's position in the host's space; with `point` (a cube model's own point, data/EffectsCube) that point of the bounds.
+local function regionPoint(handle: Handle, region: string, point: Types.AttachPoint?): Vector3
 	local bounds = measure(handle)
-	local x, y, z = EffectsMath.AttachOffset(region, bounds.minX, bounds.minY, bounds.minZ, bounds.sizeX, bounds.sizeY, bounds.sizeZ)
+	local x, y, z
+	if point then
+		x, y, z = EffectsMath.PointOffset(point, bounds.minX, bounds.minY, bounds.minZ, bounds.sizeX, bounds.sizeY, bounds.sizeZ)
+	else
+		x, y, z = EffectsMath.AttachOffset(region, bounds.minX, bounds.minY, bounds.minZ, bounds.sizeX, bounds.sizeY, bounds.sizeZ)
+	end
 	local part = handle.part
 	if part then
 		if part.CFrame.UpVector.Y >= UPRIGHT_Y then
@@ -310,16 +336,26 @@ end
 
 -- Where a layer's point `at` hangs: the piece's part and the spot in its space, or the host and the region's point in its space.
 local function placeIn(handle: Handle, host: BasePart, at: string): (BasePart, Vector3)
-	local place = EffectsMath.Place(at, function(name: string): boolean
+	local model = handle.model
+	local cube = model ~= nil and model:GetAttribute(CUBE_MODEL) == true
+	local place = EffectsMath.PlaceOn(handle.speciesId, at, cube, function(name: string): boolean
 		return pieceHost(handle, name) ~= nil
 	end)
 	local partName = place.part
 	local piece = if partName then pieceHost(handle, partName) else nil
 	if piece then
 		local size = piece.Size
+		if place.modelAxes and model then
+			-- The spot is written along the model's axes (data/EffectsCube); an imported part may stand turned against its model
+			-- (the cube parts are turned half round), and the rig may be swaying it now, so its rest turn is the nearest right angle.
+			local rest = restTurn(model:GetPivot():ToObjectSpace(piece.CFrame))
+			local extent = rest:VectorToWorldSpace(size)
+			local inModel = Vector3.new(place.x * math.abs(extent.X), place.y * math.abs(extent.Y), place.z * math.abs(extent.Z))
+			return piece, rest:VectorToObjectSpace(inModel)
+		end
 		return piece, Vector3.new(place.x * size.X, place.y * size.Y, place.z * size.Z)
 	end
-	return host, regionPoint(handle, place.region)
+	return host, regionPoint(handle, place.region, place.point)
 end
 
 local function attachment(handle: Handle, host: BasePart, at: string, made: { Instance }): Attachment
