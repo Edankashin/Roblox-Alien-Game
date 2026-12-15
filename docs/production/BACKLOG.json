@@ -1000,16 +1000,17 @@
    "status": "READY",
    "owner": "coordinator",
    "files": [
-    "src/shared/data/Effects.luau",
-    "src/shared/data/Rigs.luau",
-    "tools/voxel/hand/rigluau.py"
+    "src/shared/data/EffectsCube.luau",
+    "src/shared/EffectsMath.luau",
+    "src/client/World/SpeciesFx.luau",
+    "tools/voxel/hand/fxsheet.py"
    ],
    "acceptance": "With the staged rig rows in data/Rigs: data lint clean, tool tests and headless specs green, every effect piece either rides a real part or sits on the body.",
    "attempts": 0,
    "artifacts": [
     "docs/production/reviews/2026-12-09_rig_import_readiness.md"
    ],
-   "next_action": "2026-12-14: unblocked (B79). Models are in behind Flags.CubeModels with the staged rows as data/RigsCube (T-INT-001); effects that name old parts fall back to the body. Left: re-hang per prop once seen on screen (71 effect layer ends on 16 aliens name old parts); face rows and blink; two generator tests to move."
+   "next_action": "2026-12-14: effects re-hung for the cube models: data/EffectsCube (42 points on 18 species, each measured on the export with tools/voxel/hand/fxsheet.py), placed by EffectsMath.PlaceOn in World.SpeciesFx; tests/EffectsCube.spec.luau; check.sh passes. Left: see them in Play with Flags.CubeModels on (the part entries turn by the part's rest rotation, which only Studio shows). The blink is its own row, T-RIG-006. The two generator tests move only if the cube rows replace data/Rigs outright."
   },
   {
    "id": "T-RIG-005",
@@ -1065,6 +1066,29 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "After models."
+  },
+  {
+   "id": "T-RIG-006",
+   "title": "Blink for the cube models (they have no face plate, so no blink today)",
+   "source": "docs/production/reviews/2026-12-09_rig_import_readiness.md finding 2; QA round 2, 2026-12-14",
+   "requirement_ids": [
+    "R-RIG-004"
+   ],
+   "priority": "P2",
+   "depends_on": [
+    "T-INT-001"
+   ],
+   "status": "READY",
+   "owner": "coordinator",
+   "files": [
+    "src/client/World/RigAnimator.luau",
+    "src/shared/data/RigsCube.luau",
+    "tools/voxel/hand/fxsheet.py"
+   ],
+   "acceptance": "With Flags.CubeModels on every live species closes its eyes on the rig's blink clock, seen in Play on at least ten species at iPhone SE; nothing changes with the flag off.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Not started. Proposed build: a hand table of eye boxes per species measured on the export's front view (fxsheet.py grid; lid colour sampled from the texture beside the eye, depth from the export), lids as thin client-made parts on the Body shown for the blink's closed frames. Needs a look in Play before all 35 are written: do three species first (one flat face, one with relief, one with goggles or closed eyes) and judge."
   },
   {
    "id": "T-AUDIO-001",
@@ -1454,7 +1478,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-09_save_layer_audit.md"
    ],
-   "next_action": "2026-12-09: 8 done (OnReleasing callbacks run inside release, so shutdown gets them) and 10 done (shared/Finite.Scrub with tests; a failed save sets non-finite numbers to 0 and logs the fields). 4 done (two saves in a row refused because another server holds the lock end the session with ERR_LOCKED). Left: 5 (write transform checks lock owner and schema; needs a DataStore test in Studio before it is trusted), 6 (inbox credit ordering), 7 and 9 (owner's word first). Then verify all save fixes in Studio with Config.UseDataStoreInStudio. 6 read and accepted: both drains already put the credit back when the player has left, and the profile holds the credit in memory if SaveNow fails; the only loss left is a server crash inside that window, and a two-step hand-over is not worth the added store calls. 5, the safe half done: a save is refused when the stored profile comes from a newer schema (same check the load uses). The other half (refuse when the stored lock is not ours) still waits for a real DataStore test."
+   "next_action": "2026-12-14: finding 5 closed: the real-save test (T-SAVE-002, B81) showed a save refused under another server's lock, at autosave and at the leave save, against the live store; the newer-schema half is covered by tests/SaveGate.spec.luau only (the real-store write that sets the case up was refused by the session's permission check). Done earlier: 4, 6 (accepted), 8, 10. Left: 7 (once-only product, second receipt) and 9 (mail drops a letter with a reward), both waiting for the owner's word."
   },
   {
    "id": "T-PERF-002",
