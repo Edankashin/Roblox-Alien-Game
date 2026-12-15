@@ -1709,8 +1709,7 @@ local function buildWhatsOn(body: Frame)
 			xAlign = Enum.TextXAlignment.Left,
 			zIndex = Builder.blockTop(band),
 		})
-		line.TextWrapped = false
-		line.TextTruncate = Enum.TextTruncate.AtEnd
+		Builder.oneLine(line, true)
 		table.insert(onLines, line)
 	end
 	-- The closed card: one centred line, and over the whole band an invisible button that opens or closes the four lines.
@@ -1724,8 +1723,7 @@ local function buildWhatsOn(body: Frame)
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(band),
 	})
-	summary.TextWrapped = false
-	summary.TextTruncate = Enum.TextTruncate.AtEnd
+	Builder.oneLine(summary, true)
 	onSummary = summary
 	local tap = Instance.new("TextButton")
 	tap.Name = "Tap"

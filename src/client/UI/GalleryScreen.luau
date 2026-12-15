@@ -200,7 +200,7 @@ local function build()
 			anchor = Vector2.new(0.5, 0.5),
 			zIndex = cardTop + 1,
 		})
-		name.TextWrapped = false
+		Builder.oneLine(name)
 		local tile: Tile = { card = card, thumb = thumb, name = name, speciesId = "" }
 		table.insert(tiles, tile)
 		local tap = Instance.new("TextButton")

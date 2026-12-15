@@ -298,7 +298,7 @@ function FeaturedCard.Build(parent: Instance, name: string, zIndex: number, turn
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(tag),
 	})
-	tagLabel.TextWrapped = false
+	Builder.oneLine(tagLabel)
 
 	local nameLabel = Builder.label({
 		parent = content,
@@ -307,7 +307,7 @@ function FeaturedCard.Build(parent: Instance, name: string, zIndex: number, turn
 		textSize = Theme.TextSize.Label,
 		zIndex = top,
 	})
-	nameLabel.TextWrapped = false
+	Builder.oneLine(nameLabel)
 	local flavour = quietLabel(content, "Flavour", top)
 	local facts: { TextLabel } = {}
 	for index = 1, 3 do

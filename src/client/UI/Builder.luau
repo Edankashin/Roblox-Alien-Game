@@ -518,6 +518,8 @@ function Builder.pill(props: FrameProps): Frame
 	return Builder.frame(copy)
 end
 
+local measureText: (text: string, size: number) -> number
+
 function Builder.label(props: LabelProps): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = props.name or "Label"
@@ -542,6 +544,41 @@ function Builder.label(props: LabelProps): TextLabel
 	end
 	label.Parent = props.parent
 	return label
+end
+
+-- Makes a Builder.label one line that never wraps. The engine switches TextScaled off with TextWrapped (the two are coupled), and
+-- the label then draws at the 14 px floor on every screen (seen 2026-12-15: a 14 px name in a 42 px box on iPad). So the size is
+-- set here: Theme.TextScale.OneLineFill of the box's height, between the floor and the label's own ceiling, then shrunk until the
+-- text's width fits the box. `truncate` keeps the height's size and ends an over-long line in an ellipsis instead of shrinking it.
+-- It follows the box, the text and the ceiling (which grows with the viewport).
+function Builder.oneLine(label: TextLabel, truncate: boolean?)
+	label.TextWrapped = false
+	if truncate then
+		label.TextTruncate = Enum.TextTruncate.AtEnd
+	end
+	local sizes = label:FindFirstChildOfClass("UITextSizeConstraint")
+	local function fit()
+		local box = label.AbsoluteSize
+		if box.X <= 0 or box.Y <= 0 then
+			return
+		end
+		local floor = Theme.TextSize.Min
+		local ceiling = if sizes then sizes.MaxTextSize else Builder.textPx(Theme.TextSize.Body)
+		local size = math.clamp(math.floor(box.Y * Theme.TextScale.OneLineFill), floor, math.max(floor, ceiling))
+		if not truncate and label.Text ~= "" then
+			local width = measureText(label.Text, size)
+			if width > box.X then
+				size = math.max(floor, math.floor(size * box.X / width))
+			end
+		end
+		label.TextSize = size
+	end
+	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	label:GetPropertyChangedSignal("Text"):Connect(fit)
+	if sizes then
+		sizes:GetPropertyChangedSignal("MaxTextSize"):Connect(fit)
+	end
+	fit()
 end
 
 -- The image asset id for an icon key (aliases first), or nil while it is unknown or not uploaded (id 0).
@@ -1620,7 +1657,7 @@ export type PanelHeader = {
 local textWidths: { [string]: number } = {}
 
 -- A text's width in px at `size` in the theme's font (TextService), cached; a letter-count estimate when TextService cannot answer.
-local function measureText(text: string, size: number): number
+function measureText(text: string, size: number): number
 	local key = tostring(size) .. "|" .. text
 	local cached = textWidths[key]
 	if cached then

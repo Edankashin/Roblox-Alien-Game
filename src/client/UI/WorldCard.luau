@@ -304,7 +304,7 @@ function WorldCard.Build(parent: Instance, worldId: number, compact: boolean, op
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = content,
 	})
-	name.TextWrapped = false
+	Builder.oneLine(name)
 	local line = Builder.label({
 		parent = frame,
 		name = "Line",
@@ -376,7 +376,7 @@ function WorldCard.Build(parent: Instance, worldId: number, compact: boolean, op
 			xAlign = Enum.TextXAlignment.Left,
 			zIndex = content,
 		})
-		made.TextWrapped = false
+		Builder.oneLine(made)
 		count = made
 	elseif compact and #roster > 0 then
 		local made = Builder.label({ -- the strip's second row: the found count
@@ -389,7 +389,7 @@ function WorldCard.Build(parent: Instance, worldId: number, compact: boolean, op
 			xAlign = Enum.TextXAlignment.Left,
 			zIndex = content,
 		})
-		made.TextWrapped = false
+		Builder.oneLine(made)
 		count = made
 	end
 

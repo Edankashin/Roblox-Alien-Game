@@ -306,7 +306,7 @@ local function build()
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(tag),
 	})
-	tagText.TextWrapped = false
+	Builder.oneLine(tagText)
 	local flavourText = place("Flavour", L.Flavour, Theme.TextSize.Label, Theme.Colors.Outline)
 	flavourText.TextWrapped = true
 	flavourText.TextXAlignment = Enum.TextXAlignment.Left
