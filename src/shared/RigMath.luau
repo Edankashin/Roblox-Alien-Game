@@ -149,6 +149,20 @@ function RigMath.AccumulateMove(pose: Types.RigPose, move: Types.RigMove, elapse
 	end
 end
 
+-- How far a cube model's lids are shut at `now` (data/BlinkCube; a cube model has no face plate): 0 open, `half` over the first and
+-- last third of the blink, 1 over the middle third. The same clock as FaceFrame's blink, so `offset` spreads a crowd the same way.
+function RigMath.LidShare(now: number, offset: number, every: number, length: number, half: number): number
+	if every <= 0 or length <= 0 then
+		return 0
+	end
+	local into = (now + offset * every) % every
+	if into >= length then
+		return 0
+	end
+	local third = length / 3
+	return if into < third or into >= 2 * third then half else 1
+end
+
 -- The face plate's frame (0-based) at `now`: a blink wins (half, closed, half over blinkLength), then a glint (small, big, small over
 -- glintLength), then the iris cycle at cycleFps, else the open frame.
 function RigMath.FaceFrame(face: Types.RigFace, now: number, offset: number): number

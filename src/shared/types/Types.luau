@@ -249,6 +249,9 @@ export type FxPiece = { part: string, spot: { number }, region: string }
 export type FxPlace = { part: string?, region: string, x: number, y: number, z: number, point: AttachPoint?, modelAxes: boolean? }
 -- One entry of data/EffectsCube.Points: a fixed point of the cube model's bounds (x, y, z as an AttachPoint), or a spot on one of
 -- its moving parts (`part` and `spot`: fractions of the part's box from its centre, along the model's axes).
+-- A blink lid of a cube model (data/BlinkCube): the part it rides, its centre and its size as fractions of that part's box (model
+-- axes: x the alien's right, y up, z back), its colour (hex).
+export type CubeLid = { part: string, spot: { number }, size: { number }, color: string }
 export type FxCubePoint = { x: number?, y: number?, z: number?, part: string?, spot: { number }? }
 
 export type AlienRecord = {

@@ -119,15 +119,17 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Built tonight, `./tools/check.sh` passing: species effects placed on the cube models by measurement (`data/EffectsCube`, T-RIG-002 in REVIEW; 24 attachments checked in Play, the look judged on one species only).
 - Text, seen in Play at iPhone SE and iPad sizes: the compass line clears the ship bar; panel header titles and pills and the section strip labels draw at their real size (they drew at 14 px or less on every screen); text ceilings grow with the screen above 540 px tall, up to 1.5 times (`Theme.TextScale`), so an iPad's text fills its boxes. This last one changes the look of every screen on tablets and tall desktop windows; phones and the default Studio window are unchanged. `Largest = 1` in `Theme.TextScale` switches it off.
 - Round 4 QA: old and new models both hold 60 frames a second in Studio with 30 aliens at phone size; the new ones are 89,631 triangles against 52,197. Alien states steps 2 and 3 pass; AlienStates costs nothing measurable.
-- Still open, small: no blink on the cube models (T-RIG-006, not started); the Index flavour line at iPhone SE is one truncated line; effects on 17 of 18 species not judged by eye; a 1080p desktop window and most panels on iPad not looked at since the text ceiling change.
+- Blink on the cube models built (T-RIG-006 in REVIEW): lids for 32 of 35 species from measured eye boxes (`data/BlinkCube`), seen shut on two species in Play; the rest not looked at. Radish, Thunderhog and Zapfinch have no lids on purpose.
+- Round 6 QA (iPad and 1920x1080, every panel but Friends): HUD, Shop, Gifts, Mail, Ranks, Playtime clean; three new rows T-QA-020 to 022 (Settings footnote outside the panel at 1080p; text with no side margin on several panels; event chip and Codex stamps cut on iPad).
+- Still open, small: the Index flavour line at iPhone SE is one truncated line; effects on 17 of 18 species not judged by eye.
 - Not run: T-QA-016 steps 1 and 4 to 7; the look of the state puffs; Flashes and Shake by eye; the newer-schema refusal against the real store.
 - Not possible here: a real phone (T-PERF-001 needs one), two real players, species sounds, the publish.
-- Studio: one process, Edit, `build/world1_1214h.rbxl` (the branch head), flags false, device emulator off.
+- Studio: one process, Edit, `build/world1_1214i.rbxl` (the branch head but for the lid colours), flags false, device emulator off.
 
 ## Next ready tasks
 1. Owner: AQ-18 (which flags go into the publish) and AQ-17 (Reduced motion and the bob); the remaining approval queue rows (AQ-1, 3 to 6, 8 to 14); the release questions in `RELEASE_PLAN.md`; publish.
-2. A pass over the other panels at iPad size and one 1080p desktop window, after the text ceiling change.
-3. T-RIG-006 (blink on the cube models): three species first, judged in Play, then the rest.
+2. T-QA-020, 021, 022 (the faults round 6 found on iPad and desktop).
+3. A look at the blink on ten species at iPhone SE at the real speed (T-RIG-006), and at the effects on the other 17 species (T-RIG-002).
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.

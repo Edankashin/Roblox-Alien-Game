@@ -41,6 +41,9 @@ local Effects = require(Shared:WaitForChild("data"):WaitForChild("Effects"))
 local SpectacleData = require(Shared:WaitForChild("data"):WaitForChild("Spectacle"))
 local RigMath = require(Shared:WaitForChild("RigMath"))
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local Theme = require(Shared:WaitForChild("Theme"))
+local BlinkCube = require(Shared:WaitForChild("data"):WaitForChild("BlinkCube"))
+local EffectsCube = require(Shared:WaitForChild("data"):WaitForChild("EffectsCube"))
 local StatesData = require(Shared:WaitForChild("data"):WaitForChild("AlienStates"))
 local AlienStateMath = require(Shared:WaitForChild("AlienStateMath"))
 local Net = require(Shared:WaitForChild("Net"))
@@ -53,13 +56,18 @@ local RigAnimator = {}
 local SHADOWED = "Shadowed" -- the model attribute Models.SetShadow keeps
 local FX_ANCHOR = "FxAnchor" -- SpeciesFx's invisible anchor part: never posed here
 local FACE_GUI = "RigFace"
-local CUBE_MODEL = "CubeModel" -- the attribute Services/Models sets on an installed cube model (a cube model has no face plate: row.face is nil, no blink)
+local CUBE_MODEL = "CubeModel" -- the attribute Services/Models sets on an installed cube model (a cube model has no face plate: row.face is nil; it blinks with lids, data/BlinkCube)
+local LID_NAME = "BlinkLid"
+local CUBE_PART_TURN = CFrame.Angles(0, math.rad(EffectsCube.PartYawDegrees), 0) -- an imported cube part against the model's axes
 
 export type Options = {
 	always: boolean?, -- animate whatever the distance or the count cap (a model in a viewport)
 }
 
 type Joint = { part: BasePart, rest: CFrame, size: Vector3 } -- the rest against the pivot at the attach scale
+-- A cube model's blink lid: a thin client part over one eye, shown while the blink is shut. `at` is its centre and `w`, `h` its size
+-- as fractions of the host's box, in the host's own axes.
+type Lid = { host: BasePart, part: Part, at: Vector3, w: number, h: number }
 type Mover = { name: string, pivot: Vector3, clips: { Types.RigClip }, joints: { Joint }, pose: Types.RigPose, perk: Types.RigMove? }
 type Handle = {
 	model: Model,
@@ -77,6 +85,8 @@ type Handle = {
 	faceImage: ImageLabel?,
 	faceGui: SurfaceGui?,
 	faceFrame: number,
+	lids: { Lid },
+	lidShare: number,
 	active: boolean,
 	atRest: boolean,
 	inFlourish: boolean,
@@ -223,6 +233,69 @@ local function restPose(handle: Handle)
 	end
 end
 
+-- Cube models: one lid an eye from data/BlinkCube, made hidden. Called after the body's parts are captured, so a lid is never posed
+-- as part of the rig.
+local function buildLids(handle: Handle)
+	local rows = BlinkCube.Lids[handle.speciesId]
+	if not rows then
+		return
+	end
+	for _, row in ipairs(rows) do
+		local host = partsNamed(handle.model, row.part)[1]
+		if host then
+			local part = Instance.new("Part")
+			part.Name = LID_NAME
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CanTouch = false
+			part.CastShadow = false
+			part.Material = Enum.Material.SmoothPlastic
+			part.Color = Theme.Hex(row.color)
+			part.Transparency = 1
+			part.Size = Vector3.new(BlinkCube.Thick, BlinkCube.Thick, BlinkCube.Thick)
+			part.Parent = handle.model -- not under the host: a part's children count as that part by name (partsNamed here and in SpeciesFx)
+			local at = CUBE_PART_TURN:VectorToObjectSpace(Vector3.new(row.spot[1], row.spot[2], row.spot[3]))
+			table.insert(handle.lids, { host = host, part = part, at = at, w = row.size[1], h = row.size[2] })
+		end
+	end
+end
+
+local function hideLids(handle: Handle)
+	if handle.lidShare ~= 0 then
+		handle.lidShare = 0
+		for _, lid in ipairs(handle.lids) do
+			lid.part.Transparency = 1
+		end
+	end
+end
+
+-- Shuts the lids on the blink's clock: each lid drops from the eye's top edge (half, then whole, then half), following its host
+-- part's CFrame and size as posed this frame. Hidden on a silhouette and with its host.
+local function lidStep(handle: Handle, now: number)
+	local lids = handle.lids
+	if #lids == 0 then
+		return
+	end
+	local share = RigMath.LidShare(now, handle.offset, BlinkCube.Every, BlinkCube.Length, BlinkCube.Half)
+	if share <= 0 or handle.model:GetAttribute(SHADOWED) == true then
+		hideLids(handle)
+		return
+	end
+	handle.lidShare = share
+	local k = handle.model:GetScale() / handle.scale0
+	local thick = BlinkCube.Thick * k
+	for _, lid in ipairs(lids) do
+		local size = lid.host.Size
+		local height = lid.h * size.Y
+		-- toward the face is the host's own +Z (the half turn): out by Proud, and up so the lid's top stays on the eye's top
+		local offset = Vector3.new(lid.at.X * size.X, lid.at.Y * size.Y + height * (1 - share) / 2, lid.at.Z * size.Z + BlinkCube.Proud * k + thick / 2)
+		lid.part.Size = Vector3.new(lid.w * size.X, height * share, thick)
+		lid.part.CFrame = lid.host.CFrame * CFrame.new(offset)
+		lid.part.Transparency = lid.host.Transparency
+	end
+end
+
 local function fireFlourish(handle: Handle)
 	-- the species' effects play their flourish on the rig's beat (SpeciesFx then stands its own timer down, so the two never double)
 	SpeciesFx.Flourish(handle.model, handle.speciesId)
@@ -277,6 +350,7 @@ local function step(handle: Handle, now: number, still: boolean)
 	if still then
 		restPose(handle)
 		faceStep(handle, now, true, pivot, k, nil, handle.rootPose)
+		lidStep(handle, now) -- the blink stays under Reduced Motion, as the face plate's does
 		handle.inFlourish = false
 		return
 	end
@@ -354,6 +428,7 @@ local function step(handle: Handle, now: number, still: boolean)
 		end
 	end
 	faceStep(handle, now, false, pivot, k, rootCF, rootPose)
+	lidStep(handle, now)
 end
 
 -- Ranks the ranked handles nearest first (on screen, within the distance) and switches the rest to their rest pose.
@@ -376,6 +451,7 @@ local function recheck()
 		local on = handle.always or picked[i] == true
 		if handle.active and not on then
 			restPose(handle)
+			hideLids(handle)
 			handle.inFlourish = false
 		end
 		local machine = handle.machine
@@ -422,6 +498,10 @@ local function release(handle: Handle)
 		conn:Disconnect()
 	end
 	handle.machine = nil -- the state machine and its pending beats go with the model
+	for _, lid in ipairs(handle.lids) do
+		lid.part:Destroy()
+	end
+	table.clear(handle.lids)
 	if handle.model.Parent then
 		restPose(handle)
 	end
@@ -521,6 +601,8 @@ function RigAnimator.Attach(model: Model, speciesId: string, opts: Options?): ()
 		faceImage = nil,
 		faceGui = nil,
 		faceFrame = -1,
+		lids = {},
+		lidShare = 0,
 		active = false,
 		atRest = true,
 		inFlourish = false,
@@ -536,6 +618,9 @@ function RigAnimator.Attach(model: Model, speciesId: string, opts: Options?): ()
 	end
 	if face and rowFace then
 		buildFlipbook(handle, rowFace, face.part)
+	end
+	if model:GetAttribute(CUBE_MODEL) == true then
+		buildLids(handle)
 	end
 	byModel[model] = handle
 	table.insert(handles, handle)
