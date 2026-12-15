@@ -679,7 +679,7 @@ return {
 	RUSH_CHIP = "Rush in %s",
 	RUSH_NOW = "Catch Rush!",
 	RUSH_LEFT = "%s left",
-	RUSH_SCORE = "You %d · Top %d",
+	RUSH_SCORE = "%d / %d", -- your catches / the leader's. The chip's green block is narrow (60 px on an iPad): "You 0 · Top 0" was cut at the 14 px floor
 	RUSH_RESULT = "Catch Rush: #%d with %d catches! %s",
 	RUSH_RESULT_ONE = "Catch Rush: #%d with 1 catch! %s",
 	RUSH_PART = "Catch Rush: %d catches! %s",

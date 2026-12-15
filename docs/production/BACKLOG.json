@@ -1617,7 +1617,7 @@
    "requirement_ids": [],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [
     "src/client/UI/Hud.luau",
@@ -1626,7 +1626,7 @@
    "acceptance": "On iPad the event chip shows \"You 0 · Top 0\" whole during Catch Rush and the Codex stamps (\"Vaulted\", \"This week\") fit their chips.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15: Codex stamps fixed (16 px floor on the label; 4 of 4 fit on iPad). Event chip open: \"You 0 · Top 0\" needs about 85 px at 14 px and the green block is 60 px on iPad (0.3 of the chip, sized for \"x3.0\"). Needs a choice: a shorter score in the block (\"You 0\"), or the score moved onto the chip's line. Files: src/client/UI/Hud.luau (EVENT_BLOCK, refreshEvent), src/shared/strings/en.luau RUSH_SCORE."
+   "next_action": "2026-12-15: Codex stamps fixed and seen on iPad (4 of 4 fit). Event chip: RUSH_SCORE is now \"%d / %d\" (yours / the leader's), the same choice as the luck pill (\"x3.0\", no word); about 45 px at 14 px against a 52 px text box on iPad. NOT yet seen in Play (a Rush has to be live). Owner may prefer other wording: string RUSH_SCORE in src/shared/strings/en.luau."
   }
  ]
 }
