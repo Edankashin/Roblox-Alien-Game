@@ -860,7 +860,7 @@
    "acceptance": "Screenshots of each state's effect and /perf numbers with nothing else running.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15 (round 16): the look of the puffs still NOT judged. A still cannot catch them: each is a burst from a pooled part (parked at y -5000 when free; Move, Work and Capture put one part 0.1 to 1.4 studs from a worker) and a screenshot lags the command by 1 to 2 s. Needs a person watching, or a video capture. /perf with flags on and off also still owed."
+   "next_action": "2026-12-15 (round 16): the look of the puffs still NOT judged. A still cannot catch them: each is a burst from a pooled part (parked at y -5000 when free; Move, Work and Capture put one part 0.1 to 1.4 studs from a worker) and a screenshot lags the command by 1 to 2 s. Needs a person watching, or a video capture. /perf with flags on and off also still owed. 2026-12-15 (late): two faults found and fixed in client/World/StateFx: puffs were placed half a height low (under the ground) and a burst emitted in the frame its part moved was smeared away. After the fix, in Play: Move 36 plays in 5 s, Work 15, Capture 3; puff parts at y 0.37 to 0.53 (feet), and pale ground puffs are in the still at two workers' feet (media/studio/2026-12-15/r19_puffs_at_feet_fixed.jpg). Video capture was refused (1.5 GB free on the disk). Left: the owner's eye on the look (the ground puff is faint on the camp's cream bricks: 2 particles, 55% see-through), the work chips and capture sparkle in motion, /perf with flags on and off."
   },
   {
    "id": "T-QA-018",

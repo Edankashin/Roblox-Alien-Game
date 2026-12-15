@@ -28,7 +28,11 @@ local StateFx = {}
 
 local FOLDER_NAME = "ClientStateFx"
 
-type Slot = { part: Part, emitter: ParticleEmitter, busyUntil: number }
+-- `pending` particles wait until the Heartbeat count reaches `emitFrame`: a burst emitted in the frame its part was moved is spread
+-- along the move (5,000 studs from the park) and all but lost (seen in Play 2026-12-15), so the part is rendered once in place first.
+type Slot = { part: Part, emitter: ParticleEmitter, busyUntil: number, pending: number, emitFrame: number }
+
+local EMIT_AFTER_FRAMES = 2 -- Heartbeats from the move to the burst: the rest of this frame, then one whole frame
 
 local pool: { Slot } = {}
 local folder: Folder? = nil
@@ -52,11 +56,12 @@ end
 local function park(slot: Slot)
 	slot.emitter.Enabled = false
 	slot.emitter:Clear()
+	slot.pending = 0
 	slot.part.CFrame = CFrame.new(0, Data.ParkY, 0)
 	slot.busyUntil = 0
 end
 
--- Where `socket` is on `model`: a named node, else the SpeciesFx anchor's frame, else the bounding box's, with the bounds offset applied.
+-- Where `socket` is on `model`: a named node, else the bounds offset from the box's centre, turned by the SpeciesFx anchor when there is one.
 local function resolve(model: Model, socket: string): CFrame
 	local node = model:FindFirstChild(socket, true)
 	if node then
@@ -68,7 +73,9 @@ local function resolve(model: Model, socket: string): CFrame
 	end
 	local boxCF, size = model:GetBoundingBox()
 	local anchor = model:FindFirstChild("FxAnchor", true)
-	local base = if anchor and anchor:IsA("BasePart") then anchor.CFrame else boxCF
+	-- The anchor gives the facing only: it sits at the pivot (the feet of a cube model), and the offsets are from the box's centre.
+	-- Taking its position too put every puff half a height low, FX_Root under the ground (seen in Play 2026-12-15).
+	local base = if anchor and anchor:IsA("BasePart") then anchor.CFrame.Rotation + boxCF.Position else boxCF
 	local ox, oy, oz = Math.Offset(socket, size.X, size.Y, size.Z)
 	return base * CFrame.new(ox, oy, oz)
 end
@@ -125,7 +132,8 @@ local function onMarker(model: Model, speciesId: string, marker: string)
 	e.LightEmission = if unlit then 0 else recipe.light
 	slot.part.CFrame = resolve(model, recipe.socket)
 	slot.busyUntil = now + recipe.lifetime[2] + Data.Slack
-	e:Emit(count)
+	slot.pending = count
+	slot.emitFrame = frame + EMIT_AFTER_FRAMES
 end
 
 -- Builds the pool and subscribes to the markers. Nothing runs with the flag off.
@@ -156,13 +164,17 @@ function StateFx.Start()
 		emitter.EmissionDirection = Enum.NormalId.Top
 		emitter.Parent = part
 		part.Parent = root
-		table.insert(pool, { part = part, emitter = emitter, busyUntil = 0 })
+		table.insert(pool, { part = part, emitter = emitter, busyUntil = 0, pending = 0, emitFrame = 0 })
 	end
 	gate = Math.NewGate(row.PerFrame, row.PerSecond)
 	beat = RunService.Heartbeat:Connect(function()
 		frame += 1
 		local now = os.clock()
 		for _, slot in ipairs(pool) do
+			if slot.pending > 0 and frame >= slot.emitFrame then
+				slot.emitter:Emit(slot.pending)
+				slot.pending = 0
+			end
 			if slot.busyUntil > 0 and slot.busyUntil <= now then
 				park(slot)
 			end

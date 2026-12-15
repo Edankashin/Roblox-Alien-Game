@@ -124,7 +124,7 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Still open, small: the Index flavour line at iPhone SE is one truncated line; effects on 17 of 18 species not judged by eye.
 - Not run: T-QA-016 steps 1 and 4 to 7; the look of the state puffs; Flashes and Shake by eye; the newer-schema refusal against the real store.
 - Not possible here: a real phone (T-PERF-001 needs one), two real players, species sounds, the publish.
-- Studio: one process, Edit, `build/world1_1215e.rbxl` (the branch head), flags false, device emulator off.
+- Studio: one process, Edit, `build/world1_1215g.rbxl` (the branch head), flags false, device emulator off.
 
 ## Next ready tasks
 1. Owner: AQ-18 (which flags go into the publish) and AQ-17 (Reduced motion and the bob); the remaining approval queue rows (AQ-1, 3 to 6, 8 to 14); the release questions in `RELEASE_PLAN.md`; publish.
@@ -132,6 +132,7 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 3. By hand in Studio (a script cannot do them): the state puffs and the catch squash by eye (T-QA-017, T-QA-016 step 6), drag to turn in the detail view (T-QA-012), a Perfect catch with Flashes on and off (T-QA-014), the catch music lines and the Legendary rumble (T-QA-005), a catch at the storage cap (T-QA-003), a catch cancelling a cinematic (T-QA-004 step 5).
 4. A script has nothing left to do tonight: `/celebrate` with four seated workers passes (all four cheer, the 42-stud one too), the Shop's unowned tiles and the Settings list pass at iPhone SE, and the effect misses on T-RIG-002 are explained (Fenripup's sheet is its flourish pillar, Zapfinch's arc strikes 10 times in 12 s). One look call added for the owner: Radish's light reaches 25 studs at brightness 2.4 and washes the ground yellow (`r18_fx_radish_light_on.jpg`).
 5. Closed by script on 2026-12-15 (night): `/scrap` works; the two species not blinking on a phone were outside the six-alien phone budget; the `203785492` Output warning is not the game's content (nowhere in the place, the scripts or the avatar). Owner, optional: Play an empty baseplate once to see whether Studio or a plugin prints it.
+6. 2026-12-15 (late): the state puffs were invisible on the cube models (placed under the ground, and smeared by a same-frame Emit); fixed in `client/World/StateFx`, seen at the feet in Play on `build/world1_1215g.rbxl`. Owner's eye: the ground puff is faint on the camp bricks. The Mac's disk has 1.5 GB free (Studio refused a video capture): free some space before the next long session.
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.
