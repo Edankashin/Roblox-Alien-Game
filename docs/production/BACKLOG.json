@@ -544,7 +544,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15 (round 14): Shop at 667x375: Featured, Passes, Scrap and Boosts have no text that fails to fit; the Starter Pack \"about $2.49\" fits. The test account owns every pass, so the unowned tiles' about-lines were not on screen: that needs Flags.StudioNoPasses on. Left: that, the assembly effect by eye, Reduced motion. Later the same day, iPad with Flags.StudioNoPasses on: Shop Featured shows the unowned pass tile with its \"about $4.98\" line; 106 texts, none failing to fit (media/studio/2026-12-15/r17_shop_ipad_unowned.jpg). Not looked at with no passes: iPhone SE, the other tabs."
+   "next_action": "2026-12-15 (round 14): Shop at 667x375: Featured, Passes, Scrap and Boosts have no text that fails to fit; the Starter Pack \"about $2.49\" fits. The test account owns every pass, so the unowned tiles' about-lines were not on screen: that needs Flags.StudioNoPasses on. Left: that, the assembly effect by eye, Reduced motion. Later the same day, iPad with Flags.StudioNoPasses on: Shop Featured shows the unowned pass tile with its \"about $4.98\" line; 106 texts, none failing to fit (media/studio/2026-12-15/r17_shop_ipad_unowned.jpg). Not looked at with no passes: iPhone SE, the other tabs. iPhone SE with Flags.StudioNoPasses on: Featured (Starter Pack about $2.49, +1 Slot 399 about $4.98, +2 Slots 799 about $9.98) 106 texts none failing; Scrap tab 107 texts none failing (media/studio/2026-12-15/r18_shop_se_unowned.jpg). Left: the assembly effect by eye, Reduced motion."
   },
   {
    "id": "T-QA-009",
@@ -840,7 +840,7 @@
    "acceptance": "Each listed step passes in Studio with a worker assigned.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15: step 1 PASS (round 12). Step 4 PASS, measured with the camera on the camp: on /celebrate the three workers at 34, 37 and 39 studs from the ship rock plus and minus 4.6 degrees and lift twice as far; the fourth, at 42 studs, stood still because CheerRadius was 40, now 45 (not re-run after the change). Step 5 is the owner question AQ-17 (Reduced motion and the bob). Left: step 6 by eye (catch squash), step 7 (unassign and rejoin), one re-run of /celebrate with radius 45. Re-run with radius 45 and no passes: only one worker seats without the slot passes (34 studs out); it cheered (roll 7.9 degrees). The 42-stud station was not on screen in that run."
+   "next_action": "2026-12-15: step 1 PASS (round 12). Step 4 PASS, measured with the camera on the camp: on /celebrate the three workers at 34, 37 and 39 studs from the ship rock plus and minus 4.6 degrees and lift twice as far; the fourth, at 42 studs, stood still because CheerRadius was 40, now 45 (not re-run after the change). Step 5 is the owner question AQ-17 (Reduced motion and the bob). Left: step 6 by eye (catch squash), step 7 (unassign and rejoin), one re-run of /celebrate with radius 45. Re-run with radius 45 and no passes: only one worker seats without the slot passes (34 studs out); it cheered (roll 7.9 degrees). The 42-stud station was not on screen in that run. Re-run with passes owned and four Sparkfox seated at 34.0, 36.7, 39.4 and 42.1 studs: in the 2.5 s after /celebrate all four reach the cheer's roll of plus and minus 4.6 degrees and lift 0.77 to 0.93 (0.44 to 0.65 before); the 42-stud worker cheers with CheerRadius 45. Step 4 passes. Left: step 6 by eye, step 7."
   },
   {
    "id": "T-QA-017",
@@ -1010,7 +1010,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-09_rig_import_readiness.md"
    ],
-   "next_action": "2026-12-15: all 18 species looked at (round 10, media/studio/2026-12-15/r10_fx_*): effects build on every one, points on or near the named feature. Bounds bug from the blink lids fixed (body-region effects were 3 to 5 studs off). Left, small: Gaiabloom Medallion 0.15 right of the ornament; Panpipe Echo inside the head; Rocklobber Geode buried from behind; Zapfinch no visible arc; Fenripup white sheet over the head; Radish glow too strong; one more look at feet and motes after the bounds fix. Gaiabloom Medallion and Panpipe Echo rechecked on the measured sheets (fxsheet --data): both on the named feature, no change."
+   "next_action": "2026-12-15: all 18 species looked at (round 10, media/studio/2026-12-15/r10_fx_*): effects build on every one, points on or near the named feature. Bounds bug from the blink lids fixed (body-region effects were 3 to 5 studs off). Left, small: Gaiabloom Medallion 0.15 right of the ornament; Panpipe Echo inside the head; Rocklobber Geode buried from behind; Zapfinch no visible arc; Fenripup white sheet over the head; Radish glow too strong; one more look at feet and motes after the bounds fix. Gaiabloom Medallion and Panpipe Echo rechecked on the measured sheets (fxsheet --data): both on the named feature, no change. Night look in Play (camera 18 studs, fov 20): Fenripup's white sheet is its flourish Pillar (a Beam 0.69 studs wide, on for 2.6 s at the build and each flourish, off between; r18_fx_fenripup_pillar.jpg against r18_fx_fenripup_steady.jpg), as designed. Zapfinch's arc works: the Beam between the tail corners (1.45 studs long, 0.12 wide) struck 10 times in 12 s for about 0.18 s each; a still misses it. Radish: no stray sprite; its PointLight comes out at range 25.5 studs, brightness 2.4 (range 4.5 heights on a 5.7-stud alien) and washes the ground and the camp's glass box yellow (r18_fx_radish_light_on.jpg against _light_off.jpg): the owner's look call, not changed. Rocklobber's Geode point is on the front crystal, hidden from behind by the rock: left. Motes and feet on Radish and Fenripup sit on the alien (FxBody 0.3 studs off centre, motes in a ring 2.5 to 2.9 studs out at head height)."
   },
   {
    "id": "T-RIG-005",
@@ -1588,7 +1588,7 @@
    "acceptance": "At 1920x1080 the Settings hint line is inside the cream body, whole, or the list scrolls to it; iPhone SE and iPad unchanged.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15: ROWS_H 0.825 to 0.772. Seen at 1920x1080 (footnote inside the body, whole, no scroll) and on iPad (scrolls as before, ends at the lip). Left: one look at iPhone SE."
+   "next_action": "2026-12-15: ROWS_H 0.825 to 0.772. Seen at 1920x1080 (footnote inside the body, whole, no scroll) and on iPad (scrolls as before, ends at the lip). Left: one look at iPhone SE. Seen at iPhone SE (667x375) the same night: the list scrolls, its last line (the comfort footnote) ends at 276 px inside the cream body with the lip below; 44 texts, none failing to fit (media/studio/2026-12-15/r18_settings_se_bottom.jpg). Nothing left to look at; awaits the owner's acceptance."
   },
   {
    "id": "T-QA-021",
