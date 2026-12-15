@@ -442,9 +442,9 @@
     "docs/TESTING.md"
    ],
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). 2026-12-09: server half run in Studio by script and passing: cap 60, 180 with modules, bay levels and prices, NeedsWorld at level 6, Max at 10, pass +100; at the cap a new catch stores nothing, pays t"
+   "next_action": "2026-12-15 (round 16, iPhone SE): at 160 / 160 the count pill is red, the Bay button reads \"+20 storage: 2,500 Scrap\" and is grey; tapping it with no Scrap shows \"Need 2,010 more Scrap\" with the \"Earn faster\" chip, which fits. Measured only, whole on screen: the footer button faces are 17 px tall and report TextFits false with 14 px text; the Perks line's box is 12 px tall (a 14 px single line, not clipped). Left: the at-cap catch message (needs a catch by hand at the cap); the iPad items of 2026-12-14."
   },
   {
    "id": "T-QA-004",
@@ -522,9 +522,9 @@
     "docs/TESTING.md"
    ],
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-09: server half run in Studio by script and passing: deltas (join, grant, growth, gap recovery), D4 launch and Star Chart refusals (InFlight, Busy, clear after the delay), D6 claims (once each, repeats and bad ids refused). Left, needing a drawn window: the cards, seats, camp workers, toasts and Reveal; also the heater on World 2 and D1 by hand. D6's refused-alien path passed by script the same night (open place only, last row's alien swapped for a missing species: Refused twice, nothing paid, row still unclaimed, the server warning printed, the Scrap row beside it still pays; patch restored)."
+   "next_action": "2026-12-15 (round 16): deltas PASS for one client: counts step by one a change (/dupes, /grow), a forced gap makes the client pull the snapshot once (\"alien list gap (had delta 12, got 14); pulled the snapshot at 15\"), /storage fill sends 160 records. Not run: fuse, release, optimize, a second gap in a row, a catch after a gap, stop and Play again; D1, D4, D6 by eye (their server halves passed by script 2026-12-09)."
   },
   {
    "id": "T-QA-008",
@@ -858,9 +858,9 @@
     "src/client/World/StateFx.luau"
    ],
    "acceptance": "Screenshots of each state's effect and /perf numbers with nothing else running.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-14 (round 4): /perf with 30 aliens, AlienStates off p95 18.1 ms, on p95 17.2 ms, 0 frames over 33 ms: no cost seen. Left: the look of each puff (too brief for a still; needs a recording or the owner's eye)."
+   "next_action": "2026-12-15 (round 16): the look of the puffs still NOT judged. A still cannot catch them: each is a burst from a pooled part (parked at y -5000 when free; Move, Work and Capture put one part 0.1 to 1.4 studs from a worker) and a screenshot lags the command by 1 to 2 s. Needs a person watching, or a video capture. /perf with flags on and off also still owed."
   },
   {
    "id": "T-QA-018",

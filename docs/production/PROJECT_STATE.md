@@ -128,8 +128,9 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 
 ## Next ready tasks
 1. Owner: AQ-18 (which flags go into the publish) and AQ-17 (Reduced motion and the bob); the remaining approval queue rows (AQ-1, 3 to 6, 8 to 14); the release questions in `RELEASE_PLAN.md`; publish.
-2. The Rush score on the event chip during a live Rush (T-QA-022).
-3. The small effect misses listed on T-RIG-002, and one more look at feet and motes after the bounds fix.
+2. Owner's eye, small: is a 4 to 10 px blink on a phone enough (T-RIG-006); "3 / 7" as the Rush score on the event chip (T-QA-022); hide or keep the cut flavour line on a phone's Index (T-QA-012); the Legendary push-in ends 9.7 studs out, the step says "a few" (T-QA-004).
+3. By hand in Studio (a script cannot do them): the state puffs and the catch squash by eye (T-QA-017, T-QA-016 step 6), drag to turn in the detail view (T-QA-012), a Perfect catch with Flashes on and off (T-QA-014), the catch music lines and the Legendary rumble (T-QA-005), a catch at the storage cap (T-QA-003), a catch cancelling a cinematic (T-QA-004 step 5).
+4. A script can still do: one re-run of `/celebrate` with the cheer radius at 45; the event chip during a live `/rush` on iPad; the small effect misses on T-RIG-002; the Shop's unowned tiles with `Flags.StudioNoPasses`.
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.
