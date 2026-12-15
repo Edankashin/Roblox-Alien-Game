@@ -579,6 +579,10 @@ local function buildCell(parent: ScrollingFrame, index: number): Cell
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(badge),
 	})
+	-- The 14 px floor needs a box that tall: 0.16 of a phone's card is 10 px and the count drew at 8 px (round 14).
+	local badgeFloor = Instance.new("UISizeConstraint")
+	badgeFloor.MinSize = Vector2.new(0, Theme.TextSize.Min + 4)
+	badgeFloor.Parent = badge
 	badge.Visible = false
 
 	-- The weekly stamp over the square's top-left; text and colour are set on every fill, hidden when neither applies.

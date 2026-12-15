@@ -482,9 +482,9 @@
     "docs/TESTING.md"
    ],
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-09: the state lines of steps 1, 5, 6 and the start of 9 run in Studio by script and match (day and night once per flip, Shower over Rush, Shower over resting, season, Launch and its stinger). Events print nothing until the tutorial is past its banner hold (`/tutorial 8` first). Left for the Mac session: catch lines (steps 2 to 4), panels (7), home (8), the bed returning after a launch, and everything heard."
+   "next_action": "2026-12-15 (round 14, by Output lines and Sound instances, not by ear): step 1 PASS (Music: VerdantDay at start, VerdantNight on /night, once a flip); step 5 PASS (MeteorShower plays, a Rush during it keeps it, then CatchRush, then the bed); step 6 PASS (Music: Resting at volume 0.08, bed back on /afk off). Every music row seen has a real sound id (the rows are no longer silent). Left: steps 2 to 4 (catch lines, Legendary rumble, Reduced motion) and 7 to 10: they need a walk and the catch bar by hand."
   },
   {
    "id": "T-QA-006",
@@ -542,9 +542,9 @@
     "docs/TESTING.md"
    ],
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-09: by script: assembly effect leaves nothing behind after /complete; Shop about-lines match on the seven unowned tiles and follow pass ownership (remote fuzz section 24). Owed by eye: the look of the lines at 667x375 (the Spins tiles are offSale in data/Shop, nothing to see), the effect itself and Reduced motion. Mac session runs the steps; note Board.md rows may predate later work (check log first)."
+   "next_action": "2026-12-15 (round 14): Shop at 667x375: Featured, Passes, Scrap and Boosts have no text that fails to fit; the Starter Pack \"about $2.49\" fits. The test account owns every pass, so the unowned tiles' about-lines were not on screen: that needs Flags.StudioNoPasses on. Left: that, the assembly effect by eye, Reduced motion."
   },
   {
    "id": "T-QA-009",
@@ -761,9 +761,9 @@
     "src/client/UI/AlienDetail.luau"
    ],
    "acceptance": "Screens at iPhone SE and iPad with no clipped text and drag-to-turn working.",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-14: see the QA round 1 and 2 notes in the log of that day (iPhone SE and most of iPad seen; open items listed in PROJECT_STATE). Device simulator from Luau; fix then re-shoot to media/studio/."
+   "next_action": "2026-12-15 (round 14 and after): iPhone SE and iPad 10th generation: Index and detail view have no text that fails to fit except two things. Fixed: the count badge on an Index card (10 px box, now at least 18 px; seen at SE, \"x4\" fits). Left as designed: at SE the strip card's flavour line is one 14 px line cut with \"...\" in a 141 x 22 px box (Panels.Featured.StripCard: two lines only from a 32 px box); the owner may prefer to hide the line on a phone. Also noted: the Gallery's empty state shows a \"1/1\" pager with Prev and Next; the detail view's \"Common\" tag draws small on iPad. Drag to turn not measured (the model turns by itself at 41 degrees a second): by hand."
   },
   {
    "id": "T-QA-013",
