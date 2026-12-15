@@ -80,7 +80,27 @@ def box_px(b, lo, size, W, H):
     return int(min(xa, xb)), int(min(ya, yb)), int(max(xa, xb)), int(max(ya, yb))
 
 
+def skin(pixels):
+    """The commonest colour of the ring: the pixels fall in bins of 32 a channel, the fullest bin wins and its mean is the colour. A
+    median mixed the skin with the eye's rim, its shine and its shadow and gave a colour that is none of them."""
+    bins = (pixels // 32).astype(int)
+    keys = bins[:, 0] * 64 + bins[:, 1] * 8 + bins[:, 2]
+    best = np.bincount(keys).argmax()
+    return pixels[keys == best].mean(axis=0)
+
+
+GROW = 0.08  # each box grows by this share of its own size on every side, so no sliver of the eye shows past the lid
+
+
+def grown(b):
+    x0, x1 = sorted((b[0], b[2]))
+    y0, y1 = sorted((b[1], b[3]))
+    gx, gy = (x1 - x0) * GROW, (y1 - y0) * GROW
+    return [x0 - gx, y0 - gy, x1 + gx, y1 + gy] + list(b[4:])
+
+
 def eyes_of(alien, boxes):
+    boxes = [grown(b) for b in boxes]
     parts, pts, cols, owner = load(alien)
     lo, hi = pts.min(0), pts.max(0)
     size = hi - lo
@@ -95,12 +115,12 @@ def eyes_of(alien, boxes):
         part = int(np.bincount(ids).argmax())
         zs = depth[y0:y1 + 1, x0:x1 + 1][inside == part]
         zfront = float(np.nanpercentile(zs, 10))  # the face is toward -z; the 10th percentile, so one stray near sample does not float the lid
-        m = 5  # the ring round the box, 5 px wide
+        m = 12  # the ring round the box, 12 px wide (5 px sat on the eye's rim on many models, round 8 in Studio)
         ring = np.zeros((H, W), bool)
         ring[max(0, y0 - m):y1 + m + 1, max(0, x0 - m):x1 + m + 1] = True
         ring[y0:y1 + 1, x0:x1 + 1] = False
         ring &= who == part
-        colour = np.median(img[ring], axis=0) if ring.any() else np.array([40, 40, 40])
+        colour = skin(img[ring]) if ring.any() else np.array([40, 40, 40])
         if len(b) > 4:  # a colour given by hand, where the ring falls on an eye's frame or glow
             colour = np.array(b[4])
         name, P = parts[part][0], parts[part][1]

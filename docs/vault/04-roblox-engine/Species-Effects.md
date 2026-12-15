@@ -95,3 +95,10 @@ Logged in [[2026-12-14]]. The cube models come from other boards than the B46 mo
 - No lids, on purpose: Radish (its eyes are drawn shut), Thunderhog (a visor), Zapfinch (eyes on the sides of the head, not seen from the front).
 - Seen 2026-12-14 with the clock slowed: Capybubble and Snailbyte (eyes on its moving stalks). Not yet seen: the rest, and the real 0.18 s speed on a phone.
 
+
+### Round 8 and 9 (2026-12-15): what looking at all 32 changed
+- Lid colour is the commonest colour of a 12 px ring round the eye box (bins of 32 a channel), not the median of a 5 px ring: the median mixed skin with the eye's rim and gave grey lids on white faces (Skaddle, Pengoo, Frostfang) and cream on yellow (Lanternewt).
+- Each box grows 8% of its own size on every side (`GROW` in `eyesheet.py`), so no sliver of the eye shows past the lid.
+- No lids for a species whose eyes are painted shut: Drippo and Wisplet left the table (30 species now). Pebblet keeps one lid; its other eye is a painted wink.
+- Judge lids with a far, narrow camera (16 studs, field of view 18). A camera 3.5 studs from the body centre stands about a stud from the face of a deep model and makes every lid look twice its size and pushed to the edges; half of round 8's "too big" verdicts were that.
+- A hidden lid stays where it was built, far from the model; read its place only while it is shut.
