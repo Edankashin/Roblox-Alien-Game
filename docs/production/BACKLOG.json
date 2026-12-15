@@ -1010,7 +1010,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-09_rig_import_readiness.md"
    ],
-   "next_action": "2026-12-14: effects re-hung for the cube models: data/EffectsCube (42 points on 18 species, each a spot on the Body mesh or on a moving part, measured on the export with tools/voxel/hand/fxsheet.py), EffectsMath.PlaceOn, World.SpeciesFx; tests/EffectsCube.spec.luau; check.sh passes. In Play with CubeModels on, 24 attachments on six species stood on the named part at the table's spot. Left: the owner's or a reviewer's eye on each of the 18 in Play. The blink is T-RIG-006."
+   "next_action": "2026-12-15: all 18 species looked at (round 10, media/studio/2026-12-15/r10_fx_*): effects build on every one, points on or near the named feature. Bounds bug from the blink lids fixed (body-region effects were 3 to 5 studs off). Left, small: Gaiabloom Medallion 0.15 right of the ornament; Panpipe Echo inside the head; Rocklobber Geode buried from behind; Zapfinch no visible arc; Fenripup white sheet over the head; Radish glow too strong; one more look at feet and motes after the bounds fix."
   },
   {
    "id": "T-RIG-005",

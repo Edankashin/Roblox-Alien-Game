@@ -124,12 +124,12 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 - Still open, small: the Index flavour line at iPhone SE is one truncated line; effects on 17 of 18 species not judged by eye.
 - Not run: T-QA-016 steps 1 and 4 to 7; the look of the state puffs; Flashes and Shake by eye; the newer-schema refusal against the real store.
 - Not possible here: a real phone (T-PERF-001 needs one), two real players, species sounds, the publish.
-- Studio: one process, Edit, `build/world1_1215b.rbxl` (the branch head), flags false, device emulator off.
+- Studio: one process, Edit, `build/world1_1215c.rbxl` (the branch head), flags false, device emulator off.
 
 ## Next ready tasks
 1. Owner: AQ-18 (which flags go into the publish) and AQ-17 (Reduced motion and the bob); the remaining approval queue rows (AQ-1, 3 to 6, 8 to 14); the release questions in `RELEASE_PLAN.md`; publish.
-2. T-QA-022: the event chip's Rush score on iPad.
-3. A look at the blink on ten species at iPhone SE at the real speed (T-RIG-006), and at the effects on the other 17 species (T-RIG-002).
+2. The blink at real speed on iPhone SE (T-RIG-006); the Rush score on the event chip during a live Rush (T-QA-022).
+3. The small effect misses listed on T-RIG-002, and one more look at feet and motes after the bounds fix.
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.

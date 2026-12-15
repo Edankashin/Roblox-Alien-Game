@@ -254,6 +254,9 @@ local function buildLids(handle: Handle)
 			part.Color = Theme.Hex(row.color)
 			part.Transparency = 1
 			part.Size = Vector3.new(BlinkCube.Thick, BlinkCube.Thick, BlinkCube.Thick)
+			-- An open lid waits inside its host: left at the origin it stretched the model's bounding box by tens of studs, and
+			-- SpeciesFx hangs its body regions on those bounds (feet and motes stood 3 studs off the alien, 2026-12-15).
+			part.CFrame = host.CFrame
 			part.Parent = handle.model -- not under the host: a part's children count as that part by name (partsNamed here and in SpeciesFx)
 			local at = CUBE_PART_TURN:VectorToObjectSpace(Vector3.new(row.spot[1], row.spot[2], row.spot[3]))
 			table.insert(handle.lids, { host = host, part = part, at = at, w = row.size[1], h = row.size[2] })
@@ -264,8 +267,11 @@ end
 local function hideLids(handle: Handle)
 	if handle.lidShare ~= 0 then
 		handle.lidShare = 0
+		local thick = BlinkCube.Thick
 		for _, lid in ipairs(handle.lids) do
 			lid.part.Transparency = 1
+			lid.part.Size = Vector3.new(thick, thick, thick)
+			lid.part.CFrame = lid.host.CFrame -- back inside the host, so the model's bounds are the alien's
 		end
 	end
 end
