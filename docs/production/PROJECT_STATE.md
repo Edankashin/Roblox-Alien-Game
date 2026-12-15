@@ -135,6 +135,7 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 6. 2026-12-15 (late): the state puffs were invisible on the cube models (placed under the ground, and smeared by a same-frame Emit); fixed in `client/World/StateFx`, seen at the feet in Play on `build/world1_1215h.rbxl`. Owner's eye: the ground puff is faint on the camp bricks. The Mac's disk has 1.5 GB free (Studio refused a video capture): free some space before the next long session.
 7. 2026-12-15 (late): the Gallery's pager hides on one page or none (seen in Play, both cases).
 8. 2026-12-15 (later): alien list deltas pass in full for one client (T-QA-007; D1, D4, D6 by eye are left). One-line labels drew at 14 px on every screen; `Builder.oneLine` fixes seven of them (T-QA-012), seen at iPad and iPhone SE.
+9. 2026-12-15 (later): milestone 46 steps 4 and 6 pass by script (T-QA-001). The Mac's screen was locked at the end of the block: Studio screenshots and clicks do not work until it is unlocked; script calls do.
 
 ## How to resume
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.
