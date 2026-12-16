@@ -3,11 +3,11 @@
 -- placeholders of this group of scatter props; data/WorldKit loads this module the first time one of its recipes is asked for.
 local Types = require(script.Parent.Parent.types.Types)
 
--- one placeholder box: size, centre, colour, material, then only what the box needs (neon, collide, roll in degrees). The generated
+-- one placeholder box: size, centre, colour, material, then only what the box needs (neon, collide, roll and yaw in degrees, tile). The generated
 -- recipes call this instead of spelling each table out, which keeps every generated module far under Studio's 200,000 character
 -- limit on a script's Source (tools/lint_data.py fails any file under src/ at 180,000 or more).
-local function b(sx: number, sy: number, sz: number, x: number, y: number, z: number, color: string, material: string, neon: boolean?, collide: boolean?, roll: number?): Types.RecipeBox
-	return { size = { sx, sy, sz }, at = { x, y, z }, color = color, material = material, neon = neon, collide = collide, roll = roll }
+local function b(sx: number, sy: number, sz: number, x: number, y: number, z: number, color: string, material: string, neon: boolean?, collide: boolean?, roll: number?, yaw: number?, tile: string?): Types.RecipeBox
+	return { size = { sx, sy, sz }, at = { x, y, z }, color = color, material = material, neon = neon, collide = collide, roll = roll, yaw = yaw, tile = tile }
 end
 
 local Recipes: { [string]: Types.PropRecipe } = {

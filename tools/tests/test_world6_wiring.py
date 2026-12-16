@@ -13,6 +13,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools/blocky"))
 import lint_data  # noqa: E402
 
 _G = importlib.util.spec_from_file_location("world_gen", ROOT / "tools/blocky/world_gen.py")
@@ -119,7 +120,7 @@ class Dreamdrift(unittest.TestCase):
         self.assertGreater(stats["scatter"], 150)
 
     def test_ground_kinds_are_pastel_with_no_tile_art(self):
-        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        kit = __import__("world_gen").load_kit()
         kinds = kit["kinds"]
         ids = table("BlockTiles")["Ids"]
         for name in ("cloudGround", "cloudBank", "cloudPuff", "candyPink", "candyMint", "dreamPath", "islandMint", "islandPeach", "boxPlum", "boxGold", "dreamLav", "noteGlow", "cloudMist", "candyFall"):
@@ -196,7 +197,7 @@ class Dreamdrift(unittest.TestCase):
         self.assertEqual(table("Worlds")[6]["rule"], "GravityFlip")
 
     def test_world_6_recipes_live_in_their_own_module(self):
-        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        kit = __import__("world_gen").load_kit()
         dream = (DATA / "WorldKitDream.luau").read_text()
         for name in kit["groups"]["Dream"]:
             self.assertIn(f"\t{name} = {{", dream)

@@ -1,11 +1,11 @@
 {
  "Atlas": {
   "model": {
-   "assetId": 95700152672819,
+   "assetId": 136354437236195,
    "file": "media/models-v3/Atlas/export/Atlas.glb",
    "moderation": "Approved",
-   "sha256": "2ec8825e2fa0d3c24ce2662f22f415007e21e5932a1cc696a67a523bef59c8cc",
-   "uploadedAt": "2026-12-14T19:19:35Z"
+   "sha256": "d574861c1b81735c7cc4ac5ad4baab86688f30497ca6ebda4dc5d5bee9ea0ee9",
+   "uploadedAt": "2026-12-16T05:23:50Z"
   }
  },
  "Bob": {
@@ -28,11 +28,11 @@
  },
  "Capybubble": {
   "model": {
-   "assetId": 110663280693970,
+   "assetId": 109902838854205,
    "file": "media/models-v3/Capybubble/export/Capybubble.glb",
    "moderation": "Approved",
-   "sha256": "92d2fa74d0c2134294727488d10d09d627a99896a2520a1a2a211f18ddd56e55",
-   "uploadedAt": "2026-12-14T19:20:05Z"
+   "sha256": "bafb1ae2377f3ba31275d05aa1b282afa5212a909398f7502ec1e1fd67ba99e7",
+   "uploadedAt": "2026-12-16T05:24:01Z"
   }
  },
  "Chipmole": {
@@ -46,11 +46,11 @@
  },
  "Drippo": {
   "model": {
-   "assetId": 73817021245315,
+   "assetId": 90687690650729,
    "file": "media/models-v3/Drippo/export/Drippo.glb",
    "moderation": "Approved",
-   "sha256": "886c3bbdace7bd5da7a1b3274215364f5abb0137127513f93d771649deba69bb",
-   "uploadedAt": "2026-12-14T19:20:39Z"
+   "sha256": "4a78856da2adb569094b68b521a153efa29a0c1ee0cf6d1ea826aafce97b804d",
+   "uploadedAt": "2026-12-16T05:24:06Z"
   }
  },
  "Emberchin": {
@@ -215,11 +215,11 @@
  },
  "Otis": {
   "model": {
-   "assetId": 115230874769317,
+   "assetId": 77469909858782,
    "file": "media/models-v3/Otis/export/Otis.glb",
    "moderation": "Approved",
-   "sha256": "1fe96c0fb5759e2af4c6608b4e74e7e7ef9a4d821b243c6b11662fc23e465313",
-   "uploadedAt": "2026-12-14T19:23:55Z"
+   "sha256": "cb2ac1e68d0c58e402f736eed3badee010727aa5eb4dd69c626751b6d97e2a42",
+   "uploadedAt": "2026-12-16T05:24:16Z"
   }
  },
  "Panpipe": {
@@ -260,11 +260,11 @@
  },
  "Radish": {
   "model": {
-   "assetId": 126783942182955,
+   "assetId": 101998104844405,
    "file": "media/models-v3/Radish/export/Radish.glb",
    "moderation": "Approved",
-   "sha256": "ccb196ad26678ea3584ee1241bbf0ec846d083fe797c89b67e5185ac1b39684a",
-   "uploadedAt": "2026-12-14T19:28:56Z"
+   "sha256": "3cdbe402f3b72e82c4a8c473379fdd91a652d9d289c8a0438073ececbb6f339a",
+   "uploadedAt": "2026-12-16T05:24:26Z"
   }
  },
  "Reindazzle": {
@@ -314,11 +314,11 @@
  },
  "Snailbyte": {
   "model": {
-   "assetId": 86787810467213,
+   "assetId": 105770458705298,
    "file": "media/models-v3/Snailbyte/export/Snailbyte.glb",
    "moderation": "Approved",
-   "sha256": "9056eee65d653903de02227cdfd3a37264aaa98313f8905c4b05b5bcc27284cf",
-   "uploadedAt": "2026-12-14T19:26:16Z"
+   "sha256": "e393729c24a217a7ba3ab28f51b7fac1c06f91537467a91d17e358d45c4cf41b",
+   "uploadedAt": "2026-12-16T05:24:44Z"
   }
  },
  "Snowbun": {
@@ -395,11 +395,11 @@
  },
  "Wisplet": {
   "model": {
-   "assetId": 119869365425493,
+   "assetId": 82061932846111,
    "file": "media/models-v3/Wisplet/export/Wisplet.glb",
    "moderation": "Approved",
-   "sha256": "209fbc87a505a2bcaad0b0a3dae8b840e72d94c6d571ae8ffea0656c6814eaa7",
-   "uploadedAt": "2026-12-14T19:28:02Z"
+   "sha256": "5e1c88f49cfa324006670b9b6f6fe79ce9763b37ba3af0a8127875bd30344002",
+   "uploadedAt": "2026-12-16T05:24:54Z"
   }
  },
  "Yuki": {

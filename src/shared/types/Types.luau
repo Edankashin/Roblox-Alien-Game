@@ -105,11 +105,13 @@ export type GroundKind = { top: string, side: string, body: string, color: strin
 export type WaterLook = { transparency: number, reflectance: number, neon: boolean }
 -- A named sight (B48): `name` is a strings key, `area` the strings key of the area it is in.
 export type WorldSight = { id: string, name: string, area: string, x: number, y: number, z: number }
--- One box of a scatter prop's block-built placeholder (studs at scale 1, feet at y = 0); roll tilts it about its local Z, degrees.
-export type RecipeBox = { size: { number }, at: { number }, color: string, material: string, collide: boolean?, neon: boolean?, roll: number? }
+-- One box of a scatter prop's block-built placeholder (studs at scale 1, feet at y = 0); roll tilts it about its local Z, then yaw turns it
+-- about the upright axis, degrees; tile: a block tile (data/BlockTiles) all six faces wear.
+export type RecipeBox = { size: { number }, at: { number }, color: string, material: string, collide: boolean?, neon: boolean?, roll: number?, yaw: number?, tile: string? }
 export type RecipeLight = { color: string, range: number, brightness: number, at: { number } }
--- hang: the prop hangs from its point (icicles under a cliff edge) instead of standing on it.
-export type PropRecipe = { boxes: { RecipeBox }, light: RecipeLight?, hang: boolean? }
+-- hang: the prop hangs from its point (icicles under a cliff edge) instead of standing on it. mesh: an imported mesh of this name stands
+-- here instead (data/ModelAssets PropNames), so the boxes only show if it fails to load and are not counted in the parts budget.
+export type PropRecipe = { boxes: { RecipeBox }, light: RecipeLight?, hang: boolean?, mesh: boolean? }
 export type WorldBuild = { edgeWallHeight: number, edgeWallThickness: number, baseThickness: number, fallThickness: number, fallTransparency: number, fallColor: string, decorShadowBelow: number }
 export type WorldBudget = { groundParts: number, textures: number, scatter: number, placeholderParts: number, lights: number, fxEmitters: number }
 -- A beautiful place: rare-alien luck (a multiplier on the tier odds of a spawn inside its radius) and a name.

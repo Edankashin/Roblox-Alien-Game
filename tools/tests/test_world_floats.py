@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 _G = importlib.util.spec_from_file_location("world_gen", ROOT / "tools/blocky/world_gen.py")
 G = importlib.util.module_from_spec(_G)
 _G.loader.exec_module(G)  # type: ignore[union-attr]
-KIT = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+KIT = G.load_kit()
 
 
 def world(features):

@@ -1,5 +1,11 @@
 # Project state
 
+## Now (2026-12-16; Decisions B83)
+1. The six features are on in `data/Flags` (Index, detail view, gallery, ship celebration, cube models, animation states). The owner publishes.
+2. Flat aliens: seven deepened, checked and uploaded again (`tools/voxel/hand/deepen.json`, `roundcheck.py`).
+3. Worlds against their boards: every world, before the publish. Tools: `tools/blocky/world_shot.py` (pictures without Studio), `tools/blocky/worlds/pieces/w<N>.py` (a world's own set pieces). Verdant has its first pass; the others follow the same steps.
+4. No species sounds will come; the game ships without them.
+
 Last update: 2026-12-15 early morning, coordinator session on the Mac. Branch `claude/alien-system-research`. Target from the owner: everything finished by Sunday 2026-12-20.
 
 ## Milestone

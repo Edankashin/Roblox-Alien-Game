@@ -19,8 +19,8 @@ local Types = require(script.Parent.Parent.types.Types)
 
 local points: { [string]: { [string]: Types.FxCubePoint } } = {
 	Capybubble = { -- no planet ring on the cube model: the bubbles stand either side of the fruit on its head
-		Ring = { part = "Body", spot = { 0.43, 0.5, 0 } },
-		RingB = { part = "Body", spot = { -0.43, 0.5, 0 } },
+		Ring = { part = "Body", spot = { 0.31, 0.5, 0 } },
+		RingB = { part = "Body", spot = { -0.31, 0.5, 0 } },
 	},
 	Fenripup = { -- no crescent, no satellite ring: over the head, on the neck ruff, at the chest chain
 		Moon = { part = "Body", spot = { 0, 0.56, -0.06 } },

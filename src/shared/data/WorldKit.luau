@@ -25,7 +25,7 @@ local Kinds: { [string]: Types.GroundKind } = {
 	cave = { top = "Stone", side = "VerdantRock", body = "VerdantRock", color = "5E5478", sideColor = "4E4668", bodyColor = "463E5C", material = "Slate", spawn = true, tint = true },
 	cityDeck = { top = "CityDeck", side = "CityDeck", body = "CityDeck", color = "2A3558", sideColor = "202A48", bodyColor = "1A2240", material = "Concrete", spawn = true, tint = true },
 	cityPlaza = { top = "CityWalk", side = "CityDeck", body = "CityDeck", color = "2E3566", sideColor = "232A52", bodyColor = "1A2040", material = "Concrete", spawn = true, tint = true },
-	cliff = { top = "GrassTop", side = "GrassSide", body = "VerdantRock", color = "5DBE45", sideColor = "7A4A38", bodyColor = "6B5A78", material = "Grass", spawn = true, tint = true },
+	cliff = { top = "GrassTop", side = "GrassSide", body = "VerdantRock", color = "5DBE45", sideColor = "7A4A38", bodyColor = "857890", material = "Grass", spawn = true, tint = true },
 	cloudBank = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "9078DC", sideColor = "6E58BC", bodyColor = "4C3C94", material = "SmoothPlastic", spawn = false, tint = true },
 	cloudBed = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "6C74D6", sideColor = "5460B6", bodyColor = "3C4690", material = "SmoothPlastic", spawn = false, tint = true },
 	cloudGround = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "B7A5E6", sideColor = "9684CE", bodyColor = "6E5CAE", material = "SmoothPlastic", spawn = true, tint = true },
@@ -132,7 +132,7 @@ local Kinds: { [string]: Types.GroundKind } = {
 	underFloor = { top = "CityUnder", side = "CityDeck", body = "CityDeck", color = "0B0C16", sideColor = "08090F", bodyColor = "06070C", material = "Asphalt", spawn = true, tint = true },
 	underTrim = { top = "CityUnder", side = "CityDeck", body = "CityDeck", color = "FF2BD6", sideColor = "8F1A7A", bodyColor = "06070C", material = "Neon", spawn = true, tint = false },
 	undercity = { top = "CityUnder", side = "CityDeck", body = "CityDeck", color = "1F2742", sideColor = "182038", bodyColor = "121830", material = "Asphalt", spawn = true, tint = true },
-	verdantCliff = { top = "GrassTop", side = "VerdantRock", body = "VerdantRock", color = "5DBE45", sideColor = "6B5A78", bodyColor = "5A4C6E", material = "Grass", spawn = true, tint = true },
+	verdantCliff = { top = "GrassTop", side = "VerdantRock", body = "VerdantRock", color = "5DBE45", sideColor = "8F8199", bodyColor = "857890", material = "Grass", spawn = true, tint = true },
 	voidDeep = { top = "EclipseVoid", side = "EclipseVoid", body = "EclipseVoid", color = "241A40", sideColor = "1A1230", bodyColor = "120C24", material = "Slate", spawn = false, tint = true },
 	voidGlow = { top = "EclipseGlow", side = "EclipseGlow", body = "EclipseGlow", color = "C040FF", sideColor = "C040FF", bodyColor = "C040FF", material = "Neon", spawn = false, tint = false },
 	voidGround = { top = "EclipseVoid", side = "EclipseVoid", body = "EclipseVoid", color = "3A2E62", sideColor = "2A2048", bodyColor = "1A1432", material = "SmoothPlastic", spawn = true, tint = true },
@@ -160,15 +160,16 @@ local Water: { [string]: Types.WaterLook } = {
 	water = { transparency = 0.3, reflectance = 0.12, neon = false },
 }
 
--- one placeholder box: size, centre, colour, material, then only what the box needs (neon, collide, roll in degrees). The generated
+-- one placeholder box: size, centre, colour, material, then only what the box needs (neon, collide, roll and yaw in degrees, tile). The generated
 -- recipes call this instead of spelling each table out, which keeps every generated module far under Studio's 200,000 character
 -- limit on a script's Source (tools/lint_data.py fails any file under src/ at 180,000 or more).
-local function b(sx: number, sy: number, sz: number, x: number, y: number, z: number, color: string, material: string, neon: boolean?, collide: boolean?, roll: number?): Types.RecipeBox
-	return { size = { sx, sy, sz }, at = { x, y, z }, color = color, material = material, neon = neon, collide = collide, roll = roll }
+local function b(sx: number, sy: number, sz: number, x: number, y: number, z: number, color: string, material: string, neon: boolean?, collide: boolean?, roll: number?, yaw: number?, tile: string?): Types.RecipeBox
+	return { size = { sx, sy, sz }, at = { x, y, z }, color = color, material = material, neon = neon, collide = collide, roll = roll, yaw = yaw, tile = tile }
 end
 
 local Core: { [string]: Types.PropRecipe } = {
 	ArchBridge = {
+		mesh = true,
 		boxes = {
 			b(3.1, 0.4, 4.6, -6, 0.4, 0, "B07A48", "WoodPlanks", nil, true),
 			b(3.1, 0.4, 4.6, -3, 1, 0, "B07A48", "WoodPlanks", nil, true),
@@ -186,6 +187,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	BlossomTree = {
+		mesh = true,
 		boxes = {
 			b(1.5, 6, 1.5, 0, 3, 0, "6E4128", "Wood", nil, true),
 			b(7.5, 3.5, 7.5, 0, 7.5, 0, "F4A6C8", "SmoothPlastic"),
@@ -194,29 +196,22 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	Boulder = {
+		mesh = true,
 		boxes = {
 			b(6, 4, 5, 0, 2, 0, "8E8E80", "Slate", nil, true),
 			b(4, 2, 3.5, -0.5, 5, 0.25, "A2A294", "Slate", nil, true),
 			b(2.5, 0.5, 2, -0.5, 6.25, 0.25, "6FBF4A", "Grass"),
 		},
 	},
-	BroadleafTree = {
-		boxes = {
-			b(1.6, 9, 1.6, 0, 4.5, 0, "6A4A38", "Wood", nil, true),
-			b(9, 0.5, 5.5, 3.6, 9.4, 0, "2E8B3A", "Grass", nil, nil, -8),
-			b(8.5, 0.12, 0.9, 3.6, 9.78, 0, "FF7ACB", "SmoothPlastic", nil, nil, -8),
-			b(5.5, 0.5, 8.5, -1.5, 11.2, 3.4, "4FA83A", "Grass"),
-			b(7, 0.5, 4.5, -3.2, 12.8, -2.2, "9BCB3A", "Grass", nil, nil, 7),
-			b(1.2, 0.6, 1.2, 0, 0.3, 0, "5A3F30", "Wood"),
-		},
-	},
 	Bush = {
+		mesh = true,
 		boxes = {
 			b(3, 1.75, 3, 0, 0.875, 0, "4E9B3A", "Grass"),
 			b(2, 0.75, 2, 0, 2.1, 0, "5DAE48", "Grass"),
 		},
 	},
 	CampCrate = {
+		mesh = true,
 		boxes = {
 			b(2, 2, 2, 0, 1, 0, "C08A55", "WoodPlanks", nil, true),
 			b(2.1, 0.3, 2.1, 0, 1.8, 0, "8C5E32", "Wood"),
@@ -226,6 +221,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	CampFlag = {
+		mesh = true,
 		boxes = {
 			b(1.2, 0.4, 1.2, 0, 0.2, 0, "8E8E86", "Slate", nil, true),
 			b(0.25, 8, 0.25, 0, 4.2, 0, "B8C2CF", "Metal", nil, true),
@@ -235,6 +231,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	Campfire = {
+		mesh = true,
 		light = { color = "FFB050", range = 18, brightness = 1.6, at = { 0, 1.4, 0 } },
 		boxes = {
 			b(0.6, 0.5, 0.6, 1.3, 0.25, 0, "8E8E86", "Slate", nil, true),
@@ -308,6 +305,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	Fence = {
+		mesh = true,
 		boxes = {
 			b(0.4, 2, 0.4, -2, 1, 0, "8C5E32", "Wood", nil, true),
 			b(0.4, 2, 0.4, 2, 1, 0, "8C5E32", "Wood", nil, true),
@@ -316,6 +314,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	FlowerPatch = {
+		mesh = true,
 		boxes = {
 			b(2, 0.25, 2, 0, 0.125, 0, "4CA843", "Grass"),
 			b(0.5, 0.5, 0.5, -0.5, 0.75, 0.4, "F28CB8", "SmoothPlastic"),
@@ -324,6 +323,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	FrozenLog = {
+		mesh = true,
 		boxes = {
 			b(5, 1.25, 1.25, 0, 0.625, 0, "4A3A2E", "Wood", nil, true),
 			b(4, 0.3, 1.1, 0.25, 1.4, 0, "F2F6FA", "Snow"),
@@ -342,6 +342,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	GeyserCone = {
+		mesh = true,
 		boxes = {
 			b(5, 1.5, 5, 0, 0.75, 0, "8C5A3C", "Sandstone", nil, true),
 			b(3.5, 1.5, 3.5, 0, 2.25, 0, "9C6644", "Sandstone", nil, true),
@@ -350,6 +351,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	GeyserVent = {
+		mesh = true,
 		light = { color = "FFA23B", range = 16, brightness = 1.3, at = { 0, 2, 0 } },
 		boxes = {
 			b(4.2, 1.2, 1.2, 0, 0.6, 2.1, "3A3548", "Slate", nil, true),
@@ -373,6 +375,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	GlowFern = {
+		mesh = true,
 		boxes = {
 			b(0.25, 1.4, 0.25, 0, 0.7, 0, "5CF2C8", "SmoothPlastic", true, nil, 10),
 			b(0.25, 1.1, 0.25, 0.4, 0.55, 0.3, "48D8B4", "SmoothPlastic", true, nil, -25),
@@ -380,6 +383,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	GlowcapGiant = {
+		mesh = true,
 		light = { color = "E8DEFF", range = 26, brightness = 1.6, at = { 0, 15, 0 } },
 		boxes = {
 			b(2.2, 16, 2.2, 0, 8, 0, "EDE6FF", "SmoothPlastic", nil, true),
@@ -390,6 +394,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	GlowcapGiantBlue = {
+		mesh = true,
 		light = { color = "B8E4FF", range = 26, brightness = 1.6, at = { 0, 18, 0 } },
 		boxes = {
 			b(2.2, 19, 2.2, 0, 9.5, 0, "EDE6FF", "SmoothPlastic", nil, true),
@@ -400,6 +405,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	GlowcapGiantPink = {
+		mesh = true,
 		light = { color = "FFB8EC", range = 26, brightness = 1.6, at = { 0, 12, 0 } },
 		boxes = {
 			b(2.2, 13, 2.2, 0, 6.5, 0, "EDE6FF", "SmoothPlastic", nil, true),
@@ -410,6 +416,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	GlowcapSmall = {
+		mesh = true,
 		boxes = {
 			b(0.3, 0.8, 0.3, 0, 0.4, 0, "EDE6FF", "SmoothPlastic"),
 			b(1, 0.35, 1, 0, 0.95, 0, "B8E4FF", "SmoothPlastic", true),
@@ -420,6 +427,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	GrottoCrystal = {
+		mesh = true,
 		light = { color = "7FE3F0", range = 16, brightness = 1.5, at = { 0, 2.5, 0 } },
 		boxes = {
 			b(1, 4, 1, 0, 2, 0, "7FE3F0", "Neon", true, nil, 8),
@@ -438,6 +446,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	HeaterLamp = {
+		mesh = true,
 		light = { color = "FFB347", range = 20, brightness = 2, at = { 0, 3.6, 0 } },
 		boxes = {
 			b(2, 0.5, 2, 0, 0.25, 0, "5A4A3E", "Metal", nil, true),
@@ -501,6 +510,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	IceCrystalCluster = {
+		mesh = true,
 		light = { color = "68C9FE", range = 16, brightness = 1.4, at = { 0, 2.5, 0 } },
 		boxes = {
 			b(1, 3.5, 1, 0, 1.75, 0, "68C9FE", "Neon", true, nil, 6),
@@ -510,6 +520,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	IceLantern = {
+		mesh = true,
 		light = { color = "9FE6FF", range = 14, brightness = 1.1, at = { 0, 3.45, 0 } },
 		boxes = {
 			b(0.4, 3, 0.4, 0, 1.5, 0, "4A3A2E", "Wood", nil, true),
@@ -518,12 +529,14 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	IceRock = {
+		mesh = true,
 		boxes = {
 			b(3, 2, 2.75, 0, 1, 0, "A9B7C0", "Slate", nil, true),
 			b(2.6, 0.5, 2.25, 0, 2.25, 0, "F2F6FA", "Snow", nil, true),
 		},
 	},
 	IceRockB = {
+		mesh = true,
 		boxes = {
 			b(4, 2.5, 3, 0, 1.25, 0, "9AAAB5", "Slate", nil, true),
 			b(2.5, 1, 2, 0.5, 3, 0, "A9B7C0", "Slate", nil, true),
@@ -531,6 +544,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	IceSignArmHigh = {
+		mesh = true,
 		boxes = {
 			b(2.2, 0.55, 0.14, 1.3, 4, 0, "D4B483", "WoodPlanks"),
 			b(2, 0.12, 0.24, 1.3, 4.33, 0, "F2F6FA", "Snow"),
@@ -538,6 +552,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	IceSignArmLow = {
+		mesh = true,
 		boxes = {
 			b(2.2, 0.55, 0.14, 1.3, 2.6, 0, "D4B483", "WoodPlanks"),
 			b(2, 0.12, 0.24, 1.3, 2.93, 0, "F2F6FA", "Snow"),
@@ -545,6 +560,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	IceSignArmMid = {
+		mesh = true,
 		boxes = {
 			b(2.2, 0.55, 0.14, 1.3, 3.3, 0, "D4B483", "WoodPlanks"),
 			b(2, 0.12, 0.24, 1.3, 3.63, 0, "F2F6FA", "Snow"),
@@ -552,6 +568,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	IceSpire = {
+		mesh = true,
 		boxes = {
 			b(2.5, 1.5, 2.5, 0, 0.75, 0, "A9B7C0", "Slate", nil, true),
 			b(1.5, 5, 1.5, 0, 4, 0, "BFEBFA", "Ice", nil, true),
@@ -559,6 +576,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	Icicles = {
+		mesh = true,
 		hang = true,
 		boxes = {
 			b(3, 0.4, 0.6, 0, -0.2, 0, "DDF6FF", "Ice"),
@@ -568,6 +586,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	Lantern = {
+		mesh = true,
 		light = { color = "FFC46B", range = 14, brightness = 1.2, at = { 0, 3.45, 0 } },
 		boxes = {
 			b(0.4, 3, 0.4, 0, 1.5, 0, "4A3A2E", "Wood", nil, true),
@@ -586,30 +605,35 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	LilyPad = {
+		mesh = true,
 		boxes = {
 			b(1.75, 0.1, 1.75, 0, 0.05, 0, "4CA843", "SmoothPlastic"),
 			b(0.4, 0.3, 0.4, 0.3, 0.25, 0.2, "F7B6D2", "SmoothPlastic"),
 		},
 	},
 	Log = {
+		mesh = true,
 		boxes = {
 			b(5, 1.25, 1.25, 0, 0.625, 0, "7B4A2D", "Wood", nil, true),
 			b(3, 0.25, 1, 0.5, 1.375, 0, "5DAE48", "Grass"),
 		},
 	},
 	MeadowRock = {
+		mesh = true,
 		boxes = {
 			b(3, 2, 2.5, 0, 1, 0, "9E9E8E", "Slate", nil, true),
 			b(2, 1, 1.75, 0.25, 2.5, 0, "AFAFA0", "Slate", nil, true),
 		},
 	},
 	MeadowRockB = {
+		mesh = true,
 		boxes = {
 			b(2.5, 1.5, 3, 0, 0.75, 0, "9A9A8A", "Slate", nil, true),
 			b(1.75, 0.5, 2, 0, 1.75, 0, "6FBF4A", "Grass"),
 		},
 	},
 	MeadowTree = {
+		mesh = true,
 		boxes = {
 			b(1.5, 6, 1.5, 0, 3, 0, "7B4A2D", "Wood", nil, true),
 			b(7, 3.5, 7, 0, 7.25, 0, "3F9B3A", "Grass"),
@@ -618,6 +642,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	MeadowTreeB = {
+		mesh = true,
 		boxes = {
 			b(1.25, 5, 1.25, 0, 2.5, 0, "7B4A2D", "Wood", nil, true),
 			b(6, 3, 6, 0, 6.25, 0, "56AE45", "Grass"),
@@ -625,6 +650,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	MoonPoolRing = {
+		mesh = true,
 		boxes = {
 			b(2.4, 1.3, 1.8, 8.6, 0.65, 0, "6E7A9E", "Slate", nil, true),
 			b(1.6, 0.3, 1.2, 8.6, 1.45, 0, "4FA383", "Grass"),
@@ -644,6 +670,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	MoonTree = {
+		mesh = true,
 		boxes = {
 			b(2, 10, 2, 0, 5, 0, "3E2F66", "Wood", nil, true),
 			b(10, 4, 10, 0, 11, 0, "4B4FC9", "Grass"),
@@ -653,6 +680,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	MoonTreeB = {
+		mesh = true,
 		boxes = {
 			b(1.75, 8, 1.75, 0, 4, 0, "3A2C5E", "Wood", nil, true),
 			b(9, 3.5, 9, 0, 9.25, 0, "3F8FA0", "Grass"),
@@ -661,12 +689,14 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	MossStone = {
+		mesh = true,
 		boxes = {
 			b(3, 1.6, 2.6, 0, 0.8, 0, "6E7FA0", "Slate", nil, true),
 			b(2.2, 0.4, 1.8, 0.2, 1.8, 0, "4FA383", "Grass"),
 		},
 	},
 	Mushroom = {
+		mesh = true,
 		boxes = {
 			b(0.5, 1, 0.5, 0, 0.5, 0, "F2E6D0", "SmoothPlastic"),
 			b(1.5, 0.5, 1.5, 0, 1.25, 0, "D94A3A", "SmoothPlastic"),
@@ -683,6 +713,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	PathLantern = {
+		mesh = true,
 		light = { color = "FFC46B", range = 14, brightness = 1.2, at = { 0, 3.05, 0 } },
 		boxes = {
 			b(0.4, 2.6, 0.4, 0, 1.3, 0, "2E2648", "Wood", nil, true),
@@ -709,6 +740,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	Reeds = {
+		mesh = true,
 		boxes = {
 			b(0.25, 2, 0.25, -0.3, 1, 0, "5C9E3A", "Grass"),
 			b(0.25, 2.5, 0.25, 0.25, 1.25, 0.3, "6BAE45", "Grass"),
@@ -742,6 +774,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	SightPost = {
+		mesh = true,
 		boxes = {
 			b(1, 0.4, 1, 0, 0.2, 0, "8E8E86", "Slate", nil, true),
 			b(0.4, 4.4, 0.4, 0, 2.4, 0, "8C5E32", "Wood", nil, true),
@@ -749,42 +782,49 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	SignArmHigh = {
+		mesh = true,
 		boxes = {
 			b(2.2, 0.55, 0.14, 1.3, 4, 0, "E8D4A8", "WoodPlanks"),
 			b(0.42, 0.42, 0.16, 2.45, 4, 0, "CBC2EE", "SmoothPlastic", nil, nil, 45),
 		},
 	},
 	SignArmLow = {
+		mesh = true,
 		boxes = {
 			b(2.2, 0.55, 0.14, 1.3, 2.6, 0, "E8D4A8", "WoodPlanks"),
 			b(0.42, 0.42, 0.16, 2.45, 2.6, 0, "FFC83D", "SmoothPlastic", nil, nil, 45),
 		},
 	},
 	SignArmMid = {
+		mesh = true,
 		boxes = {
 			b(2.2, 0.55, 0.14, 1.3, 3.3, 0, "E8D4A8", "WoodPlanks"),
 			b(0.42, 0.42, 0.16, 2.45, 3.3, 0, "3FA2E6", "SmoothPlastic", nil, nil, 45),
 		},
 	},
 	Signpost = {
+		mesh = true,
 		boxes = {
 			b(0.4, 3, 0.4, 0, 1.5, 0, "8C5E32", "Wood", nil, true),
 			b(2.6, 0.8, 0.2, 0.6, 2.5, 0, "E8D4A8", "WoodPlanks"),
 		},
 	},
 	SnowBush = {
+		mesh = true,
 		boxes = {
 			b(3, 1.5, 3, 0, 0.75, 0, "3E7E66", "Grass"),
 			b(2.6, 0.5, 2.6, 0, 1.75, 0, "F2F6FA", "Snow"),
 		},
 	},
 	SnowDrift = {
+		mesh = true,
 		boxes = {
 			b(4, 1, 3, 0, 0.5, 0, "F2F6FA", "Snow", nil, true),
 			b(2.5, 0.75, 2, 0.4, 1.375, 0.1, "F7FAFC", "Snow", nil, true),
 		},
 	},
 	SnowPine = {
+		mesh = true,
 		boxes = {
 			b(1.25, 2.5, 1.25, 0, 1.25, 0, "4A3A2E", "Wood", nil, true),
 			b(6, 2, 6, 0, 3.5, 0, "2F6B5E", "Grass"),
@@ -795,6 +835,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	SnowPineB = {
+		mesh = true,
 		boxes = {
 			b(1, 2, 1, 0, 1, 0, "4A3A2E", "Wood", nil, true),
 			b(5, 2, 5, 0, 3, 0, "2F6B5E", "Grass"),
@@ -813,6 +854,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	StarIsland = {
+		mesh = true,
 		light = { color = "C8E8FF", range = 48, brightness = 2, at = { 0, 12, 0 } },
 		boxes = {
 			b(4, 3, 4, 0, 1.5, 0, "4A3F72", "Slate", nil, true),
@@ -829,6 +871,7 @@ local Core: { [string]: Types.PropRecipe } = {
 		},
 	},
 	SteppingStone = {
+		mesh = true,
 		boxes = {
 			b(2.4, 0.7, 2.4, 0, 0.35, 0, "8A96B8", "Slate", nil, true),
 			b(1.4, 0.15, 1.2, 0.3, 0.75, -0.2, "4FA383", "Grass"),
@@ -912,6 +955,23 @@ local GroupOf: { [string]: string } = {
 	TowerSkin4c60 = "Towers",
 	TowerSkin5c62 = "Towers",
 	TowerSkin5c70 = "Towers",
+	BroadLeaf = "Verdant",
+	BroadleafTree = "Verdant",
+	CampAwning = "Verdant",
+	CampBanner = "Verdant",
+	CanopyTree = "Verdant",
+	CliffVine = "Verdant",
+	CrashShip = "Verdant",
+	GiantClover = "Verdant",
+	GlowFlower = "Verdant",
+	GlowFlowerViolet = "Verdant",
+	RuinArch = "Verdant",
+	RuinColumn = "Verdant",
+	RuinColumnLow = "Verdant",
+	RuinWall = "Verdant",
+	ShrineTemple = "Verdant",
+	SkyRing = "Verdant",
+	SpiralFernBig = "Verdant",
 }
 local Loaders: { [string]: () -> { [string]: Types.PropRecipe } } = {
 	Dream = function()
@@ -928,6 +988,9 @@ local Loaders: { [string]: () -> { [string]: Types.PropRecipe } } = {
 	end,
 	Towers = function()
 		return require(script.Parent.WorldKitTowers)
+	end,
+	Verdant = function()
+		return require(script.Parent.WorldKitVerdant)
 	end,
 }
 local Recipes: { [string]: Types.PropRecipe } = setmetatable(Core, {
@@ -949,7 +1012,7 @@ local Build: Types.WorldBuild = { baseThickness = 1, decorShadowBelow = 1.5, edg
 
 -- per world: ground parts (caps, bodies, water, falls, solids and the base), Texture objects once every tile id is real, scattered
 -- props, the parts of their placeholders, PointLights, ambient emitters
-local Budget: Types.WorldBudget = { fxEmitters = 24, groundParts = 4400, lights = 72, placeholderParts = 4200, scatter = 1000, textures = 10500 }
+local Budget: Types.WorldBudget = { fxEmitters = 24, groundParts = 5300, lights = 80, placeholderParts = 4600, scatter = 1100, textures = 12800 }
 
 return {
 	Kinds = Kinds,

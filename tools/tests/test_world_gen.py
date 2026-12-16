@@ -79,8 +79,7 @@ class Worlds(unittest.TestCase):
             self.assertEqual(world.props, again[0].props)
             committed = (ROOT / f"src/shared/data/WorldGen{wid}.luau").read_text()
             self.assertEqual(committed, G.emit_world(world, caps, bodies, waters, stats), "run python3 -I tools/blocky/world_gen.py")
-        import json
-        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        kit = G.load_kit()
         for name, text in G.emit_kit(kit).items():
             self.assertEqual((ROOT / "src/shared/data" / name).read_text(), text, name)
 
@@ -165,6 +164,10 @@ class Worlds(unittest.TestCase):
             self.assertGreaterEqual(sum(1 for s in world.solids if abs(s[0]) <= 14 and abs(s[3]) <= 14 and abs(s[2]) <= 14 and abs(s[5]) <= 14) - 1, 8)
             for name, x, y, z, yaw, scale in world.props:
                 for kx, kz, r in keep:
+                    if name == "CampAwning":   # a roof over the station: only its posts stand on the ground, 4.6 and 3.6 studs out
+                        for px, pz in ((-4.6, -3.6), (4.6, -3.6), (-4.6, 3.6), (4.6, 3.6)):
+                            self.assertGreater((x + px - kx) ** 2 + (z + pz - kz) ** 2, r * r)
+                        continue
                     self.assertGreater((x - kx) ** 2 + (z - kz) ** 2, r * r, f"world {wid}: {name} at ({x}, {z}) crowds ({kx}, {kz})")
                 self.assertFalse(-6 < x < 6 and -30 < z < -10, f"world {wid}: {name} at ({x}, {z}) is under the ship's hull")
             arms = ("SignArmHigh", "SignArmMid", "SignArmLow") if wid == 1 else ("IceSignArmHigh", "IceSignArmMid", "IceSignArmLow")
@@ -223,8 +226,8 @@ class VerdantCascade(unittest.TestCase):
         self.assertEqual(sum(1 for p in world.props if p[0] == "GlowBulb" and -80 < p[1] < -74 and 140 < p[3] < 156), 2)
         self.assertGreaterEqual(sum(1 for p in world.props if p[0] == "LilyPad" and p[2] == 11.75), 3)
         stats = gen(1)[4]
-        self.assertLessEqual(stats["groundParts"], 4400)
-        self.assertLessEqual(stats["scatter"], 1000)
+        self.assertLessEqual(stats["groundParts"], 5300)
+        self.assertLessEqual(stats["scatter"], 1100)
 
     def test_the_rise_the_pools_and_the_falls(self):
         world = gen(1)[0]

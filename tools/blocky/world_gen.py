@@ -19,9 +19,11 @@ chunks of `chunk` cells, so a part never crosses a streaming chunk.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import math
 import pathlib
+import re
 import sys
 from collections import deque
 
@@ -239,6 +241,7 @@ class World:
 
     def f_edge(self, f):
         width, height, half = f["width"], f["height"], self.size / 2
+        lump = f.get("lump", 11.0)   # studs: how broad the wall's towers are (broad ones merge into fewer parts)
         for j in range(self.n):
             for i in range(self.n):
                 x, z = self.centre(i, j)
@@ -247,7 +250,7 @@ class World:
                 if inset < ragged:
                     t = 1.0 - inset / ragged
                     idx = j * self.n + i
-                    lift = height * _smooth(t) * (0.75 + 0.5 * vnoise(x / 11.0, z / 11.0, self.seed + 5))
+                    lift = height * _smooth(t) * (0.75 + 0.5 * vnoise(x / lump, z / lump, self.seed + 5))
                     step = f.get("terrace")
                     if step:
                         lift = math.floor(lift / step + 0.5) * step
@@ -1112,7 +1115,9 @@ def counts(world: World, caps, bodies, waters) -> dict:
         textures += bin(row[6]).count("1")
     textures += len(waters) + len(world.falls) + 6 * len(world.solids)
     recipes = kit["recipes"]
-    placeholder = sum(len(recipes[p[0]]["boxes"]) for p in world.props if p[0] in recipes)
+    built = [recipes[p[0]] for p in world.props if p[0] in recipes and not recipes[p[0]].get("mesh")]
+    placeholder = sum(len(r["boxes"]) for r in built)
+    textures += sum(6 for r in built for b in r["boxes"] if b.get("tile"))
     lights = sum(1 for p in world.props if p[0] in recipes and recipes[p[0]].get("light"))
     return {
         "caps": len(caps), "bodies": len(bodies), "water": len(waters), "falls": len(world.falls), "solids": len(world.solids),
@@ -1252,11 +1257,11 @@ def emit_world(world: World, caps, bodies, waters, stats) -> str:
 
 
 BOX_HELPER = [
-    "-- one placeholder box: size, centre, colour, material, then only what the box needs (neon, collide, roll in degrees). The generated",
+    "-- one placeholder box: size, centre, colour, material, then only what the box needs (neon, collide, roll and yaw in degrees, tile). The generated",
     "-- recipes call this instead of spelling each table out, which keeps every generated module far under Studio's 200,000 character",
     "-- limit on a script's Source (tools/lint_data.py fails any file under src/ at 180,000 or more).",
-    "local function b(sx: number, sy: number, sz: number, x: number, y: number, z: number, color: string, material: string, neon: boolean?, collide: boolean?, roll: number?): Types.RecipeBox",
-    "\treturn { size = { sx, sy, sz }, at = { x, y, z }, color = color, material = material, neon = neon, collide = collide, roll = roll }",
+    "local function b(sx: number, sy: number, sz: number, x: number, y: number, z: number, color: string, material: string, neon: boolean?, collide: boolean?, roll: number?, yaw: number?, tile: string?): Types.RecipeBox",
+    "\treturn { size = { sx, sy, sz }, at = { x, y, z }, color = color, material = material, neon = neon, collide = collide, roll = roll, yaw = yaw, tile = tile }",
     "end",
 ]
 
@@ -1275,6 +1280,8 @@ def emit_recipes(names: list, kit: dict) -> list:
     for name in names:
         r = kit["recipes"][name]
         out.append(f"\t{name} = {{")
+        if r.get("mesh"):
+            out.append("\t\tmesh = true,")
         if r.get("hang"):
             out.append("\t\thang = true,")
         light = r.get("light")
@@ -1284,11 +1291,11 @@ def emit_recipes(names: list, kit: dict) -> list:
         out.append("\t\tboxes = {")
         for bx in r["boxes"]:
             args = [*bx["size"], *bx["at"]]
-            tail = [bool(bx.get("neon")), bool(bx.get("collide")), bx.get("roll", 0)]
+            tail = [bool(bx.get("neon")), bool(bx.get("collide")), bx.get("roll", 0), bx.get("yaw", 0), bx.get("tile")]
             while tail and not tail[-1]:
                 tail.pop()
             shown = [num(v) for v in args] + [lua_str(bx["color"]), lua_str(bx["material"])]
-            shown += ["nil" if v is False else ("true" if v is True else num(v)) for v in tail]
+            shown += ["nil" if not v else "true" if v is True else lua_str(v) if isinstance(v, str) else num(v) for v in tail]
             out.append(f"\t\t\tb({', '.join(shown)}),")
         out.append("\t\t},")
         out.append("\t},")
@@ -1379,8 +1386,40 @@ def emit_kit(kit: dict) -> dict:
 
 # --- main ---------------------------------------------------------------------------------------------------------------------------
 
-def load(world_id: int) -> tuple[dict, dict]:
+PIECE_GROUPS = {0: "Home", 1: "Verdant", 2: "Frost", 3: "Nexus", 4: "Forge", 5: "Pearl", 6: "Toybox", 7: "Ruins"}
+
+
+def load_kit() -> dict:
+    """kit.json plus each world's own set pieces: worlds/pieces/w<N>.py gives RECIPES (and optionally KINDS, WATER), written into that
+    world's own module (data/WorldKit<Group>). A recipe whose mesh is imported (data/ModelAssets PropNames) is marked `mesh`: the world
+    stands one mesh there, so its boxes are no parts of the budget."""
     kit = json.loads((WORLDS / "kit.json").read_text())
+    for wid, group in PIECE_GROUPS.items():
+        path = WORLDS / "pieces" / f"w{wid}.py"
+        if not path.exists():
+            continue
+        sys.path.insert(0, str(path.parent))
+        spec = importlib.util.spec_from_file_location(f"pieces_w{wid}", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        sys.path.pop(0)
+        kit["recipes"].update(mod.RECIPES)
+        kit["kinds"].update(getattr(mod, "KINDS", {}))
+        kit["water"].update(getattr(mod, "WATER", {}))
+        for name in mod.RECIPES:
+            for rules in kit["groups"].values():
+                if name in rules:
+                    rules.remove(name)
+        kit["groups"] = {group: sorted(mod.RECIPES), **kit["groups"]}
+    names = (OUT / "ModelAssets.luau").read_text().split("PropNames = {")[1].split("}")[0]
+    for name in re.findall(r"(\w+) = true", names):
+        if name in kit["recipes"]:
+            kit["recipes"][name]["mesh"] = True
+    return kit
+
+
+def load(world_id: int) -> tuple[dict, dict]:
+    kit = load_kit()
     desc = json.loads((WORLDS / f"world{world_id}.json").read_text())
     return desc, kit
 
@@ -1430,7 +1469,7 @@ def main(argv=None) -> int:
     ap.add_argument("--report", action="store_true", help="print the counts and checks only")
     ap.add_argument("--worlds", default="1,2,3,4,5,6,7")
     args = ap.parse_args(argv)
-    kit = json.loads((WORLDS / "kit.json").read_text())
+    kit = load_kit()
     outputs = {OUT / name: text for name, text in emit_kit(kit).items()}
     failed = False
     for wid in [int(w) for w in args.worlds.split(",")]:

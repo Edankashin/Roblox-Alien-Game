@@ -8,9 +8,10 @@ local Collection = require(Shared.data.Collection)
 local ORDER = { "A", "B", "C", "D", "E", "F", "G", "H" }
 
 describe("collection flags", function()
-	it("are off by default", function()
-		expect(Flags.AlienDetail).toEqual(false)
-		expect(Flags.CollectionGallery).toEqual(false)
+	it("are on for the release (Decisions B83)", function()
+		expect(Flags.AlienDetail).toEqual(true)
+		expect(Flags.CollectionGallery).toEqual(true)
+		expect(Flags.StudioNoPasses).toEqual(false)
 	end)
 	it("the gallery's page fits its grid", function()
 		expect(Collection.Gallery.PerPage % Collection.Gallery.Columns).toEqual(0)

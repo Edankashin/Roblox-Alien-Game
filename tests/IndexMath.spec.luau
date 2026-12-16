@@ -29,8 +29,8 @@ local function joined(list: { string }): string
 end
 
 describe("Alien Index flag", function()
-	it("is off by default", function()
-		expect(Flags.AlienIndex).toEqual(false)
+	it("is on for the release (Decisions B83)", function()
+		expect(Flags.AlienIndex).toEqual(true)
 	end)
 end)
 

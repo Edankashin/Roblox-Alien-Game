@@ -1,13 +1,13 @@
 --!strict
 -- ReplicatedStorage.Shared.data.Flags: development switches for features that are built but not yet released. Every flag
 -- is false until the owner turns it on; with a flag off the feature's remotes are never created, its listeners never
--- connect and nothing it adds runs. Read on both sides (server and client share this table).
+-- connect and nothing it adds runs. The owner turned on all six features on 2026-12-16 (Decisions B83). Read on both sides (server and client share this table).
 return {
-	AlienIndex = false, -- the unified Alien Index: the Codex with a filter row, no tiles for uncaught Secrets and distinct-species progress (shared/IndexMath, UI/CodexScreen)
-	ShipCelebration = false, -- the "SHIP COMPLETE!" presentation (data/ShipCelebration, Services/ShipCelebration, UI/ShipCelebration)
-	CubeModels = false, -- the 35 live species use the cube models (data/CubeAssets, data/RigsCube) in place of the B46 ones: Services/Models loads them, Shared/RigSource picks their rig rows
-	AlienStates = false, -- per-alien presentation states over the procedural rigs (data/AlienStates, shared/AlienStateMath, World.RigAnimator.SetState)
-	AlienDetail = false, -- the animated detail view of a caught Index entry (data/Collection, UI/AlienDetail, shared/GalleryMath); needs AlienIndex
-	CollectionGallery = false, -- the favourites gallery opened from the Index (data/Collection, UI/GalleryScreen, shared/GalleryMath); needs AlienIndex
+	AlienIndex = true, -- the unified Alien Index: the Codex with a filter row, no tiles for uncaught Secrets and distinct-species progress (shared/IndexMath, UI/CodexScreen)
+	ShipCelebration = true, -- the "SHIP COMPLETE!" presentation (data/ShipCelebration, Services/ShipCelebration, UI/ShipCelebration)
+	CubeModels = true, -- the 35 live species use the cube models (data/CubeAssets, data/RigsCube) in place of the B46 ones: Services/Models loads them, Shared/RigSource picks their rig rows
+	AlienStates = true, -- per-alien presentation states over the procedural rigs (data/AlienStates, shared/AlienStateMath, World.RigAnimator.SetState)
+	AlienDetail = true, -- the animated detail view of a caught Index entry (data/Collection, UI/AlienDetail, shared/GalleryMath); needs AlienIndex
+	CollectionGallery = true, -- the favourites gallery opened from the Index (data/Collection, UI/GalleryScreen, shared/GalleryMath); needs AlienIndex
 	StudioNoPasses = false, -- QA switch, Studio only: a session does not ask Roblox which passes the player owns, so the creator's account can play as a non-paying player (Services/Monetization checkPasses). No effect outside Studio.
 }

@@ -13,6 +13,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools/blocky"))
 import lint_data  # noqa: E402
 
 _G = importlib.util.spec_from_file_location("world_gen", ROOT / "tools/blocky/world_gen.py")
@@ -97,7 +98,7 @@ class Emberfall(unittest.TestCase):
         self.assertLessEqual(stats["lights"], world.kit["budgets"]["lights"])
 
     def test_ground_kinds_are_warm_dark_rock_and_glowing_lava(self):
-        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        kit = __import__("world_gen").load_kit()
         kinds, ids = kit["kinds"], table("BlockTiles")["Ids"]
         for name in ("emberBasalt", "emberCliff", "emberAsh", "emberScorch", "emberCrust", "emberObsidian", "emberCaveFloor", "emberRuin", "emberPath", "emberVent", "volcanoRock", "lavaGlow"):
             for face in ("top", "side", "body"):
@@ -169,7 +170,7 @@ class Emberfall(unittest.TestCase):
         self.assertEqual(table("Worlds")[4]["rule"], "HeatMeter")
 
     def test_world_4_recipes_live_in_their_own_module(self):
-        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        kit = __import__("world_gen").load_kit()
         ember = (DATA / "WorldKitEmber.luau").read_text()
         for name in kit["groups"]["Ember"]:
             self.assertIn(f"\t{name} = {{", ember)

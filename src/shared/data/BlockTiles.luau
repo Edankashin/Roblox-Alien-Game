@@ -62,6 +62,35 @@ local Ids: { [string]: { id: number } } = {
 	EclipseGlow = { id = 0 },
 }
 
+-- A key that wears another key's uploaded picture, recoloured: the Texture's Color3 is the colour the kind asks for on that face
+-- (data/WorldKit color, sideColor, bodyColor) over the picture's own mean colour, so one grey rock tile is Verdant's mauve cliff,
+-- Emberfall's basalt and the Eclipse's ivory. Worlds 3 to 7 get block-cell faces this way with no tile art of their own; a key that gets its
+-- own picture later loses its row here. VerdantRock has a picture, but it reads far bluer than the board's grey-mauve stone (2026-12-16).
+local Borrow: { [string]: { tile: string, mean: string } } = {
+	VerdantRock = { tile = "Rock", mean = "A3B0B9" },
+	CityDeck = { tile = "PackedSnow", mean = "AFC0D0" },
+	CityWalk = { tile = "Stone", mean = "A6A2BC" },
+	CityRoof = { tile = "PackedSnow", mean = "AFC0D0" },
+	CityUnder = { tile = "Rock", mean = "A3B0B9" },
+	ReefSand = { tile = "Sand", mean = "E5D09D" },
+	ReefRock = { tile = "Rock", mean = "A3B0B9" },
+	ReefKelp = { tile = "PackedSnow", mean = "AFC0D0" },
+	ReefPearl = { tile = "Snow", mean = "E8ECF0" },
+	DreamCloud = { tile = "Snow", mean = "E8ECF0" },
+	DreamCandy = { tile = "PackedSnow", mean = "AFC0D0" },
+	DreamStone = { tile = "MoonPath", mean = "B9B1DC" },
+	DreamGrass = { tile = "PackedSnow", mean = "AFC0D0" },
+	DreamGold = { tile = "Snow", mean = "E8ECF0" },
+	EmberBasalt = { tile = "Rock", mean = "A3B0B9" },
+	EmberAsh = { tile = "PackedSnow", mean = "AFC0D0" },
+	EmberObsidian = { tile = "Rock", mean = "A3B0B9" },
+	EmberStone = { tile = "Stone", mean = "A6A2BC" },
+	EmberPath = { tile = "Stone", mean = "A6A2BC" },
+	EclipseVoid = { tile = "Rock", mean = "A3B0B9" },
+	EclipseStone = { tile = "Rock", mean = "A3B0B9" },
+	EclipseGold = { tile = "Snow", mean = "E8ECF0" },
+}
+
 -- The Roblox Material a face falls back to while its tile id is 0 (a cap uses its kind's own Material, data/WorldKit; a body and a
 -- solid's sides use their tile's).
 local FallbackMaterial: { [string]: string } = {
@@ -111,6 +140,7 @@ local FallbackMaterial: { [string]: string } = {
 
 return {
 	Ids = Ids,
+	Borrow = Borrow,
 	FallbackMaterial = FallbackMaterial,
 	StudsPerTile = 2, -- a tile covers 2 x 2 studs: one ground block's top, 8 cells across
 	-- A cap is 1 stud tall, so its side shows the top half of the side tile (the grass fringe over the first dirt rows): the tile's top

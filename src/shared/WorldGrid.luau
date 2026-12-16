@@ -258,7 +258,12 @@ function WorldGrid.Counts(gen: Types.WorldGen, recipes: { [string]: Types.PropRe
 		scatter += 1
 		local recipe = recipes[gen.Props[gen.Place[r]]]
 		if recipe then
-			parts += #recipe.boxes
+			if not recipe.mesh then
+				parts += #recipe.boxes
+				for _, box in ipairs(recipe.boxes) do
+					textures += if box.tile then 6 else 0
+				end
+			end
 			if recipe.light then
 				lights += 1
 			end

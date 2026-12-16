@@ -1,6 +1,8 @@
 # Release and rollback plan (T-LAUNCH-002, R-LAUNCH-007)
 
-Status: DRAFT for the owner. Written 2026-12-09 from the repo only. Nothing here is approved, published or turned on.
+Status, 2026-12-16 (Decisions B83): the owner chose to release all six features at once (`CubeModels` too), so the flags are `true` in the repo and the staged order in section 3 is background. What still holds: section 4, schema 20 has no way back, so a rollback is this build with a flag set false, never an older build.
+
+Earlier status: DRAFT for the owner. Written 2026-12-09 from the repo only. Nothing here is approved, published or turned on.
 Facts below come from `src/shared/data/Flags.luau`, the grep of where each flag is read, `src/server/ProfileSchema.luau`, `src/server/Services/PlayerData.luau`, `docs/production/PROJECT_STATE.md` and `REQUIREMENTS.md`. Anything I could not establish is in section 6.
 
 ## 1. Ground rules (from the contract and CLAUDE.md)

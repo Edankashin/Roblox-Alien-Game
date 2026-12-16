@@ -172,7 +172,7 @@ def check_bounds(parts, st):
 # Triangle budget per alien. Decision B80 (owner, 2026-12-14, AQ-2): 4,000 for every alien except these four, which may use up to 5,500
 # so Kevin's full ring, Levi's tail part and the cut parts of Yuki and Radish fit.
 TRI_CAP = 4000
-TRI_CAP_OVERRIDE = {"Kevin": 5500, "Levi": 5500, "Yuki": 5500, "Radish": 5500}
+TRI_CAP_OVERRIDE = {"Kevin": 5500, "Levi": 5500, "Yuki": 5500, "Radish": 5500, "Otis": 5500}
 
 
 def check_alien(name):

@@ -523,13 +523,24 @@ local function enumMaterial(name: string): Enum.Material
 end
 
 local function tileId(key: string): number
-	local row = BlockTiles.Ids[key]
+	local borrowed = BlockTiles.Borrow[key]
+	local row = BlockTiles.Ids[if borrowed then borrowed.tile else key]
 	return if row then row.id else 0
+end
+
+-- The tint that turns a borrowed picture (BlockTiles.Borrow) into `hex`; white for a key with its own picture.
+local function tileTint(key: string, hex: string?): Color3
+	local borrowed = BlockTiles.Borrow[key]
+	if borrowed == nil or hex == nil then
+		return Color3.new(1, 1, 1)
+	end
+	local want, mean = Color3.fromHex(hex), Color3.fromHex(borrowed.mean)
+	return Color3.new(math.min(1, want.R / mean.R), math.min(1, want.G / mean.G), math.min(1, want.B / mean.B))
 end
 
 -- One Texture tiling a block-cell tile over a face, StudsPerTile a side. `pinTop` aligns a side tile's top edge with the face's top (a
 -- cap shows the grass fringe); otherwise the tile is pinned to the world's 2-stud rows from `faceTop`.
-local function addTexture(part: BasePart, key: string, face: Enum.NormalId, faceTop: number?, transparency: number?)
+local function addTexture(part: BasePart, key: string, face: Enum.NormalId, faceTop: number?, transparency: number?, hex: string?)
 	local id = tileId(key)
 	if id == 0 then
 		return
@@ -538,6 +549,7 @@ local function addTexture(part: BasePart, key: string, face: Enum.NormalId, face
 	texture.Name = key
 	texture.Texture = "rbxassetid://" .. id
 	texture.Face = face
+	texture.Color3 = tileTint(key, hex)
 	texture.StudsPerTileU = BlockTiles.StudsPerTile
 	texture.StudsPerTileV = BlockTiles.StudsPerTile
 	if faceTop then
@@ -561,6 +573,13 @@ local function tileFlat(part: BasePart, top: string?, side: string?)
 		for _, face in ipairs({ Enum.NormalId.Right, Enum.NormalId.Left, Enum.NormalId.Back, Enum.NormalId.Front }) do
 			addTexture(part, side, face)
 		end
+	end
+end
+
+-- One tile on all six faces of a set piece's box (data/WorldKit recipes, `tile`).
+local function tileAll(part: BasePart, key: string, hex: string)
+	for _, face in Enum.NormalId:GetEnumItems() do
+		addTexture(part, key, face, nil, nil, hex)
 	end
 end
 
@@ -644,7 +663,7 @@ local function buildRecipe(name: string, recipe: Types.PropRecipe, cframe: CFram
 		local part = Instance.new("Part")
 		part.Name = if index == 1 then "Base" else "Block" .. index
 		part.Size = Vector3.new(box.size[1], box.size[2], box.size[3]) * scale
-		part.CFrame = cframe * CFrame.new(box.at[1] * scale, box.at[2] * scale, box.at[3] * scale) * CFrame.Angles(0, 0, math.rad(box.roll or 0))
+		part.CFrame = cframe * CFrame.new(box.at[1] * scale, box.at[2] * scale, box.at[3] * scale) * CFrame.Angles(0, math.rad(box.yaw or 0), 0) * CFrame.Angles(0, 0, math.rad(box.roll or 0))
 		part.Color = Color3.fromHex(box.color)
 		part.Material = if box.neon then Enum.Material.Neon else enumMaterial(box.material)
 		part.Anchored = true
@@ -654,6 +673,9 @@ local function buildRecipe(name: string, recipe: Types.PropRecipe, cframe: CFram
 		part.CastShadow = tall >= WorldKit.Build.decorShadowBelow and not box.neon
 		part.TopSurface = Enum.SurfaceType.Smooth
 		part.BottomSurface = Enum.SurfaceType.Smooth
+		if box.tile then
+			tileAll(part, box.tile, box.color)
+		end
 		part.Parent = model
 		if first == nil then
 			first = part
@@ -757,10 +779,10 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 			if isFloor then world else chunkOf(chunks, groundFolder, gen, i, j))
 		floorNamed = floorNamed or isFloor
 		part.CastShadow = caps[r + 6] ~= 0 -- see ENCLOSED below
-		addTexture(part, kind.top, Enum.NormalId.Top)
+		addTexture(part, kind.top, Enum.NormalId.Top, nil, nil, kind.color)
 		for _, side in ipairs(SIDE_FACES) do
 			if bit32.band(caps[r + 6], side.bit) ~= 0 then
-				addTexture(part, kind.side, side.face)
+				addTexture(part, kind.side, side.face, nil, nil, kind.sideColor)
 			end
 		end
 		if kind.tint then
@@ -781,7 +803,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		part.CastShadow = bodies[r + 6] ~= 0 -- see ENCLOSED below
 		for _, side in ipairs(SIDE_FACES) do
 			if bit32.band(bodies[r + 6], side.bit) ~= 0 then
-				addTexture(part, kind.body, side.face, top)
+				addTexture(part, kind.body, side.face, top, nil, kind.bodyColor)
 			end
 		end
 		markGround(part)
@@ -838,10 +860,10 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		local part = groundPart(if solids[r + 7] == 1 then "Deck" else "Roof", Vector3.new(x1 - x0, y1 - y0, z1 - z0),
 			Vector3.new((x0 + x1) / 2, floorTop + (y0 + y1) / 2, (z0 + z1) / 2), kind.color,
 			if textured then Enum.Material.SmoothPlastic else enumMaterial(kind.material), chunkOf(chunks, groundFolder, gen, math.clamp(i, 0, gen.Count - 1), math.clamp(j, 0, gen.Count - 1)))
-		addTexture(part, kind.top, Enum.NormalId.Top)
-		addTexture(part, kind.body, Enum.NormalId.Bottom)
+		addTexture(part, kind.top, Enum.NormalId.Top, nil, nil, kind.color)
+		addTexture(part, kind.body, Enum.NormalId.Bottom, nil, nil, kind.bodyColor)
 		for _, side in ipairs(SIDE_FACES) do
-			addTexture(part, kind.side, side.face)
+			addTexture(part, kind.side, side.face, nil, nil, kind.sideColor)
 		end
 		markGround(part)
 	end

@@ -13,6 +13,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools/blocky"))
 import lint_data  # noqa: E402
 
 _G = importlib.util.spec_from_file_location("world_gen", ROOT / "tools/blocky/world_gen.py")
@@ -113,7 +114,7 @@ class Eclipse(unittest.TestCase):
         self.assertLessEqual(stats["lights"], world.kit["budgets"]["lights"])
 
     def test_ground_kinds_are_dark_violet_with_gold_trim_and_no_tile_art(self):
-        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        kit = __import__("world_gen").load_kit()
         kinds, ids = kit["kinds"], table("BlockTiles")["Ids"]
         for name in ("voidGround", "voidRim", "voidStone", "eclipseStone", "daisIvory", "gatePath", "arenaFloor", "arenaGold", "arenaGlow", "islandStone", "islandTrim", "voidDeep", "crystalBed", "voidGlow"):
             for face in ("top", "side", "body"):
@@ -185,7 +186,7 @@ class Eclipse(unittest.TestCase):
         self.assertEqual(table("Worlds")[7]["rule"], "Endgame")
 
     def test_world_7_recipes_live_in_their_own_module(self):
-        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        kit = __import__("world_gen").load_kit()
         eclipse = (DATA / "WorldKitEclipse.luau").read_text()
         for name in kit["groups"]["Eclipse"]:
             self.assertIn(f"\t{name} = {{", eclipse)

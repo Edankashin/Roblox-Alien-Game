@@ -87,3 +87,14 @@ Streaming: neither project file sets `StreamingEnabled`; the ground is in chunk 
 - The compass or a hint naming the sights reads `WorldGen1.Sights` (not wired yet); the camp signpost's arms carry no text yet (a label per arm from the `SIGHT_*` strings).
 - The camp's placeholders are block-cell props since 2026-10-22 ([[Campfire]], [[CampCrate]], [[CampFlag]], [[SightPost]], the arms [[SignArmHigh]], [[SignArmMid]], [[SignArmLow]]; World 2's arms are their own names, [[IceSignArmHigh]], [[IceSignArmMid]], [[IceSignArmLow]], since each board carries its sight's name), with [[GrottoCrystal]]: no block placeholder is left. A mesh keeps its recipe's PointLight (`Services/Meadow`). The campfire still wants ember particles (World 1 has one effect place left).
 - The Mac check of the camp and the wreck (job 48, TESTING "The camp and the crash site").
+
+## Dressing a world to its board (2026-12-16)
+
+1. Look at the board (`media/redesign-2026-12/design/concepts/preferred/`) and list its pieces; the brief (`media/redesign-2026-12/design/START_HERE.md`) wins over the board's text.
+2. Write the pieces in `tools/blocky/worlds/pieces/w<N>.py` with the helpers of `shape.py` (box, turn, blade, arc). They become `data/WorldKit<Group>`. See them on a lawn: `blender -b --factory-startup -P tools/blocky/world_shot.py -- --world N --pieces all --out DIR`.
+3. Shape the ground and place the pieces in `worlds/world<N>.json`; the hero view is what the player sees from the spawn, which looks along -Z over the ship pad.
+4. Cameras are in `worlds/shots/w<N>.json`; render, put beside the board, fix the biggest difference, repeat.
+5. `python3 -I tools/blocky/world_gen.py --report --worlds N` must print no PROBLEM line (budgets, every place reachable, no traps).
+- A ground kind may borrow a neutral tile and tint it (`data/BlockTiles` Borrow): the kind's `color`, `sideColor` and `bodyColor` are then the colours seen. No upload needed.
+- A waterfall sheet stands at a river's joint: put the joint on an even stud so the sheet covers the cliff's face.
+- A recipe with an imported mesh (`data/ModelAssets` PropNames) is not counted in the parts budget.

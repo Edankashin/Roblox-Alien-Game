@@ -11,8 +11,8 @@
     "dirt": {"top": "VerdantDirt", "side": "VerdantDirt", "body": "VerdantDirt", "color": "8A5A3B", "sideColor": "8A5A3B", "bodyColor": "7A4E33", "material": "Ground", "spawn": true},
     "stone": {"top": "Stone", "side": "VerdantRock", "body": "VerdantRock", "color": "9C98B2", "sideColor": "86829E", "bodyColor": "6B5A78", "material": "Slate", "spawn": true},
     "cave": {"top": "Stone", "side": "VerdantRock", "body": "VerdantRock", "color": "5E5478", "sideColor": "4E4668", "bodyColor": "463E5C", "material": "Slate", "spawn": true},
-    "cliff": {"top": "GrassTop", "side": "GrassSide", "body": "VerdantRock", "color": "5DBE45", "sideColor": "7A4A38", "bodyColor": "6B5A78", "material": "Grass", "spawn": true},
-    "verdantCliff": {"top": "GrassTop", "side": "VerdantRock", "body": "VerdantRock", "color": "5DBE45", "sideColor": "6B5A78", "bodyColor": "5A4C6E", "material": "Grass", "spawn": true},
+    "cliff": {"top": "GrassTop", "side": "GrassSide", "body": "VerdantRock", "color": "5DBE45", "sideColor": "7A4A38", "bodyColor": "857890", "material": "Grass", "spawn": true},
+    "verdantCliff": {"top": "GrassTop", "side": "VerdantRock", "body": "VerdantRock", "color": "5DBE45", "sideColor": "8F8199", "bodyColor": "857890", "material": "Grass", "spawn": true},
     "wood": {"top": "WoodPlank", "side": "WoodPlank", "body": "WoodPlank", "color": "A8743F", "sideColor": "8C5E32", "bodyColor": "7B4A2D", "material": "WoodPlanks", "spawn": false},
     "bed": {"top": "Sand", "side": "Sand", "body": "VerdantDirt", "color": "C2AE78", "sideColor": "B09C68", "bodyColor": "8A5A3B", "material": "Sand", "spawn": false},
     "water": {"top": "VerdantWater", "side": "VerdantWater", "body": "VerdantWater", "color": "1FB8E0", "sideColor": "1FB8E0", "bodyColor": "1FB8E0", "material": "SmoothPlastic", "spawn": false},
@@ -2809,5 +2809,5 @@
     ]}
   },
   "build": {"edgeWallHeight": 240, "edgeWallThickness": 2, "baseThickness": 1, "fallThickness": 1, "fallTransparency": 0.3, "fallColor": "CFEFFF", "decorShadowBelow": 1.5},
-  "budgets": {"groundParts": 4400, "textures": 10500, "scatter": 1000, "placeholderParts": 4200, "lights": 72, "fxEmitters": 24}
+  "budgets": {"groundParts": 5300, "textures": 12800, "scatter": 1100, "placeholderParts": 4600, "lights": 80, "fxEmitters": 24}
 }

@@ -11,6 +11,8 @@ from PIL import Image
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
+import deepen  # noqa: E402
+
 INSET = 0.02  # texels: keeps a nearest sample off the neighbouring rectangle
 
 
@@ -119,12 +121,13 @@ def export(alien, height=3.0, studio=None):
     g = mod.build()
     adopt_islands(g)
     rgb = (np.array(g.rgb) * (255 if np.max(g.rgb) <= 1.0 else 1)).round().astype(np.uint8)
-    qs = shape_quads(g)
     fine, K = {}, 1  # recipe FINE: board pixels per cube face (hullpaint saved a K x K patch for every face that shows a board cell)
     gz = np.load(os.path.join(here, alien.lower(), "grid.npz"), allow_pickle=True)
     if "fine_idx" in gz.files:
         K = int(gz["fine_px"].shape[1])
         fine = {tuple(int(x) for x in ix): px for ix, px in zip(gz["fine_idx"], gz["fine_px"])}
+    g, fine = deepen.apply(alien, g, fine)  # depth the board's two flat pictures could not give (deepen.json)
+    qs = shape_quads(g)
     while True:
         sizes = [((q[4] - q[3] + 1) * K, (q[6] - q[5] + 1) * K) for q in qs]
         width = 64
@@ -247,7 +250,7 @@ def export(alien, height=3.0, studio=None):
     js = json.dumps(gltf, separators=(",", ":")).encode()
     js += b" " * ((-len(js)) % 4)
     binc = b"".join(chunks)
-    out = os.path.join("media", "models-v3", alien, "export")
+    out = os.path.join(os.environ.get("CUBE_OUT", os.path.join("media", "models-v3")), alien, "export")
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, alien + ".glb"), "wb") as f:
         f.write(struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(js) + 8 + len(binc)))

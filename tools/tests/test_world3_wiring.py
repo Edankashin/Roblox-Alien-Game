@@ -12,6 +12,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools/blocky"))
 import lint_data  # noqa: E402
 
 DATA = ROOT / "src/shared/data"
@@ -83,7 +84,7 @@ class World3Wiring(unittest.TestCase):
 
     def test_skyline_ground_kinds_and_light_budget(self):
         world = json.loads((ROOT / "tools/blocky/worlds/world3.json").read_text())
-        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        kit = __import__("world_gen").load_kit()
         solids = [b for f in world["features"] if f["type"] == "solid" and str(f.get("kind", "")).startswith("tower") for b in f["boxes"]]
         self.assertTrue(12 <= len(solids) <= 18)
         for b in solids:
@@ -118,7 +119,7 @@ class World3Wiring(unittest.TestCase):
         self.assertLessEqual(gen["Stats"]["placeholderParts"], kit["budgets"]["placeholderParts"])
 
     def test_windows_are_a_seeded_third_lit(self):
-        kit = json.loads((ROOT / "tools/blocky/worlds/kit.json").read_text())
+        kit = __import__("world_gen").load_kit()
         r = kit["recipes"]["TowerSkin5c62"]
         windows = [b for b in r["boxes"] if b["size"][1] == 1.2]
         cells = 5 * ((62 - 5) // 3) * 4

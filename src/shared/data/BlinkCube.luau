@@ -15,8 +15,8 @@ local lids: { [string]: { Types.CubeLid } } = {
 		{ part = "Body", spot = { -0.205, -0.0778, -0.5 }, size = { 0.1972, 0.2062 }, color = "FAC814" },
 	},
 	Capybubble = {
-		{ part = "Body", spot = { 0.1566, 0.0219, -0.5 }, size = { 0.1714, 0.0942 }, color = "B2573B" },
-		{ part = "Body", spot = { -0.2511, 0.0219, -0.5 }, size = { 0.1714, 0.0942 }, color = "B2573B" },
+		{ part = "Body", spot = { 0.1152, 0.0219, -0.5 }, size = { 0.1253, 0.0942 }, color = "B0563B" },
+		{ part = "Body", spot = { -0.1842, 0.0219, -0.5 }, size = { 0.1267, 0.0942 }, color = "B3583B" },
 	},
 	Chipmole = {
 		{ part = "Body", spot = { 0.1825, -0.015, -0.4231 }, size = { 0.1914, 0.2204 }, color = "8E4E25" },
@@ -106,8 +106,8 @@ local lids: { [string]: { Types.CubeLid } } = {
 		{ part = "Body", spot = { -0.2117, 0.105, -0.38 }, size = { 0.1757, 0.0928 }, color = "F9F6FA" },
 	},
 	Snailbyte = {
-		{ part = "feelerR", spot = { -0.0533, 0.1274, -0.5 }, size = { 0.5723, 0.3254 }, color = "FEF5C9" },
-		{ part = "feelerL", spot = { 0.0527, 0.1348, -0.5 }, size = { 0.6074, 0.3082 }, color = "FDF3C5" },
+		{ part = "feelerR", spot = { -0.1385, 0.1274, -0.5 }, size = { 0.5692, 0.3254 }, color = "FEF5CA" },
+		{ part = "feelerL", spot = { -0.0355, 0.1348, -0.5 }, size = { 0.6015, 0.3082 }, color = "FEF3C5" },
 	},
 	Snowbun = {
 		{ part = "Body", spot = { 0.1675, 0.0385, -0.4583 }, size = { 0.1566, 0.1807 }, color = "FEFDFA" },

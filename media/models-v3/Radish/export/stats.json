@@ -1,22 +1,22 @@
 {
  "alien": "Radish",
- "triangles": 3792,
- "quads": 1896,
+ "triangles": 5028,
+ "quads": 2514,
  "atlas": [
   1024,
   1024
  ],
- "texels_used": 270816,
+ "texels_used": 320096,
  "height_studs": 3.0,
  "cube_studs": 0.03448,
  "size_studs": [
   2.0,
   3.0,
-  1.172
+  1.552
  ],
  "parts": {
   "Body": {
-   "triangles": 2134,
+   "triangles": 2514,
    "pivot": [
     0.0,
     0.0,
@@ -24,11 +24,11 @@
    ]
   },
   "halo": {
-   "triangles": 1044,
+   "triangles": 1846,
    "pivot": [
     -0.1379,
     2.4483,
-    0.4138
+    0.2241
    ]
   },
   "legR": {
@@ -36,7 +36,7 @@
    "pivot": [
     -0.1034,
     0.2414,
-    -0.0345
+    -0.2241
    ]
   },
   "legL": {
@@ -44,15 +44,15 @@
    "pivot": [
     -0.431,
     0.2414,
-    -0.0345
+    -0.2241
    ]
   },
   "pendant": {
-   "triangles": 348,
+   "triangles": 402,
    "pivot": [
-    0.6897,
+    0.1897,
     2.1724,
-    0.1379
+    -0.0517
    ]
   }
  }

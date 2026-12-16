@@ -70,9 +70,9 @@ describe("RigSource.Pick", function()
 end)
 
 describe("the shipped data", function()
-	it("the flag is off, so Row is the old table's row", function()
+	it("the flag is on (B83), so Row is the cube row wherever there is one", function()
 		for id, row in pairs(Rigs.Species) do
-			expect(RigSource.Row(id, true)).toEqual(row)
+			expect(RigSource.Row(id, true)).toEqual(RigsCube.Species[id] or row)
 		end
 	end)
 	it("every cube asset is a live species with a positive id and a cube rig row", function()
