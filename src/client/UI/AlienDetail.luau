@@ -377,7 +377,7 @@ function AlienDetail.Open(list: { string }, id: string, lookup: (string) -> Info
 		open = true
 		Builder.open(body)
 		renderConn = RunService.RenderStepped:Connect(function(dt: number)
-			if not Prefs.ReducedMotion() then
+			if not dragging and not Prefs.ReducedMotion() then -- held still in the hand: it turns only as far as the drag
 				autoAngle = (autoAngle + dt * L.SpinSpeed) % (math.pi * 2)
 			end
 			applyAngle()
