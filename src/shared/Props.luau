@@ -15,6 +15,8 @@ local Config = require(script.Parent.data.Config)
 local PropData = require(script.Parent.data.Props)
 local ModelAssets = require(script.Parent.data.ModelAssets)
 local ModelInstall = require(script.Parent.ModelInstall)
+local NeonTone = require(script.Parent.NeonTone)
+local NeonLook = require(script.Parent.data.NeonLook)
 
 local Props = {}
 
@@ -141,8 +143,11 @@ function Props.Place(name: string, cframe: CFrame, scale: number, parent: Instan
 	local glow = glowColor(name)
 	for _, descendant in ipairs(clone:GetDescendants()) do
 		if descendant:IsA("BasePart") then
-			if glow and descendant.Name == "Glow" and descendant.Material == Enum.Material.Neon then
-				descendant.Color = glow
+			if descendant.Material == Enum.Material.Neon then
+				local wanted = if glow and descendant.Name == "Glow" then glow else descendant.Color
+				local _, saturation = wanted:ToHSV()
+				-- a pale cap burns out to white unless it is deepened like the glowing blocks (data/NeonLook)
+				descendant.Color = if saturation < NeonLook.PropPaleBelow then NeonTone.Color(wanted) else wanted
 			end
 			-- a row's `slots` can give one colour slot its own collision (ModelInstall.SlotCollision)
 			local plan = ModelInstall.CollisionPlan(ModelInstall.SlotCollision(row, descendant.Name), collide)

@@ -49,6 +49,7 @@ local Ids: { [string]: { id: number } } = {
 	DreamGrass = { id = 0 },
 	-- Verdant and Starhaven: the grass pictures recoloured by each ground kind to the boards' warm greens (Borrow)
 	VerdantGrass = { id = 0 },
+	VerdantPath = { id = 0 },
 	VerdantGrassSide = { id = 0 },
 	HavenGrass = { id = 0 },
 	HavenGrassSide = { id = 0 },
@@ -74,6 +75,7 @@ local Ids: { [string]: { id: number } } = {
 local Borrow: { [string]: { tile: string, mean: string } } = {
 	VerdantRock = { tile = "Rock", mean = "A3B0B9" },
 	VerdantGrass = { tile = "GrassTop", mean = "4C9C3A" },
+	VerdantPath = { tile = "Stone", mean = "A6A2BC" }, -- the board's sandy flagstones
 	VerdantGrassSide = { tile = "GrassSide", mean = "697B35" },
 	HavenGrass = { tile = "GrassTop", mean = "4C9C3A" },
 	HavenGrassSide = { tile = "GrassSide", mean = "697B35" },
@@ -134,6 +136,7 @@ local FallbackMaterial: { [string]: string } = {
 	DreamStone = "SmoothPlastic",
 	DreamGrass = "Grass",
 	VerdantGrass = "Grass",
+	VerdantPath = "Cobblestone",
 	VerdantGrassSide = "Grass",
 	HavenGrass = "Grass",
 	HavenGrassSide = "Grass",

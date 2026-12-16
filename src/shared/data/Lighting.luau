@@ -84,13 +84,13 @@ local Worlds: { [number]: Look } = {
 	[1] = {
 		Brightness = 1.7,
 		EnvironmentDiffuseScale = 0.6,
-		OutdoorAmbient = { 140, 136, 122 },
-		ColorShift_Top = { 36, 26, 8 },
+		OutdoorAmbient = { 112, 104, 108 }, -- deeper shade, as the board (median light 0.45; the old {140, 136, 122} gave 0.55)
+		ColorShift_Top = { 44, 28, 4 },
 		EnvironmentSpecularScale = 0.6,
 		ShadowSoftness = 0.35,
 		Atmosphere = { Density = 0.27, Offset = 0.2, Color = { 216, 236, 244 }, Decay = { 98, 170, 230 }, Glare = 0.3, Haze = 1 },
-		Bloom = { Intensity = 0.65, Size = 26, Threshold = 1.4 },
-		ColorCorrection = { Contrast = 0.06, Saturation = 0.08, TintColor = { 255, 248, 232 } },
+		Bloom = { Intensity = 0.4, Size = 22, Threshold = 1.6 },
+		ColorCorrection = { Contrast = 0.14, Saturation = 0.08, TintColor = { 255, 246, 228 } },
 		SunRays = { Intensity = 0.12, Spread = 0.5 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 16, StarCount = 3000 },
 	},

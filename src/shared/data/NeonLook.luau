@@ -6,6 +6,7 @@
 return {
 	GreyBelow = 0.06, -- under this saturation a colour counts as white: it is only dimmed
 	GreyValue = 0.75,
+	PropPaleBelow = 0.45, -- an uploaded prop's glow is only deepened when it is paler than this; its ambers were tuned by eye already
 	SaturationScale = 1.2,
 	SaturationAdd = 0.08,
 	Value = 0.78,
