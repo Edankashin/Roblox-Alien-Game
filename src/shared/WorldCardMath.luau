@@ -66,14 +66,18 @@ function WorldCardMath.Roster(worldId: number, species: { Species }, world: Worl
 end
 
 -- How many of a world's species the codex holds, and how many it has: (found, total). `codex` is the profile's codex table
--- (a species id keyed to its entry); caught means an entry exists (spec: profile.codex[id] ~= nil).
-function WorldCardMath.Counts(worldId: number, species: { Species }, codex: { [string]: any }): (number, number)
+-- (a species id keyed to its entry); caught means an entry exists (spec: profile.codex[id] ~= nil). With `hideSecrets` a Secret
+-- not caught yet is left out of the total, as the Alien Index does (IndexMath), so the two screens agree and neither gives it away.
+function WorldCardMath.Counts(worldId: number, species: { Species }, codex: { [string]: any }, hideSecrets: boolean?): (number, number)
 	local found, total = 0, 0
 	for _, def in ipairs(species) do
 		if def.world == worldId then
-			total += 1
-			if codex[def.id] ~= nil then
+			local caught = codex[def.id] ~= nil
+			if caught then
 				found += 1
+			end
+			if caught or not (hideSecrets and def.tier == "Secret") then
+				total += 1
 			end
 		end
 	end

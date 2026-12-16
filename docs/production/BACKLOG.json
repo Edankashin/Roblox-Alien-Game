@@ -404,7 +404,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15 (rounds 11 and 12): steps 1 to 3 PASS; resting halves the rate (four seated workers: 717 to 723 a minute active, 358 to 365 resting; Rest event 360 a minute). Left: steps 4 to 6. 2026-12-15 (later): step 4 PASS in Studio (refused when not resting; after a rest the Output line, the 'Keeping your spot...' pill, Back to play hidden); step 6 PASS for Double Shift (+240 to +480 a minute at once) and resting (back to +240). Left: step 5's tiles by eye (data lists the six passes) and the cases that need the published game, real saves or a second account (17 minute rejoin, three hours away, friend boost)."
+   "next_action": "2026-12-15 (rounds 11 and 12): steps 1 to 3 PASS; resting halves the rate (four seated workers: 717 to 723 a minute active, 358 to 365 resting; Rest event 360 a minute). Left: steps 4 to 6. 2026-12-15 (later): step 4 PASS in Studio (refused when not resting; after a rest the Output line, the 'Keeping your spot...' pill, Back to play hidden); step 6 PASS for Double Shift (+240 to +480 a minute at once) and resting (back to +240). Left: step 5's tiles by eye (data lists the six passes) and the cases that need the published game, real saves or a second account (17 minute rejoin, three hours away, friend boost). 2026-12-15 (last): step 5's tiles seen at iPhone SE: six passes, +100 Alien Storage, no Longer Offline. Only the published game, real saves and second account cases are left."
   },
   {
    "id": "T-QA-002",
@@ -544,7 +544,7 @@
    "acceptance": "Every numbered step in the cited section recorded pass/fail with first Output error.",
    "attempts": 1,
    "artifacts": [],
-   "next_action": "2026-12-15 (round 14): Shop at 667x375: Featured, Passes, Scrap and Boosts have no text that fails to fit; the Starter Pack \"about $2.49\" fits. The test account owns every pass, so the unowned tiles' about-lines were not on screen: that needs Flags.StudioNoPasses on. Left: that, the assembly effect by eye, Reduced motion. Later the same day, iPad with Flags.StudioNoPasses on: Shop Featured shows the unowned pass tile with its \"about $4.98\" line; 106 texts, none failing to fit (media/studio/2026-12-15/r17_shop_ipad_unowned.jpg). Not looked at with no passes: iPhone SE, the other tabs. iPhone SE with Flags.StudioNoPasses on: Featured (Starter Pack about $2.49, +1 Slot 399 about $4.98, +2 Slots 799 about $9.98) 106 texts none failing; Scrap tab 107 texts none failing (media/studio/2026-12-15/r18_shop_se_unowned.jpg). Left: the assembly effect by eye, Reduced motion."
+   "next_action": "2026-12-15 (round 14): Shop at 667x375: Featured, Passes, Scrap and Boosts have no text that fails to fit; the Starter Pack \"about $2.49\" fits. The test account owns every pass, so the unowned tiles' about-lines were not on screen: that needs Flags.StudioNoPasses on. Left: that, the assembly effect by eye, Reduced motion. Later the same day, iPad with Flags.StudioNoPasses on: Shop Featured shows the unowned pass tile with its \"about $4.98\" line; 106 texts, none failing to fit (media/studio/2026-12-15/r17_shop_ipad_unowned.jpg). Not looked at with no passes: iPhone SE, the other tabs. iPhone SE with Flags.StudioNoPasses on: Featured (Starter Pack about $2.49, +1 Slot 399 about $4.98, +2 Slots 799 about $9.98) 106 texts none failing; Scrap tab 107 texts none failing (media/studio/2026-12-15/r18_shop_se_unowned.jpg). Left: the assembly effect by eye, Reduced motion. 2026-12-15 (last): Passes and Boosts tabs at iPhone SE read whole, about-lines shown; Spins hidden by offSale. All visible Shop tabs now seen at SE."
   },
   {
    "id": "T-QA-009",
@@ -1627,6 +1627,43 @@
    "attempts": 1,
    "artifacts": [],
    "next_action": "2026-12-15: both halves seen on iPad 10th generation. Codex stamps: 4 of 4 fit. Event chip during a live /rush: \"Catch Rush 1m 26s\" fits (135 px in 136), the block reads \"0 / 0\" and fits (36 px in 60). Open only for the owner's word on the \"yours / leader's\" wording (string RUSH_SCORE)."
+  },
+  {
+   "id": "T-SHOP-001",
+   "title": "Starter Pack sells 5 wheel spins without odds or a regional block",
+   "source": "Shop check 2026-12-15; Roblox paid random items policy",
+   "requirement_ids": [],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "BLOCKED_OWNER",
+   "owner": "owner",
+   "files": [
+    "src/shared/data/Shop.luau",
+    "src/shared/strings/en.luau"
+   ],
+   "acceptance": "The pack holds no paid random item, or shows odds and is blocked where restricted; no Robux product can pay Scrap.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "AQ-19: the owner picks what replaces the spins; then change Grants, the description, the tests and the dashboard text."
+  },
+  {
+   "id": "T-SAVE-003",
+   "title": "Return user ids from UpdateAsync and register the RTBF key pattern",
+   "source": "Roblox best practices 2026-12-15 (RTBF, beta)",
+   "requirement_ids": [],
+   "priority": "P3",
+   "depends_on": [],
+   "status": "DEFERRED",
+   "owner": "unassigned",
+   "files": [
+    "src/server/Services/PlayerData.luau",
+    "src/server/Services/Social.luau",
+    "src/server/Services/Visiting.luau"
+   ],
+   "acceptance": "Each per-player write returns {userId}; the key patterns are registered in Creator Hub.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Deferred: a save-layer change should be tried on a real store (T-SAVE-002 method), and the pattern is registered by the owner in Creator Hub, Data Stores Manager."
   }
  ]
 }

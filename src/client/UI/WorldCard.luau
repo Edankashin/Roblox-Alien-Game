@@ -20,7 +20,8 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local OutpostMath = require(Shared:WaitForChild("OutpostMath"))
 local WorldCardMath = require(Shared:WaitForChild("WorldCardMath"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
-local Data =require(Shared:WaitForChild("data"):WaitForChild("WorldCards"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local Data = require(Shared:WaitForChild("data"):WaitForChild("WorldCards"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
@@ -581,7 +582,7 @@ function WorldCard.Build(parent: Instance, worldId: number, compact: boolean, op
 				if not compact then -- the count follows the last chip that shows
 					counter.Position = UDim2.fromScale(L.PadX + shown * (chipSize + Data.ChipGap) / aspect + Data.ChipGap / aspect, L.RowY)
 				end
-				local found, total = WorldCardMath.Counts(worldId, Species.List, if view.kind == "Locked" then {} else view.codex)
+				local found, total = WorldCardMath.Counts(worldId, Species.List, if view.kind == "Locked" then {} else view.codex, Flags.AlienIndex)
 				counter.Text = Strings.WORLDCARD_COUNT:format(found, total)
 			end
 		end
