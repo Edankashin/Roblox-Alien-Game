@@ -53,6 +53,7 @@ local Place = require(Shared.Place)
 local Biomes = require(Shared.Biomes)
 local Props = require(Shared.Props)
 local Types = require(Shared.types.Types)
+local NeonTone = require(Shared.NeonTone)
 local WorldGrid = require(Shared.WorldGrid)
 local WorldMarkers = require(Shared.data.WorldMarkers)
 local WorldContainer = require(Shared.WorldContainer)
@@ -667,7 +668,7 @@ local function buildRecipe(name: string, recipe: Types.PropRecipe, cframe: CFram
 		part.Name = if index == 1 then "Base" else "Block" .. index
 		part.Size = Vector3.new(box.size[1], box.size[2], box.size[3]) * scale
 		part.CFrame = cframe * CFrame.new(box.at[1] * scale, box.at[2] * scale, box.at[3] * scale) * CFrame.Angles(0, math.rad(box.yaw or 0), 0) * CFrame.Angles(0, 0, math.rad(box.roll or 0))
-		part.Color = Color3.fromHex(box.color)
+		part.Color = if box.neon then NeonTone.Color(Color3.fromHex(box.color)) else Color3.fromHex(box.color)
 		part.Material = if box.neon then Enum.Material.Neon else enumMaterial(box.material)
 		part.Anchored = true
 		part.CanCollide = box.collide == true
@@ -778,7 +779,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		-- the floor cap goes straight under World: Meadow.GetFloorTop, the camp, the Peddler and the waypoint find it there by name
 		local part = groundPart(if isFloor then FLOOR_NAME else "Cap", Vector3.new(w * cell, 1, d * cell),
 			Vector3.new(origin + (i + w / 2) * cell, floorTop + top - 0.5, origin + (j + d / 2) * cell),
-			kind.color, if textured then Enum.Material.SmoothPlastic else enumMaterial(kind.material),
+			kind.color, if textured then enumMaterial(BlockTiles.TexturedMaterial) else enumMaterial(kind.material),
 			if isFloor then world else chunkOf(chunks, groundFolder, gen, i, j))
 		floorNamed = floorNamed or isFloor
 		part.CastShadow = caps[r + 6] ~= 0 -- see ENCLOSED below
@@ -801,7 +802,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		local textured = tileId(kind.body) ~= 0
 		local part = groundPart("Body", Vector3.new(w * cell, height, d * cell),
 			Vector3.new(origin + (i + w / 2) * cell, floorTop + gen.Base + height / 2, origin + (j + d / 2) * cell),
-			kind.bodyColor, if textured then Enum.Material.SmoothPlastic else enumMaterial(BlockTiles.FallbackMaterial[kind.body] or kind.material),
+			kind.bodyColor, if textured then enumMaterial(BlockTiles.TexturedMaterial) else enumMaterial(BlockTiles.FallbackMaterial[kind.body] or kind.material),
 			chunkOf(chunks, groundFolder, gen, i, j))
 		part.CastShadow = bodies[r + 6] ~= 0 -- see ENCLOSED below
 		for _, side in ipairs(SIDE_FACES) do
@@ -862,7 +863,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		local j = math.floor(((z0 + z1) / 2 - origin) / cell)
 		local part = groundPart(if solids[r + 7] == 1 then "Deck" else "Roof", Vector3.new(x1 - x0, y1 - y0, z1 - z0),
 			Vector3.new((x0 + x1) / 2, floorTop + (y0 + y1) / 2, (z0 + z1) / 2), kind.color,
-			if textured then Enum.Material.SmoothPlastic else enumMaterial(kind.material), chunkOf(chunks, groundFolder, gen, math.clamp(i, 0, gen.Count - 1), math.clamp(j, 0, gen.Count - 1)))
+			if textured then enumMaterial(BlockTiles.TexturedMaterial) else enumMaterial(kind.material), chunkOf(chunks, groundFolder, gen, math.clamp(i, 0, gen.Count - 1), math.clamp(j, 0, gen.Count - 1)))
 		addTexture(part, kind.top, Enum.NormalId.Top, nil, nil, kind.color)
 		addTexture(part, kind.body, Enum.NormalId.Bottom, nil, nil, kind.bodyColor)
 		for _, side in ipairs(SIDE_FACES) do

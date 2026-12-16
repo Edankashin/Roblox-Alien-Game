@@ -23,7 +23,7 @@ local SpeciesThumb = {}
 
 local FOV = 30 -- a long lens: little perspective on a small square
 local FIT = 1.04 -- the bounding box just inside the view: a little air round the model
-local DIRECTION = Vector3.new(-0.6, 0.45, -1) -- from the model's front-left, slightly above (its face is toward -Z)
+local DIRECTION = Vector3.new(-0.5, 0.25, -1) -- from the model's front-left, a little above: low enough that a round alien shows its eyes (its face is toward -Z)
 
 export type Thumb = {
 	view: ViewportFrame,
@@ -98,14 +98,14 @@ function SpeciesThumb.Reframe(thumb: Thumb, aspect: number)
 	end
 end
 
--- Spins the model by `angle` radians about the vertical axis through its centre (a view made with `turns`).
-function SpeciesThumb.Turn(thumb: Thumb, angle: number)
+-- Spins the model by `angle` radians about the vertical axis through its centre (a view made with `turns`), `lift` studs off its floor.
+function SpeciesThumb.Turn(thumb: Thumb, angle: number, lift: number?)
 	local model = thumb.model
 	if not model then
 		return
 	end
 	local c = thumb.center
-	model:PivotTo(CFrame.new(c.X, 0, c.Z) * CFrame.Angles(0, angle, 0) * CFrame.new(-c.X, 0, -c.Z))
+	model:PivotTo(CFrame.new(c.X, lift or 0, c.Z) * CFrame.Angles(0, angle, 0) * CFrame.new(-c.X, 0, -c.Z))
 end
 
 -- Puts `def`'s model in the view (shadowed as an all-black silhouette when `shadowed`: no texture, no decal, no colour), framed whole. Answers whether a model shows; false

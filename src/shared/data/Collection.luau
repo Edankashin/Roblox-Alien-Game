@@ -14,8 +14,9 @@ return {
 		Signature = { X = 0.62, Y = 0.74, W = 0.35, H = 0.11 },
 		Step = { Y = 0.87, H = 0.11, W = 0.17, Gap = 0.01 }, -- previous and next share the right column's foot
 		SpinSpeed = 0.7, -- radians a second while it turns by itself
+		SignatureHoldSeconds = 2.5, -- it faces the player this long while its signature move plays
 		DragRadiansPerPx = 0.012,
-		PopSeconds = 0.5, -- how long the "no signature move" line stays
+		Cheer = { Hops = 2, HopSeconds = 0.42, HopShare = 0.16 }, -- a species with no signature move hops instead: HopShare of its own height
 	},
 	-- The gallery: the player's favourites as a page of tiles. PerPage is the display's slot count (4 to 6 in the approved scope).
 	Gallery = {

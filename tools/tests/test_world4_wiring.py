@@ -150,7 +150,7 @@ class Emberfall(unittest.TestCase):
         look = table("Lighting")["Worlds"][4]
         c = look["Atmosphere"]["Color"]
         r, g, b = c[1], c[2], c[3]   # the table reader numbers array items from 1
-        self.assertTrue(r > 180 and r > g > b)                          # an orange haze
+        self.assertTrue(r > 160 and r > b >= g)                         # a rose dusk haze, red leading, as board 04 (was orange until 2026-12-16)
         amb = look["OutdoorAmbient"]
         self.assertTrue(amb[1] > amb[2] > amb[3])                       # a warm ambient: the rock stays readable
         self.assertLess(look["Bloom"]["Intensity"], 0.6)             # the neon glows without washing the place out (seen 2026-12-16)

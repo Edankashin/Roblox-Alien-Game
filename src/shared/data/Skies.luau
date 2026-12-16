@@ -41,7 +41,7 @@ local Build = {
 local Worlds: { [number]: Sky } = {
 	-- Starhaven: a lilac evening with a pink horizon, pink-white clouds, a pale ringed moon
 	[0] = {
-		day = { "FFBCDC", "F49EE4", "C88CF6", "987CF4", "6E62E6" },
+		day = { "FFC2D8", "DCA0EC", "AE88F2", "8676EE", "6A60E0" },
 		night = { "8A6BC0", "6A58B4", "4A4698", "34347C", "262660" },
 		clouds = { color = "FFEAF8", shade = "F2C6EC", count = 20, low = 4, high = 30 },
 		stars = 90,
@@ -59,7 +59,7 @@ local Worlds: { [number]: Sky } = {
 	},
 	-- Frostbyte: a violet-blue arctic dusk with green and violet curtains, stronger at night
 	[2] = {
-		day = { "C4D4FF", "9AA8F8", "7482EC", "5460D4", "4048B4" },
+		day = { "A0B4FA", "7688F0", "5664DE", "3F4CC2", "3238A0" },
 		night = { "4652B4", "343C98", "262C7C", "1B1F62", "13164C" },
 		clouds = { color = "E4ECFF", shade = "B4C0F4", count = 14, low = 4, high = 26 },
 		stars = 200,
@@ -77,7 +77,7 @@ local Worlds: { [number]: Sky } = {
 	},
 	-- Neon Nexus: deep blue over a magenta and orange city glow
 	[3] = {
-		day = { "F08AC8", "B45CD0", "6A48C0", "3A3A9C", "23276C" },
+		day = { "EE86C6", "9C52CC", "5646C0", "363CA4", "23276C" },
 		clouds = { color = "8E5CD0", shade = "6A48B4", count = 16, low = 3, high = 24 },
 		stars = 120,
 		starColors = { "FFFFFF", "9FE8FF", "FFB0F0" },
@@ -85,7 +85,7 @@ local Worlds: { [number]: Sky } = {
 	},
 	-- Emberfall: a burning dusk, smoke clouds, a crescent eclipse
 	[4] = {
-		day = { "FFA25C", "E8705C", "A84E78", "6C3E7A", "46305E" },
+		day = { "F59A60", "C45A6E", "8A4580", "5A3876", "3A2A5E" },
 		night = { "B44A48", "7E3658", "522C58", "36244C", "241A3A" },
 		clouds = { color = "9A5C82", shade = "74466E", count = 22, low = 4, high = 34 },
 		stars = 60,
@@ -94,7 +94,7 @@ local Worlds: { [number]: Sky } = {
 	},
 	-- Pearlreef: light from the surface far above, deep blue at the reef's edge
 	[5] = {
-		day = { "1C7FC4", "2496D6", "38B2E4", "66D0F0", "A6ECF8" },
+		day = { "1458A4", "1670BC", "2090D0", "4CBCE6", "94E4F6" },
 		night = { "0E3F86", "145298", "1C68AA", "2A80BA", "469CCB" },
 		stars = 0,
 		starColors = {},
@@ -111,7 +111,7 @@ local Worlds: { [number]: Sky } = {
 	},
 	-- The Eclipse: violet space with a magenta glow at the rim, thick stars, a far blue planet (the eclipse itself is the world's great ring)
 	[7] = {
-		day = { "7E34B0", "522292", "311A6E", "1C124C", "100C34" },
+		day = { "6A2A9C", "40207C", "26165A", "160F3E", "0C0A28" },
 		clouds = { color = "7A44B8", shade = "5C349A", count = 18, low = 6, high = 44 },
 		stars = 380,
 		starColors = { "FFFFFF", "E0B8FF", "FF9CF0", "9FE0FF" },

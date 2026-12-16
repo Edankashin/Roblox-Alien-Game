@@ -7,11 +7,11 @@ import pathlib
 
 from shape import arc, box, turn
 
-IV = ["CFC6D8", "B8AECB", "A298BC"]      # ivory stone, three tones
-LV = ["8E7EB4", "76669C", "5E5084"]      # lavender-grey rock
+IV = ["DED5D2", "C4BAC4", "A79EAE"]      # ivory stone, three tones
+LV = ["8F84A2", "746A8A", "5A5072"]      # lavender-grey rock
 DK = ["4E3E80", "3E3170", "30265A"]      # shadow stone
-GD, GD2, GD3 = "F5C842", "D8A030", "A87E20"
-VIO, MAG, PNK, WHT = "B060F0", "E040FF", "FF8CF0", "FFE8FF"
+GD, GD2, GD3 = "F8D24A", "D8A030", "A87E20"
+VIO, MAG, PNK, WHT = "A878F0", "D884FF", "F8A4F4", "FFE4FF"
 RUNE = "D8A8FF"
 SLATE = "Slate"
 
@@ -404,16 +404,16 @@ RECIPES = {
 
 _KIT = json.loads((pathlib.Path(__file__).resolve().parent.parent / "kit.json").read_text())["kinds"]
 _NEW = {
-    "voidGround": {"color": "8478A8", "sideColor": "7266A0", "bodyColor": "6A5E96"},
-    "voidRim": {"color": "A79CC0", "sideColor": "9A8EBA", "bodyColor": "8C80AC"},
-    "voidStone": {"color": "9E92BE", "sideColor": "9084B4", "bodyColor": "8478AA"},
-    "eclipseStone": {"color": "D4CCDE", "sideColor": "B8AECC", "bodyColor": "9C92B8"},
+    "voidGround": {"color": "5A4E84", "sideColor": "4A3F72", "bodyColor": "3C3260"},
+    "voidRim": {"color": "8C849E", "sideColor": "766E8C", "bodyColor": "5E567A"},
+    "voidStone": {"color": "A29AAE", "sideColor": "8A8298", "bodyColor": "6E6682"},
+    "eclipseStone": {"color": "DCD4D4", "sideColor": "BCB2BE", "bodyColor": "9A90A6"},
     "daisIvory": {"color": "E6DEEE", "sideColor": "C4BAD4", "bodyColor": "A89EC0"},
     "arenaFloor": {"color": "6A4CB0", "sideColor": "5A40A0", "bodyColor": "4C3890"},
     "crystalBed": {"color": "8A64C8", "sideColor": "7A58BA", "bodyColor": "6A4CA8"},
-    "voidDeep": {"color": "7A6CA6", "sideColor": "6E629C", "bodyColor": "62568E"},
-    "islandStone": {"color": "8CC63F", "sideColor": "9A8EBA", "bodyColor": "8478B0"},
-    "mossRock": {"color": "8CC63F", "sideColor": "9A8EBA", "bodyColor": "8478B0", "top": "EclipseStone", "side": "EclipseStone", "body": "EclipseStone", "material": "Slate", "spawn": True},
+    "voidDeep": {"color": "45396C", "sideColor": "3A2F5E", "bodyColor": "302650"},
+    "islandStone": {"color": "8CC63F", "sideColor": "948C9E", "bodyColor": "766E86"},
+    "mossRock": {"color": "8CC63F", "sideColor": "948C9E", "bodyColor": "766E86", "top": "EclipseStone", "side": "EclipseStone", "body": "EclipseStone", "material": "Slate", "spawn": True},
     "islandTrim": {"color": "D6CEE2", "sideColor": "C8AC58", "bodyColor": "9A7E38"},
     "gatePath": {"color": "E4DCCF", "sideColor": "D8B050", "bodyColor": "A89860"},
     "pathGold": {"color": "E8C860", "sideColor": "C8A040", "bodyColor": "8A6A28"},

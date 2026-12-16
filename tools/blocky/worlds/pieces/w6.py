@@ -9,8 +9,9 @@ CORAL, CORAL2 = "FF6F5E", "E04A55"
 MINT, MINT2, MINT3 = "3FD9A8", "8CEBCB", "C8F7E6"
 CREAM, CREAM2, CREAM3 = "FFF3DC", "F2DDB8", "DFC594"
 VIO, VIO2, VIO3, VIO4 = "5A34B8", "7C52DC", "A27CF0", "C9B0FF"
+LAV, LAV2 = "C9A8F2", "DCC2FA"
 GOLD, GOLD2, GOLD3 = "F2B43C", "DE9A28", "B8741E"
-GLOW, GLOWP, AQUA = "FFC857", "FF9CE0", "6FF2FF"
+GLOW, GLOWP, AQUA = "FFA040", "FF9CE0", "6FF2FF"
 SKY, WHITE = "FFFFFF", "FFF8FD"
 
 
@@ -38,15 +39,15 @@ def ring(r, centre, n, size, colours, material="SmoothPlastic", **kw):
 
 
 def dome(y, base, layers, colours, h=1.1, band=GOLD):
-    """A stepped octagonal dome: each layer two squares, one turned 45 degrees, shrinking; a gold band every third."""
+    """A stepped round dome: each layer a square core and two crossed bars, shrinking; a gold band every third."""
     out = []
     for k in range(layers):
         s = base * (1 - ((k + 0.5) / (layers + 0.6)) ** 2.2) ** 0.5 * 0.98
         c = colours[k % len(colours)]
         yy = y + k * h + h / 2
-        out += [box([s, h, s], [0, yy, 0], c), box([s * 0.995, h * 0.98, s * 0.995], [0, yy, 0], c, yaw=45)]
+        out += [box([s, h, s * 0.62], [0, yy, 0], c), box([s * 0.62, h * 0.98, s], [0, yy, 0], c), box([s * 0.84, h * 0.96, s * 0.84], [0, yy, 0], c)]
         if k % 3 == 2 and s > 2.5:
-            out += [box([s + 0.35, 0.28, s + 0.35], [0, yy + h / 2 + 0.05, 0], band), box([s + 0.3, 0.26, s + 0.3], [0, yy + h / 2 + 0.05, 0], band, yaw=45)]
+            out += [box([s + 0.35, 0.28, s * 0.62 + 0.35], [0, yy + h / 2 + 0.05, 0], band), box([s * 0.62 + 0.35, 0.26, s + 0.35], [0, yy + h / 2 + 0.05, 0], band), box([s * 0.84 + 0.3, 0.24, s * 0.84 + 0.3], [0, yy + h / 2 + 0.05, 0], band)]
     return out
 
 
@@ -60,14 +61,14 @@ def column(x, z, h, c=CREAM, cap=GOLD, w=1.6):
             box([w + 1.4, 0.8, w + 1.4], [x, h + 1.1, z], cap), box([w + 0.6, 0.5, w + 0.6], [x, h + 1.75, z], GOLD2)]
 
 
-CLEF = ["...##..", "..#.#..", "..#.#..", "..#.#..", "...##..", "..###..", ".#.#.#.", "#..#..#", "#..#..#", ".#.##.#", "...#.##", "..##..#", "..#.##."]
+CLEF = ["....##...", "...#..#..", "...#..#..", "...#..#..", "...#.##..", "...###...", "..###....", ".###.....", ".#..####.", "#..#.#..#", "#..#.#..#", "#...##..#", ".#...#.#.", "..#####..", ".....#...", "..#..#...", "..###...."]
 
 
 def music_tower(compact=False):
     out = [box([30, 1, 30], [0, 0.5, 0], CREAM2, collide=True), box([26, 1, 26], [0, 1.5, 0], GOLD, collide=True)] if not compact else []
     out += [box([22.5, 1, 22.5], [0, 2.5, 0], CREAM, collide=True), box([19, 1, 19], [0, 3.5, 0], PINK3, collide=True)]
-    out += [box([15, 11, 15], [0, 9.5, 0], VIO2, collide=True), box([14.9, 11, 14.9], [0, 9.5, 0], VIO3, collide=True, yaw=45),
-            box([16.2, 0.9, 16.2], [0, 4.55, 0], GOLD), box([16.2, 0.9, 16.2], [0, 14.5, 0], GOLD), box([15.9, 0.7, 15.9], [0, 14.5, 0], GOLD2, yaw=45)]
+    out += [box([15, 11, 15], [0, 9.5, 0], LAV, collide=True),  # square: a turned second body buried the clef and the door
+            box([16.2, 0.9, 16.2], [0, 4.55, 0], GOLD), box([16.2, 0.9, 16.2], [0, 14.5, 0], GOLD), box([14.9, 0.7, 17], [0, 14.5, 0], GOLD2), box([17, 0.7, 14.9], [0, 14.5, 0], GOLD2)]
     # four faces: arched lit window, clef panel on the front, pink corner ribs
     win = [box([3.2, 5.0, 0.5], [-4.2, 9.5, 7.7], GLOW, "Neon"), box([2.2, 1.0, 0.5], [-4.2, 12.4, 7.7], GLOW, "Neon"), box([4.0, 0.6, 0.7], [-4.2, 12.9, 7.75], GOLD),
            box([0.5, 6.0, 0.7], [-6.3, 9.7, 7.75], GOLD), box([0.5, 6.0, 0.7], [-2.1, 9.7, 7.75], GOLD),
@@ -75,16 +76,16 @@ def music_tower(compact=False):
            box([0.5, 6.0, 0.7], [2.1, 9.7, 7.75], GOLD), box([0.5, 6.0, 0.7], [6.3, 9.7, 7.75], GOLD)]
     for yaw in (0, 90, 180, 270):
         out += turn(win, yaw=yaw)
-    out += [box([4.2, 6.4, 0.5], [0, 7.0, 7.7], VIO, collide=False), box([3.0, 5.2, 0.6], [0, 6.6, 7.8], GOLD3), box([3.4, 1.0, 0.6], [0, 9.9, 7.8], GOLD)]
-    out += runs(CLEF, [0, 10.0, 7.95], 0.62, 0.4, {"#": GLOW}, neon=True)
+    out += [box([4.2, 9.4, 0.5], [0, 9.6, 7.7], VIO, collide=False), box([2.8, 2.0, 0.6], [0, 5.9, 7.8], GOLD3), box([3.4, 0.5, 0.7], [0, 7.0, 7.8], GOLD)]
+    out += runs(CLEF, [0, 10.7, 8.0], 0.4, 0.4, {"#": GLOWP}, neon=True)
     out += [box([1.2, 6.0, 1.2], [-7.4, 9.5, -7.4], PINK), box([1.2, 6.0, 1.2], [7.4, 9.5, -7.4], PINK), box([1.2, 6.0, 1.2], [-7.4, 9.5, 7.4], PINK),
             box([1.2, 6.0, 1.2], [7.4, 9.5, 7.4], PINK)]
     for x, z in ((-10.5, -10.5), (10.5, -10.5), (-10.5, 10.5), (10.5, 10.5)):
         out += column(x, z, 11)
         out += star(x, 15.6, z, 0.6)
     # dome, drum ring, spire
-    out += [box([14.2, 0.8, 14.2], [0, 15.3, 0], CREAM), box([12.8, 0.8, 12.8], [0, 15.3, 0], CREAM2, yaw=45)]
-    out += dome(15.7, 13.4, 11, [VIO3, PINK, VIO2, PINK2], 1.05)
+    out += [box([14.2, 0.8, 14.2], [0, 15.3, 0], CREAM), box([12.8, 0.8, 14.8], [0, 15.3, 0], CREAM2)]
+    out += dome(15.7, 13.4, 11, [LAV2, PINK3, LAV, PINK2], 1.05)
     out += [box([0.9, 5.5, 0.9], [0, 29.5, 0], GOLD), box([2.2, 0.6, 2.2], [0, 27.3, 0], GOLD2, yaw=45)]
     out += star(0, 33.2, 0, 1.3)
     # a winding-key on the dome's back and gold ribs on its front
@@ -97,12 +98,11 @@ def music_tower(compact=False):
 
 def music_box():
     """A small music-box gazebo: lilac drum, four gold posts, a pink-violet dome and a lit clef."""
-    out = [box([8, 0.8, 8], [0, 0.4, 0], CREAM2, collide=True), box([6.6, 0.8, 6.6], [0, 1.2, 0], GOLD, collide=True), box([5.2, 2.6, 5.2], [0, 2.9, 0], VIO3, collide=True),
-           box([5.1, 2.6, 5.1], [0, 2.9, 0], VIO2, collide=True, yaw=45), box([6.0, 0.5, 6.0], [0, 4.4, 0], GOLD)]
+    out = [box([8, 0.8, 8], [0, 0.4, 0], CREAM2, collide=True), box([6.6, 0.8, 6.6], [0, 1.2, 0], GOLD, collide=True), box([5.2, 2.6, 5.2], [0, 2.9, 0], LAV, collide=True), box([6.0, 0.5, 6.0], [0, 4.4, 0], GOLD)]
     for x, z in ((-2.8, -2.8), (2.8, -2.8), (-2.8, 2.8), (2.8, 2.8)):
         out += [box([0.7, 3.6, 0.7], [x, 3.4, z], GOLD), box([1.1, 0.4, 1.1], [x, 5.3, z], CREAM)]
-    out += runs(CLEF, [0, 3.0, 2.65], 0.26, 0.25, {"#": GLOW}, neon=True)
-    out += dome(5.6, 7.0, 4, [PINK, VIO3], 0.9)
+    out += runs(CLEF, [0, 3.0, 2.65], 0.15, 0.25, {"#": GLOWP}, neon=True)
+    out += dome(5.6, 7.0, 4, [PINK2, LAV2], 0.9)
     out += [box([0.35, 2.0, 0.35], [0, 10.4, 0], GOLD)] + star(0, 11.7, 0, 0.55)
     return out
 
@@ -428,18 +428,18 @@ def _k(top, side, body, tile="DreamCloud", material="SmoothPlastic", spawn=True)
 
 KINDS = {
     "cloudGround": _k("D9C0F2", "C6A6EA", "A884DA"),
-    "cloudBank": _k("FBD3EA", "EE88B4", "DA6A9E", spawn=False),
+    "cloudBank": _k("FBD3EA", "FF9DB0", "F0809A", spawn=False),
     "cloudPuff": _k("F4E4FC", "DDC4F2", "C4A2E4"),
     "cloudPink": _k("FFD3EA", "FFA6D0", "E070B0"),
     "cloudBed": _k("8C96F0", "6C78DC", "4C52B0", spawn=False),
     "cloudMist": {"top": "DreamWater", "side": "DreamWater", "body": "DreamWater", "color": "B4BCFF", "sideColor": "B4BCFF", "bodyColor": "B4BCFF", "material": "SmoothPlastic", "spawn": False},
-    "candyPink": _k("FFB4D6", "F08BB8", "C9558F"),
-    "candyRose": _k("FF9CC4", "E06BA4", "C9558F"),
+    "candyPink": _k("FFB4D6", "FA94AE", "E0708E"),
+    "candyRose": _k("FF9CC4", "EE7898", "D8607E"),
     "candyPeach": _k("FFD0B8", "FF9A80", "D0607A"),
     "candyMint": _k("A8F0D8", "4FDDB0", "2CA89A"),
     "candyYellow": _k("FFE890", "F2B43C", "D08A28"),
     "candyViolet": _k("D0B4FF", "A07CF0", "6A44C4"),
-    "candyCoral": _k("FBD3EA", "EE88B4", "DA6A9E", spawn=False),
+    "candyCoral": _k("FBD3EA", "FF9DB0", "F0809A", spawn=False),
     "plazaCream": _k("FFF3DC", "F2DDB8", "D9B878"),
     "grassTop": _k("9CCB4E", "7DAF3A", "8A6478", spawn=True),
     "dreamPath": _k("FFF1C8", "F2B43C", "D9953A"),

@@ -3,7 +3,7 @@
 -- off this module is never required). One panel over the Index: the species' model in a ViewportFrame on the left, playing its rig's idle
 -- (World.RigAnimator.Attach, { always = true }, the Reveal's pattern) and turning slowly by itself (still under Reduced Motion; a drag
 -- always turns it, by hand), and the name, tier, flavour and facts on the right, a Signature button that plays the rig's flourish
--- (RigAnimator.PlayFlourish; a species with none says so), previous and next through the list the caller gave, and a close X. Only one
+-- (RigAnimator.PlayFlourish; on a species with none it reads Cheer and the model hops), previous and next through the list the caller gave, and a close X. Only one
 -- model is ever alive: a step or a close destroys the clone and releases its rig before anything else is built, and the render step runs
 -- only while the panel is open. The caller describes each entry (Info) and answers nil for one the player has not caught, so an uncaught
 -- species or a Secret never reaches this screen; nothing here reads the profile, grants anything or plays a gameplay sound. All numbers
@@ -54,8 +54,7 @@ local plinthPlate: Frame? = nil -- the block behind the model: tinted by the spe
 local nameLabel: TextLabel? = nil
 local flavourLabel: TextLabel? = nil
 local factsLabel: TextLabel? = nil
-local noteLabel: TextLabel? = nil
-local noteToken = 0
+local signatureFace: TextButton? = nil -- the Signature button's word: Cheer on a species with no signature move
 local fallbackLabel: TextLabel? = nil
 
 local ids: { string } = {}
@@ -65,6 +64,9 @@ local autoAngle = 0
 local dragAngle = 0
 local dragging = false
 local lastX = 0
+local holdUntil = 0 -- the turntable stands still until then (a signature move is playing)
+local cheerAt: number? = nil -- os.clock() when a cheer began
+local cheerHeight = 0 -- studs of a cheer's hop, from the model's own height
 
 local function stopRig()
 	local release = releaseRig
@@ -74,10 +76,24 @@ local function stopRig()
 	end
 end
 
+-- How high the cheer holds the model now: L.Cheer.Hops half sine arcs, then 0.
+local function cheerLift(): number
+	local began = cheerAt
+	if not began then
+		return 0
+	end
+	local hop = (os.clock() - began) / L.Cheer.HopSeconds
+	if hop >= L.Cheer.Hops then
+		cheerAt = nil
+		return 0
+	end
+	return math.sin((hop % 1) * math.pi) * cheerHeight
+end
+
 local function applyAngle()
 	local t = thumb
 	if t then
-		SpeciesThumb.Turn(t, autoAngle + dragAngle)
+		SpeciesThumb.Turn(t, autoAngle + dragAngle, cheerLift())
 	end
 end
 
@@ -94,7 +110,7 @@ local function show(info: Info)
 	end
 	stopRig()
 	current = info.id
-	autoAngle, dragAngle = 0, 0
+	autoAngle, dragAngle, holdUntil, cheerAt = 0, 0, 0, nil
 	local aspect = t.view.AbsoluteSize.X / math.max(1, t.view.AbsoluteSize.Y)
 	if aspect > 0 then
 		SpeciesThumb.Reframe(t, aspect)
@@ -132,8 +148,8 @@ local function show(info: Info)
 	if factsLabel then
 		factsLabel.Text = table.concat(info.facts, "\n")
 	end
-	if noteLabel then
-		noteLabel.Visible = false
+	if signatureFace then
+		signatureFace.Text = if hasSignature(info.id) then Strings.DETAIL_SIGNATURE else Strings.DETAIL_CHEER
 	end
 end
 
@@ -160,21 +176,17 @@ end
 
 local function signature()
 	local t = thumb
-	local note = noteLabel
-	if t and t.model and hasSignature(current) and RigAnimator.PlayFlourish(t.model) then
+	local model = if t then t.model else nil
+	if not model then
 		return
 	end
-	if note then
-		note.Text = Strings.DETAIL_NO_SIGNATURE -- an honest line: no clip for this species yet
-		note.Visible = true
-		noteToken += 1
-		local token = noteToken
-		task.delay(L.PopSeconds, function()
-			if token == noteToken and note.Parent then
-				note.Visible = false
-			end
-		end)
+	if not (hasSignature(current) and RigAnimator.PlayFlourish(model)) and not Prefs.ReducedMotion() then
+		cheerHeight = model:GetExtentsSize().Y * L.Cheer.HopShare
+		cheerAt = os.clock()
 	end
+	autoAngle, dragAngle = 0, 0 -- it performs to the player, never with its back turned
+	holdUntil = os.clock() + L.SignatureHoldSeconds
+	applyAngle()
 end
 
 local function build()
@@ -315,12 +327,6 @@ local function build()
 	factsText.TextWrapped = true
 	factsText.TextXAlignment = Enum.TextXAlignment.Left
 	factsLabel = factsText
-	local noteText = place("Note", L.Signature, Theme.TextSize.Label, Theme.Colors.Outline)
-	noteText.Position = UDim2.fromScale(L.Signature.X, L.Signature.Y - L.Signature.H)
-	noteText.TextWrapped = true
-	noteText.Visible = false
-	noteText.ZIndex = top + 3
-	noteLabel = noteText
 
 	local function button(name: string, text: string, color: Color3, rect: { X: number, Y: number, W: number, H: number }, onTap: () -> ()): Frame
 		return Builder.blockButton({
@@ -340,7 +346,9 @@ local function build()
 			onTap()
 		end)
 	end
-	button("Signature", Strings.DETAIL_SIGNATURE, Theme.Colors.Select, L.Signature, signature)
+	local act = button("Signature", Strings.DETAIL_SIGNATURE, Theme.Colors.Select, L.Signature, signature)
+	local actFace = act:FindFirstChild("Face")
+	signatureFace = if actFace and actFace:IsA("TextButton") then actFace else nil
 	button("Prev", Strings.DETAIL_PREV, Theme.Colors.Select, { X = L.Signature.X, Y = L.Step.Y, W = L.Step.W, H = L.Step.H }, function()
 		step(-1)
 	end)
@@ -377,7 +385,7 @@ function AlienDetail.Open(list: { string }, id: string, lookup: (string) -> Info
 		open = true
 		Builder.open(body)
 		renderConn = RunService.RenderStepped:Connect(function(dt: number)
-			if not dragging and not Prefs.ReducedMotion() then -- held still in the hand: it turns only as far as the drag
+			if not dragging and os.clock() >= holdUntil and not Prefs.ReducedMotion() then -- held still in the hand: it turns only as far as the drag
 				autoAngle = (autoAngle + dt * L.SpinSpeed) % (math.pi * 2)
 			end
 			applyAngle()

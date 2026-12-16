@@ -108,3 +108,7 @@ Streaming: neither project file sets `StreamingEnabled`; the ground is in chunk 
 - **Lamps**: set an attachment's `CFrame` relative to its holder, not `WorldCFrame` before it has a parent. The second puts every lamp at the map centre.
 - **Tints**: `Texture.Color3` values above 1 work, so a dark borrowed tile can be made pale.
 - A world's pictures in Blender (`tools/blocky/worlds/shot.sh`) settle shape and layout. Light, sky and bloom have to be judged in Studio.
+- **Neon colours** go through `Shared/NeonTone` (`data/NeonLook`): Neon lights a pale colour up to white, so the block is given a deeper, dimmer one and reads as its hex.
+- **The ground is matte**: a part under a tile takes `BlockTiles.TexturedMaterial` (Plaster). SmoothPlastic mirrors every lamp as a white smear at night.
+- **One grass picture, many greens**: a kind whose `top` is a Borrow key (VerdantGrass, HavenGrass) takes its own `color`. A kind that names the uploaded tile itself always shows the picture's colour, whatever its `color` says.
+- A second body turned 45 degrees sticks out past the first one's front by a fifth: never put a door or a sign on the square face behind it.

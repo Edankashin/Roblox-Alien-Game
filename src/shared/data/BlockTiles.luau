@@ -47,6 +47,11 @@ local Ids: { [string]: { id: number } } = {
 	DreamCandy = { id = 0 },
 	DreamStone = { id = 0 },
 	DreamGrass = { id = 0 },
+	-- Verdant and Starhaven: the grass pictures recoloured by each ground kind to the boards' warm greens (Borrow)
+	VerdantGrass = { id = 0 },
+	VerdantGrassSide = { id = 0 },
+	HavenGrass = { id = 0 },
+	HavenGrassSide = { id = 0 },
 	DreamWater = { id = 0 },
 	DreamGold = { id = 0 },
 	-- Emberfall (World 4 pilot) and The Eclipse (World 7 pilot): no tile art yet, so id 0 and the kinds' colours and Materials stand in
@@ -68,6 +73,10 @@ local Ids: { [string]: { id: number } } = {
 -- own picture later loses its row here. VerdantRock has a picture, but it reads far bluer than the board's grey-mauve stone (2026-12-16).
 local Borrow: { [string]: { tile: string, mean: string } } = {
 	VerdantRock = { tile = "Rock", mean = "A3B0B9" },
+	VerdantGrass = { tile = "GrassTop", mean = "4C9C3A" },
+	VerdantGrassSide = { tile = "GrassSide", mean = "697B35" },
+	HavenGrass = { tile = "GrassTop", mean = "4C9C3A" },
+	HavenGrassSide = { tile = "GrassSide", mean = "697B35" },
 	CityDeck = { tile = "PackedSnow", mean = "AFC0D0" },
 	CityWalk = { tile = "Stone", mean = "A6A2BC" },
 	CityRoof = { tile = "PackedSnow", mean = "AFC0D0" },
@@ -124,6 +133,10 @@ local FallbackMaterial: { [string]: string } = {
 	DreamCandy = "SmoothPlastic",
 	DreamStone = "SmoothPlastic",
 	DreamGrass = "Grass",
+	VerdantGrass = "Grass",
+	VerdantGrassSide = "Grass",
+	HavenGrass = "Grass",
+	HavenGrassSide = "Grass",
 	DreamWater = "SmoothPlastic",
 	DreamGold = "SmoothPlastic",
 	EmberBasalt = "Slate",
@@ -142,6 +155,8 @@ return {
 	Ids = Ids,
 	Borrow = Borrow,
 	FallbackMaterial = FallbackMaterial,
+	-- The Material under a tile picture. Matte: on SmoothPlastic every lamp left a white smear on the floor at night (seen 2026-12-16).
+	TexturedMaterial = "Plaster",
 	StudsPerTile = 2, -- a tile covers 2 x 2 studs: one ground block's top, 8 cells across
 	-- A cap is 1 stud tall, so its side shows the top half of the side tile (the grass fringe over the first dirt rows): the tile's top
 	-- edge is pinned to the cap's top. A body's side tile is pinned to the world's 2-stud rows so neighbouring bodies line up.

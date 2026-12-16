@@ -741,3 +741,9 @@ Seen in Studio at 667x375: a headline at 0.28 of the screen sat on the goal plat
 
 ## A view over a view: the Index detail and gallery (2026-12-07)
 A panel that opens over an open screen (the detail view over the Index or the gallery) takes a higher DisplayOrder than its parent (Codex 20, gallery 25, detail 30), closes when its parent closes, and keeps one live model in one ViewportFrame: destroy the clone and release its rig on every step and close. Reduced Motion stops the self-turn only; a drag by hand is the player's own motion and stays. A button for an animation the species lacks says so in a short line instead of doing nothing. Layout numbers live in `data/Collection`.
+
+### Alien pictures on small cards (2026-12-16)
+
+- The small-card camera looks at the face (`SpeciesThumb`, from the front, a quarter to the side, a little above). A count badge never stands on the face: it sits at the card's right shoulder, under the stamp's line.
+- A performance is for the player: before a signature move or a cheer the model turns to face them and the turntable holds still (`Collection.Detail.SignatureHoldSeconds`).
+- A button never answers "not yet". A species with no signature move shows "Cheer" and hops.

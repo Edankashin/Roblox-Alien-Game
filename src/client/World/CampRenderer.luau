@@ -45,6 +45,7 @@ local StationNames = require(Shared:WaitForChild("StationNames"))
 local LaunchLatch = require(Shared:WaitForChild("LaunchLatch"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Camp = require(Shared:WaitForChild("data"):WaitForChild("Camp"))
+local NeonTone = require(Shared:WaitForChild("NeonTone"))
 local StationSkins = require(Shared:WaitForChild("data"):WaitForChild("StationSkins"))
 local Jobs = require(Shared:WaitForChild("data"):WaitForChild("Jobs"))
 local Modules = require(Shared:WaitForChild("data"):WaitForChild("Modules"))
@@ -376,6 +377,9 @@ local function buildStationSkin(station: Part, skin: StationSkins.StationSkin, f
 		local part = newPart("Skin" .. index, Enum.PartType.Block, Vector3.new(box.size[1], box.size[2], box.size[3]),
 			CFrame.new(feet.X + box.at[1], feet.Y + box.at[2], feet.Z + box.at[3]), box.color, station)
 		part.Material = if box.neon then Enum.Material.Neon else (Enum.Material :: any)[box.material]
+		if box.neon then
+			part.Color = NeonTone.Color(part.Color)
+		end
 		part.CanCollide = false
 		part.CanQuery = false
 		part.CanTouch = false

@@ -86,8 +86,8 @@ local PANEL_ASPECT = PanelHeaderMath.ShellAspect(1.35, 0.78, PANEL_H) -- the old
 local CARD_INSET = 0.92 -- the card inside its grid slot; the rest is the gap between cards
 local SCROLLBAR_PX = 4 -- thin dark scrollbar on the right (a thickness, like a stroke)
 local SELECTED_INK = Theme.Colors.Featured -- a selection is an ink colour (the Playbook)
--- The weekly stamp, in card Scale: inside the card's top-left corner (clear of the count badge, which sits at
--- 0.48 to 0.64 down the right side), wide enough for "This week" at the minimum text size on the narrowest card.
+-- The weekly stamp, in card Scale: inside the card's top-left corner (clear of the count badge, which sits
+-- under it at the right shoulder), wide enough for "This week" at the minimum text size on the narrowest card.
 local STAMP_X = 0.06
 local STAMP_Y = 0.03
 local STAMP_W = 0.84
@@ -557,16 +557,16 @@ local function buildCell(parent: ScrollingFrame, index: number): Cell
 		zIndex = CARD_TOP,
 	})
 
-	-- Count badge over the square's bottom-right corner, shown from the second catch on: a fitted flat block.
+	-- Count badge at the square's right shoulder, under the stamp's line (at the bottom right it covered the alien's face), shown from the second catch on: a fitted flat block.
 	local badge = Builder.blockPlate({
 		parent = card,
 		name = "Count",
 		color = Theme.Colors.Codex,
 		rows = FLAT_ROWS,
 		cells = false,
-		position = UDim2.fromScale(0.97, 0.64),
-		size = UDim2.fromScale(0.62, 0.16),
-		anchor = Vector2.new(1, 1),
+		position = UDim2.fromScale(0.97, 0.18),
+		size = UDim2.fromScale(0.38, 0.16),
+		anchor = Vector2.new(1, 0),
 		zIndex = CARD_TOP + 2,
 	})
 	local badgeLabel = Builder.label({

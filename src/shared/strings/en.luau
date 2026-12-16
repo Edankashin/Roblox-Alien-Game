@@ -923,11 +923,11 @@ return {
 	INDEX_GALLERY = "Gallery", -- the Index's fifth button (Flags.CollectionGallery)
 	DETAIL_HINT = "Tap to inspect", -- over a caught alien's picture on the Index card (Flags.AlienDetail)
 	DETAIL_SIGNATURE = "Signature",
-	DETAIL_NO_SIGNATURE = "No signature move yet",
+	DETAIL_CHEER = "Cheer", -- the same button on a species that has no signature move: it hops
 	DETAIL_PREV = "<",
 	DETAIL_NEXT = ">",
 	GALLERY_TITLE = "My favourites",
-	GALLERY_EMPTY = "No favourites yet. Open a caught alien in the Index and tap Favourite.",
+	GALLERY_EMPTY = "No favourites yet. Open a caught alien in the Codex and tap Favourite.",
 	GALLERY_PAGE = "%d / %d",
 	CODEX_COUNT_BADGE = "x%d",
 	CODEX_JOB_LEVEL = "%s L%d",

@@ -4,10 +4,10 @@ hut with its cyan door, the cyan cooling towers with blue flames, red banners, c
 import math
 from shape import arc, box, turn
 
-P1, P2, P3, P4 = "7E7A98", "6E6A86", "504C68", "38344E"        # basalt, light to dark
+P1, P2, P3, P4 = "80708C", "6C5C7A", "4E405E", "382E48"        # basalt, light to dark
 BZ1, BZ2, BZ3 = "D49A3A", "B8863E", "8F6428"                     # bronze
 SA1, SA2, SA3 = "E0C089", "C9A56E", "A8844F"                     # sandstone
-OR, OR2, YEL, RED, RED2, PINK = "FF8A1E", "FF5A1A", "FFC83D", "D8322A", "FF6A4A", "FF8F8F"
+OR, OR2, YEL, RED, RED2, PINK = "FFB52E", "FF8C34", "FFD65A", "D8403A", "FF8058", "FFB49A"
 CY, CY2, CY3, FLAME = "3FE0F0", "1F93AE", "9FF4FF", "4FA8FF"
 OB1, OB2, OB3, PU1, PU2, PU3 = "4A3A6A", "2E2250", "1E1638", "8A4FE0", "B77DFF", "E3C4FF"
 WOOD, WOOD2, DARK, TRUNK, TRUNK2 = "8A5A34", "5E3B22", "2A2028", "3E2A2E", "2C1D22"
@@ -324,10 +324,10 @@ def glow_rock():
 
 
 _NEW = {
-    "emberBasalt": {"color": "6E6A86", "sideColor": "504C68", "bodyColor": "38344E"},
-    "emberCliff": {"color": "6E6A86", "sideColor": "504C68", "bodyColor": "38344E"},
-    "volcanoRock": {"color": "6E6A86", "sideColor": "504C68", "bodyColor": "38344E"},
-    "emberAsh": {"color": "8E889E", "sideColor": "6E6882", "bodyColor": "4C4862"},
+    "emberBasalt": {"color": "6E5C72", "sideColor": "524258", "bodyColor": "3A2E42"},
+    "emberCliff": {"color": "6E5C72", "sideColor": "524258", "bodyColor": "3A2E42"},
+    "volcanoRock": {"color": "6A505E", "sideColor": "503A48", "bodyColor": "3A2834"},
+    "emberAsh": {"color": "86707A", "sideColor": "66525E", "bodyColor": "463844"},
     "emberCrust": {"color": "B8562C", "sideColor": "8A3E22", "bodyColor": "5E2A18"},
     "emberScorch": {"color": "A04428", "sideColor": "7A3220", "bodyColor": "4E2014"},
     "emberObsidian": {"color": "6A56A0", "sideColor": "4A3A78", "bodyColor": "2E2250"},

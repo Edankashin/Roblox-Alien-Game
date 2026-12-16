@@ -163,7 +163,7 @@ local Worlds: { [number]: Look } = {
 		ExposureCompensation = -0.1,
 		EnvironmentSpecularScale = 0.8,
 		ShadowSoftness = 0.45,
-		Atmosphere = { Density = 0.32, Offset = 0.15, Color = { 214, 120, 92 }, Decay = { 120, 56, 84 }, Glare = 0.2, Haze = 2 },
+		Atmosphere = { Density = 0.32, Offset = 0.15, Color = { 176, 100, 112 }, Decay = { 110, 54, 92 }, Glare = 0.2, Haze = 2 },
 		Bloom = { Intensity = 0.45, Size = 18, Threshold = 1.5 },
 		ColorCorrection = { Contrast = 0.08, Saturation = 0.08, TintColor = { 255, 242, 234 } },
 		SunRays = { Intensity = 0.2, Spread = 0.6 },
@@ -311,13 +311,13 @@ local WorldConditions: { [number]: ConditionLooks } = {
 	[7] = {
 		Night = {
 			Brightness = 2,
-			Ambient = { 104, 90, 146 },
-			OutdoorAmbient = { 150, 134, 196 },
-			ColorShift_Top = { 80, 44, 140 },
+			Ambient = { 116, 108, 138 },
+			OutdoorAmbient = { 158, 148, 184 },
+			ColorShift_Top = { 60, 40, 96 },
 			ExposureCompensation = 0.25,
 			Atmosphere = { Density = 0.34, Offset = 0.1, Color = { 64, 40, 120 }, Decay = { 160, 64, 190 }, Glare = 0, Haze = 2.2 },
 			Bloom = { Intensity = 0.4, Size = 16, Threshold = 1.6 },
-			ColorCorrection = { Saturation = 0.08, TintColor = { 246, 240, 255 } },
+			ColorCorrection = { Saturation = 0.08, TintColor = { 252, 248, 255 } },
 		},
 	},
 	[1] = {
@@ -327,7 +327,7 @@ local WorldConditions: { [number]: ConditionLooks } = {
 			ColorShift_Top = { 20, 40, 64 },
 			-- A soft blue-green fog; the Offset is raised from 0.25 so far trees keep their outline against the sky.
 			Atmosphere = { Density = 0.33, Offset = 0.3, Color = { 84, 110, 160 }, Decay = { 52, 96, 140 }, Glare = 0, Haze = 1.4 },
-			Bloom = { Intensity = 0.7, Size = 26, Threshold = 1.3 },
+			Bloom = { Intensity = 0.5, Size = 20, Threshold = 1.5 },
 			ColorCorrection = { Saturation = 0.2, TintColor = { 226, 238, 255 } },
 			-- The ground wore its day green into the night (Studio retest 2026-10-14: "green field at night") and then, in the
 			-- indigo version, went navy (job 53 step 5): it is lerped toward a teal, so the Meadow floor (6FBF4A) reads 5CA164,
@@ -381,7 +381,7 @@ local Lamps = {
 	NightRangeScale = 1.25, -- range multiplier at night
 	-- A world whose ground is pale takes its own night brightness multiplier instead. World 2: at 1.9 the ice lanterns' pools clipped
 	-- the snow to flat white on any quality level that draws them (seen at level 21, 2026-12-15); at 0.7 the snow keeps its cells.
-	NightBrightnessByWorld = { [0] = 1.2, [2] = 1, [3] = 0.5, [5] = 0.8, [6] = 0.7, [7] = 0.45 } :: { [number]: number },
+	NightBrightnessByWorld = { [0] = 1.2, [1] = 0.9, [2] = 1, [3] = 0.5, [5] = 0.8, [6] = 0.7, [7] = 0.45 } :: { [number]: number },
 }
 
 return {

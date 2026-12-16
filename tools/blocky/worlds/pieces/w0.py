@@ -1,13 +1,14 @@
 """Starhaven's set pieces, after media/redesign-2026-12/design/concepts/preferred/00_Starhaven.jpg: the ship hangar's vault, the main hub, glass
 habitat domes, the trophy star, garden beds, blossom trees, lamps, banners and the pavilion. Cream stone, warm wood, gold and blue."""
 import math
+import re
 
 from shape import arc, blade, box, turn
 
 CREAM, CREAM2, CREAM3 = "F3E7CE", "DFCDAE", "C9B594"
 GOLD, GOLD2, BLUE, BLUE2 = "F5B83A", "D9952A", "3D6FD6", "2C4FA6"
 GLASS, CYAN, VIOLET = "8FB8F5", "5FE3F5", "A06BE8"
-WOOD, WOOD2, G1, G2, G3 = "A56B3C", "774A2A", "3C8A3A", "5AAE45", "8CCB4A"
+WOOD, WOOD2, G1, G2, G3 = "A56B3C", "774A2A", "55913A", "74AC40", "9AC552"
 PINK, PINK2, WHITE = "F48FC0", "FFB9DA", "FFF6EA"
 LAMP = "FFD98A"
 
@@ -93,16 +94,17 @@ def trophy():
     out = [box([11, 0.8, 11], [0, 0.4, 0], CREAM2, collide=True), box([8, 1, 8], [0, 1.3, 0], "8E86A8", collide=True), box([5.4, 1.4, 5.4], [0, 2.5, 0], CREAM3, collide=True), box([3.4, 1.6, 3.4], [0, 4, 0], GOLD2, collide=True),
            box([1.8, 1, 0.4], [0, 2.5, 2.8], LAMP, neon=True), box([1.2, 1.6, 1.2], [0, 5.4, 0], GOLD)]
     c = (0, 10, 0)
-    out += [box([3, 3, 1.6], list(c), "FFE27A", neon=True)]
-    for k in range(5):
-        a = 90 + 72 * k
-        t = math.radians(a)
-        out += [box([2.6, 1.9, 1.3], [2.1 * math.cos(t), 10 + 2.1 * math.sin(t), 0], GOLD, roll=float(a % 360)), box([1.6, 0.9, 1], [3.8 * math.cos(t), 10 + 3.8 * math.sin(t), 0], "FFD75E", roll=float(a % 360))]
-    out += turn(arc(5.4, (0, 0, 0), 0, 360, 14, [2.6, 0.6, 0.9], [GOLD, GOLD2]), yaw=35, at=c)
+    star = (".....#.....", ".....#.....", "....###....", "....###....", "###########", ".#########.", "..#######..", "..#######..", ".####.####.", ".###...###.", "##.......##")
+    for r, row in enumerate(star):  # a gold star in pixel rows, a paler heart on both faces, so it reads from every side
+        for run in re.finditer("#+", row):
+            n = run.end() - run.start()
+            out.append(box([n * 0.76, 0.76, 1.8], [(run.start() + n / 2 - 5.5) * 0.76, 10 + (5 - r) * 0.76, 0], (GOLD, "FFCF4E")[r % 2]))
+    out += [box([3.2, 2.2, 2.3], [0, 10.1, 0], "FFDF7A"), box([1.4, 1, 2.6], [0, 10.3, 0], LAMP, neon=True)]
+    out += turn(arc(5.4, (0, 0, 0), 0, 360, 14, [2.6, 0.6, 0.9], ["B4762A", "9A6222"]), yaw=35, at=c)
     for s in range(14):
         a = 360 / 14 * s
         t = math.radians(a)
-        out.append(box([0.6, 0.6, 2.9], [6.2 * math.cos(t), 10 + 1.6 * math.cos(t), -6.2 * math.sin(t)], (GOLD2, GOLD)[s % 2], yaw=a))
+        out.append(box([0.6, 0.6, 2.9], [6.2 * math.cos(t), 10 + 1.6 * math.cos(t), -6.2 * math.sin(t)], ("B4762A", "9A6222")[s % 2], yaw=a))
     return out
 
 
@@ -198,7 +200,7 @@ def upgrade_station():
 
 
 KINDS = {
-    "havenGrass": {"top": "GrassTop", "side": "GrassSide", "body": "EclipseStone", "color": "7CCB45", "sideColor": "7A4A38", "bodyColor": "A79DB2", "material": "Grass", "spawn": False},
+    "havenGrass": {"top": "HavenGrass", "side": "HavenGrassSide", "body": "EclipseStone", "color": "7FA240", "sideColor": "8C7F3B", "bodyColor": "A79DB2", "material": "Grass", "spawn": False},
     "havenStone": {"top": "EmberStone", "side": "EclipseStone", "body": "EclipseStone", "color": "D8C3A0", "sideColor": "CDBFA6", "bodyColor": "A79DB2", "material": "Limestone", "spawn": False},
     "havenPlaza": {"top": "EmberStone", "side": "EclipseStone", "body": "EclipseStone", "color": "CFAE94", "sideColor": "CDBFA6", "bodyColor": "A79DB2", "material": "Limestone", "spawn": False},
     "havenBed": {"top": "Sand", "side": "EclipseStone", "body": "EclipseStone", "color": "D9C8A0", "sideColor": "B9AFC4", "bodyColor": "A79DB2", "material": "Sand", "spawn": False},

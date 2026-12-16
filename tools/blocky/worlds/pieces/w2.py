@@ -8,7 +8,7 @@ ICE, ICE2, ICE3, DEEP = "9FD8FF", "6FB8F0", "BFEBFA", "3F6FD0"
 PINE1, PINE2, PINE3 = "4FA8DC", "6FC4F0", "9AE0FF"
 ROCK1, ROCK2, ROCK3 = "5C63A8", "7C86C8", "9A96D0"
 WOOD, WOOD2, WOOD3 = "9A5E32", "6E4226", "B97A42"
-AMBER, AMBER2 = "FFB347", "FFD27A"
+AMBER, AMBER2 = "FFC65E", "FFD27A"
 CLOTH, CLOTH2 = "3A5CC8", "27409A"
 BRASS, BRASS2 = "D9A441", "A8742C"
 # crystal colour sets: body, mid, tip
@@ -157,7 +157,7 @@ def geyser():
     for k, (x, z, w, d, h) in enumerate(((5.2, 0, 2.8, 4.4, 2.6), (-5.2, 0.4, 2.8, 4.2, 3.0), (0.3, 5.2, 4.4, 2.8, 2.2), (-0.3, -5.2, 4.2, 2.8, 2.8), (3.8, 3.8, 3, 3, 1.8), (-3.9, -3.8, 3, 3, 2.0),
                                          (3.9, -3.7, 2.8, 2.8, 1.6), (-3.8, 3.9, 2.8, 2.8, 1.7))):
         out += [box([w, h, d], [x, h / 2, z], (ROCK1, ROCK2, "6A6AB0")[k % 3], "Slate", collide=True), box([w * 0.9, 0.4, d * 0.9], [x, h + 0.1, z], SNOW, "Snow"),
-                box([w * 0.3, 0.3, d * 0.3], [x * 0.8, 0.2, z * 0.8], "FFA23B", neon=True)]
+                box([w * 0.3, 0.3, d * 0.3], [x * 0.8, 0.2, z * 0.8], "FFBE56", neon=True)]
     out += turn(prism(6, 1.8, CYA), yaw=30, roll=-15, at=(6.8, 0, 3)) + turn(prism(4.4, 1.4, VIO), yaw=80, roll=16, at=(-6.6, 0, -3))
     return out
 
