@@ -361,6 +361,9 @@ local Lamps = {
 	FadeSeconds = 0.6, -- a lamp fades in or out over this when the pick changes
 	NightBrightnessScale = 1.9, -- brightness multiplier at night (eased in with the lighting tween)
 	NightRangeScale = 1.25, -- range multiplier at night
+	-- A world whose ground is pale takes its own night brightness multiplier instead. World 2: at 1.9 the ice lanterns' pools clipped
+	-- the snow to flat white on any quality level that draws them (seen at level 21, 2026-12-15); at 0.7 the snow keeps its cells.
+	NightBrightnessByWorld = { [2] = 0.7 } :: { [number]: number },
 }
 
 return {

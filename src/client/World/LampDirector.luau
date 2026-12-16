@@ -2,8 +2,8 @@
 -- StarterPlayerScripts.Client.World.LampDirector: the warm lamps of the generated worlds (lanterns, the campfire, the glowcaps, the
 -- crystals) at night. The server gives every recipe PointLight the data/Lighting Lamps.Tag tag (Services/Meadow, from the recipes
 -- of data/WorldKit); this keeps only the nearest few lit (Lamps.MaxLit, Lamps.MaxLitTouch on a phone, none past Lamps.Radius studs),
--- fades the rest out and in over Lamps.FadeSeconds, and at night lifts the lit ones (brightness x Lamps.NightBrightnessScale, range x
--- Lamps.NightRangeScale), so a lantern throws a warm pool on the path and a phone never lights 55 lamps at once. The day value is the
+-- fades the rest out and in over Lamps.FadeSeconds, and at night lifts the lit ones (brightness x Lamps.NightBrightnessScale, or
+-- the world's own NightBrightnessByWorld where the ground is pale; range x Lamps.NightRangeScale), so a lantern throws a warm pool on the path and a phone never lights 55 lamps at once. The day value is the
 -- recipe's own, so the day look is the one the server built, only with the far lamps off. Pure presentation: every change is to the
 -- client's copy of the light, nothing here reaches the server. Night is the clock's, or a biome that is always night (the Starhollow
 -- Forest, data/Lighting BiomeAlways), the same test WeatherFx and LightingDirector use.
@@ -17,11 +17,13 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local LightingData = require(Shared:WaitForChild("data"):WaitForChild("Lighting"))
+local Place = require(Shared:WaitForChild("Place"))
 local State = require(script.Parent.Parent:WaitForChild("State"))
 
 local LampDirector = {}
 
 local Lamps = LightingData.Lamps
+local NIGHT_BRIGHTNESS = Lamps.NightBrightnessByWorld[Place.WorldId()] or Lamps.NightBrightnessScale
 local OFF_BELOW = 0.02 -- a faded level under this turns the light off outright
 
 type Lamp = {
@@ -70,7 +72,7 @@ local function render(lamp: Lamp)
 		return
 	end
 	light.Enabled = true
-	light.Brightness = lamp.brightness * (1 + (Lamps.NightBrightnessScale - 1) * nightMix) * lamp.level
+	light.Brightness = lamp.brightness * (1 + (NIGHT_BRIGHTNESS - 1) * nightMix) * lamp.level
 	light.Range = lamp.range * (1 + (Lamps.NightRangeScale - 1) * nightMix)
 end
 

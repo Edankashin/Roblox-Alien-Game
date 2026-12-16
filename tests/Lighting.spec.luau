@@ -193,6 +193,10 @@ describe("Lamps", function()
 
 	it("lifts a lamp at night and fades the pick over a moment", function()
 		expect(Lamps.NightBrightnessScale > 1 and Lamps.NightRangeScale > 1).toEqual(true)
+		for worldId, scale in pairs(Lamps.NightBrightnessByWorld) do
+			expect(Lighting.Worlds[worldId] ~= nil).toEqual(true)
+			expect(scale > 0 and scale < Lamps.NightBrightnessScale).toEqual(true) -- a pale ground only ever asks for less
+		end
 		expect(Lamps.FadeSeconds > 0 and Lamps.CheckSeconds > 0 and Lamps.Radius > 0).toEqual(true)
 		expect(type(Lamps.Tag) == "string" and #Lamps.Tag > 0).toEqual(true)
 	end)
