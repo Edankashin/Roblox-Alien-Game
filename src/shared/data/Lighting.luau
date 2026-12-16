@@ -192,14 +192,14 @@ local Worlds: { [number]: Look } = {
 	-- softly, saturation kept above zero so the pines, the heater's orange and the aliens hold their colour.
 	[2] = {
 		Brightness = 1.15,
-		OutdoorAmbient = { 158, 150, 186 }, -- 2026-12-16: 134 144 190 turned the violet-grey cliffs plain blue
+		OutdoorAmbient = { 138, 124, 148 }, -- 2026-12-16: 134 144 190 turned the violet-grey cliffs plain blue; deeper shade, as the board
 		ColorShift_Top = { 10, 20, 34 },
 		ExposureCompensation = -0.1,
 		EnvironmentSpecularScale = 0.9,
 		ShadowSoftness = 0.3,
 		Atmosphere = { Density = 0.32, Offset = 0.25, Color = { 221, 232, 242 }, Decay = { 120, 168, 214 }, Glare = 0.15, Haze = 1.4 },
 		Bloom = { Intensity = 0.35, Size = 16, Threshold = 1.7 },
-		ColorCorrection = { Contrast = 0.08, Saturation = 0.08, TintColor = { 246, 248, 255 } },
+		ColorCorrection = { Contrast = 0.15, Saturation = 0.08, TintColor = { 246, 246, 255 } },
 		SunRays = { Intensity = 0.08, Spread = 0.4 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 11, StarCount = 4500 },
 	},

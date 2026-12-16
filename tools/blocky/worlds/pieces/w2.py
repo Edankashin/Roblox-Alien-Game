@@ -13,10 +13,11 @@ CLOTH, CLOTH2 = "3A5CC8", "27409A"
 BRASS, BRASS2 = "D9A441", "A8742C"
 # crystal colour sets: body, mid, tip. Lit violet drifts to magenta on the paler blocks, so mids and tips sit nearer blue than the board shows
 VIO = ("8B5CF6", "9A8CFF", "D0CAFF")
-VIO2 = ("9C78F7", "ACA0FF", "E2DEFF")
-CYA = ("2FA8E8", "5FD0F8", "C8F6FF")
-CYA2 = ("4FC0F0", "7FE3FF", "DDFAFF")
-PNK = ("A46AF0", "BC94FF", "E6D2FF")  # the board's orchid
+VIOB = ("9F86F8", "B4A0FA", "D2C4FC")  # the big clusters: at their size the deep violet glowed like a sign
+VIO2 = ("A894F8", "BCACFA", "D8CCFC")
+CYA = ("7CC8F2", "96D8F6", "B8E8FA")
+CYA2 = ("8CD4F6", "7FE3FF", "BCEBFC")
+PNK = ("E0A4EE", "EAB6F2", "F2CCF6")  # the board's orchid
 
 
 def prism(h, w, cs, neon=True):
@@ -38,8 +39,8 @@ def cluster(rows, base=True, rock=ROCK1):
 
 
 def crystal_big():
-    return cluster([(0, 0, 16, 3.6, 4, 0, VIO), (3.6, 1.2, 11, 2.8, -18, 30, CYA), (-3.4, -0.8, 12, 2.8, 20, 60, PNK), (1.6, -3.2, 8, 2.2, 8, 120, VIO2),
-                    (-1.4, 3.4, 7, 2.2, -14, 200, CYA2), (5.4, -1.8, 5.5, 1.8, -28, 10, VIO), (-5.6, 1.6, 6, 1.9, 30, 80, CYA)])
+    return cluster([(0, 0, 16, 3.6, 4, 0, VIOB), (3.6, 1.2, 11, 2.8, -18, 30, CYA), (-3.4, -0.8, 12, 2.8, 20, 60, PNK), (1.6, -3.2, 8, 2.2, 8, 120, VIO2),
+                    (-1.4, 3.4, 7, 2.2, -14, 200, CYA2), (5.4, -1.8, 5.5, 1.8, -28, 10, VIOB), (-5.6, 1.6, 6, 1.9, 30, 80, CYA)])
 
 
 def crystal_small():
@@ -55,7 +56,7 @@ def spire(h=40):
     """The aurora ridge's crown: a tall violet crystal with a pink and a cyan one leaning at its foot, on stepped rock."""
     out = [box([14, 2.0, 12], [0, 1.0, 0], ROCK1, "Slate", collide=True), box([10, 2.0, 9], [0.4, 3.0, 0], ROCK2, "Slate", collide=True), box([6.5, 1.2, 6], [0, 4.6, 0], ROCK3, "Slate"),
            box([9, 0.5, 8], [0.2, 4.1, 0], SNOW, "Snow")]
-    out += turn(prism(h * 0.8, 5.2, VIO), yaw=10, roll=2, at=(0, 5, 0)) + turn(prism(h * 0.5, 3.6, PNK), yaw=40, roll=-17, at=(3.2, 4.5, 1))
+    out += turn(prism(h * 0.8, 5.2, VIOB), yaw=10, roll=2, at=(0, 5, 0)) + turn(prism(h * 0.5, 3.6, PNK), yaw=40, roll=-17, at=(3.2, 4.5, 1))
     out += turn(prism(h * 0.42, 3.2, CYA), yaw=80, roll=19, at=(-3.2, 4.5, -0.6)) + turn(prism(h * 0.25, 2.4, VIO2), yaw=0, roll=-30, at=(1.5, 4, -3.4))
     return out
 
@@ -74,8 +75,9 @@ def pine(tiers, base_w, tint, tip="7FE3FF"):
     y = 3.0
     for k in range(tiers):
         w = base_w * (1 - k / (tiers + 0.7))
-        out += [box([w, 2.2, w], [0, y + 1.1, 0], tint[k % 3], "SmoothPlastic"), box([w + 0.2, 0.7, w + 0.2], [0, y + 2.1, 0], SNOW, "Snow")]
-        y += 2.0
+        # the blue shows on every tier: the snow lies on top, inside the edge, thicker to one side
+        out += [box([w, 1.8, w], [0, y + 0.9, 0], tint[k % 3], "SmoothPlastic"), box([w * 0.84, 0.5, w * 0.9], [w * 0.06 * (-1) ** k, y + 1.95, 0], SNOW, "Snow")]
+        y += 1.8
     out += [box([1.1, 1.6, 1.1], [0, y + 0.8, 0], tint[2], "SmoothPlastic"), box([0.8, 0.9, 0.8], [0, y + 1.9, 0], tip, neon=True)]
     return out
 
@@ -287,8 +289,8 @@ RECIPES = {
     "RidgeSpire": {"boxes": spire(40), "light": {"color": "C890FF", "range": 40, "brightness": 1.8, "at": [0, 14, 0]}},
     "IceFallColumns": {"boxes": ice_cliff_spires()},
     "AuroraArc": {"boxes": aurora_arc()},
-    "FrostPine": {"boxes": pine(4, 7.4, (PINE1, PINE2, PINE1))},
-    "FrostPineB": {"boxes": pine(5, 6.4, (PINE2, PINE3, PINE1))},
+    "FrostPine": {"boxes": pine(6, 6.6, (PINE1, PINE2, PINE1))},
+    "FrostPineB": {"boxes": pine(4, 5.2, (PINE2, PINE3, PINE1))},
     "CrystalPine": {"boxes": pine(5, 7.0, ("2A5F8A", "3F82A8", "69AEC8"), "E79BFF")},
     "FrostBush": {"boxes": bush()},
     "LavenderRock": {"boxes": boulder(4.6, 3.2, 4.0)},
@@ -300,14 +302,17 @@ RECIPES = {
     "CliffIcicles": {"hang": True, "boxes": icicles()},
     "FrostDrift": {"boxes": drift()},
     "GeyserRing": {"boxes": geyser()},
+    "CaveSpire": {"boxes": cluster([(0, 0, 9, 2.4, 4, 0, CYA), (2.4, 0.4, 6, 1.9, -19, 40, PNK), (-2.2, -0.4, 6.6, 1.9, 20, 90, VIOB)])},
     "IceArch": {"boxes": ice_arch(), "light": {"color": "7FE3FF", "range": 22, "brightness": 1.5, "at": [0, 6, 2]}},
 }
 
 KINDS = {
     # snow on top, a lavender-blue rock face (the VerdantRock tile, tinted), for the hero cliffs and the world's rim
-    "iceCliff": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "F4F8FF", "sideColor": "9C92B8", "bodyColor": "6E6796", "material": "Slate", "spawn": False},
+    "iceCliff": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "F4F8FF", "sideColor": "A8949E", "bodyColor": "7C6C84", "material": "Slate", "spawn": False},
     # the same for mid-distance shelves where wild aliens may spawn
-    "snowShelf": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "EEF4FF", "sideColor": "A69EC4", "bodyColor": "7C76A4", "material": "Slate", "spawn": True},
+    "snowShelf": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "EEF4FF", "sideColor": "B09EAC", "bodyColor": "887892", "material": "Slate", "spawn": True},
+    # snow in shade, the board's lavender drifts: breaks up the white plain
+    "snowShade": {"top": "FrostShade", "side": "SnowSide", "body": "PackedSnow", "color": "BCC8EC", "sideColor": "AFBBE4", "bodyColor": "A2AEDC", "material": "Snow", "spawn": True},
     # the frozen falls: a bright cyan sheet that glows
     "iceFall": {"top": "FrozenWater", "side": "Ice", "body": "Ice", "color": "4FD2FF", "sideColor": "4FD2FF", "bodyColor": "4FD2FF", "material": "Neon", "spawn": False},
 }

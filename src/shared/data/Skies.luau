@@ -59,7 +59,7 @@ local Worlds: { [number]: Sky } = {
 	},
 	-- Frostbyte: a violet-blue arctic dusk with green and violet curtains, stronger at night
 	[2] = {
-		day = { "A0B4FA", "7688F0", "5664DE", "3F4CC2", "3238A0" },
+		day = { "8CA0F2", "5C6EE2", "404EC8", "2E39A4", "222A7C" },
 		night = { "4652B4", "343C98", "262C7C", "1B1F62", "13164C" },
 		clouds = { color = "E4ECFF", shade = "B4C0F4", count = 14, low = 4, high = 26 },
 		stars = 200,
@@ -67,7 +67,7 @@ local Worlds: { [number]: Sky } = {
 		planets = {},
 		aurora = {
 			strength = 0.85,
-			dayShare = 0.6,
+			dayShare = 0.85,
 			bands = {
 				{ yaw = -8, wide = 120, pitch = 20, waves = 1.5, sway = 5, tall = 210, low = "5CF2C0", high = "7C6CF8" },
 				{ yaw = 30, wide = 90, pitch = 33, waves = 1.2, sway = 5, tall = 170, low = "7CF5D8", high = "C48CFF" },
