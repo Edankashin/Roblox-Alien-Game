@@ -1046,7 +1046,7 @@ return {
 	SHOP_RESTRICTED = "Not available in your region",
 	SHOP_STARTER_PICK = "Pick your Rare first",
 	SHOP_ITEM_StarterPack = "Starter Pack",
-	SHOP_DESC_StarterPack = "A Rare alien of your choice, Speed Boots now, 5 spins and a hoverboard skin. Once per account.",
+	SHOP_DESC_StarterPack = "A Rare alien of your choice, Speed Boots now, 5 Speed Bursts and a hoverboard skin. Once per account.",
 	SHOP_ITEM_HoverSkinStarter = "Starter hoverboard skin",
 	SHOP_ITEM_SlotEveryStation1 = "+1 Slot on Every Station",
 	SHOP_DESC_SlotEveryStation1 = "+1 alien at every station, forever.",

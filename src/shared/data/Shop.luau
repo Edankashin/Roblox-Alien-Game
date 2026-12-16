@@ -62,7 +62,7 @@ local Items: { ShopItem } = {
 export type ShopGrant = { kind: "alien" | "gear" | "spins" | "powerUp" | "slots" | "serverLuck" | "cosmetic" | "passFlag", id: string?, tier: string?, choose: boolean?, amount: number?, bonus: number?, seconds: number? }
 
 local Grants: { [string]: { ShopGrant } } = {
-	StarterPack = { { kind = "alien", tier = "Rare", choose = true }, { kind = "gear", id = "Boots" }, { kind = "spins", amount = 5 }, { kind = "cosmetic", id = "HoverSkinStarter" } },
+	StarterPack = { { kind = "alien", tier = "Rare", choose = true }, { kind = "gear", id = "Boots" }, { kind = "powerUp", id = "SpeedBurst", amount = 5 }, { kind = "cosmetic", id = "HoverSkinStarter" } },
 	SlotEveryStation1 = { { kind = "slots", amount = 1 } },
 	SlotEveryStation2 = { { kind = "slots", amount = 2 } }, -- stacks with SlotEveryStation1: both owned is +3 (decision 17)
 	CompanionSlot4 = { { kind = "passFlag", id = "CompanionSlot4" } }, -- Companions reads the pass live for its extra slot

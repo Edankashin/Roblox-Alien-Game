@@ -49,6 +49,7 @@ local Companions = require(Shared:WaitForChild("data"):WaitForChild("Companions"
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
 local MountsData = require(Shared:WaitForChild("data"):WaitForChild("Mounts"))
+local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Models = require(script.Parent:WaitForChild("Models"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
@@ -597,6 +598,7 @@ local function onRender(dt: number)
 	end
 	local alpha = 1 - (1 - Companions.FollowLerp) ^ (dt * FRAME_RATE)
 	local omega = math.pi * 2 * Companions.BobHz
+	local bobStuds = if Prefs.ReducedMotion() then 0 else Companions.BobStuds -- AQ-17: the comfort switch stills the bob too
 	local filterReady = false
 	for userId, owner in pairs(owners) do
 		local followers = owner.followers
@@ -671,7 +673,7 @@ local function onRender(dt: number)
 			end
 			-- The feet rest BobStuds above the ground and swing BobStuds either way, so they touch the
 			-- ground at the bob's low point and lift a little at the top, as WildRenderer's meshes do.
-			local bob = Companions.BobStuds + math.sin(now * omega + follower.phase) * Companions.BobStuds
+			local bob = bobStuds + math.sin(now * omega + follower.phase) * bobStuds
 			place(follower, bob, true)
 		end
 	end

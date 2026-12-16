@@ -659,7 +659,7 @@ After launch week, once the first week's payer numbers are in (Decision B51, not
 | Item | Type | R$ | Notes |
 |---|---|---|---|
 | 1 spin / 5 spins / 12 spins | Dev Product | 49 / 199 / 399 | Full numeric odds, no dud segment, hidden where restricted, cosmetics and consumables only |
-| Starter Pack (one per account) | Dev Product | 199 | A chosen Rare alien, a hoverboard skin, 5 spins, Speed Boots now. Always available; no countdown |
+| Starter Pack (one per account) | Dev Product | 199 | A chosen Rare alien, a hoverboard skin, 5 Speed Bursts, Speed Boots now. Always available; no countdown |
 | Launch Pack (unlocks at first launch) | Dev Product | 299 | Home plot expansion step 1, a habitat slot, a house theme. Appears once, at the moment the home planet unlocks |
 | Supporter tip (badge) | Dev Product | 25 / 100 / 500 | A cosmetic supporter badge and a thank-you in the credits wall |
 | Roblox Premium perks | Built in | | Cosmetic aura, one extra free spin per day, an exclusive hoverboard skin |

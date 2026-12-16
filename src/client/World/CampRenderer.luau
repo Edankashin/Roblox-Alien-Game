@@ -52,6 +52,7 @@ local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local State = require(script.Parent.Parent:WaitForChild("State"))
+local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Models = require(script.Parent:WaitForChild("Models"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
@@ -596,8 +597,9 @@ end
 local function onRender()
 	local now = os.clock()
 	local omega = math.pi * 2 * Camp.WorkerBobHz
+	local bobStuds = if Prefs.ReducedMotion() then 0 else Camp.WorkerBobStuds -- AQ-17: the comfort switch stills the bob too
 	for _, record in pairs(workers) do
-		local lift = Vector3.new(0, math.sin(now * omega + record.phase) * Camp.WorkerBobStuds, 0)
+		local lift = Vector3.new(0, math.sin(now * omega + record.phase) * bobStuds, 0)
 		local model, modelBase = record.model, record.modelBase
 		if model and modelBase then
 			record.part.CFrame = record.base + lift

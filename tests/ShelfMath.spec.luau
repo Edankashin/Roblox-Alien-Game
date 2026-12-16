@@ -349,6 +349,15 @@ describe("ShelfMath.IsLive with offSale", function()
 			end
 		end
 	end)
+	it("nothing on sale hands over wheel spins unless it is marked a paid random item (AQ-19)", function()
+		for _, item in ipairs(Shop.Items) do
+			for _, grant in ipairs(Shop.Grants[item.id] or {}) do
+				if grant.kind == "spins" then
+					expect(item.paidRandom).toEqual(true) -- Roblox counts spins inside a bundle too: odds first, and the regional block
+				end
+			end
+		end
+	end)
 end)
 
 describe("Shop arrows clear the cards", function()

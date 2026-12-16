@@ -594,7 +594,7 @@
    ],
    "priority": "P3",
    "depends_on": [],
-   "status": "BLOCKED_OWNER",
+   "status": "REVIEW",
    "owner": "unassigned",
    "files": [
     "src/shared/data/Quests.luau"
@@ -602,7 +602,7 @@
    "acceptance": "A Field Notes step completes only when a friend catch is recorded.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-09: not added. The row's acceptance (a step that completes only on a friend catch) contradicts GAME_DESIGN section 13 (\"faster with a party\") and would gate solo players before the finale; it is a progression change, so the owner's call. Queued as AQ-13 with a recommendation (double-count friend catches in one catch-count step, behind a flag)."
+   "next_action": "2026-12-09: not added. The row's acceptance (a step that completes only on a friend catch) contradicts GAME_DESIGN section 13 (\"faster with a party\") and would gate solo players before the finale; it is a progression change, so the owner's call. Queued as AQ-13 with a recommendation (double-count friend catches in one catch-count step, behind a flag). 2026-12-15: closed without a build (B82): no friend step."
   },
   {
    "id": "T-BOARD-003",
@@ -1316,7 +1316,7 @@
    ],
    "priority": "P3",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "REVIEW",
    "owner": "owner",
    "files": [],
    "acceptance": "Each has an answer recorded in Decisions.md.",
@@ -1324,7 +1324,7 @@
    "artifacts": [
     "docs/production/APPROVAL_QUEUE.md"
    ],
-   "next_action": "Batched into APPROVAL_QUEUE.md as AQ-8 to AQ-11 (2026-12-09); hooks is AQ-3. Waits on the owner's answers, then record each in Decisions.md."
+   "next_action": "Batched into APPROVAL_QUEUE.md as AQ-8 to AQ-11 (2026-12-09); hooks is AQ-3. Waits on the owner's answers, then record each in Decisions.md. 2026-12-15: AQ-8 to AQ-14 settled (B82). AQ-3 (hooks) is still the owner's to apply."
   },
   {
    "id": "T-WORLD-001",
@@ -1404,7 +1404,7 @@
    "acceptance": "Each world passes TESTING for its core verb.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Owner order."
+   "next_action": "Owner order. 2026-12-15: the row was wrong: walkable previews of 4 to 7 exist since 2026-12-03. Per-world gaps against the boards are T-WORLD-008 and T-WORLD-009."
   },
   {
    "id": "T-WORLD-005",
@@ -1454,7 +1454,7 @@
    "requirement_ids": [],
    "priority": "P2",
    "depends_on": [],
-   "status": "BLOCKED_OWNER",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [
     "src/shared/data/Species.luau",
@@ -1464,7 +1464,7 @@
    "acceptance": "A client that has not caught a Secret cannot read its id, name, concept, condition or count from ReplicatedStorage or any remote; a client that has caught it sees it as before; all tests pass.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Owner decision AQ-6. Coordinator view 2026-12-08: the Secret row also appears in strings, icons, habitats and 25 other shared modules, so hiding it means a server-only data path for every one of them; the only harm is a spoiler found by a data miner, not cheating (catches stay server-decided). Recommended: accept, and keep secret names out of the shared tables only for future secrets if the owner wants surprises kept."
+   "next_action": "Owner decision AQ-6. Coordinator view 2026-12-08: the Secret row also appears in strings, icons, habitats and 25 other shared modules, so hiding it means a server-only data path for every one of them; the only harm is a spoiler found by a data miner, not cheating (catches stay server-decided). Recommended: accept, and keep secret names out of the shared tables only for future secrets if the owner wants surprises kept. 2026-12-15: accepted as it is (B82)."
   },
   {
    "id": "T-SAVE-001",
@@ -1635,7 +1635,7 @@
    "requirement_ids": [],
    "priority": "P1",
    "depends_on": [],
-   "status": "BLOCKED_OWNER",
+   "status": "REVIEW",
    "owner": "owner",
    "files": [
     "src/shared/data/Shop.luau",
@@ -1644,7 +1644,7 @@
    "acceptance": "The pack holds no paid random item, or shows odds and is blocked where restricted; no Robux product can pay Scrap.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "AQ-19: the owner picks what replaces the spins; then change Grants, the description, the tests and the dashboard text."
+   "next_action": "AQ-19: the owner picks what replaces the spins; then change Grants, the description, the tests and the dashboard text. 2026-12-15: settled (B82): Grants and SHOP_DESC_StarterPack now say 5 Speed Bursts; a test stops any unmarked item from granting spins. Left for the owner: the dashboard description and the publish."
   },
   {
    "id": "T-SAVE-003",
@@ -1664,6 +1664,80 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "Deferred: a save-layer change should be tried on a real store (T-SAVE-002 method), and the pattern is registered by the owner in Creator Hub, Data Stores Manager."
+  },
+  {
+   "id": "T-WORLD-006",
+   "title": "Verdant against its board: the hero view from camp",
+   "source": "media/redesign-2026-12/design/concepts/preferred/ (owner asked 2026-12-15)",
+   "requirement_ids": [
+    "R-WORLD-017"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "A capture from camp beside 01_Verdant.jpg shows cliffs and a waterfall framing the camp, the wreck as the landmark, large leaves and ruins close by; World 1 stays inside its part and light budgets.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Missing on 2026-12-15: cliffs stand far off and only on one side; no large striped leaves, ruins, second fall or wooden bridge near camp; the camp deck is bare (no awning, banners); the wreck is small. Needs Studio open to judge."
+  },
+  {
+   "id": "T-WORLD-007",
+   "title": "Frostbyte against its board: lodge, cliffs, violet rock, aurora",
+   "source": "media/redesign-2026-12/design/concepts/preferred/ (owner asked 2026-12-15)",
+   "requirement_ids": [
+    "R-WORLD-017"
+   ],
+   "priority": "P2",
+   "depends_on": [
+    "T-WORLD-006"
+   ],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "A capture from camp beside 02_Frostbyte.jpg shows a lodge, cliffs on more than one side and lavender rock.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Missing: camp lodge, wooden bridges, cliffs all round (one block today), lavender rock tile (a new tile is an upload: owner OK), and the violet evening look."
+  },
+  {
+   "id": "T-WORLD-008",
+   "title": "Neon Nexus, Pearlreef and Dreamdrift previews against their boards",
+   "source": "media/redesign-2026-12/design/concepts/preferred/ (owner asked 2026-12-15)",
+   "requirement_ids": [
+    "R-WORLD-017"
+   ],
+   "priority": "P3",
+   "depends_on": [
+    "T-WORLD-006"
+   ],
+   "status": "DEFERRED",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "Each has a capture beside its board and a list of gaps at zero or waived.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Neon: violet dusk sky, ground tiles, garden pods and shopfronts near camp (with T-WORLD-001). Pearlreef: reads as a dry seabed, no water overhead, no camp building. Dreamdrift: round 2 never seen in Play. Not before launch (B82)."
+  },
+  {
+   "id": "T-WORLD-009",
+   "title": "Emberfall, The Eclipse and Starhaven against their boards",
+   "source": "media/redesign-2026-12/design/concepts/preferred/ (owner asked 2026-12-15)",
+   "requirement_ids": [
+    "R-WORLD-017"
+   ],
+   "priority": "P3",
+   "depends_on": [
+    "T-WORLD-006"
+   ],
+   "status": "DEFERRED",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "Each seen in Play once and compared with its board.",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Emberfall and The Eclipse previews have never been seen in Play. Starhaven (world 0, live) was never re-dressed to its board: domes, cream stone, blossom trees, trophy plaza. Not before launch (B82), Starhaven first."
   }
  ]
 }
