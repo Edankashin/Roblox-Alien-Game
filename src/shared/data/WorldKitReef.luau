@@ -11,22 +11,6 @@ local function b(sx: number, sy: number, sz: number, x: number, y: number, z: nu
 end
 
 local Recipes: { [string]: Types.PropRecipe } = {
-	Anemone = {
-		light = { color = "FF8FD0", range = 10, brightness = 0.8, at = { 0, 3.2, 0 } },
-		boxes = {
-			b(1.8, 0.8, 1.8, 0, 0.4, 0, "6A4AA8", "Slate"),
-			b(0.4, 2.8, 0.4, 0, 2.2, 0, "FF7AC8", "SmoothPlastic"),
-			b(0.55, 0.55, 0.55, 0, 3.75, 0, "FFE15A", "Neon", true),
-			b(0.4, 2.2, 0.4, 0.7, 1.9, 0.3, "FFA0D8", "SmoothPlastic", nil, nil, -18),
-			b(0.55, 0.55, 0.55, 0.37, 3.15, 0.3, "FFE15A", "Neon", true),
-			b(0.4, 2.4, 0.4, -0.7, 2, 0.2, "FF7AC8", "SmoothPlastic", nil, nil, 20),
-			b(0.55, 0.55, 0.55, -0.34, 3.35, 0.2, "FFE15A", "Neon", true),
-			b(0.4, 2, 0.4, 0.2, 1.8, -0.7, "FFA0D8", "SmoothPlastic", nil, nil, 12),
-			b(0.55, 0.55, 0.55, 0.5, 2.95, -0.7, "FFE15A", "Neon", true),
-			b(0.4, 2, 0.4, -0.3, 1.8, 0.8, "FF7AC8", "SmoothPlastic", nil, nil, -12),
-			b(0.55, 0.55, 0.55, -0.6, 2.95, 0.8, "FFE15A", "Neon", true),
-		},
-	},
 	BrainCoral = {
 		boxes = {
 			b(4.6, 0.8, 4.2, 0, 0.4, 0, "C9709C", "Slate"),
@@ -39,85 +23,6 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(4.3, 0.25, 0.3, 0, 1.85, 1.2, "C9709C", "SmoothPlastic"),
 		},
 	},
-	BubbleVent = {
-		light = { color = "7FE8FF", range = 14, brightness = 1.2, at = { 0, 2, 0 } },
-		boxes = {
-			b(3.4, 0.8, 3.4, 0, 0.4, 0, "3A4A8C", "Slate"),
-			b(2.2, 0.9, 2.2, 0, 1, 0, "5C6CB0", "Slate"),
-			b(1.2, 0.3, 1.2, 0, 1.5, 0, "7FE8FF", "Neon", true),
-			b(0.7, 0.7, 0.7, 0.2, 2.4, 0.1, "FFFFFF", "Neon", true),
-			b(0.55, 0.55, 0.55, -0.4, 3.9, -0.1, "BFF4FF", "Neon", true),
-			b(0.8, 0.8, 0.8, 0.5, 5.6, 0.1, "FFFFFF", "Neon", true),
-			b(0.5, 0.5, 0.5, -0.2, 7.4, -0.1, "BFF4FF", "Neon", true),
-			b(0.65, 0.65, 0.65, 0.3, 9.2, 0.1, "FFFFFF", "Neon", true),
-		},
-	},
-	CoralFanGold = {
-		boxes = {
-			b(1.6, 0.9, 1.4, 0, 0.45, 0, "B8742C", "Slate"),
-			b(0.9, 3.4, 0.8, 0, 2.4, 0, "F5B84A", "SmoothPlastic"),
-			b(0.7, 3, 0.7, 1.1, 2.9, 0, "F5B84A", "SmoothPlastic", nil, nil, -22),
-			b(0.7, 2.6, 0.7, -1.1, 2.7, 0, "F5B84A", "SmoothPlastic", nil, nil, 24),
-			b(0.6, 2, 0.6, 2, 3.7, 0, "FFE08A", "SmoothPlastic", nil, nil, -42),
-			b(0.6, 2, 0.6, -2, 3.5, 0, "FFE08A", "SmoothPlastic", nil, nil, 44),
-			b(0.8, 0.8, 0.8, 0, 4.4, 0, "FFE08A", "SmoothPlastic"),
-		},
-	},
-	CoralFanPink = {
-		boxes = {
-			b(1.6, 0.9, 1.4, 0, 0.45, 0, "C94C8E", "Slate"),
-			b(0.9, 3.4, 0.8, 0, 2.4, 0, "F06BA8", "SmoothPlastic"),
-			b(0.7, 3, 0.7, 1.1, 2.9, 0, "F06BA8", "SmoothPlastic", nil, nil, -22),
-			b(0.7, 2.6, 0.7, -1.1, 2.7, 0, "F06BA8", "SmoothPlastic", nil, nil, 24),
-			b(0.6, 2, 0.6, 2, 3.7, 0, "FFB3D9", "SmoothPlastic", nil, nil, -42),
-			b(0.6, 2, 0.6, -2, 3.5, 0, "FFB3D9", "SmoothPlastic", nil, nil, 44),
-			b(0.8, 0.8, 0.8, 0, 4.4, 0, "FFB3D9", "SmoothPlastic"),
-		},
-	},
-	CoralFanViolet = {
-		boxes = {
-			b(1.6, 0.9, 1.4, 0, 0.45, 0, "6A4AA8", "Slate"),
-			b(0.9, 3.4, 0.8, 0, 2.4, 0, "B070E8", "SmoothPlastic"),
-			b(0.7, 3, 0.7, 1.1, 2.9, 0, "B070E8", "SmoothPlastic", nil, nil, -22),
-			b(0.7, 2.6, 0.7, -1.1, 2.7, 0, "B070E8", "SmoothPlastic", nil, nil, 24),
-			b(0.6, 2, 0.6, 2, 3.7, 0, "E0BCFF", "SmoothPlastic", nil, nil, -42),
-			b(0.6, 2, 0.6, -2, 3.5, 0, "E0BCFF", "SmoothPlastic", nil, nil, 44),
-			b(0.8, 0.8, 0.8, 0, 4.4, 0, "E0BCFF", "SmoothPlastic"),
-		},
-	},
-	GiantClam = {
-		light = { color = "FFD6F0", range = 16, brightness = 1.6, at = { 0, 2.6, 0.3 } },
-		boxes = {
-			b(5.2, 1.4, 4.4, 0, 0.7, 0, "D9A8D8", "SmoothPlastic", nil, true),
-			b(4.6, 0.5, 3.8, 0, 1.55, 0, "FF8FC8", "Neon", true),
-			b(5, 0.9, 2.2, 0, 2.4, -2, "F2C6E8", "SmoothPlastic", nil, nil, -35),
-			b(5.4, 0.5, 0.8, 0, 1.7, 2.1, "F7E9F2", "SmoothPlastic"),
-			b(0.9, 1.3, 0.9, -2.1, 0.7, 2.3, "F2C6E8", "SmoothPlastic"),
-			b(0.9, 1.3, 0.9, 2.1, 0.7, 2.3, "F2C6E8", "SmoothPlastic"),
-			b(1.4, 1.4, 1.4, 0, 2.4, 0.3, "FFFFFF", "Neon", true),
-			b(0.7, 0.7, 0.7, 0, 3.4, 0.3, "FFE9F6", "Neon", true),
-		},
-	},
-	KelpStalk = {
-		boxes = {
-			b(0.9, 2.2, 0.7, 0.35, 1.1, 0, "3FA83A", "SmoothPlastic"),
-			b(0.9, 2.2, 0.7, -0.35, 3.2, 0, "6FC03A", "SmoothPlastic"),
-			b(0.9, 2.2, 0.7, 0.35, 5.3, 0, "9AD94A", "SmoothPlastic"),
-			b(0.9, 2.2, 0.7, -0.35, 7.4, 0, "3FA83A", "SmoothPlastic"),
-			b(0.9, 2.2, 0.7, 0.35, 9.5, 0, "6FC03A", "SmoothPlastic"),
-			b(0.9, 2.2, 0.7, -0.35, 11.6, 0, "9AD94A", "SmoothPlastic"),
-			b(1.7, 0.3, 0.6, 1.1, 4.4, 0, "6FC03A", "SmoothPlastic", nil, nil, 20),
-			b(1.5, 0.3, 0.6, -1, 8.2, 0, "9AD94A", "SmoothPlastic", nil, nil, -22),
-			b(1.3, 0.3, 0.5, 0.9, 10.6, 0, "6FC03A", "SmoothPlastic", nil, nil, 18),
-		},
-	},
-	PearlLantern = {
-		light = { color = "FFD6F0", range = 60, brightness = 2.4, at = { 0, 0, 0 } },
-		boxes = {
-			b(2.2, 2.2, 2.2, 0, 0, 0, "FFFFFF", "Neon", true),
-			b(1.2, 1.2, 1.2, 0, 1.6, 0, "FFE9F6", "Neon", true),
-		},
-	},
 	SeaStarRock = {
 		boxes = {
 			b(3, 1.6, 2.6, 0, 0.8, 0, "7A86C8", "Slate", nil, true),
@@ -128,22 +33,6 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(0.5, 0.3, 0.5, -1.1, 1.72, 0, "FFC86B", "SmoothPlastic"),
 			b(0.5, 0.3, 0.5, 0.7, 1.72, 0, "FFC86B", "SmoothPlastic"),
 			b(0.7, 0.2, 0.7, 1.6, 1.3, 1, "FF7AC8", "SmoothPlastic"),
-		},
-	},
-	ShellArch = {
-		boxes = {
-			b(2, 7, 2, -5, 3.5, 0, "F2C6D8", "SmoothPlastic", nil, true),
-			b(2, 7, 2, 5, 3.5, 0, "F2C6D8", "SmoothPlastic", nil, true),
-			b(2.4, 0.5, 2.4, -5, 0.25, 0, "E8B8D4", "SmoothPlastic"),
-			b(2.4, 0.5, 2.4, 5, 0.25, 0, "E8B8D4", "SmoothPlastic"),
-			b(2.6, 1.4, 2, -4.2, 7.7, 0, "F7D9E6", "SmoothPlastic"),
-			b(2.6, 1.4, 2, 4.2, 7.7, 0, "F7D9E6", "SmoothPlastic"),
-			b(2.4, 1.4, 2, -2.4, 8.8, 0, "E8B8D4", "SmoothPlastic"),
-			b(2.4, 1.4, 2, 2.4, 8.8, 0, "E8B8D4", "SmoothPlastic"),
-			b(3.2, 1.4, 2, 0, 9.6, 0, "F7D9E6", "SmoothPlastic"),
-			b(0.5, 2.4, 0.6, -5, 4.5, 1.1, "FFD36B", "Neon", true),
-			b(0.5, 2.4, 0.6, 5, 4.5, 1.1, "FFD36B", "Neon", true),
-			b(1.1, 1.1, 1.1, 0, 10.9, 0, "FFFFFF", "Neon", true),
 		},
 	},
 	TableCoral = {

@@ -98,3 +98,13 @@ Streaming: neither project file sets `StreamingEnabled`; the ground is in chunk 
 - A ground kind may borrow a neutral tile and tint it (`data/BlockTiles` Borrow): the kind's `color`, `sideColor` and `bodyColor` are then the colours seen. No upload needed.
 - A waterfall sheet stands at a river's joint: put the joint on an even stud so the sheet covers the cliff's face.
 - A recipe with an imported mesh (`data/ModelAssets` PropNames) is not counted in the parts budget.
+
+## Skies, light and tints (2026-12-16)
+
+- **Sky without an upload**: `World.SkyDome` draws `data/Skies` with handle adornments on one invisible part. They take no light and show at every graphics level. A far part or a SurfaceGui is culled at the low levels.
+- An adornment with Transparency above 0 is drawn before the opaque ones and disappears behind them. Mix the colour with the sky behind it instead.
+- Each adornment is one draw call. Keep the counts in `Skies.Build.Full` and `Light` (touch devices).
+- **Bloom**: keep Intensity near 0.35 and Threshold near 1.6 in a world with many Neon blocks. Intensity 1 at a threshold under 1 washes the place white.
+- **Lamps**: set an attachment's `CFrame` relative to its holder, not `WorldCFrame` before it has a parent. The second puts every lamp at the map centre.
+- **Tints**: `Texture.Color3` values above 1 work, so a dark borrowed tile can be made pale.
+- A world's pictures in Blender (`tools/blocky/worlds/shot.sh`) settle shape and layout. Light, sky and bloom have to be judged in Studio.

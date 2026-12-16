@@ -43,7 +43,7 @@ return {
 	FloorColor = "3A2E62", -- the ground colour (data/WorldKit voidGround)
 	CampPadRadius = 12,
 	CampPadThickness = 0.4,
-	CampPadColor = "52388E",
+	CampPadColor = "B8AECC",
 	SpawnPadSize = 6,
 	SpawnPadThickness = 0.2,
 	SpawnPadColor = "F5C842",

@@ -1,0 +1,174 @@
+{
+ "_doc": "World 0, Starhaven, the home planet, in block cells (tools/blocky/world_gen.py): 200 by 200 studs, the camp at the origin, toward the board 00_Starhaven.jpg. The vault stands over the trophy hangar's three pads (data/Home: z -40, 14 studs apart), the hub on its terrace to the left of the spawn's view, four habitat domes on terraces to the right, the trophy star west of the camp, the garden to the east, the plot for the house grid to the south (z 36 to 60) left flat and empty. Nothing spawns here. Pads, plot, kiosk and mailbox are still built from data/Home by Services/Meadow.",
+ "world": 0,
+ "seed": 20261216,
+ "size": 200,
+ "cell": 2,
+ "chunk": 40,
+ "edgeIgnore": 6,
+ "shrine": [
+  0,
+  76
+ ],
+ "landmarks": [
+  [
+   "Hangar",
+   0,
+   -34
+  ],
+  [
+   "Plot",
+   0,
+   48
+  ],
+  [
+   "TrophyStar",
+   -38,
+   15
+  ],
+  [
+   "Hub",
+   -52,
+   -30
+  ],
+  [
+   "Garden",
+   44,
+   28
+  ]
+ ],
+ "keepClear": [
+  [
+   0,
+   0,
+   27
+  ],
+  [
+   0,
+   48,
+   20
+  ],
+  [
+   -46,
+   18,
+   15
+  ],
+  [
+   48,
+   30,
+   16
+  ],
+  [
+   0,
+   -42,
+   30
+  ],
+  [
+   -58,
+   -44,
+   17
+  ],
+  [
+   22,
+   0,
+   6
+  ],
+  [
+   -22,
+   0,
+   6
+  ],
+  [
+   -26,
+   -14,
+   12
+  ],
+  [
+   -40,
+   -24,
+   12
+  ],
+  [
+   30,
+   -14,
+   12
+  ],
+  [
+   44,
+   -16,
+   12
+  ],
+  [
+   -26,
+   10,
+   10
+  ],
+  [
+   -34,
+   -8,
+   12
+  ],
+  [
+   -46,
+   -12,
+   9
+  ],
+  [
+   24,
+   36,
+   9
+  ],
+  [
+   -24,
+   36,
+   9
+  ]
+ ],
+ "base": {
+  "kind": "havenGrass"
+ },
+ "features": [
+  {"type": "base", "height": 0.0, "amp": 0.6, "scale": 40, "octaves": 2},
+  {"type": "edge", "width": 22, "height": 9, "kind": "havenGrass", "kindFrom": 0.1, "terrace": 3, "lump": 22},
+  {"type": "plateau", "shape": {"type": "rect", "x0": -84, "z0": -70, "x1": -34, "z1": -26, "wobble": 2}, "h": 4, "kind": "havenGrass", "ledges": [[4, 2]], "ledgeKind": "havenStone"},
+  {"type": "plateau", "shape": {"type": "rect", "x0": -78, "z0": -70, "x1": -38, "z1": -30}, "h": 6, "kind": "havenStone"},
+  {"type": "plateau", "shape": {"type": "rect", "x0": 36, "z0": -66, "x1": 86, "z1": -4, "wobble": 2}, "h": 4, "kind": "havenGrass", "ledges": [[4, 2]], "ledgeKind": "havenStone"},
+  {"type": "plateau", "shape": {"type": "rect", "x0": 56, "z0": -74, "x1": 90, "z1": -28, "wobble": 2}, "h": 8, "kind": "havenGrass", "ledges": [[3, 6]], "ledgeKind": "havenStone"},
+  {"type": "plateau", "shape": {"type": "rect", "x0": 66, "z0": -84, "x1": 92, "z1": -52, "wobble": 2}, "h": 12, "kind": "havenGrass", "ledges": [[3, 10]], "ledgeKind": "havenStone"},
+  {"type": "plateau", "shape": {"type": "rect", "x0": -40, "z0": -92, "x1": 40, "z1": -60, "wobble": 2}, "h": 6, "kind": "havenGrass", "ledges": [[4, 3]], "ledgeKind": "havenStone"},
+  {"type": "basin", "shape": {"type": "circle", "x": -70, "z": 44, "r": 15, "wobble": 2}, "bed": -2, "water": -0.25, "kind": "havenBed", "shore": 2, "shoreKind": "havenStone", "shoreH": 0},
+  {"type": "river", "pts": [[-92, -8], [-76, -6], [-66, 10], [-66, 34]], "levels": [2.75, -0.25, -0.25], "width": 8, "depth": 2, "bank": 2, "kind": "havenBed", "bankKind": "havenStone"},
+  {"type": "flat", "shape": {"type": "circle", "x": 0, "z": 0, "r": 30}, "h": 0, "blend": 6, "kind": "havenGrass"},
+  {"type": "flat", "shape": {"type": "rect", "x0": -29, "z0": -54, "x1": 29, "z1": -28}, "h": 0, "blend": 3, "kind": "havenPlaza"},
+  {"type": "flat", "shape": {"type": "rect", "x0": -17, "z0": 30, "x1": 17, "z1": 66}, "h": 0, "blend": 4, "kind": "havenStone"},
+  {"type": "flat", "shape": {"type": "circle", "x": -46, "z": 18, "r": 15}, "h": 0, "blend": 4, "kind": "havenPlaza"},
+  {"type": "flat", "shape": {"type": "circle", "x": 48, "z": 30, "r": 17}, "h": 0, "blend": 4, "kind": "havenGrass"},
+  {"type": "paint", "shape": {"type": "circle", "x": -46, "z": 18, "r": 11}, "kind": "havenStone"},
+  {"type": "paint", "shape": {"type": "circle", "x": -46, "z": 18, "r": 8}, "kind": "havenPlaza"},
+  {"type": "paint", "shape": {"type": "circle", "x": 0, "z": 0, "r": 22}, "kind": "havenPlaza"},
+  {"type": "paint", "shape": {"type": "circle", "x": 0, "z": 0, "r": 18}, "kind": "havenStone"},
+  {"type": "paint", "shape": {"type": "rect", "x0": -11, "z0": -34, "x1": 11, "z1": -6}, "kind": "havenStone"},
+  {"type": "path", "pts": [[-16, -10], [-30, -20], [-44, -27], [-56, -31]], "width": 7, "kind": "havenStone"},
+  {"type": "path", "pts": [[16, -10], [30, -16], [44, -18], [56, -20]], "width": 6, "kind": "havenStone"},
+  {"type": "path", "pts": [[-18, 8], [-34, 14]], "width": 7, "kind": "havenStone"},
+  {"type": "path", "pts": [[18, 8], [34, 20], [44, 28]], "width": 6, "kind": "havenStone"},
+  {"type": "path", "pts": [[0, 20], [0, 36]], "width": 8, "kind": "havenStone"},
+  {"type": "path", "pts": [[-46, 30], [-50, 52], [-34, 74], [0, 76], [34, 74], [50, 50]], "width": 5, "kind": "havenStone"},
+  {"type": "path", "pts": [[56, -20], [60, -30], [62, -40]], "width": 5, "kind": "havenStone"},
+  {"type": "path", "pts": [[-56, 18], [-66, 20], [-80, 22]], "width": 5, "kind": "havenStone"},
+  {"type": "solid", "kind": "havenStone", "boxes": [{"x0": -12, "z0": -12, "x1": 12, "z1": 12, "y0": 0, "y1": 0.4, "kind": "havenStone", "walk": false}]},
+  {"type": "prop", "items": [["HavenHangar", 0, -42, 0], ["HavenHub", -58, -48, 38], ["HavenTrophy", -46, 18, 30, 1.15], ["HavenHabitat", 48, -34, -40], ["HavenHabitat", 70, -44, -50, 0.95], ["HavenHabitat", 72, -16, -70], ["HavenHabitat", 78, -68, -45, 0.9], ["HavenPavilion", -80, 20, 90], ["HavenBook", 22, 22, -120], ["HavenUpgrade", -44, -30, 38], ["ArchBridge", -66, 20, 0, 1.2], ["HavenBench", -36, 30, 200], ["HavenBench", -56, 30, 160], ["HavenBench", -34, 6, -40], ["HavenBench", 30, 34, 90], ["HavenBench", 62, 40, -90], ["HavenBanner", -40, 10, 30], ["HavenBanner", -37, 24, 30], ["HavenBanner", -13.4, -9.5, 0], ["HavenBanner", 13.4, -9.5, 0], ["HavenBanner", -19, 34, 180], ["HavenBanner", 19, 34, 180]]},
+  {"type": "prop", "items": [["HavenBlossom", -31, -30, 10, 1.15], ["HavenBlossom", 33, -30, 70, 1.1], ["HavenBlossom", -66, -12, 120], ["HavenBlossom", 60, 4, 200], ["HavenBlossom", -30, 48, 40], ["HavenBlossom", 32, 56, 90], ["HavenBlossom", -84, 48, 160, 1.1], ["HavenBlossom", -30, -66, 20], ["HavenBlossom", 30, -68, 300], ["HavenBlossom", 80, 18, 30], ["HavenBlossom", -12, 82, 80], ["HavenBlossom", 20, 84, 10]]},
+  {"type": "prop", "items": [["HavenBedA", 42, 22, 20], ["HavenBedB", 50, 20, -10], ["HavenBedA", 58, 26, -60], ["HavenBedB", 40, 32, 80], ["HavenBedA", 48, 40, 0], ["HavenBedB", 57, 36, 40], ["HavenBloomCyan", 49, 30, 0, 1.3], ["HavenBloomViolet", 45, 27, 30, 1.1], ["HavenBloomViolet", 53, 32, 60], ["HavenBedA", -24, -22, -40], ["HavenBedB", 25, -22, 40], ["HavenBloomCyan", -31, -18, 0], ["HavenBloomViolet", -28, -27, 0], ["HavenBloomCyan", 31, -24, 0], ["HavenBloomViolet", 37, -10, 0], ["HavenBedB", -60, 30, 60], ["HavenBedA", -58, 6, -30]]},
+  {"type": "prop", "items": [["HavenHedge", -20, 44, 90], ["HavenHedge", -20, 52, 90], ["HavenHedge", 20, 44, 90], ["HavenHedge", 20, 52, 90], ["HavenHedge", -10, 68, 0], ["HavenHedge", 10, 68, 0]]},
+  {"type": "prop", "items": [["HavenLamp", -15, 15, 0], ["HavenLamp", 15, 15, 180], ["HavenLamp", -11, -32, 0], ["HavenLamp", 11, -32, 180], ["HavenLamp", -36, -22, 30], ["HavenLamp", -48, -25, 30], ["HavenLamp", 28, -11, 0], ["HavenLamp", 40, -13, 0], ["HavenLamp", -30, 12, 0], ["HavenLamp", -58, 13, 0], ["HavenLamp", -5, 28, 0], ["HavenLamp", 5, 30, 180], ["HavenLamp", 34, 26, 0], ["HavenLamp", -44, 42, 0], ["HavenLamp", 44, 44, 180], ["HavenLamp", -18, 74, 0], ["HavenLamp", 18, 74, 180], ["HavenLamp", -74, 16, 0]]},
+  {"type": "scatter", "names": ["LilyPad"], "count": 8, "spacing": 4, "onWater": true, "shape": {"type": "circle", "x": -70, "z": 44, "r": 14}, "seed": 1, "minFromAll": 2},
+  {"type": "scatter", "names": ["HavenTree"], "count": 26, "spacing": 10, "on": ["havenGrass"], "slope": 3, "seed": 2, "scale": [0.9, 1.3], "minFromAll": 6},
+  {"type": "scatter", "names": ["HavenBloomCyan", "HavenBloomViolet"], "count": 26, "spacing": 7, "on": ["havenGrass"], "slope": 2, "seed": 3, "scale": [0.7, 1.1], "minFromAll": 3.5},
+  {"type": "scatter", "names": ["Bush"], "count": 30, "spacing": 6, "on": ["havenGrass"], "slope": 2, "seed": 4, "minFromAll": 3},
+  {"type": "scatter", "names": ["FlowerPatch"], "count": 110, "spacing": 3.5, "on": ["havenGrass"], "slope": 1, "seed": 5, "minFromAll": 1.8},
+  {"type": "fx", "kind": "Butterflies", "x": 48, "z": 28, "lift": 1.5, "size": 26},
+  {"type": "fx", "kind": "WaterSparkle", "x": -70, "z": 44, "lift": 0.1, "size": 22},
+  {"type": "fx", "kind": "Fireflies", "x": -46, "z": 18, "lift": 2, "size": 26}
+ ]
+}

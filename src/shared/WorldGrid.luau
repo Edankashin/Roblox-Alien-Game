@@ -37,6 +37,9 @@ WorldGrid.Stride = { Caps = CAP, Bodies = BODY, Water = WATER, Solids = SOLID, N
 
 -- The generated worlds by world id, loaded on first ask (a client only ever loads its own world's rows).
 local loaders: { [number]: () -> Types.WorldGen } = {
+	[0] = function(): Types.WorldGen
+		return require(script.Parent.data.WorldGen0) :: Types.WorldGen
+	end,
 	[1] = function(): Types.WorldGen
 		return require(script.Parent.data.WorldGen1) :: Types.WorldGen
 	end,

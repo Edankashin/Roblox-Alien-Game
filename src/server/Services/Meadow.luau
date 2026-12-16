@@ -528,14 +528,15 @@ local function tileId(key: string): number
 	return if row then row.id else 0
 end
 
--- The tint that turns a borrowed picture (BlockTiles.Borrow) into `hex`; white for a key with its own picture.
+-- The tint that turns a borrowed picture (BlockTiles.Borrow) into `hex`; white for a key with its own picture. A channel may pass 1: the
+-- engine brightens the picture by it (seen in Studio 2026-12-16), so a grey tile can wear cream; capped at 1 a light colour came back grey.
 local function tileTint(key: string, hex: string?): Color3
 	local borrowed = BlockTiles.Borrow[key]
 	if borrowed == nil or hex == nil then
 		return Color3.new(1, 1, 1)
 	end
 	local want, mean = Color3.fromHex(hex), Color3.fromHex(borrowed.mean)
-	return Color3.new(math.min(1, want.R / mean.R), math.min(1, want.G / mean.G), math.min(1, want.B / mean.B))
+	return Color3.new(want.R / mean.R, want.G / mean.G, want.B / mean.B)
 end
 
 -- One Texture tiling a block-cell tile over a face, StudsPerTile a side. `pinTop` aligns a side tile's top edge with the face's top (a
@@ -635,7 +636,9 @@ end
 local function addRecipeLight(holder: BasePart, light: Types.RecipeLight, cframe: CFrame, scale: number)
 	local attachment = Instance.new("Attachment")
 	attachment.Name = "Light"
-	attachment.WorldCFrame = cframe * CFrame.new(light.at[1] * scale, light.at[2] * scale, light.at[3] * scale)
+	-- in the holder's own space: a WorldCFrame set before the attachment has a parent is dropped, and every lamp of the world then
+	-- lit one point at the middle of the map (found 2026-12-16)
+	attachment.CFrame = holder.CFrame:ToObjectSpace(cframe * CFrame.new(light.at[1] * scale, light.at[2] * scale, light.at[3] * scale))
 	attachment.Parent = holder
 	local point = Instance.new("PointLight")
 	point.Color = Color3.fromHex(light.color)
@@ -944,6 +947,17 @@ local function hasCampDeck(gen: Types.WorldGen): boolean
 	return false
 end
 
+-- Stands a home stand's set piece (data/WorldKit) on its plain block, which turns invisible and keeps the name and place the client asks for.
+local function dressHomeStand(world: Instance, name: string, prop: string, floorTop: number)
+	local block = world:FindFirstChild(name)
+	local recipe = WorldKit.Recipes[prop]
+	if block and block:IsA("BasePart") and recipe then
+		block.Transparency = 1
+		block.CanCollide = false
+		buildRecipe(prop, recipe, CFrame.new(block.Position.X, floorTop, block.Position.Z) * block.CFrame.Rotation, 1, world)
+	end
+end
+
 -- A generated world: the ground, the camp, the props, then the shrine and the landmarks on the ground under them.
 local function buildGenerated(gen: Types.WorldGen, world: Instance, landmarks: Instance)
 	local floorTop = Layout.FloorThickness / 2
@@ -957,6 +971,9 @@ local function buildGenerated(gen: Types.WorldGen, world: Instance, landmarks: I
 	if not Place.IsHome() then
 		buildShrine(floorTop + surfaceLift(shrineFlat()), landmarks)
 		placeLandmarks(floorTop, landmarks)
+	else
+		dressHomeStand(world, "Kiosk", HomeLayout.KioskProp, floorTop)
+		dressHomeStand(world, "Mailbox", HomeLayout.MailboxProp, floorTop)
 	end
 	for _, model in ipairs(landmarks:GetChildren()) do
 		if model:IsA("Model") then

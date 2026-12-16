@@ -93,6 +93,9 @@ return {
 	KioskColor = "FFC83D",
 	MailboxSize = { x = 1, y = 3, z = 1 },
 	MailboxColor = "68C9FE",
+	-- the set pieces that stand where those blocks are (data/WorldKit recipes; the block turns invisible and keeps its place and name)
+	KioskProp = "HavenKiosk",
+	MailboxProp = "HavenMailbox",
 	KioskInteractDistance = 10,
 	MailboxInteractDistance = 10,
 }

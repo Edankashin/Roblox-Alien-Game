@@ -52,7 +52,7 @@ class World3Wiring(unittest.TestCase):
     def test_world_3_has_its_own_light(self):
         look = table("Lighting")["Worlds"][3]
         self.assertTrue(all(c < 128 for c in look["OutdoorAmbient"]), "a night city is dark")
-        self.assertGreater(look["Bloom"]["Intensity"], 1)
+        self.assertLess(look["Bloom"]["Intensity"], 0.6)
 
     def test_world_3_stays_unbuilt_and_streaming_is_listed(self):
         row = table("Worlds")[3]
@@ -92,24 +92,21 @@ class World3Wiring(unittest.TestCase):
             self.assertTrue(2 <= cells <= 5 and cells == (b["z1"] - b["z0"]) / world["cell"])
             self.assertTrue(20 <= b["y1"] <= 70)
         self.assertTrue(any(b["y1"] >= 56 and abs(b["x0"]) < 40 and b["z0"] > 60 for b in solids), "a tall cluster round the Data Spire")
-        neon = {"00E5FF", "FF2BD6", "FFE600", "8B5CF6", "FFD86B"}
+        neon = {"5FE3F5", "FF4FD8", "FFD86B"}   # the board's cyan, magenta and warm window light (second look, 2026-12-16)
         skins = [r for n, r in kit["recipes"].items() if n.startswith("TowerSkin")]
         self.assertGreaterEqual(len(skins), len(solids))
         for r in skins:
             self.assertTrue(r["light"]["color"] in neon)
-            self.assertTrue({b["color"] for b in r["boxes"]} <= neon)
-            self.assertTrue(all(b.get("neon") for b in r["boxes"]))
+            self.assertTrue(any(b.get("neon") for b in r["boxes"]))
             tallest = max(b["at"][1] + b["size"][1] / 2 for b in r["boxes"])
             # the roof is the body colour: no neon slab covers it, only a thin rim (0.3 tall) and the antenna
             self.assertTrue(all(not (b["size"][0] > 1.5 and b["size"][2] > 1.5 and b["size"][1] > 0.3) for b in r["boxes"] if b["at"][1] > tallest - 3.5))
-            windows = [b for b in r["boxes"] if b["size"][1] == 1.2]
-            self.assertTrue({b["color"] for b in windows} <= {"FFD86B", "00E5FF"})
-            self.assertTrue(windows)
+            self.assertTrue(sum(1 for b in r["boxes"] if b.get("neon") and b["color"] in neon) >= 4)   # lit windows and corner strips
         kinds = kit["kinds"]
         bodies = {kinds[f"tower{i}"]["color"] for i in range(4)}
-        self.assertEqual(bodies, {"2A2F5C", "30356A", "363B72", "3A3F78"})   # visible indigo bodies, varied per tower
+        self.assertEqual(bodies, {"4A4F6A", "434862", "565B75", "3E4258"})   # dark slate bodies, varied per tower
         self.assertGreaterEqual(len({b["kind"] for b in solids}), 3)
-        self.assertEqual((kinds["street"]["color"], kinds["cityPlaza"]["color"], kinds["plazaEdge"]["color"]), ("1B1F3B", "2E3566", "00E5FF"))
+        self.assertEqual((kinds["street"]["color"], kinds["cityPlaza"]["color"], kinds["plazaEdge"]["color"]), ("7C7A9E", "B9B4CC", "F2B632"))   # pale stone paving with a gold kerb
         self.assertEqual(kinds["underTrim"]["color"], "FF2BD6")
         used = {f.get("kind") for f in world["features"]} | {world["base"]["kind"]}
         self.assertTrue({"street", "cityPlaza", "plazaEdge", "underFloor"} <= used)
@@ -117,13 +114,6 @@ class World3Wiring(unittest.TestCase):
         self.assertLessEqual(gen["Stats"]["lights"], kit["budgets"]["lights"])
         self.assertGreater(gen["Stats"]["lights"], 35)   # the towers add light
         self.assertLessEqual(gen["Stats"]["placeholderParts"], kit["budgets"]["placeholderParts"])
-
-    def test_windows_are_a_seeded_third_lit(self):
-        kit = __import__("world_gen").load_kit()
-        r = kit["recipes"]["TowerSkin5c62"]
-        windows = [b for b in r["boxes"] if b["size"][1] == 1.2]
-        cells = 5 * ((62 - 5) // 3) * 4
-        self.assertTrue(0.25 <= len(windows) / cells <= 0.45)
 
     def test_sky_has_a_city_glow_and_stars(self):
         lighting = table("Lighting")

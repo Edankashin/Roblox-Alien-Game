@@ -146,7 +146,7 @@ class Worlds(unittest.TestCase):
             for name, x, y, z, yaw, scale in world.props:
                 self.assertIn(name, world.kit["recipes"])
                 self.assertTrue(-200 < x < 200 and -200 < z < 200)
-                self.assertTrue(0.5 <= scale <= 1.5)
+                self.assertTrue(0.5 <= scale <= (3 if name.startswith("Sky") else 2))
 
     def test_the_camp_is_a_deck_with_a_kerb_and_keeps_its_gameplay_clear(self):
         """The camp deck (Services/Meadow draws no round pad over it) is CampPadThickness at the origin and off the grid (walk 0), so
@@ -306,8 +306,8 @@ class FrostbyteCliffs(unittest.TestCase):
 
     def test_crystals_arch_vents_and_pines(self):
         world = gen(2)[0]
-        crystals = [p for p in world.props if p[0] in ("CrystalCluster", "CrystalClusterS")]
-        self.assertTrue(12 <= len(crystals) <= 18)
+        crystals = [p for p in world.props if p[0] in ("CrystalCluster", "CrystalClusterS", "CrystalBig", "CrystalBigCyan")]
+        self.assertTrue(24 <= len(crystals) <= 60)
         self.assertTrue(sum(1 for p in crystals if -152 < p[1] < -104 and 98 < p[3] < 114) >= 7)      # rim and ledges
         self.assertTrue(any(p[1] > 20 and p[3] < -60 for p in crystals))      # the lake
         self.assertTrue(any(-100 < p[1] < -70 and -100 < p[3] < -70 for p in crystals))      # the cave mouth
@@ -351,7 +351,7 @@ class NeonNexusPilot(unittest.TestCase):
         for name, x, y, z, yaw, scale in world.props:
             self.assertIn(name, world.kit["recipes"])
             self.assertTrue(-half < x < half and -half < z < half)
-            self.assertTrue(0.5 <= scale <= 1.5)
+            self.assertTrue(0.5 <= scale <= (3 if name.startswith("Sky") else 2))
         loose = {"ServerTower", "CityBlock", "NeonConduit", "GardenPod", "HoloPlant", "RooftopLedge", "HoverStop", "DataSpire", "PowerNode", "HoverRail", "HoverPylon", "LiftPad"}
         self.assertTrue(loose <= {p[0] for p in world.props})
         for p in world.props:

@@ -138,12 +138,18 @@ def ship():
         L += [box([2.4, 1.5, 8.3], [-7 + 3.9 * k, 8.4, 0], "1E5C78"), box([1.8, 0.5, 8.5], [-7 + 3.9 * k, 8.6, 0], CYAN, neon=True)]
     for x in (-10.5, -3.5, 9.5):
         L.append(box([0.8, 6.4, 11.5], [x, 4.1, 0], YEL if x != -3.5 else HULL2, "Metal"))
-    L += [box([7.5, 5, 0.8], [3, 3.6, 5.8], DARK, "Metal"), box([6.1, 4, 0.5], [3, 3.6, 6.2], "1F93AE", neon=True), box([7.9, 0.6, 1.4], [3, 6.3, 6], YEL, "Metal"),
-          box([5, 1.2, 9], [-13, 0.9, 7.5], HULL2, "Metal", collide=True), box([3.2, 0.7, 5], [-14, 1.3, 13], YEL, "Metal", collide=True)]
+    for k, (x, y, w, h) in enumerate(((-12, 5.6, 2.6, 1.6), (-9, 2.6, 2.2, 1.4), (-5.6, 5.4, 2.4, 1.2), (8, 5.8, 2, 1.6), (11.6, 3, 3, 1.4), (13, 5.8, 1.6, 1.2))):
+        L.append(box([w, h, 0.3], [x, y, 5.55], (HULL2, "D8D3C4", YEL)[k % 3], "Metal"))   # plates patched in other tones
+    L += [box([5, 1.2, 8], [-13, 0.9, 8], HULL2, "Metal", collide=True), box([3.2, 0.7, 4.4], [-14, 1.3, 13], YEL, "Metal", collide=True)]
     out = turn(L, roll=17.0, at=(0, 2.4, 0))
-    out += [box([8, 0.6, 6], [4, 3.0, 9.8], HULL2, "Metal", collide=True), box([8, 0.6, 5], [4, 1.8, 13], HULL, "Metal", collide=True), box([8.6, 0.6, 4], [4, 0.6, 15.8], HULL2, "Metal", collide=True)]
+    # the open hatch, upright in the flank, and the ramp that comes out of it onto the grass
+    out += [box([10, 8.4, 3], [-2, 4.6, 5.4], HULL2, "Metal", collide=True), box([8.4, 7, 0.6], [-2, 4.2, 6.9], DARK, "Metal"), box([7, 5.8, 0.4], [-2, 3.9, 7.2], "1A7F9C", neon=True),
+            box([10.6, 1, 3.8], [-2, 9, 5.6], YEL, "Metal"), box([1.2, 7.6, 3.6], [-6.8, 4.6, 5.8], YEL, "Metal", collide=True), box([1.2, 7.6, 3.6], [2.8, 4.6, 5.8], YEL, "Metal", collide=True)]
+    for k in range(4):
+        out.append(box([7.4 + 0.5 * k, 0.9 + (3 - k) * 0.55, 2.2], [-2, (0.9 + (3 - k) * 0.55) / 2, 8.2 + 2.2 * k], (HULL, HULL2)[k % 2], "Metal", collide=True))
+        out.append(box([0.3, 0.2, 2.2], [-5.2 - 0.25 * k, 1.0 + (3 - k) * 0.55, 8.2 + 2.2 * k], CYAN, neon=True))
     for x, y, z, w, h, d, c in ((-9, 9.0, 1, 8, 1.2, 8, G2), (-11, 9.8, -1, 4, 0.9, 4, G3), (7, 15.0, -2, 7, 1.0, 6, G2), (8, 15.8, -1.5, 3.5, 0.8, 3, G4), (-16, 5.6, 4, 5, 1, 5, G3),
-                                (-4, 0.5, -9, 10, 1.6, 4, "7A4A38"), (12, 1.0, -7, 8, 2.4, 5, "7A4A38"), (-18, 0.6, -5, 6, 2, 8, G1)):
+                                (-12, 0.9, -8, 12, 2.4, 6, "7A4A38"), (-13, 2.2, -8, 9, 0.6, 4.6, G2), (10, 1.1, -4, 9, 2.6, 8, "7A4A38"), (10.5, 2.5, -4, 6.6, 0.6, 6, G3), (-18, 0.6, -5, 6, 2, 8, G1)):
         out.append(box([w, h, d], [x, y, z], c))
     for x, y, z, ln in ((-12, 9, 6.3, 5), (-7, 9.6, 6.5, 4), (6, 14.6, 5.9, 4.4), (10, 14.8, 5.6, 6), (-9, 9, -6.6, 5), (9, 14.6, -6, 5)):
         out += vine(x, y, z, ln)
@@ -216,7 +222,7 @@ RECIPES = {
     "CliffVine": {"boxes": cliff_vine()},
     "CampBanner": {"boxes": banner()},
     "CampAwning": {"boxes": awning(), "light": {"color": "FFC46B", "range": 18, "brightness": 1.1, "at": [0, 5.6, 0]}},
-    "CrashShip": {"boxes": ship(), "light": {"color": "5FE6F5", "range": 26, "brightness": 1.4, "at": [4, 6, 10]}},
+    "CrashShip": {"boxes": ship(), "light": {"color": "5FE6F5", "range": 26, "brightness": 1.4, "at": [-2, 5, 9.5]}},
     "RuinColumn": {"boxes": pillar(8)},
     "RuinColumnLow": {"boxes": pillar(4, 1)},
     "RuinArch": {"boxes": ruin_arch()},

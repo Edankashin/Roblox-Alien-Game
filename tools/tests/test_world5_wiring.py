@@ -75,8 +75,8 @@ class Pearlreef(unittest.TestCase):
         self.assertTrue(FAMILY <= set(recipes))
         used = {p[0] for p in world.props}
         self.assertTrue(FAMILY <= used, FAMILY - used)
-        coral = {"F06BA8", "B070E8", "F5B84A"}
-        self.assertEqual({recipes[n]["boxes"][1]["color"] for n in ("CoralFanPink", "CoralFanViolet", "CoralFanGold")}, coral)
+        coral = {"F06BB8", "B070E8", "FF8A3C"}
+        self.assertEqual({recipes[n]["boxes"][2]["color"] for n in ("CoralFanPink", "CoralFanViolet", "CoralFanGold")}, coral)
         self.assertTrue(recipes["GiantClam"]["light"] and any(b.get("neon") and b["color"] == "FFFFFF" for b in recipes["GiantClam"]["boxes"]))   # the pearl glows
         self.assertTrue(recipes["BubbleVent"]["light"])
         self.assertFalse(any(b.get("collide") for b in recipes["BubbleVent"]["boxes"]))
@@ -142,7 +142,7 @@ class Pearlreef(unittest.TestCase):
         self.assertTrue(all(amb[k] > 100 for k in (1, 2, 3)) and amb[1] < amb[3])
         self.assertGreater(look["SunRays"]["Intensity"], 0.2)          # light shafts
         self.assertEqual(look["Sky"]["StarCount"], 0)
-        self.assertGreater(look["Brightness"], 1.5)
+        self.assertGreater(look["Brightness"], 1)
 
     def test_mechanics_are_not_built(self):
         # no tides, current tunnels, bubble-vent boost or reel catch in this change: the data row only
@@ -154,9 +154,9 @@ class Pearlreef(unittest.TestCase):
     def test_second_look_beacon_rim_coral_and_haze(self):
         world, _, _, _, stats = gen()
         kit = world.kit
-        # the beacon is a pearl-shell lantern in the reef palette, not a dark neon post
-        beacon = [s for f in world.desc["features"] if f["type"] == "solid" and f.get("kind") == "shellViolet" for s in f["boxes"]]
-        self.assertTrue({"shellViolet", "shellPink", "templePearl", "pearlGlow", "lanternAqua"} <= {b["kind"] for b in beacon})
+        # the Tide Beacon: a dark rune-lit pillar like the board's
+        beacon = [s for f in world.desc["features"] if f["type"] == "solid" and f.get("kind") == "beaconDark" for s in f["boxes"]]
+        self.assertTrue({"beaconDark", "beaconRune"} <= {b["kind"] for b in beacon})
         self.assertNotIn("beaconGlow", kit["kinds"])
         self.assertTrue(kit["recipes"]["PearlLantern"]["light"]["range"] >= 40)
         self.assertTrue(any(p[0] == "PearlLantern" for p in world.props))
@@ -174,8 +174,8 @@ class Pearlreef(unittest.TestCase):
             self.assertIn("world: 5", (ROOT / f"docs/vault/07-alien-game/Props/{note}.md").read_text())
         self.assertLessEqual(stats["placeholderParts"], kit["budgets"]["placeholderParts"])
         look = table("Lighting")["Worlds"][5]
-        self.assertGreaterEqual(look["Atmosphere"]["Density"], 0.6)       # a near, thick haze
-        self.assertGreaterEqual(look["Atmosphere"]["Haze"], 4)
+        self.assertGreaterEqual(look["Atmosphere"]["Density"], 0.35)      # a soft water haze
+        self.assertGreaterEqual(look["Atmosphere"]["Haze"], 2)
 
     def test_world_5_recipes_live_in_their_own_module(self):
         kit = __import__("world_gen").load_kit()

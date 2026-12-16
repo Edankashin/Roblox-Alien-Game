@@ -89,6 +89,7 @@ local LightingDirector = require(script:WaitForChild("World"):WaitForChild("Ligh
 local LampDirector = require(script:WaitForChild("World"):WaitForChild("LampDirector"))
 local WeatherFx = require(script:WaitForChild("World"):WaitForChild("WeatherFx"))
 local WorldFx = require(script:WaitForChild("World"):WaitForChild("WorldFx"))
+local SkyDome = require(script:WaitForChild("World"):WaitForChild("SkyDome"))
 local ShortcutRenderer = require(script:WaitForChild("World"):WaitForChild("ShortcutRenderer"))
 local HoverTrainRenderer = require(script:WaitForChild("World"):WaitForChild("HoverTrainRenderer"))
 local CameraDirector = require(script:WaitForChild("World"):WaitForChild("CameraDirector"))
@@ -2110,6 +2111,7 @@ local function start(profile: Types.Profile)
 	WeatherFx.Start()
 	ShortcutRenderer.Start() -- the Power Node shortcuts as this player sees them (nothing in a world without any)
 	HoverTrainRenderer.Start() -- the hover train and its stop labels, where the world has a ring (nothing elsewhere)
+	SkyDome.Start() -- a world's own blocky sky (data/Skies); worlds without a row keep the engine's
 	WorldFx.Start() -- the generated world's ambient effects at their places (mist, sparkle, petals, butterflies, steam, aurora)
 
 	-- The first arrival in this place. A brand-new profile on the tutorial's world opens with the crash landing: the camera

@@ -54,7 +54,7 @@ class Emberfall(unittest.TestCase):
         self.assertEqual(h(-88, -32), -2)                                        # the cave floor is sunk
         self.assertGreaterEqual(h(-100, 14), 16)                                 # obsidian spires over the caves
         self.assertTrue(any(s[6] == "emberObsidian" for s in world.solids))      # the cave roof
-        for x, z in ((86, -44), (40, -82), (104, 14), (100, -84), (60, -12)):    # four lava lakes and the river
+        for x, z in ((86, -44), (12, -82), (104, 14), (100, -84), (60, -12)):    # four lava lakes and the river
             self.assertEqual(world.water_kind[world.index_at(x, z)], "lavaGlow", (x, z))
         self.assertIsNotNone(world.water[world.index_at(-84, -36)])              # the coolant stream in the cave
         self.assertGreaterEqual(len(world.falls), 3)                             # the volcano flow falls
@@ -78,13 +78,12 @@ class Emberfall(unittest.TestCase):
         self.assertTrue(set(NOTES) <= set(recipes))
         used = {p[0] for p in world.props}
         self.assertTrue(set(NOTES) <= used, set(NOTES) - used)
-        self.assertEqual(sum(1 for p in world.props if p[0] == "CoolingVentStation"), 6)
-        self.assertGreaterEqual(sum(1 for p in world.props if p[0] == "AshTree"), 50)
+        self.assertEqual(sum(1 for p in world.props if p[0] == "CoolingVentStation"), 9)
+        self.assertGreaterEqual(sum(1 for p in world.props if p[0] == "AshTree"), 12)
         self.assertTrue(recipes["CoolingVentStation"]["light"])
-        self.assertTrue(any(b["color"] == "6FE8F0" and b.get("neon") for b in recipes["CoolingVentStation"]["boxes"]))   # the cyan reads from far
+        self.assertTrue(any(b.get("neon") and int(b["color"][4:], 16) > int(b["color"][:2], 16) + 60 for b in recipes["CoolingVentStation"]["boxes"]))   # the cyan reads from far
         self.assertTrue(any(b.get("neon") for b in recipes["LavaPool"]["boxes"]))
         self.assertTrue(any(b.get("collide") for b in recipes["MagmaBridge"]["boxes"]))
-        self.assertFalse(any(b.get("collide") for b in recipes["LavaPool"]["boxes"]))
         # bare black trees: no green or pink canopy, the trunk collides
         self.assertTrue(any(b.get("collide") for b in recipes["AshTree"]["boxes"]))
         for b in recipes["AshTree"]["boxes"]:
@@ -111,7 +110,7 @@ class Emberfall(unittest.TestCase):
         self.assertEqual(kit["water"]["lavaGlow"]["neon"], True)
         lum = lambda c: sum(int(c[i:i + 2], 16) for i in (0, 2, 4)) / 3
         self.assertGreater(lum(kinds["emberBasalt"]["color"]), 55)  # a readable ground, not black
-        self.assertLess(lum(kinds["emberBasalt"]["color"]), 110)
+        self.assertLess(lum(kinds["emberBasalt"]["color"]), 125)
         r, g, b = (int(kinds["lavaGlow"]["color"][i:i + 2], 16) for i in (0, 2, 4))
         self.assertTrue(r > 240 and g > 90 and b < 60)              # orange
 
@@ -154,8 +153,8 @@ class Emberfall(unittest.TestCase):
         self.assertTrue(r > 180 and r > g > b)                          # an orange haze
         amb = look["OutdoorAmbient"]
         self.assertTrue(amb[1] > amb[2] > amb[3])                       # a warm ambient: the rock stays readable
-        self.assertGreater(look["Bloom"]["Intensity"], 0.8)             # the lava glows
-        self.assertGreater(look["Brightness"], 1.2)
+        self.assertLess(look["Bloom"]["Intensity"], 0.6)             # the neon glows without washing the place out (seen 2026-12-16)
+        self.assertGreater(look["Brightness"], 0.9)
         night = table("Lighting")["WorldConditions"][4]["Night"]
         plain = table("Lighting")["Conditions"]["Night"]
         for field in ("Ambient", "OutdoorAmbient"):

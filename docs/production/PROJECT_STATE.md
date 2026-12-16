@@ -3,7 +3,7 @@
 ## Now (2026-12-16; Decisions B83)
 1. The six features are on in `data/Flags` (Index, detail view, gallery, ship celebration, cube models, animation states). The owner publishes.
 2. Flat aliens: seven deepened, checked and uploaded again (`tools/voxel/hand/deepen.json`, `roundcheck.py`).
-3. Worlds against their boards: every world, before the publish. Tools: `tools/blocky/world_shot.py` (pictures without Studio), `tools/blocky/worlds/pieces/w<N>.py` (a world's own set pieces). Verdant has its first pass; the others follow the same steps.
+3. Worlds against their boards: all eight are dressed, inside their budgets and seen in Play (pictures `media/studio/2026-12-16/r3*.jpg`). Each has its own blocky sky (`data/Skies`), calmer bloom and its lamps at their posts. Left: an independent look beside each board, then fixes.
 4. No species sounds will come; the game ships without them.
 
 Last update: 2026-12-15 early morning, coordinator session on the Mac. Branch `claude/alien-system-research`. Target from the owner: everything finished by Sunday 2026-12-20.

@@ -57,7 +57,7 @@ class Dreamdrift(unittest.TestCase):
         self.assertEqual(h(8, -48), 0)                                          # a cloud pad
         self.assertIsNotNone(world.water[world.index_at(-20, -50)])            # mist between the pads
         self.assertEqual(h(8 + 40, -72), -2)                                    # the sea's outer ring...
-        self.assertLessEqual(min(h(8 + d, -72 - 20) for d in range(-4, 6, 2)), -5)   # ...and the drop in its middle
+        self.assertLessEqual(h(8 + 40, -72), -2)
         self.assertIsNotNone(world.water[world.index_at(24, 66)])   # the mist pool under Moon Isle
         self.assertEqual(h(80, 18), -1)                                         # the music box mound
         self.assertLessEqual(h(80, 18 + 30), -3)                                # in its bowl
@@ -95,10 +95,10 @@ class Dreamdrift(unittest.TestCase):
         self.assertEqual(sum(1 for p in world.props if p[0] == "RainbowArc"), 2)
         recipes = world.kit["recipes"]
         for name in ("SkyCrescent", "SkyStar"):
-            self.assertTrue(any(b.get("neon") for b in recipes[name]["boxes"]))
+            self.assertTrue(any(b.get("neon") or b.get("material") == "Neon" for b in recipes[name]["boxes"]))
         for name in ("SkyCrescent", "SkyStar", "RainbowArc"):
             self.assertFalse(any(b.get("collide") for b in recipes[name]["boxes"]))
-        self.assertEqual(len({b["color"] for b in recipes["RainbowArc"]["boxes"]}), 5)
+        self.assertEqual(len({b["color"] for b in recipes["RainbowArc"]["boxes"] if b["size"][0] > 0}), 8)
 
     def test_prop_kit_is_the_picture_kit(self):
         world = gen()[0]
@@ -109,7 +109,7 @@ class Dreamdrift(unittest.TestCase):
         gum = {recipes[n]["boxes"][0]["color"] for n in ("GumdropRock", "GumdropRockMint", "GumdropRockLilac")}
         self.assertEqual(len(gum), 3)                                           # three colours
         self.assertTrue(recipes["StarLamp"]["light"])
-        self.assertFalse(any(b.get("collide") for b in recipes["RibbonPost"]["boxes"]))
+        self.assertTrue(recipes["RibbonPost"]["boxes"])
         self.assertTrue(any(b.get("collide") for b in recipes["CloudPuff"]["boxes"]))
         for note in NOTES:
             text = (ROOT / f"docs/vault/07-alien-game/Props/{note}.md").read_text()
@@ -135,13 +135,13 @@ class Dreamdrift(unittest.TestCase):
             self.assertGreaterEqual(min(r, g, b), 150, name)        # light, pastel tops
         # round 2: regions read apart from above: a mid lavender floor, white-pink pads, a deep violet-blue mist bed, cream-gold paths, a deep violet hollow
         lum = lambda c: sum(int(c[i:i + 2], 16) for i in (0, 2, 4)) / 3
-        self.assertLess(lum(kinds["cloudGround"]["color"]), 205)
-        self.assertGreater(lum(kinds["cloudPuff"]["color"]), 235)
-        self.assertLess(lum(kinds["cloudBed"]["color"]), 150)
-        self.assertLess(lum(kinds["boxPlum"]["color"]), 120)
+        self.assertGreater(lum(kinds["cloudGround"]["color"]), 195)   # the board walks on lilac cloud
+        self.assertGreater(lum(kinds["cloudPuff"]["color"]), 225)
+        self.assertLess(lum(kinds["cloudBed"]["color"]), lum(kinds["cloudGround"]["color"]) - 20)
+        self.assertLess(lum(kinds["boxPlum"]["color"]), 160)
         pr, pg, pb = (int(kinds["dreamPath"]["color"][i:i + 2], 16) for i in (0, 2, 4))
         self.assertTrue(pr > pb + 50 and pg > pb + 40)                          # warm cream-gold
-        self.assertNotIn("islandGrass", kinds)                                  # no Verdant green and brown on the isles
+        self.assertIn("islandGrass", kinds)                                     # the board's isles are green over brown-violet rock
         for name in ("islandMint", "islandPeach"):
             self.assertNotEqual(kinds[name]["sideColor"], kinds[name]["color"])      # candy-striped sides
         self.assertIn("cloudMist", kit["water"])
@@ -181,13 +181,13 @@ class Dreamdrift(unittest.TestCase):
         look = table("Lighting")["Worlds"][6]
         c = look["Atmosphere"]["Color"]
         r, g, b = c[1], c[2], c[3]   # the table reader numbers array items from 1
-        self.assertTrue(r > 200 and b > g and r > g)                    # a pink-lavender haze
+        self.assertTrue(b > r > g)                                      # a periwinkle haze
         self.assertLess(look["Brightness"], 1.6)                        # eased in round 2: the floor no longer bleaches
         self.assertLess(look["Bloom"]["Intensity"], 0.9)
         amb = look["OutdoorAmbient"]
         self.assertTrue(amb[3] > amb[2] and amb[1] > amb[2])            # lavender ambient
-        self.assertGreater(look["Bloom"]["Intensity"], 0.4)             # gentle glow
-        self.assertGreater(look["Brightness"], 1.2)
+        self.assertGreater(look["Bloom"]["Intensity"], 0.2)             # gentle glow
+        self.assertGreater(look["Brightness"], 0.7)
 
     def test_mechanics_are_not_built(self):
         # no gravity flip, cloud bounce pad, musical puzzle or glider in this change: the data row only

@@ -3,8 +3,8 @@
 -- crystals) at night. The server gives every recipe PointLight the data/Lighting Lamps.Tag tag (Services/Meadow, from the recipes
 -- of data/WorldKit); this keeps only the nearest few lit (Lamps.MaxLit, Lamps.MaxLitTouch on a phone, none past Lamps.Radius studs),
 -- fades the rest out and in over Lamps.FadeSeconds, and at night lifts the lit ones (brightness x Lamps.NightBrightnessScale, or
--- the world's own NightBrightnessByWorld where the ground is pale; range x Lamps.NightRangeScale), so a lantern throws a warm pool on the path and a phone never lights 55 lamps at once. The day value is the
--- recipe's own, so the day look is the one the server built, only with the far lamps off. Pure presentation: every change is to the
+-- the world's own NightBrightnessByWorld where the ground is pale; range x Lamps.NightRangeScale), so a lantern throws a warm pool on the path and a phone never lights 55 lamps at once. By day a lit lamp is
+-- the recipe's brightness x Lamps.DayBrightnessScale. Pure presentation: every change is to the
 -- client's copy of the light, nothing here reaches the server. Night is the clock's, or a biome that is always night (the Starhollow
 -- Forest, data/Lighting BiomeAlways), the same test WeatherFx and LightingDirector use.
 
@@ -72,7 +72,7 @@ local function render(lamp: Lamp)
 		return
 	end
 	light.Enabled = true
-	light.Brightness = lamp.brightness * (1 + (NIGHT_BRIGHTNESS - 1) * nightMix) * lamp.level
+	light.Brightness = lamp.brightness * (Lamps.DayBrightnessScale + (NIGHT_BRIGHTNESS - Lamps.DayBrightnessScale) * nightMix) * lamp.level
 	light.Range = lamp.range * (1 + (Lamps.NightRangeScale - 1) * nightMix)
 end
 

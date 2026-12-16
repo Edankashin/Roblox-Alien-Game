@@ -43,7 +43,7 @@ return {
 	FloorColor = "1B1F3B", -- the street colour (data/WorldKit street)
 	CampPadRadius = 12,
 	CampPadThickness = 0.4,
-	CampPadColor = "FFF4DC",
+	CampPadColor = "A9A4C4",
 	SpawnPadSize = 6,
 	SpawnPadThickness = 0.2,
 	SpawnPadColor = "FFC83D",

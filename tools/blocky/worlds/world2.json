@@ -6,22 +6,82 @@
   "cell": 2,
   "chunk": 50,
   "edgeIgnore": 6,
-  "shrine": [0, 155],
-  "landmarks": [["GeyserVent", 130, 120], ["IceCaveMouth", -82, -75], ["GeyserFieldEdge", 100, 100], ["IceCaveInside", -125, -110]],
-  "keepClear": [[0, 0, 38], [0, 155, 17], [130, 120, 16], [-82, -75, 14]],
-  "base": {"kind": "snow"},
+  "shrine": [
+    0,
+    155
+  ],
+  "landmarks": [
+    [
+      "GeyserVent",
+      130,
+      120
+    ],
+    [
+      "IceCaveMouth",
+      -82,
+      -75
+    ],
+    [
+      "GeyserFieldEdge",
+      100,
+      100
+    ],
+    [
+      "IceCaveInside",
+      -125,
+      -110
+    ]
+  ],
+  "keepClear": [
+    [
+      0,
+      0,
+      38
+    ],
+    [
+      0,
+      155,
+      17
+    ],
+    [
+      130,
+      120,
+      16
+    ],
+    [
+      -82,
+      -75,
+      14
+    ],
+    [
+      -26,
+      -54,
+      16
+    ],
+    [
+      6,
+      -60,
+      14
+    ],
+    [
+      -50,
+      -68,
+      8
+    ]
+  ],
+  "base": {
+    "kind": "snow"
+  },
   "features": [
     {"type": "base", "height": 1.0, "amp": 1.3, "scale": 100, "octaves": 2},
-    {"type": "edge", "width": 30, "height": 12, "kind": "snow", "kindFrom": 2, "terrace": 4},
+    {"type": "edge", "width": 34, "height": 26, "kind": "iceCliff", "kindFrom": 0.2, "terrace": 6, "lump": 26},
     {"type": "bumps", "shape": {"type": "rect", "x0": -170, "z0": -170, "x1": 170, "z1": 170}, "count": 22, "r": [4, 8], "h": [1, 2], "seed": 3, "kind": "snowB"},
-
     {"type": "plateau", "shape": {"type": "ellipse", "x": 10, "z": 184, "rx": 150, "rz": 16, "wobble": 3}, "h": 12, "kind": "snow", "ledges": [[3, 8], [3, 4]], "ledgeKind": "snow"},
     {"type": "hill", "shape": {"type": "circle", "x": 30, "z": 184, "r": 14}, "h": 4, "profile": "dome", "terrace": 2},
     {"type": "plateau", "shape": {"type": "ellipse", "x": -140, "z": 70, "rx": 50, "rz": 62, "wobble": 5}, "h": 10, "kind": "snow", "ledges": [[5, 7], [5, 4]], "ledgeKind": "snow"},
     {"type": "carve", "shape": {"type": "rect", "x0": -152, "z0": 67, "x1": -94, "z1": 73}, "h": 9, "kind": "ice"},
     {"type": "carve", "shape": {"type": "circle", "x": -152, "z": 70, "r": 6}, "h": 9, "kind": "frozen"},
     {"type": "carve", "shape": {"type": "rect", "x0": -92, "z0": 63, "x1": -76, "z1": 77}, "h": 0, "kind": "packed"},
-
     {"type": "plateau", "shape": {"type": "rect", "x0": -150, "z0": 106, "x1": -143, "z1": 126}, "h": 31, "kind": "crystalCliff", "lock": true},
     {"type": "plateau", "shape": {"type": "rect", "x0": -143, "z0": 101, "x1": -137, "z1": 126}, "h": 34, "kind": "crystalCliff", "lock": true},
     {"type": "plateau", "shape": {"type": "rect", "x0": -137, "z0": 103, "x1": -131, "z1": 126}, "h": 35, "kind": "crystalCliff", "lock": true},
@@ -38,8 +98,6 @@
     {"type": "river", "pts": [[-126, 128], [-126, 100], [-126, 96]], "levels": [34.75, 9.75], "width": 6, "depth": 1, "bank": 1.5, "kind": "frozen", "bankKind": "crystalCliff", "waterKind": "iceFall"},
     {"type": "carve", "shape": {"type": "circle", "x": -126, "z": 91, "r": 7}, "h": 9, "kind": "frozen", "dry": true},
     {"type": "paint", "shape": {"type": "circle", "x": -126, "z": 91, "r": 5}, "kind": "cracked", "on": ["frozen"], "noise": 0.5, "noiseScale": 6},
-
-
     {"type": "flat", "shape": {"type": "circle", "x": 130, "z": 120, "r": 60}, "h": -1, "blend": 10, "kind": "geo"},
     {"type": "bumps", "shape": {"type": "circle", "x": 130, "z": 120, "r": 56}, "count": 10, "r": [5, 9], "h": [1, 2], "seed": 9, "kind": "geoDark"},
     {"type": "paint", "shape": {"type": "circle", "x": 130, "z": 120, "r": 68}, "kind": "geo", "on": ["snow", "snowB"], "noise": 0.45, "noiseScale": 14},
@@ -47,11 +105,24 @@
     {"type": "basin", "shape": {"type": "circle", "x": 108, "z": 142, "r": 4.5}, "bed": -2, "water": -1.25, "waterKind": "warm", "kind": "rock", "shore": 1.5, "shoreKind": "rock", "shoreH": -1},
     {"type": "basin", "shape": {"type": "circle", "x": 152, "z": 98, "r": 5}, "bed": -2, "water": -1.25, "waterKind": "warm", "kind": "rock", "shore": 1.5, "shoreKind": "rock", "shoreH": -1},
     {"type": "basin", "shape": {"type": "circle", "x": 150, "z": 146, "r": 3.5}, "bed": -2, "water": -1.25, "waterKind": "warm", "kind": "rock", "shore": 1.5, "shoreKind": "rock", "shoreH": -1},
-
     {"type": "flat", "shape": {"type": "circle", "x": -130, "z": -120, "r": 49}, "h": 0, "kind": "ice"},
     {"type": "bumps", "shape": {"type": "circle", "x": -130, "z": -120, "r": 44}, "count": 8, "r": [4, 8], "h": [1, 2], "seed": 23, "kind": "packed"},
     {"type": "ring", "x": -130, "z": -120, "r": 62, "thick": 13, "h": 16, "kind": "packed", "gaps": [[33, 53]], "wobble": 3, "jag": 1},
-
+    {"type": "plateau", "shape": {"type": "rect", "x0": -62, "z0": -90, "x1": 24, "z1": -76, "wobble": 2}, "h": 8, "kind": "snowShelf", "ledges": [[4, 4]], "ledgeKind": "snowShelf"},
+    {"type": "plateau", "shape": {"type": "rect", "x0": -62, "z0": -118, "x1": 24, "z1": -90, "wobble": 2}, "h": 26, "kind": "iceCliff", "ledges": [[4, 20], [4, 14]], "ledgeKind": "iceCliff"},
+    {"type": "plateau", "shape": {"type": "rect", "x0": -64, "z0": -120, "x1": -57, "z1": -96, "wobble": 2}, "h": 34, "kind": "iceCliff"},
+    {"type": "plateau", "shape": {"type": "rect", "x0": 12, "z0": -120, "x1": 24, "z1": -98, "wobble": 2}, "h": 32, "kind": "iceCliff"},
+    {"type": "plateau", "shape": {"type": "rect", "x0": -30, "z0": -120, "x1": -14, "z1": -106, "wobble": 2}, "h": 31, "kind": "iceCliff"},
+    {"type": "river", "pts": [[6, -108], [6, -90], [6, -76], [6, -66]], "levels": [25.75, 7.75, -0.25], "width": 10, "depth": 1, "bank": 2, "kind": "frozen", "bankKind": "iceCliff", "waterKind": "iceFall"},
+    {"type": "river", "pts": [[-50, -110], [-50, -90], [-50, -78], [-50, -72]], "levels": [25.75, 7.75, -0.25], "width": 6, "depth": 1, "bank": 2, "kind": "frozen", "bankKind": "iceCliff", "waterKind": "iceFall"},
+    {"type": "basin", "shape": {"type": "circle", "x": 6, "z": -60, "r": 10, "wobble": 1.5}, "bed": -1, "water": -0.25, "waterKind": "openIce", "kind": "frozen", "shore": 3, "shoreKind": "packed", "shoreH": 0},
+    {"type": "basin", "shape": {"type": "circle", "x": -50, "z": -68, "r": 5, "wobble": 1}, "bed": -1, "water": -0.25, "waterKind": "openIce", "kind": "frozen", "shore": 3, "shoreKind": "packed", "shoreH": 0},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": 96, "z": -30, "rx": 22, "rz": 12, "rot": 20, "wobble": 4}, "h": 10, "kind": "snowShelf", "ledges": [[5, 6], [5, 3]], "ledgeKind": "snowShelf"},
+    {"type": "plateau", "shape": {"type": "circle", "x": -100, "z": -14, "r": 16, "wobble": 4}, "h": 12, "kind": "snowShelf", "ledges": [[5, 8], [5, 4]], "ledgeKind": "snowShelf"},
+    {"type": "plateau", "shape": {"type": "circle", "x": -70, "z": 112, "r": 13, "wobble": 4}, "h": 10, "kind": "snowShelf", "ledges": [[5, 5]], "ledgeKind": "snowShelf"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": 70, "z": 20, "rx": 16, "rz": 10, "rot": 0, "wobble": 3}, "h": 8, "kind": "snowShelf", "ledges": [[4, 4]], "ledgeKind": "snowShelf"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": 152, "z": 10, "rx": 14, "rz": 22, "rot": 0, "wobble": 4}, "h": 12, "kind": "snowShelf", "ledges": [[5, 8], [5, 4]], "ledgeKind": "snowShelf"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": -150, "z": 20, "rx": 14, "rz": 12, "rot": 0, "wobble": 3}, "h": 10, "kind": "snowShelf", "ledges": [[5, 5]], "ledgeKind": "snowShelf"},
     {"type": "basin", "shape": {"type": "ellipse", "x": 70, "z": -85, "rx": 46, "rz": 30, "rot": -10, "wobble": 3}, "bed": -1, "water": null, "kind": "frozen", "shore": 3, "shoreKind": "packed", "shoreH": 0},
     {"type": "paint", "shape": {"type": "ellipse", "x": 70, "z": -85, "rx": 44, "rz": 28, "rot": -10}, "kind": "cracked", "on": ["frozen"], "noise": 0.58, "noiseScale": 9},
     {"type": "plateau", "shape": {"type": "circle", "x": 44, "z": -82, "r": 3}, "h": 0, "kind": "ice", "lock": true},
@@ -64,7 +135,6 @@
     {"type": "basin", "shape": {"type": "circle", "x": 86, "z": -94, "r": 4}, "bed": -3, "water": -1.25, "waterKind": "openIce", "kind": "rock"},
     {"type": "basin", "shape": {"type": "circle", "x": 50, "z": -74, "r": 3}, "bed": -3, "water": -1.25, "waterKind": "openIce", "kind": "rock"},
     {"type": "flat", "shape": {"type": "circle", "x": 64, "z": -98, "r": 5}, "h": 0, "kind": "snow"},
-
     {"type": "basin", "shape": {"type": "circle", "x": -46, "z": 30, "r": 8, "wobble": 1}, "bed": -1, "water": -0.25, "waterKind": "warm", "kind": "rock", "shore": 3, "shoreKind": "rock", "shoreH": 0},
     {"type": "flat", "shape": {"type": "circle", "x": 0, "z": 155, "r": 14}, "h": 1, "blend": 8, "kind": "snow"},
     {"type": "flat", "shape": {"type": "circle", "x": 0, "z": 0, "r": 34}, "h": 0, "blend": 16, "kind": "snow"},
@@ -72,7 +142,6 @@
     {"type": "paint", "shape": {"type": "rect", "x0": 14, "z0": 0, "x1": 24, "z1": 12}, "kind": "trail"},
     {"type": "paint", "shape": {"type": "rect", "x0": -24, "z0": 0, "x1": -14, "z1": 12}, "kind": "trail"},
     {"type": "paint", "shape": {"type": "rect", "x0": -8, "z0": -32, "x1": 8, "z1": -16}, "kind": "packed"},
-
     {"type": "path", "pts": [[0, 14], [0, 60], [-4, 100], [0, 140]], "width": 6, "kind": "trail"},
     {"type": "path", "pts": [[14, 10], [45, 40], [80, 72], [104, 96]], "width": 6, "kind": "trail"},
     {"type": "path", "pts": [[-12, -10], [-40, -35], [-70, -62], [-89, -82], [-108, -100]], "width": 6, "kind": "trail"},
@@ -83,59 +152,57 @@
     {"type": "path", "pts": [[8, 160], [24, 164], [38, 172], [26, 179], [30, 186]], "width": 5, "kind": "trail"},
     {"type": "path", "pts": [[-108, -100], [-128, -122], [-150, -142], [-160, -150]], "width": 6, "kind": "packed"},
     {"type": "path", "pts": [[-100, 96], [-100, 134], [-120, 134], [-120, 118]], "width": 4, "slope": 0.5, "cut": 0.0, "kind": "trail"},
-
     {"type": "under", "shape": {"type": "circle", "x": -97, "z": 70, "r": 5.5}, "floor": 0, "ceiling": 6, "kind": "ice", "roofKind": "packed"},
     {"type": "under", "shape": {"type": "circle", "x": -165, "z": -155, "r": 7}, "floor": 0, "ceiling": 7, "kind": "ice", "roofKind": "ice"},
     {"type": "roof", "shape": {"type": "circle", "x": -130, "z": -120, "r": 51}, "y0": 14, "y1": 16, "kind": "ice", "holes": [[-118, -108, 6], [-150, -96, 5], [-106, -140, 5], [-140, -132, 4]]},
-    {"type": "solid", "kind": "ice", "boxes": [
-      {"x0": -92, "z0": 66, "x1": -89.5, "z1": 74, "y0": 0, "y1": 9.5, "walk": false},
-      {"x0": -93, "z0": 67, "x1": -91, "z1": 73, "y0": 9, "y1": 10, "walk": false},
-      {"x0": 24, "z0": 180, "x1": 36, "z1": 192, "y0": 0, "y1": 0.5, "onGround": true, "kind": "wood", "blocks": false}
-    ]},
-
-    {"type": "prop", "items": [
-      ["HeaterLamp", -36, 26, 0, 1.0], ["FrozenLog", -40, 20, 10], ["FrozenLog", -54, 22, 160], ["IceLantern", -54, 38, 0], ["IceLantern", -38, 38, 0],
-      ["SnowPine", -60, 30, 0, 1.2], ["SnowPineB", -58, 42, 40], ["SnowPine", -32, 44, 80, 1.1],
-      ["IceLantern", 26, 184, 0], ["IceLantern", 34, 190, 0], ["Signpost", 22, 182, 30],
-      ["IceCrystalCluster", -99, 72, 0, 1.0], ["IceCrystalCluster", -96, 66, 120, 0.7],
-      ["IceCrystalCluster", -166, -158, 0, 1.3], ["IceCrystalCluster", -162, -152, 60, 1.0], ["IceCrystalCluster", -169, -152, 140, 0.9],
-      ["IceSpire", -160, -160, 0, 1.0], ["SnowPine", 62, -100, 0, 0.9], ["IceCrystalCluster", 67, -96, 30, 0.8],
-      ["Signpost", 22, 12, 315], ["Signpost", -16, -4, 135], ["Signpost", 12, -18, 220], ["Signpost", -104, -94, 225],
-      ["IceLantern", 5, 140, 0], ["IceLantern", -5, 140, 0], ["IceSpire", 12, 166, 0, 0.9], ["IceSpire", -13, 164, 0, 1.0]
-    ]},
-    {"type": "prop", "items": [["CrystalCluster", -139, 106, 20, 1.3], ["CrystalCluster", -118, 106, 200, 1.4], ["CrystalCluster", -133, 108, 70, 1.1], ["CrystalCluster", -107, 109, 140, 1.2], ["CrystalClusterS", -146, 112, 10, 1.0], ["CrystalClusterS", -112, 104, 90, 1.1], ["CrystalClusterS", -141, 104, 250, 0.9]]},
+    {"type": "solid", "kind": "ice", "boxes": [{"x0": -92, "z0": 66, "x1": -89.5, "z1": 74, "y0": 0, "y1": 9.5, "walk": false}, {"x0": -93, "z0": 67, "x1": -91, "z1": 73, "y0": 9, "y1": 10, "walk": false}, {"x0": 24, "z0": 180, "x1": 36, "z1": 192, "y0": 0, "y1": 0.5, "onGround": true, "kind": "wood", "blocks": false}]},
+    {"type": "prop", "items": [["HeaterStation", -36, 26, 0, 1.0], ["FrozenLog", -40, 20, 10], ["FrozenLog", -54, 22, 160], ["AmberLantern", -54, 38, 0], ["AmberLantern", -38, 38, 0], ["FrostPine", -60, 30, 0, 1.2], ["FrostPineB", -58, 42, 40], ["FrostPine", -32, 44, 80, 1.1], ["AmberLantern", 26, 184, 0], ["AmberLantern", 34, 190, 0], ["Signpost", 22, 182, 30], ["IceCrystalCluster", -99, 72, 0, 1.0], ["IceCrystalCluster", -96, 66, 120, 0.7], ["CrystalBigCyan", -166, -158, 0, 1.3], ["IceCrystalCluster", -162, -152, 60, 1.0], ["IceCrystalCluster", -169, -152, 140, 0.9], ["IceSpire", -160, -160, 0, 1.0], ["FrostPine", 62, -100, 0, 0.9], ["IceCrystalCluster", 67, -96, 30, 0.8], ["Signpost", 22, 12, 315], ["Signpost", -16, -4, 135], ["Signpost", 12, -18, 220], ["Signpost", -104, -94, 225], ["AmberLantern", 5, 140, 0], ["AmberLantern", -5, 140, 0], ["IceSpire", 12, 166, 0, 0.9], ["IceSpire", -13, 164, 0, 1.0]]},
+    {"type": "prop", "items": [["CrystalBig", -139, 106, 20, 1.3], ["CrystalBig", -118, 106, 200, 1.4], ["CrystalCluster", -133, 108, 70, 1.1], ["CrystalBig", -107, 109, 140, 1.2], ["CrystalClusterS", -146, 112, 10, 1.0], ["CrystalClusterS", -112, 104, 90, 1.1], ["CrystalClusterS", -141, 104, 250, 0.9]]},
     {"type": "prop", "items": [["CrystalClusterS", -145, 103, 30, 1.0], ["CrystalClusterS", -134, 101, 160, 1.1], ["CrystalClusterS", -107, 101, 300, 1.0], ["CrystalPine", -119, 100, 0, 0.8], ["CrystalPine", -146, 96, 40, 0.9]]},
     {"type": "prop", "items": [["CrystalCluster", 28, -88, 50, 1.2], ["CrystalClusterS", 108, -74, 120, 1.1], ["CrystalClusterS", -94, -78, 200, 1.1], ["CrystalClusterS", -80, -90, 20, 1.0], ["CrystalCluster", -85, -86, 90, 1.0]]},
     {"type": "prop", "items": [["IceArch", -89, -82, 227]]},
     {"type": "prop", "items": [["GeyserVent", 112, 112, 0, 1.0], ["GeyserVent", 148, 124, 30, 1.1], ["GeyserVent", 136, 98, 60, 1.0], ["GeyserVent", 118, 150, 15, 1.0], ["GeyserVent", 164, 140, 45, 0.9]]},
     {"type": "prop", "items": [["CrystalPine", -40, 90, 0, 1.1], ["CrystalPine", 40, 100, 40, 1.2], ["CrystalPine", 56, 20, 90, 1.0]]},
     {"type": "solid", "kind": "campDeck", "boxes": [{"x0": -12, "z0": -12, "x1": 12, "z1": 12, "y0": 0, "y1": 0.4, "kind": "campDeck", "walk": false}, {"x0": -14, "z0": 12, "x1": -7, "z1": 14, "y0": 0, "y1": 0.75, "kind": "rock", "walk": false}, {"x0": 7, "z0": 12, "x1": 14, "z1": 14, "y0": 0, "y1": 0.75, "kind": "rock", "walk": false}, {"x0": -14, "z0": -14, "x1": -7, "z1": -12, "y0": 0, "y1": 0.75, "kind": "rock", "walk": false}, {"x0": 7, "z0": -14, "x1": 14, "z1": -12, "y0": 0, "y1": 0.75, "kind": "rock", "walk": false}, {"x0": 12, "z0": -12, "x1": 14, "z1": -7, "y0": 0, "y1": 0.75, "kind": "rock", "walk": false}, {"x0": 12, "z0": 7, "x1": 14, "z1": 12, "y0": 0, "y1": 0.75, "kind": "rock", "walk": false}, {"x0": -14, "z0": -12, "x1": -12, "z1": -7, "y0": 0, "y1": 0.75, "kind": "rock", "walk": false}, {"x0": -14, "z0": 7, "x1": -12, "z1": 12, "y0": 0, "y1": 0.75, "kind": "rock", "walk": false}]},
-    {"type": "prop", "items": [["SightPost", 7, 17, 0], ["IceSignArmHigh", 7, 17, -82.25], ["IceSignArmMid", 7, 17, 58.3], ["IceSignArmLow", 7, 17, 134.05], ["IceLantern", 13, 13, 0], ["IceLantern", -13, 13, 0], ["IceLantern", 13, -13, 0], ["IceLantern", -13, -13, 0], ["IceLantern", 9, -33, 0], ["IceLantern", -9, -33, 0], ["HeaterLamp", 12, 26, 0, 1.0], ["FrozenLog", 12, 30, 0], ["FrozenLog", 16.5, 25.5, 90], ["FrozenLog", 7.5, 26.5, 90], ["CampCrate", -10, -21, 15], ["CampCrate", -10, -24, 0], ["CampCrate", -10.5, -27.5, 30], ["CampFlag", -11, -17, 0]]},
+    {"type": "prop", "items": [["SightPost", 7, 17, 0], ["IceSignArmHigh", 7, 17, -82.25], ["IceSignArmMid", 7, 17, 58.3], ["IceSignArmLow", 7, 17, 134.05], ["AmberLantern", 13, 13, 0], ["AmberLantern", -13, 13, 0], ["AmberLantern", 13, -13, 0], ["AmberLantern", -13, -13, 0], ["AmberLantern", 9, -33, 0], ["AmberLantern", -9, -33, 0], ["HeaterStation", 12, 26, 0, 1.0], ["FrozenLog", 12, 30, 0], ["FrozenLog", 16.5, 25.5, 90], ["FrozenLog", 7.5, 26.5, 90], ["CampCrate", -10, -21, 15], ["CampCrate", -10, -24, 0], ["CampCrate", -10.5, -27.5, 30], ["CampFlag", -11, -17, 0]]},
     {"type": "prop", "lift": 2, "items": [["CampCrate", -10, -21, 40, 0.8], ["CampCrate", -10, -24, 10, 0.8]]},
-    {"type": "along", "pts": [[0, 14], [0, 60], [-4, 100], [0, 140]], "every": 26, "start": 16, "offset": 4.5, "names": ["IceLantern"]},
-    {"type": "along", "pts": [[14, 10], [45, 40], [80, 72], [104, 96]], "every": 30, "start": 20, "offset": 4.5, "names": ["IceLantern"]},
-    {"type": "along", "pts": [[-12, -10], [-40, -35], [-70, -62], [-89, -82]], "every": 30, "start": 18, "offset": 4.5, "names": ["IceLantern"]},
-    {"type": "along", "pts": [[-20, 22], [-48, 42], [-72, 46], [-96, 49]], "every": 32, "start": 34, "offset": 4.5, "names": ["IceLantern"]},
-    {"type": "along", "pts": [[10, -14], [30, -40], [44, -56]], "every": 5, "start": 26, "offset": 3.8, "side": 1, "parallel": true, "names": ["Fence"]},
-
-    {"type": "scatter", "names": ["SnowPine", "SnowPineB", "CrystalPine", "CrystalPine"], "count": 120, "spacing": 9, "on": ["snow", "snowB"], "slope": 1, "seed": 4, "avoid": [[-130, -120, 64], [130, 120, 70], [70, -85, 52], [-46, 30, 12]], "scale": [0.9, 1.3]},
-    {"type": "scatter", "names": ["SnowBush"], "count": 40, "spacing": 8, "on": ["snow", "snowB"], "slope": 1, "seed": 5, "avoid": [[-130, -120, 64], [130, 120, 64]]},
-    {"type": "scatter", "names": ["IceRock", "IceRockB"], "count": 56, "spacing": 11, "on": ["snow", "snowB", "packed"], "slope": 1, "seed": 6, "avoid": [[-130, -120, 64]]},
+    {"type": "along", "pts": [[0, 14], [0, 60], [-4, 100], [0, 140]], "every": 39, "start": 16, "offset": 4.5, "names": ["AmberLantern"]},
+    {"type": "along", "pts": [[14, 10], [45, 40], [80, 72], [104, 96]], "every": 45, "start": 20, "offset": 4.5, "names": ["AmberLantern"]},
+    {"type": "along", "pts": [[-12, -10], [-40, -35], [-70, -62], [-89, -82]], "every": 45, "start": 18, "offset": 4.5, "names": ["AmberLantern"]},
+    {"type": "along", "pts": [[-20, 22], [-48, 42], [-72, 46], [-96, 49]], "every": 48, "start": 34, "offset": 4.5, "names": ["AmberLantern"]},
+    {"type": "along", "pts": [[10, -14], [30, -40], [44, -56]], "every": 5, "start": 26, "offset": 3.8, "side": 1, "parallel": true, "names": ["SnowFence"]},
+    {"type": "scatter", "names": ["FrostPine", "FrostPineB", "CrystalPine", "CrystalPine"], "count": 48, "spacing": 9, "on": ["snow", "snowB"], "slope": 1, "seed": 4, "avoid": [[-130, -120, 64], [130, 120, 70], [70, -85, 52], [-46, 30, 12], [6, -60, 40], [-26, -54, 20]], "scale": [0.8, 1.1]},
+    {"type": "scatter", "names": ["FrostBush"], "count": 28, "spacing": 8, "on": ["snow", "snowB"], "slope": 1, "seed": 5, "avoid": [[-130, -120, 64], [130, 120, 64]]},
+    {"type": "scatter", "names": ["LavenderRock", "LavenderRockB"], "count": 34, "spacing": 11, "on": ["snow", "snowB", "packed"], "slope": 1, "seed": 6, "avoid": [[-130, -120, 64]]},
     {"type": "scatter", "names": ["IceSpire"], "count": 6, "spacing": 14, "shape": {"type": "ellipse", "x": 70, "z": -85, "rx": 56, "rz": 40, "rot": -10}, "on": ["packed", "snow", "snowB"], "slope": 1, "seed": 7},
-    {"type": "scatter", "names": ["SnowDrift"], "count": 60, "spacing": 12, "on": ["snow", "snowB"], "slope": 1, "seed": 8, "avoid": [[130, 120, 64]]},
+    {"type": "scatter", "names": ["FrostDrift"], "count": 40, "spacing": 12, "on": ["snow", "snowB"], "slope": 1, "seed": 8, "avoid": [[130, 120, 64]]},
     {"type": "scatter", "names": ["FrozenLog"], "count": 10, "spacing": 30, "on": ["snow", "snowB"], "slope": 0, "seed": 10, "avoid": [[-130, -120, 64], [130, 120, 64]]},
     {"type": "scatter", "names": ["GeyserCone"], "count": 14, "spacing": 13, "shape": {"type": "circle", "x": 130, "z": 120, "r": 58}, "on": ["geo", "geoDark"], "slope": 1, "seed": 11, "avoid": [[130, 120, 16]]},
-    {"type": "scatter", "names": ["IceRockB", "IceRock"], "count": 8, "spacing": 14, "shape": {"type": "circle", "x": 130, "z": 120, "r": 58}, "on": ["geo", "geoDark"], "slope": 1, "seed": 12, "avoid": [[130, 120, 16]]},
-    {"type": "scatter", "names": ["IceRock", "IceRockB", "IceSpire"], "count": 18, "spacing": 10, "shape": {"type": "circle", "x": -130, "z": -120, "r": 47}, "on": ["ice", "packed"], "slope": 1, "seed": 13, "avoid": [[-165, -155, 10]]},
+    {"type": "scatter", "names": ["LavenderRockB", "LavenderRock"], "count": 8, "spacing": 14, "shape": {"type": "circle", "x": 130, "z": 120, "r": 58}, "on": ["geo", "geoDark"], "slope": 1, "seed": 12, "avoid": [[130, 120, 16]]},
+    {"type": "scatter", "names": ["LavenderRock", "LavenderRockB", "IceSpire"], "count": 18, "spacing": 10, "shape": {"type": "circle", "x": -130, "z": -120, "r": 47}, "on": ["ice", "packed"], "slope": 1, "seed": 13, "avoid": [[-165, -155, 10]]},
     {"type": "scatter", "names": ["IceCrystalCluster"], "count": 6, "spacing": 20, "shape": {"type": "circle", "x": -130, "z": -120, "r": 46}, "on": ["ice", "packed"], "slope": 1, "seed": 14, "avoid": [[-165, -155, 12]], "scale": [0.7, 1.0]},
-    {"type": "hang", "name": "Icicles", "shape": {"type": "rect", "x0": -190, "z0": -190, "x1": 190, "z1": 190}, "drop": 3, "count": 30, "spacing": 10, "seed": 15},
-
+    {"type": "hang", "name": "CliffIcicles", "shape": {"type": "rect", "x0": -190, "z0": -190, "x1": 190, "z1": 190}, "drop": 3, "count": 24, "spacing": 10, "seed": 15},
     {"type": "spot", "id": "AuroraRidge", "x": 30, "z": 186, "r": 4.5, "luck": 2},
     {"type": "spot", "id": "FrozenFallNook", "x": -97, "z": 70, "r": 3.5, "luck": 2.5},
     {"type": "spot", "id": "CrystalHall", "x": -165, "z": -155, "r": 4.5, "luck": 3},
     {"type": "spot", "id": "HotSpring", "x": -46, "z": 19, "r": 3, "luck": 1.75},
     {"type": "spot", "id": "LakeIsle", "x": 64, "z": -98, "r": 3.5, "luck": 2},
-
+    {"type": "prop", "items": [["SnowLodge", -26, -54, 0, 1.15], ["AmberLantern", -38, -38, 0], ["AmberLantern", -14, -38, 0], ["HeaterStation", -17, -37, 0], ["FrostBanner", -43, -46, 0, 0.6], ["FrostBanner", -9, -46, 0, 0.6], ["FrozenLog", -12, -58, 80], ["FrozenLog", -41, -60, 20], ["SnowFence", -34, -37, 0], ["SnowFence", -20, -37, 0], ["FrostPine", -43, -66, 0, 1.0], ["FrostPineB", -10, -68, 40, 0.9], ["CrystalBig", -44, -72, 20, 0.8], ["CrystalClusterS", -31, -37, 0, 1.0], ["CrystalClusterS", -22, -37, 60, 1.0]]},
+    {"type": "prop", "items": [["FrostBanner", 14, -38, 0, 0.6], ["FrostBanner", -14, -38, 0, 0.6]]},
+    {"type": "prop", "items": [["CrystalBig", -60, -100, 20, 1.5], ["CrystalBig", 17, -104, 40, 1.4], ["CrystalBig", -22, -112, 90, 1.7], ["CrystalBig", -36, -106, 200, 1.0], ["CrystalBig", -6, -104, 10, 1.1], ["CrystalBigCyan", -40, -88, 0, 1.3], ["CrystalBigCyan", -6, -88, 60, 1.2], ["CrystalBigCyan", -24, -88, 120, 1.0], ["CrystalBigCyan", 18, -94, 30, 1.3], ["CrystalBigCyan", -59, -114, 0, 1.2], ["CrystalClusterS", -30, -84, 0, 1.0], ["CrystalClusterS", -12, -84, 80, 1.0], ["CrystalClusterS", -56, -77, 200, 1.2], ["CrystalClusterS", 18, -78, 20, 1.1]]},
+    {"type": "prop", "items": [["IceFallColumns", -8, -79, 0, 1.2], ["IceFallColumns", 20, -79, 0, 1.1], ["IceFallColumns", -58, -79, 0, 1.0], ["IceFallColumns", -42, -79, 0, 0.8]]},
+    {"type": "prop", "items": [["FrostPine", -56, -84, 0, 1.0], ["FrostPineB", -60, -80, 40, 1.0], ["FrostPine", 22, -82, 90, 1.0], ["CrystalPine", -40, -100, 0, 1.1], ["CrystalPine", -24, -98, 0, 1.0], ["FrostPine", -2, -112, 0, 1.2], ["CrystalPine", -12, -112, 30, 1.0], ["FrostPineB", 2, -114, 0, 1.0], ["FrostPine", -44, -112, 0, 1.1]]},
+    {"type": "prop", "items": [["FrostBanner", -12, -50, 0, 0.7], ["FrostBanner", 24, -50, 0, 0.7], ["FrozenReeds", -8, -72, 0, 1.0], ["FrozenReeds", 18, -72, 30, 1.1], ["FrozenReeds", 6, -74, 80, 1.0], ["FrozenReeds", -56, -68, 0, 1.0], ["FrozenReeds", -44, -72, 40, 0.9], ["FrozenReeds", -6, -50, 0, 0.9]]},
+    {"type": "prop", "onSolid": 14.0, "items": [["WoodBridge", 6, -84, 0]]},
+    {"type": "prop", "onSolid": 26.0, "items": [["WoodBridge", -50, -100, 0]]},
+    {"type": "prop", "onSolid": 0.0, "items": [["WoodBridgeLong", 6, -60, 0]]},
+    {"type": "prop", "items": [["RidgeSpire", -34, 184, 0, 1.0], ["RidgeSpire", 74, 180, 90, 0.9], ["AuroraArc", -8, 188, 0, 1.0], ["CrystalBigCyan", 52, 186, 40, 1.2], ["CrystalBig", -62, 186, 100, 1.2], ["CrystalClusterS", 14, 186, 0, 1.0], ["FrostBanner", -13, 160, 180, 0.8], ["FrostBanner", 13, 160, 180, 0.8]]},
+    {"type": "prop", "items": [["CrystalBigCyan", 108, 126, 0, 1.0], ["CrystalClusterS", 150, 118, 0, 1.0], ["IceFallColumns", -104, -70, 140, 1.0], ["CrystalBig", -96, -88, 0, 1.2]]},
+    {"type": "hang", "name": "CliffIcicles", "shape": {"type": "rect", "x0": -66, "z0": -122, "x1": 28, "z1": -72}, "drop": 5, "count": 14, "spacing": 6, "seed": 21},
+    {"type": "scatter", "names": ["FrozenReeds"], "count": 16, "spacing": 9, "on": ["packed"], "slope": 1, "seed": 22, "scale": [0.9, 1.3]},
+    {"type": "scatter", "names": ["CrystalClusterS", "IceCrystalCluster"], "count": 14, "spacing": 20, "on": ["snow", "snowB", "packed"], "slope": 1, "seed": 23, "avoid": [[-130, -120, 64], [130, 120, 70]], "minFromAll": 4},
+    {"type": "scatter", "names": ["CrystalBigCyan"], "count": 4, "spacing": 50, "on": ["snow", "snowB", "packed"], "slope": 1, "seed": 24, "avoid": [[-130, -120, 64], [130, 120, 70], [0, 0, 60]], "minFromAll": 6},
+    {"type": "prop", "items": [["GeyserRing", 112, 112, 0, 1.0], ["GeyserRing", 148, 124, 30, 1.0], ["GeyserRing", 136, 98, 60, 1.0], ["GeyserRing", 118, 150, 15, 1.0], ["GeyserRing", 164, 140, 45, 0.9]]},
     {"type": "fx", "kind": "LakeMist", "x": 70, "z": -85, "lift": 0.5, "size": 60},
     {"type": "fx", "kind": "IceGlint", "x": 70, "z": -85, "lift": 0.3, "size": 50},
     {"type": "fx", "kind": "IceGlint", "x": -91, "z": 70, "lift": 4, "size": 10},

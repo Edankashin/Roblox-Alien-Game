@@ -1674,13 +1674,15 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "A capture from camp beside 01_Verdant.jpg shows cliffs and a waterfall framing the camp, the wreck as the landmark, large leaves and ruins close by; World 1 stays inside its part and light budgets.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-16 (B83): in scope before the publish. Missing on 2026-12-15: cliffs stand far off and only on one side; no large striped leaves, ruins, second fall or wooden bridge near camp; the camp deck is bare (no awning, banners); the wreck is small. Needs Studio open to judge."
+   "artifacts": [
+    "media/studio/2026-12-16/"
+   ],
+   "next_action": "2026-12-16: dressed, inside budget, seen in Play (media/studio/2026-12-16/r3*.jpg). Independent look beside the board, then fixes."
   },
   {
    "id": "T-WORLD-007",
@@ -1693,13 +1695,15 @@
    "depends_on": [
     "T-WORLD-006"
    ],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "A capture from camp beside 02_Frostbyte.jpg shows a lodge, cliffs on more than one side and lavender rock.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-16 (B83): in scope before the publish. Missing: camp lodge, wooden bridges, cliffs all round (one block today), lavender rock tile (a new tile is an upload: owner OK), and the violet evening look."
+   "artifacts": [
+    "media/studio/2026-12-16/"
+   ],
+   "next_action": "2026-12-16: dressed, inside budget, seen in Play (media/studio/2026-12-16/r3*.jpg). Independent look beside the board, then fixes."
   },
   {
    "id": "T-WORLD-008",
@@ -1712,13 +1716,15 @@
    "depends_on": [
     "T-WORLD-006"
    ],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Each has a capture beside its board and a list of gaps at zero or waived.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-16 (B83): in scope before the publish. Neon: violet dusk sky, ground tiles, garden pods and shopfronts near camp (with T-WORLD-001). Pearlreef: reads as a dry seabed, no water overhead, no camp building. Dreamdrift: round 2 never seen in Play."
+   "artifacts": [
+    "media/studio/2026-12-16/"
+   ],
+   "next_action": "2026-12-16: dressed, inside budget, seen in Play (media/studio/2026-12-16/r3*.jpg). Independent look beside the board, then fixes."
   },
   {
    "id": "T-WORLD-009",
@@ -1731,13 +1737,15 @@
    "depends_on": [
     "T-WORLD-006"
    ],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Each seen in Play once and compared with its board.",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-16 (B83): in scope before the publish. Emberfall and The Eclipse previews have never been seen in Play. Starhaven (world 0, live) was never re-dressed to its board: domes, cream stone, blossom trees, trophy plaza."
+   "artifacts": [
+    "media/studio/2026-12-16/"
+   ],
+   "next_action": "2026-12-16: dressed, inside budget, seen in Play (media/studio/2026-12-16/r3*.jpg). Independent look beside the board, then fixes."
   }
  ]
 }

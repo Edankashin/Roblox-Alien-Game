@@ -8,6 +8,8 @@
 -- and a gentle bob and slow spin, both local: the server never moves a node, so a local CFrame does
 -- not fight replication. Both pause while a node is unavailable. Nothing here decides anything; the
 -- Collect flow asks the server.
+-- What is seen is a small build of blocks (data/NodeLooks) that follows the server's part, which is hidden on this client only and stays
+-- the raycast target; a material with no look keeps the plain part.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -19,6 +21,8 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Place = require(Shared:WaitForChild("Place"))
 local PlateMath = require(Shared:WaitForChild("PlateMath"))
+local NodeLooks = require(Shared:WaitForChild("data"):WaitForChild("NodeLooks"))
+local KeyMaterials = require(Shared:WaitForChild("data"):WaitForChild("KeyMaterials"))
 local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
@@ -44,6 +48,8 @@ type Record = {
 	base: CFrame,
 	phase: number,
 	available: boolean,
+	blocks: { Part }, -- the look's blocks and where each stands from the node's centre; empty for a material with no look
+	offsets: { CFrame },
 	plate: BillboardGui,
 	hintLabel: TextLabel,
 	availableConn: RBXScriptConnection,
@@ -110,6 +116,49 @@ local function buildPlate(part: Part, materialId: string): (BillboardGui, TextLa
 	return plate, hint
 end
 
+local WHITE, BLACK = Theme.Hex("FFFFFF"), Theme.Hex("000000")
+
+-- The blocks of a material's look (data/NodeLooks), hidden until refresh shows them, and the server's part hidden on this client.
+local function buildLook(part: Part, materialId: string): ({ Part }, { CFrame })
+	local look = NodeLooks.ByMaterial[materialId]
+	local def = KeyMaterials[materialId]
+	if look == nil or def == nil then
+		return {}, {}
+	end
+	local hue = Theme.Hex(def.color)
+	local scale = part.Size.Y / 3 -- the looks are drawn for a 3-stud node
+	local blocks: { Part }, offsets: { CFrame } = {}, {}
+	for _, row in ipairs(look) do
+		local shade = row.shade or 1
+		local piece = Instance.new("Part")
+		piece.Name = "NodeBlock"
+		piece.Size = row.size * scale
+		piece.Color = if row.color then Theme.Hex(row.color)
+			elseif shade > 1 then hue:Lerp(WHITE, math.min(1, shade - 1))
+			else hue:Lerp(BLACK, 1 - shade)
+		piece.Material = if row.neon and def.glows then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		piece.Anchored = true
+		piece.CanCollide = false
+		piece.CanTouch = false
+		piece.CanQuery = false
+		piece.Transparency = 1
+		piece.Parent = part
+		table.insert(blocks, piece)
+		table.insert(offsets, CFrame.new(row.at * scale) * CFrame.Angles(0, math.rad(row.yaw or 0), 0) * CFrame.Angles(0, 0, math.rad(row.roll or 0)))
+	end
+	part.LocalTransparencyModifier = 1
+	return blocks, offsets
+end
+
+-- Stands a node at `at`: its part, and its look upright on the part's point (a cylinder node lies on its side, its look does not).
+local function stand(record: Record, at: CFrame, angle: number)
+	record.part.CFrame = at
+	local upright = CFrame.new(at.Position) * CFrame.Angles(0, angle, 0)
+	for index, piece in ipairs(record.blocks) do
+		piece.CFrame = upright * record.offsets[index]
+	end
+end
+
 local function readAvailable(part: Part): boolean
 	local value = part:GetAttribute("Available")
 	return if type(value) == "boolean" then value else true
@@ -129,10 +178,14 @@ local function refresh(record: Record)
 	record.plate.Enabled = available or waitingFor ~= ""
 	record.hintLabel.Visible = not available and waitingFor ~= ""
 	if waitingFor ~= "" then
-		record.hintLabel.Text = Strings.NODE_HIDDEN_HINT:format(Builder.text("CONDITION_" .. waitingFor))
+		record.hintLabel.Text = Strings.NODE_HIDDEN_HINT:format(Builder.text("COND_PHRASE_" .. waitingFor))
+	end
+	local transparency = if available then 0 elseif waitingFor ~= "" then Place.Layout().NodeWaitingTransparency else 1
+	for _, piece in ipairs(record.blocks) do
+		piece.Transparency = transparency
 	end
 	if not available then
-		record.part.CFrame = record.base -- park it so the respawn starts from rest
+		stand(record, record.base, record.phase) -- park it so the respawn starts from rest
 	end
 end
 
@@ -146,6 +199,7 @@ local function track(instance: Instance)
 		return
 	end
 	local plate, hint = buildPlate(instance, materialId)
+	local blocks, offsets = buildLook(instance, materialId)
 	local function onAttribute()
 		local current = records[instance]
 		if current then
@@ -159,6 +213,8 @@ local function track(instance: Instance)
 		base = instance.CFrame,
 		phase = rng:NextNumber(0, math.pi * 2),
 		available = true,
+		blocks = blocks,
+		offsets = offsets,
 		plate = plate,
 		hintLabel = hint,
 		availableConn = instance:GetAttributeChangedSignal("Available"):Connect(onAttribute),
@@ -180,6 +236,10 @@ local function untrack(instance: Instance)
 		if record.plate.Parent then
 			record.plate:Destroy()
 		end
+		for _, piece in ipairs(record.blocks) do
+			piece:Destroy()
+		end
+		instance.LocalTransparencyModifier = 0
 	end
 end
 
@@ -217,7 +277,7 @@ local function onRender(dt: number)
 		end
 		local dy = math.sin(now * omega + record.phase) * Config.WildBobStuds
 		local angle = (now * spin + record.phase) % (math.pi * 2)
-		part.CFrame = record.base * CFrame.Angles(0, angle, 0) + Vector3.new(0, dy, 0)
+		stand(record, record.base * CFrame.Angles(0, angle, 0) + Vector3.new(0, dy, 0), angle)
 	end
 end
 

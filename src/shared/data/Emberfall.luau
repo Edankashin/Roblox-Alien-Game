@@ -43,7 +43,7 @@ return {
 	FloorColor = "5C4448", -- the ground colour (data/WorldKit emberBasalt)
 	CampPadRadius = 12,
 	CampPadThickness = 0.4,
-	CampPadColor = "46343A",
+	CampPadColor = "B98E62",
 	SpawnPadSize = 6,
 	SpawnPadThickness = 0.2,
 	SpawnPadColor = "FFC83D",

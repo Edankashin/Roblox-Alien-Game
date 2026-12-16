@@ -65,6 +65,22 @@ local Worlds: { [number]: Look } = {
 	-- edge reads, saturation lifted so the greens and the petals pop, a little bloom on the lanterns and the water, gentle sun rays.
 	-- 2026-12-03 (B64): eased so the ground lands on the Verdant concept picture's rich emerald: at Brightness 2.3 and
 	-- Saturation 0.26 a 4E9E3C grass tile rendered near-neon and a muted slate rock royal blue (seen in Play).
+	-- (World 1 is below.) Starhaven, the home planet (board 00_Starhaven.jpg, 2026-12-16): a soft lilac evening sky with a pink horizon over
+	-- warm sunlit cream stone: lilac air, a warm sun on the tops, the saturation of Verdant so the blossom and the grass stay clean.
+	[0] = {
+		Brightness = 1.45,
+		Ambient = { 92, 80, 100 },
+		OutdoorAmbient = { 132, 120, 140 },
+		ColorShift_Top = { 40, 26, 10 },
+		EnvironmentDiffuseScale = 0.6,
+		EnvironmentSpecularScale = 0.6,
+		ShadowSoftness = 0.4,
+		Atmosphere = { Density = 0.3, Offset = 0.15, Color = { 214, 186, 246 }, Decay = { 250, 178, 214 }, Glare = 0.2, Haze = 1.8 },
+		Bloom = { Intensity = 0.65, Size = 28, Threshold = 1.3 },
+		ColorCorrection = { Contrast = 0.06, Saturation = 0.1, TintColor = { 255, 246, 240 } },
+		SunRays = { Intensity = 0.12, Spread = 0.5 },
+		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 14, StarCount = 3000 },
+	},
 	[1] = {
 		Brightness = 1.7,
 		EnvironmentDiffuseScale = 0.6,
@@ -90,7 +106,7 @@ local Worlds: { [number]: Look } = {
 		EnvironmentSpecularScale = 1,
 		ShadowSoftness = 0.4,
 		Atmosphere = { Density = 0.38, Offset = 0.1, Color = { 70, 44, 130 }, Decay = { 150, 54, 180 }, Glare = 0, Haze = 2.4 },
-		Bloom = { Intensity = 1.2, Size = 34, Threshold = 0.9 },
+		Bloom = { Intensity = 0.35, Size = 14, Threshold = 1.7 },
 		ColorCorrection = { Contrast = 0.12, Saturation = 0.25, TintColor = { 220, 226, 255 } },
 		SunRays = { Intensity = 0, Spread = 0.4 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 8, StarCount = 2500 },
@@ -98,19 +114,19 @@ local Worlds: { [number]: Look } = {
 	-- Pearlreef, the living ocean (preview, 2026-12-03): bright turquoise underwater daylight, as the concept picture 05_Pearlreef.jpg.
 	-- There is no water volume and no ceiling part (the look data cannot place one), so the feeling is built from the light alone:
 	-- a thick near haze (Density 0.7, Offset 0, Haze 4.5) in turquoise 2FB8CC that also fills the sky, a deep-blue Decay 1670B8 so the
-	-- far reef sinks into blue-green, aqua ambient so shadows stay turquoise, a green-aqua ColorShift_Top and an aqua TintColor as a
+	-- far reef sinks into blue-green, aqua ambient so shadows stay turquoise, a green-aqua ColorShift_Top and a faint aqua TintColor (eased 2026-12-16: the strong one turned the gold and the pink coral green) as a
 	-- soft caustic-like wash, wide strong sun rays for the light shafts, bloom up for the pearl and coral tips, saturation up for the candy colours, no stars.
 	[5] = {
-		Brightness = 2.0,
-		Ambient = { 60, 140, 160 },
-		OutdoorAmbient = { 110, 190, 206 },
-		ColorShift_Top = { 30, 130, 120 },
+		Brightness = 1.1,
+		Ambient = { 70, 96, 130 },
+		OutdoorAmbient = { 112, 134, 170 },
+		ColorShift_Top = { 10, 40, 50 },
 		ExposureCompensation = -0.1,
 		EnvironmentSpecularScale = 0.8,
 		ShadowSoftness = 0.6,
-		Atmosphere = { Density = 0.7, Offset = 0, Color = { 47, 184, 204 }, Decay = { 22, 112, 184 }, Glare = 0.1, Haze = 4.5 },
-		Bloom = { Intensity = 0.95, Size = 30, Threshold = 1.1 },
-		ColorCorrection = { Contrast = 0.1, Saturation = 0.24, TintColor = { 180, 244, 240 } },
+		Atmosphere = { Density = 0.42, Offset = 0.1, Color = { 70, 178, 220 }, Decay = { 30, 120, 200 }, Glare = 0.1, Haze = 2.4 },
+		Bloom = { Intensity = 0.45, Size = 18, Threshold = 1.5 },
+		ColorCorrection = { Contrast = 0.08, Saturation = 0.1, TintColor = { 240, 252, 255 } },
 		SunRays = { Intensity = 0.35, Spread = 1 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 10, StarCount = 0 },
 	},
@@ -121,16 +137,16 @@ local Worlds: { [number]: Look } = {
 	-- ColorShift_Top, the exposure eased, a lighter pink TintColor and saturation up (0.22) so the ground colours of the regions hold
 	-- apart, faint rays and a thin scatter of stars. Day and night: the plain Night condition merges over it.
 	[6] = {
-		Brightness = 1.35,
-		Ambient = { 140, 110, 170 },
-		OutdoorAmbient = { 170, 140, 200 },
-		ColorShift_Top = { 60, 30, 70 },
+		Brightness = 0.85,
+		Ambient = { 100, 94, 150 },
+		OutdoorAmbient = { 134, 124, 178 },
+		ColorShift_Top = { 14, 4, 22 },
 		ExposureCompensation = -0.2,
 		EnvironmentSpecularScale = 0.7,
 		ShadowSoftness = 0.55,
-		Atmosphere = { Density = 0.3, Offset = 0.15, Color = { 246, 196, 232 }, Decay = { 150, 110, 210 }, Glare = 0.2, Haze = 1.6 },
-		Bloom = { Intensity = 0.6, Size = 30, Threshold = 1.25 },
-		ColorCorrection = { Contrast = 0.1, Saturation = 0.22, TintColor = { 250, 238, 250 } },
+		Atmosphere = { Density = 0.26, Offset = 0.15, Color = { 196, 182, 246 }, Decay = { 150, 120, 220 }, Glare = 0.2, Haze = 1.6 },
+		Bloom = { Intensity = 0.3, Size = 12, Threshold = 1.9 },
+		ColorCorrection = { Contrast = 0.06, Saturation = 0.08, TintColor = { 248, 244, 255 } },
 		SunRays = { Intensity = 0.1, Spread = 0.6 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 12, StarCount = 3000 },
 	},
@@ -140,16 +156,16 @@ local Worlds: { [number]: Look } = {
 	-- ColorShift_Top lights the tops, bloom up (Intensity 1.1, Threshold 0.9) so the lava, the lanterns and the crater glow, a warm
 	-- TintColor and saturation up so the orange stays clean against the dark rock, a red-orange sun glare and a thin scatter of stars.
 	[4] = {
-		Brightness = 1.5,
+		Brightness = 1.05,
 		Ambient = { 120, 70, 60 },
 		OutdoorAmbient = { 170, 110, 90 },
 		ColorShift_Top = { 90, 40, 10 },
 		ExposureCompensation = -0.1,
 		EnvironmentSpecularScale = 0.8,
 		ShadowSoftness = 0.45,
-		Atmosphere = { Density = 0.42, Offset = 0.12, Color = { 214, 98, 52 }, Decay = { 110, 40, 40 }, Glare = 0.3, Haze = 2.8 },
-		Bloom = { Intensity = 1.1, Size = 36, Threshold = 0.9 },
-		ColorCorrection = { Contrast = 0.12, Saturation = 0.2, TintColor = { 255, 228, 214 } },
+		Atmosphere = { Density = 0.32, Offset = 0.15, Color = { 214, 120, 92 }, Decay = { 120, 56, 84 }, Glare = 0.2, Haze = 2 },
+		Bloom = { Intensity = 0.45, Size = 18, Threshold = 1.5 },
+		ColorCorrection = { Contrast = 0.08, Saturation = 0.08, TintColor = { 255, 242, 234 } },
 		SunRays = { Intensity = 0.2, Spread = 0.6 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 14, StarCount = 800 },
 	},
@@ -166,7 +182,7 @@ local Worlds: { [number]: Look } = {
 		EnvironmentSpecularScale = 1,
 		ShadowSoftness = 0.4,
 		Atmosphere = { Density = 0.35, Offset = 0.1, Color = { 60, 34, 110 }, Decay = { 170, 70, 200 }, Glare = 0, Haze = 2.2 },
-		Bloom = { Intensity = 1.3, Size = 36, Threshold = 0.85 },
+		Bloom = { Intensity = 0.4, Size = 16, Threshold = 1.6 },
 		ColorCorrection = { Contrast = 0.12, Saturation = 0.25, TintColor = { 232, 220, 255 } },
 		SunRays = { Intensity = 0, Spread = 0.4 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 8, StarCount = 5000 },
@@ -175,15 +191,15 @@ local Worlds: { [number]: Look } = {
 	-- light on the tops, the exposure eased a touch so the snow never clips white, bloom a little stronger so snow and ice glow
 	-- softly, saturation kept above zero so the pines, the heater's orange and the aliens hold their colour.
 	[2] = {
-		Brightness = 2.4,
-		OutdoorAmbient = { 158, 172, 198 },
+		Brightness = 1.15,
+		OutdoorAmbient = { 134, 144, 190 },
 		ColorShift_Top = { 10, 20, 34 },
 		ExposureCompensation = -0.1,
 		EnvironmentSpecularScale = 0.9,
 		ShadowSoftness = 0.3,
 		Atmosphere = { Density = 0.32, Offset = 0.25, Color = { 221, 232, 242 }, Decay = { 120, 168, 214 }, Glare = 0.15, Haze = 1.4 },
-		Bloom = { Intensity = 0.75, Size = 28, Threshold = 1.3 },
-		ColorCorrection = { Contrast = 0.13, Saturation = 0.12, TintColor = { 238, 246, 255 } },
+		Bloom = { Intensity = 0.35, Size = 16, Threshold = 1.7 },
+		ColorCorrection = { Contrast = 0.08, Saturation = 0.08, TintColor = { 246, 248, 255 } },
 		SunRays = { Intensity = 0.08, Spread = 0.4 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 11, StarCount = 4500 },
 	},
@@ -255,8 +271,8 @@ local WorldConditions: { [number]: ConditionLooks } = {
 			OutdoorAmbient = { 96, 134, 166 },
 			ColorShift_Top = { 30, 92, 78 },
 			Atmosphere = { Density = 0.3, Offset = 0.3, Color = { 84, 138, 158 }, Decay = { 44, 84, 134 }, Glare = 0, Haze = 1.2 },
-			Bloom = { Intensity = 1, Size = 32, Threshold = 1.1 },
-			ColorCorrection = { Saturation = 0.2, TintColor = { 224, 242, 255 } },
+			Bloom = { Intensity = 0.4, Size = 16, Threshold = 1.6 },
+			ColorCorrection = { Saturation = 0.08, TintColor = { 236, 244, 255 } },
 		},
 	},
 	-- Neon Nexus is always night (data/Worlds fixedClock = 0), so this row is its look: a deep blue-violet ambient bright enough that
@@ -266,14 +282,15 @@ local WorldConditions: { [number]: ConditionLooks } = {
 	[3] = {
 		Night = {
 			Brightness = 2,
-			Ambient = { 96, 84, 168 },
-			OutdoorAmbient = { 128, 112, 208 },
+			Ambient = { 112, 100, 150 },
+			OutdoorAmbient = { 156, 142, 200 },
 			ColorShift_Top = { 84, 48, 150 },
 			ExposureCompensation = 0.3,
 			-- the city glow: a dark violet fog over a magenta-violet horizon (Decay) instead of a pure black sky; the stars stay above it
 			Atmosphere = { Density = 0.38, Offset = 0.1, Color = { 70, 44, 130 }, Decay = { 150, 54, 180 }, Glare = 0, Haze = 2.4 },
-			Bloom = { Intensity = 1.1, Size = 34, Threshold = 0.95 },
-			ColorCorrection = { Saturation = 0.3, TintColor = { 226, 218, 255 } },
+			-- 2026-12-16: 1.1 at 0.95 drowned the billboards, the whale and the pods in white; only the strips glow now, and the colours are the board's own
+			Bloom = { Intensity = 0.35, Size = 14, Threshold = 1.7 },
+			ColorCorrection = { Contrast = 0.04, Saturation = 0.04, TintColor = { 250, 244, 255 } },
 		},
 	},
 	-- Emberfall's night keeps the warm glow: a dusky red-brown ambient (never darker than the plain Night row in any channel) so the
@@ -284,7 +301,7 @@ local WorldConditions: { [number]: ConditionLooks } = {
 			OutdoorAmbient = { 132, 98, 132 },
 			ColorShift_Top = { 70, 30, 20 },
 			Atmosphere = { Density = 0.38, Offset = 0.1, Color = { 120, 54, 54 }, Decay = { 90, 36, 70 }, Glare = 0, Haze = 2 },
-			Bloom = { Intensity = 1.2, Size = 34, Threshold = 0.9 },
+			Bloom = { Intensity = 0.5, Size = 18, Threshold = 1.4 },
 			ColorCorrection = { Saturation = 0.2, TintColor = { 255, 226, 226 } },
 		},
 	},
@@ -294,13 +311,13 @@ local WorldConditions: { [number]: ConditionLooks } = {
 	[7] = {
 		Night = {
 			Brightness = 2,
-			Ambient = { 88, 72, 150 },
-			OutdoorAmbient = { 120, 100, 196 },
+			Ambient = { 104, 90, 146 },
+			OutdoorAmbient = { 150, 134, 196 },
 			ColorShift_Top = { 80, 44, 140 },
 			ExposureCompensation = 0.25,
 			Atmosphere = { Density = 0.34, Offset = 0.1, Color = { 64, 40, 120 }, Decay = { 160, 64, 190 }, Glare = 0, Haze = 2.2 },
-			Bloom = { Intensity = 1.3, Size = 36, Threshold = 0.9 },
-			ColorCorrection = { Saturation = 0.3, TintColor = { 230, 220, 255 } },
+			Bloom = { Intensity = 0.4, Size = 16, Threshold = 1.6 },
+			ColorCorrection = { Saturation = 0.08, TintColor = { 246, 240, 255 } },
 		},
 	},
 	[1] = {
@@ -360,10 +377,11 @@ local Lamps = {
 	CheckSeconds = 0.5, -- how often the nearest are re-picked
 	FadeSeconds = 0.6, -- a lamp fades in or out over this when the pick changes
 	NightBrightnessScale = 1.9, -- brightness multiplier at night (eased in with the lighting tween)
+	DayBrightnessScale = 0.45, -- by day a lamp only warms its own post (at 1 the pools bleached pale paving, seen 2026-12-16)
 	NightRangeScale = 1.25, -- range multiplier at night
 	-- A world whose ground is pale takes its own night brightness multiplier instead. World 2: at 1.9 the ice lanterns' pools clipped
 	-- the snow to flat white on any quality level that draws them (seen at level 21, 2026-12-15); at 0.7 the snow keeps its cells.
-	NightBrightnessByWorld = { [2] = 0.7 } :: { [number]: number },
+	NightBrightnessByWorld = { [0] = 1.2, [2] = 1, [3] = 0.5, [5] = 0.8, [6] = 0.7, [7] = 0.45 } :: { [number]: number },
 }
 
 return {

@@ -57,7 +57,7 @@ class Soup:
             t = None if not tiles else tiles[0] if k == 3 else tiles[1]
             col = colour if colours is None or k == 3 else colours
             if t in BORROW:
-                t, col = BORROW[t][0], np.minimum(1, col / lin(BORROW[t][1]))
+                t, col = BORROW[t][0], col / lin(BORROW[t][1])
             elif t:
                 col = np.ones(3)
             key = (t, glow, round(alpha, 2))

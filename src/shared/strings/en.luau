@@ -311,7 +311,7 @@ return {
 	TOAST_EARN_FASTER = "Earn faster", -- the chip on that toast (data/Shop EarnFaster): opens the Shop's Boosts shelf at Scrap Magnet
 	TOAST_NO_MATERIAL = "Find %s in the %s",
 	TOAST_NODE_EMPTY = "Nothing here yet",
-	NODE_HIDDEN_HINT = "Only at %s", -- shown on a node's plate while its condition is not met
+	NODE_HIDDEN_HINT = "Only %s", -- shown on a node's plate while its condition is not met
 	CONDITION_Night = "night",
 	CONDITION_Rain = "rain",
 	CONDITION_Blizzard = "blizzard",
