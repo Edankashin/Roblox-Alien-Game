@@ -271,29 +271,37 @@ def plume():
 
 
 def volcano_far():
-    """The skyline volcano: a stepped cone about 90 studs wide and 60 high in dark slate, lava cracks glowing down every face, a yellow crater and a lit rim."""
+    """The Caldera: a round cone about 104 studs wide and 60 high (each tier is three crossed slabs, so it never reads as a pyramid), slopes that
+    steepen toward a wide open crater, five lava rivers that fan out down the camp side (+Z), a lava fountain and a bank of red-lit smoke."""
     out, y = [], 0.0
-    tiers = [(90, 6), (80, 6), (70, 5), (60, 5), (52, 5), (44, 5), (36, 5), (28, 5), (22, 5), (16, 4), (12, 4), (10, 4)]
+    tiers = [(104, 4), (92, 4), (81, 4), (71, 4), (63, 4), (56, 5), (49, 5), (43, 5), (38, 5), (33, 5), (29, 5), (26, 5), (24, 5)]
+    rivers = ((-0.40, OR2), (-0.21, OR), (-0.02, YEL), (0.18, OR), (0.37, OR2))
     for k, (w, h) in enumerate(tiers):
-        out.append(box([w, h, w * 0.9], [0, y + h / 2, 0], (P3, P4, P2)[k % 3], "Slate"))
-        out.append(box([w + 1.2, 0.8, w * 0.9 + 1.2], [0, y + h - 0.4, 0], (P2, P3)[k % 2], "Slate"))
+        c = (P3, "43364F", P4)[k % 3]
+        for j, (fx, fz) in enumerate(((1.0, 0.5), (0.8, 0.8), (0.5, 1.0))):
+            out.append(box([w * fx, h + 0.02 * j, w * fz], [0, y + h / 2, 0], c, "Slate"))
+        nxt = tiers[k + 1][0] if k + 1 < len(tiers) else w
+        for r, (f, col) in enumerate(rivers):
+            if k < (3, 1, 0, 1, 2)[r]:   # the outer rivers die out before the foot
+                continue
+            f += (0.018, -0.018, 0.0)[(k + r) % 3]
+            depth = lambda ww: ww * (0.5 if abs(f) < 0.25 else 0.4 if abs(f) < 0.4 else 0.25)
+            rw = 2.6 + 0.035 * (w - 24) + (1.2 if r == 2 else 0)
+            out.append(box([rw, h + 0.4, 0.8], [f * w, y + h / 2, depth(w) + 0.3], col, neon=True))
+            if k + 1 < len(tiers) and (k + r) % 2 == 0:   # it runs over the tread to the next step now and then
+                run = depth(w) - depth(nxt)
+                out.append(box([rw, 0.5, run + 0.6], [f * w, y + h + 0.1, depth(w) - run / 2], OR2, neon=True))
         y += h
-    for x0, k0 in ((-14, 3), (-4, 1), (6, 2), (16, 4), (0, 6)):   # cracks run down the front (-Z) face in a zig-zag
-        yy, xx = 56.0, x0 * 0.2
-        for j in range(8):
-            w = 2.6 + 0.3 * j  # rivers, not cracks: the board's volcano runs with lava
-            ym, cum, wt = yy - 2.6, 0.0, tiers[-1][0]
-            for tw, th in tiers:
-                cum += th
-                if ym < cum:
-                    wt = tw
-                    break
-            half = wt * 0.9 / 2
-            out.append(box([w, 5.2, 0.6], [xx, yy - 2.6, half + 0.5], OR if (j + k0) % 3 else OR2, neon=True))
-            yy -= 5.2
-            xx += (1.6 if (j + k0) % 2 else -1.6) * (0.4 + 0.15 * j)
-    out += [box([9, 1.2, 8], [0, 57.4, 0], OR2, neon=True), box([6, 1.4, 5], [0, 58.0, 0], YEL, neon=True), box([1.6, 6, 1.6], [0, 61, 0], OR, neon=True), box([1.2, 1.2, 1.2], [-2.5, 66, 0], YEL, neon=True),
-            box([1.2, 1.2, 1.2], [2.5, 64, 0.5], OR, neon=True)]
+    # the crater: a broken rim round a lit pool
+    for x, z, w, h, d in ((-10, 0, 4, 4, 10), (10, 1, 4, 3, 9), (-6, -9, 8, 5, 4), (5, -9, 9, 3.5, 4), (-7.5, 8, 5, 2.4, 4), (8, 8, 4, 2, 4)):
+        out.append(box([w, h, d], [x, y + h / 2, z], P4, "Slate"))
+    out += [box([16, 1.0, 16], [0, y + 0.5, 0], OR2, neon=True), box([11, 1.2, 11], [0, y + 1.0, 0], YEL, neon=True), box([4.5, 7, 4.5], [0, y + 4.5, 0], OR, neon=True), box([2.6, 6, 2.6], [0.4, y + 10, 0], YEL, neon=True)]
+    for x, yy, z, w, c in ((-4, 9, 1, 1.8, OR), (4.5, 10, 0, 1.6, OR2), (-7.5, 7, 2, 1.5, OR2), (8, 6, 2, 1.5, OR), (-2.4, 15, 0, 1.4, YEL), (3, 16, 1, 1.3, OR), (-10, 11, 1, 1.2, OR), (10.5, 12, 0, 1.2, OR2), (0.4, 19, 0, 1.3, OR)):
+        out.append(box([w, w, w], [x, y + yy, z], c, neon=True))
+    # smoke, lit red from below
+    for x, yy, z, w, h, d, c in ((0, 23, -5, 16, 6, 10, "A8484E"), (-8, 28, -6, 18, 7, 11, "8A3E56"), (7, 30, -7, 20, 8, 12, "7A3A58"), (-3, 36, -7, 24, 7, 13, "64345A"), (13, 38, -8, 18, 7, 11, "56305A"), (-16, 35, -7, 14, 5, 9, "6E385A"),
+                                 (4, 43, -8, 22, 5, 12, "4C2C56")):
+        out.append(box([w, h, d], [x, y + yy, z], c))
     return out
 
 

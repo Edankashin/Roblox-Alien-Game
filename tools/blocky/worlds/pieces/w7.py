@@ -13,7 +13,7 @@ DK = ["4E3E80", "3E3170", "30265A"]      # shadow stone
 GD, GD2, GD3 = "F8D24A", "D8A030", "A87E20"
 VIO, MAG, PNK, WHT = "A878F0", "D884FF", "F8A4F4", "FFE4FF"
 RUNE = "D8A8FF"
-SLATE = "Slate"
+SLATE = "Slate"  # built as Plaster (world_gen CLEAN)
 
 
 def pillar(h, w=3.0, seed=0, cap=True, tones=IV):
@@ -186,6 +186,10 @@ def eclipse_ring():
     for k in range(30):
         a = 2 * math.pi * (k + 0.5) / 30
         out.append(box([2.6, 0.9, 1.0], [(r_in + 2.6) * math.cos(a), cy + (r_in + 2.6) * math.sin(a), 0.0], "7A38D0", neon=True, roll=(math.degrees(a) + 90) % 360))
+    # its rays (board 07): long and short spikes of light behind the ring
+    for k in range(36):
+        a, ln = 2 * math.pi * k / 36, (7.0, 4.0, 6.0, 3.4)[k % 4]
+        out.append(box([ln, 1.5 if k % 2 else 2.2, 0.5], [(r_in + 1.5 + ln / 2) * math.cos(a), cy + (r_in + 1.5 + ln / 2) * math.sin(a), -2.0], (PNK, "9A48E8", MAG, "7A38D0")[k % 4], neon=True, roll=math.degrees(a) % 360))
     # the broken ring of ivory arch segments, gold trimmed
     for a0, a1, cnt in ((8, 74, 9), (92, 146, 7), (160, 214, 7), (228, 300, 9), (314, 352, 5)):
         out += arc(R - 3.4, (0, cy, 0), a0, a1, cnt, [6.0, 5.4, 5.4], IV, SLATE, collide=True)
@@ -379,7 +383,24 @@ def starfield():
     return out
 
 
+def void_islet(kind=0):
+    """A rock island hanging in the sky (board 07): violet top with a gold edge, lavender rock tapering away, and a ruin on it."""
+    out = [box([11, 1.0, 9], [0, -0.5, 0], "9A74DC"), box([11.4, 0.5, 9.4], [0, -1.2, 0], GD2), box([9.6, 2.4, 8], [0.2, -2.6, 0], LV[0], SLATE), box([7, 2.6, 6], [-0.4, -5.1, 0.2], LV[1], SLATE),
+           box([4.4, 2.8, 4], [0.3, -7.8, -0.2], LV[2], SLATE), box([2.2, 2.6, 2], [0, -10.4, 0], DK[0], SLATE), box([2.0, 3.0, 2.0], [-3.8, -5.0, 2.0], LV[2], SLATE)]
+    if kind == 0:  # an arch with a crystal under it
+        for x in (-3.2, 3.2):
+            out += [box([1.8, 5.2, 1.8], [x, 2.6, 0], IV[1], SLATE), box([2.2, 0.4, 2.2], [x, 5.2, 0], GD)]
+        out += arc(3.3, (0, 5.4, 0), 0, 180, 7, [1.7, 1.5, 1.7], IV, SLATE) + crystal(4.4, 1.1, VIO, "C890FF", WHT, (0, 0, 0))
+    elif kind == 1:  # two columns, one broken, and violet falls
+        out += [box([2.0, 7.0, 2.0], [-3, 3.5, 0], IV[0], SLATE), box([2.8, 0.8, 2.8], [-3, 7.4, 0], IV[1], SLATE), box([2.4, 0.4, 2.4], [-3, 2.6, 0], GD),
+                box([2.0, 3.6, 2.0], [2.8, 1.8, 1], IV[1], SLATE), box([2.4, 0.4, 2.4], [2.8, 2.4, 1], GD), box([2.4, 9.0, 0.5], [0.6, -5.0, 4.9], VIO, neon=True), box([0.6, 9.0, 0.6], [0.2, -5.0, 5.0], WHT, neon=True)]
+    else:  # a crystal cluster
+        out += crystal(8.0, 1.7, VIO, "C890FF", WHT, (0, 0, 0)) + crystal(5.0, 1.2, MAG, PNK, WHT, (-2.4, 0, 0.8), -0.5) + crystal(5.6, 1.2, "9A48E8", "C890FF", WHT, (2.3, 0, -0.6), 0.5)
+    return out
+
+
 RECIPES = {
+    "VoidIslet": {"boxes": void_islet(0)}, "VoidIsletB": {"boxes": void_islet(1)}, "VoidIsletC": {"boxes": void_islet(2)},
     "EclipseRing": {"boxes": eclipse_ring(), "light": {"color": "D060FF", "range": 70, "brightness": 1.6, "at": [0, 35, 12]}},
     "RingArc": {"boxes": ring_arc(20.0)},
     "RingArcSmall": {"boxes": turn(ring_arc(14.0))},

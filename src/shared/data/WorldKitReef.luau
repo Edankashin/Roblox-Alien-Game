@@ -13,7 +13,7 @@ end
 local Recipes: { [string]: Types.PropRecipe } = {
 	BrainCoral = {
 		boxes = {
-			b(4.6, 0.8, 4.2, 0, 0.4, 0, "C9709C", "Slate"),
+			b(4.6, 0.8, 4.2, 0, 0.4, 0, "C9709C", "Plaster"),
 			b(4.2, 1, 3.8, 0, 1.3, 0, "F2A0C0", "SmoothPlastic"),
 			b(3.6, 0.9, 3.2, 0, 2.25, 0, "F7B4CC", "SmoothPlastic"),
 			b(2.6, 0.8, 2.4, 0, 3.1, 0, "FAC8DA", "SmoothPlastic"),
@@ -25,8 +25,8 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	SeaStarRock = {
 		boxes = {
-			b(3, 1.6, 2.6, 0, 0.8, 0, "7A86C8", "Slate", nil, true),
-			b(1.8, 1.2, 1.8, 1.6, 0.6, 1, "5C6AB0", "Slate"),
+			b(3, 1.6, 2.6, 0, 0.8, 0, "7A86C8", "Plaster", nil, true),
+			b(1.8, 1.2, 1.8, 1.6, 0.6, 1, "5C6AB0", "Plaster"),
 			b(0.9, 0.3, 0.9, -0.2, 1.75, 0, "FF8A3C", "SmoothPlastic"),
 			b(1.6, 0.25, 0.4, -0.2, 1.7, 0, "FF8A3C", "SmoothPlastic"),
 			b(0.4, 0.25, 1.6, -0.2, 1.7, 0, "FF8A3C", "SmoothPlastic"),
@@ -37,8 +37,8 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	TableCoral = {
 		boxes = {
-			b(1.3, 2.4, 1.3, 0, 1.2, 0, "8250C8", "Slate"),
-			b(0.9, 1.2, 0.9, 1.4, 0.6, 0.6, "6A4AA8", "Slate"),
+			b(1.3, 2.4, 1.3, 0, 1.2, 0, "8250C8", "Plaster"),
+			b(0.9, 1.2, 0.9, 1.4, 0.6, 0.6, "6A4AA8", "Plaster"),
 			b(6.4, 0.7, 6, 0, 2.75, 0, "3FC4B8", "SmoothPlastic"),
 			b(4.8, 0.6, 4.4, 0.2, 3.4, 0.1, "7FE8E0", "SmoothPlastic"),
 			b(2.6, 0.5, 2.4, 0.4, 3.95, 0.3, "B8F6EE", "SmoothPlastic"),
@@ -47,7 +47,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	TubeCoral = {
 		boxes = {
-			b(3.2, 0.7, 3, 0, 0.35, 0, "6A4AA8", "Slate"),
+			b(3.2, 0.7, 3, 0, 0.35, 0, "6A4AA8", "Plaster"),
 			b(0.9, 4.2, 0.9, 0, 2.8, 0, "FF9A3C", "SmoothPlastic"),
 			b(0.5, 0.2, 0.5, 0, 4.95, 0, "7A2C4A", "SmoothPlastic"),
 			b(0.9, 3.2, 0.9, 1.1, 2.3, 0.4, "FFB05C", "SmoothPlastic"),

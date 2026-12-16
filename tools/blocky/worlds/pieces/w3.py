@@ -166,7 +166,7 @@ def shopfront(c1, c2, sign):
     out += [box([1.6, 3.4, 0.2], [3.1, 2.0, 3.05], "8A4A2A", "Wood"), box([1.9, 3.7, 0.15], [3.1, 2.1, 3.0], GOLD, "SmoothPlastic"), box([0.3, 0.3, 0.3], [2.5, 2.0, 3.25], GOLD, "Neon", neon=True)]
     out += [box([5.0, 1.0, 1.0], [-0.6, 0.9, 3.6], "8A5A32", "Wood", collide=True), box([5.2, 0.2, 1.2], [-0.6, 1.5, 3.6], "C48A4A", "Wood")]
     out += [box([0.5, 0.5, 0.5], [x, 1.95, 3.6], c, "SmoothPlastic") for x, c in ((-2.4, PINK), (-1.2, CY), (0.3, GOLD), (1.2, MAG2))]
-    out += turn(awning(8, 3.0, c1, c2), at=(0, 5.6, 3.0))
+    out += turn([{**b, "neon": True, "material": "Neon"} if b["color"] == c1 else b for b in awning(8, 3.0, c1, c2)], at=(0, 5.6, 3.0))   # lit cloth: the front faces away from the sun
     out += [box([0.2, 1.4, 0.2], [-3.8, 6.0, 5.3], GOLD2, "Metal"), box([0.2, 1.4, 0.2], [3.8, 6.0, 5.3], GOLD2, "Metal")]
     # sign: a lit panel over the awning
     out += [box([4.6, 1.3, 0.3], [0, 6.7, 3.15], NAVY, "Metal"), box([3.8, 0.7, 0.16], [0, 6.7, 3.35], sign, "Neon", neon=True), box([0.7, 0.7, 0.16], [-2.0, 6.7, 3.38], WHITE, "Neon", neon=True)]

@@ -3,7 +3,7 @@
 -- description and run `python3 -I tools/blocky/world_gen.py`. The ground of World 2 in block cells:
 -- every row is flat numbers (see data/WorldKit.luau for the row shapes); the builder is ServerScriptService.Server.Services.Meadow and
 -- Shared/WorldGrid answers the ground height at a point from Caps and Water.
--- Counts: 3277 caps, 1537 bodies, 40 water, 5 falls, 89 solids, 439 props (3940 placeholder parts, 65 lights), 11662 textures once the tiles are uploaded.
+-- Counts: 3277 caps, 1537 bodies, 40 water, 5 falls, 89 solids, 465 props (4397 placeholder parts, 68 lights), 11662 textures once the tiles are uploaded.
 local Types = require(script.Parent.Parent.types.Types)
 
 local gen: Types.WorldGen = {
@@ -511,7 +511,11 @@ local gen: Types.WorldGen = {
 		17, -191.42, 25, -127.22, 242, 1.08, 17, -126.06, 16, -62.09, 228, 1.03, 17, -168.25, 15, -166.27, 257, 0.97, 17, -108.68, 16, -174.61, 17, 0.97, 17, -74.46, 16, -103.92, 321, 1.07, 17, -99.84, 16, -166.23, 190, 1.04, 17, -90.36, 15, -160.14, 58, 1.16, 17, 84.31, 0, -57.21, 360, 1.26,
 		9, -45.61, 2, -152.69, 13, 0.94, 9, 130.51, 1, 38.49, 3, 0.96, 9, 45.1, 1, -144.81, 355, 0.9, 9, 88.77, 1, -126.59, 299, 1.02, 23, -171.97, 10, 93.47, 151, 0.98, 9, 169.16, 1, -44.22, 322, 1.04, 9, -45.12, 1, -5.99, 93, 0.99, 9, -177.51, 10, 71.21, 22, 1.05,
 		9, 15.79, 1, -132.49, 302, 0.94, 23, 115.34, 1, -125.05, 264, 1.1, 9, 60.51, 1, -16.39, 184, 0.95, 23, -144.01, 10, 86.67, 294, 1, 9, 144.38, 1, -38.11, 68, 1.1, 23, -79.6, 1, -38.68, 275, 1.06, 7, 10.69, 1, 129.23, 153, 1.05, 7, -135.04, 10, 88.05, 42, 0.94,
-		7, 135.67, 2, -33.85, 153, 1.06, 7, -37.63, 1, 49.81, 202, 1.06, 19, 112, -1, 112, 0, 1, 19, 148, -1, 124, 30, 1, 19, 136, -1, 98, 60, 1, 19, 118, -1, 150, 15, 1, 19, 164, -1, 140, 45, 0.9,
+		7, 135.67, 2, -33.85, 153, 1.06, 7, -37.63, 1, 49.81, 202, 1.06, 19, -34, 0, 26, 0, 0.9, 19, 40, 1, -18, 40, 0.9, 19, 34, 1, 44, 70, 0.8, 6, 34, 1, -40, 30, 0.8, 6, -38, 0, -12, 200, 0.75, 6, 46, 1, 18, 120, 0.8,
+		24, 62, 8, 24, 250, 1, 24, -62, 1, 0, 100, 1, 15, 93.75, 1, 8.83, 78, 1.18, 15, 58.44, 1, 62.32, 213, 1.17, 10, -9.48, 1, 49.41, 346, 1.48, 10, 52, 1, 71.84, 288, 1.23, 15, -32.96, 0, -20.59, 223, 1.06, 10, -55.98, 1, 80.96, 167, 1.34,
+		10, -87, 1, -44.4, 194, 1.44, 10, 21.53, 1, 96.69, 311, 1.38, 10, 22.14, 1, -57.69, 286, 1.49, 10, 94.22, 1, 30.4, 30, 1.36, 10, -53.89, 1, -32.03, 207, 1.14, 10, 18.94, 1, 43.74, 11, 1.11, 15, 55.68, 1, -28.21, 316, 1.09, 10, -75.81, 1, 41.1, 282, 1.17,
+		10, -60.59, 1, 22.55, 59, 1.47, 10, -74.18, 1, -0.81, 58, 1.44, 10, 37.78, 1, 16.86, 275, 1.1, 10, -62.33, 1, -18.14, 266, 1.11, 19, 112, -1, 112, 0, 1, 19, 148, -1, 124, 30, 1, 19, 136, -1, 98, 60, 1, 19, 118, -1, 150, 15, 1,
+		19, 164, -1, 140, 45, 0.9,
 	},
 	-- the beautiful places: rare-alien spots (luck multiplies the tier odds of a spawn that lands inside) and named nooks
 	Spots = {
@@ -526,6 +530,9 @@ local gen: Types.WorldGen = {
 	},
 	-- ambient effects at a place (client only; their look is data/WorldFx by kind)
 	Fx = {
+		{ kind = "Steam", x = -34, y = 0.6, z = 26, size = 6 },
+		{ kind = "Steam", x = 40, y = 1.6, z = -18, size = 6 },
+		{ kind = "Steam", x = 34, y = 1.6, z = 44, size = 6 },
 		{ kind = "LakeMist", x = 70, y = -0.5, z = -85, size = 60 },
 		{ kind = "IceGlint", x = 70, y = -0.7, z = -85, size = 50 },
 		{ kind = "IceGlint", x = -91, y = 4, z = 70, size = 10 },
@@ -545,7 +552,7 @@ local gen: Types.WorldGen = {
 		{ kind = "LightShaft", x = -118, y = 0, z = -108, size = 6 },
 		{ kind = "LightShaft", x = -150, y = 0, z = -96, size = 5 },
 	},
-	Stats = { bodies = 1537, caps = 3277, falls = 5, fxEmitters = 18, groundParts = 4949, lights = 65, placeholderParts = 3940, scatter = 439, solids = 89, textures = 11662, water = 40 },
+	Stats = { bodies = 1537, caps = 3277, falls = 5, fxEmitters = 21, groundParts = 4949, lights = 68, placeholderParts = 4397, scatter = 465, solids = 89, textures = 11662, water = 40 },
 }
 
 return gen

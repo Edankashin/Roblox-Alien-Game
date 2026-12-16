@@ -13,7 +13,7 @@ end
 local Recipes: { [string]: Types.PropRecipe } = {
 	Anemone = {
 		boxes = {
-			b(2.2, 0.9, 2.2, 0, 0.45, 0, "6A4AA8", "Slate"),
+			b(2.2, 0.9, 2.2, 0, 0.45, 0, "6A4AA8", "Plaster"),
 			b(1.4, 0.8, 1.4, 0, 1.2, 0, "F06BB8", "SmoothPlastic"),
 			b(0.5, 2.6, 0.5, 0.55, 2.9, 0, "F06BB8", "SmoothPlastic", nil, nil, 24),
 			b(0.6, 0.6, 0.6, -0.508, 4.075, 0, "FFB3D9", "SmoothPlastic"),
@@ -31,8 +31,8 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	BubbleVent = {
 		light = { color = "7FE8FF", range = 14, brightness = 1, at = { 0, 4, 0 } },
 		boxes = {
-			b(4.2, 0.8, 4.2, 0, 0.4, 0, "3A5AA0", "Slate"),
-			b(2.8, 0.9, 2.8, 0, 1.2, 0, "5C7CC0", "Slate"),
+			b(4.2, 0.8, 4.2, 0, 0.4, 0, "3A5AA0", "Plaster"),
+			b(2.8, 0.9, 2.8, 0, 1.2, 0, "5C7CC0", "Plaster"),
 			b(1.6, 0.4, 1.6, 0, 1.8, 0, "BFF4FF", "Neon", true),
 			b(0.6, 0.6, 0.6, 0.2, 2.9, 0.1, "BFF4FF", "SmoothPlastic"),
 			b(0.45, 0.45, 0.45, -0.6, 3.8, 0.3, "BFF4FF", "SmoothPlastic"),
@@ -50,7 +50,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	CoralFanGold = {
 		boxes = {
-			b(3.4, 0.8, 2.8, 0, 0.4, 0, "8C5A3C", "Slate"),
+			b(3.4, 0.8, 2.8, 0, 0.4, 0, "8C5A3C", "Plaster"),
 			b(0.9, 2.5, 0.9, -0.8, 2.05, 0.1, "D96A22", "SmoothPlastic", nil, nil, nil, 7),
 			b(0.72, 2.5, 0.72, -0.217, 4.404, 0.028, "FF8A3C", "SmoothPlastic", nil, nil, 332, 7),
 			b(0.9, 0.6, 0.9, 0.365, 5.757, -0.043, "FFD890", "SmoothPlastic", nil, nil, nil, 7),
@@ -65,7 +65,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	CoralFanPink = {
 		boxes = {
-			b(3.4, 0.8, 2.8, 0, 0.4, 0, "6A4A8C", "Slate"),
+			b(3.4, 0.8, 2.8, 0, 0.4, 0, "6A4A8C", "Plaster"),
 			b(0.9, 2.75, 0.9, -0.8, 2.175, 0.1, "C94C8E", "SmoothPlastic", nil, nil, nil, 7),
 			b(0.72, 2.75, 0.72, -0.159, 4.764, 0.021, "F06BB8", "SmoothPlastic", nil, nil, 332, 7),
 			b(0.9, 0.6, 0.9, 0.481, 6.228, -0.057, "FFB3D9", "SmoothPlastic", nil, nil, nil, 7),
@@ -80,7 +80,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	CoralFanViolet = {
 		boxes = {
-			b(3.4, 0.8, 2.8, 0, 0.4, 0, "4A3A8C", "Slate"),
+			b(3.4, 0.8, 2.8, 0, 0.4, 0, "4A3A8C", "Plaster"),
 			b(0.9, 3, 0.9, -0.8, 2.3, 0.1, "8250C8", "SmoothPlastic", nil, nil, nil, 7),
 			b(0.72, 3, 0.72, -0.101, 5.124, 0.014, "B070E8", "SmoothPlastic", nil, nil, 332, 7),
 			b(0.9, 0.6, 0.9, 0.598, 6.699, -0.072, "DDB0FF", "SmoothPlastic", nil, nil, nil, 7),
@@ -95,7 +95,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	CoralFanYellow = {
 		boxes = {
-			b(3.4, 0.8, 2.8, 0, 0.4, 0, "8C6A3C", "Slate"),
+			b(3.4, 0.8, 2.8, 0, 0.4, 0, "8C6A3C", "Plaster"),
 			b(0.9, 2.6, 0.9, -0.8, 2.1, 0.1, "D9A530", "SmoothPlastic", nil, nil, nil, 7),
 			b(0.72, 2.6, 0.72, -0.195, 4.548, 0.026, "F5C04A", "SmoothPlastic", nil, nil, 332, 7),
 			b(0.9, 0.6, 0.9, 0.412, 5.946, -0.049, "FFE890", "SmoothPlastic", nil, nil, nil, 7),
@@ -110,7 +110,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	CoralGiantOrange = {
 		boxes = {
-			b(5.28, 1, 5.28, 0, 0.5, 0, "8C5A3C", "Slate"),
+			b(5.28, 1, 5.28, 0, 0.5, 0, "8C5A3C", "Plaster"),
 			b(2.2, 7.56, 2.2, 0, 4.58, 0, "FF8A3C", "SmoothPlastic"),
 			b(1.672, 5.443, 1.672, -1.361, 10.717, 0, "FF8A3C", "SmoothPlastic", nil, nil, 30),
 			b(1.271, 3.919, 1.271, -4.419, 14.054, 0, "D96A22", "SmoothPlastic", nil, nil, 60),
@@ -149,7 +149,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	CoralGiantPink = {
 		boxes = {
-			b(5.28, 1, 5.28, 0, 0.5, 0, "6A4A8C", "Slate"),
+			b(5.28, 1, 5.28, 0, 0.5, 0, "6A4A8C", "Plaster"),
 			b(2.2, 7.56, 2.2, 0, 4.58, 0, "F06BB8", "SmoothPlastic"),
 			b(1.672, 5.443, 1.672, -1.361, 10.717, 0, "F06BB8", "SmoothPlastic", nil, nil, 30),
 			b(1.271, 3.919, 1.271, -4.419, 14.054, 0, "C94C8E", "SmoothPlastic", nil, nil, 60),
@@ -188,7 +188,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	CoralGiantViolet = {
 		boxes = {
-			b(5.28, 1, 5.28, 0, 0.5, 0, "4A3A8C", "Slate"),
+			b(5.28, 1, 5.28, 0, 0.5, 0, "4A3A8C", "Plaster"),
 			b(2.2, 7.56, 2.2, 0, 4.58, 0, "B070E8", "SmoothPlastic"),
 			b(1.672, 5.443, 1.672, -1.361, 10.717, 0, "B070E8", "SmoothPlastic", nil, nil, 30),
 			b(1.271, 3.919, 1.271, -4.419, 14.054, 0, "8250C8", "SmoothPlastic", nil, nil, 60),
@@ -251,10 +251,10 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(4, 3.2, 3.2, 9, 12, 0, "A6F4FA", "Glass"),
 			b(0.6, 3.9, 3.9, 11, 12, 0, "F5C04A", "SmoothPlastic"),
 			b(0.3, 2.4, 2.4, 11.3, 12, 0, "7FF0E8", "Neon", true),
-			b(3, 1, 3, -9, 0.5, 0, "3F8AD0", "Slate", nil, true),
-			b(3, 1, 3, 9, 0.5, 0, "3F8AD0", "Slate"),
-			b(2.4, 10, 2.4, -1.6, 5, 2.8, "3F8AD0", "Slate", nil, true),
-			b(2.4, 11, 2.4, 9.8, 5.5, 0, "3F8AD0", "Slate", nil, true),
+			b(3, 1, 3, -9, 0.5, 0, "3F8AD0", "Plaster", nil, true),
+			b(3, 1, 3, 9, 0.5, 0, "3F8AD0", "Plaster"),
+			b(2.4, 10, 2.4, -1.6, 5, 2.8, "3F8AD0", "Plaster", nil, true),
+			b(2.4, 11, 2.4, 9.8, 5.5, 0, "3F8AD0", "Plaster", nil, true),
 		},
 	},
 	FishShoal = {
@@ -356,7 +356,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	KelpStalk = {
 		boxes = {
-			b(2.4, 0.8, 1.8, 0, 0.4, 0, "2E5C6A", "Slate"),
+			b(2.4, 0.8, 1.8, 0, 0.4, 0, "2E5C6A", "Plaster"),
 			b(1.3, 2.4, 0.4, -0.45, 2, 0, "4FAE2E", "SmoothPlastic", nil, nil, -5),
 			b(1.25, 2.4, 0.4, 0.45, 4.4, 0, "7FD43A", "SmoothPlastic", nil, nil, 5),
 			b(1.2, 2.4, 0.4, -0.45, 6.8, 0, "B6E84A", "SmoothPlastic", nil, nil, -5),
@@ -367,7 +367,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	KelpTall = {
 		boxes = {
-			b(2.4, 0.8, 1.8, 0, 0.4, 0, "2E5C6A", "Slate"),
+			b(2.4, 0.8, 1.8, 0, 0.4, 0, "2E5C6A", "Plaster"),
 			b(1.3, 3, 0.4, -0.45, 2.3, 0, "4FAE2E", "SmoothPlastic", nil, nil, -5),
 			b(1.25, 3, 0.4, 0.45, 5.3, 0, "7FD43A", "SmoothPlastic", nil, nil, 5),
 			b(1.2, 3, 0.4, -0.45, 8.3, 0, "B6E84A", "SmoothPlastic", nil, nil, -5),
@@ -379,7 +379,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	ObservationDome = {
 		light = { color = "BFF4FF", range = 16, brightness = 1, at = { 0, 4, 0 } },
 		boxes = {
-			b(11, 0.8, 11, 0, 0.4, 0, "BFB8D0", "Slate", nil, true),
+			b(11, 0.8, 11, 0, 0.4, 0, "BFB8D0", "Plaster", nil, true),
 			b(9.6, 0.8, 9.6, 0, 1.2, 0, "F5C04A", "SmoothPlastic"),
 			b(9, 1.2, 9, 0, 2.2, 0, "BFF4FF", "Glass", nil, true),
 			b(8.2, 1.2, 8.2, 0, 3.4, 0, "A6EEFA", "Glass", nil, true),
@@ -562,12 +562,12 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	ReefSpireBlue = {
 		boxes = {
-			b(7, 1.6, 6, 0, 0.8, 0, "2E62B0", "Slate", nil, true),
-			b(5.6, 3.48, 5, -0.2, 3.34, -0.25, "5FB4F0", "Slate", nil, true),
-			b(4.8, 3.48, 4.4, 0.15, 6.82, 0, "3F8AD0", "Slate", nil, true),
-			b(4.2, 3.48, 3.8, -0.2, 10.3, 0.25, "5FB4F0", "Slate", nil, true),
-			b(3.4, 3.48, 3.2, 0.15, 13.78, -0.25, "3F8AD0", "Slate", nil, true),
-			b(2.6, 3.48, 2.4, -0.2, 17.26, 0, "5FB4F0", "Slate", nil, true),
+			b(7, 1.6, 6, 0, 0.8, 0, "2E62B0", "Plaster", nil, true),
+			b(5.6, 3.48, 5, -0.2, 3.34, -0.25, "5FB4F0", "Plaster", nil, true),
+			b(4.8, 3.48, 4.4, 0.15, 6.82, 0, "3F8AD0", "Plaster", nil, true),
+			b(4.2, 3.48, 3.8, -0.2, 10.3, 0.25, "5FB4F0", "Plaster", nil, true),
+			b(3.4, 3.48, 3.2, 0.15, 13.78, -0.25, "3F8AD0", "Plaster", nil, true),
+			b(2.6, 3.48, 2.4, -0.2, 17.26, 0, "5FB4F0", "Plaster", nil, true),
 			b(3.2, 0.8, 3, 0, 19.4, 0, "B070E8", "SmoothPlastic"),
 			b(1.6, 2.2, 1.6, 0.2, 20.9, 0, "B070E8", "SmoothPlastic"),
 			b(0.9, 0.9, 0.9, 0.2, 22.3, 0, "FFB3D9", "Neon", true),
@@ -577,12 +577,12 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	ReefSpireTeal = {
 		boxes = {
-			b(7, 1.6, 6, 0, 0.8, 0, "3F8AD0", "Slate", nil, true),
-			b(5.6, 2.68, 5, -0.2, 2.94, -0.25, "3FC4B8", "Slate", nil, true),
-			b(4.8, 2.68, 4.4, 0.15, 5.62, 0, "2E9CB0", "Slate", nil, true),
-			b(4.2, 2.68, 3.8, -0.2, 8.3, 0.25, "3FC4B8", "Slate", nil, true),
-			b(3.4, 2.68, 3.2, 0.15, 10.98, -0.25, "2E9CB0", "Slate", nil, true),
-			b(2.6, 2.68, 2.4, -0.2, 13.66, 0, "3FC4B8", "Slate", nil, true),
+			b(7, 1.6, 6, 0, 0.8, 0, "3F8AD0", "Plaster", nil, true),
+			b(5.6, 2.68, 5, -0.2, 2.94, -0.25, "3FC4B8", "Plaster", nil, true),
+			b(4.8, 2.68, 4.4, 0.15, 5.62, 0, "2E9CB0", "Plaster", nil, true),
+			b(4.2, 2.68, 3.8, -0.2, 8.3, 0.25, "3FC4B8", "Plaster", nil, true),
+			b(3.4, 2.68, 3.2, 0.15, 10.98, -0.25, "2E9CB0", "Plaster", nil, true),
+			b(2.6, 2.68, 2.4, -0.2, 13.66, 0, "3FC4B8", "Plaster", nil, true),
 			b(3.2, 0.8, 3, 0, 15.4, 0, "F06BB8", "SmoothPlastic"),
 			b(1.6, 2.2, 1.6, 0.2, 16.9, 0, "F06BB8", "SmoothPlastic"),
 			b(0.9, 0.9, 0.9, 0.2, 18.3, 0, "FFC070", "Neon", true),
@@ -592,7 +592,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	SeaFan = {
 		boxes = {
-			b(1.6, 0.8, 1.2, 0, 0.4, 0, "4A3A8C", "Slate"),
+			b(1.6, 0.8, 1.2, 0, 0.4, 0, "4A3A8C", "Plaster"),
 			b(0.7, 1.4, 0.6, 0, 1.4, 0, "B070E8", "SmoothPlastic"),
 			b(0.9, 4.048, 0.5, 1.406, 3.356, 0, "B070E8", "SmoothPlastic", nil, nil, 316),
 			b(0.6, 0.6, 0.6, 2.812, 5.012, 0, "DDB0FF", "SmoothPlastic"),
@@ -608,7 +608,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	SeaFanPink = {
 		boxes = {
-			b(1.6, 0.8, 1.2, 0, 0.4, 0, "4A3A8C", "Slate"),
+			b(1.6, 0.8, 1.2, 0, 0.4, 0, "4A3A8C", "Plaster"),
 			b(0.7, 1.4, 0.6, 0, 1.4, 0, "F06BB8", "SmoothPlastic"),
 			b(0.9, 4.752, 0.5, 1.651, 3.609, 0, "F06BB8", "SmoothPlastic", nil, nil, 316),
 			b(0.6, 0.6, 0.6, 3.301, 5.518, 0, "FFB3D9", "SmoothPlastic"),

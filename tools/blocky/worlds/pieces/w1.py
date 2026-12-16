@@ -89,11 +89,19 @@ def canopy_tree():
 
 
 def cliff_vine():
-    """Hangs from a cliff's lip: a moss lip and five strands of uneven length."""
-    out = [box([4.6, 0.5, 1.4], [0, 0.2, 0], G3), box([3, 0.9, 0.8], [0.3, -0.3, 0.3], G2)]
-    for x, ln in ((-2, 4.6), (-1, 2.6), (0.1, 6.4), (1.1, 3.6), (2, 5.2)):
-        out += vine(x, 0, 0.35, ln)
+    """Hangs from a cliff's lip: a moss lip and four long strands with a lighter leaf near the end of each."""
+    out = [box([5.0, 0.5, 1.6], [0, 0.2, 0], G3), box([3.4, 1.1, 0.9], [0.3, -0.4, 0.3], G2)]
+    for k, (x, ln) in enumerate(((-1.9, 4.8), (-0.5, 7.0), (0.9, 4.0), (2.0, 6.0))):
+        out += [box([0.6, ln, 0.4], [x, -ln / 2, 0.45], (G2, G1)[k % 2]), box([0.9, 0.9, 0.55], [x + (0.15 if k % 2 else -0.15), -ln * 0.72, 0.5], (G3, G4)[k % 2])]
     return out
+
+
+def undergrowth(kind=0):
+    """The board's mossy mounds that close up the meadow: stepped leaf blocks in three greens with a lit bud or two."""
+    out = [box([4.2, 1.2, 3.4], [0, 0.6, 0], G1), box([2.8, 1.2, 2.6], [-0.4, 1.6, 0.2], G2), box([1.6, 0.8, 1.5], [-0.6, 2.5, 0.1], G3), box([1.8, 1.0, 1.6], [1.7, 1.3, 0.6], G3)]
+    if kind == 0:
+        return out + [box([0.6, 0.6, 0.6], [1.5, 2.1, 0.7], PINK), box([0.5, 0.5, 0.5], [-1.7, 1.5, 1.4], "C9A0FF")]
+    return out + [box([0.5, 2.4, 0.5], [0.6, 2.6, -0.6], G2), box([1.1, 1.1, 1.1], [0.6, 4.1, -0.6], "FFC24A", neon=True), box([1.5, 0.45, 1.5], [0.6, 3.5, -0.6], PINK)]
 
 
 def emblem(y, z, c="F4EBD6"):
@@ -219,7 +227,7 @@ RECIPES = {
     "GlowFlower": {"boxes": glow_flower("FFC24A", "F06AB8")},
     "GlowFlowerViolet": {"boxes": glow_flower("E79BFF", "9A5BE0")},
     "CanopyTree": {"boxes": canopy_tree(), "light": {"color": "FFC46B", "range": 24, "brightness": 1.2, "at": [5.5, 10.6, 1]}},
-    "CliffVine": {"boxes": cliff_vine()},
+    "CliffVine": {"boxes": cliff_vine()}, "Undergrowth": {"boxes": undergrowth(0)}, "UndergrowthGlow": {"boxes": undergrowth(1)},
     "CampBanner": {"boxes": banner()},
     "CampAwning": {"boxes": awning(), "light": {"color": "FFC46B", "range": 18, "brightness": 1.1, "at": [0, 5.6, 0]}},
     "CrashShip": {"boxes": ship(), "light": {"color": "5FE6F5", "range": 26, "brightness": 1.4, "at": [-2, 5, 9.5]}},

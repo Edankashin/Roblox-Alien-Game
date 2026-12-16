@@ -245,7 +245,7 @@ local Conditions: { [string]: Look } = {
 	},
 	Shower = {
 		Atmosphere = { Color = { 255, 200, 150 }, Glare = 0.4 },
-		Bloom = { Intensity = 1.2, Size = 40 },
+		Bloom = { Intensity = 0.8, Size = 28 }, -- 1.2 at 40 drowned Emberfall's lava and the lamps of Starhaven
 		ColorCorrection = { Saturation = 0.3, TintColor = { 255, 230, 210 } },
 	},
 }

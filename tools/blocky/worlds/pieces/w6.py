@@ -52,8 +52,9 @@ def dome(y, base, layers, colours, h=1.1, band=GOLD):
 
 
 def star(x, y, z, s=1.0, c=GLOW):
-    return [box([0.9 * s, 0.9 * s, 0.9 * s], [x, y, z], c, "Neon", roll=45.0), box([2.4 * s, 0.7 * s, 0.7 * s], [x, y, z], c, "Neon"),
-            box([0.7 * s, 2.4 * s, 0.7 * s], [x, y, z], c, "Neon")]
+    """A five-pointed pixel star (board 06): a plain plus read as a church cross on the tower."""
+    return [box([w * s, h * s, 0.8 * s], [x + dx * s, y + dy * s, z], c, "Neon") for dx, dy, w, h in
+            ((0, 1.1, 0.7, 0.8), (0, 0.35, 2.8, 0.75), (0, -0.3, 1.7, 0.6), (-0.75, -0.95, 0.7, 0.75), (0.75, -0.95, 0.7, 0.75))]
 
 
 def column(x, z, h, c=CREAM, cap=GOLD, w=1.6):
@@ -91,6 +92,10 @@ def music_tower(compact=False):
     # a winding-key on the dome's back and gold ribs on its front
     for k in range(4):
         out.append(box([0.5, 7.5 - k * 1.1, 0.5], [(-3.2 + 6.4 * (k % 2)) * (1 - k * 0.12), 20.5, 5.2 - k * 0.4], GOLD2, roll=(k - 1.5) * 22))
+    # the wind-up key on its side: a shaft and a figure-eight bow
+    out += [box([5.0, 1.2, 1.2], [9.8, 10.5, 0], GOLD2), box([1.0, 2.6, 2.6], [8.2, 10.5, 0], GOLD3)]
+    for dy in (-2.9, 2.9):
+        out += ring(2.3, (14.2, 10.5 + dy, 0), 8, [2.0, 1.4, 1.4], [GOLD, GOLD2])
     # entrance steps and a lit door
     out += [box([6.5, 0.6, 2.4], [0, 4.2, 8.9], CREAM2, collide=True), box([5.5, 0.6, 2.0], [0, 4.8, 8.7], CREAM), box([4.2, 0.4, 1.4], [0, 5.3, 8.4], GOLD)]
     return out
@@ -344,8 +349,9 @@ def pink_tree():
 
 def sky_islet(kind=0):
     """A small hanging island for the high scenery: a mint top (no grass-heavy islands, START_HERE), brown-violet rock in tapering tiers, a pink tree or a column."""
-    out = [box([10, 1.2, 10], [0, -0.6, 0], "B8F2D2"), box([10.4, 0.6, 10.4], [0, -1.5, 0], "84DDB8"), box([8.4, 2.0, 8.4], [0, -2.8, 0], "8A6478"), box([6.2, 2.0, 6.2], [0, -4.8, 0], "6C4C80"),
-           box([4.0, 2.0, 4.0], [0, -6.8, 0], "8A6478"), box([2.0, 2.0, 2.0], [0, -8.8, 0], "6C4C80"), box([1.4, 0.5, 1.4], [3.0, 0.15, 3.0], "FFE27A", "Neon", roll=45.0)]
+    out = [box([10, 1.2, 10], [0, -0.6, 0], "B8F2D2"), box([10.4, 0.6, 10.4], [0, -1.5, 0], "84DDB8"), box([8.4, 2.0, 8.4], [0, -2.8, 0], "E0A8D4"), box([6.2, 2.0, 6.2], [0, -4.8, 0], "B492E4"),
+           box([4.0, 2.0, 4.0], [0, -6.8, 0], "E0A8D4"), box([2.0, 2.0, 2.0], [0, -8.8, 0], "B492E4"), box([1.4, 0.5, 1.4], [3.0, 0.15, 3.0], "FFE27A", "Neon", roll=45.0)]
+    out += [box([6.0, 1.8, 4.0], [-4.2, -2.6, 4.0], WHITE), box([5.0, 1.6, 4.4], [4.6, -3.4, -3.0], WHITE), box([4.0, 1.4, 3.6], [3.6, -2.4, 4.4], "F4E6FF")]
     if kind == 0:
         out += turn(pink_tree(), at=(0, 0, 0), scale=0.9)
     elif kind == 1:
@@ -454,6 +460,6 @@ KINDS = {
     "islandGrass": _k("C4F2D2", "8FE0B8", "9A7AC0"),
     "islandMint": _k("C4F2D2", "8FE0B8", "9A7AC0"),
     "islandPeach": _k("C4F2D2", "8FE0B8", "9A7AC0"),
-    "rockBrown": _k("8A6478", "7A5068", "6C4C80", "DreamStone", spawn=False),
-    "rockViolet": _k("6C4C80", "5C3E70", "4C3260", "DreamStone", spawn=False),
+    "rockBrown": _k("E0B4DC", "D0A0D8", "B492E4", "DreamStone", spawn=False),
+    "rockViolet": _k("B89AE6", "A888DE", "9478D0", "DreamStone", spawn=False),
 }

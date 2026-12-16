@@ -184,6 +184,20 @@ class Worlds(unittest.TestCase):
         self.assertGreaterEqual(len(gen(1)[0].falls), 1)
 
 
+class CampGround(unittest.TestCase):
+    """Every world: nothing stands in the stations' worker rows, on the ship's pad, on the Peddler's spot or in the spawn view."""
+
+    def test_the_lanes_are_clear_in_every_world(self):
+        for wid in range(8):
+            world = gen(wid)[0]
+            self.assertEqual([p[:4] for p in world.props if p[0] not in G.CAMP_KEEP and G.camp_hit(world.kit, p)], [], wid)
+
+    def test_a_lamp_in_a_worker_row_is_caught(self):
+        kit = gen(6)[0].kit
+        self.assertEqual(G.camp_hit(kit, ("StarLamp", -17, 0.0, 12, 0.0, 1.0)), "Gather")
+        self.assertIsNone(G.camp_hit(kit, ("StarLamp", -11.5, 0.0, 14, 0.0, 1.0)))
+
+
 class VerdantCascade(unittest.TestCase):
     """B64's terrain pass, a cliff face (2026-12-03): the high ground (30 studs) runs 60 studs along the east face of World 1's plateau north of
     the river (x -102 to -74, z 118 to 178), stepping down in terraces (22, 15) to the north and the south; the stream on top (29.75) drops one

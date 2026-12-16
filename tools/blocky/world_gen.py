@@ -763,8 +763,16 @@ class World:
         for f in feats:
             if f["type"] in late:
                 getattr(self, "f_" + f["type"])(f)
+        self.clear_camp()
         self.base = min(self.h) - 2
         return self
+
+    def clear_camp(self):
+        """Nothing stands where the camp works: a prop whose blocks enter a station's row of workers, the ship's pad, the Peddler's spot or
+        the view behind the spawn is taken out. What belongs there on purpose is in CAMP_KEEP; a placed prop wants moving in the JSON."""
+        self.camp_cut = [p for p in self.props if p[0] not in CAMP_KEEP and camp_hit(self.kit, p)]
+        cut = {id(p) for p in self.camp_cut}
+        self.props = [p for p in self.props if id(p) not in cut]
 
 
 # --- merging ------------------------------------------------------------------------------------------------------------------------------
@@ -1389,6 +1397,10 @@ def emit_kit(kit: dict) -> dict:
 PIECE_GROUPS = {0: "Home", 1: "Verdant", 2: "Frost", 3: "Nexus", 4: "Forge", 5: "Pearl", 6: "Toybox", 7: "Ruins"}
 
 
+# The boards show clean block faces: Slate draws a scratched real-rock picture on a block up close, so stone is the matte Plaster.
+CLEAN = {"Slate": "Plaster", "Rock": "Plaster", "Basalt": "Plaster", "Granite": "Plaster", "Limestone": "Plaster"}
+
+
 def load_kit() -> dict:
     """kit.json plus each world's own set pieces: worlds/pieces/w<N>.py gives RECIPES (and optionally KINDS, WATER), written into that
     world's own module (data/WorldKit<Group>). A recipe whose mesh is imported (data/ModelAssets PropNames) is marked `mesh`: the world
@@ -1415,6 +1427,9 @@ def load_kit() -> dict:
     for name in re.findall(r"(\w+) = true", names):
         if name in kit["recipes"]:
             kit["recipes"][name]["mesh"] = True
+    for recipe in kit["recipes"].values():
+        for b in recipe["boxes"]:
+            b["material"] = CLEAN.get(b.get("material"), b.get("material"))
     return kit
 
 
@@ -1422,6 +1437,29 @@ def load(world_id: int) -> tuple[dict, dict]:
     kit = load_kit()
     desc = json.loads((WORLDS / f"world{world_id}.json").read_text())
     return desc, kit
+
+
+# The camp's own ground (data/Camp): name = (x0, z0, x1, z1, from, to): a block inside it between these heights is in the way.
+CAMP_LANES = {"Gather": (-19.5, 4, -14.5, 20, 0.6, 9), "Build": (14.5, 4, 19.5, 20, 0.6, 9), "Spark": (-1.5, 17.8, 14, 20.2, 0.6, 9),
+              "Ship": (-6, -30, 6, -10, 0.6, 9), "Peddler": (-30, -11, -22, -5, 0.6, 9), "View": (-3.5, 8, 3.5, 34, 2.5, 16)}
+CAMP_KEEP = {"CampAwning", "SightPost"} | {f"{ice}SignArm{at}" for ice in ("", "Ice") for at in ("High", "Mid", "Low")}
+
+
+def camp_hit(kit: dict, p: tuple) -> str | None:
+    """The camp lane (CAMP_LANES) a prop's blocks stand in, or None."""
+    name, x, y, z, yaw, s = p
+    if math.hypot(x, z) > 60 or name not in kit["recipes"]:
+        return None
+    a = math.radians(yaw)
+    for b in kit["recipes"][name]["boxes"]:
+        size, at = b["size"], b["at"]
+        cx, cz = x + (at[0] * math.cos(a) + at[2] * math.sin(a)) * s, z + (at[2] * math.cos(a) - at[0] * math.sin(a)) * s
+        half = (size[0] + size[2]) / 4 * s * 0.9
+        low, high = y + (at[1] - size[1] / 2) * s, y + (at[1] + size[1] / 2) * s
+        for lane, (x0, z0, x1, z1, lo, hi) in CAMP_LANES.items():
+            if cx + half > x0 and cx - half < x1 and cz + half > z0 and cz - half < z1 and low < hi and high > lo:
+                return lane
+    return None
 
 
 def generate(world_id: int):
