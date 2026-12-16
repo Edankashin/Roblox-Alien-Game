@@ -75,7 +75,7 @@ class Pearlreef(unittest.TestCase):
         self.assertTrue(FAMILY <= set(recipes))
         used = {p[0] for p in world.props}
         self.assertTrue(FAMILY <= used, FAMILY - used)
-        coral = {"F06BB8", "B070E8", "FF8A3C"}
+        coral = {"E8609F", "B070E8", "F27A50"}   # sampled from the board, 2026-12-16
         self.assertEqual({recipes[n]["boxes"][2]["color"] for n in ("CoralFanPink", "CoralFanViolet", "CoralFanGold")}, coral)
         self.assertTrue(recipes["GiantClam"]["light"] and any(b.get("neon") and b["color"] == "FFFFFF" for b in recipes["GiantClam"]["boxes"]))   # the pearl glows
         self.assertTrue(recipes["BubbleVent"]["light"])

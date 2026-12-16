@@ -13,13 +13,13 @@ LIME, LIME2, LIME3, WARM = "8CCB3A", "5FAF3A", "3E8F36", "FFC45A"
 YEL, YEL2, WHITE = "F5C21F", "D9A012", "F2EEF8"
 
 KINDS = {
-    "street": {"top": "CityDeck", "side": "CityDeck", "body": "CityDeck", "color": "7C7A9E", "sideColor": "5C5A80", "bodyColor": "444260", "material": "Concrete", "spawn": True},
-    "streetB": {"top": "CityWalk", "side": "CityDeck", "body": "CityDeck", "color": "8886A8", "sideColor": "5C5A80", "bodyColor": "444260", "material": "Concrete", "spawn": True},
-    "cityDeck": {"top": "CityDeck", "side": "CityDeck", "body": "CityDeck", "color": "7C7A9E", "sideColor": "5C5A80", "bodyColor": "444260", "material": "Concrete", "spawn": True},
-    "cityPlaza": {"top": "CityWalk", "side": "CityDeck", "body": "CityDeck", "color": "B9B4CC", "sideColor": "7F7B9C", "bodyColor": "5C5A80", "material": "Concrete", "spawn": True},
+    "street": {"top": "CityDeck", "side": "CityDeck", "body": "CityDeck", "color": "5B5880", "sideColor": "45426A", "bodyColor": "34324F", "material": "Concrete", "spawn": True},
+    "streetB": {"top": "CityWalk", "side": "CityDeck", "body": "CityDeck", "color": "6A658F", "sideColor": "45426A", "bodyColor": "34324F", "material": "Concrete", "spawn": True},
+    "cityDeck": {"top": "CityDeck", "side": "CityDeck", "body": "CityDeck", "color": "5B5880", "sideColor": "45426A", "bodyColor": "34324F", "material": "Concrete", "spawn": True},
+    "cityPlaza": {"top": "CityWalk", "side": "CityDeck", "body": "CityDeck", "color": "9A8DB8", "sideColor": "5F5886", "bodyColor": "45426A", "material": "Concrete", "spawn": True},
     "plazaEdge": {"top": "CityWalk", "side": "CityDeck", "body": "CityDeck", "color": "F2B632", "sideColor": "B07F1E", "bodyColor": "4F4A8C", "material": "SmoothPlastic", "spawn": True},
     "plazaGlow": {"top": "CityWalk", "side": "CityDeck", "body": "CityDeck", "color": "00E5FF", "sideColor": "1A8FB0", "bodyColor": "4F4A8C", "material": "Neon", "spawn": True, "tint": False},
-    "rooftop": {"top": "CityRoof", "side": "CityDeck", "body": "CityDeck", "color": "A8A4C4", "sideColor": "6C7290", "bodyColor": "444260", "material": "Slate", "spawn": True},
+    "rooftop": {"top": "CityRoof", "side": "CityDeck", "body": "CityDeck", "color": "7F78A4", "sideColor": "4E4C70", "bodyColor": "34324F", "material": "Slate", "spawn": True},
     "undercity": {"top": "CityUnder", "side": "CityDeck", "body": "CityDeck", "color": "5B4D9C", "sideColor": "463C80", "bodyColor": "322C66", "material": "Asphalt", "spawn": True},
     "underFloor": {"top": "CityUnder", "side": "CityDeck", "body": "CityDeck", "color": "6657A8", "sideColor": "4B3F8A", "bodyColor": "342C6A", "material": "Asphalt", "spawn": True},
     "cityCliff": {"top": "CityRoof", "side": "CityDeck", "body": "CityDeck", "color": "565B75", "sideColor": "434862", "bodyColor": "3E4258", "material": "Concrete", "spawn": False},

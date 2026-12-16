@@ -118,3 +118,12 @@ Streaming: neither project file sets `StreamingEnabled`; the ground is in chunk 
 - **A front that faces +Z is in shade** (the camp side of most set pieces). Cloth and signs there need a lit face to show their colour.
 - **What the spawn sees**: the player's first view reaches about 60 studs. A set piece from the board belongs inside that, or the world scores low however much stands behind the hills.
 - A prop's scale stays between 0.5 and 2 (Sky pieces 3); a test holds it.
+
+### What made the worlds match (2026-12-16)
+
+- Shade light decides the colours. Most faces seen from camp are in shade, so `Ambient` and `OutdoorAmbient` tint them. Keep the three channels within about 30 of each other, or pink turns mauve and violet stone turns blue.
+- Put one or two cliffs of 16 to 20 studs within 60 studs of the spawn, with a fall. Relief only at the rim reads as a flat field.
+- Sample the board's colours, then go a little darker: the game shows them brighter.
+- A ground kind may be overridden in `pieces/wN.py`, which wins over `kit.json`. Change it there.
+- A flat landmark (a star, a sign) must face the spawn; check its yaw from the spawn's side.
+- Never edit `ModelAssets.luau` by hand: it is generated, and a textured mesh ignores its colour.

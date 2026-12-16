@@ -332,7 +332,7 @@ class FrostbyteCliffs(unittest.TestCase):
         colours = {b["color"] for r in ("CrystalCluster", "CrystalClusterS") for b in recipes[r]["boxes"]}
         self.assertTrue({"9A8CFF", "8B5CF6", "7FE3FF"} <= colours)
         arch = [p for p in world.props if p[0] == "IceArch"]
-        self.assertEqual(len(arch), 1)
+        self.assertEqual(len(arch), 2)      # the cave mouth, and the one under the near cliff that camp sees
         self.assertTrue(any(b.get("neon") and b["color"] == "7FE3FF" for b in recipes["IceArch"]["boxes"]))
         self.assertTrue(4 <= sum(1 for p in world.props if p[0] == "GeyserVent") <= 6)
         self.assertTrue(any(b["material"] == "Neon" and b["color"] == "FFB347" for b in recipes["GeyserVent"]["boxes"]))

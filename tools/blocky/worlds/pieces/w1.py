@@ -71,6 +71,14 @@ def glow_flower(core, petal):
     return out
 
 
+def wild_tree(a, b, c, tall=0.0):
+    """The board's tree: a forked trunk under three broad flat clumps, dark below, warm green, lime on top. Few boxes, so many can stand."""
+    out = [box([2.0, 6.0 + tall, 2.0], [0, 3.0 + tall / 2, 0], BARK2, "Wood", collide=True), box([4.6, 1.0, 1.0], [1.6, 5.4 + tall, 0.2], BARK, "Wood", roll=24.0), box([1.0, 1.0, 4.2], [-0.2, 5.6 + tall, -1.6], BARK, "Wood")]
+    for x, y, z, w, d in ((0, 7.6, 0, 8.4, 6.6), (3.6, 6.6, 1.8, 5.2, 4.8), (-3.2, 7.0, -1.8, 5.4, 5.6)):
+        out += [box([w, 1.6, d], [x, y + tall, z], a), box([w * 0.8, 1.2, d * 1.16], [x + 0.2, y + 0.9 + tall, z], b)]
+    return out + [box([5.6, 1.4, 5.0], [0.3, 10.0 + tall, -0.2], b), box([3.8, 0.9, 3.6], [0.5, 11.0 + tall, 0.1], c), box([2.8, 0.7, 2.6], [3.8, 8.3 + tall, 1.8], c), box([2.8, 0.7, 2.8], [-3.2, 8.7 + tall, -1.8], c)]
+
+
 def canopy_tree():
     """The forest giant that frames the board: a buttressed trunk, a layered crown hung with vines and two lanterns."""
     out = [box([5, 9, 5], [0, 4.5, 0], BARK2, "Wood", collide=True), box([4, 9, 4], [0.4, 13.5, 0.2], BARK, "Wood", collide=True)]
@@ -226,6 +234,7 @@ RECIPES = {
     "SpiralFernBig": {"boxes": spiral(1.7)},
     "GlowFlower": {"boxes": glow_flower("FFC24A", "F06AB8")},
     "GlowFlowerViolet": {"boxes": glow_flower("E79BFF", "9A5BE0")},
+    "WildTree": {"boxes": wild_tree("3F6B2E", "6B9634", "A9C445")}, "WildTreeB": {"boxes": wild_tree("35602F", "557F30", "8CB03C", 2.0)},
     "CanopyTree": {"boxes": canopy_tree(), "light": {"color": "FFC46B", "range": 24, "brightness": 1.2, "at": [5.5, 10.6, 1]}},
     "CliffVine": {"boxes": cliff_vine()}, "Undergrowth": {"boxes": undergrowth(0)}, "UndergrowthGlow": {"boxes": undergrowth(1)},
     "CampBanner": {"boxes": banner()},

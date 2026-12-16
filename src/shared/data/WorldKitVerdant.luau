@@ -555,6 +555,40 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(1.5, 0.45, 1.5, 0.6, 3.5, -0.6, "F06AB8", "SmoothPlastic"),
 		},
 	},
+	WildTree = {
+		boxes = {
+			b(2, 6, 2, 0, 3, 0, "543522", "Wood", nil, true),
+			b(4.6, 1, 1, 1.6, 5.4, 0.2, "6A4530", "Wood", nil, nil, 24),
+			b(1, 1, 4.2, -0.2, 5.6, -1.6, "6A4530", "Wood"),
+			b(8.4, 1.6, 6.6, 0, 7.6, 0, "3F6B2E", "SmoothPlastic"),
+			b(6.72, 1.2, 7.656, 0.2, 8.5, 0, "6B9634", "SmoothPlastic"),
+			b(5.2, 1.6, 4.8, 3.6, 6.6, 1.8, "3F6B2E", "SmoothPlastic"),
+			b(4.16, 1.2, 5.568, 3.8, 7.5, 1.8, "6B9634", "SmoothPlastic"),
+			b(5.4, 1.6, 5.6, -3.2, 7, -1.8, "3F6B2E", "SmoothPlastic"),
+			b(4.32, 1.2, 6.496, -3, 7.9, -1.8, "6B9634", "SmoothPlastic"),
+			b(5.6, 1.4, 5, 0.3, 10, -0.2, "6B9634", "SmoothPlastic"),
+			b(3.8, 0.9, 3.6, 0.5, 11, 0.1, "A9C445", "SmoothPlastic"),
+			b(2.8, 0.7, 2.6, 3.8, 8.3, 1.8, "A9C445", "SmoothPlastic"),
+			b(2.8, 0.7, 2.8, -3.2, 8.7, -1.8, "A9C445", "SmoothPlastic"),
+		},
+	},
+	WildTreeB = {
+		boxes = {
+			b(2, 8, 2, 0, 4, 0, "543522", "Wood", nil, true),
+			b(4.6, 1, 1, 1.6, 7.4, 0.2, "6A4530", "Wood", nil, nil, 24),
+			b(1, 1, 4.2, -0.2, 7.6, -1.6, "6A4530", "Wood"),
+			b(8.4, 1.6, 6.6, 0, 9.6, 0, "35602F", "SmoothPlastic"),
+			b(6.72, 1.2, 7.656, 0.2, 10.5, 0, "557F30", "SmoothPlastic"),
+			b(5.2, 1.6, 4.8, 3.6, 8.6, 1.8, "35602F", "SmoothPlastic"),
+			b(4.16, 1.2, 5.568, 3.8, 9.5, 1.8, "557F30", "SmoothPlastic"),
+			b(5.4, 1.6, 5.6, -3.2, 9, -1.8, "35602F", "SmoothPlastic"),
+			b(4.32, 1.2, 6.496, -3, 9.9, -1.8, "557F30", "SmoothPlastic"),
+			b(5.6, 1.4, 5, 0.3, 12, -0.2, "557F30", "SmoothPlastic"),
+			b(3.8, 0.9, 3.6, 0.5, 13, 0.1, "8CB03C", "SmoothPlastic"),
+			b(2.8, 0.7, 2.6, 3.8, 10.3, 1.8, "8CB03C", "SmoothPlastic"),
+			b(2.8, 0.7, 2.8, -3.2, 10.7, -1.8, "8CB03C", "SmoothPlastic"),
+		},
+	},
 }
 
 return Recipes

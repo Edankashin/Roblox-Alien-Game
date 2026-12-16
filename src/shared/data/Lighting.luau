@@ -118,8 +118,8 @@ local Worlds: { [number]: Look } = {
 	-- soft caustic-like wash, wide strong sun rays for the light shafts, bloom up for the pearl and coral tips, saturation up for the candy colours, no stars.
 	[5] = {
 		Brightness = 1.1,
-		Ambient = { 70, 96, 130 },
-		OutdoorAmbient = { 112, 134, 170 },
+		Ambient = { 112, 108, 136 }, -- 2026-12-16: the blue shade (70 96 130) turned every coral mauve
+		OutdoorAmbient = { 156, 148, 176 },
 		ColorShift_Top = { 10, 40, 50 },
 		ExposureCompensation = -0.1,
 		EnvironmentSpecularScale = 0.8,
@@ -192,7 +192,7 @@ local Worlds: { [number]: Look } = {
 	-- softly, saturation kept above zero so the pines, the heater's orange and the aliens hold their colour.
 	[2] = {
 		Brightness = 1.15,
-		OutdoorAmbient = { 134, 144, 190 },
+		OutdoorAmbient = { 158, 150, 186 }, -- 2026-12-16: 134 144 190 turned the violet-grey cliffs plain blue
 		ColorShift_Top = { 10, 20, 34 },
 		ExposureCompensation = -0.1,
 		EnvironmentSpecularScale = 0.9,

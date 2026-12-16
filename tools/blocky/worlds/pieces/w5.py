@@ -6,15 +6,15 @@ import math
 
 from shape import arc, box, turn
 
-PINK, PINK2, PINK3 = "F06BB8", "C94C8E", "FFB3D9"
+PINK, PINK2, PINK3 = "E8609F", "C4387F", "FFB4C4"
 VIO, VIO2, VIO3 = "B070E8", "8250C8", "DDB0FF"
-ORA, ORA2, ORA3 = "FF8A3C", "D96A22", "FFC070"
+ORA, ORA2, ORA3 = "F27A50", "D0484F", "FFC48C"
 GOLD, GOLD2 = "F5C04A", "D09A30"
 CREAM, CREAM2, CREAM3 = "F2EEF4", "D9D4EA", "BFB8D0"
 TEAL, TEAL2, TEAL3 = "3FC4B8", "2E9CB0", "7FE8E0"
 BLUE, BLUE2, BLUE3 = "5FB4F0", "3F8AD0", "2E62B0"
 DEEP, CYAN, WHITE = "245A8A", "7FF0E8", "FFFFFF"
-K1, K2, K3, K4 = "4FAE2E", "7FD43A", "B6E84A", "E8E04A"
+K1, K2, K3, K4 = "3F7A2E", "5E9A34", "93B83A", "DCC83A"
 
 
 def grow(x, y, ang, length, w, depth, cols, tip, out, spread=32.0, shrink=0.72, tilt=1.0):
@@ -247,6 +247,16 @@ def trench_rings():
     return out
 
 
+def bloom_tree(cols, h=16.0, base="6A4A8C"):
+    """The board's coral tower: a thick forked trunk that ends in stepped clumps of blocks, dark under, light on top."""
+    dark, mid, light = cols
+    out = [box([5.2, 1.0, 5.2], [0, 0.5, 0], base, "Slate"), box([2.4, h * 0.45, 2.4], [0, h * 0.225, 0], dark, collide=True), box([1.8, h * 0.42, 1.8], [2.2, h * 0.55, 0.4], dark, roll=-28.0),
+           box([1.8, h * 0.4, 1.8], [-2.2, h * 0.54, -0.4], dark, roll=28.0), box([1.6, h * 0.34, 1.6], [0.2, h * 0.58, 0], mid)]
+    for x, y, z, w in ((4.6, 0.74, 0.9, 4.6), (-4.6, 0.72, -0.9, 4.8), (0.2, 0.86, 0, 5.4), (1.2, 0.64, 3.6, 3.4), (-1.4, 0.62, -3.6, 3.4)):
+        out += [box([w, w * 0.42, w * 0.72], [x, h * y, z], dark), box([w * 0.72, w * 0.42, w], [x, h * y + 0.4, z], mid), box([w * 0.6, w * 0.3, w * 0.6], [x + 0.2, h * y + w * 0.36, z], light)]
+    return out
+
+
 RECIPES = {
     "CoralFanPink": {"boxes": coral_tree((PINK2, PINK, PINK, PINK3), ORA3, h=8.0, w=1.8, base="6A4A8C")},
     "CoralFanViolet": {"boxes": coral_tree((VIO2, VIO, VIO, VIO3), PINK3, h=8.6, w=1.8, base="4A3A8C")},
@@ -371,7 +381,7 @@ def clump(c1, c2, c3, h=5.5, w=0.9, base="6A4A8C"):
             ln = hh * 0.5
             tx, ty = 0.0, 0.8 + hh * 0.5
             t.append(box([w * 0.8, ln, w * 0.8], [tx - math.sin(a) * ln / 2, ty + math.cos(a) * ln / 2, 0], c2, roll=ang % 360))
-            t.append(box([w * 1.0, 0.6, w * 1.0], [tx - math.sin(a) * ln, ty + math.cos(a) * ln + 0.25, 0], c3))
+            t.append(box([w * 1.9, 1.1, w * 1.7], [tx - math.sin(a) * ln, ty + math.cos(a) * ln + 0.25, 0], c3))
         out += turn(t, yaw=dz * 70, at=(dx, 0, dz))
     return out
 
@@ -417,19 +427,21 @@ RECIPES.update({
     "JellyViolet": {"boxes": jelly2("B9A0F0", "D8C8FA")},
     "JellyPink": {"boxes": jelly2("D8A0E8", "EDD0F6")},
     "ShellArch": {"boxes": shell_arch2(), "light": {"color": "FFD6F0", "range": 14, "brightness": 0.9, "at": [0, 11.5, 2]}},
-    "CoralGiantPink": {"boxes": coral_tree((PINK2, PINK2, PINK, PINK), PINK3, h=18.0, depth=3, w=2.2, base="6A4A8C", spread=30.0)},
-    "CoralGiantViolet": {"boxes": coral_tree((VIO2, VIO2, VIO, VIO), VIO3, h=18.0, depth=3, w=2.2, base="4A3A8C", spread=30.0)},
-    "CoralGiantOrange": {"boxes": coral_tree((ORA2, ORA2, ORA, ORA), ORA3, h=18.0, depth=3, w=2.2, base="8C5A3C", spread=30.0)},
+    "CoralGiantPink": {"boxes": bloom_tree(("C4387F", "E8609F", "FFB4C4"), base="6A4A8C")},
+    "CoralGiantViolet": {"boxes": bloom_tree(("7A45C0", "A868E4", "DCB4FF"), base="4A3A8C")},
+    "CoralGiantOrange": {"boxes": bloom_tree(("D0484F", "F27A50", "FFC48C"), base="8C5A3C")},
     "SeaFan": {"boxes": sea_fan(VIO, VIO3, VIO3)},
     "SeaFanPink": {"boxes": sea_fan(PINK, PINK3, PINK3, 5.4)},
 })
 for _k in ("ReefCampDome",):
     RECIPES.pop(_k, None)
 KINDS.update({
+    # pale shell sand in patches, so the teal floor is broken up as on the board
+    "shellSand": {"top": "ReefSand", "side": "ReefSand", "body": "ReefRock", "color": "D9C39A", "sideColor": "B8A07E", "bodyColor": "46487E", "material": "Sand", "spawn": True},
     "reefSand": {"top": "ReefSand", "side": "ReefSand", "body": "ReefRock", "color": "2F8F8C", "sideColor": "2E7F98", "bodyColor": "2A6C98", "material": "Sand", "spawn": True},
-    "coralRock": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "2FA79A", "sideColor": "5E78B8", "bodyColor": "4C5FA2", "material": "Slate", "spawn": True},
-    "coralTop": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "36B8A4", "sideColor": "5E78B8", "bodyColor": "4C5FA2", "material": "Slate", "spawn": True},
-    "reefMoss": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "5FC46A", "sideColor": "6A84C4", "bodyColor": "4C5FA2", "material": "Slate", "spawn": True},
+    "coralRock": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "3FA890", "sideColor": "5E5A94", "bodyColor": "46487E", "material": "Slate", "spawn": True},
+    "coralTop": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "44B49A", "sideColor": "5A5E96", "bodyColor": "40457A", "material": "Slate", "spawn": True},
+    "reefMoss": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "5FC46A", "sideColor": "645F9A", "bodyColor": "484A82", "material": "Slate", "spawn": True},
     "templeAqua": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "5FB4F0", "sideColor": "3F8AD0", "bodyColor": "3F8AD0", "material": "SmoothPlastic", "spawn": False},
     "templeGold": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "F5C04A", "sideColor": "D09A30", "bodyColor": "D09A30", "material": "SmoothPlastic", "spawn": False},
     "templePearl": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "F2EEF4", "sideColor": "D9D4EA", "bodyColor": "D9D4EA", "material": "SmoothPlastic", "spawn": False},

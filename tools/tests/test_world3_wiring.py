@@ -106,7 +106,7 @@ class World3Wiring(unittest.TestCase):
         bodies = {kinds[f"tower{i}"]["color"] for i in range(4)}
         self.assertEqual(bodies, {"4A4F6A", "434862", "565B75", "3E4258"})   # dark slate bodies, varied per tower
         self.assertGreaterEqual(len({b["kind"] for b in solids}), 3)
-        self.assertEqual((kinds["street"]["color"], kinds["cityPlaza"]["color"], kinds["plazaEdge"]["color"]), ("7C7A9E", "B9B4CC", "F2B632"))   # pale stone paving with a gold kerb
+        self.assertEqual((kinds["street"]["color"], kinds["cityPlaza"]["color"], kinds["plazaEdge"]["color"]), ("5B5880", "9A8DB8", "F2B632"))   # violet-grey paving with a gold kerb (the pale one read washed out beside the board, 2026-12-16)
         self.assertEqual(kinds["underTrim"]["color"], "FF2BD6")
         used = {f.get("kind") for f in world["features"]} | {world["base"]["kind"]}
         self.assertTrue({"street", "cityPlaza", "plazaEdge", "underFloor"} <= used)

@@ -5,7 +5,7 @@ from shape import arc, box, turn
 
 SNOW, SNOW2, SNOW3 = "F4F8FF", "DCE8FA", "C4D6F2"
 ICE, ICE2, ICE3, DEEP = "9FD8FF", "6FB8F0", "BFEBFA", "3F6FD0"
-PINE1, PINE2, PINE3 = "4FA8DC", "6FC4F0", "9AE0FF"
+PINE1, PINE2, PINE3 = "27557F", "336E98", "5596B8"
 ROCK1, ROCK2, ROCK3 = "5C63A8", "7C86C8", "9A96D0"
 WOOD, WOOD2, WOOD3 = "9A5E32", "6E4226", "B97A42"
 AMBER, AMBER2 = "FFC65E", "FFD27A"
@@ -74,7 +74,7 @@ def pine(tiers, base_w, tint, tip="7FE3FF"):
     y = 3.0
     for k in range(tiers):
         w = base_w * (1 - k / (tiers + 0.7))
-        out += [box([w, 2.2, w], [0, y + 1.1, 0], tint[k % 3], "SmoothPlastic"), box([w + 0.5, 0.45, w + 0.5], [0, y + 0.22, 0], SNOW, "Snow")]
+        out += [box([w, 2.2, w], [0, y + 1.1, 0], tint[k % 3], "SmoothPlastic"), box([w + 0.2, 0.7, w + 0.2], [0, y + 2.1, 0], SNOW, "Snow")]
         y += 2.0
     out += [box([1.1, 1.6, 1.1], [0, y + 0.8, 0], tint[2], "SmoothPlastic"), box([0.8, 0.9, 0.8], [0, y + 1.9, 0], tip, neon=True)]
     return out
@@ -289,7 +289,7 @@ RECIPES = {
     "AuroraArc": {"boxes": aurora_arc()},
     "FrostPine": {"boxes": pine(4, 7.4, (PINE1, PINE2, PINE1))},
     "FrostPineB": {"boxes": pine(5, 6.4, (PINE2, PINE3, PINE1))},
-    "CrystalPine": {"boxes": pine(5, 7.0, (PINE3, "7FD0F0", "A8E4FF"), "E79BFF")},
+    "CrystalPine": {"boxes": pine(5, 7.0, ("2A5F8A", "3F82A8", "69AEC8"), "E79BFF")},
     "FrostBush": {"boxes": bush()},
     "LavenderRock": {"boxes": boulder(4.6, 3.2, 4.0)},
     "LavenderRockB": {"boxes": boulder(6.4, 4.4, 5.2, 1)},
@@ -305,9 +305,9 @@ RECIPES = {
 
 KINDS = {
     # snow on top, a lavender-blue rock face (the VerdantRock tile, tinted), for the hero cliffs and the world's rim
-    "iceCliff": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "F4F8FF", "sideColor": "9690C0", "bodyColor": "6C68A8", "material": "Slate", "spawn": False},
+    "iceCliff": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "F4F8FF", "sideColor": "9C92B8", "bodyColor": "6E6796", "material": "Slate", "spawn": False},
     # the same for mid-distance shelves where wild aliens may spawn
-    "snowShelf": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "EEF4FF", "sideColor": "A09CCC", "bodyColor": "7A76B4", "material": "Slate", "spawn": True},
+    "snowShelf": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "EEF4FF", "sideColor": "A69EC4", "bodyColor": "7C76A4", "material": "Slate", "spawn": True},
     # the frozen falls: a bright cyan sheet that glows
     "iceFall": {"top": "FrozenWater", "side": "Ice", "body": "Ice", "color": "4FD2FF", "sideColor": "4FD2FF", "bodyColor": "4FD2FF", "material": "Neon", "spawn": False},
 }
