@@ -846,7 +846,12 @@
    "kind": "candyPink",
    "waterKind": "candyFall"
   },
-  {
+    {"type": "plateau", "shape": {"type": "ellipse", "x": -40, "z": -44, "rx": 8.5, "rz": 10, "wobble": 1}, "h": 8, "kind": "candyPink", "ledges": [[2, 4]], "ledgeKind": "candyRose"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": -41, "z": -48, "rx": 7.5, "rz": 7, "wobble": 1}, "h": 15, "kind": "candyRose"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": -41, "z": -50, "rx": 6, "rz": 5, "wobble": 1}, "h": 22, "kind": "candyPink"},
+    {"type": "river", "pts": [[-40, -53], [-40, -46], [-40, -42], [-40, -34], [-40, -30]], "levels": [21.75, 14.75, 7.75, -0.25], "width": 5, "depth": 1, "bank": 1.0, "kind": "candyPink", "bankKind": "candyPink", "waterKind": "candyFall"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": 54, "z": -28, "rx": 12, "rz": 10, "wobble": 3}, "h": 9, "kind": "candyRose", "ledges": [[4, 4]], "ledgeKind": "candyPeach"},
+    {
    "type": "path",
    "pts": [
     [
@@ -3845,6 +3850,9 @@
      1.0
     ]
    ]
-  }
- ]
+  },
+    {"type": "prop", "items": [["LollipopTree", -45, -51, 0, 0.9], ["LollipopTreeB", -34, -42, 0, 0.8], ["LollipopViolet", -47, -42, 0, 0.8], ["GumdropRock", -35, -50, 0, 0.8], ["LollipopTreeB", 57, -30, 0, 1.1]]},
+    {"type": "hang", "name": "IcingDrip", "shape": {"type": "rect", "x0": -52, "z0": -58, "x1": -45, "z1": -32}, "drop": 4, "count": 5, "spacing": 5, "seed": 91},
+    {"type": "hang", "name": "IcingDrip", "shape": {"type": "rect", "x0": -35, "z0": -58, "x1": -28, "z1": -32}, "drop": 4, "count": 5, "spacing": 5, "seed": 92}
+  ]
 }

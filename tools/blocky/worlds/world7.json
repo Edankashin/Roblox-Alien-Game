@@ -122,6 +122,8 @@
     {"type": "float", "id": "EastTwo", "x": 76, "z": 70, "r": 11, "top": 12, "kind": "islandStone", "under": ["islandStone", "voidStone", "voidRim", "voidDeep"], "tiers": 5, "tier": 2.0},
     {"type": "float", "id": "EastThree", "x": 96, "z": 94, "r": 10, "top": 20, "kind": "islandStone", "under": ["islandStone", "voidStone", "voidRim", "voidDeep"], "tiers": 5, "tier": 2.0},
     {"type": "float", "id": "EastNorth", "x": 76, "z": 94, "r": 8, "top": 12, "kind": "islandStone", "under": ["islandStone", "voidStone", "voidRim", "voidDeep"], "tiers": 5, "tier": 2.0},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": -44, "z": -33, "rx": 12, "rz": 10, "wobble": 3}, "h": 9, "kind": "mossRock", "ledges": [[4, 7], [4, 3]], "ledgeKind": "voidStone"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": 40, "z": -43, "rx": 12, "rz": 8, "wobble": 3}, "h": 9, "kind": "mossRock", "ledges": [[4, 7], [4, 3]], "ledgeKind": "voidStone"},
     {"type": "path", "pts": [[0, 14], [0, 40], [0, 54], [0, 78]], "width": 7.8, "kind": "pathGold", "slope": 0.5},
     {"type": "path", "pts": [[0.0, 46.0], [8.8, 47.2], [17.0, 50.6], [24.0, 56.0], [29.4, 63.0], [32.8, 71.2], [34.0, 80.0], [32.8, 88.8], [29.4, 97.0], [24.0, 104.0], [17.0, 109.4], [8.8, 112.8], [0.0, 114.0], [-8.8, 112.8], [-17.0, 109.4], [-24.0, 104.0], [-29.4, 97.0], [-32.8, 88.8], [-34.0, 80.0], [-32.8, 71.2], [-29.4, 63.0], [-24.0, 56.0], [-17.0, 50.6], [-8.8, 47.2], [-0.0, 46.0]], "width": 5.8, "kind": "pathGold", "slope": 0.5},
     {"type": "path", "pts": [[0, -14], [0, -46], [0, -62]], "width": 7.8, "kind": "pathGold", "slope": 0.5},
@@ -191,6 +193,7 @@
     {"type": "prop", "onSolid": 32, "items": [["VoidIsletB", -100, 10, 70, 1.5]]},
     {"type": "prop", "onSolid": 36, "items": [["VoidIslet", 100, 46, -80, 1.6]]},
     {"type": "prop", "onSolid": 34, "items": [["VoidIsletC", -70, 84, 120, 1.6]]},
-    {"type": "prop", "onSolid": 38, "items": [["VoidIsletB", 58, 104, 200, 1.7]]}
+    {"type": "prop", "onSolid": 38, "items": [["VoidIsletB", 58, 104, 200, 1.7]]},
+    {"type": "prop", "items": [["RuneColumn", -48, -35, 0, 1.0], ["VoidCrystalTall", -40, -33, 30, 1.0], ["VoidBlossom", -45, -28, 0, 1.1], ["ArchLite", 40, -44, 0, 0.9], ["VoidCrystalS", 34, -42, 0, 1.1], ["VoidCrystalS", 47, -41, 60, 1.1]]}
   ]
 }

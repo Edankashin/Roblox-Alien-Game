@@ -142,6 +142,9 @@
     {"type": "paint", "shape": {"type": "rect", "x0": 14, "z0": 0, "x1": 24, "z1": 12}, "kind": "trail"},
     {"type": "paint", "shape": {"type": "rect", "x0": -24, "z0": 0, "x1": -14, "z1": 12}, "kind": "trail"},
     {"type": "paint", "shape": {"type": "rect", "x0": -8, "z0": -32, "x1": 8, "z1": -16}, "kind": "packed"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": 52, "z": -34, "rx": 14, "rz": 11, "wobble": 3}, "h": 11, "kind": "iceCliff", "ledges": [[4, 7], [4, 3]], "ledgeKind": "snowShelf"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": -56, "z": -22, "rx": 12, "rz": 12, "wobble": 3}, "h": 10, "kind": "iceCliff", "ledges": [[4, 7], [4, 3]], "ledgeKind": "snowShelf"},
+    {"type": "river", "pts": [[48, -38], [48, -24], [48, -15]], "levels": [10.75, -0.25], "width": 6, "depth": 1, "bank": 1.5, "kind": "frozen", "bankKind": "iceCliff", "waterKind": "iceFall"},
     {"type": "path", "pts": [[0, 14], [0, 60], [-4, 100], [0, 140]], "width": 6, "kind": "trail"},
     {"type": "path", "pts": [[14, 10], [45, 40], [80, 72], [104, 96]], "width": 6, "kind": "trail"},
     {"type": "path", "pts": [[-12, -10], [-40, -35], [-70, -62], [-89, -82], [-108, -100]], "width": 6, "kind": "trail"},
@@ -202,10 +205,10 @@
     {"type": "scatter", "names": ["FrozenReeds"], "count": 16, "spacing": 9, "on": ["packed"], "slope": 1, "seed": 22, "scale": [0.9, 1.3]},
     {"type": "scatter", "names": ["CrystalClusterS", "IceCrystalCluster"], "count": 14, "spacing": 20, "on": ["snow", "snowB", "packed"], "slope": 1, "seed": 23, "avoid": [[-130, -120, 64], [130, 120, 70]], "minFromAll": 4},
     {"type": "scatter", "names": ["CrystalBigCyan"], "count": 4, "spacing": 50, "on": ["snow", "snowB", "packed"], "slope": 1, "seed": 24, "avoid": [[-130, -120, 64], [130, 120, 70], [0, 0, 60]], "minFromAll": 6},
-    {"type": "prop", "items": [["GeyserRing", -34, 26, 0, 0.9], ["GeyserRing", 40, -18, 40, 0.9], ["GeyserRing", 34, 44, 70, 0.8], ["CrystalBig", 34, -40, 30, 0.8], ["CrystalBig", -38, -12, 200, 0.75], ["CrystalBig", 46, 18, 120, 0.8], ["IceFallColumns", 62, 24, 250, 1.0], ["IceFallColumns", -62, 0, 100, 1.0]]},
+    {"type": "prop", "items": [["GeyserRing", -34, 26, 0, 0.9], ["GeyserRing", 38, 0, 40, 0.8], ["GeyserRing", 34, 44, 70, 0.8], ["CrystalBig", 34, -40, 30, 0.8], ["CrystalBig", -38, -12, 200, 0.75], ["CrystalBig", 46, 18, 120, 0.8], ["IceFallColumns", 62, 24, 250, 1.0], ["IceFallColumns", -62, 0, 100, 1.0]]},
     {"type": "scatter", "names": ["CrystalPine", "FrostPineB", "CrystalPine"], "count": 18, "spacing": 10, "shape": {"type": "circle", "x": 0, "z": 0, "r": 100}, "on": ["snow", "snowB"], "slope": 1, "seed": 161, "avoid": [[-130, -120, 64], [130, 120, 70], [70, -85, 50]], "scale": [1.0, 1.5], "minFromAll": 5},
     {"type": "fx", "kind": "Steam", "x": -34, "z": 26, "lift": 0.6, "size": 6},
-    {"type": "fx", "kind": "Steam", "x": 40, "z": -18, "lift": 0.6, "size": 6},
+    {"type": "fx", "kind": "Steam", "x": 38, "z": 0, "lift": 0.6, "size": 6},
     {"type": "fx", "kind": "Steam", "x": 34, "z": 44, "lift": 0.6, "size": 6},
     {"type": "prop", "items": [["GeyserRing", 112, 112, 0, 1.0], ["GeyserRing", 148, 124, 30, 1.0], ["GeyserRing", 136, 98, 60, 1.0], ["GeyserRing", 118, 150, 15, 1.0], ["GeyserRing", 164, 140, 45, 0.9]]},
     {"type": "fx", "kind": "LakeMist", "x": 70, "z": -85, "lift": 0.5, "size": 60},
@@ -225,6 +228,7 @@
     {"type": "fx", "kind": "Aurora", "x": 10, "z": 240, "y": 90, "size": 320},
     {"type": "fx", "kind": "Aurora", "x": -120, "z": 230, "y": 80, "size": 220},
     {"type": "fx", "kind": "LightShaft", "x": -118, "z": -108, "y": 0, "size": 6},
-    {"type": "fx", "kind": "LightShaft", "x": -150, "z": -96, "y": 0, "size": 5}
+    {"type": "fx", "kind": "LightShaft", "x": -150, "z": -96, "y": 0, "size": 5},
+    {"type": "prop", "items": [["CrystalBig", 58, -36, 60, 0.9], ["CrystalClusterS", -54, -22, 0, 1.2], ["IceLantern", 42, -27, 0, 1.0], ["CrystalPine", -60, -18, 0, 1.3], ["CrystalPine", 62, -28, 0, 1.3]]}
   ]
 }

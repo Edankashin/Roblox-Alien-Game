@@ -171,6 +171,10 @@
     {"type": "basin", "shape": {"type": "circle", "x": 64, "z": -70, "r": 20}, "bed": -8, "water": -1, "waterKind": "deepSea", "kind": "trenchStone"},
     {"type": "basin", "shape": {"type": "circle", "x": 64, "z": -70, "r": 14}, "bed": -12, "water": -1, "waterKind": "deepSea", "kind": "trenchStone"},
     {"type": "basin", "shape": {"type": "circle", "x": 64, "z": -70, "r": 8}, "bed": -16, "water": -1, "waterKind": "deepSea", "kind": "trenchFloor"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": -34, "z": -56, "rx": 14, "rz": 9, "wobble": 3}, "h": 10, "kind": "coralTop", "ledges": [[4, 7], [4, 3]], "ledgeKind": "reefMoss"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": 26, "z": -62, "rx": 7, "rz": 8, "wobble": 3}, "h": 8, "kind": "coralTop", "ledges": [[4, 4]], "ledgeKind": "reefMoss"},
+    {"type": "plateau", "shape": {"type": "ellipse", "x": 64, "z": -26, "rx": 12, "rz": 9, "wobble": 3}, "h": 10, "kind": "coralTop", "ledges": [[4, 7], [4, 3]], "ledgeKind": "reefMoss"},
+    {"type": "river", "pts": [[-34, -60], [-34, -48], [-34, -38]], "levels": [9.75, -0.25], "width": 6, "depth": 1, "bank": 1.5, "kind": "poolBed", "bankKind": "coralRock", "waterKind": "lagoon"},
     {"type": "path", "pts": [[-12, 6], [-14, 12], [-34, 26], [-52, 38], [-72, 44], [-86, 62], [-96, 74]], "width": 5, "kind": "reefPath", "slope": 0.45},
     {"type": "path", "pts": [[12, 0], [36, 10], [58, 20], [74, 28]], "width": 5, "kind": "reefPath", "slope": 0.45},
     {"type": "path", "pts": [[8, 14], [12, 36], [16, 58], [20, 72], [22, 82]], "width": 6, "kind": "templePath", "slope": 0.45},
@@ -218,6 +222,9 @@
     {"type": "along", "pts": [[8, 14], [12, 36], [16, 58], [20, 72], [22, 82]], "names": ["CoralFanPink", "CoralFanGold", "CoralFanViolet", "CoralFanYellow", "SeaFan"], "every": 12, "start": 14, "end": 4, "offset": 5.2, "side": 0},
     {"type": "along", "pts": [[10, -12], [26, -36], [44, -50], [62, -44]], "names": ["CoralFanPink", "CoralFanGold", "CoralFanViolet", "CoralFanYellow", "SeaFan"], "every": 12, "start": 14, "end": 4, "offset": 5.2, "side": 0},
     {"type": "along", "pts": [[-12, -6], [-30, -24], [-52, -40], [-62, -48]], "names": ["CoralFanPink", "CoralFanGold", "CoralFanViolet", "CoralFanYellow", "SeaFan"], "every": 12, "start": 14, "end": 4, "offset": 5.2, "side": 0},
-    {"type": "along", "pts": [[0, -14], [0, -58]], "names": ["CoralFanPink", "CoralFanGold", "CoralFanViolet", "CoralFanYellow", "SeaFan"], "every": 12, "start": 14, "end": 4, "offset": 5.2, "side": 0}
+    {"type": "along", "pts": [[0, -14], [0, -58]], "names": ["CoralFanPink", "CoralFanGold", "CoralFanViolet", "CoralFanYellow", "SeaFan"], "every": 12, "start": 14, "end": 4, "offset": 5.2, "side": 0},
+    {"type": "prop", "items": [["CoralGiantPink", -40, -58, 20, 0.8], ["CoralGiantOrange", -27, -57, 200, 0.7], ["CoralGiantViolet", 28, -62, 90, 0.75], ["CoralGiantPink", 66, -28, 140, 0.8], ["CoralFanPink", -34, -36, 0, 1.4], ["CoralFanViolet", -27, -40, 60, 1.4], ["CoralFanYellow", 27, -30, 30, 1.3], ["SeaFanPink", -44, -36, 0, 1.3], ["SeaFan", 33, -46, 40, 1.3], ["Anemone", -12, -32, 0, 1.4], ["Anemone", 13, -34, 60, 1.4], ["Anemone", -30, -18, 100, 1.3], ["Anemone", 29, -18, 20, 1.3], ["BubbleVent", -14, -44, 0, 1.0], ["BubbleVent", 16, -46, 0, 1.0], ["KelpTall", -38, -24, 0, 1.3], ["KelpTall", -41, -28, 90, 1.5], ["KelpTall", 37, -38, 0, 1.4], ["KelpTall", 34, -32, 60, 1.2]]},
+    {"type": "prop", "lift": 9, "items": [["JellyPink", -22, -34, 0, 1.0], ["JellyViolet", 22, -42, 40, 1.0], ["JellyPink", 38, -12, 80, 0.9], ["JellyViolet", -36, -14, 10, 0.9]]},
+    {"type": "prop", "lift": 6, "items": [["FishShoal", -10, -48, 20, 1.0], ["FishShoalBlue", 26, -24, 200, 1.0]]}
   ]
 }

@@ -18,7 +18,7 @@ local Kinds: { [string]: Types.GroundKind } = {
 	boxViolet = { top = "DreamStone", side = "DreamStone", body = "DreamStone", color = "A07CF4", sideColor = "8056DC", bodyColor = "5A38B4", material = "SmoothPlastic", spawn = true, tint = true },
 	campDeck = { top = "WoodPlank", side = "WoodPlank", body = "WoodPlank", color = "C08A55", sideColor = "9A6A3E", bodyColor = "7B4A2D", material = "WoodPlanks", spawn = false, tint = true },
 	candyCoral = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "FBD3EA", sideColor = "FF9DB0", bodyColor = "F0809A", material = "SmoothPlastic", spawn = false, tint = true },
-	candyFall = { top = "DreamWater", side = "DreamWater", body = "DreamWater", color = "A8F0FF", sideColor = "A8F0FF", bodyColor = "A8F0FF", material = "Neon", spawn = false, tint = false },
+	candyFall = { top = "DreamWater", side = "DreamWater", body = "DreamWater", color = "58D0F4", sideColor = "58D0F4", bodyColor = "58D0F4", material = "SmoothPlastic", spawn = false, tint = false },
 	candyMint = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "A8F0D8", sideColor = "4FDDB0", bodyColor = "2CA89A", material = "SmoothPlastic", spawn = true, tint = true },
 	candyPeach = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "FFD0B8", sideColor = "FF9A80", bodyColor = "D0607A", material = "SmoothPlastic", spawn = true, tint = true },
 	candyPink = { top = "DreamCloud", side = "DreamCloud", body = "DreamCloud", color = "FFB4D6", sideColor = "FA94AE", bodyColor = "E0708E", material = "SmoothPlastic", spawn = true, tint = true },
@@ -169,7 +169,7 @@ local Kinds: { [string]: Types.GroundKind } = {
 }
 
 local Water: { [string]: Types.WaterLook } = {
-	candyFall = { transparency = 0.3, reflectance = 0.1, neon = true },
+	candyFall = { transparency = 0.1, reflectance = 0.1, neon = false },
 	cloudMist = { transparency = 0.4, reflectance = 0, neon = false },
 	coolant = { transparency = 0.3, reflectance = 0, neon = true },
 	deepSea = { transparency = 0.15, reflectance = 0.08, neon = false },
@@ -739,7 +739,6 @@ local Core: { [string]: Types.PropRecipe } = {
 
 -- recipe name -> group module, loaded on first use
 local GroupOf: { [string]: string } = {
-	SkyStar = "Dream",
 	EclipseGate = "Eclipse",
 	AshTree = "Forge",
 	BasaltColumns = "Forge",
@@ -809,6 +808,8 @@ local GroupOf: { [string]: string } = {
 	HavenBloomViolet = "Home",
 	HavenBlossom = "Home",
 	HavenBook = "Home",
+	HavenBorderA = "Home",
+	HavenBorderB = "Home",
 	HavenHabitat = "Home",
 	HavenHangar = "Home",
 	HavenHedge = "Home",
@@ -975,6 +976,7 @@ local GroupOf: { [string]: string } = {
 	SkyIslet = "Toybox",
 	SkyIsletB = "Toybox",
 	SkyIsletC = "Toybox",
+	SkyStar = "Toybox",
 	StairSpiral = "Toybox",
 	StarColumn = "Toybox",
 	StarLamp = "Toybox",
@@ -1003,9 +1005,6 @@ local GroupOf: { [string]: string } = {
 	UndergrowthGlow = "Verdant",
 }
 local Loaders: { [string]: () -> { [string]: Types.PropRecipe } } = {
-	Dream = function()
-		return require(script.Parent.WorldKitDream)
-	end,
 	Eclipse = function()
 		return require(script.Parent.WorldKitEclipse)
 	end,
@@ -1056,7 +1055,7 @@ local Build: Types.WorldBuild = { baseThickness = 1, decorShadowBelow = 1.5, edg
 
 -- per world: ground parts (caps, bodies, water, falls, solids and the base), Texture objects once every tile id is real, scattered
 -- props, the parts of their placeholders, PointLights, ambient emitters
-local Budget: Types.WorldBudget = { fxEmitters = 24, groundParts = 5300, lights = 80, placeholderParts = 4600, scatter = 1100, textures = 12800 }
+local Budget: Types.WorldBudget = { fxEmitters = 24, groundParts = 5300, lights = 80, placeholderParts = 4900, scatter = 1100, textures = 12800 }
 
 return {
 	Kinds = Kinds,

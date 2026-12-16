@@ -138,15 +138,15 @@ local Worlds: { [number]: Look } = {
 	-- apart, faint rays and a thin scatter of stars. Day and night: the plain Night condition merges over it.
 	[6] = {
 		Brightness = 0.85,
-		Ambient = { 100, 94, 150 },
-		OutdoorAmbient = { 134, 124, 178 },
+		Ambient = { 150, 122, 156 }, -- 2026-12-16: the blue shade (64 5E 96) turned the pink cliffs mauve; the side toward the camp is always in shade
+		OutdoorAmbient = { 190, 158, 188 },
 		ColorShift_Top = { 14, 4, 22 },
 		ExposureCompensation = -0.2,
 		EnvironmentSpecularScale = 0.7,
 		ShadowSoftness = 0.55,
 		Atmosphere = { Density = 0.26, Offset = 0.15, Color = { 196, 182, 246 }, Decay = { 150, 120, 220 }, Glare = 0.2, Haze = 1.6 },
 		Bloom = { Intensity = 0.3, Size = 12, Threshold = 1.9 },
-		ColorCorrection = { Contrast = 0.06, Saturation = 0.08, TintColor = { 248, 244, 255 } },
+		ColorCorrection = { Contrast = 0.06, Saturation = 0.14, TintColor = { 252, 246, 255 } },
 		SunRays = { Intensity = 0.1, Spread = 0.6 },
 		Sky = { Bk = 0, Dn = 0, Ft = 0, Lf = 0, Rt = 0, Up = 0, SunAngularSize = 12, StarCount = 3000 },
 	},

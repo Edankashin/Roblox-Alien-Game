@@ -191,7 +191,8 @@ def toy_blocks():
     """A tumbled stack of toy blocks with a lit gravity arrow on top (the board's gravity marker)."""
     out = [box([3.4, 3.4, 3.4], [0, 1.7, 0], PINK, collide=True), box([3.0, 3.0, 3.0], [0.4, 4.9, -0.2], MINT, collide=True, yaw=21.0), box([2.6, 2.6, 2.6], [-0.2, 7.7, 0.1], VIO2, yaw=-12.0),
            box([3.5, 0.5, 3.5], [0, 1.7, 0], CREAM, yaw=45.0)]
-    out += [box([0.9, 1.6, 0.5], [-0.2, 9.9, 0.1], AQUA, "Neon"), box([2.2, 0.6, 0.5], [-0.2, 11.0, 0.1], AQUA, "Neon"), box([1.2, 0.6, 0.5], [-0.2, 11.6, 0.1], AQUA, "Neon")]
+    # an up arrow: a short thin shaft under three steps that narrow (a shaft with one bar read as a cross)
+    out += [box([0.8, 1.3, 0.6], [-0.2, 9.7, 0.1], AQUA, "Neon")] + [box([w, 0.65, 0.6], [-0.2, 10.6 + 0.62 * k, 0.1], AQUA, "Neon") for k, w in enumerate((3.4, 2.2, 1.0))]
     return out
 
 
@@ -411,6 +412,7 @@ RECIPES = {
     "MoonSwing": {"boxes": moon_swing(), "light": {"color": "FFE9A8", "range": 16, "brightness": 0.9, "at": [0, 8, 0]}},
     "FloatNote": {"boxes": float_note()},
     "CloudBounce": {"boxes": cloud_bounce()},
+    "SkyStar": {"boxes": star(0, 0, 0, 1.3)},
     "IcingDrip": {"boxes": icing(4.5)},
     "IcingLong": {"boxes": icing(6.0)},
     "AquaFall": {"boxes": aqua_fall()},

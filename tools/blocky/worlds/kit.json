@@ -109,7 +109,7 @@
     "noteGlow": {"top": "DreamGold", "side": "DreamGold", "body": "DreamGold", "color": "FFE08A", "sideColor": "FFE08A", "bodyColor": "FFE08A", "material": "Neon", "spawn": false, "tint": false},
     "starGlow": {"top": "DreamGold", "side": "DreamGold", "body": "DreamGold", "color": "FFF2A8", "sideColor": "FFF2A8", "bodyColor": "FFF2A8", "material": "Neon", "spawn": false, "tint": false},
     "cloudMist": {"top": "DreamWater", "side": "DreamWater", "body": "DreamWater", "color": "9C9CF4", "sideColor": "9C9CF4", "bodyColor": "9C9CF4", "material": "SmoothPlastic", "spawn": false},
-    "candyFall": {"top": "DreamWater", "side": "DreamWater", "body": "DreamWater", "color": "A8F0FF", "sideColor": "A8F0FF", "bodyColor": "A8F0FF", "material": "Neon", "spawn": false, "tint": false},
+    "candyFall": {"top": "DreamWater", "side": "DreamWater", "body": "DreamWater", "color": "58D0F4", "sideColor": "58D0F4", "bodyColor": "58D0F4", "material": "SmoothPlastic", "spawn": false, "tint": false},
     "voidGround": {"top": "EclipseVoid", "side": "EclipseVoid", "body": "EclipseVoid", "color": "3A2E62", "sideColor": "2A2048", "bodyColor": "1A1432", "material": "SmoothPlastic", "spawn": true},
     "voidRim": {"top": "EclipseStone", "side": "EclipseStone", "body": "EclipseStone", "color": "4A3C78", "sideColor": "34285C", "bodyColor": "22183E", "material": "Slate", "spawn": false},
     "voidStone": {"top": "EclipseStone", "side": "EclipseStone", "body": "EclipseStone", "color": "6A5E90", "sideColor": "4E4272", "bodyColor": "322A52", "material": "Slate", "spawn": true},
@@ -148,7 +148,7 @@
     "lagoon": {"transparency": 0.3, "reflectance": 0.1},
     "deepSea": {"transparency": 0.15, "reflectance": 0.08},
     "cloudMist": {"transparency": 0.4, "reflectance": 0.0},
-    "candyFall": {"transparency": 0.3, "reflectance": 0.1, "neon": true},
+    "candyFall": {"transparency": 0.1, "reflectance": 0.1},
     "voidGlow": {"transparency": 0.3, "reflectance": 0.0, "neon": true},
     "lavaGlow": {"transparency": 0.1, "reflectance": 0.0, "neon": true}
   },
@@ -2809,5 +2809,5 @@
     ]}
   },
   "build": {"edgeWallHeight": 240, "edgeWallThickness": 2, "baseThickness": 1, "fallThickness": 1, "fallTransparency": 0.3, "fallColor": "CFEFFF", "decorShadowBelow": 1.5},
-  "budgets": {"groundParts": 5300, "textures": 12800, "scatter": 1100, "placeholderParts": 4600, "lights": 80, "fxEmitters": 24}
+  "budgets": {"groundParts": 5300, "textures": 12800, "scatter": 1100, "placeholderParts": 4900, "lights": 80, "fxEmitters": 24}
 }

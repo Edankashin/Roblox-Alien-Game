@@ -98,13 +98,14 @@ def trophy():
     for r, row in enumerate(star):  # a gold star in pixel rows, a paler heart on both faces, so it reads from every side
         for run in re.finditer("#+", row):
             n = run.end() - run.start()
-            out.append(box([n * 0.76, 0.76, 1.8], [(run.start() + n / 2 - 5.5) * 0.76, 10 + (5 - r) * 0.76, 0], (GOLD, "FFCF4E")[r % 2]))
+            out.append(box([n * 0.76, 0.76, 1.8], [(run.start() + n / 2 - 5.5) * 0.76, 10 + (5 - r) * 0.76, 0], ("FFD93B", "FFE468")[r % 2]))
     out += [box([3.2, 2.2, 2.3], [0, 10.1, 0], "FFDF7A"), box([1.4, 1, 2.6], [0, 10.3, 0], LAMP, neon=True)]
-    out += turn(arc(5.4, (0, 0, 0), 0, 360, 14, [2.6, 0.6, 0.9], ["B4762A", "9A6222"]), yaw=35, at=c)
+    out += turn(arc(5.4, (0, 0, 0), 0, 360, 14, [2.6, 0.6, 0.9], ["C98A22", "B0741C"]), yaw=14, at=c)
     for s in range(14):
         a = 360 / 14 * s
         t = math.radians(a)
-        out.append(box([0.6, 0.6, 2.9], [6.2 * math.cos(t), 10 + 1.6 * math.cos(t), -6.2 * math.sin(t)], ("B4762A", "9A6222")[s % 2], yaw=a))
+        # tilted toward the viewer: low in front and high behind, so the ring never crosses the star's face
+        out.append(box([0.7, 0.9 + 0.9 * abs(math.cos(t)), 3.0], [6.4 * math.cos(t), 10 + 3.9 * math.sin(t), -6.4 * math.sin(t)], ("C98A22", "B0741C")[s % 2], yaw=a))
     return out
 
 
@@ -147,6 +148,14 @@ def bed(c1, c2, c3):
     for x, z in ((-1.1, -0.6), (1, 0.7), (-2.4, -0.7), (2.5, -0.7)):
         out += [box([0.9, 0.7, 0.9], [x, 1.8, z], G2), box([0.4, 0.4, 0.4], [x, 2.3, z], WHITE)]
     return out
+
+
+def border(cols, crystal):
+    """A flower border along a path: two low clumps of leaves thick with blooms and one small crystal. Nothing collides, so it never stops a walk."""
+    out = [box([4.4, 1.0, 1.8], [0, 0.5, 0], G1), box([3.0, 0.8, 2.3], [0.5, 0.9, -0.1], G2), box([1.7, 1.5, 1.5], [-1.5, 0.75, -0.2], G2)]
+    for k, (x, z, h) in enumerate(((-1.9, 0.5, 1.9), (-1.1, -0.4, 2.6), (-0.2, 0.6, 1.8), (0.6, -0.3, 2.4), (1.3, 0.6, 1.7), (1.9, -0.4, 2.1))):
+        out += [box([0.8, 0.5, 0.8], [x, h, z], cols[k % len(cols)]), box([0.35, 0.65, 0.35], [x, h, z], (WHITE, "FFE27A")[k % 2])]
+    return out + [box([0.2, 1.4, 0.2], [-1.1, 1.6, -0.4], G1), box([0.5, 2.2, 0.5], [2.5, 1.1, 0.2], crystal, neon=True, roll=-12.0), box([0.4, 1.4, 0.4], [2.9, 0.7, 0.5], crystal, neon=True, roll=-24.0)]
 
 
 def crystal_flower(c, d):
@@ -217,6 +226,8 @@ RECIPES = {
     "HavenBedB": {"boxes": bed(PINK, GOLD, "7FA8F5")},
     "HavenBloomCyan": {"boxes": crystal_flower(CYAN, "3FA8D8")},
     "HavenBloomViolet": {"boxes": crystal_flower("C08BFF", VIOLET)},
+    "HavenBorderA": {"boxes": border([PINK, VIOLET, WHITE], CYAN)},
+    "HavenBorderB": {"boxes": border([VIOLET, GOLD, PINK2], "C08BFF")},
     "HavenPavilion": {"boxes": pavilion(), "light": {"color": LAMP, "range": 14, "brightness": 1, "at": [0, 6, 0]}},
     "HavenBench": {"boxes": bench()},
     "HavenHedge": {"boxes": hedge()},

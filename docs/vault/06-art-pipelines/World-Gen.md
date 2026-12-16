@@ -112,3 +112,9 @@ Streaming: neither project file sets `StreamingEnabled`; the ground is in chunk 
 - **The ground is matte**: a part under a tile takes `BlockTiles.TexturedMaterial` (Plaster). SmoothPlastic mirrors every lamp as a white smear at night.
 - **One grass picture, many greens**: a kind whose `top` is a Borrow key (VerdantGrass, HavenGrass) takes its own `color`. A kind that names the uploaded tile itself always shows the picture's colour, whatever its `color` says.
 - A second body turned 45 degrees sticks out past the first one's front by a fifth: never put a door or a sign on the square face behind it.
+- **Camp lanes**: the stations, their worker rows, the ship pad, the Peddler's spot and the view from the spawn stay empty. `CAMP_LANES` in `world_gen.py` holds them and `World.clear_camp()` drops any prop that lands there, so place camp dressing outside 24 studs or check that it survived.
+- **Stone in a recipe is matte**: Slate, Rock, Basalt, Granite and Limestone become Plaster (`CLEAN`), because Roblox's own stone pictures clash with flat blocks.
+- **Round shapes**: a cone of single square tiers reads as a pyramid. Three crossed slabs per tier (full by half, 0.8 by 0.8, half by full) read as round; let the slope steepen toward the top (`volcano_far` in `pieces/w4.py`).
+- **A front that faces +Z is in shade** (the camp side of most set pieces). Cloth and signs there need a lit face to show their colour.
+- **What the spawn sees**: the player's first view reaches about 60 studs. A set piece from the board belongs inside that, or the world scores low however much stands behind the hills.
+- A prop's scale stays between 0.5 and 2 (Sky pieces 3); a test holds it.
