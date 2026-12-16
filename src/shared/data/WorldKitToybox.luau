@@ -1091,8 +1091,8 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	SkyIslet = {
 		boxes = {
-			b(10, 1.2, 10, 0, -0.6, 0, "9CCB4E", "SmoothPlastic"),
-			b(10.4, 0.6, 10.4, 0, -1.5, 0, "7DAF3A", "SmoothPlastic"),
+			b(10, 1.2, 10, 0, -0.6, 0, "B8F2D2", "SmoothPlastic"),
+			b(10.4, 0.6, 10.4, 0, -1.5, 0, "84DDB8", "SmoothPlastic"),
 			b(8.4, 2, 8.4, 0, -2.8, 0, "8A6478", "SmoothPlastic"),
 			b(6.2, 2, 6.2, 0, -4.8, 0, "6C4C80", "SmoothPlastic"),
 			b(4, 2, 4, 0, -6.8, 0, "8A6478", "SmoothPlastic"),
@@ -1114,8 +1114,8 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	SkyIsletB = {
 		boxes = {
-			b(10, 1.2, 10, 0, -0.6, 0, "9CCB4E", "SmoothPlastic"),
-			b(10.4, 0.6, 10.4, 0, -1.5, 0, "7DAF3A", "SmoothPlastic"),
+			b(10, 1.2, 10, 0, -0.6, 0, "B8F2D2", "SmoothPlastic"),
+			b(10.4, 0.6, 10.4, 0, -1.5, 0, "84DDB8", "SmoothPlastic"),
 			b(8.4, 2, 8.4, 0, -2.8, 0, "8A6478", "SmoothPlastic"),
 			b(6.2, 2, 6.2, 0, -4.8, 0, "6C4C80", "SmoothPlastic"),
 			b(4, 2, 4, 0, -6.8, 0, "8A6478", "SmoothPlastic"),
@@ -1139,8 +1139,8 @@ local Recipes: { [string]: Types.PropRecipe } = {
 	},
 	SkyIsletC = {
 		boxes = {
-			b(10, 1.2, 10, 0, -0.6, 0, "9CCB4E", "SmoothPlastic"),
-			b(10.4, 0.6, 10.4, 0, -1.5, 0, "7DAF3A", "SmoothPlastic"),
+			b(10, 1.2, 10, 0, -0.6, 0, "B8F2D2", "SmoothPlastic"),
+			b(10.4, 0.6, 10.4, 0, -1.5, 0, "84DDB8", "SmoothPlastic"),
 			b(8.4, 2, 8.4, 0, -2.8, 0, "8A6478", "SmoothPlastic"),
 			b(6.2, 2, 6.2, 0, -4.8, 0, "6C4C80", "SmoothPlastic"),
 			b(4, 2, 4, 0, -6.8, 0, "8A6478", "SmoothPlastic"),

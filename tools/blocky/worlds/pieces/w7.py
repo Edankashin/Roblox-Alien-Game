@@ -220,7 +220,7 @@ def gate_arch_pair():
 
 
 
-MOSS, MOSS2 = "8CC63F", "6FA82E"
+MOSS, MOSS2 = "9A74DC", "7A56BE"  # violet void moss: no conventional foliage (START_HERE)
 TRUNK = ["3E2F58", "2F2347"]
 BLOS = ["9A5CF0", "B98AFF", "7440CC", "D9BEFF"]   # violet void-leaf: pink blossom belongs to Starhaven alone (START_HERE)
 ROOT = ["7A62B4", "6A52A4", "5A4494"]
@@ -412,8 +412,8 @@ _NEW = {
     "arenaFloor": {"color": "6A4CB0", "sideColor": "5A40A0", "bodyColor": "4C3890"},
     "crystalBed": {"color": "8A64C8", "sideColor": "7A58BA", "bodyColor": "6A4CA8"},
     "voidDeep": {"color": "45396C", "sideColor": "3A2F5E", "bodyColor": "302650"},
-    "islandStone": {"color": "8CC63F", "sideColor": "948C9E", "bodyColor": "766E86"},
-    "mossRock": {"color": "8CC63F", "sideColor": "948C9E", "bodyColor": "766E86", "top": "EclipseStone", "side": "EclipseStone", "body": "EclipseStone", "material": "Slate", "spawn": True},
+    "islandStone": {"color": "9A74DC", "sideColor": "948C9E", "bodyColor": "766E86"},
+    "mossRock": {"color": "9A74DC", "sideColor": "948C9E", "bodyColor": "766E86", "top": "EclipseStone", "side": "EclipseStone", "body": "EclipseStone", "material": "Slate", "spawn": True},
     "islandTrim": {"color": "D6CEE2", "sideColor": "C8AC58", "bodyColor": "9A7E38"},
     "gatePath": {"color": "E4DCCF", "sideColor": "D8B050", "bodyColor": "A89860"},
     "pathGold": {"color": "E8C860", "sideColor": "C8A040", "bodyColor": "8A6A28"},

@@ -11,12 +11,12 @@ WOOD, WOOD2, WOOD3 = "9A5E32", "6E4226", "B97A42"
 AMBER, AMBER2 = "FFC65E", "FFD27A"
 CLOTH, CLOTH2 = "3A5CC8", "27409A"
 BRASS, BRASS2 = "D9A441", "A8742C"
-# crystal colour sets: body, mid, tip
-VIO = ("8B5CF6", "B48CFF", "E0CCFF")
-VIO2 = ("A874F7", "C9A6FF", "F0E4FF")
+# crystal colour sets: body, mid, tip. Lit violet drifts to magenta on the paler blocks, so mids and tips sit nearer blue than the board shows
+VIO = ("8B5CF6", "9A8CFF", "D0CAFF")
+VIO2 = ("9C78F7", "ACA0FF", "E2DEFF")
 CYA = ("2FA8E8", "5FD0F8", "C8F6FF")
 CYA2 = ("4FC0F0", "7FE3FF", "DDFAFF")
-PNK = ("D060E8", "EE98FF", "FFD8FF")
+PNK = ("A46AF0", "BC94FF", "E6D2FF")  # the board's orchid
 
 
 def prism(h, w, cs, neon=True):

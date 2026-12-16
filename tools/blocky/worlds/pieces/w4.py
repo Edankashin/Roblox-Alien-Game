@@ -281,7 +281,7 @@ def volcano_far():
     for x0, k0 in ((-14, 3), (-4, 1), (6, 2), (16, 4), (0, 6)):   # cracks run down the front (-Z) face in a zig-zag
         yy, xx = 56.0, x0 * 0.2
         for j in range(8):
-            w = 1.2 + 0.1 * j
+            w = 2.6 + 0.3 * j  # rivers, not cracks: the board's volcano runs with lava
             ym, cum, wt = yy - 2.6, 0.0, tiers[-1][0]
             for tw, th in tiers:
                 cum += th
@@ -324,10 +324,10 @@ def glow_rock():
 
 
 _NEW = {
-    "emberBasalt": {"color": "6E5C72", "sideColor": "524258", "bodyColor": "3A2E42"},
-    "emberCliff": {"color": "6E5C72", "sideColor": "524258", "bodyColor": "3A2E42"},
-    "volcanoRock": {"color": "6A505E", "sideColor": "503A48", "bodyColor": "3A2834"},
-    "emberAsh": {"color": "86707A", "sideColor": "66525E", "bodyColor": "463844"},
+    "emberBasalt": {"color": "54444F", "sideColor": "41333E", "bodyColor": "3A2E42"},
+    "emberCliff": {"color": "54444F", "sideColor": "41333E", "bodyColor": "3A2E42"},
+    "volcanoRock": {"color": "584250", "sideColor": "503A48", "bodyColor": "3A2834"},
+    "emberAsh": {"color": "66525A", "sideColor": "4E3D46", "bodyColor": "463844"},
     "emberCrust": {"color": "B8562C", "sideColor": "8A3E22", "bodyColor": "5E2A18"},
     "emberScorch": {"color": "A04428", "sideColor": "7A3220", "bodyColor": "4E2014"},
     "emberObsidian": {"color": "6A56A0", "sideColor": "4A3A78", "bodyColor": "2E2250"},

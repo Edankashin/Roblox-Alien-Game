@@ -188,7 +188,7 @@ class VerdantCascade(unittest.TestCase):
     """B64's terrain pass, a cliff face (2026-12-03): the high ground (30 studs) runs 60 studs along the east face of World 1's plateau north of
     the river (x -102 to -74, z 118 to 178), stepping down in terraces (22, 15) to the north and the south; the stream on top (29.75) drops one
     18-stud fall at (-74, 148) into a large pool (11.75), then two smaller pools (7.75, 3.75) and the river (-0.25) by the pond. Camera about
-    (-40, 24, 148) looking west. The faces are VerdantRock, a two-leg switchback ramp climbs it on foot, everything is still reachable."""
+    (-40, 24, 148) looking west. The faces are VerdantRock under a grass lip, a two-leg switchback ramp climbs it on foot, everything is still reachable."""
 
     def test_a_cliff_face_not_a_tower(self):
         world = gen(1)[0]
@@ -242,7 +242,8 @@ class VerdantCascade(unittest.TestCase):
         big = sum(1 for x in range(-74, -62, 2) for z in range(142, 154, 2) if world.water[world.index_at(x, z)] == 11.75)
         self.assertGreaterEqual(big, 20)
         self.assertTrue(any(p[0] == "LilyPad" and p[2] in (11.75, 7.75, 3.75) for p in world.props))
-        self.assertEqual(world.kit["kinds"]["verdantCliff"]["side"], "VerdantRock")
+        cliff = world.kit["kinds"]["verdantCliff"]   # rock faces, a grass lip on every terrace (board 01)
+        self.assertEqual((cliff["body"], cliff["side"]), ("VerdantRock", "VerdantGrassSide"))
 
     def test_the_top_is_climbed_by_a_ramp_on_foot_and_the_fringe_is_planted(self):
         world = gen(1)[0]
@@ -315,7 +316,7 @@ class FrostbyteCliffs(unittest.TestCase):
         self.assertIn("light", recipes["CrystalCluster"])
         self.assertNotIn("light", recipes["CrystalClusterS"])
         colours = {b["color"] for r in ("CrystalCluster", "CrystalClusterS") for b in recipes[r]["boxes"]}
-        self.assertTrue({"B48CFF", "8B5CF6", "7FE3FF"} <= colours)
+        self.assertTrue({"9A8CFF", "8B5CF6", "7FE3FF"} <= colours)
         arch = [p for p in world.props if p[0] == "IceArch"]
         self.assertEqual(len(arch), 1)
         self.assertTrue(any(b.get("neon") and b["color"] == "7FE3FF" for b in recipes["IceArch"]["boxes"]))

@@ -343,8 +343,8 @@ def pink_tree():
 
 
 def sky_islet(kind=0):
-    """A small hanging island for the high scenery: a lime grass top, brown-violet rock in tapering tiers, a pink tree or a column."""
-    out = [box([10, 1.2, 10], [0, -0.6, 0], "9CCB4E"), box([10.4, 0.6, 10.4], [0, -1.5, 0], "7DAF3A"), box([8.4, 2.0, 8.4], [0, -2.8, 0], "8A6478"), box([6.2, 2.0, 6.2], [0, -4.8, 0], "6C4C80"),
+    """A small hanging island for the high scenery: a mint top (no grass-heavy islands, START_HERE), brown-violet rock in tapering tiers, a pink tree or a column."""
+    out = [box([10, 1.2, 10], [0, -0.6, 0], "B8F2D2"), box([10.4, 0.6, 10.4], [0, -1.5, 0], "84DDB8"), box([8.4, 2.0, 8.4], [0, -2.8, 0], "8A6478"), box([6.2, 2.0, 6.2], [0, -4.8, 0], "6C4C80"),
            box([4.0, 2.0, 4.0], [0, -6.8, 0], "8A6478"), box([2.0, 2.0, 2.0], [0, -8.8, 0], "6C4C80"), box([1.4, 0.5, 1.4], [3.0, 0.15, 3.0], "FFE27A", "Neon", roll=45.0)]
     if kind == 0:
         out += turn(pink_tree(), at=(0, 0, 0), scale=0.9)
@@ -427,7 +427,7 @@ def _k(top, side, body, tile="DreamCloud", material="SmoothPlastic", spawn=True)
 
 
 KINDS = {
-    "cloudGround": _k("D9C0F2", "C6A6EA", "A884DA"),
+    "cloudGround": _k("EECBEA", "DDA8DC", "BC86CE"),
     "cloudBank": _k("FBD3EA", "FF9DB0", "F0809A", spawn=False),
     "cloudPuff": _k("F4E4FC", "DDC4F2", "C4A2E4"),
     "cloudPink": _k("FFD3EA", "FFA6D0", "E070B0"),
@@ -441,7 +441,7 @@ KINDS = {
     "candyViolet": _k("D0B4FF", "A07CF0", "6A44C4"),
     "candyCoral": _k("FBD3EA", "FF9DB0", "F0809A", spawn=False),
     "plazaCream": _k("FFF3DC", "F2DDB8", "D9B878"),
-    "grassTop": _k("9CCB4E", "7DAF3A", "8A6478", spawn=True),
+    "grassTop": _k("C4F2D2", "8FE0B8", "9A7AC0", spawn=True),
     "dreamPath": _k("FFF1C8", "F2B43C", "D9953A"),
     "dreamLav": _k("D4C0FF", "B08CF0", "8C66E0", "DreamStone", spawn=False),
     "dreamViolet": _k("7C52DC", "5E3CC0", "4A2EA0", "DreamStone", spawn=False),
@@ -451,9 +451,9 @@ KINDS = {
     "boxGold": _k("F8C24E", "F2B43C", "C88618", "DreamGold"),
     "boxPlum": _k("8A5CE8", "6A42C8", "4A2CA0", "DreamStone"),
     "boxViolet": _k("A07CF4", "8056DC", "5A38B4", "DreamStone"),
-    "islandGrass": _k("9CCB4E", "7DAF3A", "8A6478"),
-    "islandMint": _k("9CCB4E", "7DAF3A", "8A6478"),
-    "islandPeach": _k("9CCB4E", "7DAF3A", "8A6478"),
+    "islandGrass": _k("C4F2D2", "8FE0B8", "9A7AC0"),
+    "islandMint": _k("C4F2D2", "8FE0B8", "9A7AC0"),
+    "islandPeach": _k("C4F2D2", "8FE0B8", "9A7AC0"),
     "rockBrown": _k("8A6478", "7A5068", "6C4C80", "DreamStone", spawn=False),
     "rockViolet": _k("6C4C80", "5C3E70", "4C3260", "DreamStone", spawn=False),
 }
