@@ -3,7 +3,7 @@
 ## Now (2026-12-16; Decisions B83)
 1. The six features are on in `data/Flags` (Index, detail view, gallery, ship celebration, cube models, animation states). The owner publishes.
 2. Flat aliens: seven deepened, checked and uploaded again (`tools/voxel/hand/deepen.json`, `roundcheck.py`).
-3. Worlds against their boards: all eight are dressed, inside their budgets and scored five times by independent reviewers. Last scores, worlds 0 to 7: 7.5, 6.5, 7, 7.5, 8, 7.5, 7, 7 of 10; seven up to par, Verdant marginal. Verdant had one more small change after that score that was not seen live (the Mac was locked). Left: one look at Verdant, the owner's playthrough and publish, and frame rate on a real phone.
+3. Worlds against their boards: all eight are up to par. Last independent scores, worlds 0 to 7 on one scale (7 is par): 7.5, 7.5, 8, 8, 8, 7.5, 7.5, 8. All eight seen in Play on the newest code (`build/r82_world0` to `r82_world7`). Left: the owner's playthrough and publish, and frame rate on a real phone (Frostbyte and Verdant are the heaviest).
 4. No species sounds will come; the game ships without them.
 
 Last update: 2026-12-15 early morning, coordinator session on the Mac. Branch `claude/alien-system-research`. Target from the owner: everything finished by Sunday 2026-12-20.

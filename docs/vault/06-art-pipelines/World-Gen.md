@@ -127,3 +127,8 @@ Streaming: neither project file sets `StreamingEnabled`; the ground is in chunk 
 - A ground kind may be overridden in `pieces/wN.py`, which wins over `kit.json`. Change it there.
 - A flat landmark (a star, a sign) must face the spawn; check its yaw from the spawn's side.
 - Never edit `ModelAssets.luau` by hand: it is generated, and a textured mesh ignores its colour.
+- Cliffs of 25 to 38 studs near camp read better than the 16 to 20 above, if the 30 studs around the spawn stay flat (a test holds that).
+- Measure light instead of guessing: compare the median brightness of the board's hero picture with a capture. Both Verdant and Frostbyte were about 0.1 too bright.
+- A ground kind whose tile keeps its own colour ignores the kind's colour. Give it a borrowed tile in `BlockTiles` (VerdantPath, FrostShade).
+- Big glowing shapes need paler colours than small ones; a deep violet at 16 studs reads as a neon sign.
+- Props with an uploaded mesh do not count in the parts budget. Fine-grained paint costs ground parts: raise `noiseScale` to save some.
