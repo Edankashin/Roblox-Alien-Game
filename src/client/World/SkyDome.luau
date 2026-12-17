@@ -142,7 +142,7 @@ local function buildAurora(holder: BasePart, sky: Skies.Sky, aurora: Skies.Auror
 			local pitch = band.pitch + math.sin(along * math.pi * 2 * band.waves) * band.sway
 			local at = onDome(yaw, pitch, Build.AuroraInward)
 			local reach = Build.Radius - Build.AuroraInward
-			local tall = band.tall * (0.65 + 0.35 * math.sin(column * 2.4))
+			local tall = band.tall * (0.8 + 0.2 * math.sin(along * 14)) * (0.15 + 0.85 * math.sin(math.pi * along) ^ 0.6) -- a ribbon: smooth, thin at both ends
 			for row = 1, Detail.AuroraRows do
 				local share = (row - 0.5) / Detail.AuroraRows
 				local height = tall / Detail.AuroraRows

@@ -70,7 +70,8 @@ def kelp(h_seg=2.4, n=6):
     """A kelp ribbon: wide flat segments that sway left and right, three greens, a yellow tip."""
     out = [box([2.4, 0.8, 1.8], [0, 0.4, 0], "2E5C6A", "Slate")]
     for k in range(n):
-        out.append(box([1.3 - 0.05 * k, h_seg, 0.4], [(0.45 if k % 2 else -0.45), 0.8 + h_seg * (k + 0.5), 0], (K1, K2, K3, K2, K3, K4)[k], roll=(5 if k % 2 else -5)))
+        out.append(box([2.1 - 0.2 * k, h_seg * 1.12, 0.7], [(0.22 if k % 2 else -0.22), 0.8 + h_seg * (k + 0.5), 0], (K1, K2, K3, K2, K3, K4)[k], roll=(4 if k % 2 else -4)))
+    out.append(box([0.95, h_seg * 1.5, 0.45], [1.5, 0.8 + h_seg * 2.3, 0.1], K3, roll=-34.0))  # a side leaf, so it reads as a plant and not a stick
     return out
 
 

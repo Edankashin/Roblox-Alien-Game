@@ -946,6 +946,7 @@ local GroupOf: { [string]: string } = {
 	RuinSteps = "Ruins",
 	RuneColumn = "Ruins",
 	RuneColumnLow = "Ruins",
+	RuneFace = "Ruins",
 	ShardStream = "Ruins",
 	ShardStreamB = "Ruins",
 	VoidBlossom = "Ruins",

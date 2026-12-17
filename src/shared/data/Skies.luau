@@ -69,9 +69,9 @@ local Worlds: { [number]: Sky } = {
 			strength = 0.85,
 			dayShare = 0.85,
 			bands = {
-				{ yaw = -8, wide = 120, pitch = 20, waves = 1.5, sway = 5, tall = 210, low = "5CF2C0", high = "7C6CF8" },
-				{ yaw = 30, wide = 90, pitch = 33, waves = 1.2, sway = 5, tall = 170, low = "7CF5D8", high = "C48CFF" },
-				{ yaw = 180, wide = 130, pitch = 24, waves = 1.7, sway = 5, tall = 200, low = "5CF2C0", high = "A88CFF" },
+				{ yaw = -22, wide = 64, pitch = 21, waves = 1.1, sway = 6, tall = 150, low = "5CF2C0", high = "7C6CF8" },
+				{ yaw = 24, wide = 58, pitch = 32, waves = 0.9, sway = 7, tall = 130, low = "7CF5D8", high = "C48CFF" },
+				{ yaw = 180, wide = 76, pitch = 24, waves = 1.2, sway = 7, tall = 150, low = "5CF2C0", high = "A88CFF" },
 			},
 		},
 	},

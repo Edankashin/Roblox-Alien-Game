@@ -75,7 +75,7 @@ def wild_tree(a, b, c, tall=0.0):
     """The board's tree: a forked trunk under three broad flat clumps, dark below, warm green, lime on top. Few boxes, so many can stand."""
     out = [box([2.0, 6.0 + tall, 2.0], [0, 3.0 + tall / 2, 0], BARK2, "Wood", collide=True), box([4.6, 1.0, 1.0], [1.6, 5.4 + tall, 0.2], BARK, "Wood", roll=24.0), box([1.0, 1.0, 4.2], [-0.2, 5.6 + tall, -1.6], BARK, "Wood")]
     for x, y, z, w, d in ((0, 7.6, 0, 8.4, 6.6), (3.6, 6.6, 1.8, 5.2, 4.8), (-3.2, 7.0, -1.8, 5.4, 5.6)):
-        out += [box([w, 1.6, d], [x, y + tall, z], a), box([w * 0.8, 1.2, d * 1.16], [x + 0.2, y + 0.9 + tall, z], b)]
+        out += [box([w, 2.4, d], [x, y + tall, z], a), box([w * 0.8, 2.6, d * 1.16], [x + 0.2, y + 0.9 + tall, z], b)]
     return out + [box([5.6, 1.4, 5.0], [0.3, 10.0 + tall, -0.2], b), box([3.8, 0.9, 3.6], [0.5, 11.0 + tall, 0.1], c), box([2.8, 0.7, 2.6], [3.8, 8.3 + tall, 1.8], c), box([2.8, 0.7, 2.8], [-3.2, 8.7 + tall, -1.8], c)]
 
 
@@ -89,6 +89,8 @@ def canopy_tree():
                                 (-1, 17, 7.5, 9, 3, 8, G3), (1, 22.8, -1, 10, 3, 9, G3), (-1, 25, 0.5, 6, 2, 5, G4), (7.5, 18.9, 2.5, 5.5, 1.2, 5.5, G3),
                                 (-7, 19.7, -2.5, 5.5, 1.2, 6, G3)):
         out.append(box([w, h, d], [x, y, z], c))
+    for x, y, z, w, h, d, c in ((10, 14.6, 4, 4, 2.6, 4, G2), (-9.6, 15, 1, 4, 2.8, 5, G3), (4, 14.6, 10, 5, 2.6, 4, G2), (-4, 15, 10.4, 4, 2.4, 3.6, G1), (2, 15.4, -11, 5, 2.6, 4, G3), (5.6, 21.2, 4.6, 5, 2.4, 5, G2), (-5.4, 21.6, 4.2, 5, 2.4, 5, G3)):
+        out.append(box([w, h, d], [x, y, z], c))  # drooping clumps round the rim, so the crown is a dome and not a table
     for x, z, ln in ((9.5, 4, 5), (6, -2, 3.5), (-9, 1, 6), (-5, -6, 4), (3, 10, 5), (-4, 10, 3.6), (2, -10.5, 5)):
         out += vine(x, 16.2, z, ln)
     for x, z in ((5.5, 1), (-0.1, -6)):
@@ -231,18 +233,23 @@ def temple():
     return out
 
 
-def star_cap(cap="B45BE0", cap2="D98AF0", under="F2B4EA"):
-    """Starhollow's colossal mushroom: a pale stem, a stepped violet cap with light spots and a pink glow under the brim."""
-    return [box([2.4, 13, 2.4], [0, 6.5, 0], "E3D3F2", collide=True), box([3.4, 1.4, 3.4], [0, 0.7, 0], "C9B4E4"), box([10.5, 0.5, 10.5], [0, 12.9, 0], under, neon=True), box([13, 1.7, 13], [0, 14, 0], cap),
-            box([10, 1.5, 10], [0, 15.6, 0], cap2), box([6, 1.3, 6], [0, 17, 0], cap), box([2.2, 0.3, 2.2], [3.4, 16.5, 3.2], "F6DDFB"), box([1.8, 0.3, 1.8], [-3.6, 16.5, -2.6], "F6DDFB"), box([1.6, 1.8, 0.3], [-3, 14, 6.6], "F6DDFB")]
+def star_cap(cap="B45BE0", cap2="D07CF0", glow="C65CD8"):
+    """Starhollow's tall mushroom: a slim two-step stem, an eight-sided domed cap, soft gills in shade and only a small lit heart below, so it never burns white."""
+    out = [box([3, 1.4, 3], [0, 0.7, 0], "7D66B4", collide=True), box([1.9, 8, 1.9], [0, 5, 0], "A78FD4", collide=True), box([3, 0.6, 3], [0, 7.6, 0], cap2), box([3.4, 0.4, 3.4], [0, 8.75, 0], glow, neon=True)]
+    for yaw in (0.0, 45.0):
+        out += [box([8, 0.9, 8], [0, 9.3, 0], "6A4AA6", yaw=yaw), box([8.8, 1.2, 8.8], [0, 10.2, 0], cap, yaw=yaw), box([6.6, 1.1, 6.6], [0, 11.3, 0], cap2, yaw=yaw)]
+    out += [box([3.8, 0.8, 3.8], [0, 12.2, 0], cap)]
+    for x, y, z, w in ((3, 10.9, 3, 1.4), (-3.4, 10.9, 1.4, 1.2), (0.6, 12.0, -2.2, 1.2)):
+        out.append(box([w, 0.3, w], [x, y, z], "F2DDFB"))
+    return out
 
 
 def giant_cap(cap, cap2, under, glow):
     """Starhollow's colossal mushroom, round from every side: a tapering stem with a skirt, an eight-sided stepped cap with pale spots, deep glowing gills."""
     out = [box([5.6, 2.4, 5.6], [0, 1.2, 0], "8E74C4", collide=True), box([4, 12, 4], [0, 8, 0], "B49ADC", collide=True), box([3.2, 10, 3.2], [0, 18, 0], "C7B0E8", collide=True), box([6, 0.9, 6], [0, 17.4, 0], cap2), box([4.6, 1, 4.6], [0, 16.5, 0], "B49ADC")]
     for yaw in (0.0, 45.0):  # two turned squares a layer make the cap eight-sided
-        out += [box([15, 0.5, 15], [0, 22.3, 0], glow, neon=True, yaw=yaw), box([21, 2.2, 21], [0, 23.6, 0], under, yaw=yaw), box([18, 2.2, 18], [0, 25.6, 0], cap, yaw=yaw), box([13, 2, 13], [0, 27.5, 0], cap2, yaw=yaw)]
-    out += [box([7.4, 1.6, 7.4], [0, 29.1, 0], cap)]
+        out += [box([17, 0.7, 17], [0, 22.2, 0], "6A4AA6", yaw=yaw), box([21, 2.2, 21], [0, 23.6, 0], under, yaw=yaw), box([18, 2.2, 18], [0, 25.6, 0], cap, yaw=yaw), box([13, 2, 13], [0, 27.5, 0], cap2, yaw=yaw)]
+    out += [box([7.4, 1.6, 7.4], [0, 29.1, 0], cap), box([6.4, 0.5, 6.4], [0, 21.7, 0], glow, neon=True)]
     for x, y, z, w in ((6, 26.9, 5, 3), (-6.4, 26.9, 3, 2.4), (1, 26.9, -7.4, 2.8), (-2.4, 28.7, -2.6, 2.4), (3, 28.7, 4, 1.8)):
         out.append(box([w, 0.5, w], [x, y, z], "F2DDFB"))
     for x, y, z, sx, sz in ((5, 23.8, 10.6, 2.6, 0.4), (-4, 23.6, 10.6, 1.8, 0.4), (10.6, 23.8, -3, 0.4, 2.4), (-10.6, 23.6, 4, 0.4, 2.6), (0, 23.8, -10.6, 2.4, 0.4)):
@@ -299,7 +306,7 @@ RECIPES = {
     "StarCap": {"boxes": star_cap()},
     "GiantCap": {"boxes": giant_cap("B45BE0", "D07CF0", "8A3FC0", "D860C8"), "light": {"color": "E8B0FF", "range": 26, "brightness": 1.2, "at": [0, 16, 0]}},
     "GiantCapB": {"boxes": giant_cap("6A5BE6", "8E86F5", "4A3FC0", "4AB8E0"), "light": {"color": "B0D8FF", "range": 26, "brightness": 1.2, "at": [0, 16, 0]}},
-    "StarCapB": {"boxes": star_cap("7A5BE6", "A08AF5", "A8E4F4")},
+    "StarCapB": {"boxes": star_cap("6A5BE6", "8E86F5", "4AB0D8")},
     "CaveCrystal": {"boxes": cave_crystal()}, "CaveCrystalB": {"boxes": cave_crystal("CBA8FF", "F6B8E4", "A9B8FF")},
     "ShrineGate": {"boxes": shrine_gate(), "light": {"color": "FFD36B", "range": 26, "brightness": 1.5, "at": [0, 5, 3]}},
 }

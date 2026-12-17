@@ -360,6 +360,10 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(25.69, 2, 1.2, 0, 49, -1, "07030F", "SmoothPlastic"),
 			b(20.494, 2, 1.2, 0, 51, -1, "07030F", "SmoothPlastic"),
 			b(12.166, 2, 1.2, 0, 53, -1, "07030F", "SmoothPlastic"),
+			b(46.25, 46.25, 0.6, 0, 35, -3.2, "C048D8", "SmoothPlastic", true),
+			b(46.25, 46.25, 0.6, 0, 35, -3.22, "C048D8", "SmoothPlastic", true, nil, 22.5),
+			b(46.25, 46.25, 0.6, 0, 35, -3.24, "C048D8", "SmoothPlastic", true, nil, 45),
+			b(46.25, 46.25, 0.6, 0, 35, -3.26, "C048D8", "SmoothPlastic", true, nil, 67.5),
 			b(1.9, 1.1, 1.4, 19.75, 36.413, 0.2, "F8A4F4", "SmoothPlastic", true, nil, 94.09),
 			b(1.9, 1.1, 1.4, 19.348, 39.209, 0.2, "FFE4FF", "SmoothPlastic", true, nil, 102.27),
 			b(1.9, 1.1, 1.4, 18.552, 41.919, 0.2, "D884FF", "SmoothPlastic", true, nil, 110.45),
@@ -621,7 +625,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 		},
 	},
 	GoldBrazier = {
-		light = { color = "FFD36B", range = 22, brightness = 1.6, at = { 0, 5.5, 0 } },
+		light = { color = "FFD36B", range = 11, brightness = 1.1, at = { 0, 5.5, 0 } },
 		boxes = {
 			b(2.4, 0.6, 2.4, 0, 0.3, 0, "A79EAE", "Plaster", nil, true),
 			b(1.4, 2.6, 1.4, 0, 1.9, 0, "C4BAC4", "Plaster", nil, true),
@@ -931,6 +935,16 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(3.7, 0.4, 3.7, 0, 2.7, 0, "F8D24A", "SmoothPlastic"),
 			b(1.02, 1.9, 0.3, 0, 3.72, 1.55, "D8A8FF", "SmoothPlastic", true),
 			b(0.3, 1.9, 1.02, 1.55, 3.72, 0, "D8A8FF", "SmoothPlastic", true),
+		},
+	},
+	RuneFace = {
+		boxes = {
+			b(7.4, 0.8, 1.3, 0, 0.1, 0.3, "DED5D2", "Plaster"),
+			b(7, 0.3, 1.5, 0, -0.45, 0.3, "F8D24A", "SmoothPlastic"),
+			b(1.4, 4.4, 0.9, -2.7, -2.8, 0.3, "C4BAC4", "Plaster"),
+			b(1.4, 4.4, 0.9, 2.7, -2.8, 0.3, "C4BAC4", "Plaster"),
+			b(3.8, 3.8, 0.3, 0, -2.7, 0.1, "2A1B52", "SmoothPlastic"),
+			b(1.2, 1.2, 0.3, 0, -2.5, 0.35, "D8A8FF", "SmoothPlastic", true, nil, 45),
 		},
 	},
 	ShardStream = {

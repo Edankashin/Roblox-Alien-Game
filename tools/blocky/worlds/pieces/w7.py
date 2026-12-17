@@ -178,6 +178,10 @@ def eclipse_ring():
         hw = math.sqrt(max(0.0, r_in * r_in - (y + 1) ** 2))
         out.append(box([hw * 2, 2.0, 1.2], [0, cy + y + 1, -1.0], "07030F"))
         y += 2.0
+    # the halo: a sixteen-sided disc of light behind the rim; a second, wider one read as a hard star
+    for rr, zz, c, lit in ((25.0, -3.2, "C048D8", True),):
+        for k in range(4):
+            out.append(box([rr * 1.85, rr * 1.85, 0.6], [0, cy, zz - 0.02 * k], c, neon=lit, roll=22.5 * k))
     # the rim of the disc: neon magenta-white, in segments of two tones
     n = 44
     for k in range(n):
@@ -415,7 +419,7 @@ RECIPES = {
     "CrystalPedestal": {"boxes": pedestal(), "light": {"color": "C890FF", "range": 18, "brightness": 1.4, "at": [0, 5.2, 0]}},
     "PortalShard": {"boxes": portal_shard()},
     "VoidRoot": {"boxes": void_root()},
-    "GoldBrazier": {"boxes": brazier(), "light": {"color": "FFD36B", "range": 22, "brightness": 1.6, "at": [0, 5.5, 0]}},
+    "GoldBrazier": {"boxes": brazier(), "light": {"color": "FFD36B", "range": 11, "brightness": 1.1, "at": [0, 5.5, 0]}},
     "FallViolet30": {"boxes": fall(30.0, 8.0, VIOF)}, "FallCyan30": {"boxes": fall(30.0, 8.0, CYN)}, "FallViolet10": {"boxes": fall(10.0, 7.0, VIOF)}, "FallCyan10": {"boxes": fall(10.0, 7.0, CYN)},
     "PoolViolet": {"boxes": pool(VIOF)}, "PoolCyan": {"boxes": pool(CYN)}, "RootChains": {"boxes": root_chains(1.0)}, "VoidBlossom": {"boxes": blossom()}, "IslandRuin": {"boxes": island_ruin()},
     "RuinSteps": {"boxes": ruin_steps()}, "ArchLite": {"boxes": arch_lite()}, "VoidCrystalTall": {"boxes": crystal_tall()}, "VoidCrystalFan": {"boxes": crystal_fan()}, "VoidCrystalS": {"boxes": crystal_small()},
@@ -476,3 +480,12 @@ def cosmic_swirl():
 RECIPES["ShardStream"] = {"boxes": shard_stream()}
 RECIPES["ShardStreamB"] = {"boxes": shard_stream(13, 2)}
 RECIPES["CosmicSwirl"] = {"boxes": cosmic_swirl()}
+
+
+def rune_face():
+    """Breaks a terrace wall into ruin masonry: an ivory cornice with a gold lip, two pilasters, a dark niche with a lit rune."""
+    return [box([7.4, 0.8, 1.3], [0, 0.1, 0.3], IV[0], SLATE), box([7.0, 0.3, 1.5], [0, -0.45, 0.3], GD), box([1.4, 4.4, 0.9], [-2.7, -2.8, 0.3], IV[1], SLATE), box([1.4, 4.4, 0.9], [2.7, -2.8, 0.3], IV[1], SLATE),
+            box([3.8, 3.8, 0.3], [0, -2.7, 0.1], "2A1B52"), box([1.2, 1.2, 0.3], [0, -2.5, 0.35], RUNE, neon=True, roll=45.0)]
+
+
+RECIPES["RuneFace"] = {"boxes": rune_face()}
