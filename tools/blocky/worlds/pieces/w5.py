@@ -206,16 +206,32 @@ def obs_dome():
 
 
 def current_tube():
-    """A coiled current tube: thick cyan sections that climb in an S, gold flanges and a lit ring at every joint."""
+    """A current tube: eight-sided see-through-blue rings swept along a low S over the reef, cream flanges between them."""
     out = []
-    pts = [(-9, 1.6, 0, "x"), (-5, 1.6, 0, "x"), (-1.2, 2.8, 0, "x"), (0.0, 5.2, 0, "y"), (0.0, 8.4, 0, "y"), (1.2, 10.8, 0, "x"), (5.0, 12.0, 0, "x"), (9.0, 12.0, 0, "x")]
-    for k, (x, y, z, ax) in enumerate(pts):
-        c = ("6FE8F4", "3FD0E8", "6FE8F4", "A6F4FA")[k % 4]
-        out.append(box([4.0, 3.2, 3.2] if ax == "x" else [3.2, 3.6, 3.2], [x, y, z], c, "Glass" if k % 2 else "SmoothPlastic", collide=False))
-        out.append(box([0.6, 3.9, 3.9] if ax == "x" else [3.9, 0.6, 3.9], [x + (2.0 if ax == "x" else 0), y + (0 if ax == "x" else 1.8), z], GOLD))
-        out.append(box([0.3, 2.4, 2.4] if ax == "x" else [2.4, 0.3, 2.4], [x + (2.3 if ax == "x" else 0), y + (0 if ax == "x" else 2.0), z], CYAN, "Neon", neon=True))
-    out += [box([3.0, 1.0, 3.0], [-9, 0.5, 0], BLUE2, "Slate", collide=True), box([3.0, 1.0, 3.0], [9, 0.5, 0], BLUE2, "Slate"), box([2.4, 10.0, 2.4], [-1.6, 5.0, 2.8], BLUE2, "Slate", collide=True), box([2.4, 11.0, 2.4], [9.8, 5.5, 0], BLUE2, "Slate", collide=True)]
+    pts = [(-12, 4.2, 3.2, 62), (-8, 4.4, 1.2, 70), (-4, 5.0, 0, 84), (0, 5.8, -0.2, 96), (4, 6.6, 0.4, 104), (8, 7.4, 1.8, 112), (12, 8.2, 3.8, 120)]
+    for k, (x, y, z, yaw) in enumerate(pts):
+        c, hi = (("3FC4E8", "8FEAF6"), ("5AD4F0", "B4F2FA"))[k % 2]
+        seg = [box([3.0, 5.4, 3.6], [0, 0, 0], c), box([5.4, 3.0, 3.6], [0, 0, 0], c), box([4.4, 4.4, 3.5], [0, 0, 0], hi), box([2.6, 0.3, 3.0], [0, 2.75, 0], "E8FCFF", "Neon", neon=True)]
+        seg += [box([3.4, 6.0, 0.6], [0, 0, 1.9], CREAM2), box([6.0, 3.4, 0.6], [0, 0, 1.9], CREAM)]
+        out += turn(seg, yaw=yaw, at=(x, y, z))
+    return out + [box([2.6, 3, 2.6], [-8, 1.2, 1.2], BLUE2, collide=True), box([2.6, 5, 2.6], [8, 2.2, 1.8], BLUE2, collide=True), box([4, 1, 4], [-8, 0.4, 1.2], "3A4A8C"), box([4, 1, 4], [8, 0.4, 1.8], "3A4A8C")]
+
+
+def giant_anemone(dark, mid, light, core):
+    """The board's foreground bloom: two rings of stepped petals opening from a lit heart."""
+    out = [box([5, 1.2, 5], [0, 0.6, 0], "4A3A8C"), box([3.6, 1.2, 3.6], [0, 1.6, 0], dark), box([1.8, 3.4, 1.8], [0, 3.4, 0], core, "Neon", neon=True)]
+    for k in range(8):
+        a, ln = k * 45, (5.4 if k % 2 else 6.8)
+        petal = [box([1.5, ln * 0.6, 1.0], [0, ln * 0.3, 0], dark if k % 2 else mid, roll=0), box([1.3, ln * 0.4, 0.9], [0, ln * 0.78, 0], mid if k % 2 else light), box([1.0, 0.9, 0.8], [0, ln + 0.3, 0], light)]
+        out += turn(turn(petal, roll=38 if k % 2 else 22), yaw=a, at=(-0.9 * math.cos(math.radians(a)), 1.6, 0.9 * math.sin(math.radians(a))))
     return out
+
+
+def reef_drape(kind=0):
+    """Hangs from a shelf's lip: a thick moss roll, coral sprouting on it, weed strands down the navy rock."""
+    a, b, c = ((PINK2, PINK, PINK3), (ORA2, ORA, ORA3), (VIO2, VIO, VIO3))[kind]
+    return [box([4.6, 0.9, 1.5], [0, 0.2, -0.3], "2FA89A"), box([2.6, 1.1, 0.9], [0.7, -0.7, -0.2], "1F8A86"), box([0.8, 5.4, 0.4], [-1.7, -2.8, -0.3], K2), box([0.7, 3.6, 0.4], [-0.6, -2.0, -0.3], "2FA89A"), box([0.7, 6.8, 0.4], [1.7, -3.6, -0.3], K1),
+            box([0.9, 1.8, 0.9], [-1.2, 1.5, -0.6], a), box([1.9, 1.0, 1.4], [-1.2, 2.6, -0.6], b), box([1.1, 0.8, 1.1], [-1.1, 3.5, -0.6], c), box([1.3, 1.1, 1.1], [1.2, 1.2, -0.5], b), box([0.9, 0.8, 0.9], [1.2, 2.1, -0.5], c)]
 
 
 def bubble_vent():
@@ -417,6 +433,8 @@ def shell_arch2():
 
 
 RECIPES.update({
+    "GiantAnemonePink": {"boxes": giant_anemone("8A3CC0", "D05CD8", "FF9AE0", "FFC4F0")}, "GiantAnemoneGold": {"boxes": giant_anemone("C05A30", "F0903C", "FFC860", "FFE9A0")},
+    "ReefDrape": {"hang": True, "boxes": reef_drape(0)}, "ReefDrapeB": {"hang": True, "boxes": reef_drape(1)}, "ReefDrapeC": {"hang": True, "boxes": reef_drape(2)},
     "TempleFront": {"boxes": temple_front(), "light": {"color": "FFC8D8", "range": 40, "brightness": 2.0, "at": [0, 10, 2]}},
     "ReefCampTent": {"boxes": tent(), "light": {"color": "FFC46B", "range": 22, "brightness": 1.3, "at": [0, 5.0, 9.5]}},
     "CoralFanPink": {"boxes": clump(PINK2, PINK, PINK3, 5.5, 0.9, "6A4A8C")},

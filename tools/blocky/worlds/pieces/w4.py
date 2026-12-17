@@ -4,7 +4,7 @@ hut with its cyan door, the cyan cooling towers with blue flames, red banners, c
 import math
 from shape import arc, box, turn
 
-P1, P2, P3, P4 = "80708C", "6C5C7A", "4E405E", "382E48"        # basalt, light to dark
+P1, P2, P3, P4 = "6A5A78", "544662", "3E324C", "2C2338"        # basalt, light to dark
 BZ1, BZ2, BZ3 = "D49A3A", "B8863E", "8F6428"                     # bronze
 SA1, SA2, SA3 = "E0C089", "C9A56E", "A8844F"                     # sandstone
 OR, OR2, YEL, RED, RED2, PINK = "FFB52E", "FF8C34", "FFD65A", "D8403A", "FF8058", "FFB49A"
@@ -320,6 +320,27 @@ def lava_fall(h):
     return out
 
 
+def basalt_face():
+    """Breaks a tall wall into columns: six pillars of uneven length and depth under a pale cap, one lava seam."""
+    out = [box([8.6, 0.8, 2.6], [0, 0.2, -0.2], P1)]
+    for x, ln, d, c in ((-3.5, 9, 1.4, P2), (-2.1, 12, 2.0, P3), (-0.6, 7.5, 1.5, P1), (0.9, 11, 2.2, P2), (2.3, 8.5, 1.3, P3), (3.6, 12.5, 1.8, P2)):
+        out.append(box([1.45, ln, d], [x, -ln / 2, d / 2 - 0.3], c))
+    return out + [box([0.35, 6.5, 0.3], [-0.6, -3.8, 1.35], OR, neon=True)]
+
+
+def great_gate():
+    """The board's golden gate over the camp: two stepped piers of gilded stone, notched shoulders, a broken lintel, orange glyphs."""
+    out = []
+    for s in (-1, 1):
+        x = 10 * s
+        out += [box([9, 2.4, 9], [x, 1.2, 0], SA3, collide=True), box([6.6, 9, 6.6], [x, 6.9, 0], BZ1, collide=True), box([7.6, 1.6, 7.6], [x, 12.2, 0], BZ3), box([5.8, 8, 5.8], [x, 17, 0], SA1, collide=True), box([7.2, 1.8, 7.2], [x, 21.8, 0], BZ1),
+                box([2.2, 5, 2.2], [x + 3.9 * s, 8.5, 1.5], SA2), box([2, 3.4, 2], [x + 3.4 * s, 18, -1], BZ2), box([2.6, 2.6, 0.4], [x, 7.6, 3.4], DARK), box([1.5, 1.5, 0.4], [x, 7.6, 3.6], OR, neon=True),
+                box([0.7, 4, 0.4], [x, 17, 3.0], OR, neon=True), box([4.4, 2.6, 4.4], [x + 0.6 * s, 28.2, 0], SA2)]
+    return out + [box([25, 4, 6.4], [0, 24.6, 0], BZ1, collide=True), box([26.4, 0.9, 7.2], [0, 22.9, 0], BZ3), box([9, 2.6, 5.6], [-5, 27.9, 0], SA1), box([5, 2, 5], [5.4, 27.6, 0], BZ2), box([4, 3.4, 5], [-6, 30.6, 0], BZ1),
+                  box([3.4, 3.4, 0.5], [0, 24.6, 3.3], DARK), box([2, 2, 0.5], [0, 24.6, 3.5], YEL, neon=True), box([1.4, 1.4, 0.4], [-6, 24.6, 3.3], OR, neon=True), box([1.4, 1.4, 0.4], [6, 24.6, 3.3], OR, neon=True),
+                  box([2, 3, 2], [4, 21.2, 0.6], SA3), box([1.6, 2, 1.6], [-5.4, 21.6, -0.4], BZ2)]
+
+
 def lava_fall_rim():
     """A lit rim for a lava fall's lip: bronze slab, ember blocks and two basalt stubs."""
     return [box([7, 0.8, 2.4], [0, 0.4, 0], P2, "Slate", collide=True), box([5, 0.4, 1.6], [0, 0.9, 0.2], OR2, neon=True), box([1.6, 1.8, 1.6], [-3.6, 0.9, 0], P1, "Slate", collide=True), box([1.4, 2.8, 1.4], [3.6, 1.4, 0], P3, "Slate", collide=True)]
@@ -385,4 +406,6 @@ RECIPES = {
     "LavaFallBack": {"boxes": lava_fall(22)},
     "LavaRim": {"boxes": lava_fall_rim()},
     "GlowRock": {"boxes": glow_rock()},
+    "BasaltFace": {"hang": True, "boxes": basalt_face()},
+    "GreatGate": {"boxes": great_gate(), "light": {"color": "FFB347", "range": 34, "brightness": 1.2, "at": [0, 14, 6]}},
 }

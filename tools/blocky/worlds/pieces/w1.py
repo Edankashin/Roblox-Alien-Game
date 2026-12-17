@@ -104,6 +104,18 @@ def cliff_vine():
     return out
 
 
+def moss_drape(bloom=PINK):
+    """A broad sheet of moss and leaves over a tall cliff's lip: what turns the board's purple walls green from the top down."""
+    return [box([7.2, 0.9, 2.2], [0, 0.35, -0.2], G3), box([6.4, 3.4, 0.8], [0, -1.6, 0.4], G2), box([2.6, 8.4, 0.7], [-1.7, -4.2, 0.45], G1), box([2.0, 6.0, 0.8], [1.4, -3.4, 0.5], G3), box([1.2, 10.0, 0.6], [2.9, -5.0, 0.4], G2),
+            box([1.2, 1.4, 1.0], [-1.9, -6.6, 0.55], G4), box([1.0, 0.9, 1.0], [1.2, 1.0, 0.2], bloom), box([0.9, 0.8, 0.9], [-2.4, 0.9, -0.1], "C9A0FF")]
+
+
+def root_ledge():
+    """A step of roots and earth with a moss top (the hop-up ledges)."""
+    return [box([4, 3.5, 3.5], [0, 1.75, 0], "54402F", collide=True), box([4.4, 0.5, 3.9], [0, 3.6, 0], G2, collide=True), box([2.4, 0.4, 2.2], [0.5, 3.95, 0.3], G3),
+            box([1.2, 1.4, 4.4], [1.9, 0.7, 0], "43322A", collide=True, roll=-12.0), box([1.0, 1.0, 4], [-2.0, 0.5, 0.2], "65503C", collide=True, roll=14.0)]
+
+
 def undergrowth(kind=0):
     """The board's mossy mounds that close up the meadow: stepped leaf blocks in three greens with a lit bud or two."""
     out = [box([4.2, 1.2, 3.4], [0, 0.6, 0], G1), box([2.8, 1.2, 2.6], [-0.4, 1.6, 0.2], G2), box([1.6, 0.8, 1.5], [-0.6, 2.5, 0.1], G3), box([1.8, 1.0, 1.6], [1.7, 1.3, 0.6], G3)]
@@ -225,6 +237,19 @@ def star_cap(cap="B45BE0", cap2="D98AF0", under="F2B4EA"):
             box([10, 1.5, 10], [0, 15.6, 0], cap2), box([6, 1.3, 6], [0, 17, 0], cap), box([2.2, 0.3, 2.2], [3.4, 16.5, 3.2], "F6DDFB"), box([1.8, 0.3, 1.8], [-3.6, 16.5, -2.6], "F6DDFB"), box([1.6, 1.8, 0.3], [-3, 14, 6.6], "F6DDFB")]
 
 
+def giant_cap(cap, cap2, under, glow):
+    """Starhollow's colossal mushroom, round from every side: a tapering stem with a skirt, an eight-sided stepped cap with pale spots, deep glowing gills."""
+    out = [box([5.6, 2.4, 5.6], [0, 1.2, 0], "8E74C4", collide=True), box([4, 12, 4], [0, 8, 0], "B49ADC", collide=True), box([3.2, 10, 3.2], [0, 18, 0], "C7B0E8", collide=True), box([6, 0.9, 6], [0, 17.4, 0], cap2), box([4.6, 1, 4.6], [0, 16.5, 0], "B49ADC")]
+    for yaw in (0.0, 45.0):  # two turned squares a layer make the cap eight-sided
+        out += [box([15, 0.5, 15], [0, 22.3, 0], glow, neon=True, yaw=yaw), box([21, 2.2, 21], [0, 23.6, 0], under, yaw=yaw), box([18, 2.2, 18], [0, 25.6, 0], cap, yaw=yaw), box([13, 2, 13], [0, 27.5, 0], cap2, yaw=yaw)]
+    out += [box([7.4, 1.6, 7.4], [0, 29.1, 0], cap)]
+    for x, y, z, w in ((6, 26.9, 5, 3), (-6.4, 26.9, 3, 2.4), (1, 26.9, -7.4, 2.8), (-2.4, 28.7, -2.6, 2.4), (3, 28.7, 4, 1.8)):
+        out.append(box([w, 0.5, w], [x, y, z], "F2DDFB"))
+    for x, y, z, sx, sz in ((5, 23.8, 10.6, 2.6, 0.4), (-4, 23.6, 10.6, 1.8, 0.4), (10.6, 23.8, -3, 0.4, 2.4), (-10.6, 23.6, 4, 0.4, 2.6), (0, 23.8, -10.6, 2.4, 0.4)):
+        out.append(box([sx, 1.4, sz], [x, y, z], "F2DDFB"))
+    return out
+
+
 def cave_crystal(a="A9B8FF", b="CBA8FF", c="F6B8E4"):
     """The Hidden Cave's crystals: tall blue, violet and pink spires out of one dark rock."""
     return [box([5.4, 1.2, 4.4], [0, 0.6, 0], "4A3F63", "Slate", collide=True), box([1.8, 8, 1.8], [0, 4.6, 0], a, neon=True, roll=5.0), box([1.4, 5.6, 1.4], [1.7, 3.4, 0.4], b, neon=True, roll=-17.0),
@@ -260,6 +285,7 @@ RECIPES = {
     "GlowFlowerViolet": {"boxes": glow_flower("E79BFF", "9A5BE0")},
     "WildTree": {"boxes": wild_tree("3F5E28", "66872F", "A8BE42")}, "WildTreeB": {"boxes": wild_tree("344F26", "4F7229", "8BA63A", 2.0)},
     "CanopyTree": {"boxes": canopy_tree(), "light": {"color": "FFC46B", "range": 24, "brightness": 1.2, "at": [5.5, 10.6, 1]}},
+    "MossDrape": {"boxes": moss_drape()}, "RootLedge": {"boxes": root_ledge()},
     "CliffVine": {"boxes": cliff_vine()}, "Undergrowth": {"boxes": undergrowth(0)}, "UndergrowthGlow": {"boxes": undergrowth(1)},
     "CampBanner": {"boxes": banner()},
     "CampAwning": {"boxes": awning(), "light": {"color": "FFC46B", "range": 18, "brightness": 1.1, "at": [0, 5.6, 0]}},
@@ -271,6 +297,8 @@ RECIPES = {
     "ShrineTemple": {"boxes": temple(), "light": {"color": "FFD36B", "range": 34, "brightness": 1.8, "at": [0, 7, 2]}},
     "SkyRing": {"boxes": sky_ring()},
     "StarCap": {"boxes": star_cap()},
+    "GiantCap": {"boxes": giant_cap("B45BE0", "D07CF0", "8A3FC0", "D860C8"), "light": {"color": "E8B0FF", "range": 26, "brightness": 1.2, "at": [0, 16, 0]}},
+    "GiantCapB": {"boxes": giant_cap("6A5BE6", "8E86F5", "4A3FC0", "4AB8E0"), "light": {"color": "B0D8FF", "range": 26, "brightness": 1.2, "at": [0, 16, 0]}},
     "StarCapB": {"boxes": star_cap("7A5BE6", "A08AF5", "A8E4F4")},
     "CaveCrystal": {"boxes": cave_crystal()}, "CaveCrystalB": {"boxes": cave_crystal("CBA8FF", "F6B8E4", "A9B8FF")},
     "ShrineGate": {"boxes": shrine_gate(), "light": {"color": "FFD36B", "range": 26, "brightness": 1.5, "at": [0, 5, 3]}},

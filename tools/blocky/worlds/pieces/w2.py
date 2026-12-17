@@ -21,9 +21,12 @@ PNK = ("E0A4EE", "EAB6F2", "F2CCF6")  # the board's orchid
 
 
 def prism(h, w, cs, neon=True):
-    """A stepped crystal standing on y = 0: a fat body, a narrower shoulder, a lighter tip."""
-    return [box([w, h * 0.55, w], [0, h * 0.275, 0], cs[0], neon=neon), box([w * 0.74, h * 0.24, w * 0.74], [0, h * 0.55 + h * 0.12, 0], cs[1], neon=neon),
-            box([w * 0.46, h * 0.21, w * 0.46], [0, h * 0.79 + h * 0.105, 0], cs[2], neon=neon), box([w * 0.22, h * 0.07, w * 0.22], [0, h * 0.93 + h * 0.035, 0], cs[2], neon=neon)]
+    """A faceted crystal standing on y = 0: a solid body and shoulder that take the light, one lit facet through both, a lit tip."""
+    if w < 1.5:  # small chips stay simple
+        return [box([w, h * 0.6, w], [0, h * 0.3, 0], cs[0], neon=neon), box([w * 0.6, h * 0.4, w * 0.6], [0, h * 0.8, 0], cs[2], neon=neon)]
+    body, mid = {VIO: ("8A58DC", "A67CEC"), VIOB: ("9B62DE", "BC8CF0"), VIO2: ("A070E0", "C49AF2"), CYA: ("4FA8E0", "7ECDF2"), CYA2: ("5CB8E8", "92DAF6"), PNK: ("CF78DC", "E6A4EE")}[cs]
+    return [box([w, h * 0.56, w], [0, h * 0.28, 0], body), box([w * 0.74, h * 0.26, w * 0.74], [0, h * 0.56 + h * 0.13, 0], mid),
+            box([w * 0.3, h * 0.7, w * 1.04], [w * 0.16, h * 0.36, 0], cs[1], neon=neon), box([w * 0.46, h * 0.18, w * 0.46], [0, h * 0.91, 0], cs[2], neon=neon)]
 
 
 def cluster(rows, base=True, rock=ROCK1):
@@ -69,17 +72,17 @@ def ice_cliff_spires():
     return out + [box([5, 0.5, 3.4], [0, 1.4, 0], SNOW, "Snow")]
 
 
-def pine(tiers, base_w, tint, tip="7FE3FF"):
-    """A crystal pine: a stub trunk, wide stepped tiers narrowing upward, a snow shelf on every tier, a lit tip."""
-    out = [box([1.6, 3, 1.6], [0, 1.5, 0], "4A3A2E", "Wood", collide=True)]
-    y = 3.0
+def pine(tiers, base_w, tint, tip=SNOW):
+    """A crystal pine: a stub trunk, notched tiers (two crossed slabs each) narrowing upward, snow lying on every tier, a snowy tip."""
+    out = [box([1.5, 3, 1.5], [0, 1.5, 0], "5A4536", "Wood", collide=True)]
+    y = 2.6
     for k in range(tiers):
-        w = base_w * (1 - k / (tiers + 0.7))
-        # the blue shows on every tier: the snow lies on top, inside the edge, thicker to one side
-        out += [box([w, 1.8, w], [0, y + 0.9, 0], tint[k % 3], "SmoothPlastic"), box([w * 0.84, 0.5, w * 0.9], [w * 0.06 * (-1) ** k, y + 1.95, 0], SNOW, "Snow")]
-        y += 1.8
-    out += [box([1.1, 1.6, 1.1], [0, y + 0.8, 0], tint[2], "SmoothPlastic"), box([0.8, 0.9, 0.8], [0, y + 1.9, 0], tip, neon=True)]
-    return out
+        w, h = base_w * (1 - k / (tiers + 0.5)), 2.3
+        a, b = (1.0, 0.58) if k % 2 else (0.58, 1.0)
+        out += [box([w * a, h, w * b], [0, y + h / 2, 0], tint[k % 3]), box([w * b, h * 0.8, w * a], [0, y + h * 0.4, 0], tint[(k + 1) % 3]),
+                box([w * 0.82, 0.55, w * 0.74], [0, y + h + 0.1, 0], SNOW, "Snow")]
+        y += h
+    return out + [box([0.9, 1.8, 0.9], [0, y + 0.8, 0], tip)]
 
 
 def bush():
@@ -138,7 +141,7 @@ def reeds():
     """Frozen reeds: a clump of thin pale-blue stalks of different heights with glassy heads."""
     out = [box([3.4, 0.5, 3.0], [0, 0.25, 0], SNOW2, "Snow")]
     for x, z, h, c in ((0, 0, 6.5, ICE2), (1.0, 0.7, 4.8, ICE), (-1.0, 0.5, 5.4, ICE3), (0.5, -0.9, 3.6, ICE), (-0.7, -0.8, 4.2, ICE2), (1.3, -0.4, 5.8, ICE3)):
-        out += [box([0.4, h, 0.4], [x, 0.5 + h / 2, z], c, "Ice"), box([0.55, 0.9, 0.55], [x, 0.5 + h + 0.4, z], "BFF0FF", neon=True)]
+        out.append(box([0.5, h, 0.5], [x, 0.5 + h / 2, z], c, "Ice"))
     return out
 
 
@@ -147,6 +150,12 @@ def icicles():
     for x, ln, c in ((-1.8, 3.0, ICE3), (-0.6, 5.2, ICE), (0.8, 3.6, ICE3), (1.9, 2.2, ICE)):
         out.append(box([0.6, ln, 0.6], [x, -0.6 - ln / 2, 0], c, "Ice"))
     return out
+
+
+def ice_shelf():
+    """What breaks a tall wall up: a thick snow lip over the edge, blue ice sheets layered down the rock, icicles and one lit vein."""
+    return [box([8.4, 1.3, 2.6], [0, 0.3, -0.3], SNOW, "Snow"), box([7.6, 2.4, 1.2], [0.3, -1.4, 0.3], ICE3), box([3.2, 7.4, 1.0], [-2, -4.2, 0.4], ICE), box([2.4, 10.4, 0.8], [1.0, -5.8, 0.35], ICE2), box([1.6, 5.2, 1.1], [3.2, -3.4, 0.4], ICE),
+            box([4.4, 0.7, 1.8], [-1.7, -7.6, 0.6], SNOW2, "Snow"), box([0.7, 2.6, 0.7], [-3.0, -9.0, 0.6], ICE3), box([0.7, 3.4, 0.7], [-1.2, -9.4, 0.6], ICE), box([0.35, 8, 0.3], [1.1, -5.2, 0.8], "A8ECFF", neon=True)]
 
 
 def drift():
@@ -289,9 +298,9 @@ RECIPES = {
     "RidgeSpire": {"boxes": spire(40), "light": {"color": "C890FF", "range": 40, "brightness": 1.8, "at": [0, 14, 0]}},
     "IceFallColumns": {"boxes": ice_cliff_spires()},
     "AuroraArc": {"boxes": aurora_arc()},
-    "FrostPine": {"boxes": pine(6, 6.6, (PINE1, PINE2, PINE1))},
-    "FrostPineB": {"boxes": pine(4, 5.2, (PINE2, PINE3, PINE1))},
-    "CrystalPine": {"boxes": pine(5, 7.0, ("2A5F8A", "3F82A8", "69AEC8"), "E79BFF")},
+    "FrostPine": {"boxes": pine(6, 6.8, ("2F6C94", "4488AC", "3A7AA0"))},
+    "FrostPineB": {"boxes": pine(4, 5.4, ("3F7FA6", "5BA3C4", "4A90B4"))},
+    "CrystalPine": {"boxes": pine(5, 7.0, ("4388AE", "66AFCC", "8ECBDE"))},
     "FrostBush": {"boxes": bush()},
     "LavenderRock": {"boxes": boulder(4.6, 3.2, 4.0)},
     "LavenderRockB": {"boxes": boulder(6.4, 4.4, 5.2, 1)},
@@ -300,6 +309,7 @@ RECIPES = {
     "SnowFence": {"boxes": fence()},
     "FrozenReeds": {"boxes": reeds()},
     "CliffIcicles": {"hang": True, "boxes": icicles()},
+    "IceShelf": {"hang": True, "boxes": ice_shelf()},
     "FrostDrift": {"boxes": drift()},
     "GeyserRing": {"boxes": geyser()},
     "CaveSpire": {"boxes": cluster([(0, 0, 9, 2.4, 4, 0, CYA), (2.4, 0.4, 6, 1.9, -19, 40, PNK), (-2.2, -0.4, 6.6, 1.9, 20, 90, VIOB)])},

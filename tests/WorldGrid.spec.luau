@@ -203,7 +203,7 @@ describe("the Starhollow Forest", function()
 		for _, name in ipairs(gen.Props) do
 			names[name] = true
 		end
-		for _, name in ipairs({ "StarIsland", "MoonTree", "MoonTreeB", "GlowcapGiant", "GlowcapGiantPink", "GlowcapGiantBlue", "GlowcapSmall",
+		for _, name in ipairs({ "StarIsland", "MoonTree", "MoonTreeB", "GiantCap", "GiantCapB", "GlowcapSmall",
 			"PathLantern", "ArchBridge", "SteppingStone", "GlowFern", "MossStone", "MoonPoolRing" }) do
 			expect(names[name]).toEqual(true)
 		end

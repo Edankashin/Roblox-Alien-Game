@@ -5,6 +5,7 @@ import json
 import math
 import pathlib
 
+import math as _m
 from shape import arc, box, turn
 
 IV = ["DED5D2", "C4BAC4", "A79EAE"]      # ivory stone, three tones
@@ -441,3 +442,37 @@ _NEW = {
 }
 
 KINDS = {k: {**_KIT.get(k, _KIT["voidStone"]), **v} for k, v in _NEW.items()}
+
+
+# ---------------------------------------------------------------- the board's sky: rock fragments streaming round the eclipse, and a spiral of violet light
+def shard_stream(n=15, seed=0):
+    """A curve of tumbled ruin stones, large in the middle and small at the ends, some with a lit violet face."""
+    out = []
+    for k in range(n):
+        f = k / (n - 1)
+        x, y, z = -26 + 52 * f, 11 * _m.sin(_m.pi * f) + (2.4 if k % 2 else -1.6), 5 * _m.sin(2 * _m.pi * f + seed)
+        s = 0.9 + 2.6 * _m.sin(_m.pi * f) * (1.0 if k % 3 else 0.6)
+        out.append(box([s * 1.5, s, s * 1.2], [x, y, z], ("6E6A92", "8A86AC", "4E4878")[k % 3], yaw=(k * 47 + seed * 30) % 360))
+        if k % 3 == 1:
+            out.append(box([s * 0.8, s * 1.5, s * 0.8], [x + 0.6, y + s * 0.7, z], ("C060F0", "E884F4")[k % 2], "Neon", neon=True, yaw=(k * 31) % 360))
+    return out
+
+
+def cosmic_swirl():
+    """A spiral galaxy standing in the sky: two arms of flat blocks, deep violet outside to pink at the heart, loose stars round it."""
+    out = [box([9, 5, 1], [0, 0, 0], "F6C8FF", "Neon", neon=True)]
+    for arm in (0, 180):
+        for k in range(17):
+            a = _m.radians(arm + k * 17)
+            r = 6 + k * 3.5
+            w = 8.5 - k * 0.25
+            out.append(box([w, 5.2 - k * 0.2, 0.8], [r * _m.cos(a), r * 0.5 * _m.sin(a), 0.2 * k], ("D88AF0", "B45CE8", "8A3CD0", "6A2CB4", "4E2094")[min(4, k // 4)], roll=round((_m.degrees(a) + 80) % 360, 1)))
+    for k in range(10):
+        a = k * 2.4
+        out.append(box([1.1, 1.1, 0.6], [(22 + k * 5) * _m.cos(a), (14 + k * 2.4) * _m.sin(a), 0], "FFFFFF", "Neon", neon=True, roll=45.0))
+    return out
+
+
+RECIPES["ShardStream"] = {"boxes": shard_stream()}
+RECIPES["ShardStreamB"] = {"boxes": shard_stream(13, 2)}
+RECIPES["CosmicSwirl"] = {"boxes": cosmic_swirl()}

@@ -319,6 +319,29 @@ def city_block():
     return out
 
 
+def neon_vine():
+    """Hangs over a tier's lip: lime leaves on the edge, cyan strands with a pink bloom."""
+    return [box([3.4, 0.9, 1.4], [0, 0.3, 0], LIME2), box([2.0, 0.7, 1.1], [0.5, 0.9, -0.1], LIME), box([0.5, 5.0, 0.4], [-1.1, -2.4, 0.4], "3FBFD6"), box([0.5, 3.4, 0.4], [0.1, -1.6, 0.4], LIME3),
+            box([0.5, 6.2, 0.4], [1.1, -3.0, 0.4], CY, "Neon", neon=True), box([0.7, 0.7, 0.5], [-1.1, -5.0, 0.4], CRY, "Neon", neon=True)]
+
+
+def tier_face():
+    """A storey on a tier's wall: gold cornice, lit panes, a magenta tube under them."""
+    return [box([7.2, 0.5, 0.9], [0, 0.1, 0.2], GOLD), box([6.4, 3.6, 0.4], [0, -3.2, 0.15], INK), box([1.7, 2.6, 0.3], [-2.0, -3.1, 0.4], WARM, "Neon", neon=True), box([1.7, 2.6, 0.3], [0, -3.1, 0.4], CY, "Neon", neon=True),
+            box([1.7, 2.6, 0.3], [2.0, -3.1, 0.4], WARM, "Neon", neon=True), box([7.0, 0.3, 0.5], [0, -5.4, 0.3], MAG2, "Neon", neon=True)]
+
+
+def garden_dome():
+    """The board's glass garden on the roofs: an open gold-ribbed vault over lime beds and pink crystals."""
+    out = [box([15, 1.4, 10], [0, 0.7, 0], VIO2, collide=True), box([15.6, 0.4, 10.6], [0, 1.5, 0], GOLD), box([15.4, 0.25, 10.4], [0, 0.5, 0], CY, "Neon", neon=True),
+           box([14, 1.6, 0.25], [0, 2.5, 4.5], "8FD8EA"), box([14, 1.6, 0.25], [0, 2.5, -4.5], "8FD8EA"), box([14.6, 0.4, 0.4], [0, 9.6, 0], GOLD), box([14.6, 0.35, 0.35], [0, 6.0, 4.6], GOLD), box([14.6, 0.35, 0.35], [0, 6.0, -4.6], GOLD)]
+    for x in (-7, -2.4, 2.4, 7):
+        out += [box([0.5, 4.6, 0.5], [x, 3.8, 4.6], GOLD), box([0.5, 4.6, 0.5], [x, 3.8, -4.6], GOLD)]
+        for s in (-1, 1):  # two rafters a side, stepped to the ridge
+            out += [box([0.5, 1.8, 0.9], [x, 6.9, s * 3.9], GOLD), box([0.5, 1.5, 1.8], [x, 8.3, s * 2.6], GOLD), box([0.5, 0.8, 2.0], [x, 9.3, s * 0.9], GOLD)]
+    return out + shrub(-5, 1.6, 1.5, 1.6) + shrub(4.6, 1.6, -1.2, 1.7) + shrub(0.2, 1.6, 2, 1.3) + cluster(-1.8, 1.6, -1, 1.9, (CRY, PINK, CRY)) + cluster(5.4, 1.6, 2, 1.4)
+
+
 def rooftop_ledge():
     return [box([4, 2.25, 4], [0, 1.125, 0], VIO2, "Concrete", collide=True), box([4.25, 0.25, 4.25], [0, 2.375, 0], LIL2, "Concrete", collide=True), box([4.4, 0.25, 4.4], [0, 2.0, 0], GOLD, "SmoothPlastic"),
             box([3, 0.3, 0.25], [0, 0.6, -2.1], MAG2, "Neon", neon=True), box([1.0, 0.8, 0.2], [-1.0, 1.4, -2.05], CY, "Neon", neon=True), box([1.0, 0.8, 0.2], [1.0, 1.4, -2.05], GOLD, "Neon", neon=True)]
@@ -384,6 +407,7 @@ def power_node():
 
 
 RECIPES.update({
+    "NeonVine": {"hang": True, "boxes": neon_vine()}, "TierFace": {"hang": True, "boxes": tier_face()}, "GardenDome": {"light": {"color": "FF9AE8", "range": 22, "brightness": 1.2, "at": [0, 4, 0]}, "boxes": garden_dome()},
     "CityBlock": city_block(), "RooftopLedge": rooftop_ledge(), "ServerTower": server_tower(), "HoverStop": {"light": {"color": "5FF0FF", "range": 24, "brightness": 1.6, "at": [0, 3.5, 0]}, "boxes": hover_stop()},
     "DataSpire": data_spire(), "PowerNode": power_node(),
     "HoverRail": {"boxes": [box([10, 0.5, 2.5], [0, 0.25, 0], VIO2, "Metal"), box([10, 0.25, 0.25], [0, 0.625, 0.875], GOLD, "SmoothPlastic"), box([10, 0.25, 0.25], [0, 0.625, -0.875], GOLD, "SmoothPlastic"),
@@ -549,3 +573,4 @@ for _n, (_w, _d, _h) in (("TenementA", (14, 11, 18)), ("TenementB", (11, 11, 28)
     RECIPES[_n] = {"boxes": _b}
 RECIPES["TenementB"]["boxes"] += turn([box([0.5, 1.2, 0.5], [0, 0.6, 0], LIL, "Metal"), box([2.2, 0.3, 2.2], [0, 1.5, 0], PALE, "Metal"), box([1.6, 0.3, 1.6], [0.2, 1.9, 0], LIL2, "Metal"), box([0.2, 0.9, 0.2], [0.7, 2.4, 0], CY, "Neon", neon=True)], roll=-30, at=(-2.6, 28 + 6.2 + 0.4, -1))
 RECIPES = {k: (v if isinstance(v, dict) else {"boxes": v}) for k, v in RECIPES.items()}
+RECIPES["SkyRail"] = RECIPES["HoverRail"]  # the second line, above the shops; its own name because the ring counts its rails

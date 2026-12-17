@@ -235,9 +235,11 @@ def lamp():
 
 
 def cloud_puff():
-    """A fluffy cloud: white lobes with a pink underside."""
-    return [box([5.6, 1.0, 4.4], [0, 0.5, 0], PINK3), box([5.0, 1.4, 4.0], [0, 1.6, 0.2], WHITE, collide=True), box([3.4, 1.2, 3.2], [-1.4, 2.8, 0.2], SKY), box([3.0, 1.6, 3.0], [1.1, 3.0, -0.2], WHITE),
-            box([2.2, 1.0, 2.2], [-0.2, 3.9, 0.3], SKY), box([2.6, 1.0, 2.0], [2.9, 1.2, 1.0], WHITE), box([2.2, 0.9, 2.2], [-2.9, 1.0, -0.8], PINK3)]
+    """A fluffy cloud: small round lobes (each a cross of two blocks) heaped three high, lilac below, white on top."""
+    out = []
+    for x, y, z, w, c in ((-2.6, 0.9, 0.2, 2.8, "E6D0F6"), (0.2, 1.1, 0.5, 3.6, "F0DDF8"), (2.8, 0.9, -0.2, 2.8, "E6D0F6"), (-1.0, 2.6, 0, 2.6, "FBEEFD"), (1.3, 2.4, 0.1, 2.2, "FBEEFD")):
+        out += [box([w, w * 0.62, w * 0.7], [x, y, z], c, collide=(y < 2)), box([w * 0.7, w * 0.7, w], [x, y + 0.1, z], c)]
+    return out + [box([1.7, 1.2, 1.7], [-0.2, 3.9, 0], "FFFFFF")]
 
 
 def _old_bank():
@@ -435,7 +437,8 @@ def _k(top, side, body, tile="DreamCloud", material="SmoothPlastic", spawn=True)
 
 
 KINDS = {
-    "cloudGround": _k("EECBEA", "DDA8DC", "BC86CE"),
+    "cloudGround": _k("E4BCE6", "DDA8DC", "BC86CE"),
+    "candyFall": {"top": "DreamWater", "side": "DreamWater", "body": "DreamWater", "color": "2FB4F0", "sideColor": "2FB4F0", "bodyColor": "2FB4F0", "material": "SmoothPlastic", "spawn": False},
     "cloudBank": _k("FBD3EA", "FF9DB0", "F0809A", spawn=False),
     "cloudPuff": _k("F4E4FC", "DDC4F2", "C4A2E4"),
     "cloudPink": _k("FFD3EA", "FFA6D0", "E070B0"),
