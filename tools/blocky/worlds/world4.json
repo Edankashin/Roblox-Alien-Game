@@ -14,7 +14,6 @@
   "features": [
     {"type": "base", "height": 0.0, "amp": 1.0, "scale": 50, "octaves": 2},
     {"type": "edge", "width": 24, "height": 22, "kind": "emberCliff", "kindFrom": 0.12, "terrace": 5, "lump": 20},
-    {"type": "paint", "shape": {"type": "rect", "x0": -120.0, "z0": -120.0, "x1": 120.0, "z1": 120.0}, "kind": "emberCrust", "on": ["emberBasalt"], "noise": 0.7, "noiseScale": 7},
     {"type": "plateau", "shape": {"type": "rect", "x0": -92, "z0": -124, "x1": 88, "z1": -86, "wobble": 2}, "h": 20, "kind": "emberCliff", "ledges": [[4, 12], [4, 6]], "ledgeKind": "emberCliff"},
     {"type": "plateau", "shape": {"type": "rect", "x0": -50, "z0": -126, "x1": -10, "z1": -102, "wobble": 2}, "h": 34, "kind": "emberCliff"},
     {"type": "plateau", "shape": {"type": "rect", "x0": -6, "z0": -126, "x1": 34, "z1": -102, "wobble": 2}, "h": 28, "kind": "emberCliff"},
@@ -25,7 +24,6 @@
     {"type": "plateau", "shape": {"type": "rect", "x0": -14, "z0": 98, "x1": 30, "z1": 114, "wobble": 2}, "h": 22, "kind": "emberCliff"},
     {"type": "plateau", "shape": {"type": "circle", "x": -64, "z": -78, "r": 7, "wobble": 2}, "h": 9, "kind": "emberCliff", "ledges": [[3, 4]], "ledgeKind": "emberCliff"},
     {"type": "plateau", "shape": {"type": "circle", "x": 84, "z": -66, "r": 6, "wobble": 2}, "h": 8, "kind": "emberCliff", "ledges": [[3, 4]], "ledgeKind": "emberCliff"},
-    {"type": "paint", "shape": {"type": "circle", "x": 70, "z": -20, "r": 56}, "kind": "emberCrust", "noise": 0.5, "noiseScale": 9},
     {"type": "paint", "shape": {"type": "circle", "x": 72, "z": 74, "r": 44}, "kind": "emberAsh"},
     {"type": "paint", "shape": {"type": "circle", "x": -88, "z": -32, "r": 34}, "kind": "emberObsidian", "noise": 0.35, "noiseScale": 7},
     {"type": "hill", "shape": {"type": "circle", "x": -52, "z": 72, "r": 40, "wobble": 2}, "h": 30, "profile": "cone", "terrace": 2, "kind": "volcanoRock"},
