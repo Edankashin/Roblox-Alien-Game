@@ -14,6 +14,7 @@
   "features": [
     {"type": "base", "height": 0.0, "amp": 0.9, "scale": 60, "octaves": 2},
     {"type": "edge", "width": 22, "height": 24, "kind": "candyCoral", "kindFrom": 0.1, "terrace": 6, "lump": 12},
+    {"type": "paint", "shape": {"type": "rect", "x0": -120.0, "z0": -120.0, "x1": 120.0, "z1": 120.0}, "kind": "cloudPink", "on": ["cloudGround"], "noise": 0.68, "noiseScale": 8},
     {"type": "paint", "shape": {"type": "circle", "x": 0, "z": 0, "r": 26}, "kind": "cloudGround"},
     {"type": "flat", "shape": {"type": "circle", "x": 0, "z": 0, "r": 15}, "h": 0, "blend": 10, "kind": "cloudGround"},
     {"type": "flat", "shape": {"type": "circle", "x": 0, "z": 44, "r": 8}, "h": 0, "blend": 6, "kind": "cloudGround"},
@@ -184,6 +185,8 @@
     {"type": "link", "pts": [[-28, -53, 18], [-17, -94, 4]], "width": 5, "kind": "dreamPath"},
     {"type": "link", "pts": [[41, -43, 19], [31, -94, 4]], "width": 5, "kind": "dreamPath"},
     {"type": "hang", "name": "IcingLong", "shape": {"type": "rect", "x0": -56, "z0": -64, "x1": -20, "z1": -30}, "drop": 6, "count": 7, "spacing": 5, "seed": 601},
-    {"type": "hang", "name": "IcingLong", "shape": {"type": "rect", "x0": 32, "z0": -52, "x1": 64, "z1": -22}, "drop": 6, "count": 6, "spacing": 5, "seed": 602}
+    {"type": "hang", "name": "IcingLong", "shape": {"type": "rect", "x0": 32, "z0": -52, "x1": 64, "z1": -22}, "drop": 6, "count": 6, "spacing": 5, "seed": 602},
+    {"type": "crag", "shape": {"type": "rect", "x0": -70, "z0": -70, "x1": 70, "z1": 70}, "drop": 4, "count": 228, "lips": 0.4, "kinds": ["candyPink", "candyRose", "candyPeach"], "seed": 801},
+    {"type": "crag", "shape": {"type": "rect", "x0": -116.0, "z0": -116.0, "x1": 116.0, "z1": 116.0}, "drop": 4, "count": 402, "lips": 0.4, "kinds": ["candyPink", "candyRose", "candyPeach"], "seed": 802}
   ]
 }

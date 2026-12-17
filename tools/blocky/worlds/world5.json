@@ -153,6 +153,8 @@
     {"type": "hang", "name": "ReefDrape", "shape": {"type": "rect", "x0": -84, "z0": -112, "x1": 94, "z1": -8}, "drop": 4, "count": 18, "spacing": 9, "seed": 501},
     {"type": "hang", "name": "ReefDrapeB", "shape": {"type": "rect", "x0": -84, "z0": -112, "x1": 94, "z1": -8}, "drop": 4, "count": 12, "spacing": 11, "seed": 502},
     {"type": "hang", "name": "ReefDrapeC", "shape": {"type": "rect", "x0": -84, "z0": -112, "x1": 94, "z1": -8}, "drop": 4, "count": 12, "spacing": 11, "seed": 503},
-    {"type": "prop", "items": [["GiantAnemonePink", -18, -19, 0, 1.0], ["GiantAnemoneGold", 19, -20, 20, 1.0], ["GiantAnemoneGold", -40, -30, 60, 0.8], ["GiantAnemonePink", 36, -18, 80, 0.8], ["KelpTall", -22, -40, 0, 1.9], ["KelpTall", -18, -44, 60, 1.6], ["KelpTall", 50, -40, 20, 2.0], ["KelpTall", 46, -44, 80, 1.6], ["KelpTall", -60, -34, 0, 2.0]]}
+    {"type": "prop", "items": [["GiantAnemonePink", -18, -19, 0, 1.0], ["GiantAnemoneGold", 19, -20, 20, 1.0], ["GiantAnemoneGold", -40, -30, 60, 0.8], ["GiantAnemonePink", 36, -18, 80, 0.8], ["KelpTall", -22, -40, 0, 1.9], ["KelpTall", -18, -44, 60, 1.6], ["KelpTall", 50, -40, 20, 2.0], ["KelpTall", 46, -44, 80, 1.6], ["KelpTall", -60, -34, 0, 2.0]]},
+    {"type": "crag", "shape": {"type": "rect", "x0": -70, "z0": -70, "x1": 70, "z1": 70}, "drop": 4, "count": 252, "lips": 0.4, "kinds": ["coralRock", "coralTop", "reefMoss"], "seed": 801},
+    {"type": "crag", "shape": {"type": "rect", "x0": -116.0, "z0": -116.0, "x1": 116.0, "z1": 116.0}, "drop": 4, "count": 318, "lips": 0.4, "kinds": ["coralRock", "coralTop", "reefMoss"], "seed": 802}
   ]
 }

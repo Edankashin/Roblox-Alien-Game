@@ -750,10 +750,70 @@ class World:
         for x, z, h, yaw in picked:
             self.props.append((f["name"], round(x, 2), float(h), round(z, 2), float(yaw), 1.0))
 
+    def f_crag(self, f):
+        """Breaks a flat cliff face into rock: up to `count` blocks stand out of walls at least `drop` studs high inside the shape. `lips` of
+        them are ragged overhangs at the very top in the ground's own kind; the rest are ledges, buttresses and foot boulders in `kinds`
+        (default: the ground's own). Each is one ground part a cell or more wide, flush with the wall, over ground no path uses."""
+        rng = Rng(self.seed + f.get("seed", 0) + 57)
+        n, cell = self.n, self.cell
+        taken = [(q[1], q[3]) for q in self.props if abs(q[2] - self.height(q[1], q[3])) < 60]
+        edges = []
+        for idx, x, z, d in self.shape_cells(f["shape"]):
+            if d > 0 or idx in self.path_cells or self.water[idx] is not None:
+                continue
+            i, j = idx % n, idx // n
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ii, jj = i + di, j + dj
+                if 0 <= ii < n and 0 <= jj < n and self.h[idx] - self.h[jj * n + ii] >= f["drop"]:
+                    edges.append((i, j, di, dj))
+        used: set[tuple] = set()
+        placed = 0
+        while edges and placed < f["count"]:
+            i, j, di, dj = edges.pop(int(rng.next() * len(edges)))
+            top = self.h[j * n + i]
+            low = self.h[(j + dj) * n + i + di]
+            roll, want = rng.next(), 1 + int(rng.next() * 3)
+            lip = roll < f.get("lips", 0.4)
+            if lip:
+                y1, y0, out = top, top - rng.uniform(1.0, 2.4), rng.uniform(0.6, 1.5)
+            elif roll > 0.85:
+                y0, out = low - 0.5, rng.uniform(1.0, 1.9)
+                y1 = low + rng.uniform(1.2, min(4.0, top - low - 0.5))
+            else:
+                y1 = low + rng.uniform(0.35, 0.85) * (top - low)
+                y0, out = max(low, y1 - rng.uniform(1.6, 5.0)), rng.uniform(0.7, 1.8)
+            run = []
+            for k in range(want):  # along the wall while it stays this high and the ground outside stays this low
+                a, b = i + k * abs(dj), j + k * abs(di)
+                if not (0 <= a < n and 0 <= b < n and 0 <= a + di < n and 0 <= b + dj < n):
+                    break
+                inner, outer = b * n + a, (b + dj) * n + a + di
+                if (a, b, di, dj) in used or outer in self.path_cells or self.water[inner] is not None or self.water[outer] is not None:
+                    break
+                if self.h[inner] < y1 - 0.01 or (lip and self.h[inner] != top) or self.h[outer] > y0 + 0.51:
+                    break
+                run.append((a, b))
+            if not run:
+                continue
+            x0, z0 = self.origin + run[0][0] * cell, self.origin + run[0][1] * cell
+            x1, z1 = self.origin + (run[-1][0] + 1) * cell, self.origin + (run[-1][1] + 1) * cell
+            if di:
+                x0, x1 = (x1, x1 + out) if di > 0 else (x0 - out, x0)
+            else:
+                z0, z1 = (z1, z1 + out) if dj > 0 else (z0 - out, z0)
+            mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+            if math.hypot(mx, mz) < 30 or any(math.hypot(mx - a, mz - b) < 3.2 for a, b in taken):
+                continue
+            kinds = f.get("kinds")
+            kind = self.K[j * n + i] if lip or not kinds else kinds[int(rng.next() * len(kinds))]
+            self.solids.append((round(x0, 2), round(y0, 2), round(z0, 2), round(x1, 2), round(y1 - (0 if not lip else 0.02), 2), round(z1, 2), kind, 0))
+            used.update((a, b, di, dj) for a, b in run)
+            placed += 1
+
     # --- the build ---------------------------------------------------------------------------------------------------------------
 
     def run(self):
-        late = {"path", "under", "roof", "solid", "prop", "scatter", "hang", "spot", "fx", "along", "sight", "float", "link"}
+        late = {"path", "under", "roof", "solid", "prop", "scatter", "hang", "crag", "spot", "fx", "along", "sight", "float", "link"}
         feats = self.desc["features"]
         for f in feats:
             if f["type"] not in late:

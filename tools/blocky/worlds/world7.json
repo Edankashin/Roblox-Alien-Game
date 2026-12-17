@@ -14,6 +14,7 @@
   "features": [
     {"type": "base", "height": 0.0, "amp": 1.4, "scale": 50, "octaves": 2},
     {"type": "edge", "width": 32, "height": 26, "kind": "voidRim", "kindFrom": 0.12, "terrace": 6, "lump": 24},
+    {"type": "paint", "shape": {"type": "rect", "x0": -120.0, "z0": -120.0, "x1": 120.0, "z1": 120.0}, "kind": "voidStone", "on": ["voidGround"], "noise": 0.7, "noiseScale": 7},
     {"type": "flat", "shape": {"type": "circle", "x": 0, "z": 0, "r": 15}, "h": 0, "blend": 10, "kind": "voidGround"},
     {"type": "flat", "shape": {"type": "circle", "x": 14, "z": 40, "r": 8}, "h": 0, "blend": 6, "kind": "voidGround"},
     {"type": "plateau", "shape": {"type": "circle", "x": 0, "z": 80, "r": 28, "wobble": 2}, "h": 4, "kind": "voidStone", "lock": true},
@@ -151,6 +152,8 @@
     {"type": "prop", "onSolid": 92, "items": [["CosmicSwirl", -84, -170, 18, 1.3]]},
     {"type": "hang", "name": "RuneFace", "shape": {"type": "rect", "x0": -64, "z0": -50, "x1": -26, "z1": -16}, "drop": 4, "count": 10, "spacing": 9, "seed": 701},
     {"type": "hang", "name": "RuneFace", "shape": {"type": "rect", "x0": 20, "z0": -60, "x1": 62, "z1": -26}, "drop": 4, "count": 10, "spacing": 9, "seed": 702},
-    {"type": "hang", "name": "RuneFace", "shape": {"type": "rect", "x0": -110, "z0": -110, "x1": 110, "z1": 110}, "drop": 4, "count": 26, "spacing": 14, "seed": 703}
+    {"type": "hang", "name": "RuneFace", "shape": {"type": "rect", "x0": -110, "z0": -110, "x1": 110, "z1": 110}, "drop": 4, "count": 26, "spacing": 14, "seed": 703},
+    {"type": "crag", "shape": {"type": "rect", "x0": -70, "z0": -70, "x1": 70, "z1": 70}, "drop": 4, "count": 264, "lips": 0.4, "kinds": ["voidStone", "voidRim", "mossRock"], "seed": 801},
+    {"type": "crag", "shape": {"type": "rect", "x0": -116.0, "z0": -116.0, "x1": 116.0, "z1": 116.0}, "drop": 4, "count": 426, "lips": 0.4, "kinds": ["voidStone", "voidRim", "mossRock"], "seed": 802}
   ]
 }
