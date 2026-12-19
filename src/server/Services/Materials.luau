@@ -203,6 +203,7 @@ local function onCollectMaterial(player: Player, nodeId: any): (boolean, string?
 			p.scrap += scrapPop
 		end
 	end)
+	PlayerData.SaveSoon(player) -- a reward: saved within seconds, not at the next autosave
 	if scrapPop > 0 then
 		Net.event("ScrapChanged"):FireClient(player, profile.scrap)
 	end

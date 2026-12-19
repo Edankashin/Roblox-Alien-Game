@@ -437,8 +437,10 @@ function PlayerData.Start()
 				pending -= 1
 			end)
 		end
+		-- A player who left just before the close is no longer in GetPlayers, but their release (the final save) may still be
+		-- writing: wait for those too, inside the same deadline, or the process ends mid-write and the lock stays held.
 		local deadline = os.clock() + 25
-		while pending > 0 and os.clock() < deadline do
+		while (pending > 0 or next(releasing) ~= nil) and os.clock() < deadline do
 			task.wait(0.25)
 		end
 	end)

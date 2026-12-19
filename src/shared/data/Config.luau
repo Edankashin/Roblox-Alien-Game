@@ -63,6 +63,7 @@ return {
 	SaveNowCatchTiers = { Legendary = true, Cosmic = true, Secret = true } :: { [string]: boolean }, -- a catch of these tiers is saved at once, not at the next autosave
 	HiddenKindnessAfterMisses = 2,
 	HiddenKindnessZoneBonus = 0.20, -- both zones grow by this fraction of their width (x1.20)
+	TraineeZoneBonus = 0.60, -- the tutorial's trainee aliens: both zones x1.6 (playtest round 4, 2026-12-19: a new player failed the first catch twice and took 2.5 minutes to land it)
 	LatencyAllowanceSeconds = 0.10, -- a tap may be stamped this far ahead of the server clock
 	CaptureMaxTapLagSeconds = 0.35, -- a tap may be stamped this far behind the server clock (network delay)
 	CaptureInteractDistance = 12, -- studs from the alien to start a catch; the Catch! button shows inside this

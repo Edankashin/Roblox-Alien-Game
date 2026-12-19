@@ -127,6 +127,7 @@ function Outposts.Collect(player: Player, worldId: number, force: boolean): (boo
 		bank(p, pending)
 		live.lastCollect = now
 	end)
+	PlayerData.SaveSoon(player) -- a reward: saved within seconds, not at the next autosave
 	if not granted then
 		return false, "NoProfile", nil
 	end
@@ -247,6 +248,7 @@ local function onUpgrade(player: Player, worldArg: any): (boolean, string?)
 		live.lastCollect = now
 		p.scrap -= cost
 	end)
+	PlayerData.SaveSoon(player) -- a reward: saved within seconds, not at the next autosave
 	if not done then
 		return false, "NoProfile"
 	end

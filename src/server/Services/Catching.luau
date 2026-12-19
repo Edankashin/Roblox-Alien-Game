@@ -51,6 +51,7 @@ type Encounter = {
 	species: string,
 	tier: Types.Tier,
 	reserved: boolean, -- a spawn reserved for this player (the Warden): its loss is a retreat
+	trainee: boolean, -- a tutorial trainee (reserved, not the Warden): wider zones, so the first catches land
 	token: string,
 	roundsTotal: number,
 	round: number,
@@ -159,6 +160,10 @@ local function applyZones(encounter: Encounter)
 	if steady > 0 then
 		good *= 1 + steady
 		perfect *= 1 + steady
+	end
+	if encounter.trainee then
+		good *= 1 + Config.TraineeZoneBonus
+		perfect *= 1 + Config.TraineeZoneBonus
 	end
 	if encounter.kindnessApplied then
 		good *= 1 + Config.HiddenKindnessZoneBonus
@@ -316,6 +321,7 @@ local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStart
 		species = spawn.species,
 		tier = spawn.tier,
 		reserved = reservedFor ~= nil,
+		trainee = reservedFor ~= nil and spawn.species ~= WARDEN_SPECIES,
 		token = HttpService:GenerateGUID(false),
 		roundsTotal = math.max(1, tier.rounds),
 		round = 1,

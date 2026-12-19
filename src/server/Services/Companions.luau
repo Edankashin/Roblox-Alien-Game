@@ -345,6 +345,7 @@ function Companions.UseToken(player: Player): (boolean, string?)
 	if reason then
 		return false, reason
 	end
+	PlayerData.SaveSoon(player) -- a spent token: saved within seconds, not at the next autosave
 	Net.event("InventoryChanged"):FireClient(player, profile.inventory)
 	Analytics.Event(player, AnalyticsData.Events.Companion, 1, { action = "token" })
 	return true, nil

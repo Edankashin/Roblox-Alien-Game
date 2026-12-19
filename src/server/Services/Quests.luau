@@ -274,6 +274,7 @@ local function onQuestClaim(player: Player): (boolean, string?)
 			p.quests.progress[objective.id] = nil
 		end
 	end)
+	PlayerData.SaveSoon(player) -- a reward: saved within seconds, not at the next autosave
 
 	for _, id in ipairs(gearIds) do
 		local granter = gearGranter

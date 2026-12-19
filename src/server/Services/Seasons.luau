@@ -319,6 +319,7 @@ local function onClaim(player: Player, questId: any): (boolean, string?, Types.G
 		end
 	end
 
+	PlayerData.SaveSoon(player) -- a reward: saved within seconds, not at the next autosave
 	Analytics.Event(player, AnalyticsData.Events.SeasonClaim, 1, { id = season.id, quest = quest.id })
 	print(("[%s] Seasons: %s claimed %s (%s)"):format(Config.WorkingTitle, player.Name, quest.id, season.id))
 	push(player, season.id)
