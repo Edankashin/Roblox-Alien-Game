@@ -310,3 +310,11 @@ RECIPES = {
     "CaveCrystal": {"boxes": cave_crystal()}, "CaveCrystalB": {"boxes": cave_crystal("CBA8FF", "F6B8E4", "A9B8FF")},
     "ShrineGate": {"boxes": shrine_gate(), "light": {"color": "FFD36B", "range": 30, "brightness": 2.2, "at": [0, 6, 4]}},
 }
+
+
+KINDS = {
+    # round 14: broad second floor kinds that break the plain lawn, and a moss-green cliff wall
+    "mossGrass": {"top": "VerdantGrass", "side": "VerdantGrassSide", "body": "VerdantDirt", "color": "2A7A34", "sideColor": "6A8A38", "bodyColor": "6E4232", "material": "Grass", "spawn": True},
+    "cloverGrass": {"top": "VerdantGrass", "side": "VerdantGrassSide", "body": "VerdantDirt", "color": "B4D448", "sideColor": "B0B045", "bodyColor": "7A4A38", "material": "Grass", "spawn": True},
+    "mossCliff": {"top": "VerdantGrass", "side": "VerdantGrassSide", "body": "VerdantRock", "color": "587A2E", "sideColor": "6F8F3A", "bodyColor": "909A68", "material": "Grass", "spawn": True},
+}

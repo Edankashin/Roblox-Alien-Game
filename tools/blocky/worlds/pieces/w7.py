@@ -35,10 +35,11 @@ def pillar(h, w=3.0, seed=0, cap=True, tones=IV):
 
 
 def crystal(h, w, c1, c2, tip, at=(0, 0, 0), lean=0.0):
-    """One spike of three stacked, narrowing boxes (neon), a pale tip."""
+    """One spike of three stacked, narrowing boxes: only the foot glows, the upper boxes are lit stone, the tip is pale lilac (round 14: dimmer)."""
     x, y, z = at
-    return [box([w, h * 0.5, w], [x, y + h * 0.25, z], c1, neon=True), box([w * 0.72, h * 0.3, w * 0.72], [x + lean * 0.3, y + h * 0.65, z], c2, neon=True),
-            box([w * 0.4, h * 0.22, w * 0.4], [x + lean * 0.7, y + h * 0.91, z], tip, neon=True)]
+    tip = {WHT: "E8D0FF"}.get(tip, tip)
+    return [box([w, h * 0.5, w], [x, y + h * 0.25, z], c1, neon=True), box([w * 0.72, h * 0.3, w * 0.72], [x + lean * 0.3, y + h * 0.65, z], c2),
+            box([w * 0.4, h * 0.22, w * 0.4], [x + lean * 0.7, y + h * 0.91, z], tip)]
 
 
 def cluster(scale=1.0, big=False):
@@ -388,6 +389,20 @@ def starfield():
     return out
 
 
+def slab_ruin(kind=0):
+    """A broad ruined ivory floor slab (round 14): two thick stepped slabs, a broken wall run, fallen drums, a short column and a gold inlay."""
+    out = [box([14, 0.8, 10], [0, 0.4, 0], IV[2], SLATE, collide=True), box([12, 0.8, 8.4], [0.4, 1.2, 0.2], IV[1], SLATE, collide=True), box([8, 0.3, 5], [0.6, 1.75, 0.2], IV[0], SLATE),
+           box([9, 0.15, 0.4], [0.6, 1.95, 0.2], GD), box([0.4, 0.15, 4.6], [0.6, 1.95, 0.2], GD)]
+    if kind == 0:
+        out += [box([9, 2.6, 1.4], [-1.5, 2.9, -3.4], IV[1], SLATE), box([4, 1.4, 1.4], [-5.2, 2.2, -3.4], IV[2], SLATE), box([9.4, 0.4, 1.8], [-1.5, 4.4, -3.4], GD2),
+                box([2.4, 3.6, 2.4], [4.6, 3.0, 2.2], IV[0], SLATE), box([3.0, 0.5, 3.0], [4.6, 5.0, 2.2], IV[2], SLATE), box([0.6, 1.2, 0.6], [4.6, 5.6, 2.2], VIO, neon=True, roll=45.0)]
+    else:
+        out += [box([1.4, 2.8, 9], [-5.0, 3.0, 0], IV[1], SLATE), box([1.8, 0.4, 9.4], [-5.0, 4.6, 0], GD2), box([5, 1.6, 1.4], [-2.2, 2.4, 3.4], IV[2], SLATE),
+                box([2.2, 1.8, 2.2], [3.4, 2.5, -1.8], IV[0], SLATE, yaw=20.0), box([2.0, 1.6, 2.0], [5.6, 1.6, 2.6], IV[1], SLATE, yaw=50.0)]
+    out += [box([1.8, 1.0, 1.8], [-6.8, 1.0, 2.8], DK[0], SLATE, yaw=30.0), box([1.2, 0.8, 1.2], [7.4, 0.8, -2.0], IV[2], SLATE, yaw=60.0)]
+    return out
+
+
 def void_islet(kind=0):
     """A rock island hanging in the sky (board 07): violet top with a gold edge, lavender rock tapering away, and a ruin on it."""
     out = [box([11, 1.0, 9], [0, -0.5, 0], "9A74DC"), box([11.4, 0.5, 9.4], [0, -1.2, 0], GD2), box([9.6, 2.4, 8], [0.2, -2.6, 0], LV[0], SLATE), box([7, 2.6, 6], [-0.4, -5.1, 0.2], LV[1], SLATE),
@@ -424,7 +439,7 @@ RECIPES = {
     "PoolViolet": {"boxes": pool(VIOF)}, "PoolCyan": {"boxes": pool(CYN)}, "RootChains": {"boxes": root_chains(1.0)}, "VoidBlossom": {"boxes": blossom()}, "IslandRuin": {"boxes": island_ruin()},
     "RuinSteps": {"boxes": ruin_steps()}, "ArchLite": {"boxes": arch_lite()}, "VoidCrystalTall": {"boxes": crystal_tall()}, "VoidCrystalFan": {"boxes": crystal_fan()}, "VoidCrystalS": {"boxes": crystal_small()},
     "BrokenBridge": {"boxes": bridge()},
-    "BridgePost": {"boxes": bridge_post()},
+    "BridgePost": {"boxes": bridge_post()}, "SlabRuin": {"boxes": slab_ruin(0)}, "SlabRuinB": {"boxes": slab_ruin(1)},
     "RuinRubble": {"boxes": rubble()},
 }
 

@@ -467,3 +467,43 @@ KINDS.update({
     "reefBlue": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "F2EEF4", "sideColor": "D9D4EA", "bodyColor": "D9D4EA", "material": "SmoothPlastic", "spawn": False},
     "reefHutWall": {"top": "ReefPearl", "side": "ReefPearl", "body": "ReefPearl", "color": "F0E2C0", "sideColor": "D8C898", "bodyColor": "D8C898", "material": "SmoothPlastic", "spawn": False},
 })
+
+
+# --- round 14: kelp forest fronds with leaf nubs, trench crystals, darker trench stone with violet edges ------------------------------------
+
+def kelp_frond(h_seg=2.6, n=7, lean=1):
+    """A kelp frond for the forest: a stack of wide blades in four greens that sway, with serrated leaf nubs on alternate sides and a yellow tip."""
+    out = [box([2.6, 0.8, 2.0], [0, 0.4, 0], "2E5C6A", "Slate")]
+    cols = (K1, K2, K3, K2, K3, K2, K4)
+    x = 0.0
+    for k in range(n):
+        s = 1 if k % 2 else -1
+        x += 0.25 * s * lean
+        y = 0.8 + h_seg * (k + 0.5)
+        out.append(box([2.0 - 0.15 * k, h_seg * 1.1, 0.8], [x, y, 0], cols[k % len(cols)], roll=4.0 * s))
+        if k in (1, 3, 5):
+            out.append(box([1.5, 0.9, 0.5], [x + 1.5 * s, y + 0.3, 0.1], K3 if k != 3 else K4, roll=-30.0 * s))
+            out.append(box([0.9, 0.7, 0.45], [x - 1.2 * s, y - 0.5, 0], K2, roll=24.0 * s))
+    return out
+
+
+def trench_crystal(h=7.0):
+    """A cluster of violet trench crystals with a dark base: glowing shards of three heights."""
+    out = [box([3.4, 1.0, 3.4], [0, 0.5, 0], "241A5C", "Slate")]
+    for x, z, hh, w, c in ((0, 0, 1.0, 1.3, "C77DFF"), (1.6, 0.8, 0.62, 1.0, "9A5CE0"), (-1.5, -0.6, 0.7, 1.0, "E0A8FF"), (0.4, -1.6, 0.5, 0.8, "9A5CE0")):
+        out += [box([w, h * hh, w], [x, 1.0 + h * hh / 2, z], c, "Neon", neon=True), box([w * 0.6, h * hh * 0.4, w * 0.6], [x + 0.2, 1.0 + h * hh + h * hh * 0.2, z], "F3D6FF", "Neon", neon=True)]
+    return out
+
+
+RECIPES.update({
+    "KelpStalk": {"boxes": kelp_frond(2.4, 6, 1)},
+    "KelpTall": {"boxes": kelp_frond(3.0, 8, -1)},
+    "TrenchCrystal": {"boxes": trench_crystal(7.0), "light": {"color": "C77DFF", "range": 26, "brightness": 1.4, "at": [0, 4, 0]}},
+    "TrenchCrystalS": {"boxes": trench_crystal(4.0)},
+})
+KINDS.update({
+    "trenchRim": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "6A58C8", "sideColor": "4A3C9C", "bodyColor": "30286E", "material": "Slate", "spawn": True},
+    "trenchStone": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "4A3C9C", "sideColor": "382E80", "bodyColor": "262058", "material": "Slate", "spawn": False},
+    "trenchFloor": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "2A2262", "sideColor": "201A4C", "bodyColor": "181440", "material": "Slate", "spawn": False},
+    "beaconDark": {"top": "ReefRock", "side": "ReefRock", "body": "ReefRock", "color": "1E1650", "sideColor": "160F3E", "bodyColor": "100B2E", "material": "Slate", "spawn": False},
+})

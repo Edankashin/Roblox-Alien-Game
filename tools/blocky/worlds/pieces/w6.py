@@ -388,6 +388,60 @@ def rainbow():
     return out + [box([5, 1.4, 3], [-9, 0.6, 0], WHITE), box([5, 1.4, 3], [9, 0.6, 0], WHITE), box([3, 1.2, 2], [-9.5, 1.8, 0], PINK3), box([3, 1.2, 2], [9.5, 1.8, 0], PINK3)]
 
 
+def dream_isle(kind=0):
+    """A big floating toy island for the hall's sky: cream-mint cloud top, tapering pink-violet rock tiers with cloud puffs, a lit aqua waterfall
+    pouring off the front lip into a foam puff far below, and a lollipop, gear or crescent on top (no trees, no grass)."""
+    out = [box([15, 1.4, 13], [0, -0.7, 0], "F4E4FC"), box([16, 0.7, 14], [0, -1.7, 0], "B8F2D2"), box([13, 2.4, 11], [0, -3.2, 0], "FFB4D6"), box([10.5, 2.4, 9], [0, -5.6, 0], "E0A8D4"),
+           box([8, 2.4, 7], [0, -8.0, 0], "B492E4"), box([5.5, 2.4, 5], [0, -10.4, 0], "E0A8D4"), box([3.0, 2.4, 3], [0, -12.8, 0], "B492E4"),
+           box([6, 1.8, 4], [-7.2, -3.4, 2], WHITE), box([5, 1.6, 4], [7.0, -2.6, -2], "F4E6FF"), box([5, 1.6, 4], [-5, -6.4, -3.6], WHITE),
+           box([1.4, 0.5, 1.4], [-6.0, 0.15, 5.0], "FFE27A", "Neon", roll=45.0), box([1.4, 0.5, 1.4], [6.4, 0.15, -4.8], "FFE27A", "Neon", roll=45.0)]
+    # fall: a sheet down the front (+Z) face from the lip, streaks, foam
+    out += [box([5.0, 1.0, 2.0], [0, -0.1, 6.6], "DFFBFF"), box([4.0, 22.0, 0.6], [0, -11.4, 7.1], AQUA, "Neon"), box([0.6, 22.0, 0.7], [-1.2, -11.4, 7.3], "DFFBFF", "Neon"),
+            box([0.5, 15.0, 0.7], [1.0, -8.0, 7.3], "DFFBFF", "Neon"), box([0.5, 18.0, 0.7], [1.8, -9.5, 7.3], "DFFBFF", "Neon"),
+            box([7.0, 2.2, 4.0], [0, -23.2, 7.5], WHITE), box([5.0, 1.8, 4.2], [-3.4, -22.4, 7.8], "F4E6FF"), box([5.5, 1.8, 3.8], [3.2, -22.6, 7.6], WHITE), box([9.0, 1.4, 4.4], [0, -24.4, 7.4], "EBD8FA")]
+    if kind == 0:
+        out += turn(lollipop(PINK, CREAM, CORAL), at=(-3, 0, -1), scale=0.9) + turn(lollipop_b(), at=(3.6, 0, 2.2), scale=0.7)
+    elif kind == 1:
+        out += turn(gear(3.2, 10, 1.4, [GOLD, GOLD2, PINK2]), at=(0, 4.0, -3.5)) + turn(star_column(), at=(-4.6, 0, 1.5)) + turn(star_column(), at=(4.6, 0, 1.5))
+    else:
+        out += turn(lollipop(VIO2, PINK3, GOLD), at=(2.5, 0, -1), scale=1.0) + turn(sugar_crystal(), at=(-3.6, 0, 1.0), scale=0.9) + turn(cloud_puff(), at=(-3, 0, -3.5), scale=0.9)
+    return out
+
+
+def sky_stairs(n=22):
+    """Floating stairs climbing along +X from the ground: cream treads with violet undersides stepping up, a gold rail with lit star lamps every
+    fifth post and a lilac stringer; the board's winding stair to the music box. Rise 1.1 a tread, run 2.6."""
+    out = []
+    for k in range(n):
+        x, y = k * 2.6, k * 1.1
+        out += [box([2.8, 0.6, 5.2], [x, y + 0.3, 0], (CREAM, CREAM2, PINK3)[k % 3], collide=True), box([2.2, 0.9, 4.0], [x + 0.1, y - 0.45, 0], (VIO3, PINK2)[k % 2])]
+        if k % 3 == 0:
+            for zz in (-2.4, 2.4):
+                out.append(box([0.3, 1.8, 0.3], [x, y + 1.5, zz], GOLD2))
+        if k % 5 == 0:
+            out.append(box([0.7, 0.7, 0.7], [x, y + 2.8, 2.4], GLOW, "Neon", roll=45.0))
+    out += [box([n * 2.6, 0.35, 0.35], [(n - 1) * 1.3, (n - 1) * 0.55 + 2.2, 2.4], GOLD), box([n * 2.6, 0.35, 0.35], [(n - 1) * 1.3, (n - 1) * 0.55 + 2.2, -2.4], GOLD)]
+    return out
+
+
+def candy_ledge(c1=PINK3, c2=PINK2, c3=CREAM):
+    """A layered candy shelf that juts from a cliff face: stepped slabs of two pinks with a cream icing top, drips, a gumdrop and a pink lollipop."""
+    out = [box([12, 1.6, 5], [0, 0.8, 0], c2), box([13, 0.8, 5.6], [0, 1.9, 0], c3), box([9, 1.4, 4], [0, 2.9, -0.4], c1), box([10, 0.7, 4.6], [0, 3.8, -0.4], c3),
+           box([5, 1.4, 3], [-1, 4.8, -0.8], c2), box([5.6, 0.6, 3.5], [-1, 5.6, -0.8], c3)]
+    out += [box([0.9, 2.2, 0.6], [x, -0.3, 2.8], c3) for x in (-4.6, -1.5, 2.2, 5.0)] + [box([0.6, 1.2, 0.6], [x, 0.0, 2.9], c3) for x in (-3.0, 0.5, 3.6)]
+    out += turn(lollipop(PINK, CREAM, CORAL), at=(3.8, 4.2, 0.2), scale=0.75) + turn(gumdrop(MINT, "28B08A", MINT3), at=(-4.4, 2.7, 1.0), scale=0.6)
+    return out
+
+
+def cloud_mound(c=0):
+    """A broad stepped cloud mound for the open middle ground: three white and lilac tiers, a pink shadow band, puff lobes and a lit star tile on top."""
+    cols = (("FBEEFD", "F0DDF8", "E6D0F6"), ("FFE4F2", "FFD3EA", "F4C2E0"))[c]
+    out = [box([13, 1.8, 10], [0, 0.9, 0], cols[2], collide=True), box([10, 1.8, 8], [0.4, 2.7, 0], cols[1], collide=True), box([7, 1.8, 6], [0.6, 4.5, 0], cols[0], collide=True),
+           box([4.5, 1.4, 4], [0.8, 6.1, 0], "FFFFFF"), box([5, 2.2, 5], [-6.2, 0.9, 1.5], cols[1]), box([4, 2.0, 4], [6.0, 0.8, -2], cols[0]), box([3.6, 1.6, 3.6], [-4.4, 2.6, -3.6], cols[0]),
+           box([1.2, 0.4, 1.2], [0.8, 6.9, 0], "FFE27A", "Neon", roll=45.0)]
+    return out
+
+
 RECIPES = {
     "MusicTower": {"boxes": music_tower(), "light": {"color": "FFD36B", "range": 40, "brightness": 1.6, "at": [0, 8, 9]}},
     "MusicBox": {"boxes": music_box(), "light": {"color": "FFE08A", "range": 16, "brightness": 1.0, "at": [0, 4, 2]}},
@@ -428,6 +482,14 @@ RECIPES = {
     "MusicTowerHero": {"boxes": music_tower(True), "light": {"color": "FFD36B", "range": 40, "brightness": 1.6, "at": [0, 8, 9]}},
     "PinkStair": {"boxes": stair_spiral(True)},
     "SugarCrystal": {"boxes": sugar_crystal()},
+    "DreamIsle": {"boxes": dream_isle(0)},
+    "DreamIsleB": {"boxes": dream_isle(1)},
+    "DreamIsleC": {"boxes": dream_isle(2)},
+    "SkyStairs": {"boxes": sky_stairs()},
+    "CandyLedge": {"boxes": candy_ledge()},
+    "CandyLedgeB": {"boxes": candy_ledge("D0B4FF", "A07CF0", "F4E6FF")},
+    "CloudMound": {"boxes": cloud_mound(0)},
+    "CloudMoundB": {"boxes": cloud_mound(1)},
     "RainbowArc": {"boxes": rainbow()},
 }
 
