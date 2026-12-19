@@ -3,7 +3,7 @@
 -- description and run `python3 -I tools/blocky/world_gen.py`. The ground of World 1 in block cells:
 -- every row is flat numbers (see data/WorldKit.luau for the row shapes); the builder is ServerScriptService.Server.Services.Meadow and
 -- Shared/WorldGrid answers the ground height at a point from Caps and Water.
--- Counts: 3598 caps, 1591 bodies, 244 water, 17 falls, 83 solids, 887 props (6053 placeholder parts, 70 lights), 13140 textures once the tiles are uploaded.
+-- Counts: 3598 caps, 1591 bodies, 244 water, 17 falls, 83 solids, 923 props (6369 placeholder parts, 70 lights), 13140 textures once the tiles are uploaded.
 local Types = require(script.Parent.Parent.types.Types)
 
 local gen: Types.WorldGen = {
@@ -616,7 +616,12 @@ local gen: Types.WorldGen = {
 		31,44.87,24,-108.74,151,1.49,31,33.25,38,-106.6,222,1.42,2,36.18,38,-111.52,281,1.14,68,-22.41,1,-93.32,71,1.07,2,-14.64,12,-110.15,260,1.34,71,61.94,12,-93.98,88,1.39,71,28.95,38,-110.14,114,1.36,70,56,22,-137,270,1,
 		70,58,24,-109,90,1,70,-18,22,-113,90,1,70,-47,22,-112,0,1,70,-26,40,-149,90,1,70,-20,31,-129,90,1,70,-33,22,-112,0,1,70,-41,39,-126,0,1,16,-43,40,-150,180,1,
 		16,-58,32,-107,90,1,16,-14,22,-129,90,1,16,92,40,-135,90,1,70,82,7,33,90,1,70,-57,23,2,0,1,70,-68,23,-3,270,1,70,-48,23,1,90,1,16,86,7,29,90,1,
-		16,43,7,34,0,1,16,38,7,29,270,1,16,82,7,33,90,1,16,-46,23,-1,90,1,16,-51,23,2,0,1,16,-59,23,2,0,1,16,-64,23,1,270,1,
+		16,43,7,34,0,1,16,38,7,29,270,1,16,82,7,33,90,1,16,-46,23,-1,90,1,16,-51,23,2,0,1,16,-59,23,2,0,1,16,-64,23,1,270,1,42,-32,96,-175,90,2,
+		42,89,78,-168,0,2,42,74,96,-175,270,2,42,-95,96,-176,0,2,42,57,78,-168,0,2,42,-1,96,-176,0,2,42,-55,96,-176,0,2,42,33,78,-168,0,2,42,31,96,-178,0,2,
+		42,-77,78,-168,0,2,42,51,96,-176,0,2,42,109,96,-176,0,2,42,120,96,-199,90,2,42,-83,96,-178,0,2,42,-19,96,-176,0,2,42,-49,78,-168,0,2,42,19,78,-168,0,2,
+		42,-106,78,-169,270,2,42,-37,96,-198,180,2,42,63,96,-176,0,2,42,5,78,-168,0,2,42,99,96,-176,0,2,16,-35,96,-174,0,2,16,-73,96,-176,0,2,16,-91,96,-176,0,2,
+		16,23,78,-170,0,2,16,63,78,-168,0,2,16,-103,78,-168,0,2,16,118,96,-181,90,2,16,53,96,-176,0,2,16,93,78,-168,0,2,16,-63,96,-198,180,2,16,-19,78,-168,0,2,
+		16,2,96,-199,270,2,16,-53,96,-176,0,2,16,-120,96,-185,270,2,
 	},
 	-- the beautiful places: rare-alien spots (luck multiplies the tier odds of a spawn that lands inside) and named nooks
 	Spots = {
@@ -661,7 +666,7 @@ local gen: Types.WorldGen = {
 		{ kind = "FallMist", x = 22, y = 0.25, z = -80, size = 8 },
 		{ kind = "WaterSparkle", x = 22, y = -0.15, z = -72, size = 18 },
 	},
-	Stats = { bodies = 1591, caps = 3598, falls = 17, fxEmitters = 24, groundParts = 5534, lights = 70, placeholderParts = 6053, scatter = 887, solids = 83, textures = 13140, water = 244 },
+	Stats = { bodies = 1591, caps = 3598, falls = 17, fxEmitters = 24, groundParts = 5534, lights = 70, placeholderParts = 6369, scatter = 923, solids = 83, textures = 13140, water = 244 },
 	Budget = { fxEmitters = 24, groundParts = 6900, lights = 80, placeholderParts = 6400, scatter = 1430, textures = 16600 },
 }
 

@@ -730,7 +730,7 @@ class World:
 
     def f_hang(self, f):
         """Icicles and the like hang from cliff tops: up to `count` cliff edges (a drop of at least `drop` studs) inside the shape get one,
-        at the edge, turned to face out over the drop."""
+        at the edge, turned to face out over the drop. `scale` (default 1) sizes them, for a far wall that needs drapes to read."""
         rng = Rng(self.seed + f.get("seed", 0) + 31)
         n = self.n
         edges = []
@@ -749,7 +749,7 @@ class World:
             if all(math.hypot(e[0] - p[0], e[1] - p[1]) >= f.get("spacing", 8) for p in picked):
                 picked.append(e)
         for x, z, h, yaw in picked:
-            self.props.append((f["name"], round(x, 2), float(h), round(z, 2), float(yaw), 1.0))
+            self.props.append((f["name"], round(x, 2), float(h), round(z, 2), float(yaw), float(f.get("scale", 1.0))))
 
     def f_crag(self, f):
         """Breaks a flat cliff face into rock: up to `count` blocks stand out of walls at least `drop` studs high inside the shape. `lips` of

@@ -297,6 +297,8 @@
     {"type": "hang", "name": "WallMoss", "shape": {"type": "rect", "x0": 36, "z0": 0, "x1": 90, "z1": 36}, "drop": 8, "count": 4, "spacing": 8, "seed": 353},
     {"type": "hang", "name": "WallMoss", "shape": {"type": "rect", "x0": -90, "z0": -4, "x1": -34, "z1": 32}, "drop": 8, "count": 4, "spacing": 8, "seed": 354},
     {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": 36, "z0": 0, "x1": 90, "z1": 36}, "drop": 5, "count": 4, "spacing": 4, "seed": 355},
-    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -90, "z0": -4, "x1": -34, "z1": 32}, "drop": 5, "count": 4, "spacing": 4, "seed": 356}
-  ]
+    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -90, "z0": -4, "x1": -34, "z1": 32}, "drop": 5, "count": 4, "spacing": 4, "seed": 356},
+  {"type": "hang", "name": "MossDrape", "shape": {"type": "rect", "x0": -120, "z0": -200, "x1": 120, "z1": -168}, "drop": 12, "count": 22, "spacing": 10, "seed": 401, "scale": 2.0},
+  {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -120, "z0": -200, "x1": 120, "z1": -168}, "drop": 8, "count": 14, "spacing": 12, "seed": 402, "scale": 2.0}
+]
 }
