@@ -113,17 +113,17 @@ def caldera():
     for x, yy, z, w, c in ((-9, 14, 0, 4, OR), (10, 17, 1, 4, OR2), (-15, 10, 2, 3.4, OR2), (16, 9, 2, 3.4, OR), (-5, 30, 0, 3.4, YEL), (7, 33, 1, 3, OR)):
         out.append(box([w, w, w], [x, yt + yy, z], c, neon=True))
     out += [box([10, 5, 4], [0, yt - 1, 28], YEL, neon=True), box([6, 5, 4], [-14, yt - 1, 25], OR, neon=True), box([6, 5, 4], [14, yt - 1, 25], OR, neon=True)]
-    # plume: about twice the crater wide, 1.3x the cone tall; lumpy tiers of big offset blocks, orange-red root to purple-pink top
-    tp = ((6, 18, 4, ("DC5028", "E0602C")), (30, 32, 7, ("DC5028", "D8482C")), (56, 48, 9, ("CC403A", "C8483C")), (84, 58, 10, ("BC3C44", "B84450")), (114, 52, 8, ("8E5A78", "9A5A78")), (140, 36, 4, ("6E5C7C", "625474")))
-    for yy, hw, nb, cs in tp:
+    # plume: a narrow dark-grey smoke column (about a third of the crater wide) with an ember glow at its base, leaning slightly
+    GREY = (("4A4650", "56525E"), ("5A5662", "4E4A58"), ("6A6672", "5C5866"), ("7C7884", "6E6A78"))
+    tp = ((4, 9, 3, 0), (24, 10, 3, 0), (46, 12, 3, 1), (70, 14, 3, 1), (96, 17, 3, 2), (124, 20, 3, 2), (154, 24, 3, 3), (186, 26, 2, 3))
+    for yy, hw, nb, ci in tp:
         for i in range(nb):
-            u = ((i * 0.618) + yy * 0.013) % 1.0
-            x = (u * 2 - 1) * hw
-            z = -6 - 5 * ((i * 7) % 4)
-            sz = 15 + (i * 5) % 8 + hw * 0.2
-            y = yt + yy + ((i * 3) % 5) * 3.0 - 4
-            out.append(box([sz, sz * 1.15, sz * 0.9], [x, y, z], cs[i % 2]))
-    for x, yy, z, w, c in ((-20, 34, 4, 5, OR2), (22, 40, 3, 5, OR), (-36, 62, 0, 4, OR2), (34, 66, 0, 4, OR), (-8, 90, 0, 3.6, OR2), (12, 120, -2, 3, OR)):
+            u = ((i * 0.618) + yy * 0.021) % 1.0
+            x = (u * 2 - 1) * hw * 0.55 + yy * 0.05
+            z = (u - 0.5) * hw * 0.6
+            sz = 13 + hw * 0.35 + (i * 5) % 5
+            out.append(box([sz, sz * 1.2, sz * 0.95], [x, yt + yy + (i % 2) * 3, z], GREY[ci][i % 2]))
+    for x, yy, z, w, c in ((-6, 10, 5, 4, OR2), (7, 16, 4, 3.6, OR), (0, 30, 6, 3, OR), (-5, 44, 5, 2.4, OR2)):
         out.append(box([w, w, w], [x, yt + yy, z], c, neon=True))
     return out
 

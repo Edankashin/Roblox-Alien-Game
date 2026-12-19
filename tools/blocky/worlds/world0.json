@@ -6,73 +6,2901 @@
   "cell": 2,
   "chunk": 40,
   "edgeIgnore": 6,
-  "shrine": [0, 76],
-  "landmarks": [["Hangar", 0, -34], ["Plot", 0, 48], ["TrophyStar", -27, -5], ["Hub", -53, -43], ["Garden", 44, 28]],
-  "keepClear": [[0, 0, 27], [0, 48, 20], [48, 30, 16], [0, -42, 30], [22, 0, 6], [-22, 0, 6], [30, -14, 12], [44, -16, 12], [24, 36, 9], [-24, 36, 9], [-35, -21, 17], [-62, -55, 18], [-47, -34, 9], [-28, -5, 8], [-38, -36, 9], [36, -45, 8], [49, -32, 11], [69, -40, 11], [68, -5, 11], [81, -62, 11], [-28, 14, 6], [-54, 24, 8], [-66, 9, 8], [-84, 13, 9]],
-  "base": {"kind": "havenGrass"},
+  "shrine": [
+    0,
+    76
+  ],
+  "landmarks": [
+    [
+      "Hangar",
+      0,
+      -34
+    ],
+    [
+      "Plot",
+      0,
+      48
+    ],
+    [
+      "TrophyStar",
+      -27,
+      -5
+    ],
+    [
+      "Hub",
+      -53,
+      -43
+    ],
+    [
+      "Garden",
+      44,
+      28
+    ]
+  ],
+  "keepClear": [
+    [
+      0,
+      0,
+      27
+    ],
+    [
+      0,
+      48,
+      20
+    ],
+    [
+      48,
+      30,
+      16
+    ],
+    [
+      0,
+      -42,
+      30
+    ],
+    [
+      22,
+      0,
+      6
+    ],
+    [
+      -22,
+      0,
+      6
+    ],
+    [
+      30,
+      -14,
+      12
+    ],
+    [
+      44,
+      -16,
+      12
+    ],
+    [
+      24,
+      36,
+      9
+    ],
+    [
+      -24,
+      36,
+      9
+    ],
+    [
+      -35,
+      -21,
+      17
+    ],
+    [
+      -62,
+      -55,
+      18
+    ],
+    [
+      -47,
+      -34,
+      9
+    ],
+    [
+      -28,
+      -5,
+      8
+    ],
+    [
+      -38,
+      -36,
+      9
+    ],
+    [
+      36,
+      -45,
+      8
+    ],
+    [
+      49,
+      -32,
+      11
+    ],
+    [
+      69,
+      -40,
+      11
+    ],
+    [
+      68,
+      -5,
+      11
+    ],
+    [
+      81,
+      -62,
+      11
+    ],
+    [
+      -28,
+      14,
+      6
+    ],
+    [
+      -54,
+      24,
+      8
+    ],
+    [
+      -66,
+      9,
+      8
+    ],
+    [
+      -84,
+      13,
+      9
+    ]
+  ],
+  "base": {
+    "kind": "havenGrass"
+  },
   "features": [
-    {"type": "base", "height": 0.0, "amp": 0.6, "scale": 40, "octaves": 2},
-    {"type": "edge", "width": 24, "height": 15, "kind": "havenGrass", "kindFrom": 0.1, "terrace": 5, "lump": 22},
-    {"type": "plateau", "shape": {"type": "rect", "x0": -40, "z0": -100, "x1": 66, "z1": -70, "wobble": 2}, "h": 14, "kind": "havenGrass", "ledges": [[4, 9], [4, 4]], "ledgeKind": "havenGrass"},
-    {"type": "plateau", "shape": {"type": "rect", "x0": -38, "z0": -100, "x1": 54, "z1": -78, "wobble": 2}, "h": 24, "kind": "havenGrass", "ledges": [[4, 16], [4, 9], [3, 4]], "ledgeKind": "havenStone"},
-    {"type": "plateau", "shape": {"type": "rect", "x0": -92, "z0": -94, "x1": -42, "z1": -38, "wobble": 2}, "h": 10, "kind": "havenGrass", "ledges": [[4, 6], [5, 3]], "ledgeKind": "havenGrass"},
-    {"type": "plateau", "shape": {"type": "rect", "x0": -92, "z0": -82, "x1": -47, "z1": -40, "wobble": 0}, "h": 10, "kind": "havenStone"},
-    {"type": "plateau", "shape": {"type": "rect", "x0": 26, "z0": -60, "x1": 94, "z1": 12, "wobble": 2}, "h": 3, "kind": "havenGrass", "ledges": [[3, 1.5]], "ledgeKind": "havenStone"},
-    {"type": "plateau", "shape": {"type": "rect", "x0": 39, "z0": -74, "x1": 94, "z1": 2, "wobble": 2}, "h": 7, "kind": "havenGrass", "ledges": [[3, 5]], "ledgeKind": "havenGrass"},
-    {"type": "plateau", "shape": {"type": "rect", "x0": 55, "z0": -84, "x1": 94, "z1": -24, "wobble": 2}, "h": 13, "kind": "havenGrass", "ledges": [[4, 9]], "ledgeKind": "havenGrass"},
-    {"type": "plateau", "shape": {"type": "rect", "x0": 70, "z0": -94, "x1": 94, "z1": -50, "wobble": 2}, "h": 20, "kind": "havenGrass", "ledges": [[4, 16]], "ledgeKind": "havenGrass"},
-    {"type": "basin", "shape": {"type": "circle", "x": -70, "z": 44, "r": 15, "wobble": 2}, "bed": -2, "water": -0.25, "kind": "havenBed", "shore": 2, "shoreKind": "havenStone", "shoreH": 0},
-    {"type": "basin", "shape": {"type": "ellipse", "x": -43, "z": 24, "rx": 17, "rz": 11, "rot": 0, "wobble": 2}, "bed": -2, "water": -0.25, "kind": "havenBed", "shore": 2, "shoreKind": "havenStone", "shoreH": 0},
-    {"type": "basin", "shape": {"type": "ellipse", "x": -39, "z": -38, "rx": 6, "rz": 4, "rot": 0, "wobble": 1}, "bed": -2, "water": -0.25, "kind": "havenBed", "shore": 2, "shoreKind": "havenStone", "shoreH": 0},
-    {"type": "basin", "shape": {"type": "circle", "x": 36, "z": -44, "r": 5}, "bed": -2, "water": -0.25, "kind": "havenBed", "shore": 2, "shoreKind": "havenStone", "shoreH": 0},
-    {"type": "plateau", "shape": {"type": "rect", "x0": -66, "z0": -82, "x1": -20, "z1": -42, "wobble": 1}, "h": 3, "kind": "havenPlaza", "ledges": [[3, 1.5]], "ledgeKind": "havenStone"}, {"type": "river", "pts": [[-92, -12], [-78, -10], [-66, -2], [-66, 34]], "levels": [2.75, -0.25, -0.25], "width": 11, "depth": 2, "bank": 2, "kind": "havenBed", "bankKind": "havenStone"},
-    {"type": "river", "pts": [[-66, 24], [-52, 24]], "levels": [-0.25], "width": 7, "depth": 2, "bank": 2, "kind": "havenBed", "bankKind": "havenStone"},
-    {"type": "river", "pts": [[-46, -92], [-43, -62], [-42, -44], [-40, -37]], "levels": [9.75, 9.75, -0.25], "width": 7, "depth": 2, "bank": 2, "kind": "havenBed", "bankKind": "havenStone"},
-    {"type": "river", "pts": [[66, -88], [61, -66], [54, -56], [41, -48], [36, -44]], "levels": [12.75, 12.75, 5.75, -0.25], "width": 6, "depth": 2, "bank": 2, "kind": "havenBed", "bankKind": "havenStone"},
-    {"type": "flat", "shape": {"type": "circle", "x": 0, "z": 0, "r": 30}, "h": 0, "blend": 6, "kind": "havenGrass"},
-    {"type": "flat", "shape": {"type": "rect", "x0": -29, "z0": -54, "x1": 29, "z1": -28}, "h": 0, "blend": 3, "kind": "havenPlaza"},
-    {"type": "flat", "shape": {"type": "rect", "x0": -17, "z0": 30, "x1": 17, "z1": 66}, "h": 0, "blend": 4, "kind": "havenStone"},
-    {"type": "plateau", "shape": {"type": "circle", "x": -35, "z": -21, "r": 14}, "h": 2, "kind": "havenPlaza", "ledges": [[3, 1]], "ledgeKind": "havenStone"},
-    {"type": "plateau", "shape": {"type": "rect", "x0": 62, "z0": 12, "x1": 94, "z1": 44, "wobble": 2}, "h": 4, "kind": "havenGrass", "ledges": [[3, 2]], "ledgeKind": "havenStone"},
-    {"type": "flat", "shape": {"type": "circle", "x": 48, "z": 30, "r": 17}, "h": 0, "blend": 4, "kind": "havenGrass"},
-    {"type": "paint", "shape": {"type": "circle", "x": -35, "z": -21, "r": 11}, "kind": "havenStone"},
-    {"type": "paint", "shape": {"type": "circle", "x": -35, "z": -21, "r": 8}, "kind": "havenPlaza"},
-    {"type": "paint", "shape": {"type": "circle", "x": -35, "z": -21, "r": 10.6}, "kind": "havenGold"},
-    {"type": "paint", "shape": {"type": "circle", "x": -35, "z": -21, "r": 9.6}, "kind": "havenPlaza"},
-    {"type": "paint", "shape": {"type": "circle", "x": -35, "z": -21, "r": 13.8}, "kind": "havenGold"}, {"type": "paint", "shape": {"type": "circle", "x": -35, "z": -21, "r": 13.0}, "kind": "havenStone"}, {"type": "paint", "shape": {"type": "circle", "x": -35, "z": -21, "r": 12.0}, "kind": "havenPlaza"}, {"type": "paint", "shape": {"type": "circle", "x": 0, "z": 0, "r": 22}, "kind": "havenPlaza"},
-    {"type": "paint", "shape": {"type": "circle", "x": 0, "z": 0, "r": 18}, "kind": "havenStone"},
-    {"type": "paint", "shape": {"type": "rect", "x0": -11, "z0": -34, "x1": 11, "z1": -6}, "kind": "havenStone"},
-    {"type": "paint", "shape": {"type": "rect", "x0": -100, "z0": -100, "x1": 100, "z1": 100}, "kind": "havenGrassB", "on": ["havenGrass"], "noise": 0.6, "noiseScale": 9},
-    {"type": "paint", "shape": {"type": "rect", "x0": -100, "z0": -100, "x1": 100, "z1": 100}, "kind": "havenGrassC", "on": ["havenGrass"], "noise": 0.58, "noiseScale": 13},
-    {"type": "path", "pts": [[-44, -17], [-48, -26], [-55, -46]], "width": 11, "kind": "havenStone", "slope": 0.5, "cut": 0},
-    {"type": "path", "pts": [[16, -10], [28, -15], [46, -21], [58, -18], [63, -30]], "width": 6, "kind": "havenStone", "slope": 0.5, "cut": 0.3},
-    {"type": "path", "pts": [[-18, 6], [-40, 8], [-66, 9], [-82, 12]], "width": 6, "kind": "havenStone"},
-    {"type": "path", "pts": [[18, 8], [34, 20], [44, 28]], "width": 6, "kind": "havenStone"},
-    {"type": "path", "pts": [[0, 20], [0, 36]], "width": 8, "kind": "havenStone"},
-    {"type": "path", "pts": [[-24, 12], [-34, 38], [-50, 52], [-34, 74], [0, 76], [34, 74], [50, 50]], "width": 5, "kind": "havenStone"},
-    {"type": "path", "pts": [[58, -18], [62, -10], [62, -6]], "width": 5, "kind": "havenStone"},
-    {"type": "path", "pts": [[66, -32], [74, -34], [76, -44], [77, -52]], "width": 5, "kind": "havenStone", "slope": 0.5, "cut": 0},
-    {"type": "solid", "kind": "havenStone", "boxes": [{"x0": -12, "z0": -12, "x1": 12, "z1": 12, "y0": 0, "y1": 0.4, "kind": "havenStone", "walk": false}]},
-    {"type": "prop", "items": [["HavenHangar", 0, -50, 0], ["HavenHub", -40, -68, 0, 0.8], ["HavenTrophy", -35, -21, 40, 1.05], ["HavenHabitat", 44, -42, -30, 1.0], ["HavenHabitat", 62, -58, -40, 1.0], ["HavenHabitat", 72, -26, -60], ["HavenHabitat", 82, -72, -45, 0.95], ["HavenPavilion", -84, 13, 90], ["HavenBook", 22, 22, -120], ["HavenUpgrade", -66, -40, 38], ["ArchBridge", -66, 9, 0, 1.5], ["HavenBannerTall", -44.5, -21, 40], ["HavenBannerTall", -25.5, -21, 40], ["HavenBannerTall", -43, -30, 40], ["HavenBannerTall", -27, -30, 40], ["HavenLamp", -41, -13, 40], ["HavenLamp", -29, -13, 40], ["HavenLamp", -44, -28, 40], ["HavenLamp", -26, -28, 40], ["ArchBridge", -54, 24, 90, 0.9], ["HavenBench", -28, 12, 180], ["HavenBench", -30, 34, 20], ["HavenBench", 30, 34, 90], ["HavenBench", 62, 40, -90], ["HavenBanner", -43, -13.5, 40], ["HavenBanner", -28, -27, 40], ["HavenBanner", -13.4, -9.5, 0], ["HavenBanner", 13.4, -9.5, 0], ["HavenBanner", -19, 34, 180], ["HavenBanner", 19, 34, 180]]},
-    {"type": "prop", "items": [["HavenBlossom", 60, 4, 200], ["HavenBlossom", 80, 18, 30], ["HavenBlossom", -84, -30, 10, 1.1], ["HavenBlossom", -30, -64, 20, 1.2], ["HavenBlossom", 34, -64, 300, 1.2], ["HavenBlossom", 84, -28, 70], ["HavenBlossom", 54, -12, 70, 0.9]]},
-    {"type": "prop", "items": [["HavenBedA", 12, 29, 90], ["HavenBedB", -12, 29, 90], ["HavenBedB", 31, 5, 0], ["HavenBedA", 66, 20, 30], ["HavenBedB", 74, 30, 60], ["HavenBloomCyan", 70, 26, 0, 1.4], ["HavenBloomViolet", 64, 34, 0, 1.3], ["HavenBedA", -32, 12, 0], ["HavenBloomCyan", 16, 30, 0, 1.2], ["HavenBedA", 42, 22, 20], ["HavenBedB", 50, 20, -10], ["HavenBedA", 58, 26, -60], ["HavenBedB", 40, 32, 80], ["HavenBedA", 48, 40, 0], ["HavenBedB", 57, 36, 40], ["HavenBloomCyan", 49, 30, 0, 1.3], ["HavenBloomViolet", 45, 27, 30, 1.1], ["HavenBloomViolet", 53, 32, 60], ["HavenBedB", 25, -22, 40], ["HavenBloomCyan", 31, -24, 0], ["HavenBloomViolet", 37, -10, 0], ["HavenBedA", -45, -9, -70], ["HavenBedB", -36, -1.5, 10], ["HavenBloomCyan", -46, -32, 0, 1.4], ["HavenBloomViolet", -32, -28, 0, 1.3], ["HavenBloomCyan", -28, 16, 0, 1.3], ["HavenBloomViolet", -56, 14, 0, 1.4]]},
-    {"type": "prop", "items": [["HavenHedge", -20, 44, 90], ["HavenHedge", -20, 52, 90], ["HavenHedge", 20, 44, 90], ["HavenHedge", 20, 52, 90], ["HavenHedge", -10, 68, 0], ["HavenHedge", 10, 68, 0]]},
-    {"type": "prop", "items": [["HavenLamp", -11.5, 15, 0], ["HavenLamp", 11.5, 15, 180], ["HavenLamp", -11, -32, 0], ["HavenLamp", 11, -32, 180], ["HavenLamp", 28, -11, 0], ["HavenLamp", -6.5, 28, 0], ["HavenLamp", 6.5, 30, 180], ["HavenLamp", 34, 26, 0], ["HavenLamp", 44, 44, 180], ["HavenLamp", -18, 74, 0], ["HavenLamp", 18, 74, 180], ["HavenLamp", -27, -16, 40], ["HavenLamp", -55, -27, 40], ["HavenLamp", -45, -44, 40], ["HavenLamp", -60, -38, 40], ["HavenLamp", -58, 4, 0], ["HavenLamp", 40, -27, 0], ["HavenLamp", 60, -26, 0], ["HavenLamp", 74, -48, 0], ["HavenLamp", 58, -2, 0]]},
-    {"type": "prop", "items": [["HavenBorderA", 25.0, 0.0, 90, 1.07], ["HavenBorderB", -14, -29, 0, 1.2], ["HavenBorderA", 14, -29, 0, 1.2], ["HavenBorderB", -27, -33, 0, 1.1], ["HavenBorderA", 27, -33, 0, 1.1], ["HavenBorderA", -48, -40, 20, 1.1], ["HavenBorderB", -84, -38, 0, 1.1], ["HavenBorderA", 40, -23, 0, 1.0], ["HavenBorderB", 60, -26, 0, 1.0], ["HavenBorderA", 60, -3, 0, 1.0], ["HavenBorderB", 78, -52, 0, 1.0], ["HavenBorderA", -33, -13, 0, 1.0], ["HavenBorderB", -38, -29, 0, 1.0], ["HavenBorderB", 24.3, 6.0, 76, 1.04], ["HavenBorderA", 8.9, 23.4, 21, 0.95], ["HavenBorderB", -8.9, 23.4, 339, 1.08], ["HavenBorderA", 18.7, -16.6, 132, 0.96], ["HavenBorderB", 24.3, -6.0, 104, 1.04], ["HavenBorderA", -25.3, 16.9, 201, 1.12], ["HavenBorderB", 29.2, 9.8, 323, 1.13], ["HavenBorderA", 34.8, 14.0, 323, 1.06], ["HavenBorderB", 28.4, 22.4, 323, 0.97], ["HavenBorderA", 39.7, 17.7, 321, 1.02], ["HavenBorderB", 43.3, 51.4, 56, 0.97], ["HavenBorderA", 51.3, 56.7, 56, 1.09], ["HavenBorderA", -36.7, 0.4, 350, 1.1], ["HavenBorderB", -43.6, -2.7, 322, 1.1], ["HavenBorderA", -48.3, -8.7, 294, 1.1], ["HavenBorderB", -49.6, -16.1, 266, 1.1], ["HavenBorderA", -34.5, -30.6, 182, 1.1], ["HavenBorderB", -27.2, -29.0, 154, 1.1], ["HavenBorderA", -21.4, -24.2, 126, 1.1]]},
-    {"type": "prop", "items": [["HavenLamp", 21, -20, 0], ["HavenLamp", -21, -20, 180], ["HavenLamp", 52, 12, 0], ["HavenLamp", 58, 44, 180], ["HavenLamp", -34, 62, 0], ["HavenLamp", 38, 60, 0], ["HavenBloomCyan", 27, 9, 0, 1.4], ["HavenBloomCyan", 37, -28, 0, 1.6], ["HavenBloomViolet", 56, -27, 0, 1.5]]},
-    {"type": "scatter", "names": ["HavenBlossom", "HavenTree", "HavenBlossom"], "count": 20, "spacing": 8, "on": ["havenGrass", "havenGrassB", "havenGrassC"], "slope": 4, "seed": 12, "scale": [1.4, 1.9], "minFromAll": 6, "shape": {"type": "rect", "x0": -94, "z0": -94, "x1": 94, "z1": -62}},
-    {"type": "scatter", "names": ["LilyPad"], "count": 8, "spacing": 4, "onWater": true, "shape": {"type": "circle", "x": -70, "z": 44, "r": 14}, "seed": 1, "minFromAll": 2},
-    {"type": "scatter", "names": ["HavenTree"], "count": 12, "spacing": 10, "on": ["havenGrass", "havenGrassB", "havenGrassC"], "slope": 3, "seed": 2, "scale": [1.0, 1.5], "minFromAll": 6, "shape": {"type": "rect", "x0": -94, "z0": -94, "x1": 94, "z1": 30}},
-    {"type": "scatter", "names": ["HavenBloomCyan", "HavenBloomViolet"], "count": 44, "spacing": 5, "on": ["havenGrass", "havenGrassB", "havenGrassC"], "slope": 2, "seed": 3, "scale": [0.7, 1.1], "minFromAll": 3.5},
-    {"type": "scatter", "names": ["Bush"], "count": 80, "spacing": 5, "on": ["havenGrass", "havenGrassB", "havenGrassC"], "slope": 2, "seed": 4, "minFromAll": 3, "shape": {"type": "rect", "x0": -94, "z0": -94, "x1": 94, "z1": 34}},
-    {"type": "hang", "name": "HavenFringe", "shape": {"type": "rect", "x0": -92, "z0": -72, "x1": 92, "z1": 4, "wobble": 0}, "drop": 3, "count": 36, "spacing": 4.6, "seed": 8},
-    {"type": "scatter", "names": ["HavenBorderA", "HavenBorderB"], "count": 9, "spacing": 8, "on": ["havenGrass", "havenGrassB", "havenGrassC"], "slope": 1, "seed": 14, "scale": [0.9, 1.3], "minFromAll": 4, "shape": {"type": "rect", "x0": -92, "z0": -60, "x1": 92, "z1": 30}},
-    {"type": "scatter", "names": ["FlowerPatch"], "count": 130, "spacing": 2.6, "on": ["havenGrass", "havenGrassB", "havenGrassC"], "slope": 1, "seed": 5, "minFromAll": 1.8, "shape": {"type": "rect", "x0": -94, "z0": -94, "x1": 94, "z1": 34}},
-    {"type": "fx", "kind": "WaterSparkle", "x": -43, "z": 24, "lift": 0.1, "size": 18},
-    {"type": "fx", "kind": "Butterflies", "x": 48, "z": 28, "lift": 1.5, "size": 26},
-    {"type": "fx", "kind": "WaterSparkle", "x": -70, "z": 44, "lift": 0.1, "size": 22},
-    {"type": "fx", "kind": "Fireflies", "x": -38, "z": -17, "lift": 2, "size": 26},
-    {"type": "crag", "shape": {"type": "rect", "x0": -70, "z0": -70, "x1": 70, "z1": 70}, "drop": 4, "count": 252, "lips": 0.4, "kinds": ["havenStone"], "seed": 801},
-    {"type": "crag", "shape": {"type": "rect", "x0": -96.0, "z0": -96.0, "x1": 96.0, "z1": 96.0}, "drop": 4, "count": 768, "lips": 0.4, "kinds": ["havenStone"], "seed": 802}
+    {
+      "type": "base",
+      "height": 0.0,
+      "amp": 0.6,
+      "scale": 40,
+      "octaves": 2
+    },
+    {
+      "type": "edge",
+      "width": 24,
+      "height": 15,
+      "kind": "havenGrass",
+      "kindFrom": 0.1,
+      "terrace": 5,
+      "lump": 22
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": -40,
+        "z0": -100,
+        "x1": 66,
+        "z1": -70,
+        "wobble": 2
+      },
+      "h": 14,
+      "kind": "havenGrass",
+      "ledges": [
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "ledgeKind": "havenGrass"
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": -38,
+        "z0": -100,
+        "x1": 54,
+        "z1": -78,
+        "wobble": 2
+      },
+      "h": 24,
+      "kind": "havenGrass",
+      "ledges": [
+        [
+          4,
+          16
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "ledgeKind": "havenStone"
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": -92,
+        "z0": -94,
+        "x1": -42,
+        "z1": -38,
+        "wobble": 2
+      },
+      "h": 10,
+      "kind": "havenGrass",
+      "ledges": [
+        [
+          4,
+          6
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "ledgeKind": "havenGrass"
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": -92,
+        "z0": -82,
+        "x1": -47,
+        "z1": -40,
+        "wobble": 0
+      },
+      "h": 10,
+      "kind": "havenStone"
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": 26,
+        "z0": -60,
+        "x1": 94,
+        "z1": 12,
+        "wobble": 2
+      },
+      "h": 3,
+      "kind": "havenGrass",
+      "ledges": [
+        [
+          3,
+          1.5
+        ]
+      ],
+      "ledgeKind": "havenStone"
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": 39,
+        "z0": -74,
+        "x1": 94,
+        "z1": 2,
+        "wobble": 2
+      },
+      "h": 7,
+      "kind": "havenGrass",
+      "ledges": [
+        [
+          3,
+          5
+        ]
+      ],
+      "ledgeKind": "havenGrass"
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": 55,
+        "z0": -84,
+        "x1": 94,
+        "z1": -24,
+        "wobble": 2
+      },
+      "h": 13,
+      "kind": "havenGrass",
+      "ledges": [
+        [
+          4,
+          9
+        ]
+      ],
+      "ledgeKind": "havenGrass"
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": 70,
+        "z0": -94,
+        "x1": 94,
+        "z1": -50,
+        "wobble": 2
+      },
+      "h": 20,
+      "kind": "havenGrass",
+      "ledges": [
+        [
+          4,
+          16
+        ]
+      ],
+      "ledgeKind": "havenGrass"
+    },
+    {
+      "type": "basin",
+      "shape": {
+        "type": "circle",
+        "x": -70,
+        "z": 44,
+        "r": 15,
+        "wobble": 2
+      },
+      "bed": -2,
+      "water": -0.25,
+      "kind": "havenBed",
+      "shore": 2,
+      "shoreKind": "havenStone",
+      "shoreH": 0
+    },
+    {
+      "type": "basin",
+      "shape": {
+        "type": "ellipse",
+        "x": -43,
+        "z": 24,
+        "rx": 17,
+        "rz": 11,
+        "rot": 0,
+        "wobble": 2
+      },
+      "bed": -2,
+      "water": -0.25,
+      "kind": "havenBed",
+      "shore": 2,
+      "shoreKind": "havenStone",
+      "shoreH": 0
+    },
+    {
+      "type": "basin",
+      "shape": {
+        "type": "ellipse",
+        "x": -39,
+        "z": -38,
+        "rx": 6,
+        "rz": 4,
+        "rot": 0,
+        "wobble": 1
+      },
+      "bed": -2,
+      "water": -0.25,
+      "kind": "havenBed",
+      "shore": 2,
+      "shoreKind": "havenStone",
+      "shoreH": 0
+    },
+    {
+      "type": "basin",
+      "shape": {
+        "type": "circle",
+        "x": 36,
+        "z": -44,
+        "r": 5
+      },
+      "bed": -2,
+      "water": -0.25,
+      "kind": "havenBed",
+      "shore": 2,
+      "shoreKind": "havenStone",
+      "shoreH": 0
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": -66,
+        "z0": -82,
+        "x1": -20,
+        "z1": -42,
+        "wobble": 1
+      },
+      "h": 3,
+      "kind": "havenPlaza",
+      "ledges": [
+        [
+          3,
+          1.5
+        ]
+      ],
+      "ledgeKind": "havenStone"
+    },
+    {
+      "type": "river",
+      "pts": [
+        [
+          -92,
+          -12
+        ],
+        [
+          -78,
+          -10
+        ],
+        [
+          -66,
+          -2
+        ],
+        [
+          -66,
+          34
+        ]
+      ],
+      "levels": [
+        2.75,
+        -0.25,
+        -0.25
+      ],
+      "width": 11,
+      "depth": 2,
+      "bank": 2,
+      "kind": "havenBed",
+      "bankKind": "havenStone"
+    },
+    {
+      "type": "river",
+      "pts": [
+        [
+          -66,
+          24
+        ],
+        [
+          -52,
+          24
+        ]
+      ],
+      "levels": [
+        -0.25
+      ],
+      "width": 7,
+      "depth": 2,
+      "bank": 2,
+      "kind": "havenBed",
+      "bankKind": "havenStone"
+    },
+    {
+      "type": "river",
+      "pts": [
+        [
+          -46,
+          -92
+        ],
+        [
+          -43,
+          -62
+        ],
+        [
+          -42,
+          -44
+        ],
+        [
+          -40,
+          -37
+        ]
+      ],
+      "levels": [
+        9.75,
+        9.75,
+        -0.25
+      ],
+      "width": 7,
+      "depth": 2,
+      "bank": 2,
+      "kind": "havenBed",
+      "bankKind": "havenStone"
+    },
+    {
+      "type": "river",
+      "pts": [
+        [
+          66,
+          -88
+        ],
+        [
+          61,
+          -66
+        ],
+        [
+          54,
+          -56
+        ],
+        [
+          41,
+          -48
+        ],
+        [
+          36,
+          -44
+        ]
+      ],
+      "levels": [
+        12.75,
+        12.75,
+        5.75,
+        -0.25
+      ],
+      "width": 6,
+      "depth": 2,
+      "bank": 2,
+      "kind": "havenBed",
+      "bankKind": "havenStone"
+    },
+    {
+      "type": "flat",
+      "shape": {
+        "type": "circle",
+        "x": 0,
+        "z": 0,
+        "r": 30
+      },
+      "h": 0,
+      "blend": 6,
+      "kind": "havenGrass"
+    },
+    {
+      "type": "flat",
+      "shape": {
+        "type": "rect",
+        "x0": -29,
+        "z0": -54,
+        "x1": 29,
+        "z1": -28
+      },
+      "h": 0,
+      "blend": 3,
+      "kind": "havenPlaza"
+    },
+    {
+      "type": "flat",
+      "shape": {
+        "type": "rect",
+        "x0": -17,
+        "z0": 30,
+        "x1": 17,
+        "z1": 66
+      },
+      "h": 0,
+      "blend": 4,
+      "kind": "havenStone"
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "circle",
+        "x": -35,
+        "z": -21,
+        "r": 14
+      },
+      "h": 2,
+      "kind": "havenPlaza",
+      "ledges": [
+        [
+          3,
+          1
+        ]
+      ],
+      "ledgeKind": "havenStone"
+    },
+    {
+      "type": "plateau",
+      "shape": {
+        "type": "rect",
+        "x0": 62,
+        "z0": 12,
+        "x1": 94,
+        "z1": 44,
+        "wobble": 2
+      },
+      "h": 4,
+      "kind": "havenGrass",
+      "ledges": [
+        [
+          3,
+          2
+        ]
+      ],
+      "ledgeKind": "havenStone"
+    },
+    {
+      "type": "flat",
+      "shape": {
+        "type": "circle",
+        "x": 48,
+        "z": 30,
+        "r": 17
+      },
+      "h": 0,
+      "blend": 4,
+      "kind": "havenGrass"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "circle",
+        "x": -35,
+        "z": -21,
+        "r": 11
+      },
+      "kind": "havenStone"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "circle",
+        "x": -35,
+        "z": -21,
+        "r": 8
+      },
+      "kind": "havenPlaza"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "circle",
+        "x": -35,
+        "z": -21,
+        "r": 10.6
+      },
+      "kind": "havenGold"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "circle",
+        "x": -35,
+        "z": -21,
+        "r": 9.6
+      },
+      "kind": "havenPlaza"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "circle",
+        "x": -35,
+        "z": -21,
+        "r": 13.8
+      },
+      "kind": "havenGold"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "circle",
+        "x": -35,
+        "z": -21,
+        "r": 13.0
+      },
+      "kind": "havenStone"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "circle",
+        "x": -35,
+        "z": -21,
+        "r": 12.0
+      },
+      "kind": "havenPlaza"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "circle",
+        "x": 0,
+        "z": 0,
+        "r": 22
+      },
+      "kind": "havenPlaza"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "circle",
+        "x": 0,
+        "z": 0,
+        "r": 18
+      },
+      "kind": "havenStone"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "rect",
+        "x0": -11,
+        "z0": -34,
+        "x1": 11,
+        "z1": -6
+      },
+      "kind": "havenStone"
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "rect",
+        "x0": -100,
+        "z0": -100,
+        "x1": 100,
+        "z1": 100
+      },
+      "kind": "havenGrassB",
+      "on": [
+        "havenGrass"
+      ],
+      "noise": 0.6,
+      "noiseScale": 9
+    },
+    {
+      "type": "paint",
+      "shape": {
+        "type": "rect",
+        "x0": -100,
+        "z0": -100,
+        "x1": 100,
+        "z1": 100
+      },
+      "kind": "havenGrassC",
+      "on": [
+        "havenGrass"
+      ],
+      "noise": 0.58,
+      "noiseScale": 13
+    },
+    {
+      "type": "path",
+      "pts": [
+        [
+          -44,
+          -17
+        ],
+        [
+          -48,
+          -26
+        ],
+        [
+          -55,
+          -46
+        ]
+      ],
+      "width": 11,
+      "kind": "havenStone",
+      "slope": 0.5,
+      "cut": 0
+    },
+    {
+      "type": "path",
+      "pts": [
+        [
+          16,
+          -10
+        ],
+        [
+          28,
+          -15
+        ],
+        [
+          46,
+          -21
+        ],
+        [
+          58,
+          -18
+        ],
+        [
+          63,
+          -30
+        ]
+      ],
+      "width": 6,
+      "kind": "havenStone",
+      "slope": 0.5,
+      "cut": 0.3
+    },
+    {
+      "type": "path",
+      "pts": [
+        [
+          -18,
+          6
+        ],
+        [
+          -40,
+          8
+        ],
+        [
+          -66,
+          9
+        ],
+        [
+          -82,
+          12
+        ]
+      ],
+      "width": 6,
+      "kind": "havenStone"
+    },
+    {
+      "type": "path",
+      "pts": [
+        [
+          18,
+          8
+        ],
+        [
+          34,
+          20
+        ],
+        [
+          44,
+          28
+        ]
+      ],
+      "width": 6,
+      "kind": "havenStone"
+    },
+    {
+      "type": "path",
+      "pts": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          36
+        ]
+      ],
+      "width": 8,
+      "kind": "havenStone"
+    },
+    {
+      "type": "path",
+      "pts": [
+        [
+          -24,
+          12
+        ],
+        [
+          -34,
+          38
+        ],
+        [
+          -50,
+          52
+        ],
+        [
+          -34,
+          74
+        ],
+        [
+          0,
+          76
+        ],
+        [
+          34,
+          74
+        ],
+        [
+          50,
+          50
+        ]
+      ],
+      "width": 5,
+      "kind": "havenStone"
+    },
+    {
+      "type": "path",
+      "pts": [
+        [
+          58,
+          -18
+        ],
+        [
+          62,
+          -10
+        ],
+        [
+          62,
+          -6
+        ]
+      ],
+      "width": 5,
+      "kind": "havenStone"
+    },
+    {
+      "type": "path",
+      "pts": [
+        [
+          66,
+          -32
+        ],
+        [
+          74,
+          -34
+        ],
+        [
+          76,
+          -44
+        ],
+        [
+          77,
+          -52
+        ]
+      ],
+      "width": 5,
+      "kind": "havenStone",
+      "slope": 0.5,
+      "cut": 0
+    },
+    {
+      "type": "solid",
+      "kind": "havenStone",
+      "boxes": [
+        {
+          "x0": -12,
+          "z0": -12,
+          "x1": 12,
+          "z1": 12,
+          "y0": 0,
+          "y1": 0.4,
+          "kind": "havenStone",
+          "walk": false
+        }
+      ]
+    },
+    {
+      "type": "prop",
+      "items": [
+        [
+          "HavenHangar",
+          0,
+          -50,
+          0
+        ],
+        [
+          "HavenHub",
+          -40,
+          -68,
+          0,
+          1.0
+        ],
+        [
+          "HavenTrophy",
+          -35,
+          -21,
+          40,
+          1.05
+        ],
+        [
+          "HavenHabitat",
+          44,
+          -42,
+          -30,
+          1.3
+        ],
+        [
+          "HavenHabitat",
+          62,
+          -58,
+          -40,
+          1.3
+        ],
+        [
+          "HavenHabitat",
+          72,
+          -26,
+          -60,
+          1.3
+        ],
+        [
+          "HavenHabitat",
+          82,
+          -72,
+          -45,
+          1.3
+        ],
+        [
+          "HavenPavilion",
+          -84,
+          13,
+          90
+        ],
+        [
+          "HavenBook",
+          22,
+          22,
+          -120
+        ],
+        [
+          "HavenUpgrade",
+          -66,
+          -40,
+          38
+        ],
+        [
+          "ArchBridge",
+          -66,
+          9,
+          0,
+          1.5
+        ],
+        [
+          "HavenBannerTall",
+          -44.5,
+          -21,
+          40
+        ],
+        [
+          "HavenBannerTall",
+          -25.5,
+          -21,
+          40
+        ],
+        [
+          "HavenBannerTall",
+          -43,
+          -30,
+          40
+        ],
+        [
+          "HavenBannerTall",
+          -27,
+          -30,
+          40
+        ],
+        [
+          "HavenLamp",
+          -41,
+          -13,
+          40
+        ],
+        [
+          "HavenLamp",
+          -29,
+          -13,
+          40
+        ],
+        [
+          "HavenLamp",
+          -44,
+          -28,
+          40
+        ],
+        [
+          "HavenLamp",
+          -26,
+          -28,
+          40
+        ],
+        [
+          "ArchBridge",
+          -54,
+          24,
+          90,
+          0.9
+        ],
+        [
+          "HavenBench",
+          -28,
+          12,
+          180
+        ],
+        [
+          "HavenBench",
+          -30,
+          34,
+          20
+        ],
+        [
+          "HavenBench",
+          30,
+          34,
+          90
+        ],
+        [
+          "HavenBench",
+          62,
+          40,
+          -90
+        ],
+        [
+          "HavenBanner",
+          -43,
+          -13.5,
+          40
+        ],
+        [
+          "HavenBanner",
+          -28,
+          -27,
+          40
+        ],
+        [
+          "HavenBanner",
+          -13.4,
+          -9.5,
+          0
+        ],
+        [
+          "HavenBanner",
+          13.4,
+          -9.5,
+          0
+        ],
+        [
+          "HavenBanner",
+          -19,
+          34,
+          180
+        ],
+        [
+          "HavenBanner",
+          19,
+          34,
+          180
+        ]
+      ]
+    },
+    {
+      "type": "prop",
+      "items": [
+        [
+          "HavenBlossom",
+          60,
+          4,
+          200
+        ],
+        [
+          "HavenBlossom",
+          80,
+          18,
+          30
+        ],
+        [
+          "HavenBlossom",
+          -84,
+          -30,
+          10,
+          1.1
+        ],
+        [
+          "HavenBlossom",
+          -30,
+          -64,
+          20,
+          1.2
+        ],
+        [
+          "HavenBlossom",
+          34,
+          -64,
+          300,
+          1.2
+        ],
+        [
+          "HavenBlossom",
+          84,
+          -28,
+          70
+        ],
+        [
+          "HavenBlossom",
+          54,
+          -12,
+          70,
+          0.9
+        ]
+      ]
+    },
+    {
+      "type": "prop",
+      "items": [
+        [
+          "HavenBedA",
+          12,
+          29,
+          90
+        ],
+        [
+          "HavenBedB",
+          -12,
+          29,
+          90
+        ],
+        [
+          "HavenBedB",
+          31,
+          5,
+          0
+        ],
+        [
+          "HavenBedA",
+          66,
+          20,
+          30
+        ],
+        [
+          "HavenBedB",
+          74,
+          30,
+          60
+        ],
+        [
+          "HavenBloomCyan",
+          70,
+          26,
+          0,
+          1.4
+        ],
+        [
+          "HavenBloomViolet",
+          64,
+          34,
+          0,
+          1.3
+        ],
+        [
+          "HavenBedA",
+          -32,
+          12,
+          0
+        ],
+        [
+          "HavenBloomCyan",
+          16,
+          30,
+          0,
+          1.2
+        ],
+        [
+          "HavenBedA",
+          42,
+          22,
+          20
+        ],
+        [
+          "HavenBedB",
+          50,
+          20,
+          -10
+        ],
+        [
+          "HavenBedA",
+          58,
+          26,
+          -60
+        ],
+        [
+          "HavenBedB",
+          40,
+          32,
+          80
+        ],
+        [
+          "HavenBedA",
+          48,
+          40,
+          0
+        ],
+        [
+          "HavenBedB",
+          57,
+          36,
+          40
+        ],
+        [
+          "HavenBloomCyan",
+          49,
+          30,
+          0,
+          1.3
+        ],
+        [
+          "HavenBloomViolet",
+          45,
+          27,
+          30,
+          1.1
+        ],
+        [
+          "HavenBloomViolet",
+          53,
+          32,
+          60
+        ],
+        [
+          "HavenBedB",
+          25,
+          -22,
+          40
+        ],
+        [
+          "HavenBloomCyan",
+          31,
+          -24,
+          0
+        ],
+        [
+          "HavenBloomViolet",
+          37,
+          -10,
+          0
+        ],
+        [
+          "HavenBedA",
+          -45,
+          -9,
+          -70
+        ],
+        [
+          "HavenBedB",
+          -36,
+          -1.5,
+          10
+        ],
+        [
+          "HavenBloomCyan",
+          -46,
+          -32,
+          0,
+          1.4
+        ],
+        [
+          "HavenBloomViolet",
+          -32,
+          -28,
+          0,
+          1.3
+        ],
+        [
+          "HavenBloomCyan",
+          -28,
+          16,
+          0,
+          1.3
+        ],
+        [
+          "HavenBloomViolet",
+          -56,
+          14,
+          0,
+          1.4
+        ]
+      ]
+    },
+    {
+      "type": "prop",
+      "items": [
+        [
+          "HavenHedge",
+          -20,
+          44,
+          90
+        ],
+        [
+          "HavenHedge",
+          -20,
+          52,
+          90
+        ],
+        [
+          "HavenHedge",
+          20,
+          44,
+          90
+        ],
+        [
+          "HavenHedge",
+          20,
+          52,
+          90
+        ],
+        [
+          "HavenHedge",
+          -10,
+          68,
+          0
+        ],
+        [
+          "HavenHedge",
+          10,
+          68,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "prop",
+      "items": [
+        [
+          "HavenLamp",
+          -11.5,
+          15,
+          0
+        ],
+        [
+          "HavenLamp",
+          11.5,
+          15,
+          180
+        ],
+        [
+          "HavenLamp",
+          -11,
+          -32,
+          0
+        ],
+        [
+          "HavenLamp",
+          11,
+          -32,
+          180
+        ],
+        [
+          "HavenLamp",
+          28,
+          -11,
+          0
+        ],
+        [
+          "HavenLamp",
+          -6.5,
+          28,
+          0
+        ],
+        [
+          "HavenLamp",
+          6.5,
+          30,
+          180
+        ],
+        [
+          "HavenLamp",
+          34,
+          26,
+          0
+        ],
+        [
+          "HavenLamp",
+          44,
+          44,
+          180
+        ],
+        [
+          "HavenLamp",
+          -18,
+          74,
+          0
+        ],
+        [
+          "HavenLamp",
+          18,
+          74,
+          180
+        ],
+        [
+          "HavenLamp",
+          -27,
+          -16,
+          40
+        ],
+        [
+          "HavenLamp",
+          -55,
+          -27,
+          40
+        ],
+        [
+          "HavenLamp",
+          -45,
+          -44,
+          40
+        ],
+        [
+          "HavenLamp",
+          -60,
+          -38,
+          40
+        ],
+        [
+          "HavenLamp",
+          -58,
+          4,
+          0
+        ],
+        [
+          "HavenLamp",
+          40,
+          -27,
+          0
+        ],
+        [
+          "HavenLamp",
+          60,
+          -26,
+          0
+        ],
+        [
+          "HavenLamp",
+          74,
+          -48,
+          0
+        ],
+        [
+          "HavenLamp",
+          58,
+          -2,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "prop",
+      "items": [
+        [
+          "HavenBorderA",
+          25.0,
+          0.0,
+          90,
+          1.07
+        ],
+        [
+          "HavenBorderB",
+          -14,
+          -29,
+          0,
+          1.2
+        ],
+        [
+          "HavenBorderA",
+          14,
+          -29,
+          0,
+          1.2
+        ],
+        [
+          "HavenBorderB",
+          -27,
+          -33,
+          0,
+          1.1
+        ],
+        [
+          "HavenBorderA",
+          27,
+          -33,
+          0,
+          1.1
+        ],
+        [
+          "HavenBorderA",
+          -48,
+          -40,
+          20,
+          1.1
+        ],
+        [
+          "HavenBorderB",
+          -84,
+          -38,
+          0,
+          1.1
+        ],
+        [
+          "HavenBorderA",
+          40,
+          -23,
+          0,
+          1.0
+        ],
+        [
+          "HavenBorderB",
+          60,
+          -26,
+          0,
+          1.0
+        ],
+        [
+          "HavenBorderA",
+          60,
+          -3,
+          0,
+          1.0
+        ],
+        [
+          "HavenBorderB",
+          78,
+          -52,
+          0,
+          1.0
+        ],
+        [
+          "HavenBorderA",
+          -33,
+          -13,
+          0,
+          1.0
+        ],
+        [
+          "HavenBorderB",
+          -38,
+          -29,
+          0,
+          1.0
+        ],
+        [
+          "HavenBorderB",
+          24.3,
+          6.0,
+          76,
+          1.04
+        ],
+        [
+          "HavenBorderA",
+          8.9,
+          23.4,
+          21,
+          0.95
+        ],
+        [
+          "HavenBorderB",
+          -8.9,
+          23.4,
+          339,
+          1.08
+        ],
+        [
+          "HavenBorderA",
+          18.7,
+          -16.6,
+          132,
+          0.96
+        ],
+        [
+          "HavenBorderB",
+          24.3,
+          -6.0,
+          104,
+          1.04
+        ],
+        [
+          "HavenBorderA",
+          -25.3,
+          16.9,
+          201,
+          1.12
+        ],
+        [
+          "HavenBorderB",
+          29.2,
+          9.8,
+          323,
+          1.13
+        ],
+        [
+          "HavenBorderA",
+          34.8,
+          14.0,
+          323,
+          1.06
+        ],
+        [
+          "HavenBorderB",
+          28.4,
+          22.4,
+          323,
+          0.97
+        ],
+        [
+          "HavenBorderA",
+          39.7,
+          17.7,
+          321,
+          1.02
+        ],
+        [
+          "HavenBorderB",
+          43.3,
+          51.4,
+          56,
+          0.97
+        ],
+        [
+          "HavenBorderA",
+          51.3,
+          56.7,
+          56,
+          1.09
+        ],
+        [
+          "HavenBorderA",
+          -36.7,
+          0.4,
+          350,
+          1.1
+        ],
+        [
+          "HavenBorderB",
+          -43.6,
+          -2.7,
+          322,
+          1.1
+        ],
+        [
+          "HavenBorderA",
+          -48.3,
+          -8.7,
+          294,
+          1.1
+        ],
+        [
+          "HavenBorderB",
+          -49.6,
+          -16.1,
+          266,
+          1.1
+        ],
+        [
+          "HavenBorderA",
+          -34.5,
+          -30.6,
+          182,
+          1.1
+        ],
+        [
+          "HavenBorderB",
+          -27.2,
+          -29.0,
+          154,
+          1.1
+        ],
+        [
+          "HavenBorderA",
+          -21.4,
+          -24.2,
+          126,
+          1.1
+        ]
+      ]
+    },
+    {
+      "type": "prop",
+      "items": [
+        [
+          "HavenLamp",
+          21,
+          -20,
+          0
+        ],
+        [
+          "HavenLamp",
+          -21,
+          -20,
+          180
+        ],
+        [
+          "HavenLamp",
+          52,
+          12,
+          0
+        ],
+        [
+          "HavenLamp",
+          58,
+          44,
+          180
+        ],
+        [
+          "HavenLamp",
+          -34,
+          62,
+          0
+        ],
+        [
+          "HavenLamp",
+          38,
+          60,
+          0
+        ],
+        [
+          "HavenBloomCyan",
+          27,
+          9,
+          0,
+          1.4
+        ],
+        [
+          "HavenBloomCyan",
+          37,
+          -28,
+          0,
+          1.6
+        ],
+        [
+          "HavenBloomViolet",
+          56,
+          -27,
+          0,
+          1.5
+        ]
+      ]
+    },
+    {
+      "type": "scatter",
+      "names": [
+        "HavenBlossom",
+        "HavenTree",
+        "HavenBlossom"
+      ],
+      "count": 10,
+      "spacing": 8,
+      "on": [
+        "havenGrass",
+        "havenGrassB",
+        "havenGrassC"
+      ],
+      "slope": 4,
+      "seed": 12,
+      "scale": [
+        1.4,
+        1.9
+      ],
+      "minFromAll": 6,
+      "shape": {
+        "type": "rect",
+        "x0": -94,
+        "z0": -94,
+        "x1": 94,
+        "z1": -62
+      }
+    },
+    {
+      "type": "scatter",
+      "names": [
+        "LilyPad"
+      ],
+      "count": 8,
+      "spacing": 4,
+      "onWater": true,
+      "shape": {
+        "type": "circle",
+        "x": -70,
+        "z": 44,
+        "r": 14
+      },
+      "seed": 1,
+      "minFromAll": 2
+    },
+    {
+      "type": "scatter",
+      "names": [
+        "HavenTree"
+      ],
+      "count": 9,
+      "spacing": 10,
+      "on": [
+        "havenGrass",
+        "havenGrassB",
+        "havenGrassC"
+      ],
+      "slope": 3,
+      "seed": 2,
+      "scale": [
+        1.0,
+        1.5
+      ],
+      "minFromAll": 6,
+      "shape": {
+        "type": "rect",
+        "x0": -94,
+        "z0": -94,
+        "x1": 94,
+        "z1": 30
+      }
+    },
+    {
+      "type": "scatter",
+      "names": [
+        "HavenBloomCyan",
+        "HavenBloomViolet"
+      ],
+      "count": 18,
+      "spacing": 5,
+      "on": [
+        "havenGrass",
+        "havenGrassB",
+        "havenGrassC"
+      ],
+      "slope": 4,
+      "seed": 3,
+      "scale": [
+        0.7,
+        1.1
+      ],
+      "minFromAll": 3.5,
+      "shape": {
+        "type": "rect",
+        "x0": -94,
+        "z0": -94,
+        "x1": 94,
+        "z1": -56
+      }
+    },
+    {
+      "type": "scatter",
+      "names": [
+        "Bush"
+      ],
+      "count": 40,
+      "spacing": 5,
+      "on": [
+        "havenGrass",
+        "havenGrassB",
+        "havenGrassC"
+      ],
+      "slope": 2,
+      "seed": 4,
+      "minFromAll": 3,
+      "shape": {
+        "type": "rect",
+        "x0": -94,
+        "z0": -94,
+        "x1": 94,
+        "z1": 34
+      }
+    },
+    {
+      "type": "hang",
+      "name": "HavenFringe",
+      "shape": {
+        "type": "rect",
+        "x0": -92,
+        "z0": -72,
+        "x1": 92,
+        "z1": 4,
+        "wobble": 0
+      },
+      "drop": 3,
+      "count": 36,
+      "spacing": 4.6,
+      "seed": 8
+    },
+    {
+      "type": "scatter",
+      "names": [
+        "HavenBorderA",
+        "HavenBorderB"
+      ],
+      "count": 4,
+      "spacing": 8,
+      "on": [
+        "havenGrass",
+        "havenGrassB",
+        "havenGrassC"
+      ],
+      "slope": 1,
+      "seed": 14,
+      "scale": [
+        0.9,
+        1.3
+      ],
+      "minFromAll": 4,
+      "shape": {
+        "type": "rect",
+        "x0": -92,
+        "z0": -60,
+        "x1": 92,
+        "z1": 30
+      }
+    },
+    {
+      "type": "scatter",
+      "names": [
+        "FlowerPatch"
+      ],
+      "count": 60,
+      "spacing": 2.2,
+      "on": [
+        "havenGrass",
+        "havenGrassB",
+        "havenGrassC"
+      ],
+      "slope": 4,
+      "seed": 5,
+      "minFromAll": 1.8,
+      "shape": {
+        "type": "rect",
+        "x0": -94,
+        "z0": -94,
+        "x1": 94,
+        "z1": -56
+      }
+    },
+    {
+      "type": "prop",
+      "_r17": 1,
+      "items": [
+        [
+          "HavenBedA",
+          -36.4,
+          -20.4,
+          294
+        ],
+        [
+          "HavenBloomCyan",
+          -51.8,
+          -13.5,
+          114,
+          1.38
+        ],
+        [
+          "HavenBench",
+          -40.3,
+          -28.7,
+          109
+        ],
+        [
+          "HavenBloomViolet",
+          -56.0,
+          -23.2,
+          109,
+          1.28
+        ],
+        [
+          "HavenBedB",
+          -43.3,
+          -38.2,
+          289
+        ],
+        [
+          "HavenLamp",
+          -58.8,
+          -32.8,
+          109
+        ],
+        [
+          "HavenBloomCyan",
+          -47.1,
+          -47.5,
+          289,
+          1.15
+        ],
+        [
+          "HavenBloomViolet",
+          -62.6,
+          -42.1,
+          109,
+          1.1
+        ],
+        [
+          "HavenBedA",
+          18.2,
+          -4.6,
+          203
+        ],
+        [
+          "HavenBloomCyan",
+          13.8,
+          -15.2,
+          23,
+          1.34
+        ],
+        [
+          "HavenBench",
+          27.6,
+          -8.2,
+          23
+        ],
+        [
+          "HavenBloomViolet",
+          23.0,
+          -19.1,
+          23,
+          1.4
+        ],
+        [
+          "HavenBedB",
+          29.7,
+          -9.8,
+          198
+        ],
+        [
+          "HavenLamp",
+          26.1,
+          -20.7,
+          18
+        ],
+        [
+          "HavenBloomCyan",
+          39.4,
+          -12.4,
+          198,
+          1.06
+        ],
+        [
+          "HavenBloomViolet",
+          35.6,
+          -23.8,
+          18,
+          1.22
+        ],
+        [
+          "HavenBedA",
+          44.5,
+          -15.0,
+          166
+        ],
+        [
+          "HavenBloomCyan",
+          47.4,
+          -26.4,
+          346,
+          1.22
+        ],
+        [
+          "HavenBench",
+          54.2,
+          -12.7,
+          346
+        ],
+        [
+          "HavenBloomViolet",
+          57.1,
+          -24.3,
+          346,
+          1.12
+        ],
+        [
+          "HavenBedB",
+          63.0,
+          -15.9,
+          247
+        ],
+        [
+          "HavenLamp",
+          52.3,
+          -20.4,
+          67
+        ],
+        [
+          "HavenBloomCyan",
+          67.2,
+          -25.0,
+          247,
+          1.4
+        ],
+        [
+          "HavenBloomViolet",
+          56.8,
+          -29.4,
+          67,
+          1.32
+        ],
+        [
+          "HavenBedA",
+          -18.5,
+          -0.0,
+          5
+        ],
+        [
+          "HavenBloomCyan",
+          -28.4,
+          1.5,
+          5,
+          1.15
+        ],
+        [
+          "HavenBench",
+          -27.5,
+          12.3,
+          5
+        ],
+        [
+          "HavenBloomViolet",
+          -38.5,
+          1.8,
+          5,
+          1.14
+        ],
+        [
+          "HavenBedB",
+          -37.4,
+          14.0,
+          185
+        ],
+        [
+          "HavenLamp",
+          -40.2,
+          2.3,
+          2
+        ],
+        [
+          "HavenBloomCyan",
+          -39.8,
+          14.0,
+          182,
+          1.35
+        ],
+        [
+          "HavenBloomViolet",
+          -50.2,
+          2.8,
+          2,
+          1.22
+        ],
+        [
+          "HavenBedA",
+          -49.8,
+          14.5,
+          182
+        ],
+        [
+          "HavenBloomCyan",
+          -60.2,
+          3.0,
+          2,
+          1.14
+        ],
+        [
+          "HavenBench",
+          -59.8,
+          14.4,
+          2
+        ],
+        [
+          "HavenBloomViolet",
+          -67.1,
+          3.1,
+          11,
+          1.08
+        ],
+        [
+          "HavenBedB",
+          -64.9,
+          14.8,
+          191
+        ],
+        [
+          "HavenLamp",
+          -76.9,
+          5.1,
+          11
+        ],
+        [
+          "HavenBloomCyan",
+          -74.8,
+          16.6,
+          191,
+          1.05
+        ],
+        [
+          "HavenBloomViolet",
+          22.6,
+          18.5,
+          143,
+          1.13
+        ],
+        [
+          "HavenBedA",
+          29.7,
+          9.1,
+          323
+        ],
+        [
+          "HavenBloomCyan",
+          30.3,
+          24.6,
+          141,
+          1.11
+        ],
+        [
+          "HavenBench",
+          37.4,
+          15.8,
+          141
+        ],
+        [
+          "HavenBloomViolet",
+          38.1,
+          30.9,
+          141,
+          1.14
+        ],
+        [
+          "HavenBedB",
+          45.4,
+          21.7,
+          321
+        ],
+        [
+          "HavenLamp",
+          -6.6,
+          20.0,
+          90
+        ],
+        [
+          "HavenBloomCyan",
+          -7.0,
+          30.0,
+          90,
+          1.12
+        ],
+        [
+          "HavenBloomViolet",
+          -29.3,
+          10.0,
+          69,
+          1.36
+        ],
+        [
+          "HavenBedA",
+          -32.6,
+          19.4,
+          69
+        ],
+        [
+          "HavenBloomCyan",
+          -22.5,
+          23.3,
+          249,
+          1.16
+        ],
+        [
+          "HavenBench",
+          -36.3,
+          28.7,
+          249
+        ],
+        [
+          "HavenBloomViolet",
+          -25.9,
+          32.7,
+          249,
+          1.24
+        ],
+        [
+          "HavenBedB",
+          -37.4,
+          34.1,
+          41
+        ],
+        [
+          "HavenLamp",
+          -30.7,
+          41.8,
+          221
+        ],
+        [
+          "HavenBloomCyan",
+          -44.9,
+          40.7,
+          41,
+          1.06
+        ],
+        [
+          "HavenBloomViolet",
+          -38.2,
+          48.3,
+          221,
+          1.08
+        ],
+        [
+          "HavenBedA",
+          -52.7,
+          47.0,
+          41
+        ],
+        [
+          "HavenBloomCyan",
+          -45.5,
+          55.2,
+          221,
+          1.32
+        ],
+        [
+          "HavenBench",
+          -54.6,
+          55.3,
+          306
+        ],
+        [
+          "HavenBloomViolet",
+          -45.5,
+          48.7,
+          306,
+          1.02
+        ],
+        [
+          "HavenBedB",
+          -48.7,
+          63.4,
+          126
+        ],
+        [
+          "HavenLamp",
+          -40.1,
+          57.2,
+          306
+        ],
+        [
+          "HavenBloomCyan",
+          -42.7,
+          71.4,
+          126,
+          1.34
+        ],
+        [
+          "HavenBloomViolet",
+          -33.8,
+          65.0,
+          306,
+          1.16
+        ],
+        [
+          "HavenBedA",
+          -34.3,
+          79.0,
+          177
+        ],
+        [
+          "HavenBloomCyan",
+          -33.7,
+          69.0,
+          357,
+          1.25
+        ],
+        [
+          "HavenBench",
+          -24.3,
+          79.7,
+          357
+        ],
+        [
+          "HavenBloomViolet",
+          -23.7,
+          69.3,
+          357,
+          1.11
+        ],
+        [
+          "HavenBedB",
+          -14.3,
+          80.2,
+          177
+        ],
+        [
+          "HavenLamp",
+          -13.7,
+          70.0,
+          357
+        ],
+        [
+          "HavenBloomCyan",
+          -4.4,
+          81.2,
+          177,
+          1.19
+        ],
+        [
+          "HavenBloomViolet",
+          -3.7,
+          70.6,
+          357,
+          1.19
+        ],
+        [
+          "HavenBedA",
+          0.3,
+          81.3,
+          183
+        ],
+        [
+          "HavenBloomCyan",
+          -0.3,
+          70.7,
+          3,
+          1.18
+        ],
+        [
+          "HavenBench",
+          10.3,
+          81.1,
+          3
+        ],
+        [
+          "HavenBloomViolet",
+          9.7,
+          69.9,
+          3,
+          1.09
+        ],
+        [
+          "HavenBedB",
+          20.3,
+          80.0,
+          183
+        ],
+        [
+          "HavenLamp",
+          19.7,
+          69.8,
+          3
+        ],
+        [
+          "HavenBloomCyan",
+          30.3,
+          79.4,
+          183,
+          1.01
+        ],
+        [
+          "HavenBloomViolet",
+          29.6,
+          68.8,
+          3,
+          1.23
+        ],
+        [
+          "HavenBedA",
+          38.4,
+          76.9,
+          236
+        ],
+        [
+          "HavenBloomCyan",
+          29.3,
+          70.9,
+          56,
+          1.13
+        ],
+        [
+          "HavenBench",
+          44.0,
+          68.7,
+          56
+        ],
+        [
+          "HavenBloomViolet",
+          34.9,
+          62.5,
+          56,
+          1.22
+        ],
+        [
+          "HavenBedB",
+          49.6,
+          60.3,
+          236
+        ],
+        [
+          "HavenLamp",
+          40.8,
+          54.5,
+          56
+        ],
+        [
+          "HavenBloomCyan",
+          52.9,
+          -15.5,
+          117,
+          1.3
+        ],
+        [
+          "HavenBloomViolet",
+          62.6,
+          -20.3,
+          297,
+          1.14
+        ],
+        [
+          "HavenBedA",
+          56.6,
+          -10.0,
+          90
+        ],
+        [
+          "HavenBloomCyan",
+          67.3,
+          -10.0,
+          270,
+          1.21
+        ],
+        [
+          "HavenBench",
+          67.2,
+          -27.1,
+          14
+        ],
+        [
+          "HavenBloomViolet",
+          64.7,
+          -37.2,
+          14,
+          1.28
+        ],
+        [
+          "HavenBedB",
+          79.4,
+          -32.9,
+          259
+        ],
+        [
+          "HavenLamp",
+          68.8,
+          -35.0,
+          79
+        ],
+        [
+          "HavenBloomCyan",
+          81.1,
+          -42.8,
+          259,
+          1.2
+        ],
+        [
+          "HavenBloomViolet",
+          70.7,
+          -44.9,
+          79,
+          1.19
+        ],
+        [
+          "HavenBedA",
+          80.9,
+          -43.4,
+          263
+        ],
+        [
+          "HavenBloomCyan",
+          70.9,
+          -44.6,
+          83,
+          1.4
+        ],
+        [
+          "HavenBedA",
+          21.5,
+          0.0,
+          90
+        ],
+        [
+          "HavenBloomViolet",
+          -5.6,
+          20.8,
+          195,
+          1.3
+        ],
+        [
+          "HavenBedA",
+          -10.7,
+          18.6,
+          210
+        ],
+        [
+          "HavenBedA",
+          -21.5,
+          0.0,
+          270
+        ],
+        [
+          "HavenBedB",
+          -18.6,
+          -10.8,
+          300
+        ],
+        [
+          "HavenBloomViolet",
+          -15.2,
+          -15.2,
+          315,
+          1.3
+        ],
+        [
+          "HavenBedA",
+          -10.8,
+          -18.6,
+          330
+        ],
+        [
+          "HavenBedA",
+          10.8,
+          -18.6,
+          30
+        ],
+        [
+          "HavenBloomCyan",
+          15.2,
+          -15.2,
+          45,
+          1.3
+        ],
+        [
+          "HavenBedB",
+          18.6,
+          -10.8,
+          60
+        ],
+        [
+          "HavenBloomViolet",
+          20.8,
+          -5.6,
+          75,
+          1.3
+        ],
+        [
+          "HavenBedA",
+          -26,
+          -52,
+          0
+        ],
+        [
+          "HavenBedA",
+          -26,
+          -44,
+          0
+        ],
+        [
+          "HavenBloomViolet",
+          -26,
+          -37,
+          0,
+          1.3
+        ],
+        [
+          "HavenBloomViolet",
+          -19,
+          -52,
+          0,
+          1.3
+        ],
+        [
+          "HavenBloomViolet",
+          -19,
+          -44,
+          0,
+          1.3
+        ],
+        [
+          "HavenBedB",
+          -19,
+          -37,
+          0
+        ],
+        [
+          "HavenBloomCyan",
+          19,
+          -52,
+          0,
+          1.3
+        ],
+        [
+          "HavenBloomCyan",
+          19,
+          -44,
+          0,
+          1.3
+        ],
+        [
+          "HavenBedA",
+          19,
+          -37,
+          0
+        ],
+        [
+          "HavenBedA",
+          26,
+          -52,
+          0
+        ],
+        [
+          "HavenBedA",
+          26,
+          -44,
+          0
+        ],
+        [
+          "HavenBloomViolet",
+          26,
+          -37,
+          0,
+          1.3
+        ]
+      ]
+    },
+    {
+      "type": "fx",
+      "kind": "WaterSparkle",
+      "x": -43,
+      "z": 24,
+      "lift": 0.1,
+      "size": 18
+    },
+    {
+      "type": "fx",
+      "kind": "Butterflies",
+      "x": 48,
+      "z": 28,
+      "lift": 1.5,
+      "size": 26
+    },
+    {
+      "type": "fx",
+      "kind": "WaterSparkle",
+      "x": -70,
+      "z": 44,
+      "lift": 0.1,
+      "size": 22
+    },
+    {
+      "type": "fx",
+      "kind": "Fireflies",
+      "x": -38,
+      "z": -17,
+      "lift": 2,
+      "size": 26
+    },
+    {
+      "type": "crag",
+      "shape": {
+        "type": "rect",
+        "x0": -70,
+        "z0": -70,
+        "x1": 70,
+        "z1": 70
+      },
+      "drop": 4,
+      "count": 252,
+      "lips": 0.4,
+      "kinds": [
+        "havenStone"
+      ],
+      "seed": 801
+    },
+    {
+      "type": "crag",
+      "shape": {
+        "type": "rect",
+        "x0": -96.0,
+        "z0": -96.0,
+        "x1": 96.0,
+        "z1": 96.0
+      },
+      "drop": 4,
+      "count": 768,
+      "lips": 0.4,
+      "kinds": [
+        "havenStone"
+      ],
+      "seed": 802
+    }
   ]
 }

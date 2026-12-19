@@ -1,23 +1,23 @@
 """Eclipse's floating void islands, after the centre island of the 'AFTER' picture of 07_The_Eclipse.jpg: a mossy green top with lime tufts, a warm
-tan soil band, purple-grey rock stepping down to jagged points, pink crystal drips hanging below, pink crystals and a blossom tree on top."""
+tan soil band, purple-grey rock stepping down to jagged points, pink crystal drips hanging below, pink crystals and a void-root crystal growth on top (ivory stone, no foliage)."""
 from shape import box, turn
 
-GR = ["5E9A34", "7AB83A", "B4D84A"]       # moss, grass, lime tuft
+GR = ["B8AEC4", "D8CCE0", "E8DEE8"]       # ivory ruin-stone tops (START_HERE: no conventional foliage in The Eclipse)
 SOIL = ["C88A5A", "A86A4C", "E0A868"]     # tan band
 RK = ["8E7CB0", "6E5E94", "50427A", "3C3160"]  # purple-grey rock, light to dark
 CR, CR2, CR3 = "C45CF0", "E890FF", "F8C8FF"
-TRUNK = "6A4636"
-PINK = ["E060C0", "F888D8", "FFB4E8"]
+TRUNK = "2A1E3C"   # void root
+PINK = ["7A4AB8", "A070E0", "C8A0FF"]   # violet crystal growth, not blossom
 CYAN = "8CE8FF"
 SL = "Slate"
 
 
 def body():
-    out = [box([13, 1.0, 10.4], [0, -0.5, 0], GR[0], "Grass", collide=True), box([11.6, 0.5, 9.2], [0.2, 0.15, -0.2], GR[1], "Grass", collide=True)]
+    out = [box([13, 1.0, 10.4], [0, -0.5, 0], GR[0], "Slate", collide=True), box([11.6, 0.5, 9.2], [0.2, 0.15, -0.2], GR[1], "Slate", collide=True)]
     # lime tufts and a fringe of green over the soil
     for x, z, w in ((-5.2, 3.4, 1.6), (4.6, 3.8, 1.4), (-1.6, 4.6, 1.2), (5.6, -2.6, 1.2), (-5.8, -1.4, 1.2), (2.4, -4.4, 1.4)):
-        out.append(box([w, 0.7, w], [x, 0.3, z], GR[2], "Grass"))
-    out += [box([13.4, 0.8, 3.0], [0, -1.4, 3.8], GR[1], "Grass"), box([3.2, 0.8, 10.6], [-5.2, -1.4, 0], GR[0], "Grass"), box([3.0, 0.8, 8.4], [5.4, -1.4, -0.4], GR[1], "Grass")]
+        out.append(box([w, 0.7, w], [x, 0.3, z], GR[2], "Slate"))
+    out += [box([13.4, 0.8, 3.0], [0, -1.4, 3.8], GR[1], "Slate"), box([3.2, 0.8, 10.6], [-5.2, -1.4, 0], GR[0], "Slate"), box([3.0, 0.8, 8.4], [5.4, -1.4, -0.4], GR[1], "Slate")]
     # soil band, broken blocks
     out += [box([12.4, 1.6, 9.4], [0, -2.0, 0], SOIL[1], SL, collide=True), box([3.2, 1.6, 2.2], [-4.6, -2.0, 4.8], SOIL[0], SL), box([2.6, 1.4, 2.2], [3.4, -2.0, 4.8], SOIL[2], SL),
             box([2.2, 1.6, 2.6], [6.4, -2.2, 1.2], SOIL[0], SL), box([2.4, 1.4, 2.4], [-6.4, -2.0, -1.8], SOIL[2], SL), box([2.8, 1.2, 2.0], [1.0, -2.2, -5.0], SOIL[0], SL)]
