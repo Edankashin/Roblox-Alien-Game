@@ -301,7 +301,7 @@ RECIPES = {
     "JellyPink": {"boxes": jelly("FF8FD0", "FFD0EC")},
     "FishShoal": {"boxes": fish("FFB03C")},
     "FishShoalBlue": {"boxes": fish("5FD8FF")},
-    "PearlLantern": {"boxes": trench_rings(), "light": {"color": "C77DFF", "range": 46, "brightness": 1.8, "at": [0, 14, 0]}},
+    "PearlLantern": {"boxes": trench_rings(), "light": {"color": "C77DFF", "range": 60, "brightness": 2.6, "at": [0, 14, 0]}},
 }
 
 KINDS = {

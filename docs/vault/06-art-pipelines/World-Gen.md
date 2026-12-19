@@ -132,3 +132,15 @@ Streaming: neither project file sets `StreamingEnabled`; the ground is in chunk 
 - A ground kind whose tile keeps its own colour ignores the kind's colour. Give it a borrowed tile in `BlockTiles` (VerdantPath, FrostShade).
 - Big glowing shapes need paler colours than small ones; a deep violet at 16 studs reads as a neon sign.
 - Props with an uploaded mesh do not count in the parts budget. Fine-grained paint costs ground parts: raise `noiseScale` to save some.
+
+### Rounds 11 to 13 of the board scores (2026-12-18 to 2026-12-19)
+
+- Big land shapes raise scores; extra props do not. Terraces round the camp moved Starhaven from 7.5 to 8, where a crag pass and more props had not moved any world.
+- A terrace whose top and walls are the same kind (grass on grass) does not read as a step. Give its walls a stone kind (`ledgeKind`).
+- The camp's `flat` circle cuts terrain placed after it inside its radius, so put terraces outside it or before it in the feature list.
+- The `crag` feature breaks a plain cliff face into ledges, overhangs and boulders. It helps close up; reviewers did not notice it from the two review cameras.
+- Every solid costs 6 textures. Wobbly plateau edges add many solids, so set `wobble` to 0 when textures are near the 12800 budget.
+- HavenBlossom costs 46 parts against HavenTree's 22. Swap trees for blossom only on the rim, where few trees stand.
+- Starhaven's hangar pads are placed by the server at a fixed height (`Meadow.luau`), so do not raise the hangar floor.
+- White steam does not show against snow. Frostbyte's `Steam` is now denser, taller and faintly blue, with rate times lifetime held at `PerEmitterMax`.
+- Place the things a board shows in front of the two review cameras (spawn: (0,12,22) looking at -z; above: (16,40,56) looking at (-4,10,-40)). Geysers and terraces behind them scored nothing. Related: [[Map-Dressing]].

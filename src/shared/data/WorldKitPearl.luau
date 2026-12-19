@@ -475,7 +475,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 		},
 	},
 	PearlLantern = {
-		light = { color = "C77DFF", range = 46, brightness = 1.8, at = { 0, 14, 0 } },
+		light = { color = "C77DFF", range = 60, brightness = 2.6, at = { 0, 14, 0 } },
 		boxes = {
 			b(2.6, 0.5, 0.7, 6.4, 6, 0, "C77DFF", "Neon", nil, nil, nil, 270),
 			b(2.6, 0.5, 0.7, 5.543, 6, 3.2, "C77DFF", "Neon", nil, nil, nil, 240),

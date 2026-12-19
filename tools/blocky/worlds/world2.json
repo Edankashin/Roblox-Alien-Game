@@ -6,72 +6,10 @@
   "cell": 2,
   "chunk": 50,
   "edgeIgnore": 6,
-  "shrine": [
-    0,
-    155
-  ],
-  "landmarks": [
-    [
-      "GeyserVent",
-      130,
-      120
-    ],
-    [
-      "IceCaveMouth",
-      -82,
-      -75
-    ],
-    [
-      "GeyserFieldEdge",
-      100,
-      100
-    ],
-    [
-      "IceCaveInside",
-      -125,
-      -110
-    ]
-  ],
-  "keepClear": [
-    [
-      0,
-      0,
-      38
-    ],
-    [
-      0,
-      155,
-      17
-    ],
-    [
-      130,
-      120,
-      16
-    ],
-    [
-      -82,
-      -75,
-      14
-    ],
-    [
-      -26,
-      -54,
-      16
-    ],
-    [
-      6,
-      -60,
-      14
-    ],
-    [
-      -50,
-      -68,
-      8
-    ]
-  ],
-  "base": {
-    "kind": "snow"
-  },
+  "shrine": [0, 155],
+  "landmarks": [["GeyserVent", 130, 120], ["IceCaveMouth", -82, -75], ["GeyserFieldEdge", 100, 100], ["IceCaveInside", -125, -110]],
+  "keepClear": [[0, 0, 38], [0, 155, 17], [130, 120, 16], [-82, -75, 14], [-26, -54, 16], [6, -60, 14], [-50, -68, 8]],
+  "base": {"kind": "snow"},
   "features": [
     {"type": "base", "height": 1.0, "amp": 1.3, "scale": 100, "octaves": 2},
     {"type": "edge", "width": 34, "height": 26, "kind": "iceCliff", "kindFrom": 0.2, "terrace": 6, "lump": 26},
@@ -212,11 +150,11 @@
     {"type": "scatter", "names": ["FrozenReeds"], "count": 16, "spacing": 9, "on": ["packed"], "slope": 1, "seed": 22, "scale": [0.9, 1.3]},
     {"type": "scatter", "names": ["CrystalClusterS", "IceCrystalCluster"], "count": 8, "spacing": 20, "on": ["snow", "snowB", "packed"], "slope": 1, "seed": 23, "avoid": [[-130, -120, 64], [130, 120, 70]], "minFromAll": 4},
     {"type": "scatter", "names": ["CrystalBigCyan"], "count": 4, "spacing": 50, "on": ["snow", "snowB", "packed"], "slope": 1, "seed": 24, "avoid": [[-130, -120, 64], [130, 120, 70], [0, 0, 60]], "minFromAll": 6},
-    {"type": "prop", "items": [["GeyserRing", -34, 26, 0, 0.9], ["GeyserRing", 50, 0, 40, 0.8], ["GeyserRing", 34, 44, 70, 0.8], ["CrystalBig", 34, -40, 30, 0.8], ["CrystalBig", -38, -12, 200, 0.75], ["CrystalBig", 44, 19, 120, 0.8], ["IceFallColumns", 62, 24, 250, 1.0], ["IceFallColumns", -62, 0, 100, 1.0], ["IceArch", 64, -16, 288, 1.0], ["CrystalBigCyan", 66, -17, 0, 0.9], ["CrystalBig", 62, -40, 60, 1.2], ["CrystalBig", -60, -22, 20, 1.2], ["FrostPine", -66, -14, 0, 1.2]]},
+    {"type": "prop", "items": [["GeyserRing", -30, -22, 0, 1.3], ["GeyserRing", 50, 0, 40, 0.8], ["GeyserRing", 30, -26, 70, 1.2], ["CrystalBig", 34, -40, 30, 0.8], ["CrystalBig", -38, -12, 200, 0.75], ["CrystalBig", 44, 19, 120, 0.8], ["IceFallColumns", 62, 24, 250, 1.0], ["IceFallColumns", -62, 0, 100, 1.0], ["IceArch", 64, -16, 288, 1.0], ["CrystalBigCyan", 66, -17, 0, 0.9], ["CrystalBig", 62, -40, 60, 1.2], ["CrystalBig", -60, -22, 20, 1.2], ["FrostPine", -66, -14, 0, 1.2]]},
     {"type": "scatter", "names": ["CrystalPine", "FrostPineB", "CrystalPine"], "count": 18, "spacing": 10, "shape": {"type": "circle", "x": 0, "z": 0, "r": 100}, "on": ["snow", "snowB"], "slope": 1, "seed": 161, "avoid": [[-130, -120, 64], [130, 120, 70], [70, -85, 50]], "scale": [1.0, 1.5], "minFromAll": 5},
-    {"type": "fx", "kind": "Steam", "x": -34, "z": 26, "lift": 0.6, "size": 6},
+    {"type": "fx", "kind": "Steam", "x": -30, "z": -22, "lift": 0.6, "size": 10},
     {"type": "fx", "kind": "Steam", "x": 50, "z": 0, "lift": 0.6, "size": 14},
-    {"type": "fx", "kind": "Steam", "x": 34, "z": 44, "lift": 0.6, "size": 6},
+    {"type": "fx", "kind": "Steam", "x": 30, "z": -26, "lift": 0.6, "size": 10},
     {"type": "prop", "items": [["GeyserRing", 112, 112, 0, 1.0], ["GeyserRing", 148, 124, 30, 1.0], ["GeyserRing", 136, 98, 60, 1.0], ["GeyserRing", 118, 150, 15, 1.0], ["GeyserRing", 164, 140, 45, 0.9]]},
     {"type": "scatter", "names": ["CaveSpire"], "count": 13, "spacing": 13, "shape": {"type": "circle", "x": -130, "z": -120, "r": 45}, "on": ["ice", "packed"], "slope": 1, "seed": 61, "avoid": [[-118, -108, 8], [-165, -155, 9]], "scale": [0.7, 1.4], "minFromAll": 3},
     {"type": "fx", "kind": "LakeMist", "x": 70, "z": -85, "lift": 0.5, "size": 60},
