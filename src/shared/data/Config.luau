@@ -11,6 +11,7 @@ return {
 	WeatherMaxSeconds = 300,
 	ClockTweenSeconds = 3, -- Lighting.ClockTime eases between day (12) and night (0) over this
 	DayClockTime = 12,
+	DuskLampClock = 17, -- a world whose day holds at this hour or later (data/Worlds dayClock) keeps its lamps lit by day: its board paints them lit
 	NightClockTime = 0,
 
 	-- Meteor Shower (server clock)

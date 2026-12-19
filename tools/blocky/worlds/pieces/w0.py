@@ -11,23 +11,33 @@ GLASS, CYAN, VIOLET = "7FA0F2", "5FE3F5", "A06BE8"
 WOOD, WOOD2, G1, G2, G3 = "A56B3C", "774A2A", "4B7A30", "76A03A", "A9C44E"
 PINK, PINK2, WHITE = "F48FC0", "FFB9DA", "FFF6EA"
 LAMP = "FFD98A"
+ST1, ST2, ST3 = "E4DDD8", "CFC8CE", "B9B2C2"
 
 
 def hangar():
-    """The vault over the trophy row (three pads 14 studs apart on X): open to +Z and to the sky's light, ribs of gold, a lit back wall."""
-    out = []
-    for z, w, c in ((-9, 4, (CREAM, CREAM2)), (-4.6, 4.6, (CREAM2, CREAM)), (0, 4.6, (CREAM, CREAM2)), (4.6, 4.6, (CREAM2, CREAM))):
-        out += arc(26, (0, 0, z), 0, 180, 15, [5.9, 2.2, w], list(c))
-    out += arc(27.2, (0, 0, 7.6), 0, 180, 15, [6.2, 3.2, 1.8], [GOLD, GOLD2]) + arc(26.6, (0, 0, -2.3), 14, 166, 9, [2.2, 2.8, 1.4], [GOLD])
-    for s in (-1, 1):
-        out += [box([5, 5, 20], [26 * s, 2.5, -0.6], CREAM3, collide=True), box([5.6, 1, 20.6], [26 * s, 5.4, -0.6], GOLD2), box([1.4, 2, 1.4], [23 * s, 6.6, 8], LAMP, neon=True)]
-    for x, h in ((-20, 18), (-13.4, 23.4), (-6.7, 26), (0, 26.4), (6.7, 26), (13.4, 23.4), (20, 18)):
-        out.append(box([6.8, h, 1], [x, h / 2, -11.4], ("5E6496", "50568A")[int(abs(x)) % 2], collide=True))
-    for x in (-14, 0, 14):
-        out += [box([6, 0.6, 0.5], [x, 12, -10.7], CYAN, neon=True), box([0.6, 9, 0.5], [x - 4, 6, -10.7], "7F8CC8"), box([4, 5, 0.4], [x, 6, -10.7], "7F8CC8")]
-    out += [box([8, 5, 4], [0, 28.6, 6.6], GOLD), box([5, 3, 4.4], [0, 28.6, 6.8], LAMP, neon=True), box([10, 1, 5], [0, 31.4, 6.6], GOLD2), box([4, 2, 4], [0, 32.6, 6.4], CREAM)]
-    for x in (-9, 9):
-        out.append(box([1.2, 0.6, 14], [x, 23, -2], CYAN, neon=True))
+    """A squat deep barrel vault over the trophy row (three pads 14 studs apart on X): a stepped cream rim with a continuous gold band and keystone, dark blue-grey stone inside with rib rings and a violet floor glow, and a long gold ship on a raised stone pad."""
+    out, cy = [], -4
+    inner, outer = ("4A4F6E", "434868", "4F5478"), ("E6D3AC", "D6C19A", "C4AE86")
+    for z in (-17.5, -10.5, -3.5, 3.5):
+        out += arc(23.7, (0, cy, z), 8, 172, 13, [5.4, 1.9, 7.2], list(inner)) + arc(25.4, (0, cy, z), 8, 172, 13, [6.0, 1.4, 7.2], list(outer))
+    out += arc(24.8, (0, cy, 8.3), 8, 172, 15, [5.8, 3.2, 2.4], list(outer)) + arc(24.2, (0, cy, 6.3), 8, 172, 15, [5.6, 2.2, 2.0], [outer[1], outer[2]])
+    out += arc(22.6, (0, cy, 8.5), 8, 172, 19, [3.9, 1.2, 2.8], [GOLD, GOLD2])
+    out += [box([3.8, 4.2, 3.2], [0, cy + 24.8, 8.4], GOLD), box([2, 1.6, 3.5], [0, cy + 25.6, 8.4], LAMP, neon=True), box([5.6, 1, 3.6], [0, cy + 27.2, 8.4], GOLD2)]
+    for z in (-14.5, -7, 0.5):  # rib rings inside
+        out += arc(22.2, (0, cy, z), 8, 172, 13, [4.6, 0.9, 1.0], ["6D74A8", "5F6598"])
+    for x in (-21, -15, -9, -3, 3, 9, 15, 21):
+        h = (23.4 ** 2 - x * x) ** 0.5 - 4
+        out.append(box([6.2, h, 1], [x, h / 2, -21.4], ("3F4466", "474C70")[int(abs(x) / 6) % 2], collide=True))
+    for x in (-12, 0, 12):
+        out += [box([6, 0.6, 0.5], [x, 11, -20.7], CYAN, neon=True), box([4.4, 5.5, 0.4], [x, 5.5, -20.7], "5C6292")]
+    for x in (-20.4, 20.4):
+        out += [box([1.2, 0.2, 26], [x, 0.3, -8], "9A7BFF", neon=True), box([0.6, 3, 0.6], [x * 0.93, 1.5, 7.6], LAMP, neon=True)]
+    out.append(box([16, 0.2, 24.6], [0, 0.25, -12], "8E6CF0", neon=True))  # the raised stone pad's violet glow
+    out += [box([14.4, 1.6, 22], [0, 0.8, -12], "8B87A0"), box([13, 0.5, 20.6], [0, 1.85, -12], "A39EB8")]
+    out += [box([7.6, 2.2, 17.6], [0, 3.2, -12], "E8B830"), box([7.8, 0.5, 17.8], [0, 2.3, -12], "F5D460"), box([6.4, 1.3, 7.4], [0, 4.9, -13.2], WHITE), box([6.2, 0.3, 2.4], [0, 5.65, -9.6], "F2F2F8"), box([6.2, 0.3, 2.4], [0, 5.65, -17], "F2F2F8"),
+            box([5.2, 1.2, 3.4], [0, 4.7, -6.4], "9FD0F5"), box([0.3, 0.9, 6], [3.9, 4.6, -13.2], "1E3A8A"), box([0.3, 0.9, 6], [-3.9, 4.6, -13.2], "1E3A8A"), box([6.6, 1.2, 1.2], [0, 2.9, -3.0], "F5D460"),
+            box([1.4, 0.9, 0.5], [-2.4, 3.4, -2.8], LAMP, neon=True), box([1.4, 0.9, 0.5], [2.4, 3.4, -2.8], LAMP, neon=True)]
+    out += [box([1.1, 2.4, 2.8], [x, 2.7, z], "2E2A3C") for x in (-4.3, 4.3) for z in (-18, -7.5)]
     return out
 
 
@@ -61,73 +71,98 @@ def banner():
             box([0.7, 0.6, 0.2], [-0.6, 2.4, 0.1], BLUE2), box([0.7, 0.6, 0.2], [0.6, 2.4, 0.1], BLUE2), box([2.0, 0.2, 0.24], [0, 5.7, 0.1], GOLD), box([0.6, 0.5, 0.6], [0, 6.5, -0.2], GOLD)] + emblem(4.4, 0.25)
 
 
+def banner_tall():
+    """A tall plaza banner on a timber post with a gold crossbar and a lantern at the foot."""
+    return [box([0.5, 15, 0.5], [0, 7.5, -0.2], WOOD2, "Wood", collide=True), box([4.2, 0.45, 0.45], [0, 14.4, 0], WOOD, "Wood"), box([3.4, 9.4, 0.25], [0, 9.4, 0.1], BLUE), box([3.4, 0.3, 0.3], [0, 13.9, 0.1], GOLD), box([1.1, 1, 0.3], [-0.8, 4.2, 0.1], BLUE2), box([1.1, 1, 0.3], [0.8, 4.2, 0.1], BLUE2),
+            box([1.2, 0.4, 1.2], [0, 0.2, 0], CREAM3)] + [dict(b, at=[b["at"][0] * 2, b["at"][1], b["at"][2]], size=[v * 2 for v in b["size"]]) for b in emblem(9.4, 0.3)]
+
+
 def hub():
-    """The main hub: steps, a wood hall with a gold door that glows, cream wings, a balcony and the domed observatory with its halo."""
-    out = [box([30, 2, 20], [0, 1, 0], CREAM3, collide=True), box([12, 1.4, 2.4], [0, 0.7, 11], CREAM, collide=True), box([13, 0.7, 2.4], [0, 0.35, 13.2], CREAM2, collide=True),
-           box([24, 10, 14], [0, 7, -1], WOOD, "WoodPlanks", collide=True), box([26, 1.4, 16], [0, 12.6, -1], CREAM, collide=True), box([20, 1, 13], [0, 13.8, -1], CREAM2)]
+    """The main hub, wide and low: a tan-cream stone hall on a stepped base, dark timber columns, gold trim, an arched gold-framed door with a cyan glow, a wooden pergola along the roofline, banners and lanterns, and a round stone dome with a cyan oculus, a thin gold halo and a spire."""
+    T1, T2, T3 = "EAD7AE", "D9C294", "C2A878"
+    out = [box([42, 2.4, 20], [0, 1.2, 0], T3, collide=True), box([40, 6.4, 13], [0, 5.6, -2], T1, collide=True), box([41, 0.8, 14], [0, 9.8, -2], T2, collide=True), box([40.4, 0.6, 13.4], [0, 9.1, -2], GOLD2), box([42, 0.5, 15], [0, 10.4, -2], T1)]
+    for y in (4.0, 6.0, 8.0):
+        out.append(box([40.4, 0.4, 13.4], [0, y, -2], T2))
+    out += [box([12, 0.48 * i, 1.3], [0, 0.24 * i, 10 + 1.3 * (5 - i) + 0.65], (T1, T2)[i % 2], collide=True) for i in range(1, 6)]
+    out += [box([7, 4.4, 0.5], [0, 4.6, 4.8], GOLD), box([4.6, 4.4, 0.5], [0, 4.6, 5.1], CYAN, neon=True)] + arc(3.3, (0, 6.8, 4.8), 0, 180, 9, [1.4, 1.2, 0.6], [GOLD, GOLD2]) + arc(2.3, (0, 6.8, 5.1), 0, 180, 7, [1.2, 1.0, 0.5], [CYAN], neon=True)
+    for x in (-5.6, 5.6, -10.5, 10.5, -15, 15, -19, 19):
+        out.append(box([1.2, 6.4, 1.2], [x, 5.6, 5.2], "5A3A22", "Wood", collide=True))
+    for x in (-15.5, 15.5):
+        out += [box([2.4, 3.2, 0.4], [x * 0.78, 5.8, 4.8], CYAN, neon=True), box([4.8, 0.6, 1.4], [x, 8.9, 5.2], WOOD, "Wood")]
     for s in (-1, 1):
-        out += [box([5, 12, 5], [11.5 * s, 8, 5.5], CREAM, collide=True), box([5.8, 1.2, 5.8], [11.5 * s, 14.4, 5.5], CREAM3), box([5.8, 1.2, 5.8], [11.5 * s, 2.6, 5.5], CREAM3), box([1.6, 3.4, 0.4], [11.5 * s, 8, 8.1], CYAN, neon=True),
-                box([1.4, 1.6, 1.4], [11.5 * s, 15.8, 5.5], LAMP, neon=True), box([1.8, 0.5, 1.8], [11.5 * s, 16.8, 5.5], GOLD2)]
-        out += turn(banner()[2:6] + emblem(4.4, 0.25), at=(7.1 * s, 4.2, 6.4))
-        out += [box([3, 7.6, 1.2], [4 * s, 5.8, 6.5], CREAM2), box([2.4, 2, 1.6], [3.2 * s, 10, 6.7], CREAM), box([7, 1, 0.6], [7.5 * s, 15, 6.4], WOOD, "Wood"), box([0.6, 2, 0.6], [4.5 * s, 14.6, 6.4], WOOD2, "Wood")]
-    for s in (-1, 1):
-        out += [box([1, 9.4, 0.8], [8.6 * s, 7, 6.5], WOOD2, "Wood"), box([1, 9.4, 0.8], [5.4 * s, 7, 6.5], WOOD2, "Wood"), box([6.4, 0.9, 1.2], [11.5 * s, 13.3, 7.7], WOOD, "Wood"), box([6.4, 0.9, 1.2], [11.5 * s, 4, 7.9], WOOD, "Wood"),
-                box([4.4, 1, 4.2], [4.7 * s, 13.6, 6.2], GOLD2, roll=-32.0 * s), box([5.6, 0.5, 14.6], [12.4 * s, 12, -1], WOOD, "Wood")]
-    out += [box([5.2, 8, 0.6], [0, 6, 6.4], GOLD), box([3.8, 7, 0.6], [0, 5.5, 6.7], CYAN, neon=True), box([6, 1.6, 2], [0, 11, 6.8], CREAM), box([2, 2, 2.2], [0, 12.6, 6.9], GOLD)]
-    for k, (w, y) in enumerate(((14, 14), (10, 15.4), (6, 16.8))):
-        out.append(box([w, 1.4, 3], [0, y, 6], (CREAM, CREAM2, CREAM)[k]))
-    out += turn(dome(7.2, 14.4, [CREAM, CREAM2], None), at=(0, 0, -2)) + [box([3, 4, 0.6], [0, 18, 4.9], GOLD), box([2, 3, 0.8], [0, 18, 5.1], CYAN, neon=True), box([0.7, 6, 0.7], [0, 24, -2], GOLD2), box([1.6, 1.6, 1.6], [0, 27.4, -2], GOLD, neon=True)]
-    for s in range(10):
-        t = math.radians(36 * s)
-        out.append(box([0.8, 0.7, 3.6], [5 * math.cos(t), 25, -2 - 5 * math.sin(t)], GOLD, yaw=36.0 * s))
+        out += [box([1.1, 1.5, 1.1], [6.7 * s, 5.2, 6.0], LAMP, neon=True), box([1.4, 0.35, 1.4], [6.7 * s, 6.1, 6.0], GOLD2), box([1.1, 1.5, 1.1], [19.5 * s, 11.2, 5.8], LAMP, neon=True), box([1.4, 0.35, 1.4], [19.5 * s, 12.1, 5.8], GOLD2)]
+        out += [box([3.2, 6, 0.3], [11.8 * s, 5.8, 5.0], BLUE), box([3.6, 0.4, 0.5], [11.8 * s, 8.9, 5.0], GOLD), box([0.9, 0.8, 0.35], [11.2 * s, 3.4, 5.0], BLUE2), box([0.9, 0.8, 0.35], [12.4 * s, 3.4, 5.0], BLUE2)]
+        out += turn(emblem(6.6, 0.0), at=(11.8 * s, 0, 5.3))
+    for x in (-19, -14.25, -9.5, 9.5, 14.25, 19):  # the pergola along the roofline
+        out += [box([0.6, 2.4, 0.6], [x, 11.9, 5.0], WOOD2, "Wood"), box([0.5, 0.4, 13.6], [x, 13.2, -1.6], WOOD, "Wood")]
+    out += [box([14, 0.5, 0.6], [14.4, 13.2, 5.0], WOOD, "Wood"), box([14, 0.5, 0.6], [-14.4, 13.2, 5.0], WOOD, "Wood")]
+    out += turn(dome(6.2, 10.7, [T1, T2], None), at=(0, 0, -2)) + [box([3.4, 3.4, 0.6], [0, 13.0, 3.6], GOLD), box([2.2, 2.2, 0.7], [0, 13.0, 3.8], CYAN, neon=True), box([0.6, 5.4, 0.6], [0, 19.2, -2], GOLD2), box([1.1, 1.1, 1.1], [0, 22.2, -2], GOLD, neon=True)]
+    for s in range(14):
+        t = math.radians(360 / 14 * s)
+        out.append(box([0.6, 0.5, 1.6], [3.4 * math.cos(t), 18.6, -2 - 3.4 * math.sin(t)], GOLD, yaw=360 / 14 * s))
     return out
 
 
 def habitat():
-    """A habitat dome: a stone footing, violet glass held by cream ribs and bands, small aliens glowing behind it, a wood door, hedges and crystals."""
-    out = [box([15, 1.4, 15], [0, 0.7, 0], CREAM3, collide=True), box([11, 1.4, 18], [0, 0.6, 0], CREAM2, collide=True), box([9.4, 5.4, 9.4], [0, 4, 0], "5668C8")]
-    rows = ((1.4, 4.2, 7.0, 6.6), (4.2, 6.6, 6.3, 5.2), (6.6, 8.2, 4.8, 3.2))
-    for y0, y1, ra, rb in rows:
+    """A habitat dome: a mossy rock base, a gold ring, a clean stepped hemisphere of cream-white stone ribs and bands holding blue glass that glows, a gold cap, a wood door in a gold arch, flower clusters at its foot."""
+    out = [box([22, 5, 22], [0, -1.1, 0], "8E889A", collide=True), box([18, 3.4, 24], [0, -0.3, 0], "A39DAE", collide=True), box([21, 0.5, 21], [0, 1.15, 0], "6FA03C"), box([16, 0.5, 23.2], [0, 1.15, 0], "8CB84A"), box([4, 3, 0.7], [-10.8, 0, 4], "5E9030"), box([3, 3.6, 0.7], [10.8, -0.4, -3], "5E9030"), box([0.7, 3, 4], [-4, -0.2, 11.8], "5E9030")]
+    rows = ((1.4, 4.8, 9.4, 9.0), (4.8, 8.0, 9.0, 7.2), (8.0, 10.8, 7.2, 4.8), (10.8, 13.0, 4.8, 2.0))
+    for ri, (y0, y1, ra, rb) in enumerate(rows):
         mid, h = (ra + rb) / 2, y1 - y0
+        w = 2 * mid * math.tan(math.pi / 8)
         for s in range(8):
             a = 45.0 * s
             t, c = math.radians(a), math.radians(a + 22.5)
-            w = 2 * mid * math.tan(math.pi / 8)
             if s != 6 or y0 > 5:
-                out.append(box([0.8, h, w], [mid * math.cos(t), (y0 + y1) / 2, -mid * math.sin(t)], (GLASS, "8F8CF0")[s % 2], yaw=a))
+                lit = (s + ri) % 3 == 0
+                out.append(box([0.8, h, w], [mid * math.cos(t), (y0 + y1) / 2, -mid * math.sin(t)], "6FE3F5" if lit else ("86B0F0", "7AA6EC")[s % 2], yaw=a, neon=lit))
             m = mid / math.cos(math.pi / 8)
-            out.append(box([1.2, h + 0.3, 0.9], [m * math.cos(c), (y0 + y1) / 2, -m * math.sin(c)], CREAM, yaw=a + 22.5))
+            out.append(box([1.3, h + 0.3, 1.0], [m * math.cos(c), (y0 + y1) / 2, -m * math.sin(c)], ST1, yaw=a + 22.5))
+        rb_ = rb * 1.03 / math.cos(math.pi / 8)
+        for s in range(8):
+            a = 45.0 * s
+            t = math.radians(a)
+            if not (s == 6 and y1 < 8):
+                out.append(box([1.0, 0.7, 2 * rb_ * math.tan(math.pi / 8) * 1.02], [rb_ * math.cos(t), y1, -rb_ * math.sin(t)], ST2, yaw=a))
     for s in range(8):
         a = 45.0 * s
         t = math.radians(a)
         if s != 6:
-            out.append(box([1.1, 0.9, 5.6], [6.7 * math.cos(t), 1.8, -6.7 * math.sin(t)], CREAM2, yaw=a))
-        out.append(box([0.9, 0.6, 4.9], [5.8 * math.cos(t), 4.3, -5.8 * math.sin(t)], CREAM, yaw=a))
-    for a, c in ((225, CYAN), (315, "B79CFF"), (180, CYAN), (0, "B79CFF")):  # a small alien behind the glass: body, head, two ears
-        t = math.radians(a)
-        for dy, w, h, off in ((2.5, 1.4, 1.3, 0), (3.4, 1.0, 0.7, 0)):
-            out.append(box([0.5, h, w], [7.1 * math.cos(t), dy, -7.1 * math.sin(t)], c, yaw=float(a), neon=True))
-    out += [box([6.4, 0.8, 6.4], [0, 8.4, 0], CREAM), box([4, 0.8, 4], [0, 9.1, 0], GOLD), box([1.6, 1, 1.6], [0, 9.9, 0], LAMP, neon=True)]
-    out += [box([3.6, 5.2, 2.4], [0, 3.9, 6.4], WOOD2, "Wood", collide=True), box([4.2, 0.7, 2.8], [0, 6.8, 6.4], CREAM2), box([2.6, 4.4, 0.4], [0, 3.6, 7.7], WOOD, "WoodPlanks"), box([1, 1, 0.3], [0, 4.8, 8], LAMP, neon=True)]
-    for x, z, c in ((-6.6, 5.8, VIOLET), (6.6, 5.6, CYAN), (-6.8, -5.4, PINK), (6.6, -5.6, VIOLET)):
-        out += [box([3.4, 1.4, 2.4], [x, 1.9, z], G2), box([1.8, 0.8, 1.6], [x + 0.6, 2.8, z], G3), box([0.6, 1.8, 0.6], [x - 0.6, 3.2, z], c, neon=True, roll=10.0)]
+            out.append(box([1.3, 0.9, 7.4], [9.5 * math.cos(t), 1.8, -9.5 * math.sin(t)], GOLD, yaw=a))
+    out += [box([4.4, 1.0, 4.4], [0, 13.5, 0], GOLD), box([2, 1.2, 2], [0, 14.5, 0], LAMP, neon=True), box([1, 1, 1], [0, 15.4, 0], GOLD2)]
+    out += [box([5.4, 5.6, 0.5], [0, 4.4, 9.3], GOLD), box([3.8, 4.6, 0.6], [0, 3.9, 9.5], WOOD2, "WoodPlanks"), box([0.8, 0.8, 0.3], [1.2, 4, 9.9], LAMP, neon=True), box([6.2, 2.4, 1.4], [0, 8.0, 8.4], ST2)]
+    out += arc(2.5, (0, 5.8, 9.5), 0, 180, 5, [1.1, 1.0, 0.7], [GOLD, GOLD2])
+    for x, z, c in ((-11.5, 9, VIOLET), (11.5, 7, PINK), (-11, -8, CYAN), (11, -9, "FFD84A"), (-6, 13, PINK), (6.5, 13, "C08BFF")):
+        out += [box([3.2, 1.3, 2.6], [x, 1.9, z], G2), box([1.8, 0.8, 1.6], [x + 0.5, 2.7, z], G3), box([0.9, 0.9, 0.9], [x - 0.9, 3.0, z], c, neon=True), box([0.7, 0.7, 0.7], [x + 0.8, 3.5, z + 0.3], "FFFFFF"), box([0.8, 0.8, 0.8], [x + 0.2, 3.1, z - 0.8], PINK2)]
+    return out
+
+
+def tilted_ring(r, tilt, yaw, centre, n, size, colour, **kw):
+    """A ring of cubes in a plane tipped by `tilt` degrees and turned by `yaw`: stepped like everything else."""
+    out = []
+    tl, yw = math.radians(tilt), math.radians(yaw)
+    for k in range(n):
+        t = 2 * math.pi * k / n
+        x, y, z = r * math.cos(t), r * math.sin(t) * math.cos(tl), r * math.sin(t) * math.sin(tl)
+        out.append(box([size] * 3, [centre[0] + x * math.cos(yw) + z * math.sin(yw), centre[1] + y, centre[2] - x * math.sin(yw) + z * math.cos(yw)], colour, **kw))
     return out
 
 
 def trophy():
-    """The trophy plaza's star: a stepped plinth, a gold star with a dark edge and two thin tilted rings that cross about it."""
-    out = [box([13, 0.8, 13], [0, 0.4, 0], CREAM2, collide=True), box([10, 1, 10], [0, 1.3, 0], "9A8FA6", collide=True), box([7, 1.2, 7], [0, 2.4, 0], CREAM3, collide=True), box([4.6, 1.6, 4.6], [0, 3.8, 0], "9A8FA6", collide=True),
-           box([1.8, 1.2, 0.4], [0, 3.8, 2.4], LAMP, neon=True), box([3.4, 0.7, 3.4], [0, 4.9, 0], GOLD2), box([0.9, 2.2, 0.9], [0, 6, 0], GOLD2)]
+    """The trophy plaza's star: three round stepped tiers of dark stone and wood with a glowing yellow band, a chunky gold star and three tilted gold orbit rings held tight about it."""
+    dk, dk2, wd = "6B5E57", "5A4C46", "8A5A32"
+    out = []
+    for w, y, h, c1, c2, col in ((12.4, 0.5, 1.0, dk, dk2, True), (10.4, 1.3, 0.5, wd, wd, False), (8.8, 2.0, 1.1, dk2, dk, True), (6.4, 3.7, 1.2, dk, dk2, True)):
+        out += [box([w, h, w], [0, y, 0], c1, "Wood" if c1 == wd else "SmoothPlastic", collide=col), box([w, h, w], [0, y, 0], c2, "Wood" if c2 == wd else "SmoothPlastic", yaw=45.0)]
+    out += [box([7.6, 0.45, 7.6], [0, 2.8, 0], LAMP, neon=True), box([7.6, 0.45, 7.6], [0, 2.8, 0], "FFC820", neon=True, yaw=45.0), box([3.2, 1.6, 3.2], [0, 4.9, 0], "FFC820", neon=True), box([2.4, 1.6, 2.4], [0, 6.2, 0], GOLD2)]
     star = (".....#.....", "....###....", "....###....", "###########", ".#########.", "...#####...", "..#######..", "..###.###..", ".##.....##.")
-    c = 1.0
-    for grow, z, cols in ((0.36, 1.2, ("B87412", "B87412")), (0.0, 1.9, ("FFC52E", "FFD34A"))):  # the wider dark layer is the star's outline
+    c = 0.62
+    for grow, z, cols in ((0.24, 0.9, ("B87412", "B87412")), (0.0, 1.6, ("FFC820", "FFD23A"))):
         for r, row in enumerate(star):
             for run in re.finditer("#+", row):
                 n = run.end() - run.start()
-                out.append(box([n * c + grow, c + grow, z], [(run.start() + n / 2 - 5.5) * c, 12 + (4 - r) * c, 0], cols[r % 2]))
-    # one clean ring that faces the plaza, one thin flat ring about the star's waist
-    out += arc(7.9, (0, 11.6, 0), 0, 360, 20, [2.7, 0.7, 0.8], ["C98A22", "B5761A"])
-    out += [box([0.5, 0.5, 3.0], [8.8 * math.cos(math.radians(18 * s)), 11.2, -8.8 * math.sin(math.radians(18 * s))], GOLD2, yaw=18.0 * s) for s in range(20)]
+                out.append(box([n * c + grow, c + grow, z], [(run.start() + n / 2 - 5.5) * c, 9.2 + (4 - r) * c, 0], cols[r % 2]))
+    out += tilted_ring(4.5, 62, 0, (0, 9.2, 0), 22, 0.75, "E0A020") + tilted_ring(4.9, 62, 120, (0, 9.2, 0), 22, 0.75, "FFC820") + tilted_ring(5.3, 62, 240, (0, 9.2, 0), 24, 0.75, "C98A22")
     return out
 
 
@@ -237,11 +272,12 @@ def upgrade_station():
 
 
 KINDS = {
-    "havenGrass": {"top": "HavenGrass", "side": "HavenGrassSide", "body": "EclipseStone", "color": "7FA240", "sideColor": "8C7F3B", "bodyColor": "B4A096", "material": "Grass", "spawn": False},
-    "havenGrassB": {"top": "HavenGrass", "side": "HavenGrassSide", "body": "EclipseStone", "color": "9DB44C", "sideColor": "8C7F3B", "bodyColor": "B4A096", "material": "Grass", "spawn": False},
-    "havenGrassC": {"top": "HavenGrass", "side": "HavenGrassSide", "body": "EclipseStone", "color": "628A36", "sideColor": "7A7234", "bodyColor": "B4A096", "material": "Grass", "spawn": False},
+    "havenGrass": {"top": "HavenGrass", "side": "HavenGrassSide", "body": "EclipseStone", "color": "A9C23A", "sideColor": "9A8A3A", "bodyColor": "B4A096", "material": "Grass", "spawn": False},
+    "havenGrassB": {"top": "HavenGrass", "side": "HavenGrassSide", "body": "EclipseStone", "color": "C6D84A", "sideColor": "9A8A3A", "bodyColor": "B4A096", "material": "Grass", "spawn": False},
+    "havenGrassC": {"top": "HavenGrass", "side": "HavenGrassSide", "body": "EclipseStone", "color": "8FB432", "sideColor": "8A7C34", "bodyColor": "B4A096", "material": "Grass", "spawn": False},
     "havenStone": {"top": "EmberStone", "side": "EclipseStone", "body": "EclipseStone", "color": "D8C3A0", "sideColor": "CDBFA6", "bodyColor": "B4A096", "material": "Limestone", "spawn": False},
     "havenPlaza": {"top": "EmberStone", "side": "EclipseStone", "body": "EclipseStone", "color": "CFAE94", "sideColor": "CDBFA6", "bodyColor": "B4A096", "material": "Limestone", "spawn": False},
+    "havenGold": {"top": "EmberStone", "side": "EclipseStone", "body": "EclipseStone", "color": "F2C14A", "sideColor": "CDBFA6", "bodyColor": "B4A096", "material": "Limestone", "spawn": False},
     "havenBed": {"top": "Sand", "side": "EclipseStone", "body": "EclipseStone", "color": "D9C8A0", "sideColor": "B9AFC4", "bodyColor": "B4A096", "material": "Sand", "spawn": False},
 }
 RECIPES = {
@@ -263,6 +299,7 @@ RECIPES = {
     "HavenFringe": {"boxes": fringe(PINK, VIOLET)},
     "HavenHedge": {"boxes": hedge()},
     "HavenBanner": {"boxes": banner()},
+    "HavenBannerTall": {"boxes": banner_tall()},
     "HavenKiosk": {"boxes": kiosk()},
     "HavenMailbox": {"boxes": mailbox()},
     "HavenBook": {"boxes": visitor_book()},

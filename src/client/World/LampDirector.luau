@@ -18,11 +18,13 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local LightingData = require(Shared:WaitForChild("data"):WaitForChild("Lighting"))
 local Place = require(Shared:WaitForChild("Place"))
+local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
 local State = require(script.Parent.Parent:WaitForChild("State"))
 
 local LampDirector = {}
 
 local Lamps = LightingData.Lamps
+local DUSK_DAY = (Worlds[Place.WorldId()].dayClock or Config.DayClockTime) >= Config.DuskLampClock -- a dusk-day world keeps its lamps lit
 local NIGHT_BRIGHTNESS = Lamps.NightBrightnessByWorld[Place.WorldId()] or Lamps.NightBrightnessScale
 local OFF_BELOW = 0.02 -- a faded level under this turns the light off outright
 
@@ -49,7 +51,7 @@ local function limit(): number
 end
 
 local function isNight(): boolean
-	return State.GetClock().isNight or LightingData.BiomeAlways[State.GetBiome()] == "Night"
+	return DUSK_DAY or State.GetClock().isNight or LightingData.BiomeAlways[State.GetBiome()] == "Night"
 end
 
 -- Where a light stands in the world (its Attachment's point, or its part's).

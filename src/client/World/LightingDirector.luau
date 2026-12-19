@@ -28,6 +28,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local LightingData = require(Shared:WaitForChild("data"):WaitForChild("Lighting"))
 local Place = require(Shared:WaitForChild("Place"))
+local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
 local State = require(script.Parent.Parent:WaitForChild("State"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 
@@ -346,7 +347,7 @@ local function applyClock(instant: boolean)
 	else
 		return -- not ours to move: the server's clock and its own tween
 	end
-	local target = goal or (if State.GetClock().isNight then Config.NightClockTime else Config.DayClockTime)
+	local target = goal or (if State.GetClock().isNight then Config.NightClockTime else Worlds[Place.WorldId()].dayClock or Config.DayClockTime)
 	if math.abs(Lighting.ClockTime - target) < 0.01 then
 		return
 	end

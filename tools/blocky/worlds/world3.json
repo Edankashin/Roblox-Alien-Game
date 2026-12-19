@@ -7,15 +7,252 @@
   "chunk": 50,
   "edgeIgnore": 6,
   "pilot": true,
-  "shrine": [0, 56],
-  "landmarks": [["DataSpire", 0, 72], ["HoverStopSouth", 0, -75.25], ["HoverStopWest", -75.25, -50], ["HoverStopNorth", 40, 75.25], ["HoverStopEast", 85.25, -22], ["ServerFarm", -66, 0], ["UndercityLift", 24, -50], ["HoverboardQuestStep", 78.42, 36.31]],
-  "keepClear": [[0, 72, 12]],
-  "base": {"kind": "street"},
-  "ring": {"pts": [[-80, -80], [90, -80], [90, 80], [-80, 80], [-80, -80]], "height": 12, "stops": [["HoverStop", 0, -75.25, "South"], ["HoverStop", -75.25, -50, "West"], ["HoverStop", 40, 75.25, "North"], ["HoverStop", 85.25, -22, "East"]]},
-  "undercity": {"x": 24, "z": -44, "r": 14, "floor": -8, "lift": [24, -50], "ramps": [[-12, -44], [60, -44]]},
-  "shortcuts": [{"id": "CoolantBridge", "node": [-20, -14], "kind": "bridge", "prop": "PowerBridge", "state": "closed", "x": -58, "z": -35, "y": 0.0, "yaw": 90, "span": 12, "toY": 0}, {"id": "FarmLift", "node": [-40, 14], "kind": "lift", "prop": "LiftPad", "state": "closed", "x": -68, "z": -42, "y": 0.0, "yaw": 0, "span": 0, "toY": 12}, {"id": "SkyBridge", "node": [46, 20], "kind": "bridge", "prop": "PowerBridge", "state": "closed", "x": 66, "z": 52, "y": 6.0, "yaw": 0, "span": 12, "toY": 6}, {"id": "SpireLift", "node": [14, 70], "kind": "lift", "prop": "LiftPad", "state": "closed", "x": 31, "z": 75.25, "y": 0.0, "yaw": 0, "span": 0, "toY": 12}],
-  "questSteps": [{"id": "HoverboardQuestStep", "route": "Rooftops"}],
-  "parkour": [{"id": "Rooftops", "steps": [["RooftopLedge", 46.0, -12.0], ["CityBlock", 55.67, -12.0], ["CityBlock", 67.05, -12.0], ["CityBlock", 78.42, -12.0], ["CityBlock", 78.42, -0.77], ["CityBlock", 78.42, 11.31], ["CityBlock", 78.42, 22.96], ["CityBlock", 78.42, 36.31]]}],
+  "shrine": [
+    0,
+    56
+  ],
+  "landmarks": [
+    [
+      "DataSpire",
+      0,
+      72
+    ],
+    [
+      "HoverStopSouth",
+      0,
+      -75.25
+    ],
+    [
+      "HoverStopWest",
+      -75.25,
+      -50
+    ],
+    [
+      "HoverStopNorth",
+      40,
+      75.25
+    ],
+    [
+      "HoverStopEast",
+      85.25,
+      -22
+    ],
+    [
+      "ServerFarm",
+      -66,
+      0
+    ],
+    [
+      "UndercityLift",
+      24,
+      -50
+    ],
+    [
+      "HoverboardQuestStep",
+      78.42,
+      36.31
+    ]
+  ],
+  "keepClear": [
+    [
+      0,
+      72,
+      12
+    ]
+  ],
+  "base": {
+    "kind": "street"
+  },
+  "ring": {
+    "pts": [
+      [
+        -80,
+        -80
+      ],
+      [
+        90,
+        -80
+      ],
+      [
+        90,
+        80
+      ],
+      [
+        -80,
+        80
+      ],
+      [
+        -80,
+        -80
+      ]
+    ],
+    "height": 12,
+    "stops": [
+      [
+        "HoverStop",
+        0,
+        -75.25,
+        "South"
+      ],
+      [
+        "HoverStop",
+        -75.25,
+        -50,
+        "West"
+      ],
+      [
+        "HoverStop",
+        40,
+        75.25,
+        "North"
+      ],
+      [
+        "HoverStop",
+        85.25,
+        -22,
+        "East"
+      ]
+    ]
+  },
+  "undercity": {
+    "x": 24,
+    "z": -44,
+    "r": 14,
+    "floor": -8,
+    "lift": [
+      24,
+      -50
+    ],
+    "ramps": [
+      [
+        -12,
+        -44
+      ],
+      [
+        60,
+        -44
+      ]
+    ]
+  },
+  "shortcuts": [
+    {
+      "id": "CoolantBridge",
+      "node": [
+        -20,
+        -14
+      ],
+      "kind": "bridge",
+      "prop": "PowerBridge",
+      "state": "closed",
+      "x": -58,
+      "z": -35,
+      "y": 0.0,
+      "yaw": 90,
+      "span": 12,
+      "toY": 0
+    },
+    {
+      "id": "FarmLift",
+      "node": [
+        -40,
+        14
+      ],
+      "kind": "lift",
+      "prop": "LiftPad",
+      "state": "closed",
+      "x": -68,
+      "z": -42,
+      "y": 0.0,
+      "yaw": 0,
+      "span": 0,
+      "toY": 12
+    },
+    {
+      "id": "SkyBridge",
+      "node": [
+        46,
+        20
+      ],
+      "kind": "bridge",
+      "prop": "PowerBridge",
+      "state": "closed",
+      "x": 66,
+      "z": 52,
+      "y": 6.0,
+      "yaw": 0,
+      "span": 12,
+      "toY": 6
+    },
+    {
+      "id": "SpireLift",
+      "node": [
+        14,
+        70
+      ],
+      "kind": "lift",
+      "prop": "LiftPad",
+      "state": "closed",
+      "x": 31,
+      "z": 75.25,
+      "y": 0.0,
+      "yaw": 0,
+      "span": 0,
+      "toY": 12
+    }
+  ],
+  "questSteps": [
+    {
+      "id": "HoverboardQuestStep",
+      "route": "Rooftops"
+    }
+  ],
+  "parkour": [
+    {
+      "id": "Rooftops",
+      "steps": [
+        [
+          "RooftopLedge",
+          46.0,
+          -12.0
+        ],
+        [
+          "CityBlock",
+          55.67,
+          -12.0
+        ],
+        [
+          "CityBlock",
+          67.05,
+          -12.0
+        ],
+        [
+          "CityBlock",
+          78.42,
+          -12.0
+        ],
+        [
+          "CityBlock",
+          78.42,
+          -0.77
+        ],
+        [
+          "CityBlock",
+          78.42,
+          11.31
+        ],
+        [
+          "CityBlock",
+          78.42,
+          22.96
+        ],
+        [
+          "CityBlock",
+          78.42,
+          36.31
+        ]
+      ]
+    }
+  ],
   "features": [
     {"type": "base", "height": 0.0, "amp": 0.0, "scale": 60, "octaves": 1},
     {"type": "edge", "width": 14, "height": 12, "kind": "cityCliff", "kindFrom": 0.25, "terrace": 3, "lump": 16},
@@ -67,17 +304,17 @@
     {"type": "path", "pts": [[-16, 16], [-40, 34], [-65, 44], [-65, 70]], "width": 3, "kind": "cityPlaza"},
     {"type": "path", "pts": [[24, 0], [62, 0], [85.25, -2]], "width": 6, "slope": 0.5, "kind": "cityPlaza"},
     {"type": "path", "pts": [[0, -26], [0, -50], [-4, -72]], "width": 6, "slope": 0.5, "cut": 0.0, "kind": "cityPlaza"},
-    {"type": "prop", "items": [["ServerTower", -84, -18, 0], ["ServerTower", -72, -18, 0], ["ServerTower", -60, -18, 0], ["ServerTower", -48, -18, 0], ["ServerTower", -84, -8, 0], ["ServerTower", -72, -8, 0], ["ServerTower", -60, -8, 0], ["ServerTower", -48, -8, 0], ["ServerTower", -84, 8, 0], ["ServerTower", -72, 8, 0], ["ServerTower", -60, 8, 0], ["ServerTower", -48, 8, 0], ["ServerTower", -84, 18, 0], ["ServerTower", -72, 18, 0], ["ServerTower", -60, 18, 0], ["ServerTower", -48, 18, 0]]},
+    {"type": "prop", "items": [["ServerTower", -72, -18, 0], ["ServerTower", -60, -18, 0], ["ServerTower", -48, -18, 0], ["ServerTower", -72, -8, 0], ["ServerTower", -60, -8, 0], ["ServerTower", -48, -8, 0], ["ServerTower", -72, 8, 0], ["ServerTower", -60, 8, 0], ["ServerTower", -48, 8, 0], ["ServerTower", -72, 18, 0], ["ServerTower", -60, 18, 0], ["ServerTower", -48, 18, 0]]},
     {"type": "prop", "items": [["CityBlock", -86, 44, 0, 1.0], ["CityBlock", -72, 44, 0, 1.2], ["CityBlock", -58, 44, 0, 0.8], ["CityBlock", -86, 57, 0, 0.9], ["CityBlock", -72, 57, 0, 1.1], ["CityBlock", -58, 57, 0, 1.0], ["CityBlock", -86, 70, 0, 1.2], ["CityBlock", -72, 70, 0, 0.8], ["CityBlock", -58, 70, 0, 1.0]]},
-    {"type": "prop", "lift": 7.2, "items": [["CityBlock", -72, 44, 0, 0.7]]},
-    {"type": "prop", "lift": 6.6, "items": [["CityBlock", -72, 57, 0, 0.7]]},
-    {"type": "prop", "lift": 6.0, "items": [["CityBlock", -58, 57, 0, 0.7]]},
-    {"type": "prop", "lift": 6.0, "items": [["CityBlock", -58, 70, 0, 0.7]]},
+    {"type": "prop", "lift": 7.2, "items": []},
+    {"type": "prop", "lift": 6.6, "items": []},
+    {"type": "prop", "lift": 6.0, "items": []},
+    {"type": "prop", "lift": 6.0, "items": []},
     {"type": "prop", "items": [["RooftopLedge", 46.0, -12.0, 0, 1.0], ["CityBlock", 55.67, -12.0, 0, 0.6], ["CityBlock", 67.05, -12.0, 0, 0.9], ["CityBlock", 78.42, -12.0, 0, 0.6], ["CityBlock", 78.42, -0.77, 0, 1.1], ["CityBlock", 78.42, 11.31, 0, 0.8], ["CityBlock", 78.42, 22.96, 0, 1.0], ["CityBlock", 78.42, 36.31, 0, 1.2]]},
     {"type": "along", "pts": [[-80, -80], [90, -80], [90, 80], [-80, 80], [-80, -80]], "every": 10, "start": 5, "offset": 0, "parallel": true, "onPath": true, "onSolid": 12, "names": ["HoverRail"]},
     {"type": "along", "pts": [[-80, -80], [90, -80], [90, 80], [-80, 80], [-80, -80]], "every": 20, "start": 0, "offset": 0, "onPath": true, "onSolid": 0, "names": ["HoverPylon"]},
     {"type": "prop", "items": [["HoverStop", 0, -75.25, 0], ["HoverStop", -75.25, -50, 90], ["HoverStop", 40, 75.25, 180], ["HoverStop", 85.25, -22, 270]]},
-    {"type": "prop", "items": [["GardenPod", -24.5, 16, 0], ["GardenPod", 24.5, 16, 0], ["GardenPod", -20, -18, 0], ["GardenPod", -14, 66, 0], ["GardenPod", 14, 62, 0], ["GardenPod", 50, 30, 0], ["GardenPod", 86, 26, 90]]},
+    {"type": "prop", "items": [["GardenPod", -24.5, 16, 0], ["GardenPod", 24.5, 16, 0], ["GardenPod", -20, -18, 0], ["GardenPod", -14, 66, 0], ["GardenPod", 14, 62, 0]]},
     {"type": "scatter", "names": ["HoloPlant"], "count": 3, "spacing": 6, "shape": {"type": "circle", "x": 0, "z": 10, "r": 22}, "on": ["cityPlaza", "rooftop"], "slope": 1, "seed": 61, "minFromAll": 5, "avoid": [[0, -20, 16]]},
     {"type": "scatter", "names": ["HoloPlant"], "count": 2, "spacing": 5, "shape": {"type": "circle", "x": 52, "z": 28, "r": 14}, "on": ["rooftop"], "slope": 1, "seed": 62, "minFromAll": 5, "avoid": [[0, -20, 16]]},
     {"type": "scatter", "names": ["HoloPlant"], "count": 2, "spacing": 5, "shape": {"type": "circle", "x": 0, "z": 70, "r": 16}, "on": ["cityPlaza", "rooftop"], "slope": 1, "seed": 63, "minFromAll": 5, "avoid": [[0, -20, 16]]},
@@ -89,15 +326,15 @@
     {"type": "prop", "onSolid": 0, "items": [["LiftPad", 24, -50, 0]]},
     {"type": "along", "pts": [[12, -44], [36, -44]], "every": 7, "start": 3, "offset": 2.5, "side": 1, "parallel": true, "onPath": true, "names": ["NeonConduit"]},
     {"type": "along", "pts": [[12, -44], [36, -44]], "every": 7, "start": 3, "offset": 2.5, "side": -1, "parallel": true, "onPath": true, "names": ["NeonConduit"]},
-    {"type": "prop", "items": [["DataSpire", 0, 72, 0]]},
+    {"type": "prop", "items": [["SpireTwin", 0, 97, 0, 1.0]]},
     {"type": "solid", "kind": "tower0", "boxes": [{"x0": -97, "z0": -83, "x1": -91, "z1": -77, "y0": -3, "y1": 34, "onGround": true, "kind": "tower0", "walk": false}, {"x0": -98, "z0": -56, "x1": -90, "z1": -48, "y0": -3, "y1": 48, "onGround": true, "kind": "tower1", "walk": false}, {"x0": -96, "z0": -28, "x1": -92, "z1": -24, "y0": -3, "y1": 24, "onGround": true, "kind": "tower2", "walk": false}, {"x0": -99, "z0": -5, "x1": -89, "z1": 5, "y0": -3, "y1": 62, "onGround": true, "kind": "tower3", "walk": false}, {"x0": -97, "z0": 25, "x1": -91, "z1": 31, "y0": -3, "y1": 40, "onGround": true, "kind": "tower0", "walk": false}, {"x0": -98, "z0": 56, "x1": -90, "z1": 64, "y0": -3, "y1": 52, "onGround": true, "kind": "tower1", "walk": false}, {"x0": -53, "z0": -97, "x1": -47, "z1": -91, "y0": -3, "y1": 30, "onGround": true, "kind": "tower2", "walk": false}, {"x0": -24, "z0": -98, "x1": -16, "z1": -90, "y0": -3, "y1": 44, "onGround": true, "kind": "tower3", "walk": false}, {"x0": 20, "z0": -96, "x1": 24, "z1": -92, "y0": -3, "y1": 26, "onGround": true, "kind": "tower0", "walk": false}, {"x0": 92, "z0": -63, "x1": 98, "z1": -57, "y0": -3, "y1": 36, "onGround": true, "kind": "tower1", "walk": false}, {"x0": 92, "z0": 11, "x1": 98, "z1": 17, "y0": -3, "y1": 46, "onGround": true, "kind": "tower2", "walk": false}, {"x0": 93, "z0": 50, "x1": 97, "z1": 54, "y0": -3, "y1": 28, "onGround": true, "kind": "tower3", "walk": false}, {"x0": -63, "z0": 91, "x1": -57, "z1": 97, "y0": -3, "y1": 32, "onGround": true, "kind": "tower0", "walk": false}, {"x0": 66, "z0": 90, "x1": 74, "z1": 98, "y0": -3, "y1": 42, "onGround": true, "kind": "tower1", "walk": false}, {"x0": -32, "z0": 72, "x1": -24, "z1": 80, "y0": -3, "y1": 60, "onGround": true, "kind": "tower2", "walk": false}, {"x0": 23, "z0": 85, "x1": 33, "z1": 95, "y0": -3, "y1": 70, "onGround": true, "kind": "tower3", "walk": false}, {"x0": -17, "z0": 89, "x1": -11, "z1": 95, "y0": -3, "y1": 56, "onGround": true, "kind": "tower0", "walk": false}, {"x0": 7, "z0": 91, "x1": 13, "z1": 97, "y0": -3, "y1": 64, "onGround": true, "kind": "tower1", "walk": false}]},
     {"type": "prop", "items": [["TowerSkin3c34", -94, -80, 0, 1.0], ["TowerSkin4c48", -94, -52, 0, 1.0], ["TowerSkin2c24", -94, -26, 0, 1.0], ["TowerSkin5c62", -94, 0, 0, 1.0], ["TowerSkin3c40", -94, 28, 0, 1.0], ["TowerSkin4c52", -94, 60, 0, 1.0], ["TowerSkin3c30", -50, -94, 0, 1.0], ["TowerSkin4c44", -20, -94, 0, 1.0], ["TowerSkin2c26", 22, -94, 0, 1.0], ["TowerSkin3c36", 95, -60, 0, 1.0], ["TowerSkin3c46", 95, 14, 0, 1.0], ["TowerSkin2c28", 95, 52, 0, 1.0], ["TowerSkin3c32", -60, 94, 0, 1.0], ["TowerSkin4c42", 70, 94, 0, 1.0], ["TowerSkin4c60", -28, 76, 0, 1.0], ["TowerSkin5c70", 28, 90, 0, 1.0], ["TowerSkin3c56", -14, 92, 0, 1.0], ["TowerSkin3c64", 10, 94, 0, 1.0]]},
     {"type": "spot", "id": "Undercity", "x": 24, "z": -44, "r": 6, "luck": 2.5},
     {"type": "spot", "id": "ServerFarm", "x": -66, "z": 0, "r": 5, "luck": 2.5},
     {"type": "spot", "id": "DataSpire", "x": 0, "z": 56, "r": 5, "luck": 2},
     {"type": "spot", "id": "RooftopLookout", "x": 78.42, "z": 36.31, "r": 3, "luck": 3, "jump": true},
-    {"type": "prop", "items": [["PlanterLong", -22, -18, 50, 1], ["PlanterLong", 22, -19, 310, 1], ["Planter", 26, 12, 20, 1], ["Planter", -27, 10, 0, 1], ["PlanterLong", 20, 21, 45, 1], ["PlanterLong", -21, 21, 315, 1], ["CrystalRock", 28, 18, 0, 1.3], ["CrystalRock", -29, 16, 40, 1.3], ["CrystalRock", 24, -25, 80, 1.2], ["HoloFountain", -30, -14, 0, 0.8], ["StreetLamp", 27, -12, 0, 1], ["StreetLamp", -27, -8, 0, 1], ["StreetLamp", 18, 26, 0, 1], ["CityBannerCyan", 30, -26, 0, 1], ["CityBanner", -20, -30, 0, 1], ["CityBench", 17, -29, 0, 1], ["CityBench", 24, 6, 90, 1]]},
-    {"type": "prop", "items": [["SpireTwin", 0, -92, 0, 1.0], ["Billboard", -15, -51, 0, 1.1], ["ShopPink", -15, -41, 0, 1.0], ["ShopTeal", -28, -41, 0, 1.0], ["ShopGold", 16, -66, 270, 1.0], ["HoloFountain", 9.5, -37.5, 0, 0.85], ["StreetLamp", 5.0, -34, 0, 1.0], ["StreetLamp", 5.0, -48, 0, 1.0], ["StreetLamp", 6.5, -58, 0, 1.0], ["StreetLamp", 6.5, -68, 0, 1.0], ["StreetLamp", -7, -57, 0, 1], ["StreetLamp", -16.5, -57, 0, 1], ["CityBanner", -7.5, -65, 0, 1.0], ["CityBanner", 6.5, -66, 0, 1.0], ["CityBannerCyan", 8.5, -54, 0, 1.0], ["PlanterLong", -17, -68, 0, 1.0], ["PlanterLong", -26, -68, 0, 1.0], ["GardenPod", 16, -62, 0, 1.0], ["CrystalRock", 36, -68, 20, 1.2], ["CrystalRock", 9, -72, 0, 1.0], ["CityBench", -12, -33, 0, 1.0], ["PlanterLong", -8.2, -36, 90, 1], ["PlanterLong", -32.5, -37, 90, 1], ["PlanterLong", 30, -6, 90, 1], ["TenementC", -36, -90, 0, 1], ["TenementA", 40, -90, 0, 1], ["TenementB", 62, -91, 0, 1], ["TenementB", 82, 60, 0, 1], ["SatDish", -41, -88, 0, 1.0], ["PipeStack", 70, -86, 90, 1.0], ["StreetLamp", 10.5, 18.2, 0, 1.0], ["StreetLamp", -10.5, 18.2, 0, 1.0], ["Planter", 19.5, -11.2, 300, 1.0], ["CityBanner", -13.6, -9, 0, 1], ["CityBanner", 13.6, -9, 0, 1], ["StreetLamp", -6.5, 46, 0, 1], ["StreetLamp", 6.5, 46, 0, 1], ["CityBanner", -7, 40, 0, 1], ["CityBanner", 7, 40, 0, 1], ["CityBanner", -7, 50, 0, 1], ["PlanterLong", -11, 44, 0, 1], ["PlanterLong", 11, 44, 0, 1], ["CrystalRock", -14, 54, 10, 1.2], ["SatDish", 52, 88, 0, 1], ["Billboard", 56, 56, 180, 1.0], ["Billboard", 64, -27, 0, 0.9], ["CityBanner", 36, 14, 0, 1], ["CityBanner", 36, 30, 0, 1], ["CityBanner", 50, -22, 0, 1], ["CityBanner", 64, 24, 90, 1], ["CityBanner", 70, 42, 180, 1], ["SatDish", 38, 40, 0, 1], ["SatDish", -28, -54, 0, 1.5], ["PlanterLong", 56, 40, 0, 1], ["CityBench", 62, 8, 0, 1], ["StreetLamp", 44, 8, 0, 1], ["PipeStack", -42, -13, 0, 1], ["PipeStack", -90, -13, 90, 1], ["PipeStack", -90, 13, 90, 1], ["PipeStack", -54, -26, 0, 1], ["SatDish", -54, 26, 0, 1.2], ["SatDish", -92, -2, 0, 1.0], ["CityBanner", -66, -26, 0, 1], ["CityBanner", -50, 50, 0, 1], ["CityBanner", -92, 40, 90, 1], ["PlanterLong", -64, 36, 0, 1], ["CrystalRock", 20, 28, 0, 1], ["CrystalRock", -30, 60, 0, 1], ["StreetLamp", 20, 62, 0, 1], ["CrystalRock", 72, -58, 0, 1.3], ["PlanterLong", 66, -64, 0, 1], ["CityBanner", 56, -62, 0, 1], ["StreetLamp", 76, -60, 0, 1], ["CableGarland", -14, -53, 0, 1], ["CableGarland", 0, 43, 0, 1], ["CableGarland", 0, 57, 0, 1], ["CableGarlandShort", 62, 14, 0, 1], ["CableGarland", -66, 22, 0, 1], ["CoreBeam", -66, 0, 0, 1], ["MagentaFall", 44, -55, 0, 1], ["StreetLamp", 60, -40, 0, 1], ["StreetLamp", 60, -48, 0, 1]]},
+    {"type": "prop", "items": [["PlanterLong", -22, -18, 50, 1], ["PlanterLong", 22, -19, 310, 1], ["Planter", 26, 12, 20, 1], ["Planter", -27, 10, 0, 1], ["CrystalRock", 28, 18, 0, 1.3], ["CrystalRock", -29, 16, 40, 1.3], ["CrystalRock", 24, -25, 80, 1.2], ["HoloFountain", -38, -19, 0, 1.3], ["StreetLamp", 27, -12, 0, 1], ["StreetLamp", -34, -6, 0, 1], ["StreetLamp", 18, 26, 0, 1], ["CityBannerCyan", 30, -26, 0, 1], ["CityBanner", -20, -30, 0, 1], ["CityBench", 17, -29, 0, 1], ["CityBench", 24, 6, 90, 1]]},
+    {"type": "prop", "items": [["DataSpire", 0, -92, 0], ["Billboard", -38, -52, 0, 0.85], ["ShopPink", -15, -41, 0, 1.0], ["ShopTeal", -28, -41, 0, 1.0], ["ShopGold", 16, -66, 270, 1.0], ["HoloFountain", 9.5, -37.5, 0, 1.4], ["StreetLamp", 5.0, -34, 0, 1.0], ["StreetLamp", 5.0, -48, 0, 1.0], ["StreetLamp", 6.5, -58, 0, 1.0], ["StreetLamp", 6.5, -68, 0, 1.0], ["StreetLamp", -7, -57, 0, 1], ["StreetLamp", -16.5, -57, 0, 1], ["CityBanner", -7.5, -65, 0, 1.0], ["CityBanner", 6.5, -66, 0, 1.0], ["CityBannerCyan", 8.5, -54, 0, 1.0], ["PlanterLong", -17, -68, 0, 1.0], ["PlanterLong", -26, -68, 0, 1.0], ["GardenPod", 16, -62, 0, 1.0], ["CrystalRock", 36, -68, 20, 1.2], ["CrystalRock", 9, -72, 0, 1.0], ["CityBench", -12, -33, 0, 1.0], ["PlanterLong", -8.2, -36, 90, 1], ["PlanterLong", -32.5, -37, 90, 1], ["PlanterLong", 30, -6, 90, 1], ["TenementC", -36, -90, 0, 1], ["TenementA", 40, -90, 0, 1], ["TenementB", 62, -91, 0, 1], ["SatDish", -41, -88, 0, 1.0], ["PipeStack", 70, -86, 90, 1.0], ["StreetLamp", 10.5, 23, 0, 1.0], ["StreetLamp", -10.5, 18.2, 0, 1.0], ["Planter", 19.5, -11.2, 300, 1.0], ["CityBanner", -13.6, -9, 0, 1], ["CityBanner", 13.6, -9, 0, 1], ["StreetLamp", -6.5, 46, 0, 1], ["StreetLamp", 6.5, 46, 0, 1], ["CityBanner", -7, 40, 0, 1], ["CityBanner", 7, 40, 0, 1], ["CityBanner", -7, 50, 0, 1], ["PlanterLong", -11, 44, 0, 1], ["PlanterLong", 11, 44, 0, 1], ["CrystalRock", -14, 54, 10, 1.2], ["Billboard", 56, 56, 180, 1.0], ["Billboard", 64, -27, 0, 0.9], ["CityBanner", 36, 14, 0, 1], ["CityBanner", 36, 30, 0, 1], ["CityBanner", 50, -22, 0, 1], ["CityBanner", 64, 24, 90, 1], ["CityBanner", 70, 42, 180, 1], ["SatDish", 38, 40, 0, 1], ["SatDish", -28, -54, 0, 1.5], ["PlanterLong", 56, 40, 0, 1], ["CityBench", 62, 8, 0, 1], ["StreetLamp", 44, 8, 0, 1], ["PipeStack", -42, -13, 0, 1], ["PipeStack", -54, -26, 0, 1], ["SatDish", -54, 26, 0, 1.2], ["CityBanner", -66, -26, 0, 1], ["CityBanner", -50, 50, 0, 1], ["CityBanner", -92, 40, 90, 1], ["PlanterLong", -64, 36, 0, 1], ["CrystalRock", 20, 28, 0, 1], ["CrystalRock", -30, 60, 0, 1], ["StreetLamp", 20, 62, 0, 1], ["CrystalRock", 72, -58, 0, 1.3], ["PlanterLong", 66, -64, 0, 1], ["CityBanner", 56, -62, 0, 1], ["StreetLamp", 76, -60, 0, 1], ["CableGarland", -14, -53, 0, 1], ["CableGarland", 0, 43, 0, 1], ["CableGarland", 0, 57, 0, 1], ["CableGarlandShort", 62, 14, 0, 1], ["CableGarland", -66, 22, 0, 1], ["CoreBeam", -66, 0, 0, 1], ["MagentaFall", 44, -55, 0, 1], ["StreetLamp", 60, -40, 0, 1], ["StreetLamp", 60, -48, 0, 1]]},
     {"type": "prop", "onSolid": 56, "items": [["HoloWhale", -30, -62, 0, 1.0]]},
     {"type": "prop", "onSolid": 9, "items": [["HoverCar", 32, -18, 20, 1.0], ["HoverCar", -34, -30, 200, 1.0], ["HoverCar", -12, 36, 90, 1.0], ["HoverCar", 46, 62, 0, 1.0], ["HoverCar", -50, 20, 270, 1.0]]},
     {"type": "prop", "onSolid": 11, "items": [["HoverCar", 8, -60, 180, 1.0], ["HoverCar", -20, -72, 0, 1.0]]},

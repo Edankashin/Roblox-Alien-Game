@@ -2,6 +2,8 @@
 
 blender -b --factory-startup -P tools/blocky/world_shot.py -- --world 1 --out DIR [--shots camp,overview] [--px 960] [--samples 16]
     [--pieces all|A,B]   the world's own set pieces (worlds/pieces/w<N>.py) on a lawn instead of the world
+    [--yaw D]            with --pieces: turn each piece D degrees, to match the angle of its board crop
+    [--worldlight]       with --pieces: keep the world's own sky and sun (default: neutral light, so colours read true)
 
 The ground, water, solids and props come from world_gen.generate (the same code that writes data/WorldGen<N>), with the real tile
 pictures and the real prop models (assets/models/props) where they exist; what the server builds beside them (ship pad, stations,
@@ -210,7 +212,13 @@ def main():
 
 
 def pieces():
-    """--pieces all | A,B: the world's own set pieces on a lawn, biggest at the back, for judging beside the board"""
+    """--pieces all | A,B: the world's own set pieces on a lawn, biggest at the back, for judging beside the board. Lit by a neutral
+    sky and a white sun (2026-12-19): under a world's own sky (Emberfall's magenta) blue-grey stone rendered plum and the colour
+    checkers marked recipes down for a colour they did not have; --worldlight keeps the world's sky and sun."""
+    if not flag("--worldlight", None) and "--worldlight" not in ARGS:
+        CONF["sky"] = {"color": "B4BCC8", "strength": 1.0}
+        CONF["sun"] = {**CONF.get("sun", {}), "color": "FFFFFF", "energy": 3.2}
+        CONF["lawn"] = "8E9298"  # a neutral grey ground, so no green cast
     kit, s = wg.load_kit(), Soup()
     names = kit["groups"][wg.PIECE_GROUPS[W]] if flag("--pieces") == "all" else flag("--pieces").split(",")
     span = lambda n: max(max(abs(b["at"][0]) + b["size"][0] / 2, abs(b["at"][2]) + b["size"][2] / 2) for b in kit["recipes"][n]["boxes"])
@@ -222,9 +230,20 @@ def pieces():
         r = span(n) + 1
         if x + 2 * r > wide:
             x, z, deep = 0.0, z + deep, 0.0
-        place(s, {"recipes": {n: kit["recipes"][n]}}, n, x + r - wide / 2, 0, z + r, 0, 1)
+        place(s, {"recipes": {n: kit["recipes"][n]}}, n, x + r - wide / 2, 0, z + r, float(flag("--yaw") or 0), 1)  # --yaw D turns each piece to its board angle
         x, deep, far = x + 2 * r, max(deep, 2 * r), max(far, z + 2 * r)
     s.box((0, -0.5, far / 2), (wide + 60, 1, far + 60), lin(CONF.get("lawn", "5DBE45")))
+    if len(names) == 1:  # one piece: it stands at the left of the row, so frame it, from about its own height
+        r = span(names[0]) + 1
+        cx = r - wide / 2
+        # a player for scale (a Roblox avatar is about 5 studs tall), at the piece's front right: checkers judged size without one and
+        # contradicted each other round to round
+        s.box((cx + r * 0.75, 2.5, r + r * 0.75), (2, 5, 1), lin("E0C080"))
+        s.box((cx + r * 0.75, 5.6, r + r * 0.75), (1.4, 1.2, 1.2), lin("F2D6B0"))
+        top = max(b["at"][1] + b["size"][1] / 2 for b in kit["recipes"][names[0]]["boxes"])
+        d = max(2 * r, top * 1.35) * 1.9  # tall pieces (a trophy, a spire) were cropped at the top
+        render(s, {"pieces": {"eye": [cx, top * 0.6 + d * 0.35, r + d], "at": [cx, top * 0.45, r], "fov": 45}})
+        return
     d = max(wide, far) * 0.9
     render(s, {"pieces": {"eye": [wide * 0.12, d * 0.62, far + d * 0.62], "at": [0, 3, far * 0.5], "fov": 45}})
 

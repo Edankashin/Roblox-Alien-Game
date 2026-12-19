@@ -615,6 +615,7 @@ class World:
             if f.get("onSolid") is not None:
                 y = f["onSolid"]
             self.props.append((name, x, y, z, yaw, scale))
+            self.placed = getattr(self, "placed", set()) | {(name, x, y, z, yaw, scale)}
 
     def f_scatter(self, f):
         """`count` props of the `names` at random points of a shape (or the whole map), at least `spacing` studs from every other
@@ -1470,22 +1471,26 @@ def load_kit() -> dict:
     stands one mesh there, so its boxes are no parts of the budget."""
     kit = json.loads((WORLDS / "kit.json").read_text())
     for wid, group in PIECE_GROUPS.items():
-        path = WORLDS / "pieces" / f"w{wid}.py"
-        if not path.exists():
+        main = WORLDS / "pieces" / f"w{wid}.py"
+        if not main.exists():
             continue
-        sys.path.insert(0, str(path.parent))
-        spec = importlib.util.spec_from_file_location(f"pieces_w{wid}", path)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        sys.path.pop(0)
-        kit["recipes"].update(mod.RECIPES)
-        kit["kinds"].update(getattr(mod, "KINDS", {}))
-        kit["water"].update(getattr(mod, "WATER", {}))
-        for name in mod.RECIPES:
+        # w<N>.py, then one file per hero piece (w<N>_<piece>.py, built piece by piece against a board crop), later files win
+        recipes: dict = {}
+        for path in [main] + sorted(main.parent.glob(f"w{wid}_*.py")):
+            sys.path.insert(0, str(path.parent))
+            spec = importlib.util.spec_from_file_location(f"pieces_{path.stem}", path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            sys.path.pop(0)
+            recipes.update(mod.RECIPES)
+            kit["kinds"].update(getattr(mod, "KINDS", {}))
+            kit["water"].update(getattr(mod, "WATER", {}))
+        kit["recipes"].update(recipes)
+        for name in recipes:
             for rules in kit["groups"].values():
                 if name in rules:
                     rules.remove(name)
-        kit["groups"] = {group: sorted(mod.RECIPES), **kit["groups"]}
+        kit["groups"] = {group: sorted(recipes), **kit["groups"]}
     names = (OUT / "ModelAssets.luau").read_text().split("PropNames = {")[1].split("}")[0]
     for name in re.findall(r"(\w+) = true", names):
         if name in kit["recipes"]:
@@ -1548,6 +1553,11 @@ def check_world(world: World, stats: dict) -> list[str]:
     for s in world.solids:
         if s[6] not in kit["kinds"]:
             problems.append(f"unknown solid kind {s[6]}")
+    for p in getattr(world, "camp_cut", []):
+        # a prop placed by hand that the camp clearing took out: Starhaven's hangar, its biggest landmark, was missing from every build
+        # (2026-12-19) because its deck rail touched the ship's lane, and nothing said so; scatter that lands in the camp is cut silently
+        if p in getattr(world, "placed", set()):
+            problems.append(f"camp: placed {p[0]} at ({p[1]:g}, {p[3]:g}) enters the camp and was taken out; move it in the JSON")
     for p in world.props:
         if p[0] not in kit["recipes"]:
             problems.append(f"prop {p[0]} has no placeholder recipe")

@@ -239,4 +239,18 @@ describe("Frostbyte aurora night", function()
 		expect(top[2] > top[1] and top[2] > top[3]).toEqual(true)
 	end)
 end)
+
+-- A world's day hour (data/Worlds dayClock, 2026-12-19): the hour its board is painted at. It stays a daylight hour (the sun up,
+-- so the day spawns read as day) and never in a world whose clock is fixed.
+describe("World day hours", function()
+	it("hold each day between morning and dusk, and only in worlds with a cycle", function()
+		for id = 0, 7 do
+			local world = Worlds[id]
+			if world and world.dayClock then
+				expect(world.dayClock >= 7 and world.dayClock <= 18).toEqual(true)
+				expect(world.fixedClock == nil).toEqual(true)
+			end
+		end
+	end)
+end)
 return true

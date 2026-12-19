@@ -26,7 +26,7 @@ def broad_leaf():
         big = 1.0 if k % 2 == 0 else 0.82
         c = [(TEAL, TEAL, G2), (G2, G3, G3), (TEAL, G2, TEAL)][k % 3]
         out += blade(yaw, (0, 0.9, 0), [(1.7 * big, 1.5, 58), (2.1 * big, 2.9, 22), (1.9 * big, 2.1, -28)], c, 0.3, PINK if k % 2 else MINT)
-    return out
+    return turn(out, scale=1.25)
 
 
 def palm():
@@ -62,13 +62,16 @@ def spiral(scale=1.0, n=13):
 
 
 def glow_flower(core, petal):
-    """The glow bulb: a stalk with two leaves, a lit core held by stepped petals."""
-    out = [box([0.35, 2.2, 0.35], [0, 1.1, 0], G2)] + blade(20, (0, 0.5, 0), [(1.2, 0.8, 35)], [G3]) + blade(200, (0, 0.8, 0), [(1.1, 0.8, 30)], [G4])
-    out.append(box([1.3, 1.3, 1.3], [0, 3.2, 0], core, neon=True))
-    for x, z in ((0.75, 0), (-0.75, 0), (0, 0.75), (0, -0.75)):
-        out.append(box([0.35 if x else 1.2, 1.0, 0.35 if z else 1.2], [x, 2.75, z], petal))
-    out.append(box([0.9, 0.35, 0.9], [0, 4.0, 0], petal))
-    return out
+    """Round 16b, the board's glow bulb: a brown stalk about 2.5 times the bulb's height with two leaves, and a rounded cluster of lit petal blocks round a white core, one pink bud beside it."""
+    out = [box([0.5, 3.0, 0.5], [0, 1.5, 0], BARK), box([0.5, 2.6, 0.5], [0.1, 4.2, 0], BARK2)] + blade(25, (0, 0.8, 0), [(1.6, 1.1, 38), (1.4, 1.2, -6)], [G3, G2]) + blade(205, (0, 1.6, 0), [(1.5, 1.0, 34), (1.2, 1.1, -8)], [G4, G3])
+    cy = 7.8
+    out += [box([1.6, 1.6, 1.6], [0.1, cy, 0], "FFFFFF", neon=True)]
+    for x, y, z in ((1.5, 0, 0), (-1.5, 0, 0), (0, 0, 1.5), (0, 0, -1.5), (0, 1.5, 0), (0, -1.4, 0)):
+        out.append(box([1.7, 1.7, 1.7], [0.1 + x, cy + y, z], petal))
+    for x, z in ((1.2, 1.2), (-1.2, 1.2), (1.2, -1.2), (-1.2, -1.2)):
+        out.append(box([1.2, 1.2, 1.2], [0.1 + x, cy + 1.0, z], core))
+    out += [box([0.4, 1.6, 0.4], [2.6, 5.2, 0], BARK2), box([1.0, 1.0, 1.0], [2.6, 6.4, 0], "FF7AC8", neon=True)]
+    return turn(out, scale=1.0)
 
 
 def wild_tree(a, b, c, tall=0.0):
@@ -158,31 +161,52 @@ def awning():
 
 
 def ship():
-    """The crash ship, nose in the air: cream hull, gold spine and bands, an open cyan hatch on the +Z flank, moss and vines over it."""
-    L = [  # along X, nose at +X, before the tilt
-        box([30, 6, 11], [0, 4, 0], HULL, "Metal", collide=True), box([26, 2.4, 13], [-1, 3.2, 0], HULL2, "Metal", collide=True),
-        box([24, 3, 8], [1, 8.2, 0], YEL, "Metal", collide=True), box([14, 1.2, 5.4], [0, 10.2, 0], YEL2, "Metal", collide=True),
-        box([5, 7, 9.4], [16.6, 4.6, 0], YEL, "Metal", collide=True), box([2, 5, 7], [19.8, 4.8, 0], DARK, "Metal"), box([0.5, 3.4, 5], [20.9, 4.8, 0], CYAN, neon=True),
-        box([4, 8, 10], [-16, 4.4, 0], YEL2, "Metal", collide=True), box([3, 5, 7], [-19, 4.4, 0], DARK, "Metal"), box([0.6, 3, 4.6], [-20.6, 4.4, 0], "FF9A3C", neon=True)]
-    for k in range(5):
-        L += [box([2.4, 1.5, 8.3], [-7 + 3.9 * k, 8.4, 0], "1E5C78"), box([1.8, 0.5, 8.5], [-7 + 3.9 * k, 8.6, 0], CYAN, neon=True)]
-    for x in (-10.5, -3.5, 9.5):
-        L.append(box([0.8, 6.4, 11.5], [x, 4.1, 0], YEL if x != -3.5 else HULL2, "Metal"))
-    for k, (x, y, w, h) in enumerate(((-12, 5.6, 2.6, 1.6), (-9, 2.6, 2.2, 1.4), (-5.6, 5.4, 2.4, 1.2), (8, 5.8, 2, 1.6), (11.6, 3, 3, 1.4), (13, 5.8, 1.6, 1.2))):
-        L.append(box([w, h, 0.3], [x, y, 5.55], (HULL2, "D8D3C4", YEL)[k % 3], "Metal"))   # plates patched in other tones
-    L += [box([5, 1.2, 8], [-13, 0.9, 8], HULL2, "Metal", collide=True), box([3.2, 0.7, 4.4], [-14, 1.3, 13], YEL, "Metal", collide=True)]
-    out = turn(L, roll=17.0, at=(0, 2.4, 0))
-    # the open hatch, upright in the flank, and the ramp that comes out of it onto the grass
-    out += [box([10, 8.4, 3], [-2, 4.6, 5.4], HULL2, "Metal", collide=True), box([8.4, 7, 0.6], [-2, 4.2, 6.9], DARK, "Metal"), box([7, 5.8, 0.4], [-2, 3.9, 7.2], "1A7F9C", neon=True),
-            box([10.6, 1, 3.8], [-2, 9, 5.6], YEL, "Metal"), box([1.2, 7.6, 3.6], [-6.8, 4.6, 5.8], YEL, "Metal", collide=True), box([1.2, 7.6, 3.6], [2.8, 4.6, 5.8], YEL, "Metal", collide=True)]
+    """Round 16, after the board's crash site: a grey-white stone-block wedge hull sunk into the grass, a yellow cockpit drum on the high nose with a cyan eye,
+    a lit hatch with glowing steps on the +Z flank, moss blankets, bushes and long vines over it all."""
+    W1, W2, W3, W4 = "E4DCD0", "CFC4B8", "A99BB8", "D8CCC0"
+    GY, GY2 = "F2B01E", "D99A18"
+    L = [box([38, 3.4, 14], [0, 1.7, 0], W2, "Slate", collide=True), box([34, 3.2, 13], [-1, 5, 0], W1, "Slate", collide=True), box([30, 3, 11.6], [-2, 8.1, 0], W4, "Slate", collide=True),
+         box([26, 2.6, 10], [-3, 10.9, 0], W3, "Slate", collide=True)]
+    for x, y, c in ((-12, 3.4, W3), (-5, 6.6, W2), (3, 3.6, W3), (9, 6.8, W1), (-9, 9.6, W1), (1, 9.8, W2)):   # patched blocks along the flank
+        L.append(box([5.4, 1.5, 0.4], [x, y, 6.55 - 0.45 * (y > 8)], c, "Slate"))
+    for x in (-16, -9, 2, 8, 14, 18):   # block joints: dark strips down the stone layers
+        L += [box([0.35, 3.2, 0.3], [x, 5, 6.6], "7E7A86", "Slate"), box([0.35, 3.0, 0.3], [x + 2.4, 8.1, 5.9], "7E7A86", "Slate"), box([0.35, 3.4, 0.3], [x + 3.3, 1.7, 7.1], "7E7A86", "Slate")]
+    L += [box([17, 4.5, 9.4], [12, 16.3, 0], GY, "Metal", collide=True), box([17, 6.6, 6.4], [12, 16.3, 0], GY, "Metal", collide=True), box([2, 1.0, 2], [6, 12.7, 3], DARK, "Metal"), box([2, 1.0, 2], [6, 12.7, -3], DARK, "Metal"), box([2, 1.0, 2], [16, 12.7, 0], DARK, "Metal"),    # the cockpit drum: two crossed boxes read round
+          box([14, 3.5, 10.0], [12.5, 16.3, 0], GY2, "Metal"), box([14, 7.0, 5.0], [12.5, 16.3, 0], GY2, "Metal"),
+          box([1.6, 5.2, 5.2], [20.8, 16.3, 0], DARK, "Metal"), box([1.8, 3.6, 3.6], [21.3, 16.3, 0], CYAN, neon=True), box([2, 1.4, 1.4], [21.5, 16.3, 0], "E8FFFF", neon=True),
+          box([2.4, 7.2, 7.2], [3.6, 16.3, 0], DARK, "Metal"), box([3, 6, 6], [-8.4, 13.8, 0], GY2, "Metal", collide=True), box([2.4, 4.4, 4.4], [-10.6, 13.8, 0], DARK, "Metal")]
     for k in range(4):
-        out.append(box([7.4 + 0.5 * k, 0.9 + (3 - k) * 0.55, 2.2], [-2, (0.9 + (3 - k) * 0.55) / 2, 8.2 + 2.2 * k], (HULL, HULL2)[k % 2], "Metal", collide=True))
-        out.append(box([0.3, 0.2, 2.2], [-5.2 - 0.25 * k, 1.0 + (3 - k) * 0.55, 8.2 + 2.2 * k], CYAN, neon=True))
-    for x, y, z, w, h, d, c in ((-9, 9.0, 1, 8, 1.2, 8, G2), (-11, 9.8, -1, 4, 0.9, 4, G3), (7, 15.0, -2, 7, 1.0, 6, G2), (8, 15.8, -1.5, 3.5, 0.8, 3, G4), (-16, 5.6, 4, 5, 1, 5, G3),
-                                (-12, 0.9, -8, 12, 2.4, 6, "7A4A38"), (-13, 2.2, -8, 9, 0.6, 4.6, G2), (10, 1.1, -4, 9, 2.6, 8, "7A4A38"), (10.5, 2.5, -4, 6.6, 0.6, 6, G3), (-18, 0.6, -5, 6, 2, 8, G1)):
+        L += [box([2.6, 1.2, 9.6], [6.4 + 3.6 * k, 17.0, 0], "1E5C78"), box([2.0, 0.4, 9.8], [6.4 + 3.6 * k, 17.3, 0], CYAN, neon=True)]
+    for k in range(3):
+        L.append(box([0.5, 1.3, 2.6], [8 + 4.4 * k, 16.3, 4.9], "7FF0FF", neon=True))
+    for k in range(4):   # small cyan blocks on the cabin rim
+        L += [box([0.8, 0.5, 0.8], [7 + 3.6 * k, 19.0, 2.6], CYAN, neon=True), box([0.8, 0.5, 0.8], [7 + 3.6 * k, 19.0, -2.6], "3FD8C0", neon=True)]
+    L += [box([2, 0.9, 6], [8, 19.4, 0], G2), box([2, 0.9, 6], [14, 19.4, 0], G3), box([2.4, 1.0, 5], [19.4, 19.0, 0], G2)] + vine(19.4, 18.5, 2.7, 4, ("A8D030", "4C9A2A", "7FB82A")) + vine(8, 19.0, 3.1, 3.4, ("A8D030", "4C9A2A", "7FB82A")) + vine(14, 19.0, -3.1, 3.4, ("A8D030", "4C9A2A", "7FB82A"))
+    L += [box([6, 1, 4], [-14, 0.5, 8.5], W3, "Slate", collide=True), box([4, 0.7, 3], [-15, 1.3, 12], W2, "Slate", collide=True)]
+    out = turn(L, roll=14.0, at=(0, 2.0, 0))
+    # the hatch: a yellow doorframe round a dark, glowing opening in the flank, and cyan-edged steps down onto the grass
+    out += [box([11, 8.6, 3.2], [-4, 4.8, 6.2], W3, "Slate", collide=True), box([8, 9, 0.6], [-4, 4.6, 8.0], "0B3F4C", "Metal", roll=18.0), box([6.6, 7.4, 0.4], [-4, 4.6, 8.4], "0E8FA0", neon=True, roll=18.0),
+            box([3.6, 4.6, 0.4], [-4, 4.4, 8.7], "7FF0FF", neon=True, roll=18.0),
+            box([0.9, 10.4, 0.8], [-4 - 4.5, 4.6 - 1.5, 8.3], GY, "Metal", roll=18.0), box([0.9, 10.4, 0.8], [-4 + 4.5, 4.6 + 1.5, 8.3], GY, "Metal", roll=18.0),
+            box([9.4, 0.9, 0.8], [-4 + 1.6, 4.6 + 4.9, 8.3], GY2, "Metal", roll=18.0), box([9.4, 0.9, 0.8], [-4 - 1.6, 4.6 - 4.9, 8.3], GY2, "Metal", roll=18.0)]
+    for k in range(5):
+        h = 0.8 + (4 - k) * 0.5
+        out.append(box([5.2 + 0.4 * k, h, 2.2], [-4, h / 2, 8.9 + 2.2 * k], (W1, W2)[k % 2], "Slate", collide=True))
+        out.append(box([0.35, 0.25, 2.2], [-4 - 2.6 - 0.2 * k, h + 0.05, 8.9 + 2.2 * k], CYAN, neon=True))
+        out.append(box([0.35, 0.25, 2.2], [-4 + 2.6 + 0.2 * k, h + 0.05, 8.9 + 2.2 * k], CYAN, neon=True))
+    # buried: mounds of grass and earth up the hull, moss blankets on top, bushes and blooms
+    for x, y, z, w, h, d, c in ((-15, 1.1, -4, 14, 2.8, 12, "7A4A38"), (-15, 2.7, -4, 11, 0.7, 9, G2), (-17, 3.8, -1, 12, 7.6, 15, "7A4A38"), (-17, 7.9, -1, 10, 0.9, 13, G3), (-17, 8.6, -1, 5, 1.0, 6, G4), (12, 1.2, 0, 14, 2.8, 14, "7A4A38"), (12, 2.8, 0, 11, 0.7, 11, G3), (-18, 1.4, 6, 8, 2.8, 8, G1), (-16, 3.2, 6, 5, 0.9, 5, G3),
+                                (-4, 0.9, -9, 20, 1.8, 6, G2), (22, 2.2, 5, 7, 2.4, 7, G1), (22, 3.6, 5, 4.6, 0.6, 4.6, G4), (-26, 1.0, 0, 8, 2.0, 12, G2),
+                                (-8, 12.8, 1, 12, 1.2, 8, G2), (-6, 13.8, 1, 7, 1, 5, G3), (0, 14.4, -2, 5, 0.8, 4, G4), (12, 19.2, -1, 8, 1.2, 6, G2), (13, 20.2, -1, 4.6, 1.0, 4, G3),
+                                (-2, 11.4, 5.4, 6, 1.4, 2.6, G2), (14, 16.8, 5.2, 4, 1.2, 2.2, G3)):
         out.append(box([w, h, d], [x, y, z], c))
-    for x, y, z, ln in ((-12, 9, 6.3, 5), (-7, 9.6, 6.5, 4), (6, 14.6, 5.9, 4.4), (10, 14.8, 5.6, 6), (-9, 9, -6.6, 5), (9, 14.6, -6, 5)):
-        out += vine(x, y, z, ln)
+    for x, y, z, w, h, d, c in ((-8, 15.6, 0, 3.6, 2.4, 3.6, G1), (-6.4, 16.4, 0.6, 2.4, 1.6, 2.4, G3), (7, 19.4, -1, 3, 2, 3, G1), (-19, 5.2, 6, 3.4, 2.2, 3.4, G2), (23, 5.4, 6, 2.6, 2, 2.6, G2)):
+        out.append(box([w, h, d], [x, y, z], c))
+    for x, y, z, c in ((-9, 14.2, 3, PINK), (-4, 15.2, 2, "C9A0FF"), (12, 21, 2, PINK), (-17, 4.6, 8, GOLD), (-13, 3.7, 8.5, PINK), (13, 3.6, 7.4, "C9A0FF")):
+        out += [box([0.9, 0.9, 0.9], [x, y, z], c), box([0.4, 0.4, 0.4], [x, y + 0.6, z], "FFF1A8", neon=True)]
+    for x, y, z, ln in ((-13, 9.6, 6.9, 6.5), (-9, 10, 7.0, 4.5), (-1, 12.4, 6.9, 7), (3, 12.8, 7.0, 5), (6, 14.2, 6.8, 6.5), (11, 15.4, 6.4, 5), (14, 16.8, 6.2, 5), (-6, 11.4, -6.4, 6), (6, 15, -4.6, 5),
+                       (-8.6, 7.4, 9.4, 4), (-0.4, 7.4, 9.4, 4.4), (20, 13.6, 4.8, 5)):
+        out += vine(x, y, z, ln, ("A8D030", "4C9A2A", "7FB82A"))
     return out
 
 
@@ -263,16 +287,55 @@ def cave_crystal(a="A9B8FF", b="CBA8FF", c="F6B8E4"):
             box([1.3, 4.6, 1.3], [-1.7, 2.9, 0.5], c, neon=True, roll=19.0), box([1, 3.2, 1], [0.5, 2.2, 1.6], "A8E4F4", neon=True, roll=-8.0), box([0.9, 2.6, 0.9], [-0.6, 1.9, -1.5], b, neon=True, roll=12.0)]
 
 
+def shrine_gate_base():
+    """Round 16, the board's Shrine of Gaira: a broad stair with low side walls up to a stepped, pointed stone arch (three tones, moss on the edges) round a gold
+    door with a glowing target disc; two purple banners on posts; yellow bloom at the foot."""
+    S1, S2, S3, S4 = "CFC4D8", "B3A8C4", "EFE6E0", "9C90B2"
+    out = [box([20, 1.2, 8], [0, 0.6, -1], S2, "Slate", collide=True)]
+    for k in range(4):   # stairs: the lowest step is the farthest out
+        out.append(box([13 - 0.5 * k, 0.9 * (k + 1) + 0.3, 2.1], [0, (0.9 * (k + 1) + 0.3) / 2, 9.3 - 2.1 * k], (S3, S1)[k % 2], "Slate", collide=True))
+    for s_ in (-1, 1):
+        out += [box([1.6, 2.2, 8.6], [7.4 * s_, 1.1, 5.2], S4, "Slate", collide=True), box([1.8, 0.5, 8.8], [7.4 * s_, 2.4, 5.2], G3), box([1.4, 1.4, 1.4], [7.4 * s_, 3.0, 9.2], S1, "Slate")]
+    # the arch wall: three stepped frames round the door
+    out += [box([16, 9, 3.4], [0, 5.5, -1.2], S1, "Slate", collide=True), box([13.4, 11.6, 3], [0, 6.8, -0.4], S2, "Slate", collide=True), box([10.6, 13.4, 2.6], [0, 7.7, 0.2], S3, "Slate", collide=True),
+            box([8.4, 15, 2.2], [0, 8.5, 0.6], S1, "Slate"), box([5.4, 16.4, 2], [0, 9.2, 0.8], S2, "Slate"), box([2.6, 17.8, 1.8], [0, 9.9, 1.0], S3, "Slate"),
+            box([5.6, 6.8, 0.5], [0, 4.5, 1.9], "E8801A"), box([5.0, 6.2, 0.4], [0, 4.2, 2.2], "FFB020"), box([4.4, 0.4, 0.5], [0, 1.4, 2.3], "7A4A12"),
+            box([2.7, 2.7, 0.4], [0, 5.2, 2.55], "FFE27A", neon=True, roll=45.0), box([1.5, 1.5, 0.4], [0, 5.2, 2.8], "FFFFFF", neon=True), box([0.5, 2.6, 0.4], [0, 2.9, 2.5], "FFE27A", neon=True),
+            box([0.5, 0.5, 0.4], [-2.2, 5.2, 2.5], "FFE27A", neon=True), box([0.5, 0.5, 0.4], [2.2, 5.2, 2.5], "FFE27A", neon=True)]
+    for s_ in (-1, 1):   # stone jambs, banded, and a lit rune each
+        out += [box([2.2, 9.6, 2.8], [3.7 * s_, 5.8, 1.6], S4, "Slate", collide=True), box([2.6, 1.0, 3.2], [3.7 * s_, 10.8, 1.6], S1, "Slate"), box([2.6, 1.0, 3.2], [3.7 * s_, 2.4, 1.6], S1, "Slate"), box([0.5, 1.6, 0.4], [3.7 * s_, 6.8, 3.1], "5BB8F0", neon=True)]
+    out += [box([5, 1.2, 2.4], [0, 11.6, 1.5], S1, "Slate"), box([0.9, 0.9, 0.5], [0, 12.2, 2.8], GOLD, neon=True)]
+    for s_ in (-1, 1):   # banners flat on the jamb faces, each with a white skull
+        bx = 3.7 * s_
+        out += [box([1.9, 5.4, 0.25], [bx, 6.4, 3.15], ("6A4CC8", "F2B01E")[s_ > 0]), box([1.9, 0.5, 0.3], [bx, 3.5, 3.15], GOLD), box([1.0, 0.8, 0.3], [bx, 7.6, 3.3], "FFFFFF"), box([0.6, 0.4, 0.3], [bx, 6.9, 3.3], "FFFFFF"),
+                box([0.2, 0.25, 0.32], [bx - 0.25, 7.65, 3.35], "2A2040"), box([0.2, 0.25, 0.32], [bx + 0.25, 7.65, 3.35], "2A2040")]
+    # moss on the arch edges, vines, blooms and a gold flower bed at the foot
+    for x, y, z, w, d, c in ((-6.8, 9.2, -1, 3.2, 3.6, G2), (6.6, 9.4, -1, 3, 3.4, G3), (-4.4, 12.6, -0.4, 3, 3, G3), (4.6, 12.8, -0.4, 2.6, 3, G2), (-2.2, 14.8, 0.2, 2.6, 2.6, G4), (1.6, 15.6, 0.4, 2.2, 2.2, G3), (0, 18.9, 1, 1.8, 1.8, G3)):
+        out.append(box([w, 0.6, d], [x, y, z], c))
+    for x, y, ln in ((-7.4, 9, 6), (6.2, 9, 5), (-4.6, 12.4, 3.6), (4.2, 12.6, 3), (-2.4, 14.6, 2.4)):
+        out += vine(x, y, 1.6, ln)
+    for x, z, c in ((-9, 7, GOLD), (-10.4, 5, "FFE27A"), (9.6, 6.4, GOLD), (10.4, 9, PINK)):
+        out += [box([0.35, 2.0, 0.35], [x, 1.0, z], G2), box([1.3, 1.3, 1.3], [x, 2.4, z], c, neon=c != PINK), box([0.8, 0.5, 0.8], [x, 3.2, z], "FFF1A8")]
+    return out
+
+
 def shrine_gate():
-    """The gold sun door of the board's right side, small enough for a ledge by camp: steps, two towers, a stepped gable, the disc."""
-    out = [box([13, 1, 6], [0, 0.5, 0], CREAM3, "Slate", collide=True), box([7, 0.6, 2], [0, 0.3, 4], CREAM2, "Slate", collide=True), box([12, 8, 2.6], [0, 5, -1.6], CREAM2, "Slate", collide=True)]
-    for s in (-1, 1):
-        out += [box([2.6, 7.6, 2.8], [4.6 * s, 4.8, 0.4], CREAM, "Slate", collide=True), box([3.2, 0.9, 3.4], [4.6 * s, 9, 0.4], CREAM3, "Slate"), box([1, 1.1, 1], [4.6 * s, 10, 0.4], GOLD, neon=True),
-                box([1.6, 3.4, 0.2], [4.6 * s, 5.6, 1.92], "5B3FA8")]
-    out += [box([9, 1.4, 3.2], [0, 9.6, -0.8], CREAM, "Slate"), box([6, 1.4, 3], [0, 11, -0.8], CREAM2, "Slate"), box([3, 1.4, 2.8], [0, 12.4, -0.8], CREAM3, "Slate"),
-            box([5.4, 6.6, 0.4], [0, 4.3, -0.1], "B5701C"), box([4.6, 5.8, 0.4], [0, 3.9, 0.1], "E8A52C"), box([2.6, 2.6, 0.4], [0, 4.9, 0.35], "FFE27A", neon=True, roll=45.0), box([1.3, 1.3, 0.4], [0, 4.9, 0.6], "FFF3B0", neon=True),
-            box([4, 0.5, 3.4], [-3.4, 10.5, -0.6], G3), box([2.6, 0.5, 3], [2, 11.9, -0.7], G4)]
-    return out + vine(-5.7, 9.2, 1.9, 4) + vine(3.4, 9, 1.9, 2.4)
+    """Round 16b: the gate squashed low and wide (x 1.4, y 0.65, stairs z 0.75) with a rounded arch of pale stones over a bigger gold door."""
+    out = []
+    for b in shrine_gate_base():
+        c = dict(b)
+        wide = 1.3 if b["color"] in ("E8801A", "FFB020", "7A4A12") else 1.0
+        jx = 1.3 if abs(abs(b["at"][0]) - 3.7) < 0.01 else 1.0
+        if b.get("roll"):
+            c["size"] = [round(v * 1.0, 3) for v in b["size"]]
+            c["at"] = [round(b["at"][0] * 1.4 * jx, 3), round(b["at"][1] * 0.65, 3), round(b["at"][2] * 0.75, 3)]
+        else:
+            c["size"] = [round(b["size"][0] * 1.4 * wide, 3), round(b["size"][1] * 0.65, 3), round(b["size"][2] * 0.75, 3)]
+            c["at"] = [round(b["at"][0] * 1.4 * jx, 3), round(b["at"][1] * 0.65, 3), round(b["at"][2] * 0.75, 3)]
+        out.append(c)
+    out += arc(6.4, (0, 5.1, 1.7), 0, 180, 11, [2.0, 1.4, 1.6], ["CFC4D8", "EFE6E0", "B3A8C4"], "Slate") + arc(7.5, (0, 5.1, 1.5), 8, 172, 11, [1.8, 1.2, 1.2], ["B3A8C4", "CFC4D8"], "Slate")
+    out += [box([2.2, 0.6, 2.2], [-5.4, 7.6, 1.5], G3), box([2.0, 0.6, 2.0], [5.8, 7.2, 1.5], G2), box([1.2, 1.0, 1.0], [0, 11.0, 1.5], "FFB020", neon=True)]
+    return out
 
 
 def sky_ring():
@@ -336,8 +399,8 @@ RECIPES = {
     "BroadleafTree": {"boxes": palm()},
     "GiantClover": {"boxes": clover()},
     "SpiralFernBig": {"boxes": spiral(1.7)},
-    "GlowFlower": {"boxes": glow_flower("FFC24A", "F06AB8")},
-    "GlowFlowerViolet": {"boxes": glow_flower("E79BFF", "9A5BE0")},
+    "GlowFlower": {"boxes": glow_flower("FFD060", "FFA828")},
+    "GlowFlowerViolet": {"boxes": glow_flower("F0A0F0", "D860E0")},
     "WildTree": {"boxes": wild_tree("3F5E28", "66872F", "A8BE42")}, "WildTreeB": {"boxes": wild_tree("344F26", "4F7229", "8BA63A", 2.0)},
     "CanopyTree": {"boxes": canopy_tree(), "light": {"color": "FFC46B", "range": 24, "brightness": 1.2, "at": [5.5, 10.6, 1]}},
     "MossDrape": {"boxes": moss_drape()}, "RootLedge": {"boxes": root_ledge()},

@@ -43,7 +43,7 @@ local function snapshot(): Types.ClockState
 end
 
 local function applyLighting(instant: boolean)
-	local target = world.fixedClock or (if isNight then Config.NightClockTime else Config.DayClockTime)
+	local target = world.fixedClock or (if isNight then Config.NightClockTime else world.dayClock or Config.DayClockTime)
 	if instant then
 		Lighting.ClockTime = target
 		return

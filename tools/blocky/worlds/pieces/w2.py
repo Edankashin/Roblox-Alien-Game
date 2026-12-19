@@ -3,11 +3,11 @@ bridges with lanterns, blue banners, big violet and cyan crystal clusters, cryst
 lit lanterns. Names the old kit already had (SnowPine, IceLantern, CrystalCluster ...) are redefined here so every place that uses them improves."""
 from shape import arc, box, turn
 
-SNOW, SNOW2, SNOW3 = "F4F8FF", "DCE8FA", "C4D6F2"
-ICE, ICE2, ICE3, DEEP = "9FD8FF", "6FB8F0", "BFEBFA", "3F6FD0"
+SNOW, SNOW2, SNOW3 = "F4F8FF", "EAEAFB", "D8DCF4"
+ICE, ICE2, ICE3, DEEP = "6FDCF0", "4FC4E6", "A8EEFA", "3F6FD0"
 PINE1, PINE2, PINE3 = "27557F", "336E98", "5596B8"
 ROCK1, ROCK2, ROCK3 = "5C63A8", "7C86C8", "9A96D0"
-WOOD, WOOD2, WOOD3 = "9A5E32", "6E4226", "B97A42"
+WOOD, WOOD2, WOOD3 = "C9843A", "8A5428", "DE9C50"
 AMBER, AMBER2 = "FFC65E", "FFD27A"
 CLOTH, CLOTH2 = "3A5CC8", "27409A"
 BRASS, BRASS2 = "D9A441", "A8742C"
@@ -163,28 +163,60 @@ def drift():
 
 
 def geyser():
-    """A ring of snowy rock round a geyser's mouth (the mesh vent stands in the middle): glowing cracks, big crystals leaning out."""
+    """After the board's geyser panel: a low ring of grey-blue rocks with snow caps round an orange lava disc, a puffy white steam column with a wide mushroom cap, and a turquoise melt pool of thin ice slabs."""
     out = []
-    for k, (x, z, w, d, h) in enumerate(((5.2, 0, 2.8, 4.4, 2.6), (-5.2, 0.4, 2.8, 4.2, 3.0), (0.3, 5.2, 4.4, 2.8, 2.2), (-0.3, -5.2, 4.2, 2.8, 2.8), (3.8, 3.8, 3, 3, 1.8), (-3.9, -3.8, 3, 3, 2.0),
-                                         (3.9, -3.7, 2.8, 2.8, 1.6), (-3.8, 3.9, 2.8, 2.8, 1.7))):
-        out += [box([w, h, d], [x, h / 2, z], (ROCK1, ROCK2, "6A6AB0")[k % 3], "Slate", collide=True), box([w * 0.9, 0.4, d * 0.9], [x, h + 0.1, z], SNOW, "Snow"),
-                box([w * 0.3, 0.3, d * 0.3], [x * 0.8, 0.2, z * 0.8], "FFBE56", neon=True)]
-    out += turn(prism(6, 1.8, CYA), yaw=30, roll=-15, at=(6.8, 0, 3)) + turn(prism(4.4, 1.4, VIO), yaw=80, roll=16, at=(-6.6, 0, -3))
+    for k, (x, z, w, d, h) in enumerate(((4.8, 0, 2.6, 3.6, 1.8), (-4.8, 0.4, 2.6, 3.4, 2.0), (0.3, 4.8, 3.6, 2.6, 1.6), (-0.3, -4.8, 3.4, 2.6, 1.9), (3.4, 3.4, 2.8, 2.8, 1.4), (-3.5, -3.4, 2.8, 2.8, 1.6),
+                                         (3.5, -3.3, 2.6, 2.6, 1.3), (-3.4, 3.5, 2.6, 2.6, 1.5))):
+        out += [box([w, h, d], [x, h / 2, z], ("7A86B8", "6C78AC", "8892C2")[k % 3], "Slate", collide=True), box([w * 0.9, 0.4, d * 0.9], [x, h + 0.1, z], SNOW, "Snow")]
+    out += [box([6.0, 0.4, 6.0], [0, 0.2, 0], "B4601A", "Slate"), box([5.0, 0.5, 5.0], [0, 0.45, 0], "FF9A20", neon=True), box([2.2, 0.6, 2.2], [0, 0.8, 0], "FFB347", neon=True)]
+    for y, w in ((2.2, 2.2), (3.6, 2.8), (5.0, 2.4), (6.2, 3.0)):
+        out.append(box([w, 1.5, w * 0.9], [0.15 * (y % 2), y, 0], "FFFFFF", "SmoothPlastic"))
+    out += [box([7.2, 1.6, 6.4], [0, 7.7, 0], "F6F8FF", "SmoothPlastic"), box([5.2, 1.4, 4.8], [0.3, 8.9, 0.2], "FFFFFF", "SmoothPlastic"), box([3.0, 1.0, 3.0], [-0.4, 9.8, 0], "F0F4FF", "SmoothPlastic")]
+    for x, z, w, d in ((-6.4, 6.6, 3.2, 2.4), (-3.0, 7.8, 2.8, 2.2), (0.6, 7.6, 3.2, 2.4), (3.6, 6.6, 2.6, 2.2), (-5.4, 9.4, 2.6, 2.0), (-1.4, 9.8, 3.0, 2.2)):
+        out.append(box([w, 0.3, d], [x, 0.15, z], "30D0E0", "Ice"))
+    out += [box([3.4, 0.45, 2.6], [-1.6, 0.1, 8.4], SNOW2, "Snow")]
     return out
 
 
 def ice_arch():
-    """The ice cave's gate: two stepped ice piers with crystals at their feet, a corbelled lintel and a lit cyan inner edge."""
+    """The ice cave's gate, after the board's cave panel: a stepped blue-violet stone arch round a dark hollow, a huge cyan and violet crystal
+    cluster glowing inside, stalactites hanging from the lintel, snow on top, a lit rim. The opening (x -4.4..4.4) is clear to walk through."""
     out = []
+    TONE = ("4E5FB8", "6878CC", "8294DC")
+    # courses of the arch: (inner edge, outer edge, y0, y1); each course steps in as it rises
+    for k, (xi, xo, y0, y1) in enumerate(((4.4, 9.6, 0, 5.2), (4.4, 8.8, 5.2, 9.0), (3.8, 8.0, 9.0, 12.2), (2.6, 7.0, 12.2, 14.8), (1.2, 5.6, 14.8, 16.6))):
+        for s in (-1, 1):
+            out.append(box([xo - xi, y1 - y0, 4.0 - 0.3 * k], [s * (xi + xo) / 2, (y0 + y1) / 2, 0], TONE[(k + (s > 0)) % 3], "Slate", collide=(k < 3)))
+            out.append(box([0.5, y1 - y0 - 0.4, 0.6], [s * (xi + 0.2), (y0 + y1) / 2, 1.6 - 0.15 * k], "7FE3FF", neon=True))
+    out += [box([3.2, 1.8, 3.4], [0, 15.7, 0], TONE[2], "Slate"), box([11.4, 0.7, 4.0], [0, 17.0, 0], SNOW, "Snow"), box([7.6, 0.6, 3.4], [0, 17.6, 0], SNOW2, "Snow")]
     for s in (-1, 1):
-        out += [box([3.6, 1.4, 3.4], [6.2 * s, 0.7, 0], ROCK1, "Slate", collide=True), box([3.0, 5, 3.0], [6.2 * s, 3.9, 0], ICE2, "Ice", collide=True), box([2.6, 4, 2.8], [5.7 * s, 8.4, 0], ICE, "Ice", collide=True),
-                box([2.4, 3, 2.6], [4.6 * s, 11.9, 0], ICE3, "Ice"), box([2.2, 2, 2.4], [3.0 * s, 14.4, 0], ICE, "Ice"), box([0.5, 11, 0.6], [4.5 * s, 6.5, 1.5], "7FE3FF", neon=True),
-                box([3.4, 0.5, 3.2], [6.2 * s, 14.0, 0], SNOW, "Snow")]
-        out += turn(prism(7, 2.2, CYA), yaw=20, roll=-12 * s, at=(8.6 * s, 1.0, 1.6)) + turn(prism(4.6, 1.7, VIO), yaw=70, roll=14 * s, at=(9.8 * s, 1.0, -0.8))
-    out += [box([6.2, 2.2, 2.8], [0, 15.6, 0], ICE2, "Ice"), box([4, 1.6, 2.6], [0, 17.5, 0], ICE3, "Ice"), box([7.4, 0.6, 3.2], [0, 16.9, 0], SNOW, "Snow"), box([4.4, 0.5, 3], [0, 18.5, 0], SNOW, "Snow"),
-            box([6, 0.5, 0.6], [0, 14.2, 1.5], "7FE3FF", neon=True)]
-    for x, ln in ((-3.6, 2.6), (-1.2, 1.6), (1.4, 3.0), (3.4, 1.8)):
-        out.append(box([0.5, ln, 0.5], [x, 14.4 - ln / 2, 1.0], ICE3, "Ice"))
+        out += [box([5.6, 0.6, 4.4], [s * 7.0, 5.4, 0], SNOW, "Snow"), box([4.2, 0.5, 3.6], [s * 7.8, 9.2, 0], SNOW2, "Snow"), box([3.6, 0.5, 3.2], [s * 6.2, 12.5, 0], SNOW, "Snow")]
+    # the hollow and what glows in it
+    out += [box([9.0, 13.6, 0.5], [0, 6.8, -1.6], "070C26", "SmoothPlastic"), box([7.6, 10.0, 0.4], [0, 5.4, -1.3], "0C1A4A", "SmoothPlastic"), box([3.6, 5.0, 0.3], [0, 3.4, -1.05], "30C8D8", neon=True),
+            box([8.8, 0.3, 3.0], [0, 0.2, -0.4], "3FA8FF", neon=True)]
+    out += turn(prism(8, 2.4, CYA2), yaw=10, roll=-4, at=(-0.6, 0, -0.8)) + turn(prism(6, 2.0, CYA), yaw=60, roll=-12, at=(1.4, 0, -0.6)) + turn(prism(5, 1.8, CYA2), yaw=70, roll=14, at=(-2.2, 0, -0.5))
+    for s in (-1, 1):
+        out += turn(prism(8.5, 2.6, CYA), yaw=20, roll=-14 * s, at=(10.8 * s, 0, 1.4)) + turn(prism(5.6, 2.0, VIO), yaw=70, roll=15 * s, at=(12.0 * s, 0, -0.6))
+        out += [box([1.4, 1.0, 1.4], [10.8 * s, 0.5, 1.4], ROCK1, "Slate", collide=True)]
+    for x, ln in ((-4.0, 3.2), (-2.8, 4.8), (-1.4, 3.4), (0, 5.4), (1.4, 3.6), (2.8, 4.6), (4.0, 3.0)):
+        out.append(box([0.7, ln, 0.7], [x, 12.4 - ln / 2, 1.2], "F4FAFF", "Ice"))
+    MAG = ("B070E8", "C890F4", "F0D0FF")
+    out += turn(cluster([(0, 0, 14, 4.2, 3, 0, VIOB), (-4.6, 1.4, 11, 3.4, 14, 30, VIOB), (4.2, 1.0, 12, 3.6, -12, 60, VIOB), (-2.4, 3.6, 5.5, 2.2, 10, 120, PNK)], rock=ROCK2), at=(-14.5, 0, 6.0))
+    return out
+
+
+def fall_curtain():
+    """The board's frozen cascade, built over the face of a cliff the river runs down (face at z = 0, facing +Z, feet on the lower level): a broad sheet of
+    pale cyan ice ribs of uneven length, deep blue shadow between them, lit rims, a snow lip on top and a heap of ice blocks at the foot."""
+    out = [box([17, 1.6, 2.4], [0, 25.8, 0.8], SNOW, "Snow"), box([13, 0.7, 1.8], [0, 26.8, 0.9], SNOW2, "Snow")]
+    V1, V2, V3 = "4FD8F5", "6FE6FA", "8FEEFF"
+    cols = ((-7.2, 2.0, 24, V1), (-5.2, 2.2, 21, V2), (-3.0, 2.2, 25, V3), (-0.8, 2.4, 22, V1), (1.5, 2.2, 25, V2), (3.7, 2.2, 20, V3), (5.8, 2.2, 23, V1), (7.6, 1.8, 18, V2))
+    for k, (x, w, h, c) in enumerate(cols):
+        z = 0.5 + 0.4 * (k % 3)
+        out += [box([w, h, 0.9], [x, 25.2 - h / 2, z], c, "Ice"), box([w * 0.5, 1.4, 1.2], [x + 0.2, 25.2 - h - 0.5, z + 0.1], SNOW3, "Ice"), box([0.28, h * 0.84, 0.3], [x - w * 0.28, 24.8 - h * 0.45, z + 0.55], "9AF0FF", neon=True)]
+    out += [box([14, 20, 0.5], [0, 14.6, 0.1], "2FB4E8", "Ice"), box([4, 22, 0.4], [-1.6, 14, 0.4], "6FEAFF", neon=True)]
+    for x, z, w, h in ((-5.6, 2.2, 3.6, 2.2), (-1.0, 2.8, 4.2, 2.8), (3.6, 2.4, 3.8, 2.4), (6.6, 2.0, 2.8, 1.8), (1.4, 4.2, 3.0, 1.6)):
+        out += [box([w, h, w * 0.8], [x, h / 2, z], ICE3, "Ice", collide=True), box([w * 0.7, 0.4, w * 0.6], [x, h + 0.2, z], SNOW, "Snow")]
     return out
 
 
@@ -205,7 +237,9 @@ def lodge():
     out = [box([21, 1.2, 19], [0, 0.6, 0], ROCK1, "Slate", collide=True), box([19.5, 0.9, 17.5], [0, 1.65, 0], ROCK2, "Slate", collide=True)]
     for k, (w, y) in enumerate(((9, 0.5), (8, 1.0), (7, 1.5))):
         out.append(box([w, 0.6, 1.6], [0, y - 0.2, 9.6 + 1.5 * (2 - k) * 0.0 + (2 - k) * 1.5 - 0.7], (ROCK2, ROCK3, ROCK2)[k], "Slate", collide=True))
-    out += [box([16.4, 7.4, 14.4], [0, 6.2, 0], WOOD, "WoodPlanks", collide=True), box([17, 0.6, 15], [0, 2.3, 0], WOOD2, "Wood"), box([17, 0.7, 15], [0, 9.9, 0], WOOD2, "Wood")]
+    out += [box([16.4, 7.4, 14.4], [0, 6.2, 0], WOOD, "WoodPlanks", collide=True), box([17.0, 3.6, 15.0], [0, 3.9, 0], "B9AEE0", "Slate", collide=True, tile="VerdantRock"), box([17.6, 0.6, 15.6], [0, 5.9, 0], SNOW, "Snow"),
+            box([17, 0.7, 15], [0, 9.9, 0], WOOD2, "Wood")]
+
     for x in (-8.3, 8.3):
         for z in (-7.3, 7.3):
             out.append(box([1.3, 6.8, 1.3], [x, 5.6, z], WOOD2, "Wood", collide=True))
@@ -284,7 +318,18 @@ def shrine_crystals():
     return cluster([(0, 0, 14, 3.2, 3, 0, VIO), (3.2, 0.6, 9, 2.4, -16, 30, PNK), (-3.2, 0, 10, 2.4, 18, 70, CYA), (1.2, -3, 6, 2, 8, 110, VIO2)])
 
 
+def vent():
+    """The geyser's mouth: a few grey-blue rim stones and the lit core (the ring and its plume come from GeyserRing)."""
+    return [box([2.0, 0.3, 2.0], [0, 0.15, 0], "FFB347", "Neon"), box([1.4, 0.8, 1.4], [3.2, 0.4, 0], "7A86B8", "Slate"), box([1.4, 0.8, 1.4], [-3.2, 0.4, 0], "6C78AC", "Slate")]
+
+
+def cone():
+    return [box([5, 1.4, 5], [0, 0.7, 0], "7A86B8", "Slate", collide=True), box([3.4, 1.2, 3.4], [0.2, 2.0, 0], "6C78AC", "Slate", collide=True), box([3.9, 0.4, 3.9], [0, 1.5, 0], SNOW, "Snow"), box([2.4, 0.4, 2.4], [0.2, 2.8, 0], SNOW, "Snow")]
+
+
 RECIPES = {
+    "GeyserVent": {"boxes": vent(), "light": {"color": "FFA23B", "range": 16, "brightness": 1.3, "at": [0, 2, 0]}},
+    "FrostCone": {"boxes": cone()},
     "SnowLodge": {"boxes": lodge(), "light": {"color": "FFC46B", "range": 34, "brightness": 1.8, "at": [0, 5, 10]}},
     "WoodBridge": {"boxes": bridge(16, 3)},
     "WoodBridgeLong": {"boxes": bridge(24, 2)},
@@ -296,11 +341,12 @@ RECIPES = {
     "CrystalClusterS": {"boxes": cluster([(0, 0, 5.4, 1.8, 6, 0, VIO), (1.6, 0.4, 3.4, 1.3, -22, 40, CYA2), (-1.5, -0.3, 3.8, 1.4, 20, 90, PNK)])},
     "ShrineCrystals": {"boxes": shrine_crystals()},
     "RidgeSpire": {"boxes": spire(40), "light": {"color": "C890FF", "range": 40, "brightness": 1.8, "at": [0, 14, 0]}},
+    "FallCurtain": {"boxes": fall_curtain(), "light": {"color": "7FE3FF", "range": 30, "brightness": 1.4, "at": [0, 12, 4]}},
     "IceFallColumns": {"boxes": ice_cliff_spires()},
     "AuroraArc": {"boxes": aurora_arc()},
-    "FrostPine": {"boxes": pine(6, 6.8, ("2F6C94", "4488AC", "3A7AA0"))},
-    "FrostPineB": {"boxes": pine(4, 5.4, ("3F7FA6", "5BA3C4", "4A90B4"))},
-    "CrystalPine": {"boxes": pine(5, 7.0, ("4388AE", "66AFCC", "8ECBDE"))},
+    "FrostPine": {"boxes": pine(5, 8.0, ("2FA4C0", "48BED4", "3AAFC8"))},
+    "FrostPineB": {"boxes": pine(4, 6.6, ("3AAFC8", "5FCBDE", "48BED4"))},
+    "CrystalPine": {"boxes": pine(5, 8.0, ("4EB8D0", "6AD0E2", "8EE0EE"))},
     "FrostBush": {"boxes": bush()},
     "LavenderRock": {"boxes": boulder(4.6, 3.2, 4.0)},
     "LavenderRockB": {"boxes": boulder(6.4, 4.4, 5.2, 1)},
@@ -317,12 +363,16 @@ RECIPES = {
 }
 
 KINDS = {
+    "geo": {"top": "Snow", "side": "SnowSide", "body": "PackedSnow", "color": "ECEEFF", "sideColor": "D8DCF4", "bodyColor": "C8CEEE", "material": "Snow", "spawn": True},
+    "geoRock": {"top": "VerdantRock", "side": "VerdantRock", "body": "VerdantRock", "color": "9AA6D8", "sideColor": "7A86B8", "bodyColor": "6C78AC", "material": "Slate", "spawn": True},
     # snow on top, a lavender-blue rock face (the VerdantRock tile, tinted), for the hero cliffs and the world's rim
-    "iceCliff": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "F4F8FF", "sideColor": "A8949E", "bodyColor": "7C6C84", "material": "Slate", "spawn": False},
+    "iceCliff": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "F4F8FF", "sideColor": "7A78C8", "bodyColor": "5A58B0", "material": "Slate", "spawn": False},
     # the same for mid-distance shelves where wild aliens may spawn
     "snowShelf": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "EEF4FF", "sideColor": "B09EAC", "bodyColor": "887892", "material": "Slate", "spawn": True},
     # snow in shade, the board's lavender drifts: breaks up the white plain
-    "snowShade": {"top": "FrostShade", "side": "SnowSide", "body": "PackedSnow", "color": "BCC8EC", "sideColor": "AFBBE4", "bodyColor": "A2AEDC", "material": "Snow", "spawn": True},
+    "snowShade": {"top": "FrostShade", "side": "SnowSide", "body": "PackedSnow", "color": "E6E8FA", "sideColor": "D8DCF4", "bodyColor": "C8CEEE", "material": "Snow", "spawn": True},
+    # the cave's ring wall: indigo-purple rock with a snow top
+    "caveRock": {"top": "Snow", "side": "VerdantRock", "body": "VerdantRock", "color": "F4F4FF", "sideColor": "6A68C0", "bodyColor": "504EA8", "material": "Slate", "spawn": False},
     # the frozen falls: a bright cyan sheet that glows
     "iceFall": {"top": "FrozenWater", "side": "Ice", "body": "Ice", "color": "4FD2FF", "sideColor": "4FD2FF", "bodyColor": "4FD2FF", "material": "Neon", "spawn": False},
 }
