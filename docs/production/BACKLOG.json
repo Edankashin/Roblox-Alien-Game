@@ -1756,7 +1756,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "src/server/Services/Monetization.luau",
@@ -1764,9 +1764,12 @@
     "src/server/SaveGate.luau"
    ],
    "acceptance": "Tests cover partial failure, duplicate and concurrent receipts, disconnect; save retry with backoff and budget checks; independent review",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: worker started"
+   "attempts": 1,
+   "artifacts": [
+    "b4e01d0d",
+    "docs/production/reviews/2026-12-19_release_readiness.md"
+   ],
+   "next_action": "2026-12-19: done in b4e01d0d; see the release-readiness report for evidence and the owner checklist"
   },
   {
    "id": "T-R5-SEC2",
@@ -1777,7 +1780,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "src/server/MoveGuard.luau",
@@ -1786,9 +1789,12 @@
     "src/server/Services/Outposts.luau"
    ],
    "acceptance": "Unauthorized but valid-looking requests refused; legit movement never refused in tests; independent review",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: worker started"
+   "attempts": 1,
+   "artifacts": [
+    "b4e01d0d",
+    "docs/production/reviews/2026-12-19_release_readiness.md"
+   ],
+   "next_action": "2026-12-19: done in b4e01d0d; see the release-readiness report for evidence and the owner checklist"
   },
   {
    "id": "T-R5-ECON",
@@ -1799,7 +1805,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "src/server/Services/Peddler.luau",
@@ -1808,9 +1814,12 @@
     "src/shared/types/Types.luau"
    ],
    "acceptance": "Schema step with migration and tests; no farming; Peddler gives a new player a reason to return",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: worker started"
+   "attempts": 1,
+   "artifacts": [
+    "b4e01d0d",
+    "docs/production/reviews/2026-12-19_release_readiness.md"
+   ],
+   "next_action": "2026-12-19: done in b4e01d0d; see the release-readiness report for evidence and the owner checklist"
   },
   {
    "id": "T-R5-FTUE",
@@ -1821,7 +1830,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "VERIFIED",
    "owner": "coordinator + worker",
    "files": [
     "src/shared/data/Tutorial.luau",
@@ -1829,9 +1838,12 @@
     "tools/blocky/worlds/world1.json"
    ],
    "acceptance": "Measured before and after in Studio; targets are experimental",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: worker started"
+   "attempts": 1,
+   "artifacts": [
+    "b4e01d0d",
+    "docs/production/reviews/2026-12-19_release_readiness.md"
+   ],
+   "next_action": "2026-12-19: done in b4e01d0d; see the release-readiness report for evidence and the owner checklist"
   },
   {
    "id": "T-R5-UI",
@@ -1842,15 +1854,18 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "src/client/UI/"
    ],
    "acceptance": "Checked on iPhone SE size, a large phone and iPad, landscape; no element hidden to pass",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: worker started"
+   "attempts": 1,
+   "artifacts": [
+    "b4e01d0d",
+    "docs/production/reviews/2026-12-19_release_readiness.md"
+   ],
+   "next_action": "2026-12-19: done in b4e01d0d; see the release-readiness report for evidence and the owner checklist"
   },
   {
    "id": "T-R5-SIM",
@@ -1861,15 +1876,18 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "VERIFIED",
    "owner": "coordinator + worker",
    "files": [
     "docs/production/reviews/2026-12-19_player_sims.md"
    ],
    "acceptance": "Findings ranked with evidence from code and the economy simulators",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: worker started"
+   "attempts": 1,
+   "artifacts": [
+    "b4e01d0d",
+    "docs/production/reviews/2026-12-19_release_readiness.md"
+   ],
+   "next_action": "2026-12-19: done in b4e01d0d; see the release-readiness report for evidence and the owner checklist"
   },
   {
    "id": "T-R5-REL",
@@ -1880,15 +1898,41 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "docs/production/reviews/2026-12-19_release_readiness.md"
    ],
    "acceptance": "Report with evidence, test results, Studio results, owner phone checklist",
+   "attempts": 1,
+   "artifacts": [
+    "b4e01d0d",
+    "docs/production/reviews/2026-12-19_release_readiness.md"
+   ],
+   "next_action": "2026-12-19: done in b4e01d0d; see the release-readiness report for evidence and the owner checklist"
+  },
+  {
+   "id": "T-R5-W3",
+   "title": "World 3 (Neon Nexus) content so play continues past Frostbyte: species, spawns, modules, quests; owner creates the place",
+   "source": "player simulations 2026-12-19",
+   "requirement_ids": [
+    "R-ASK-014"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "owner decision",
+   "files": [
+    "src/shared/data/Worlds.luau",
+    "src/shared/data/Spawns.luau",
+    "src/shared/data/Species.luau",
+    "src/shared/data/Modules.luau",
+    "src/shared/data/Quests.luau"
+   ],
+   "acceptance": "World 3 built=true with a place id; launch from World 2 works",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-19: worker started"
+   "next_action": "owner: build World 3 next or label the end of World 2"
   }
  ]
 }
