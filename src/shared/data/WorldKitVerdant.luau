@@ -518,7 +518,7 @@ local Recipes: { [string]: Types.PropRecipe } = {
 		},
 	},
 	ShrineGate = {
-		light = { color = "FFD36B", range = 26, brightness = 1.5, at = { 0, 5, 3 } },
+		light = { color = "FFD36B", range = 30, brightness = 2.2, at = { 0, 6, 4 } },
 		boxes = {
 			b(13, 1, 6, 0, 0.5, 0, "A89A88", "Plaster", nil, true),
 			b(7, 0.6, 2, 0, 0.3, 4, "C2B49C", "Plaster", nil, true),

@@ -3,7 +3,7 @@
 -- description and run `python3 -I tools/blocky/world_gen.py`. The ground of World 3 in block cells:
 -- every row is flat numbers (see data/WorldKit.luau for the row shapes); the builder is ServerScriptService.Server.Services.Meadow and
 -- Shared/WorldGrid answers the ground height at a point from Caps and Water.
--- Counts: 1177 caps, 301 bodies, 3 water, 0 falls, 434 solids, 358 props (4898 placeholder parts, 48 lights), 5151 textures once the tiles are uploaded.
+-- Counts: 1177 caps, 301 bodies, 3 water, 0 falls, 434 solids, 358 props (4882 placeholder parts, 48 lights), 5151 textures once the tiles are uploaded.
 local Types = require(script.Parent.Parent.types.Types)
 
 local gen: Types.WorldGen = {
@@ -301,7 +301,7 @@ local gen: Types.WorldGen = {
 	QuestSteps = {
 		{ id = "HoverboardQuestStep", route = "Rooftops", x = 78.42, y = 13.2, z = 36.31 },
 	},
-	Stats = { bodies = 301, caps = 1177, falls = 0, fxEmitters = 0, groundParts = 1916, lights = 48, placeholderParts = 4898, scatter = 358, solids = 434, textures = 5151, water = 3 },
+	Stats = { bodies = 301, caps = 1177, falls = 0, fxEmitters = 0, groundParts = 1916, lights = 48, placeholderParts = 4882, scatter = 358, solids = 434, textures = 5151, water = 3 },
 }
 
 return gen

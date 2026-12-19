@@ -308,5 +308,5 @@ RECIPES = {
     "GiantCapB": {"boxes": giant_cap("6A5BE6", "8E86F5", "4A3FC0", "4AB8E0"), "light": {"color": "B0D8FF", "range": 26, "brightness": 1.2, "at": [0, 16, 0]}},
     "StarCapB": {"boxes": star_cap("6A5BE6", "8E86F5", "4AB0D8")},
     "CaveCrystal": {"boxes": cave_crystal()}, "CaveCrystalB": {"boxes": cave_crystal("CBA8FF", "F6B8E4", "A9B8FF")},
-    "ShrineGate": {"boxes": shrine_gate(), "light": {"color": "FFD36B", "range": 26, "brightness": 1.5, "at": [0, 5, 3]}},
+    "ShrineGate": {"boxes": shrine_gate(), "light": {"color": "FFD36B", "range": 30, "brightness": 2.2, "at": [0, 6, 4]}},
 }

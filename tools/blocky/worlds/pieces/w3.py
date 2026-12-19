@@ -348,14 +348,13 @@ def rooftop_ledge():
 
 
 def server_tower():
-    """Server rack (body and base collide as before): navy-violet cabinet with rows of cyan and magenta blade lights behind gold corner posts."""
-    out = [box([4.5, 1, 4.5], [0, 0.5, 0], INK, "Concrete", collide=True), box([4, 9.5, 4], [0, 5.75, 0], INK, "Metal", collide=True), box([4.4, 0.3, 4.4], [0, 1.1, 0], GOLD, "SmoothPlastic")]
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            out.append(box([0.35, 9.6, 0.35], [sx * 2.0, 5.8, sz * 2.0], GOLD2, "Metal"))
-    for k in range(5):
-        y = 2.5 + k * 1.6
-        out.append(box([3.4, 0.9, 0.16], [0, y, -2.08], (CY, CY2, CY, CY, CY2)[k], "Neon", neon=True))
+    """Server rack (body and base collide as before): navy-violet cabinet with rows of cyan and magenta blade lights on its front and back faces
+    (the camp sees both), a gold kick plate and a magenta crown light."""
+    out = [box([4.5, 1, 4.5], [0, 0.5, 0], INK, "Concrete", collide=True), box([4, 9.5, 4], [0, 5.75, 0], NAVY, "Metal", collide=True), box([4.4, 0.3, 4.4], [0, 1.1, 0], GOLD, "SmoothPlastic")]
+    for sz in (-1, 1):
+        for k in range(4):
+            y = 2.6 + k * 2.0
+            out.append(box([3.4, 0.9, 0.16], [0, y, sz * 2.08], (CY, MAG, CY2, CY)[k], "Neon", neon=True))
     out += [box([3.6, 0.5, 3.6], [0, 10.75, 0], VIO3, "Metal"), box([2.4, 0.25, 2.4], [0, 11.1, 0], MAG, "Neon", neon=True)]
     return out
 
