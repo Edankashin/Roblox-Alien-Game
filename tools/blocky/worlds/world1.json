@@ -6,104 +6,12 @@
   "cell": 2,
   "chunk": 50,
   "edgeIgnore": 6,
-  "shrine": [
-    0,
-    155
-  ],
-  "landmarks": [
-    [
-      "CrashWreck",
-      28,
-      -12
-    ],
-    [
-      "CaveMouth",
-      -82,
-      -75
-    ],
-    [
-      "CaveInside",
-      -125,
-      -110
-    ],
-    [
-      "StarhollowGrove",
-      148,
-      102
-    ],
-    [
-      "MoonPool",
-      104.5,
-      128
-    ]
-  ],
-  "keepClear": [
-    [
-      0,
-      0,
-      38
-    ],
-    [
-      0,
-      155,
-      17
-    ],
-    [
-      28,
-      -12,
-      16
-    ],
-    [
-      -82,
-      -75,
-      14
-    ],
-    [
-      -28,
-      -64,
-      24
-    ],
-    [
-      22,
-      -72,
-      14
-    ],
-    [
-      -64,
-      -20,
-      9
-    ],
-    [
-      58,
-      -16,
-      9
-    ],
-    [
-      0,
-      176,
-      16
-    ],
-    [
-      -84,
-      40,
-      6
-    ],
-    [
-      36,
-      74,
-      7
-    ],
-    [
-      96,
-      -66,
-      7
-    ]
-  ],
-  "base": {
-    "kind": "grass"
-  },
+  "shrine": [0, 155],
+  "landmarks": [["CrashWreck", 28, -12], ["CaveMouth", -82, -75], ["CaveInside", -125, -110], ["StarhollowGrove", 148, 102], ["MoonPool", 104.5, 128]],
+  "keepClear": [[0, 0, 38], [0, 155, 17], [28, -12, 16], [-82, -75, 14], [-28, -64, 24], [22, -72, 14], [-64, -20, 9], [58, -16, 9], [0, 176, 16], [-84, 40, 6], [36, 74, 7], [96, -66, 7]],
+  "base": {"kind": "grass"},
   "features": [
-    {"type": "base", "height": 1.0, "amp": 1.25, "scale": 110, "octaves": 2},
+    {"type": "base", "height": 1.0, "amp": 0.7, "scale": 110, "octaves": 2},
     {"type": "edge", "width": 36, "height": 27, "kind": "verdantCliff", "kindFrom": 0.2, "terrace": 6, "lump": 26},
     {"type": "hill", "shape": {"type": "circle", "x": 0, "z": 155, "r": 44}, "h": 2.2, "profile": "dome"},
     {"type": "plateau", "shape": {"type": "ellipse", "x": -128, "z": 120, "rx": 66, "rz": 50, "rot": 15, "wobble": 4}, "h": 8, "kind": "cliff", "ledges": [[4, 6], [4, 4]], "ledgeKind": "cliff"},
@@ -134,6 +42,8 @@
     {"type": "hill", "shape": {"type": "circle", "x": -60, "z": -10, "r": 26}, "h": 3, "profile": "dome", "terrace": 1},
     {"type": "hill", "shape": {"type": "circle", "x": 130, "z": 120, "r": 74}, "h": 2.5, "profile": "dome"},
     {"type": "paint", "shape": {"type": "circle", "x": 130, "z": 120, "r": 72}, "kind": "moonGrass"},
+    {"type": "plateau", "shape": {"type": "rect", "x0": 38, "z0": 4, "x1": 86, "z1": 34, "wobble": 0}, "h": 7, "kind": "verdantCliff", "ledges": [[3, 3.5]], "ledgeKind": "verdantCliff"},
+    {"type": "plateau", "shape": {"type": "rect", "x0": -84, "z0": -2, "x1": -36, "z1": 30, "wobble": 0}, "h": 6, "kind": "verdantCliff", "ledges": [[3, 3.0]], "ledgeKind": "verdantCliff"},
     {"type": "flat", "shape": {"type": "circle", "x": 128, "z": 124, "r": 54}, "h": 3, "blend": 12, "kind": "moonGrass"},
     {"type": "bumps", "shape": {"type": "circle", "x": 130, "z": 120, "r": 66}, "count": 10, "r": [5, 9], "h": [1, 2], "seed": 41, "kind": "moonGrass"},
     {"type": "plateau", "shape": {"type": "ellipse", "x": 92, "z": 178, "rx": 26, "rz": 10, "wobble": 2}, "h": 11, "kind": "moonCliff"},
@@ -220,10 +130,10 @@
     {"type": "scatter", "names": ["MeadowTree", "BroadleafTree"], "count": 7, "spacing": 6, "shape": {"type": "circle", "x": -158, "z": 20, "r": 15}, "on": ["grass", "lush", "cliff"], "slope": 1, "seed": 35, "scale": [0.9, 1.2]},
     {"type": "scatter", "names": ["MeadowTreeB", "BroadleafTree"], "count": 6, "spacing": 6, "shape": {"type": "circle", "x": 160, "z": 30, "r": 14}, "on": ["grass", "lush"], "slope": 1, "seed": 36, "scale": [0.9, 1.2]},
     {"type": "scatter", "names": ["FlowerPatch"], "count": 0, "spacing": 3.5, "shape": {"type": "circle", "x": 0, "z": 152, "r": 40}, "on": ["grass", "lush"], "slope": 1, "seed": 37, "minFromAll": 2.0},
-    {"type": "scatter", "names": ["FlowerPatch"], "count": 16, "spacing": 3.5, "shape": {"type": "circle", "x": -42, "z": 40, "r": 26}, "on": ["grass", "lush"], "slope": 1, "seed": 38, "minFromAll": 2.0},
-    {"type": "scatter", "names": ["FlowerPatch"], "count": 16, "spacing": 3.5, "shape": {"type": "circle", "x": 60, "z": -40, "r": 26}, "on": ["grass", "lush"], "slope": 1, "seed": 39, "minFromAll": 2.0},
-    {"type": "scatter", "names": ["FlowerPatch"], "count": 16, "spacing": 3.5, "shape": {"type": "circle", "x": 40, "z": 20, "r": 24}, "on": ["grass", "lush"], "slope": 1, "seed": 40, "minFromAll": 2.0},
-    {"type": "scatter", "names": ["FlowerPatch"], "count": 18, "spacing": 5, "on": ["grass", "meadowB", "lush"], "slope": 1, "seed": 12, "avoid": [[-130, -120, 64]], "minFromAll": 2.0},
+    {"type": "scatter", "names": ["FlowerPatch"], "count": 12, "spacing": 3.5, "shape": {"type": "circle", "x": -42, "z": 40, "r": 26}, "on": ["grass", "lush"], "slope": 1, "seed": 38, "minFromAll": 2.0},
+    {"type": "scatter", "names": ["FlowerPatch"], "count": 12, "spacing": 3.5, "shape": {"type": "circle", "x": 60, "z": -40, "r": 26}, "on": ["grass", "lush"], "slope": 1, "seed": 39, "minFromAll": 2.0},
+    {"type": "scatter", "names": ["FlowerPatch"], "count": 12, "spacing": 3.5, "shape": {"type": "circle", "x": 40, "z": 20, "r": 24}, "on": ["grass", "lush"], "slope": 1, "seed": 40, "minFromAll": 2.0},
+    {"type": "scatter", "names": ["FlowerPatch"], "count": 13, "spacing": 5, "on": ["grass", "meadowB", "lush"], "slope": 1, "seed": 12, "avoid": [[-130, -120, 64]], "minFromAll": 2.0},
     {"type": "scatter", "names": ["Bush"], "count": 34, "spacing": 12, "on": ["grass", "meadowB", "lush", "cliff", "edge"], "slope": 1, "seed": 13, "avoid": [[-130, -120, 64], [130, 120, 74]]},
     {"type": "scatter", "names": ["Log"], "count": 6, "spacing": 30, "on": ["grass", "meadowB", "lush"], "slope": 0, "seed": 14, "avoid": [[-130, -120, 64]]},
     {"type": "scatter", "names": ["MeadowRock", "Boulder", "MeadowRockB"], "count": 14, "spacing": 9, "shape": {"type": "circle", "x": -130, "z": -120, "r": 47}, "on": ["cave"], "slope": 1, "seed": 15, "avoid": [[-167, -157, 9]]},
@@ -298,9 +208,9 @@
     {"type": "prop", "items": [["SpiralFernBig", -6, -54, 20], ["SpiralFernBig", 50, -62, 200, 0.9], ["SpiralFernBig", -46, 16, 40, 0.8], ["SpiralFernBig", 48, 22, 150, 0.9], ["SpiralFernBig", -20, 110, 60], ["SpiralFernBig", 18, 140, 220], ["BroadLeaf", -22, -30, 10, 1.25], ["BroadLeaf", 20, -34, 50, 1.3], ["BroadLeaf", 36, -78, 0, 1.2], ["BroadLeaf", 8, -78, 90, 1.1], ["BroadLeaf", -27, 18, 30, 1.2], ["BroadLeaf", 29, 14, 70, 1.1], ["BroadLeaf", -12, 150, 20], ["BroadLeaf", 14, 148, 60], ["GlowFlower", -8, -38, 0, 1.2], ["GlowFlowerViolet", -5, -41, 40], ["GlowFlower", 12, -58, 80], ["GlowFlowerViolet", 14, -61, 0, 1.2], ["GlowFlower", 34, -60, 0, 1.1], ["GlowFlower", -44, -50, 0], ["GiantClover", -10, -80, 20, 1.1], ["GiantClover", 42, -52, 60], ["GiantClover", -40, 60, 10]]},
     {"type": "prop", "items": [["ArchBridge", 0, 71.5, 90], ["ArchBridge", 58.5, 51.5, 318], ["ArchBridge", 35, -35, 45]]},
     {"type": "prop", "onSolid": 24.0, "items": [["ArchBridge", 22, -91, 0, 1.5]]},
-    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -16, "z0": -130, "x1": 62, "z1": -80}, "drop": 6, "count": 18, "spacing": 4, "seed": 81},
-    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -36, "z0": 176, "x1": 36, "z1": 198}, "drop": 5, "count": 11, "spacing": 5, "seed": 82},
-    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -196, "z0": -196, "x1": 196, "z1": 196}, "drop": 5, "count": 14, "spacing": 22, "seed": 83},
+    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -16, "z0": -130, "x1": 62, "z1": -80}, "drop": 6, "count": 9, "spacing": 4, "seed": 81},
+    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -36, "z0": 176, "x1": 36, "z1": 198}, "drop": 5, "count": 6, "spacing": 5, "seed": 82},
+    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -196, "z0": -196, "x1": 196, "z1": 196}, "drop": 5, "count": 6, "spacing": 22, "seed": 83},
     {"type": "scatter", "names": ["BroadLeaf"], "count": 11, "spacing": 18, "on": ["grass", "meadowB", "lush", "cliff", "verdantCliff"], "slope": 1, "seed": 84, "avoid": [[-130, -120, 64], [130, 120, 74], [8, -119, 16], [22, -92, 10]], "scale": [1.3, 1.9], "minFromAll": 4},
     {"type": "scatter", "names": ["GiantClover"], "count": 14, "spacing": 18, "on": ["grass", "meadowB", "lush", "cliff", "verdantCliff"], "slope": 1, "seed": 85, "avoid": [[-130, -120, 64], [130, 120, 74]], "scale": [0.8, 1.3], "minFromAll": 4},
     {"type": "scatter", "names": ["GlowFlowerViolet"], "count": 16, "spacing": 16, "on": ["grass", "meadowB", "lush", "cliff", "verdantCliff"], "slope": 1, "seed": 86, "avoid": [[-130, -120, 64], [130, 120, 74]], "minFromAll": 3},
@@ -308,11 +218,11 @@
     {"type": "scatter", "names": ["Undergrowth", "Undergrowth", "UndergrowthGlow"], "count": 66, "spacing": 5, "shape": {"type": "circle", "x": 0, "z": -20, "r": 78}, "on": ["grass", "meadowB", "lush", "cliff", "verdantCliff"], "slope": 1, "seed": 151, "avoid": [[29, -50, 10], [34, -38, 7], [-130, -120, 64], [130, 120, 74]], "scale": [0.9, 1.5], "minFromAll": 3},
     {"type": "scatter", "names": ["Bush"], "count": 26, "spacing": 7, "shape": {"type": "circle", "x": 0, "z": 0, "r": 95}, "on": ["grass", "meadowB", "lush", "cliff", "verdantCliff"], "slope": 1, "seed": 141, "avoid": [[-130, -120, 64], [130, 120, 74]], "scale": [0.8, 1.3], "minFromAll": 3},
     {"type": "scatter", "names": ["MeadowTreeB", "MeadowTree"], "count": 12, "spacing": 11, "on": ["cliff", "verdantCliff", "edge"], "slope": 1, "seed": 142, "avoid": [[-130, -120, 64], [130, 120, 74], [8, -119, 16], [22, -92, 10]], "scale": [0.9, 1.3], "minFromAll": 4},
-    {"type": "scatter", "names": ["FlowerPatch"], "count": 22, "spacing": 4, "shape": {"type": "circle", "x": 0, "z": -10, "r": 46}, "on": ["grass", "meadowB", "lush"], "slope": 1, "seed": 143, "avoid": [[-130, -120, 64], [130, 120, 74]], "minFromAll": 2},
+    {"type": "scatter", "names": ["FlowerPatch"], "count": 16, "spacing": 4, "shape": {"type": "circle", "x": 0, "z": -10, "r": 46}, "on": ["grass", "meadowB", "lush"], "slope": 1, "seed": 143, "avoid": [[-130, -120, 64], [130, 120, 74]], "minFromAll": 2},
     {"type": "hang", "name": "MossDrape", "shape": {"type": "rect", "x0": -14, "z0": -128, "x1": 60, "z1": -84}, "drop": 10, "count": 9, "spacing": 8, "seed": 191},
     {"type": "hang", "name": "MossDrape", "shape": {"type": "rect", "x0": 38, "z0": -50, "x1": 82, "z1": -14}, "drop": 9, "count": 8, "spacing": 7, "seed": 192},
     {"type": "hang", "name": "MossDrape", "shape": {"type": "rect", "x0": -76, "z0": -28, "x1": -38, "z1": 6}, "drop": 9, "count": 7, "spacing": 7, "seed": 193},
-    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -76, "z0": -50, "x1": 80, "z1": 4}, "drop": 4, "count": 34, "spacing": 4, "seed": 91},
+    {"type": "hang", "name": "CliffVine", "shape": {"type": "rect", "x0": -76, "z0": -50, "x1": 80, "z1": 4}, "drop": 4, "count": 14, "spacing": 4, "seed": 91},
     {"type": "fx", "kind": "FallMist", "x": 22, "z": -80, "lift": 0.5, "size": 8},
     {"type": "fx", "kind": "WaterSparkle", "x": 22, "z": -72, "lift": 0.1, "size": 18},
     {"type": "prop", "items": [["BroadLeaf", 15, -48, 0, 1.8], ["GlowFlower", 10, -47, 0, 1.3], ["GlowFlowerViolet", 20, -49, 40, 1.3], ["SpiralFernBig", 56, -28, 30, 1.2], ["WildTreeB", 66, -40, 0, 1.4], ["WildTree", -62, -16, 0, 1.5], ["RuinArch", -55, -8, 70, 1.1], ["BroadLeaf", -50, -3, 40, 1.6], ["BroadLeaf", 50, -38, 0, 1.6]]},

@@ -220,6 +220,7 @@ Generated 2026-12-07 by REQ-LEDGER-1 (inventory worker) from repository files on
 | R-ASK-010 | Collaborator access: friend, Collaborate with Edit, GitHub Write; Admin.luau DeveloperUserIds | Board.md; Handoff 13.1-13.2 | P3 | - | none | no later confirmation found | UNKNOWN |
 | R-ASK-011 | Allow tiktok.com and CDNs in the cloud environment (GAP) and working through usage limits (GAP) | Board.md; Asks-Ledger.md 'What Ethan still owes' | P3 | - | none | Asks-Ledger rows 14 and 12 | UNKNOWN |
 | R-ASK-012 | Keep Asks-Ledger current: a row the day he says it | Asks-Ledger.md 'What the team still owes'; CLAUDE.md vault logging | P3 | - | docs/vault/00-start-here/Asks-Ledger.md | ledger last scanned dated Oct 2026; later asks live in the logs and Decisions B58-B77 | PARTIAL |
+| R-ASK-013 | 2026-12-18 owner: "Continue working on everything. Limit what you need my input for so that you can work uninterrupted." Work every open row the coordinator can close without the owner; batch owner asks into one list at the end | owner message 2026-12-18 | P1 | - | docs/production/PROJECT_STATE.md | in progress | OPEN |
 
 ## Counts
 
