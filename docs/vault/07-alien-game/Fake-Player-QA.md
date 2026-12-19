@@ -81,3 +81,27 @@ Sonnet agents driving the running game through the Studio MCP (real mouse clicks
 
 **Real leave-and-rejoin (2026-12-02, real saves):** three worst-moment leaves (reward plus mid-catch plus a buy in flight; right as a catch lands; with the Robux prompt open) and a fast rejoin each time: nothing lost, nothing doubled. Details in [[2026-12-02]].
 
+
+## Round 4 (2026-12-19): the four players live on the redesign build, plus a leave audit
+
+Owner, 2026-12-19: "run the play through agents I mentioned before and check it out yourself". Build: World 1 at f4c8cdd4 (`build/qa_world1.rbxl`). Sonnet agents drove the running game through the Studio MCP one at a time; a code-reading agent audited the server changes since round 3 for leave-at-the-worst-moment losses; the coordinator played the first two minutes itself.
+
+**Fixed (cef05226)**
+
+| Who | What | Fix |
+|---|---|---|
+| leave audit | BindToClose counted only `GetPlayers()`: a player who left just before the last-player close could still be mid-save when the process ended (session lost, lock held 10 min) | `PlayerData` BindToClose also waits while `releasing` is not empty, inside the 25 s deadline |
+| leave audit | Outposts collect and upgrade, Materials collect, Companion token, Field Notes claim and Seasons claim waited up to 90 s for the autosave | `PlayerData.SaveSoon` after each |
+| bored player | The tutorial trainee fled twice on a first try; the first catch landed at 2:35 | trainee encounters get `Config.TraineeZoneBonus` (zones x1.6) |
+
+**Held up**: kid (Twig Lure, spin, gift claim, Fuse, Release, storage bay, Field Notes claim mashed: each paid or spent once, every confirm held); hacker (about 2,640 fuzzed calls and 30-call bursts on every claim and buy: nothing for nothing, nothing twice, no server error); speedrunner (every out-of-order call refused with a reason, falling out of the map respawns, death mid-catch recovers through the client's CaptureCancel on respawn); leave audit (claims check and write in one yield-free update; Warden, launch, receipts, mounts, offline and timed builds safe).
+
+**Open**
+
+- Fixed after the phone pass (this commit): "Catch 3 more" now points at the nearest wild alien (`waypoint = "wild"`); the action button stands left of Roblox's touch jump button (it sat on it on an iPhone SE; `HudData.Action`); every place pins `StarterGui.ScreenOrientation` to LandscapeSensor (the portrait breakage the phone pass found cannot be reached on a phone). Checked live on the iPhone 7 simulator: Collect clears the jump circle; the Moop step does show its marker ("Moop 61m"); the trainee was caught first try with blind taps.
+- Goals the player cannot see: the wreck plates sit in Verdant's new flora; the dark Moop sits next to the dark rat; the dead `CrashShip` at (-42, 7, -58) looks like the ship while the build pad is at (0, 0.5, -20).
+- The Peddler's first visit lands about 80 s in and leaves before a new player can afford anything (the schedule is server-wide, so a per-player hold needs a design).
+- Catch Rush: a player who leaves before the round ends loses the prize by design (a call for Ethan).
+- Receipts that grant in parts, the Peddler's free bundle per server, and teleport trust: still open from round 2.
+- Small: the Menu drop-down covers the Scrap pill; Aurora weather blows out the ground on a phone; night and rain come in the first five minutes; `ClaimHabitatIncome` answers nil when nothing is owed.
+- Phone pass (iPhone 7, iPhone 16 Pro Max, iPad, landscape): Menu drop shows 3 of 9 rows on an SE (scrolls); the Peddler's edge marker draws over the left button column; the Aliens footer faces are 17 px tall on an SE (hit areas 44 px); Shop's pass card clips at the right edge; iPad Day 7 "Egg" cut to "Ega". The Menu drop does not cover the Scrap pill on any device tried.

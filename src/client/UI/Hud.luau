@@ -19,6 +19,7 @@
 -- icons of data/PixelIcons (16 by 16 for the Menu's). The numbers are data/Hud; the arithmetic is Shared/HudStages.
 
 local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
 
@@ -972,13 +973,43 @@ local function layoutRight()
 	end
 end
 
+-- On a touch screen Roblox draws its jump button bottom right, where the action button stands: keep the action button's
+-- right edge left of it. Without touch controls (or before they exist) the button stands at its data position.
+local function layoutAction()
+	local button = actionButton
+	if not button then
+		return
+	end
+	local data = HudData.Action
+	local x = data.X
+	local parent = button.Parent
+	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local touchGui = if playerGui then playerGui:FindFirstChild("TouchGui") else nil
+	local jump = if touchGui then touchGui:FindFirstChild("JumpButton", true) else nil
+	if
+		touchGui
+		and touchGui:IsA("ScreenGui")
+		and touchGui.Enabled
+		and jump
+		and jump:IsA("GuiObject")
+		and jump.Visible
+		and parent
+		and parent:IsA("GuiObject")
+		and parent.AbsoluteSize.X > 0
+	then
+		local rightPx = jump.AbsolutePosition.X - data.JumpGapPx
+		x = math.min(x, (rightPx - parent.AbsolutePosition.X) / parent.AbsoluteSize.X)
+	end
+	button.Position = UDim2.fromScale(x, data.Y)
+end
+
 local function buildActionButton(parent: Instance)
 	local button = Builder.blockButton({
 		parent = parent,
 		name = "Action",
 		text = Strings.ACTION_CATCH,
 		color = Theme.Colors.Confirm,
-		position = UDim2.fromScale(0.975, 0.96),
+		position = UDim2.fromScale(HudData.Action.X, HudData.Action.Y),
 		size = UDim2.fromScale(0.3, 0.13),
 		anchor = Vector2.new(1, 1),
 		textSize = Theme.TextSize.Title,
@@ -1116,6 +1147,12 @@ function Hud.Build()
 	buildFriendChip(edge)
 	buildRateLine(panel)
 	buildActionButton(panel)
+	task.spawn(function()
+		while true do
+			layoutAction()
+			task.wait(HudData.Action.PollSeconds)
+		end
+	end)
 	-- The Menu button under the Shop's slot, and the panel it drops; AddMenuRow fills the panel, one row per screen.
 	local menu = menuGui
 	if menu then

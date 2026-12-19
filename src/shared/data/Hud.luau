@@ -97,6 +97,14 @@ local Hud = {
 		RateWidth = 0.3,
 		ColumnGap = 0.03, -- from the rate line's bottom to the first button slot
 	},
+	-- The big action button (Catch, Collect, Build): bottom right; on a touch screen it stands left of Roblox's jump button
+	-- (phone pass, 2026-12-19: on an iPhone SE it sat on the jump circle).
+	Action = {
+		X = 0.975, -- right edge, of the panel's width
+		Y = 0.96, -- bottom edge, of the panel's height
+		JumpGapPx = 10, -- pixels kept between its right edge and the jump button's left edge
+		PollSeconds = 1, -- the touch controls appear and move late (rotation, the first touch), so it re-checks this often
+	},
 	-- World labels (WildRenderer, NodeRenderer): only what is near wears a name.
 	Plates = {
 		MaxShown = 5, -- a wild alien's plate shows for the nearest this many in range, never more (no "plus any within 15 studs")

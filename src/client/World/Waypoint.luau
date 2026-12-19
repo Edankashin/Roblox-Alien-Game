@@ -398,6 +398,38 @@ function Waypoint.FindNearestNode(materialId: string): Part?
 	return best
 end
 
+-- The nearest wild alien the local player may catch (unreserved, or reserved for them), measured from the local character;
+-- nil while none stands. The tutorial's "catch a few more" step points here (playtest round 4: that step had no marker).
+function Waypoint.FindNearestWild(): Part?
+	local world = Workspace:FindFirstChild("World")
+	local wild = if world then world:FindFirstChild("Wild") else nil
+	if not wild then
+		return nil
+	end
+	local at = rootPosition()
+	local userId = localPlayer.UserId
+	local best: Part? = nil
+	local bestDistance = math.huge
+	for _, child in ipairs(wild:GetChildren()) do
+		if not child:IsA("Part") or child:GetAttribute("SpeciesId") == nil then
+			continue
+		end
+		local reservedFor = child:GetAttribute("ReservedFor")
+		if reservedFor ~= nil and reservedFor ~= userId then
+			continue
+		end
+		if not at then
+			return child
+		end
+		local distance = (child.Position - at).Magnitude
+		if distance < bestDistance then
+			best = child
+			bestDistance = distance
+		end
+	end
+	return best
+end
+
 -- The top surface of Workspace.World.MeadowFloor, or nil until the floor exists.
 function Waypoint.FloorTop(): number?
 	local world = Workspace:FindFirstChild("World")

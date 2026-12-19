@@ -169,6 +169,7 @@ return {
 	WAYPOINT_node = "%s", -- material name
 	WAYPOINT_spawn = "%s", -- species name
 	WAYPOINT_ship = "Your ship",
+	WAYPOINT_wild = "Wild alien",
 	WAYPOINT_biome = "The %s",
 	UI_WAYPOINT_GLYPH = "v",
 	ERR_LOCKED = "Your progress is still saving from another server. Please rejoin in a minute.",

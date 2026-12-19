@@ -129,6 +129,11 @@ local function applyWaypoint(step: Tutorial.Step?)
 		Waypoint.Show(function()
 			return spawnPosition(species)
 		end, Strings.WAYPOINT_spawn:format(if def then def.name else species), loud)
+	elseif kind == "wild" then
+		Waypoint.Show(function()
+			local part = Waypoint.FindNearestWild()
+			return if part then part.Position else nil
+		end, Strings.WAYPOINT_wild, loud)
 	elseif kind == "ship" then
 		Waypoint.Show(function()
 			return CampRenderer.ShipPosition()

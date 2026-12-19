@@ -53,6 +53,12 @@
       "$properties": {
         "ChatVersion": "TextChatService"
       }
+    },
+    "StarterGui": {
+      "$className": "StarterGui",
+      "$properties": {
+        "ScreenOrientation": "LandscapeSensor"
+      }
     }
   }
 }

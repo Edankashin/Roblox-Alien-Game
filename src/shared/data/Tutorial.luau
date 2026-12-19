@@ -15,7 +15,7 @@ export type Step = {
 	id: string,
 	hint: string, -- strings key
 	trigger: Trigger,
-	waypoint: "node" | "spawn" | "ship" | "biome" | "none", -- what the marker points at
+	waypoint: "node" | "spawn" | "wild" | "ship" | "biome" | "none", -- what the marker points at
 	waypointTarget: string?, -- material id for node, biome name for biome
 	spawn: { species: string }?,
 }
@@ -25,7 +25,7 @@ local Steps: { Step } = {
 	{ id = "T2", hint = "TUT_2", trigger = { kind = "catchSpecies", species = "Mossbop" }, waypoint = "spawn", spawn = { species = "Mossbop" } },
 	{ id = "T3", hint = "TUT_3", trigger = { kind = "moduleStarted", moduleId = "HullFrame" }, waypoint = "ship" },
 	{ id = "T4", hint = "TUT_4", trigger = { kind = "catchSpecies", species = "Puffpuff" }, waypoint = "spawn", spawn = { species = "Puffpuff" } },
-	{ id = "T5", hint = "TUT_5", trigger = { kind = "catchCount", count = 3 }, waypoint = "none" },
+	{ id = "T5", hint = "TUT_5", trigger = { kind = "catchCount", count = 3 }, waypoint = "wild" },
 	{ id = "T6", hint = "TUT_6", trigger = { kind = "moduleComplete", moduleId = "HullFrame" }, waypoint = "ship" },
 	{ id = "T7", hint = "TUT_7", trigger = { kind = "biome", biome = "Forest" }, waypoint = "biome", waypointTarget = "Forest" },
 }
