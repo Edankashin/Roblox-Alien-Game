@@ -144,3 +144,4 @@ Streaming: neither project file sets `StreamingEnabled`; the ground is in chunk 
 - Starhaven's hangar pads are placed by the server at a fixed height (`Meadow.luau`), so do not raise the hangar floor.
 - White steam does not show against snow. Frostbyte's `Steam` is now denser, taller and faintly blue, with rate times lifetime held at `PerEmitterMax`.
 - Place the things a board shows in front of the two review cameras (spawn: (0,12,22) looking at -z; above: (16,40,56) looking at (-4,10,-40)). Geysers and terraces behind them scored nothing. Related: [[Map-Dressing]].
+- After round 14 (2026-12-19): rebuilding four worlds' land and sky in view moved one world by half a point. Reviewers now name density and depth the board paints (dense canopies, deep drops, crowded skylines), which the part and texture budgets (placeholderParts 4900, textures 12800) do not leave room for. Further gains likely need a budget decision measured on a real phone, not more rearranging.
