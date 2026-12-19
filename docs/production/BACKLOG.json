@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-19",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -1746,6 +1746,149 @@
     "media/studio/2026-12-16/"
    ],
    "next_action": "2026-12-16: eighth independent score: Starhaven 7.5, Emberfall 8, Eclipse 8, all up to par (r79, r82). Waits for the owner's playthrough."
+  },
+  {
+   "id": "T-R5-SEC1",
+   "title": "Idempotent multi-item Robux fulfilment and persistence hardening (shutdown, throttle, overlap, place hops, coalescing)",
+   "source": "owner message 2026-12-19 (R-ASK-014)",
+   "requirement_ids": [
+    "R-ASK-014"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "src/server/Services/Monetization.luau",
+    "src/server/Services/PlayerData.luau",
+    "src/server/SaveGate.luau"
+   ],
+   "acceptance": "Tests cover partial failure, duplicate and concurrent receipts, disconnect; save retry with backoff and budget checks; independent review",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: worker started"
+  },
+  {
+   "id": "T-R5-SEC2",
+   "title": "Server-side position and action validation (MoveGuard) aware of mounts, glider, train, teleports, latency",
+   "source": "owner message 2026-12-19 (R-ASK-014)",
+   "requirement_ids": [
+    "R-ASK-014"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "src/server/MoveGuard.luau",
+    "src/server/Services/Catching.luau",
+    "src/server/Services/Materials.luau",
+    "src/server/Services/Outposts.luau"
+   ],
+   "acceptance": "Unauthorized but valid-looking requests refused; legit movement never refused in tests; independent review",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: worker started"
+  },
+  {
+   "id": "T-R5-ECON",
+   "title": "Welcome bundle once per account, Catch Rush prizes kept for leavers, Peddler introduction",
+   "source": "owner message 2026-12-19 (R-ASK-014)",
+   "requirement_ids": [
+    "R-ASK-014"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "src/server/Services/Peddler.luau",
+    "src/server/Services/CatchRush.luau",
+    "src/server/ProfileSchema.luau",
+    "src/shared/types/Types.luau"
+   ],
+   "acceptance": "Schema step with migration and tests; no farming; Peddler gives a new player a reason to return",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: worker started"
+  },
+  {
+   "id": "T-R5-FTUE",
+   "title": "First-time experience: interaction in about 15 s, first catch 30 to 45 s, early ship progress, satisfying first catch; Verdant plates, contrast, ship area",
+   "source": "owner message 2026-12-19 (R-ASK-014)",
+   "requirement_ids": [
+    "R-ASK-014"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "src/shared/data/Tutorial.luau",
+    "src/client/UI/TutorialHint.luau",
+    "tools/blocky/worlds/world1.json"
+   ],
+   "acceptance": "Measured before and after in Studio; targets are experimental",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: worker started"
+  },
+  {
+   "id": "T-R5-UI",
+   "title": "Mobile-first fixes: clipping, overlaps, Peddler edge arrow, Shop card, Gifts, Menu hierarchy, safe areas",
+   "source": "owner message 2026-12-19 (R-ASK-014)",
+   "requirement_ids": [
+    "R-ASK-014"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "src/client/UI/"
+   ],
+   "acceptance": "Checked on iPhone SE size, a large phone and iPad, landscape; no element hidden to pass",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: worker started"
+  },
+  {
+   "id": "T-R5-SIM",
+   "title": "Player simulations (12 personas, 5 min to 10 h and returns), clearly labelled as simulations",
+   "source": "owner message 2026-12-19 (R-ASK-014)",
+   "requirement_ids": [
+    "R-ASK-014"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "docs/production/reviews/2026-12-19_player_sims.md"
+   ],
+   "acceptance": "Findings ranked with evidence from code and the economy simulators",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: worker started"
+  },
+  {
+   "id": "T-R5-REL",
+   "title": "Independent review of high-risk changes and the release-readiness report",
+   "source": "owner message 2026-12-19 (R-ASK-014)",
+   "requirement_ids": [
+    "R-ASK-014"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "docs/production/reviews/2026-12-19_release_readiness.md"
+   ],
+   "acceptance": "Report with evidence, test results, Studio results, owner phone checklist",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: worker started"
   }
  ]
 }
