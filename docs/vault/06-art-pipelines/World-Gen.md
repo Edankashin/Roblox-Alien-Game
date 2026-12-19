@@ -145,3 +145,9 @@ Streaming: neither project file sets `StreamingEnabled`; the ground is in chunk 
 - White steam does not show against snow. Frostbyte's `Steam` is now denser, taller and faintly blue, with rate times lifetime held at `PerEmitterMax`.
 - Place the things a board shows in front of the two review cameras (spawn: (0,12,22) looking at -z; above: (16,40,56) looking at (-4,10,-40)). Geysers and terraces behind them scored nothing. Related: [[Map-Dressing]].
 - After round 14 (2026-12-19): rebuilding four worlds' land and sky in view moved one world by half a point. Reviewers now name density and depth the board paints (dense canopies, deep drops, crowded skylines), which the part and texture budgets (placeholderParts 4900, textures 12800) do not leave room for. Further gains likely need a budget decision measured on a real phone, not more rearranging.
+
+### Round 15: per-world budgets and module size (2026-12-19)
+
+- **Per-world caps**: a world json may carry `budgets` (any of the kit's keys); `world_budgets(desc, kit)` in `world_gen.py` lays it over `kit.json` budgets and `check_world` uses the result. Verdant carries a trial raise of about 30% (groundParts 6900, textures 16600, placeholderParts 6400, scatter 1430). It stays only if the owner's real-phone frame-rate check passes; deleting the key undoes it. In Studio the trial took Verdant from 233 to 250 draw calls at spawn and 292 to 303 from above.
+- **Module size**: the bigger Verdant pushed `WorldGen1.luau` to 184,729 characters, past the 180,000 lint (Studio refuses a Source of 200,000; see [[Blocky-Style]]). `flat_rows` now writes number rows without a space after the commas, which took it to 139,677 with no data change. If a world grows past that, split its rows over two modules the way `emit_kit` splits the kit.
+- Worker renders (`shot.sh`) show lava as dull orange; in Studio the lava kind glows. Judge lava in Studio captures.

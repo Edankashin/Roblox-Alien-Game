@@ -148,6 +148,7 @@ export type WorldGen = {
 	Shortcuts: { WorldShortcut }?,
 	QuestSteps: { WorldQuestStep }?,
 	Stats: { [string]: number },
+	Budget: WorldBudget?, -- the world's own raised caps (tools/blocky world json `budgets`); nil means WorldKit.Budget
 }
 
 export type TierDef = {

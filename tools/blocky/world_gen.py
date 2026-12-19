@@ -1209,10 +1209,11 @@ def lua_str(s: str) -> str:
 
 
 def flat_rows(rows, per_line=12) -> str:
-    items = [", ".join(num(v) if not isinstance(v, str) else lua_str(v) for v in row) for row in rows]
+    """Rows of numbers with no space after the commas: WorldGen1 passed the 180,000-character lint with them (Studio refuses 200,000)."""
+    items = [",".join(num(v) if not isinstance(v, str) else lua_str(v) for v in row) for row in rows]
     lines = []
     for k in range(0, len(items), per_line):
-        lines.append("\t\t" + ", ".join(items[k:k + per_line]) + ",")
+        lines.append("\t\t" + ",".join(items[k:k + per_line]) + ",")
     return "\n".join(lines)
 
 
@@ -1317,6 +1318,8 @@ def emit_world(world: World, caps, bodies, waters, stats) -> str:
             out.append(f"\t\t{{ id = {lua_str(q['id'])}, route = {lua_str(q['route'])}, x = {num(x)}, y = {num(y)}, z = {num(z)} }},")
         out.append("\t},")
     out.append("\tStats = { " + ", ".join(f"{k} = {num(v)}" for k, v in sorted(stats.items())) + " },")
+    if world.desc.get("budgets"):   # a world's own raised caps (world_budgets); the others use WorldKit.Budget
+        out.append("\tBudget = { " + ", ".join(f"{k} = {num(v)}" for k, v in sorted(world_budgets(world.desc, world.kit).items())) + " },")
     out.append("}")
     out.append("")
     out.append("return gen")
@@ -1522,6 +1525,11 @@ def camp_hit(kit: dict, p: tuple) -> str | None:
     return None
 
 
+def world_budgets(desc: dict, kit: dict) -> dict:
+    """The kit's budgets, with any the world's own `budgets` raises (a trial a real-phone frame-rate check keeps or undoes)."""
+    return {**kit["budgets"], **desc.get("budgets", {})}
+
+
 def generate(world_id: int):
     desc, kit = load(world_id)
     world = World(desc, kit).run()
@@ -1543,7 +1551,7 @@ def check_world(world: World, stats: dict) -> list[str]:
     for p in world.props:
         if p[0] not in kit["recipes"]:
             problems.append(f"prop {p[0]} has no placeholder recipe")
-    for key, cap in kit["budgets"].items():
+    for key, cap in world_budgets(world.desc, kit).items():
         if stats[key] > cap:
             problems.append(f"{key} {stats[key]} over the budget {cap}")
     walk = reach(world, (0.0, 0.0), WALK)

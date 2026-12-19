@@ -11,6 +11,40 @@ local function b(sx: number, sy: number, sz: number, x: number, y: number, z: nu
 end
 
 local Recipes: { [string]: Types.PropRecipe } = {
+	BloomBed = {
+		boxes = {
+			b(4, 0.9, 3.2, 0, 0.45, 0, "3A5A26", "SmoothPlastic"),
+			b(2.8, 0.8, 2.4, 0.2, 1.1, 0, "55792C", "SmoothPlastic"),
+			b(1.4, 0.5, 1.2, -0.2, 1.65, 0, "7C9E34", "SmoothPlastic"),
+			b(0.8, 0.8, 0.8, 1.2, 1.9, 0.6, "F06AB8", "SmoothPlastic"),
+			b(0.35, 0.35, 0.35, 1.2, 2.4, 0.6, "FFF1A8", "SmoothPlastic"),
+			b(0.8, 0.8, 0.8, -1, 1.7, 0.8, "C9A0FF", "SmoothPlastic"),
+			b(0.35, 0.35, 0.35, -1, 2.2, 0.8, "FFF1A8", "SmoothPlastic"),
+			b(0.8, 0.8, 0.8, 0.2, 2.2, -0.7, "FF4FC8", "SmoothPlastic"),
+			b(0.45, 0.45, 0.45, 0.2, 2.75, -0.7, "FFC93C", "SmoothPlastic", true),
+			b(0.8, 0.8, 0.8, -1.4, 1.5, -0.6, "F06AB8", "SmoothPlastic"),
+			b(0.35, 0.35, 0.35, -1.4, 2, -0.6, "FFF1A8", "SmoothPlastic"),
+			b(0.8, 0.8, 0.8, 1.6, 1.4, -0.8, "C9A0FF", "SmoothPlastic"),
+			b(0.35, 0.35, 0.35, 1.6, 1.9, -0.8, "FFF1A8", "SmoothPlastic"),
+		},
+	},
+	BloomBedViolet = {
+		boxes = {
+			b(4, 0.9, 3.2, 0, 0.45, 0, "3A5A26", "SmoothPlastic"),
+			b(2.8, 0.8, 2.4, 0.2, 1.1, 0, "55792C", "SmoothPlastic"),
+			b(1.4, 0.5, 1.2, -0.2, 1.65, 0, "7C9E34", "SmoothPlastic"),
+			b(0.8, 0.8, 0.8, 1.2, 1.9, 0.6, "C9A0FF", "SmoothPlastic"),
+			b(0.35, 0.35, 0.35, 1.2, 2.4, 0.6, "FFF1A8", "SmoothPlastic"),
+			b(0.8, 0.8, 0.8, -1, 1.7, 0.8, "F06AB8", "SmoothPlastic"),
+			b(0.35, 0.35, 0.35, -1, 2.2, 0.8, "FFF1A8", "SmoothPlastic"),
+			b(0.8, 0.8, 0.8, 0.2, 2.2, -0.7, "FF4FC8", "SmoothPlastic"),
+			b(0.45, 0.45, 0.45, 0.2, 2.75, -0.7, "FFC93C", "SmoothPlastic", true),
+			b(0.8, 0.8, 0.8, -1.4, 1.5, -0.6, "C9A0FF", "SmoothPlastic"),
+			b(0.35, 0.35, 0.35, -1.4, 2, -0.6, "FFF1A8", "SmoothPlastic"),
+			b(0.8, 0.8, 0.8, 1.6, 1.4, -0.8, "F06AB8", "SmoothPlastic"),
+			b(0.35, 0.35, 0.35, 1.6, 1.9, -0.8, "FFF1A8", "SmoothPlastic"),
+		},
+	},
 	BroadLeaf = {
 		boxes = {
 			b(0.9, 1, 0.9, 0, 0.5, 0, "3A5A26", "SmoothPlastic"),
@@ -337,6 +371,22 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(0.55, 0.25, 0.4, 8.9, 9.725, -6, "7C9E34", "SmoothPlastic"),
 		},
 	},
+	CyanCrystals = {
+		boxes = {
+			b(3.2, 0.6, 3, 0, 0.3, 0, "55792C", "SmoothPlastic"),
+			b(2.2, 0.5, 2, 0.2, 0.75, 0, "A596BC", "Plaster"),
+			b(0.8, 3.4, 0.8, 0, 2.6, 0, "3FE0F0", "SmoothPlastic", true),
+			b(0.5, 0.7, 0.5, 0, 4.6, 0, "E8FFFF", "SmoothPlastic", true),
+			b(0.8, 2.2, 0.8, 1, 2, 0.7, "7FF0FF", "SmoothPlastic", true),
+			b(0.5, 0.7, 0.5, 1, 3.4, 0.7, "F4E0FF", "SmoothPlastic", true),
+			b(0.8, 2.6, 0.8, -1, 2.2, 0.5, "B58CFF", "SmoothPlastic", true),
+			b(0.5, 0.7, 0.5, -1, 3.8, 0.5, "F4E0FF", "SmoothPlastic", true),
+			b(0.8, 1.8, 0.8, 0.4, 1.8, -0.9, "3FE0F0", "SmoothPlastic", true),
+			b(0.5, 0.7, 0.5, 0.4, 3, -0.9, "E8FFFF", "SmoothPlastic", true),
+			b(0.8, 1.4, 0.8, -0.7, 1.6, -0.8, "E79BFF", "SmoothPlastic", true),
+			b(0.5, 0.7, 0.5, -0.7, 2.6, -0.8, "F4E0FF", "SmoothPlastic", true),
+		},
+	},
 	GiantCap = {
 		light = { color = "E8B0FF", range = 26, brightness = 1.2, at = { 0, 16, 0 } },
 		boxes = {
@@ -434,6 +484,23 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(1.2, 1, 0.35, 0, 2.75, 0.75, "9A5BE0", "SmoothPlastic"),
 			b(1.2, 1, 0.35, 0, 2.75, -0.75, "9A5BE0", "SmoothPlastic"),
 			b(0.9, 0.35, 0.9, 0, 4, 0, "9A5BE0", "SmoothPlastic"),
+		},
+	},
+	JungleFern = {
+		boxes = {
+			b(1.2, 1.2, 1.2, 0, 0.6, 0, "3A5A26", "SmoothPlastic"),
+			b(2.332, 0.3, 2, 0.792, 1.607, -0.288, "55792C", "SmoothPlastic", nil, nil, 40, 20),
+			b(2.756, 0.3, 2.6, 2.802, 2.405, -1.02, "7C9E34", "SmoothPlastic", nil, nil, 4, 20),
+			b(1.802, 0.3, 1.8, 4.683, 2.02, -1.705, "1F8F7A", "SmoothPlastic", nil, nil, -34, 20),
+			b(2.332, 0.3, 2, -0.288, 1.607, -0.792, "1F8F7A", "SmoothPlastic", nil, nil, 40, 110),
+			b(2.756, 0.3, 2.6, -1.02, 2.405, -2.802, "55792C", "SmoothPlastic", nil, nil, 4, 110),
+			b(1.802, 0.3, 1.8, -1.705, 2.02, -4.683, "7C9E34", "SmoothPlastic", nil, nil, -34, 110),
+			b(2.332, 0.3, 2, -0.792, 1.607, 0.288, "55792C", "SmoothPlastic", nil, nil, 40, 200),
+			b(2.756, 0.3, 2.6, -2.802, 2.405, 1.02, "7C9E34", "SmoothPlastic", nil, nil, 4, 200),
+			b(1.802, 0.3, 1.8, -4.683, 2.02, 1.705, "1F8F7A", "SmoothPlastic", nil, nil, -34, 200),
+			b(2.332, 0.3, 2, 0.288, 1.607, 0.792, "1F8F7A", "SmoothPlastic", nil, nil, 40, 290),
+			b(2.756, 0.3, 2.6, 1.02, 2.405, 2.802, "55792C", "SmoothPlastic", nil, nil, 4, 290),
+			b(1.802, 0.3, 1.8, 1.705, 2.02, 4.683, "7C9E34", "SmoothPlastic", nil, nil, -34, 290),
 		},
 	},
 	MossDrape = {
@@ -728,6 +795,48 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(0.5, 2.4, 0.5, 0.6, 2.6, -0.6, "55792C", "SmoothPlastic"),
 			b(1.1, 1.1, 1.1, 0.6, 4.1, -0.6, "FFC24A", "SmoothPlastic", true),
 			b(1.5, 0.45, 1.5, 0.6, 3.5, -0.6, "F06AB8", "SmoothPlastic"),
+		},
+	},
+	VioletRock = {
+		boxes = {
+			b(5.2, 1.8, 4.4, 0, 0.9, 0, "7A6B94", "Plaster", nil, true),
+			b(3.8, 1.6, 3.4, -0.4, 2.5, 0.2, "8E7FA6", "Plaster", nil, true),
+			b(2.4, 1.2, 2.2, -0.6, 3.9, 0.1, "A596BC", "Plaster"),
+			b(4.6, 0.5, 3.8, 0.1, 1.95, 0, "7C9E34", "SmoothPlastic"),
+			b(3.2, 0.45, 2.8, -0.4, 3.35, 0.2, "55792C", "SmoothPlastic"),
+			b(1.8, 0.4, 1.6, -0.6, 4.7, 0.1, "B2CC42", "SmoothPlastic"),
+			b(1.6, 1.3, 1.4, 2.7, 0.65, 1.3, "5E5078", "Plaster"),
+			b(0.7, 0.7, 0.7, 0.6, 4.6, 0.7, "F06AB8", "SmoothPlastic"),
+			b(0.8, 1.2, 0.8, 2.9, 2.2, -0.8, "3FE0F0", "SmoothPlastic", true),
+			b(0.6, 0.8, 0.6, 2.2, 2, -1.6, "7FF0FF", "SmoothPlastic", true),
+		},
+	},
+	VioletRockB = {
+		boxes = {
+			b(5.2, 1.8, 4.4, 0, 0.9, 0, "7A6B94", "Plaster", nil, true),
+			b(3.8, 1.6, 3.4, -0.4, 2.5, 0.2, "8E7FA6", "Plaster", nil, true),
+			b(2.4, 1.2, 2.2, -0.6, 3.9, 0.1, "A596BC", "Plaster"),
+			b(4.6, 0.5, 3.8, 0.1, 1.95, 0, "7C9E34", "SmoothPlastic"),
+			b(3.2, 0.45, 2.8, -0.4, 3.35, 0.2, "55792C", "SmoothPlastic"),
+			b(1.8, 0.4, 1.6, -0.6, 4.7, 0.1, "B2CC42", "SmoothPlastic"),
+			b(1.6, 1.3, 1.4, 2.7, 0.65, 1.3, "5E5078", "Plaster"),
+			b(0.7, 0.7, 0.7, 0.6, 4.6, 0.7, "F06AB8", "SmoothPlastic"),
+			b(0.8, 1.6, 0.8, -2.9, 0.8, -1, "A596BC", "Plaster"),
+			b(0.7, 0.7, 0.7, -2.9, 1.9, -1, "C9A0FF", "SmoothPlastic", true),
+		},
+	},
+	WallMoss = {
+		boxes = {
+			b(8, 0.8, 2, 0, 0.3, 0, "7C9E34", "SmoothPlastic"),
+			b(7, 1.4, 1.2, 0, -0.7, 0.4, "55792C", "SmoothPlastic"),
+			b(0.9, 6.5, 0.5, -3.2, -3.75, 0.7, "55792C", "SmoothPlastic"),
+			b(0.9, 9.5, 0.5, -1.6, -5.25, 0.7, "3A5A26", "SmoothPlastic"),
+			b(0.9, 5, 0.5, 0.2, -3, 0.7, "7C9E34", "SmoothPlastic"),
+			b(0.9, 11, 0.5, 1.7, -6, 0.7, "55792C", "SmoothPlastic"),
+			b(0.9, 7, 0.5, 3.1, -4, 0.7, "3A5A26", "SmoothPlastic"),
+			b(0.9, 0.9, 0.7, -1.6, -7.5, 0.8, "F06AB8", "SmoothPlastic"),
+			b(0.8, 0.8, 0.7, 1.7, -8.5, 0.8, "C9A0FF", "SmoothPlastic"),
+			b(0.7, 0.7, 0.7, 0.2, -3.6, 0.8, "FFC24A", "SmoothPlastic", true),
 		},
 	},
 	WildTree = {

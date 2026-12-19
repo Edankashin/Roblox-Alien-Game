@@ -33,7 +33,7 @@ for _, worldId in ipairs({ 1, 2 }) do
 			local counts = WorldGrid.Counts(gen, WorldKit.Recipes)
 			for key, value in pairs(counts) do
 				expect(value).toEqual(gen.Stats[key])
-				expect(value <= (WorldKit.Budget :: any)[key]).toEqual(true)
+				expect(value <= ((gen.Budget or WorldKit.Budget) :: any)[key]).toEqual(true)
 			end
 		end)
 

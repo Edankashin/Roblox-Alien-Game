@@ -981,7 +981,7 @@ local function buildGenerated(gen: Types.WorldGen, world: Instance, landmarks: I
 			model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		end
 	end
-	print(("[%s] world %d: generated ground built (%d ground parts, budget %d)"):format(Config.WorkingTitle, gen.World, gen.Stats.groundParts, WorldKit.Budget.groundParts))
+	print(("[%s] world %d: generated ground built (%d ground parts, budget %d)"):format(Config.WorkingTitle, gen.World, gen.Stats.groundParts, (gen.Budget or WorldKit.Budget).groundParts))
 end
 
 -- Prints the place's streaming state once and warns when it differs from data/Streaming (a place opened without Rojo, or saved before

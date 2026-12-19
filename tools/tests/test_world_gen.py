@@ -239,9 +239,16 @@ class VerdantCascade(unittest.TestCase):
         self.assertTrue(4 <= len(ring) <= 6)
         self.assertEqual(sum(1 for p in world.props if p[0] == "GlowBulb" and -80 < p[1] < -74 and 140 < p[3] < 156), 2)
         self.assertGreaterEqual(sum(1 for p in world.props if p[0] == "LilyPad" and p[2] == 11.75), 3)
-        stats = gen(1)[4]
-        self.assertLessEqual(stats["groundParts"], 5300)
-        self.assertLessEqual(stats["scatter"], 1100)
+        out = gen(1)
+        world, stats = out[0], out[4]
+        caps = G.world_budgets(world.desc, world.kit)   # Verdant's raised trial caps (world1.json `budgets`)
+        self.assertLessEqual(stats["groundParts"], caps["groundParts"])
+        self.assertLessEqual(stats["scatter"], caps["scatter"])
+
+    def test_only_a_world_s_own_budgets_raise_its_caps(self):
+        kit = {"budgets": {"groundParts": 5300, "scatter": 1100}}
+        self.assertEqual(G.world_budgets({}, kit), {"groundParts": 5300, "scatter": 1100})
+        self.assertEqual(G.world_budgets({"budgets": {"scatter": 1430}}, kit), {"groundParts": 5300, "scatter": 1430})
 
     def test_the_rise_the_pools_and_the_falls(self):
         world = gen(1)[0]

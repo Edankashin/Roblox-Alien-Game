@@ -283,7 +283,55 @@ def sky_ring():
     return out + vine(-5, 26, 2.2, 6) + vine(7, 24, 2.2, 5) + vine(-11, 18, 2.2, 5)
 
 
+VIO, VIO2, VIO3, VIO4 = "8E7FA6", "7A6B94", "A596BC", "5E5078"   # violet-grey stone, mid to dark to light
+
+
+def violet_rock(kind=0):
+    """Round 15: a violet-grey outcrop of stepped slabs with a moss cap, a pink bloom and a lit gold bud; walkable-high but short."""
+    out = [box([5.2, 1.8, 4.4], [0, 0.9, 0], VIO2, "Slate", collide=True), box([3.8, 1.6, 3.4], [-0.4, 2.5, 0.2], VIO, "Slate", collide=True),
+           box([2.4, 1.2, 2.2], [-0.6, 3.9, 0.1], VIO3, "Slate"), box([4.6, 0.5, 3.8], [0.1, 1.95, 0], G3), box([3.2, 0.45, 2.8], [-0.4, 3.35, 0.2], G2),
+           box([1.8, 0.4, 1.6], [-0.6, 4.7, 0.1], G4), box([1.6, 1.3, 1.4], [2.7, 0.65, 1.3], VIO4, "Slate"), box([0.7, 0.7, 0.7], [0.6, 4.6, 0.7], PINK)]
+    if kind:
+        out += [box([0.8, 1.6, 0.8], [-2.9, 0.8, -1.0], VIO3, "Slate"), box([0.7, 0.7, 0.7], [-2.9, 1.9, -1.0], "C9A0FF", neon=True)]
+    else:
+        out += [box([0.8, 1.2, 0.8], [2.9, 2.2, -0.8], CYAN, neon=True), box([0.6, 0.8, 0.6], [2.2, 2.0, -1.6], "7FF0FF", neon=True)]
+    return out
+
+
+def cyan_crystals():
+    """A cluster of cyan and violet crystal spikes with a moss rim: the board's alien crystals at a cliff foot."""
+    out = [box([3.2, 0.6, 3.0], [0, 0.3, 0], G2), box([2.2, 0.5, 2.0], [0.2, 0.75, 0], VIO3, "Slate")]
+    for x, z, h, c in ((0, 0, 3.4, CYAN), (1.0, 0.7, 2.2, "7FF0FF"), (-1.0, 0.5, 2.6, "B58CFF"), (0.4, -0.9, 1.8, CYAN), (-0.7, -0.8, 1.4, "E79BFF")):
+        out += [box([0.8, h, 0.8], [x, 0.9 + h / 2, z], c, neon=True), box([0.5, 0.7, 0.5], [x, 0.9 + h + 0.3, z], "E8FFFF" if c == CYAN else "F4E0FF", neon=True)]
+    return out
+
+
+def bloom_bed(a=PINK, b="C9A0FF"):
+    """A low bed of leaves with magenta, pink and violet blooms and one golden bulb: colour for the lawn's edges."""
+    out = [box([4.0, 0.9, 3.2], [0, 0.45, 0], G1), box([2.8, 0.8, 2.4], [0.2, 1.1, 0], G2), box([1.4, 0.5, 1.2], [-0.2, 1.65, 0], G3)]
+    for x, y, z, c in ((1.2, 1.9, 0.6, a), (-1.0, 1.7, 0.8, b), (0.2, 2.2, -0.7, "FF4FC8"), (-1.4, 1.5, -0.6, a), (1.6, 1.4, -0.8, b)):
+        out += [box([0.8, 0.8, 0.8], [x, y, z], c), box([0.45, 0.45, 0.45], [x, y + 0.55, z], "FFC93C", neon=True) if c == "FF4FC8" else box([0.35, 0.35, 0.35], [x, y + 0.5, z], "FFF1A8")]
+    return out
+
+
+def jungle_fern():
+    """A broad cluster of arching fronds, cheap: lets the canopy overlap with few boxes."""
+    out = [box([1.2, 1.2, 1.2], [0, 0.6, 0], G1)]
+    for k, yaw in enumerate(range(0, 360, 90)):
+        out += blade(yaw + 20, (0, 0.9, 0), [(2.2, 2.0, 40), (2.6, 2.6, 4), (1.7, 1.8, -34)], [(G2, G3, TEAL), (TEAL, G2, G3)][k % 2], 0.3)
+    return out
+
+
+def wall_moss(bloom=PINK):
+    """A moss lip with vines and flowers laid on a cliff face: hangs from the lip, wider than a CliffVine."""
+    return [box([8.0, 0.8, 2.0], [0, 0.3, 0], G3), box([7.0, 1.4, 1.2], [0, -0.7, 0.4], G2)] + [
+        box([0.9, ln, 0.5], [x, -ln / 2 - 0.5, 0.7], (G2, G1, G3)[k % 3]) for k, (x, ln) in enumerate(((-3.2, 6.5), (-1.6, 9.5), (0.2, 5.0), (1.7, 11.0), (3.1, 7.0)))
+    ] + [box([0.9, 0.9, 0.7], [-1.6, -7.5, 0.8], bloom), box([0.8, 0.8, 0.7], [1.7, -8.5, 0.8], "C9A0FF"), box([0.7, 0.7, 0.7], [0.2, -3.6, 0.8], "FFC24A", neon=True)]
+
+
 RECIPES = {
+    "VioletRock": {"boxes": violet_rock(0)}, "VioletRockB": {"boxes": violet_rock(1)}, "CyanCrystals": {"boxes": cyan_crystals()},
+    "BloomBed": {"boxes": bloom_bed()}, "BloomBedViolet": {"boxes": bloom_bed("C9A0FF", PINK)}, "JungleFern": {"boxes": jungle_fern()}, "WallMoss": {"boxes": wall_moss()},
     "BroadLeaf": {"boxes": broad_leaf()},
     "BroadleafTree": {"boxes": palm()},
     "GiantClover": {"boxes": clover()},
@@ -316,5 +364,8 @@ KINDS = {
     # round 14: broad second floor kinds that break the plain lawn, and a moss-green cliff wall
     "mossGrass": {"top": "VerdantGrass", "side": "VerdantGrassSide", "body": "VerdantDirt", "color": "2A7A34", "sideColor": "6A8A38", "bodyColor": "6E4232", "material": "Grass", "spawn": True},
     "cloverGrass": {"top": "VerdantGrass", "side": "VerdantGrassSide", "body": "VerdantDirt", "color": "B4D448", "sideColor": "B0B045", "bodyColor": "7A4A38", "material": "Grass", "spawn": True},
-    "mossCliff": {"top": "VerdantGrass", "side": "VerdantGrassSide", "body": "VerdantRock", "color": "587A2E", "sideColor": "6F8F3A", "bodyColor": "909A68", "material": "Grass", "spawn": True},
+    "mossCliff": {"top": "VerdantGrass", "side": "VerdantGrassSide", "body": "VerdantRock", "color": "5E8A34", "sideColor": "7C9440", "bodyColor": "A18DAE", "material": "Grass", "spawn": True},
+    # round 15: violet-grey stone walls with a moss lip, a rock outcrop floor and a plain earth floor for patches
+    "outcrop": {"top": "VerdantRock", "side": "VerdantRock", "body": "VerdantRock", "color": "A898C0", "sideColor": "8E7EA8", "bodyColor": "8E7EA8", "material": "Slate", "spawn": True},
+    "earth": {"top": "VerdantDirt", "side": "VerdantDirt", "body": "VerdantDirt", "color": "9A6A48", "sideColor": "7A4E36", "bodyColor": "6A4230", "material": "Ground", "spawn": True},
 }
