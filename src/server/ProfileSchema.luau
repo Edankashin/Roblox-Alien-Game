@@ -2,7 +2,7 @@
 -- ServerScriptService.Server.ProfileSchema: serialized save defaults and migrations.
 -- Dependencies are data tables supplied by PlayerData; no services, yields or persistence.
 local ProfileSchema = {}
-local SCHEMA_VERSION = 20
+local SCHEMA_VERSION = 21
 
 function ProfileSchema.new(
 	Config: { StationStartSlots: number },
@@ -60,6 +60,11 @@ function ProfileSchema.new(
 		return out
 	end
 
+	-- The Peddler block (data/Peddler): not met, no free gift taken yet (day 0 is never a real day).
+	local function defaultPeddler()
+		return { met = false, freeDay = 0 }
+	end
+
 	local function template(): any
 		local stations: { [string]: { slots: number, assigned: { string } } } = {}
 		for _, job in ipairs(Jobs.Order) do
@@ -85,6 +90,7 @@ function ProfileSchema.new(
 			seen = defaultSeen(),
 			favorites = {},
 			shipCelebrated = {},
+			peddler = defaultPeddler(),
 			spins = { free = 1, banked = 0, lastFree = 0 },
 			luck = { pity = 0 },
 			purchases = {},
@@ -328,6 +334,27 @@ function ProfileSchema.new(
 		[20] = function(data)
 			data.favorites = trueFlags(data.favorites)
 			data.shipCelebrated = trueFlags(data.shipCelebrated)
+			return data
+		end,
+		-- v21: the Peddler block. The free gift is limited to one claim a UTC day and the introductory offer shows until the
+		-- first purchase; a save without the block has met nobody and taken no gift, a saved block keeps its valid fields.
+		[21] = function(data)
+			local saved = if type(data.peddler) == "table" then data.peddler else {}
+			local peddler = defaultPeddler()
+			if saved.met == true then
+				peddler.met = true
+			end
+			if type(saved.freeDay) == "number" and saved.freeDay >= 0 and saved.freeDay == saved.freeDay then
+				peddler.freeDay = saved.freeDay
+			end
+			data.peddler = peddler
+			-- Same version, the tutorial reorder (round 5): the first catch now comes before the wreck plates (old steps 1
+			-- plates, 2 catch; now 1 catch, 2 plates; later steps keep their index). A save part way through either of the
+			-- first two old steps has not made its first catch yet, so it restarts at the catch with a fresh counter.
+			if data.tutorialStep == 1 or data.tutorialStep == 2 then
+				data.tutorialStep = 1
+				data.tutorialCounter = 0
+			end
 			return data
 		end,
 	}

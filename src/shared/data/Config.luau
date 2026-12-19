@@ -51,6 +51,11 @@ return {
 	LoadRetries = 6, -- profile load attempts on join (a held lock or a DataStore error) before the player is asked to rejoin
 	LoadRetrySeconds = 5, -- pause between two load attempts
 	ReleaseSaveRetries = 3, -- attempts at the leave and shutdown save before the profile is dropped (the lock then expires on its own)
+	ReleaseSaveRetryCapSeconds = 8, -- the doubling pause between leave-save attempts never goes above this
+	SaveBudgetFloor = 8, -- an autosave or SaveSoon waits when DataStoreService has fewer UpdateAsync requests than this left (a leave save, a receipt and a teleport save never wait)
+	SaveFailAlertStreak = 3, -- saves in a row that fail before the failure is reported to Analytics (the autosave is every AutosaveSeconds)
+	GrantOfflineRetries = 3, -- PlayerData.GrantOffline: DataStore attempts (pause doubling from ReleaseSaveRetrySeconds, capped) before it answers false
+	GrantOfflineLoadWaitSeconds = 45, -- after an offline write, how long to wait for the same player's profile to load in this server so the write is not lost under it
 	ReleaseSaveRetrySeconds = 1, -- pause before the second attempt; it doubles before each later one
 	UseDataStoreInStudio = true, -- Studio API access is on (owner guide Part B, 2026-10-07): Studio plays use the real saves
 
@@ -124,7 +129,8 @@ return {
 	BuildCameraSeconds = 0.6, -- opening the Build tray glides the camera over the plot in this long, and back on close
 	BuildCameraPitchDegrees = 55, -- the build view looks down at the plot at this angle from flat
 	BuildCameraFitMargin = 1.25, -- the plot's half-diagonal times this must fit in the screen above the tray
-	CrashCinematicSeconds = 4, -- the opening drop from the sky to the character
+	CrashCinematicSeconds = 2.6, -- the opening drop from the sky to the character (round 5 FTUE: was 4; first input came about 7 s in, the target is about 5)
+	FirstCatchConfetti = 24, -- confetti pieces thrown at the player's first alien ever, whatever its tier (Reveal.isFirstCatchEver)
 	CrashStartHeight = 140, -- studs above the camp the opening starts at
 	CrashShakeStuds = 0.6, -- camera shake amplitude at touchdown
 	CrashLineSeconds = 2.2, -- each crash line stays this long

@@ -99,10 +99,13 @@ type Entry = {
 -- token is held, then Fuse and Optimize at the right) and under it one line (the perks). At iPhone SE (667x375: a 425 by 315 px panel)
 -- the strip mode leaves one row of 72 px tiles and a peek of the second under a 54 px station strip and a 50 px card; at the default
 -- window the side mode shows three columns of about 125 px tiles. Tests/BlockMath.spec.luau "Aliens header and grid".
-local FOOTER_Y = 0.864 -- the button row
-local FOOTER_H = 0.072
-local INFO_Y = 0.939 -- one line of 14 px text under the buttons
-local INFO_H = 0.041
+-- Phone pass 2026-12-19: at an iPhone SE (315 px panel) the buttons were 0.072 tall (23 px, a 17 px face: too small to read as buttons)
+-- and the perks line's 14 px text sat in a 12 px box over the panel's border. Now 0.115 (36 px, a 30 px face) and 0.05 (16 px); the
+-- grid gives the room (data/Panels Featured.Aliens.Bottom 0.80).
+local FOOTER_Y = 0.824 -- the button row
+local FOOTER_H = 0.10 -- about 31 px faces at iPhone SE (were 23 px; 0.115 cost the grid its one whole row)
+local INFO_Y = 0.93 -- one line of 14 px text under the buttons
+local INFO_H = 0.05
 local STRIP_GAP = 0.02 -- between station cards, of the strip width
 -- The footer's button widths and places are data/Panels.AliensFooter, worked out by PanelQuiet.AliensFooter: Release then the Storage
 -- Bay button ("+20 storage: 2,500 Scrap" is about 156 px at the 14 px floor; "+20 for 2,500" while a token button shares the row) at

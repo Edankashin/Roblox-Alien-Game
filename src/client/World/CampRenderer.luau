@@ -44,6 +44,7 @@ local Place = require(Shared:WaitForChild("Place"))
 local StationNames = require(Shared:WaitForChild("StationNames"))
 local LaunchLatch = require(Shared:WaitForChild("LaunchLatch"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
+local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Camp = require(Shared:WaitForChild("data"):WaitForChild("Camp"))
 local NeonTone = require(Shared:WaitForChild("NeonTone"))
 local StationSkins = require(Shared:WaitForChild("data"):WaitForChild("StationSkins"))
@@ -123,6 +124,7 @@ local builtWorld: number? = nil
 local shipCentre: Vector3 = Camp.ShipOffset
 local modules: { ModuleRecord } = {}
 local shipBase: Part? = nil -- the landing slab; the module parts live in `modules`
+local shipBeacon: Part? = nil -- the light column over the build pad until the first module is built (FTUE: the dead CrashShip must not read as "your ship")
 local liftRest: { [BasePart]: CFrame }? = nil -- where each ship part rested before LiftShip; nil while landed
 local liftTweens: { Tween } = {}
 local stations: { [string]: StationRecord } = {}
@@ -272,12 +274,14 @@ local function refreshModules()
 	local profile = State.Get()
 	local world = builtWorld
 	local activeSeen = false
+	local anyComplete = false
 	for _, record in ipairs(modules) do
 		local def = Economy.moduleDef(world, record.id)
 		if not def then
 			continue
 		end
 		if visuallyComplete(profile, world, def) then
+			anyComplete = true
 			applyVisual(record, "Complete")
 		elseif not activeSeen then
 			activeSeen = true
@@ -286,6 +290,48 @@ local function refreshModules()
 			applyVisual(record, "Ghost")
 		end
 	end
+	local beacon = shipBeacon
+	if beacon and anyComplete then
+		shipBeacon = nil
+		beacon:Destroy()
+	end
+end
+
+-- The beacon over the real build pad (round 5 FTUE: playtesters walked to the dead CrashShip landmark, which looks like a
+-- ship). A tall soft Neon column in the Featured colour with a "Your Ship" plate on top, seen from far; it goes once a module
+-- stands, when the ship itself is the landmark. Client-only, from the Theme colour and the strings table.
+local BEACON_WIDTH = 1.4 -- studs
+local BEACON_HEIGHT = 46 -- studs: above the camp's trees, below the crash dive's start
+local BEACON_TRANSPARENCY = 0.6
+local BEACON_PLATE_DISTANCE = 220 -- studs: the label reads from the spawn and from the first plate walks
+
+local function buildBeacon(parent: Folder, baseTop: Vector3)
+	local column = newPart("ShipBeacon", Enum.PartType.Block, Vector3.new(BEACON_WIDTH, BEACON_HEIGHT, BEACON_WIDTH), CFrame.new(baseTop + Vector3.new(0, BEACON_HEIGHT / 2, 0)), "FFFFFF", parent)
+	column.Color = Theme.Colors.Featured
+	column.Material = Enum.Material.Neon
+	column.Transparency = BEACON_TRANSPARENCY
+	column.CanCollide = false
+	column.CanQuery = false
+	column.CanTouch = false
+	local plate = Instance.new("BillboardGui")
+	plate.Name = "ShipPlate"
+	plate.Adornee = column
+	plate.Size = UDim2.fromScale(9, 2.2) -- studs
+	plate.StudsOffsetWorldSpace = Vector3.new(0, BEACON_HEIGHT / 2 + 2, 0)
+	plate.MaxDistance = BEACON_PLATE_DISTANCE
+	plate.AlwaysOnTop = true
+	plate.LightInfluence = 0
+	plate.ResetOnSpawn = false
+	Builder.label({
+		parent = plate,
+		name = "Title",
+		text = Strings.SHIP_TITLE,
+		textSize = Theme.TextSize.Label,
+		size = UDim2.fromScale(1, 1),
+		color = Theme.Colors.Featured,
+	})
+	plate.Parent = column
+	shipBeacon = column
 end
 
 local function buildShip(parent: Folder, world: number)
@@ -300,6 +346,7 @@ local function buildShip(parent: Folder, world: number)
 		slab.Transparency = 1
 	end
 	local baseTop = baseCentre + Vector3.new(0, base.Y / 2, 0)
+	buildBeacon(parent, baseTop)
 
 	for _, def in ipairs(Economy.moduleDefs(world)) do
 		local layout = Camp.Modules[def.id]
@@ -620,6 +667,7 @@ local function teardownCamp()
 	cancelLift()
 	liftRest = nil
 	shipBase = nil
+	shipBeacon = nil
 	for _, record in ipairs(modules) do
 		stopPulse(record)
 	end

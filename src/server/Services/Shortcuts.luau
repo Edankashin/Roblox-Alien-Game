@@ -20,6 +20,7 @@ local ShortcutMath = require(Shared.ShortcutMath)
 local Types = require(Shared.types.Types)
 local WorldGrid = require(Shared.WorldGrid)
 local Flight = require(script.Parent.Parent.Flight)
+local MoveGuard = require(script.Parent.Parent.MoveGuard)
 local WorldClock = require(script.Parent.WorldClock)
 
 local Shortcuts = {}
@@ -39,13 +40,17 @@ local function rootPosition(player: Player): Vector3?
 	return if root and root:IsA("BasePart") then root.Position else nil
 end
 
--- OpenShortcut(shortcutId) -> (ok, reason). Reasons: BadArgs, RateLimited, NoShortcut, InFlight, AlreadyOpen, NoCharacter, TooFar.
+-- OpenShortcut(shortcutId) -> (ok, reason). Reasons: BadArgs, RateLimited, Dead, Moving (MoveGuard), NoShortcut (an id this world does not have), InFlight, AlreadyOpen, NoCharacter, TooFar.
 local function onOpenShortcut(player: Player, shortcutId: any): (boolean, string?)
 	if type(shortcutId) ~= "string" then
 		return false, "BadArgs"
 	end
 	if not Net.allow(player, "OpenShortcut", REMOTE_RATE_PER_SECOND) then
 		return false, "RateLimited"
+	end
+	local canAct, actReason = MoveGuard.CanAct(player) -- a node is opened by standing at it: not dead, not just teleported
+	if not canAct then
+		return false, actReason
 	end
 	local row = byId[shortcutId]
 	local mine = opened[player.UserId]

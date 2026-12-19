@@ -422,7 +422,7 @@ describe("Aliens header and grid", function()
 	-- panel's edge.
 	local A = Panels.Featured.Aliens
 	local W = Panels.Featured.Wide
-	local FOOTER_Y, FOOTER_H, INFO_Y, INFO_H = 0.864, 0.072, 0.939, 0.041
+	local FOOTER_Y, FOOTER_H, INFO_Y, INFO_H = 0.824, 0.10, 0.93, 0.05
 	local BAY_W, TOKEN_W, FUSE_W, OPTIMIZE_W, FOOTER_GAP, MARGIN = 0.38, 0.21, 0.165, 0.175, 0.01, 0.02
 	-- Widths at the 14 px floor in Fredoka One: "+20 storage: 2,500 Scrap", "Use Token (1)", "Optimize".
 	local BAY_PX, TOKEN_PX, OPTIMIZE_PX = 156, 86, 57

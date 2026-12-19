@@ -25,5 +25,9 @@ return {
 	Rewards = Rewards,
 	Participation = { { kind = "scrap", amount = 50 } }, -- any ranked player past TopCount with at least MinCatches
 	SkipDuringShower = true,
+	PendingSeconds = 3600, -- a prize for a player who left before the round ended waits this long in server memory for their rejoin
+	PendingMax = 3, -- results kept per away player
+	PaidKeyMemory = 10, -- offline-paid round keys kept per profile (shop.receipts, "rush:" prefix) so a retried write never pays twice
+	RejoinPaySeconds = 6, -- a rejoining player is paid this long after load, so the client is listening for the result
 	TieBreak = "earliest", -- equal catches: the player who reached that count first ranks higher
 }

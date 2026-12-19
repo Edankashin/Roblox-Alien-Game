@@ -134,7 +134,7 @@ type Tab = { frame: Frame, color: Color3, x: number, visible: boolean }
 -- the band's "Field Notes n / m" pill says it once.
 local TAB_TOP = 0.162
 local TAB_H = 0.085
-local HEADER_TOP = TAB_TOP + TAB_H + 0.004
+local HEADER_TOP = TAB_TOP + TAB_H + 0.012 -- was 0.004: the "What's on" heading touched the tab strip at an iPhone SE (phone pass 2026-12-19)
 local HEADER_HEIGHT = 0.048
 local ON_TOP = HEADER_TOP + HEADER_HEIGHT + 0.002
 local ON_HEIGHT = 0.1

@@ -19,6 +19,7 @@ local Net = require(Shared.Net)
 local PlayerData = require(script.Parent.PlayerData)
 local Analytics = require(script.Parent.Analytics)
 local Companions = require(script.Parent.Companions)
+local Flight = require(script.Parent.Parent.Flight)
 
 local Mounts = {}
 
@@ -98,13 +99,16 @@ function Mounts.SetSlotMount(player: Player, mountId: string?): (boolean, string
 	return true, nil
 end
 
--- SetSlotMount(mountId | nil) -> (ok, reason). Reasons: BadArgs, RateLimited, NoProfile, NotOwned.
+-- SetSlotMount(mountId | nil) -> (ok, reason). Reasons: BadArgs, RateLimited, InFlight, NoProfile, NotOwned (an id the profile does not hold is refused here, never granted).
 local function onSetSlotMount(player: Player, mountId: any): (boolean, string?)
 	if mountId ~= nil and type(mountId) ~= "string" then
 		return false, "BadArgs"
 	end
 	if not Net.allow(player, "SetSlotMount", REMOTE_RATE_PER_SECOND) then
 		return false, "RateLimited"
+	end
+	if mountId ~= nil and Flight.IsInFlight(player.UserId) then
+		return false, "InFlight" -- no new ride while the ship lifts off (getting off stays allowed)
 	end
 	return Mounts.SetSlotMount(player, mountId)
 end

@@ -166,7 +166,7 @@ class PanelBand(unittest.TestCase):
         # the one line is read by block_numbers() as a nested table: it must not shadow a Block key the spec checks
         for key in keys:
             self.assertNotIn(key, ("Cell", "Ink", "MinRows", "Grout", "Seed", "PanelCell"), key)
-        self.assertEqual(float(keys["Close"]), 0.8)
+        self.assertEqual(float(keys["Close"]), 0.92)
         self.assertEqual(float(keys["Pill"]), 0.56)
         self.assertEqual(float(keys["Icon"]), 0.7)
         self.assertEqual(float(keys["CloseOverlap"]), 0.25)

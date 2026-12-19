@@ -747,3 +747,12 @@ A panel that opens over an open screen (the detail view over the Index or the ga
 - The small-card camera looks at the face (`SpeciesThumb`, from the front, a quarter to the side, a little above). A count badge never stands on the face: it sits at the card's right shoulder, under the stamp's line.
 - A performance is for the player: before a signature move or a cheer the model turns to face them and the turntable holds still (`Collection.Detail.SignatureHoldSeconds`).
 - A button never answers "not yet". A species with no signature move shows "Cheer" and hops.
+
+## Phone pass, 2026-12-19 (Studio device simulator, landscape) [[Fake-Player-QA]]
+
+- **The drop-down tiles in two columns where one would scroll.** An iPhone SE showed 3 of 9 rows in a 186 px column over the thumbstick. `MenuMath.Columns` picks two columns (data/Menu `TwoColumns`) when every row does not fit one; rows are ordered most-used first (`Menu.Order`: Quests, Gifts, Mail, Codex, Ship, Friends, Ranks, Playtime, Settings); the panel stands right of the touch thumbstick (`ThumbstickFrame` right edge + `ThumbGapPx`). A floating panel on a phone must read the touch controls' frames, not guess.
+- **The screen-edge waypoint arrow clears the left button column by its own width.** The box is centred on the rectangle's edge, so the edge stands `1.6 * box width / 2` further in (the distance line is wider than the glyph); `Edge.Bottom` is 0.55 so it stays above the thumbstick and jump button.
+- **A visible button face is 28 px at the least, the 44 px hit area does not make a 17 px face a button.** Aliens footer 0.115 of the panel (a 30 px face at SE), Gifts Claim 0.36 of its tile, the header X 0.92 of the band. A one-line text box is at least its font's height (the Aliens perks line: 0.05, 16 px for 14 px text).
+- **Keep descenders inside the ink.** A reward line standing on a card's bottom edge cut the g of "Egg" ("Ega"); text lines end a little above the card's foot.
+- **A banner under an open panel takes the strip below the panel's foot** (`Panels.Shell` Top + Height) when it holds 30 px, instead of covering the panel's bottom.
+- **Quests Daily at SE:** `QuestLists.MinCardPx` 98 to 88, `MinHeadPx` 24 to 22, and a 3 px gap more between the tab strip and the "What's on" heading.

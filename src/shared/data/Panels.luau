@@ -36,9 +36,9 @@ Panels.QuestLists = {
 	MinCompactPx = 28,
 	MinGapPx = 3,
 	MinExpandedPx = 172, -- under the 180 px list window at iPhone SE, so the open step shows whole with a sliver of the next row (196 cut the Claim button's foot, seen in Studio 2026-12-02)
-	MinHeadPx = 24,
+	MinHeadPx = 22, -- was 24 and 98 (phone pass 2026-12-19: the Daily tab showed 1.3 cards at an iPhone SE; now about 1.7; the card's two stacked buttons keep 40 px faces under their 44 px hit areas)
 	MinHintPx = 20,
-	MinCardPx = 98,
+	MinCardPx = 98, -- two stacked 44 px buttons and their gap (QuestListMath spec); the phone pass tried 88, which squeezed the buttons
 	ReferenceViewportPx = 375, -- the viewport height a list is measured at before the camera has one (iPhone SE)
 }
 
@@ -194,7 +194,7 @@ Panels.Featured = {
 		StripTop = 0.345, -- the strip mode's card, StripH tall (0.2 of the body, which is 0.82 of the panel, less a little), then its grid
 		StripH = 0.16,
 		StripGridTop = 0.51,
-		Bottom = 0.854, -- the footer's button row starts at 0.864
+		Bottom = 0.818, -- the footer's button row starts at 0.824 (was 0.854 and 0.864: phone pass 2026-12-19, the footer is taller; 0.818 keeps one whole strip row at iPhone SE)
 		-- The grid's columns: the cell's width and the gap, of the grid's canvas width (a UIGridLayout cell: the height is the width in px).
 		Columns = { side = 3, strip = 4 }, -- strip: four tiles of about 94 px on a phone (five were 73 px: no room for a 14 px name and station on a tile)
 		Cell = { side = 0.31, strip = 0.235 },

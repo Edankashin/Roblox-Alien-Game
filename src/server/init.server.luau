@@ -37,7 +37,7 @@ local Config = require(Shared.data.Config)
 
 type Service = { Init: (() -> ())?, Start: (() -> ())? }
 
-local ORDER = { "PlayerData", "Analytics", "Friends", "Monetization", "WorldClock", "Events", "Weekly", "Seasons", "Models", "Meadow", "Materials", "Spawner", "Sightings", "HoverTrain", "Shortcuts", "Leaderboard", "CatchRush", "Economy", "Companions", "Mounts", "Heaters", "Outposts", "Launch", "HomeBuild", "Habitats", "Mail", "Visiting", "Afk", "Buffs", "Shop", "DailyQuests", "Quests", "Tutorial", "Catching", "Peddler", "Gifts", "Playtime", "Social", "Codes", "Settings", "Seen", "Admin", "Dev" }
+local ORDER = { "PlayerData", "Analytics", "MoveGuard", "Friends", "Monetization", "WorldClock", "Events", "Weekly", "Seasons", "Models", "Meadow", "Materials", "Spawner", "Sightings", "HoverTrain", "Shortcuts", "Leaderboard", "CatchRush", "Economy", "Companions", "Mounts", "Heaters", "Outposts", "Launch", "HomeBuild", "Habitats", "Mail", "Visiting", "Afk", "Buffs", "Shop", "DailyQuests", "Quests", "Tutorial", "Catching", "Peddler", "Gifts", "Playtime", "Social", "Codes", "Settings", "Seen", "Admin", "Dev" }
 
 local servicesFolder = script:WaitForChild("Services")
 local services: { [string]: Service } = {}
@@ -46,6 +46,9 @@ for _, child in ipairs(servicesFolder:GetChildren()) do
 		services[child.Name] = require(child) :: Service
 	end
 end
+-- MoveGuard lives beside Services (it is required by them, not a game service of its own: server-side movement checks, R5),
+-- so it is added by hand and runs right after Analytics, before any service whose actions it gates.
+services.MoveGuard = require(script:WaitForChild("MoveGuard")) :: Service
 
 local sequence: { string } = {}
 local seen: { [string]: boolean } = {}

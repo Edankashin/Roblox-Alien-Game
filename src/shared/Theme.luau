@@ -111,7 +111,7 @@ Theme.Block = {
 	-- side and PillCorner its softly rounded corner, of the pill's height; PillGap the space between pills and TitleGap the one before the
 	-- title, of the panel's width; CloseOverlap how much of the X hangs over the band's right end, of the X's width; TitleStep the
 	-- title's text, of the band's height. One line on purpose (tools/tests/test_block_theme.py reads this block line by line).
-	Band = { Pad = 0.015, Icon = 0.7, Pill = 0.56, Close = 0.8, PillPad = 0.5, PillCorner = 0.2, PillGap = 0.012, TitleGap = 0.012, CloseOverlap = 0.25, TitleStep = 0.72 },
+	Band = { Pad = 0.015, Icon = 0.7, Pill = 0.56, Close = 0.92, PillPad = 0.5, PillCorner = 0.2, PillGap = 0.012, TitleGap = 0.012, CloseOverlap = 0.25, TitleStep = 0.72 },
 	MaxCells = 6000, -- a grid of more cells draws as an edged block (BlockMath.WithinBudget): a whole 21:9 screen at the HUD cell is about 5,600; the start-up measurement asked for millions
 	FitBudget = 0.004, -- seconds of fitted-plate measuring and redrawing per frame; the rest waits for the next frame (Builder fitPlate)
 }

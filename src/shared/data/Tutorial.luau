@@ -20,9 +20,13 @@ export type Step = {
 	spawn: { species: string }?,
 }
 
+export type Point = { x: number, z: number }
+
 local Steps: { Step } = {
-	{ id = "T1", hint = "TUT_1", trigger = { kind = "collect", material = "WreckPlate", count = 3 }, waypoint = "node", waypointTarget = "WreckPlate" },
+	-- Round 5 FTUE order: the catch first (the game's promise inside the first minute), then the plates, then the Hull Frame. The
+	-- ids keep their meaning (T2 is still "Catch a Moop", which HudStages names); the order is the array's.
 	{ id = "T2", hint = "TUT_2", trigger = { kind = "catchSpecies", species = "Mossbop" }, waypoint = "spawn", spawn = { species = "Mossbop" } },
+	{ id = "T1", hint = "TUT_1", trigger = { kind = "collect", material = "WreckPlate", count = 3 }, waypoint = "node", waypointTarget = "WreckPlate" },
 	{ id = "T3", hint = "TUT_3", trigger = { kind = "moduleStarted", moduleId = "HullFrame" }, waypoint = "ship" },
 	{ id = "T4", hint = "TUT_4", trigger = { kind = "catchSpecies", species = "Puffpuff" }, waypoint = "spawn", spawn = { species = "Puffpuff" } },
 	{ id = "T5", hint = "TUT_5", trigger = { kind = "catchCount", count = 3 }, waypoint = "wild" },
@@ -33,6 +37,13 @@ local Steps: { Step } = {
 -- The tutorial is this world's script (its nodes, trainees and biomes are World 1's); a profile whose
 -- current world is any other is past the tutorial and is marked done.
 local World = 1
+
+-- Where the trainee and the first plates wait, from the camp pad centre (the origin), on open flat ground inside the camp's keep-clear
+-- circle (world1.json keepClear 0,0,38) so no flora hides them. The spawn faces -Z with the ship pad straight ahead (z -10 to -30):
+-- the trainee stands ahead-left about 21 studs off, in the first view; the plates ring the pad's far side, 34 to 36 studs out.
+-- Materials places the world's first WreckPlate nodes at PlatePoints, in order, before it scatters the rest (see the round 5 report).
+local TraineeOffset: Point = { x = -13, z = -17 } -- plain numbers, so the headless runner can load this table
+local PlatePoints: { Point } = { { x = -24, z = -26 }, { x = -8, z = -35 }, { x = 12, z = -34 } }
 
 -- The five-minute script (docs/vault/01-game-design/Growth-Playbook.md section 6, decision 18): the first
 -- Welcome Week gift lands as the payoff of the first finished module, and the server-wide events that would
@@ -65,4 +76,4 @@ local HudStages = {
 	Radar = "T7", -- the radar column (Radar Mk1 from the Explorer Pack included): the spec names no earlier stage, so it waits for the end of the tutorial
 }
 
-return { Steps = Steps, World = World, Script = Script, HudStages = HudStages }
+return { Steps = Steps, World = World, TraineeOffset = TraineeOffset, PlatePoints = PlatePoints, Script = Script, HudStages = HudStages }

@@ -11,6 +11,9 @@
 -- deck the server moves, reaches clients in network snapshots (about 20 a second), so a rider stands on a stuttering floor and slides;
 -- an AssemblyLinearVelocity on an anchored deck is conveyor-belt pushing, which pushes whatever touches it rather than carrying it
 -- and would double-move a stepped deck. Nothing here touches Scrap, catches, spawns or saves: the train is free and cosmetic. The
+-- MoveGuard: a rider is carried at SpeedStudsPerSecond by a deck the client moves, so the server sees the rider's root travel at that
+-- speed; MoveGuard adds data/HoverTrain.SpeedStudsPerSecond to the fastest walk, so riding is never read as a jump (a faster train
+-- must keep that data row true). The
 -- server keeps the route only to answer GetState (other services, a future quest step "ride to the Spire") from the same function.
 
 local Workspace = game:GetService("Workspace")

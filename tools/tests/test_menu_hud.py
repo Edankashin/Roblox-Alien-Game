@@ -58,7 +58,7 @@ class MenuHud(unittest.TestCase):
         self.assertEqual(self.number(self.hud, "local MENU_SLOT_INDEX"), 2)
         self.assertEqual(self.number(self.spec, "local MENU_SLOT_INDEX"), 2)
         self.assertIn("leftColumn.columnTop + MENU_SLOT * MENU_SLOT_INDEX", self.hud)
-        self.assertIn("holder.Position = UDim2.fromScale(dropLeft(screen), top)", self.hud)
+        self.assertIn("holder.Position = UDim2.fromScale(left, top)", self.hud)
 
     def test_the_row_floor_is_the_tap_floor(self):
         self.assertEqual(self.number(self.menu, "MinRowPx"), self.number(self.theme, r"Theme\.TapMin"))

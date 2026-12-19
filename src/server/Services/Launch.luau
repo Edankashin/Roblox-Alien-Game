@@ -72,6 +72,8 @@ local REMOTE_RATE_PER_SECOND = 2 -- Launch calls per player per second
 -- The custom event name for a launch (value 1; fields from, to). It belongs in Shared/data/Analytics.Events
 -- beside the other chart names; it lives here until that table carries it.
 
+-- MoveGuard needs no call from here: nothing in a launch moves a character on the server (the lift-off is the client's camera and
+-- ship), and the Flight latch below already pauses its movement check and grants FlightGraceSeconds when the latch clears.
 -- A launch accepted and not yet teleported (or given up) is latched per UserId in Flight (server/Flight.luau),
 -- which the capture, pickup, module and heater handlers read to refuse during a flight (Exploit-Review D4).
 

@@ -51,7 +51,7 @@ local shape = {
 		fieldNotes = "table", progress = "table" },
 	gifts = { daysPlayed = "number", claimed = "table", lastPlayDay = "number" },
 	playtime = { day = "number", seconds = "number", claimed = "table" }, storage = { bayLevel = "number" },
-	seen = "table", favorites = "table", shipCelebrated = "table", mounts = { owned = "table" },
+	seen = "table", favorites = "table", shipCelebrated = "table", peddler = { met = "boolean", freeDay = "number" }, mounts = { owned = "table" },
 	spins = { free = "number", banked = "number", lastFree = "number" }, luck = { pity = "number" },
 	purchases = "table", shop = { receipts = "table" }, buffs = "table",
 	inventory = { keyMaterials = "table", lures = "table", powerUps = "table", items = "table" },
@@ -81,6 +81,7 @@ local storageVersion = playtimeVersion + F.one -- v17
 local seenVersion = storageVersion + F.one -- v18
 local mountsVersion = seenVersion + F.one -- v19
 local savedFieldsVersion = mountsVersion + F.one -- v20
+local peddlerVersion = savedFieldsVersion + F.one -- v21
 
 -- The seen key of a world's first arrival, spelled the way data/Cinematics names it.
 local function arrivalKey(worldId)
@@ -292,6 +293,40 @@ describe("ProfileSchema", function()
 		Schema.migrations[savedFieldsVersion](damaged)
 		same(damaged.favorites, {})
 		same(damaged.shipCelebrated, {})
+	end)
+	it("v21 adds the Peddler block: not met, no free day; a saved block keeps only its valid fields", function()
+		local old = Schema.template()
+		old.version = savedFieldsVersion
+		old.peddler = nil
+		local profile = Schema.migrate(old)
+		expect(profile.version).toEqual(Schema.SCHEMA_VERSION)
+		same(profile.peddler, { met = false, freeDay = F.zero })
+		local saved = { peddler = { met = true, freeDay = F.tick, extra = F.one } }
+		Schema.migrations[peddlerVersion](saved)
+		same(saved.peddler, { met = true, freeDay = F.tick })
+		local before = clone(saved)
+		Schema.migrations[peddlerVersion](saved)
+		same(saved, before)
+		local damaged = { peddler = { met = "yes", freeDay = "x" } }
+		Schema.migrations[peddlerVersion](damaged)
+		same(damaged.peddler, { met = false, freeDay = F.zero })
+		local notATable = { peddler = F.one }
+		Schema.migrations[peddlerVersion](notATable)
+		same(notATable.peddler, { met = false, freeDay = F.zero })
+		same(Schema.template().peddler, { met = false, freeDay = F.zero })
+	end)
+	it("v21 restarts a save inside the first two old tutorial steps at the first catch; later steps keep their index", function()
+		local two = F.one + F.one
+		for _, step in ipairs({ F.one, two }) do
+			local saved = { tutorialStep = step, tutorialCounter = two }
+			Schema.migrations[peddlerVersion](saved)
+			expect(saved.tutorialStep).toEqual(F.one)
+			expect(saved.tutorialCounter).toEqual(F.zero)
+		end
+		local later = { tutorialStep = two + F.one, tutorialCounter = F.one }
+		Schema.migrations[peddlerVersion](later)
+		expect(later.tutorialStep).toEqual(two + F.one)
+		expect(later.tutorialCounter).toEqual(F.one)
 	end)
 	it("favorites and shipCelebrated survive a round trip through migrate", function()
 		local saved = Schema.template()

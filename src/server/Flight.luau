@@ -4,7 +4,7 @@
 -- no live place, or the player leaves. While it is set, Launch answers Busy to a second flight and the
 -- capture, pickup, module and heater handlers refuse with InFlight (Exploit-Review D4): the profile already
 -- names the next world while the ship is still lifting off, so those actions would land in the wrong world.
--- A plain module beside ProfileSchema, not a service: it has no Init or Start, requires nothing, and any
+-- MoveGuard reads IsInFlight to pause its movement check during a flight and to allow the move that ends it. A plain module beside ProfileSchema, not a service: it has no Init or Start, requires nothing, and any
 -- service may require it without a cycle.
 
 local Flight = {}

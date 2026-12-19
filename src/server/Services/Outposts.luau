@@ -10,7 +10,9 @@
 -- (Touch) so the time the ship spent there is never paid twice. Every grant is one PlayerData.Update;
 -- the client hears ScrapChanged and InventoryChanged (the same remotes Gifts and Economy use) and
 -- OutpostsChanged (the whole profile.world.outposts table). The client shows the rates and the clock from
--- OutpostMath; it never decides what is granted.
+-- OutpostMath; it never decides what is granted. Both remotes only ever read profile.world.outposts of the CALLER (the key is
+-- the world id, never a user id), so another player's camp is unreachable, and a world the player has no camp on answers
+-- NoOutpost; neither is position-based, so MoveGuard does not apply (Star Chart actions), but a flight in progress refuses them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -23,6 +25,7 @@ local OutpostMath = require(Shared.OutpostMath)
 local Net = require(Shared.Net)
 local PlayerData = require(script.Parent.PlayerData)
 local Analytics = require(script.Parent.Analytics)
+local Flight = require(script.Parent.Parent.Flight)
 
 local Outposts = {}
 
@@ -187,11 +190,14 @@ end
 
 -- Remotes ------------------------------------------------------------------------
 
--- CollectOutpost(worldId) -> (ok, reason, scrap, materialCount). Reasons: RateLimited, NoProfile, NoWorld,
+-- CollectOutpost(worldId) -> (ok, reason, scrap, materialCount). Reasons: RateLimited, InFlight, NoProfile, NoWorld,
 -- NoOutpost, Current, TooSoon, Nothing (see Outposts.Collect).
 local function onCollect(player: Player, worldArg: any): (boolean, string?, number?, number?)
 	if not Net.allow(player, "CollectOutpost", COLLECT_RATE_PER_SECOND) then
 		return false, "RateLimited", nil, nil
+	end
+	if Flight.IsInFlight(player.UserId) then
+		return false, "InFlight", nil, nil -- Launch banks the flown-from outpost itself; a second collect would race the flight
 	end
 	if not PlayerData.Get(player) then
 		return false, "NoProfile", nil, nil
@@ -207,13 +213,16 @@ local function onCollect(player: Player, worldArg: any): (boolean, string?, numb
 	return true, nil, pending.scrap, pending.materialCount
 end
 
--- UpgradeOutpost(worldId) -> (ok, reason). Reasons: RateLimited, NoProfile, NoWorld, NoOutpost, Maxed,
+-- UpgradeOutpost(worldId) -> (ok, reason). Reasons: RateLimited, InFlight, NoProfile, NoWorld, NoOutpost, Maxed,
 -- NotEnoughScrap. What the outpost has produced is granted first (so the old rate is not re-rated) except
 -- on the ship's own world, where it grants nothing; then the level rises, the clock restarts and the cost
 -- is paid. The Scrap just granted counts toward the cost.
 local function onUpgrade(player: Player, worldArg: any): (boolean, string?)
 	if not Net.allow(player, "UpgradeOutpost", UPGRADE_RATE_PER_SECOND) then
 		return false, "RateLimited"
+	end
+	if Flight.IsInFlight(player.UserId) then
+		return false, "InFlight"
 	end
 	local profile = PlayerData.Get(player)
 	if not profile then

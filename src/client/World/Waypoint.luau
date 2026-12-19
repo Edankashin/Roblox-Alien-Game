@@ -54,6 +54,7 @@ local generation = 0 -- each Show starts a new follow loop; Clear and a later Sh
 local loudNow = false -- the current Show is a loud step's
 
 local edgeGui: ScreenGui? = nil
+local DISTANCE_WIDTH = 1.6 -- the edge arrow's distance line, as a multiple of the arrow box's width
 local edgeBox: Frame? = nil
 local edgeGlyph: TextLabel? = nil
 local edgeDistance: TextLabel? = nil
@@ -176,7 +177,7 @@ local function ensureBuilt(): (Part, BillboardGui)
 		text = "",
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(0.5, EDGE_GLYPH_H),
-		size = UDim2.fromScale(1.6, 1 - EDGE_GLYPH_H),
+		size = UDim2.fromScale(DISTANCE_WIDTH, 1 - EDGE_GLYPH_H),
 		anchor = Vector2.new(0.5, 0),
 	})
 	return marker, gui
@@ -230,7 +231,12 @@ local function placeEdge()
 	local inFront = point.Z > 0
 	local px, py = point.X / size.X, point.Y / size.Y
 	-- the rectangle is not centred: its left side stands further in, clear of the left column of buttons
-	local left, right = edge.InsetLeft, 1 - edge.Inset
+	-- The box is centred on the rectangle's edge, and its distance line is wider than the glyph (DISTANCE_WIDTH of it), so the
+	-- left side stands half that line further in: the arrow clears the left column (phone pass 2026-12-19: it drew over Shop,
+	-- Starter and Aliens on an iPhone SE and a 16 Pro Max).
+	local boxH = HudStages.AtLeast(edge.Size, edge.MinPx, size.Y)
+	local boxW = boxH * size.Y / size.X
+	local left, right = edge.InsetLeft + boxW * DISTANCE_WIDTH / 2, 1 - edge.Inset - boxW / 2
 	if inFront and px >= left and px <= right and py >= edge.Top and py <= edge.Bottom then
 		screen.Enabled = false
 		return
@@ -258,9 +264,8 @@ local function placeEdge()
 		screen.Enabled = false
 		return
 	end
-	local boxH = HudStages.AtLeast(edge.Size, edge.MinPx, size.Y)
 	box.Position = UDim2.fromScale(centreX + sx * t, centreY + sy * t)
-	box.Size = UDim2.fromScale(boxH * size.Y / size.X, boxH + edge.DistanceHeight)
+	box.Size = UDim2.fromScale(boxW, boxH + edge.DistanceHeight)
 	-- the glyph points down at rest; turn it so it points along the direction (clockwise degrees)
 	arrow.Rotation = math.deg(math.atan2(-dx, dy))
 	local at = rootPosition()

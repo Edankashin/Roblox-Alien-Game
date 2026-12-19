@@ -22,6 +22,7 @@ local TweenService = game:GetService("TweenService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
@@ -420,6 +421,21 @@ function refreshMenuCue()
 	cue.Visible = cue:GetAttribute("Scrolls") == true and rest > 2
 end
 
+-- The panel's left edge keeps right of Roblox's touch thumbstick (bottom left), as a fraction of the screen's width: the real
+-- ThumbstickFrame's right edge plus ThumbGapPx, or the data's guess on a touch screen whose controls are not up yet; 0 with no touch.
+local function thumbClear(screen: Vector2): number
+	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local touchGui = if playerGui then playerGui:FindFirstChild("TouchGui") else nil
+	local stick = if touchGui then touchGui:FindFirstChild("ThumbstickFrame", true) or touchGui:FindFirstChild("DynamicThumbstickFrame", true) else nil
+	if stick and stick:IsA("GuiObject") and stick.AbsoluteSize.X > 0 then
+		return (stick.AbsolutePosition.X + stick.AbsoluteSize.X + MenuData.ThumbGapPx) / screen.X
+	end
+	if UserInputService.TouchEnabled then
+		return MenuData.ThumbFallbackPx / screen.X
+	end
+	return 0
+end
+
 -- Sizes and places the panel and its rows from the screen: the panel hangs from the Menu slot, is as tall as its rows (up to the
 -- bottom margin; past that the rows scroll), and each row is at least the 44 px tap floor tall. Does nothing when the numbers
 -- have not changed since the last call.
@@ -438,26 +454,50 @@ local function layoutMenu()
 		row.frame.Visible = row.visible
 		if row.visible then
 			table.insert(shown, row)
-			table.insert(ids, row.id)
 		end
+	end
+	-- most-used first (data/Menu Order); rows it does not name keep the order they were added in, after the named ones
+	local rank: { [string]: number } = {}
+	for index, id in ipairs(MenuData.RowOrder) do
+		rank[id] = index
+	end
+	local added: { [Row]: number } = {}
+	for index, row in ipairs(shown) do
+		added[row] = index
+	end
+	table.sort(shown, function(a, b)
+		local ra, rb = rank[a.id] or 1000, rank[b.id] or 1000
+		if ra ~= rb then
+			return ra < rb
+		end
+		return (added[a] or 0) < (added[b] or 0)
+	end)
+	for _, row in ipairs(shown) do
+		table.insert(ids, row.id)
 	end
 	local rowH = MenuMath.RowHeight(screen.Y, MenuData.RowHeight, MenuData.MinRowPx)
 	local inkH = Theme.Block.Ink * Theme.Block.Cell * MENU_INK_SLACK
 	-- Level with the Menu button's top, or higher where three whole rows would not fit under it (job 82: Roblox's bar is 58 px now)
-	-- Where every row fits above the bottom margin (a tablet) the panel rises until none scrolls; where not (a phone) it keeps the
-	-- three whole rows and the "More" cue.
+	-- Where every row fits above the bottom margin (a tablet) the panel rises until none scrolls; where not (a phone) the rows tile in
+	-- two columns (MenuMath.Columns, phone pass 2026-12-19) so most or all show, and the panel stands right of the thumbstick.
 	local extra = 2 * inkH + MenuData.WholeRowSlack
-	local top = MenuMath.FitTop(dropTop(screen), MenuData.Bottom, #shown, rowH, MenuData.RowGap, MenuData.Pad, extra)
-		or MenuMath.DropTop(dropTop(screen), MenuData.Bottom, #shown, rowH, MenuData.RowGap, MenuData.Pad, MenuData.MinWholeRows, extra)
-	local window = MenuMath.Panel(#shown, rowH, MenuData.RowGap, MenuData.Pad, MenuData.Bottom - top - 2 * inkH)
+	local cols = MenuMath.Columns(#shown, rowH, MenuData.RowGap, MenuData.Pad, MenuData.Bottom - extra, MenuData.TwoColumns)
+	local lines = MenuMath.Lines(#shown, cols)
+	local top = MenuMath.FitTop(dropTop(screen), MenuData.Bottom, lines, rowH, MenuData.RowGap, MenuData.Pad, extra)
+		or MenuMath.DropTop(dropTop(screen), MenuData.Bottom, lines, rowH, MenuData.RowGap, MenuData.Pad, MenuData.MinWholeRows, extra)
+	local window = MenuMath.Panel(lines, rowH, MenuData.RowGap, MenuData.Pad, MenuData.Bottom - top - 2 * inkH)
 	local height = if window.height > 0 then window.height + 2 * inkH else 0
-	local width = MenuMath.PanelWidth(screen.X, screen.Y, rowH, MenuData.WidthAspect, MenuData.MaxWidth)
-	local key = ("%s|%.5f|%.5f|%.5f|%.5f|%.5f"):format(table.concat(ids, ","), rowH, top, width, height, screen.X / screen.Y)
+	local width = if cols > 1
+		then MenuMath.PanelWidth(screen.X, screen.Y, rowH, MenuData.ColumnAspect * cols, MenuData.TwoColumnMaxWidth)
+		else MenuMath.PanelWidth(screen.X, screen.Y, rowH, MenuData.WidthAspect, MenuData.MaxWidth)
+	local left = math.max(dropLeft(screen), thumbClear(screen))
+	width = math.min(width, 1 - left - 0.01)
+	local key = ("%s|%.5f|%.5f|%.5f|%.5f|%.5f|%.5f"):format(table.concat(ids, ","), rowH, top, width, height, screen.X / screen.Y, left)
 	if key == layoutKey then
 		return
 	end
 	layoutKey = key
-	holder.Position = UDim2.fromScale(dropLeft(screen), top)
+	holder.Position = UDim2.fromScale(left, top)
 	holder.Size = UDim2.fromScale(width, height)
 	holder.Visible = menuOpen and height > 0
 	if height <= 0 then
@@ -479,12 +519,16 @@ local function layoutMenu()
 	end
 	local scrollW = width * screen.X * (1 - 2 * inkW)
 	local padX = MenuData.Pad * screen.Y / scrollW
-	local rowAspect = scrollW * (1 - 2 * padX) / (rowH * screen.Y) -- a row's width over its height, in px
+	local colGap = if cols > 1 then MenuData.ColumnGap else 0
+	local cellW = (1 - 2 * padX - colGap * (cols - 1)) / cols -- a row's width, as a fraction of the window's
+	local rowAspect = scrollW * cellW / (rowH * screen.Y) -- a row's width over its height, in px
 	local tileW = MenuData.IconShare / rowAspect -- the icon tile is square: this share of the row's width
 	local labelX = MENU_ROW_GAP_X + tileW + MENU_ROW_GAP_X
 	for index, row in ipairs(shown) do
-		row.frame.Position = UDim2.fromScale(padX, window.rowY[index])
-		row.frame.Size = UDim2.fromScale(1 - 2 * padX, window.rowH)
+		local line = (index - 1) // cols + 1
+		local column = (index - 1) % cols
+		row.frame.Position = UDim2.fromScale(padX + column * (cellW + colGap), window.rowY[line])
+		row.frame.Size = UDim2.fromScale(cellW, window.rowH)
 		row.tile.Position = UDim2.fromScale(MENU_ROW_GAP_X, 0.5)
 		row.tile.Size = UDim2.fromScale(tileW, MenuData.IconShare)
 		row.label.Position = UDim2.fromScale(labelX, 0.5)

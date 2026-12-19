@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.data.Config)
 local KeyMaterials = require(Shared.data.KeyMaterials)
 local Layouts = require(Shared.data.Layouts)
+local TutorialData = require(Shared.data.Tutorial)
 local Place = require(Shared.Place)
 local WorldContainer = require(Shared.WorldContainer)
 local Biomes = require(Shared.Biomes)
@@ -28,6 +29,7 @@ local WorldClock = require(script.Parent.WorldClock)
 local Quests = require(script.Parent.Quests)
 local Tutorial = require(script.Parent.Tutorial)
 local Flight = require(script.Parent.Parent.Flight)
+local MoveGuard = require(script.Parent.Parent.MoveGuard)
 
 local Materials = {}
 
@@ -163,7 +165,7 @@ end
 -- Remotes ----------------------------------------------------------------
 
 -- CollectMaterial(nodeId) -> (ok, reason). Reasons: BadArgs, RateLimited, NoProfile, InFlight (a launch or
--- flight is in progress), NoNode, Taken (not available: taken, or its weather condition is not running),
+-- flight is in progress), Dead, Moving (MoveGuard), NoNode, Taken (not available: taken, or its weather condition is not running),
 -- NoCharacter, TooFar.
 local function onCollectMaterial(player: Player, nodeId: any): (boolean, string?)
 	if type(nodeId) ~= "string" then
@@ -178,6 +180,10 @@ local function onCollectMaterial(player: Player, nodeId: any): (boolean, string?
 	end
 	if Flight.IsInFlight(player.UserId) then
 		return false, "InFlight"
+	end
+	local canAct, actReason = MoveGuard.CanAct(player) -- Dead, or Moving after an impossible move (MoveGuard)
+	if not canAct then
+		return false, actReason
 	end
 	local node = nodes[nodeId]
 	if not node then
@@ -242,8 +248,13 @@ function Materials.Init()
 	for _, materialId in ipairs(materialIds) do
 		local def = defs[materialId]
 		if def.world == WORLD_ID and def.nodes > 0 then
-			for _ = 1, def.nodes do
-				local at = scatterPoint(def.biome, rng)
+			for index = 1, def.nodes do
+				-- The tutorial's plates (R5): in the tutorial world the first WreckPlate nodes stand at fixed open spots
+				-- in view of the camp (data/Tutorial PlatePoints, inside the camp's clear circle), not in the flora;
+				-- the rng still draws for them so every later node lands where it did before.
+				local fixed = if materialId == "WreckPlate" and WORLD_ID == TutorialData.World then TutorialData.PlatePoints[index] else nil
+				local scattered = scatterPoint(def.biome, rng)
+				local at = if fixed then Vector3.new(fixed.x, 0, fixed.z) else scattered
 				if at then
 					buildNode(materialId, def, at, folder)
 				end

@@ -41,6 +41,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Notify = require(Shared:WaitForChild("data"):WaitForChild("Notify"))
+local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local NotifyMath = require(Shared:WaitForChild("NotifyMath"))
 local HudStages = require(Shared:WaitForChild("HudStages"))
@@ -54,6 +55,8 @@ local GAP = 0.012 -- between stacked toasts, in screen height
 local WIDTH = 0.42 -- of the screen; the aspect constraint derives the height from this
 local MAX_HEIGHT = 0.2 -- generous cap so the width stays the binding side of the aspect fit
 local ASPECT = 7
+local BANNER_UNDER_MIN_PX = 30 -- a banner under an open panel is at least this tall (one 14 px line in its pill), or it overlaps instead
+local BANNER_UNDER_GAP = 0.004 -- and keeps this much air between the panel's foot and its own top
 local BANNER_BOTTOM_MARGIN = 0.06 -- while a panel is open a banner lands this far above the bottom edge instead of over the panel's header
 -- A pack icon in place of the coloured square: ICON_H of the toast's height, square, at ICON_X from the left; the
 -- text then starts one ICON_GAP past it (all of the toast's width) and keeps its right edge at TEXT_X + TEXT_W.
@@ -246,6 +249,18 @@ local function push(item: Item)
 		aspect = width * abs.X / (height * abs.Y) -- the aspect that gives exactly this height
 	end
 	local atTop = not (banner and panelOpen ~= nil and panelOpen())
+	-- Under an open panel the banner takes the strip below the panel's foot (Panels.Shell Top + Height) when that strip holds BANNER_UNDER_MIN_PX
+	-- (an iPad: 0.05 of 768 is 38 px), and is made no taller than it, so it no longer covers the panel's bottom (phone pass 2026-12-19).
+	local underY: number? = nil
+	if not atTop and abs.X > 0 and abs.Y > 0 then
+		local footY = Panels.Shell.Top + Panels.Shell.Height + BANNER_UNDER_GAP
+		local room = 1 - footY - BANNER_UNDER_GAP
+		if room * abs.Y >= BANNER_UNDER_MIN_PX then
+			height = math.min(height, room)
+			aspect = width * abs.X / (height * abs.Y)
+			underY = footY
+		end
+	end
 
 	-- A CanvasGroup so the whole pill (strokes included) fades with one GroupTransparency tween.
 	local group = Instance.new("CanvasGroup")
@@ -361,7 +376,7 @@ local function push(item: Item)
 		else
 			-- A wide banner over an open panel hides its header: slide it up from the bottom edge instead.
 			group.Position = UDim2.fromScale(0.5, 1 + height)
-			TweenService:Create(group, info, { Position = UDim2.fromScale(0.5, 1 - BANNER_BOTTOM_MARGIN - height) }):Play()
+			TweenService:Create(group, info, { Position = UDim2.fromScale(0.5, underY or (1 - BANNER_BOTTOM_MARGIN - height)) }):Play()
 		end
 	else
 		table.insert(entries, entry)

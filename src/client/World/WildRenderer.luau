@@ -67,6 +67,7 @@ local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local Theme = require(Shared:WaitForChild("Theme"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
+local TutorialData = require(Shared:WaitForChild("data"):WaitForChild("Tutorial"))
 local Tiers = require(Shared:WaitForChild("data"):WaitForChild("Tiers"))
 local Icons = require(Shared:WaitForChild("data"):WaitForChild("Icons"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
@@ -309,6 +310,9 @@ local function syncFx(record: Record)
 end
 
 local function applyShadow(record: Record)
+	if record.part:GetAttribute("ReservedFor") == localPlayer.UserId then
+		return -- an alien reserved for this player (the tutorial trainee, a summoned Warden) is never a dark silhouette: the player must see what to catch
+	end
 	record.shadowed = true
 	record.part.Color = Theme.Shadow
 	record.part.Material = Enum.Material.SmoothPlastic
@@ -659,6 +663,34 @@ local function applySize(record: Record)
 	SpeciesFx.Refresh(record.fxTarget, factor) -- measured again at the new size
 end
 
+-- The tutorial trainee (round 5 FTUE: it read as a dark shape next to the dark avatar): a part reserved for this player while the
+-- tutorial runs. It is never shadowed as an unknown species, and wears a bright Featured outline (Highlight, AlwaysOnTop so
+-- trees and the rim of the hill do not hide it) that goes when it is caught or leaves. Presentation only.
+local TRAINEE_OUTLINE_TRANSPARENCY = 0.1
+local TRAINEE_FILL_TRANSPARENCY = 0.85
+local traineeHighlights: { [Instance]: Highlight } = {}
+
+local function isTrainee(part: Instance): boolean
+	return part:GetAttribute("ReservedFor") == localPlayer.UserId and State.GetTutorial() <= #TutorialData.Steps
+end
+
+local function dressTrainee(part: Instance, adornee: Instance)
+	local old = traineeHighlights[part]
+	if old then
+		old:Destroy()
+	end
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "TraineeOutline"
+	highlight.Adornee = adornee
+	highlight.FillColor = Theme.Colors.Featured
+	highlight.FillTransparency = TRAINEE_FILL_TRANSPARENCY
+	highlight.OutlineColor = Theme.Colors.Featured
+	highlight.OutlineTransparency = TRAINEE_OUTLINE_TRANSPARENCY
+	highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	highlight.Parent = adornee
+	traineeHighlights[part] = highlight
+end
+
 local function track(instance: Instance)
 	if not instance:IsA("Part") or records[instance] then
 		return
@@ -736,7 +768,11 @@ local function track(instance: Instance)
 		end,
 	})
 	setPulse(record)
-	if not known[species] and Prefs.Silhouettes() then
+	local trainee = isTrainee(instance)
+	if trainee then
+		dressTrainee(instance, model or instance)
+	end
+	if not trainee and not known[species] and Prefs.Silhouettes() then
 		if pulseCovers(record, pulseRunning()) then
 			record.pulseRevealed = true -- an arrival in the pulsed biome is never shadowed; it is judged when the pulse ends
 		else
@@ -767,6 +803,11 @@ local function untrack(instance: Instance)
 	local record = records[instance :: any]
 	if record then
 		records[instance :: any] = nil
+		local outline = traineeHighlights[instance]
+		if outline then
+			traineeHighlights[instance] = nil
+			outline:Destroy()
+		end
 		if record.plate.Parent then
 			record.plate:Destroy()
 		end

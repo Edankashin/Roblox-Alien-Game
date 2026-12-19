@@ -38,6 +38,7 @@ local Species = require(Shared.data.Species)
 local AnalyticsData = require(Shared.data.Analytics)
 local Net = require(Shared.Net)
 local ShelfMath = require(Shared.ShelfMath)
+local ReceiptMath = require(Shared.ReceiptMath)
 local PlayerData = require(script.Parent.PlayerData)
 local Analytics = require(script.Parent.Analytics)
 
@@ -99,6 +100,8 @@ local luckListeners: { (boolean) -> () } = {} -- Buffs.PushLuckAll, see the head
 local passListeners: { (Player, string) -> () } = {} -- Economy's storage push: a pass was bought or dropped this session
 local luckLoopRunning = false
 local receiptsInFlight: { [string]: boolean } = {} -- PurchaseIds whose ProcessReceipt is still running (a grant or the save yields)
+local receiptBusy: { [number]: boolean } = {} -- UserIds with a receipt being granted: one at a time per player (a `once` product checked twice would grant twice)
+local RECEIPT_WAIT_SECONDS = 15 -- how long a second receipt for the same player waits its turn before asking Roblox to retry
 
 -- Helpers -----------------------------------------------------------------
 
@@ -249,7 +252,11 @@ end
 -- NoProfile, AlreadyOwned (a `once` product or a pass already recorded), NoChoice (a Starter Pack
 -- before the player picked a Rare; a receipt then stays NotProcessedYet so nobody is charged early),
 -- NoGranter (no service registered that kind), BadGrant, or whatever the owning granter refused with.
-function Monetization.GrantItem(player: Player, itemId: string, source: GrantSource): (boolean, string?)
+-- `receiptId` (a Robux receipt's PurchaseId) makes it restartable: each finished part is marked in profile.shop.receipts
+-- (ReceiptMath), so a retry after a failed save, a refused later part or a disconnect skips the parts already handed over, and the
+-- purchase count, the receipt id and the removal of the part marks land in ONE PlayerData.Update (no yield inside), so they are
+-- saved together or not at all.
+function Monetization.GrantItem(player: Player, itemId: string, source: GrantSource, receiptId: string?): (boolean, string?)
 	local item = ITEMS_BY_ID[itemId]
 	if not item then
 		return false, "Unknown"
@@ -277,22 +284,39 @@ function Monetization.GrantItem(player: Player, itemId: string, source: GrantSou
 		table.insert(resolved, copy)
 	end
 
-	for _, grant in ipairs(resolved) do
-		local ok, reason = applyGrant(player, grant)
-		if not ok then
-			warn(("[%s] Monetization: %s grant %s for %s refused: %s"):format(Config.WorkingTitle, itemId, grant.kind, player.Name, tostring(reason)))
-			return false, reason
+	local alreadyDone = if receiptId then ReceiptMath.PartsDone(profile.shop.receipts, receiptId) else 0
+	for index, grant in ipairs(resolved) do
+		if index > alreadyDone then
+			local ok, reason = applyGrant(player, grant)
+			if not ok then
+				warn(("[%s] Monetization: %s grant %s for %s refused: %s"):format(Config.WorkingTitle, itemId, grant.kind, player.Name, tostring(reason)))
+				return false, reason
+			end
+			if receiptId then
+				local marked = PlayerData.Update(player, function(p)
+					ReceiptMath.MarkPart(p.shop.receipts, receiptId, index, os.time())
+				end)
+				if not marked then
+					return false, "NoProfile" -- the player left mid-grant; the marks (and the receipt) stay unsaved, so the retry starts clean
+				end
+			end
 		end
 	end
 
 	local oneTime = hasOneTimeGrants(itemId)
-	PlayerData.Update(player, function(p)
+	local recordedNow = PlayerData.Update(player, function(p)
 		if item.kind == "product" then
 			p.purchases[itemId] = (p.purchases[itemId] or 0) + 1
 		elseif oneTime then
 			p.purchases[itemId] = 1 -- the pass's one-time grants were applied; never again
 		end
+		if receiptId then
+			ReceiptMath.Finish(p.shop.receipts, receiptId, #resolved, os.time(), Config.ReceiptMemory)
+		end
 	end)
+	if receiptId and not recordedNow then
+		return false, "NoProfile"
+	end
 	pushPurchases(player)
 	Analytics.Event(player, AnalyticsData.Events.ShopBuy, 1, { kind = "robux", id = itemId, source = source :: string })
 	return true, nil
@@ -417,24 +441,6 @@ end
 
 -- Receipts ----------------------------------------------------------------
 
--- Keeps the newest ReceiptMemory receipt ids; the rest are old enough that Roblox will not resend them.
-local function pruneReceipts(receipts: { [string]: number })
-	local ids: { string } = {}
-	for id in pairs(receipts) do
-		table.insert(ids, id)
-	end
-	local excess = #ids - Config.ReceiptMemory
-	if excess <= 0 then
-		return
-	end
-	table.sort(ids, function(a, b)
-		return receipts[a] < receipts[b]
-	end)
-	for index = 1, excess do
-		receipts[ids[index]] = nil
-	end
-end
-
 -- PurchaseGranted: the receipt was already granted (idempotent), or the item was granted now and the
 -- receipt id recorded, and the profile saved (PlayerData.SaveNow) in both cases. NotProcessedYet: unknown product, player not in game or not loaded, or a grant
 -- refused (a Starter Pack with no choice, a granter failure); Roblox retries later. Never throws.
@@ -446,37 +452,50 @@ local function processReceipt(receipt: { [string]: any }): Enum.ProductPurchaseD
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	receiptsInFlight[purchaseId] = true
+	local busyUser = 0
 	local ok, decision = pcall(function(): Enum.ProductPurchaseDecision
 		local productId = tonumber(receipt.ProductId) or 0
 		local item = ITEMS_BY_PRODUCT[productId]
-		if not item then
-			warn(("[%s] Monetization: receipt for unknown product %d"):format(Config.WorkingTitle, productId))
+		local userId = tonumber(receipt.PlayerId) or 0
+		-- Two different receipts for one player take turns: each grant checks and records the purchase count, and a granter
+		-- can yield, so two at once could both pass a `once` check.
+		local waited = 0
+		while receiptBusy[userId] and waited < RECEIPT_WAIT_SECONDS do
+			task.wait(0.1)
+			waited += 0.1
+		end
+		if receiptBusy[userId] then
 			return Enum.ProductPurchaseDecision.NotProcessedYet
 		end
-		local player = Players:GetPlayerByUserId(tonumber(receipt.PlayerId) or 0)
-		if not player then
-			return Enum.ProductPurchaseDecision.NotProcessedYet
-		end
-		local profile = PlayerData.Get(player)
-		if not profile then
+		receiptBusy[userId] = true
+		busyUser = userId
+		local player = Players:GetPlayerByUserId(userId)
+		local profile = if player then PlayerData.Get(player) else nil
+		local verdict, why = ReceiptMath.Decide({
+			itemKnown = item ~= nil,
+			playerHere = player ~= nil and player.Parent == Players,
+			leaving = player ~= nil and PlayerData.IsReleasing(player),
+			profileLoaded = profile ~= nil,
+			recorded = profile ~= nil and ReceiptMath.IsRecorded(profile.shop.receipts, purchaseId),
+			inFlight = false,
+		})
+		if verdict == "Retry" or not item or not player then
+			-- Not the buyer's server (or not loaded yet, or leaving): Roblox keeps the receipt and asks again, here or on the
+			-- server the buyer is in. Nothing is granted and nothing is written.
+			if why == "UnknownProduct" then
+				warn(("[%s] Monetization: receipt for unknown product %d"):format(Config.WorkingTitle, productId))
+			end
 			return Enum.ProductPurchaseDecision.NotProcessedYet
 		end
 		-- Granted is answered only once the grant and its receipt id are saved (Exploit-Review D8): if the save
 		-- fails or the server dies first, Roblox asks again, and the saved receipt id (or its absence) decides.
-		if profile.shop.receipts[purchaseId] then
-			return if PlayerData.SaveNow(player)
-				then Enum.ProductPurchaseDecision.PurchaseGranted
-				else Enum.ProductPurchaseDecision.NotProcessedYet
+		if verdict == "Grant" then
+			local granted, reason = Monetization.GrantItem(player, item.id, "receipt", purchaseId)
+			if not granted then
+				warn(("[%s] Monetization: receipt %s (%s) for %s not granted: %s"):format(Config.WorkingTitle, purchaseId, item.id, player.Name, tostring(reason)))
+				return Enum.ProductPurchaseDecision.NotProcessedYet
+			end
 		end
-		local granted, reason = Monetization.GrantItem(player, item.id, "receipt")
-		if not granted then
-			warn(("[%s] Monetization: receipt %s (%s) for %s not granted: %s"):format(Config.WorkingTitle, purchaseId, item.id, player.Name, tostring(reason)))
-			return Enum.ProductPurchaseDecision.NotProcessedYet
-		end
-		PlayerData.Update(player, function(p)
-			p.shop.receipts[purchaseId] = os.time()
-			pruneReceipts(p.shop.receipts)
-		end)
 		if not PlayerData.SaveNow(player) then
 			warn(("[%s] Monetization: receipt %s for %s granted but not saved yet; Roblox will ask again"):format(Config.WorkingTitle, purchaseId, player.Name))
 			return Enum.ProductPurchaseDecision.NotProcessedYet
@@ -484,6 +503,9 @@ local function processReceipt(receipt: { [string]: any }): Enum.ProductPurchaseD
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end)
 	receiptsInFlight[purchaseId] = nil
+	if busyUser ~= 0 then
+		receiptBusy[busyUser] = nil
+	end
 	if not ok then
 		warn(("[%s] Monetization: ProcessReceipt failed: %s"):format(Config.WorkingTitle, tostring(decision)))
 		return Enum.ProductPurchaseDecision.NotProcessedYet

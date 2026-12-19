@@ -58,6 +58,7 @@ local Builder = require(script.Parent.Builder)
 local Toast = require(script.Parent.Toast)
 local SpeciesThumb = require(script.Parent.SpeciesThumb)
 local Prefs = require(script.Parent.Parent.Prefs)
+local State = require(script.Parent.Parent:WaitForChild("State"))
 local Models = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("Models"))
 local RigAnimator = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("RigAnimator"))
 local MusicDirector = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("MusicDirector"))
@@ -210,6 +211,7 @@ local dotFrames: { Frame } = {}
 local groundRing: Frame? = nil -- the gold ring under the model on a Grand tier's card
 local oddsPill: Frame? = nil -- the chance line, hanging on the card's bottom edge
 local oddsLabel: TextLabel? = nil
+local firstCatch = false -- the card on screen is the player's first alien ever (isFirstCatchEver): its line and a confetti burst
 local buttonsHolder: Frame? = nil
 local placeButton: Frame? = nil
 local footerLabel: TextLabel? = nil
@@ -2228,7 +2230,7 @@ local function beginShards()
 	flyShards(scale, if info.fromEgg == true then Theme.Colors.Panel else tierColor)
 	setGlow(RevealData.GlowBurstTransparency)
 	tweenGlow(RevealData.GlowTransparencyEnd, shardSeconds + graceSeconds)
-	local confettiCount = RevealMath.ConfettiCount(info.tier)
+	local confettiCount = math.max(RevealMath.ConfettiCount(info.tier), if firstCatch then Config.FirstCatchConfetti else 0)
 	if confettiCount > 0 then
 		confetti(root, tierColor, confettiCount)
 	end
@@ -2663,6 +2665,23 @@ function Reveal.IsQuickShown(): boolean
 	return quickVisible
 end
 
+-- The player's first alien ever (round 5 FTUE: the first catch is the game's promise, and it played like any common catch).
+-- A new species while the collection holds this one alien and nothing else: the card says so and the burst throws confetti
+-- even at a tier that has none. Judged by the profile mirror, which already holds the catch when the card opens.
+local function isFirstCatchEver(info: RevealInfo): boolean
+	if not info.isNew or info.fromEgg == true or not State.Has() then
+		return false
+	end
+	local count = 0
+	for _ in pairs(State.Get().aliens) do
+		count += 1
+		if count > 1 then
+			return false
+		end
+	end
+	return count == 1
+end
+
 function Reveal.Show(info: RevealInfo, onClosed: (() -> ())?)
 	-- The card is a quiet moment and it starts here, before build() or anything else can take a frame: `open` first (the
 	-- toast queue's probe reads it, so the drain Hush starts finds the moment already quiet and draws nothing), then
@@ -2746,8 +2765,9 @@ function Reveal.Show(info: RevealInfo, onClosed: (() -> ())?)
 	if percent == nil and info.fromEgg ~= true then
 		percent = RevealMath.SpawnPercent(info.tier)
 	end
+	firstCatch = isFirstCatchEver(info)
 	if oddsLabel then
-		oddsLabel.Text = RevealMath.OddsLine(percent) or ""
+		oddsLabel.Text = if firstCatch then Strings.REVEAL_FIRST_CATCH else (RevealMath.OddsLine(percent) or "")
 	end
 	if oddsPill then
 		Builder.setBlockInk(oddsPill, tierColor)

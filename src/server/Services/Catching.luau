@@ -41,6 +41,7 @@ local Economy = require(script.Parent.Economy)
 local Buffs = require(script.Parent.Buffs)
 local Quests = require(script.Parent.Quests)
 local Flight = require(script.Parent.Parent.Flight)
+local MoveGuard = require(script.Parent.Parent.MoveGuard)
 
 local Catching = {}
 
@@ -254,7 +255,7 @@ end
 -- Remotes ----------------------------------------------------------------
 
 -- CaptureStart(spawnId) -> (result, reason). Reasons: RateLimited, BadArgs, NoProfile, InFlight (a launch or
--- flight is in progress), Busy, NoSpawn, Reserved (another player's Warden), Taken, NoCharacter, TooFar.
+-- flight is in progress), Dead, Moving (MoveGuard: an impossible move was just seen), Busy, NoSpawn, Reserved (another player's Warden), Taken, NoCharacter, TooFar.
 local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStartResult?, string?)
 	if not Net.allow(player, "CaptureStart", START_RATE_PER_SECOND) then
 		return nil, "RateLimited"
@@ -267,6 +268,12 @@ local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStart
 	end
 	if Flight.IsInFlight(player.UserId) then
 		return nil, "InFlight"
+	end
+	-- MoveGuard: a dead character's position is stale, and a character that just made an impossible move (a client-set CFrame next
+	-- to a far alien) may not start a catch for a few seconds.
+	local canAct, actReason = MoveGuard.CanAct(player)
+	if not canAct then
+		return nil, actReason
 	end
 	local existing = encounters[player.UserId]
 	if existing then

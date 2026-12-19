@@ -1,6 +1,6 @@
 --!strict
--- StarterPlayerScripts.Client.UI.PeddlerScreen: the Peddler's trade panel. A gold header, a "Leaves in"
--- countdown, and the visit's three offers as a row of cards: a kind chip, the name, what it does, the
+-- StarterPlayerScripts.Client.UI.PeddlerScreen: the Peddler's trade panel. A gold header, a calm "Here for"
+-- time, and the visit's three offers (a fourth, the introductory one, for a player who has never bought) as a row of cards: a kind chip, the name, what it does, the
 -- price and a Buy button that turns into a Sold chip once the server confirms. Every value shown is
 -- read from the visit mirrored in State and the shared data tables; every Buy asks the server
 -- (PeddlerBuy) and a refusal becomes a toast. Nothing here decides an outcome: the server pushes the
@@ -49,8 +49,8 @@ type Card = {
 	sold: Frame,
 }
 
--- Panel layout, as fractions of the panel. The header band (Builder.panelHeader) fills the top 0.149 and carries the "Leaves in"
--- countdown as its pill, so the offers row starts under it and the three cards sit centred in what is left. The shell makes the
+-- Panel layout, as fractions of the panel. The header band (Builder.panelHeader) fills the top 0.149 and carries the "Here for"
+-- time as its pill, so the offers row starts under it and the three cards sit centred in what is left. The shell makes the
 -- panel taller, not wider: the aspect is the old 1.35 at the old height 0.78 held at the shell's, and the cards keep their px size.
 local CARD_ASPECT = 0.52 -- width / height; three fit across the 1.35 panel with the gaps
 local PANEL_H = Panels.Shell.Height -- the panel's height, of the screen
@@ -58,12 +58,15 @@ local PANEL_ASPECT = PanelHeaderMath.ShellAspect(1.35, 0.78, PANEL_H)
 local ROW_H = 0.72 * 0.78 / PANEL_H -- the offers row, and so a card (it is as tall as the row): the old 0.72 of 0.78, so three still fit across
 local ROW_Y = Panels.Shell.BodyTop + (1 - Theme.Margin - Panels.Shell.BodyTop - ROW_H) / 2 -- centred in what the band leaves
 local CARD_GAP = 0.03 -- of the row width
+local INTRO_SCALE = 0.74 -- the offers row shrinks to this share of its height while a fourth card (the intro offer) is shown, so four fit across
+local NOTE_H = 0.06 -- the "he comes back every few minutes" line under the row, of the panel
 local REFRESH_SECONDS = 1 -- the countdown line (and the visit-over check) refresh this often
 
 local gui: ScreenGui? = nil
 local panel: Frame? = nil
 local header: Builder.PanelHeader? = nil -- the band (Builder.panelHeader): the countdown is its pill
 local cards: { Card } = {}
+local row: Frame? = nil -- the offers row (resized while the intro card is shown)
 local open = false
 local heartbeat: RBXScriptConnection? = nil
 local accumulator = 0
@@ -148,6 +151,9 @@ local function handleRefusal(index: number, reason: any)
 	if reason == "AlreadyBought" then
 		bought[index] = true
 		Toast.Show(Strings.TOAST_PEDDLER_SOLD, Theme.Rarity.Common)
+	elseif reason == "FreeClaimed" then
+		bought[index] = true -- the day's free gift is taken (the profile says so, whatever server it was taken on)
+		Toast.Show(Strings.TOAST_PEDDLER_FREE_DONE, Theme.Rarity.Common)
 	elseif reason == "NotEnoughScrap" then
 		-- How much more, never a bare refusal (TikTok batch 9 lesson 3).
 		local visit = State.GetPeddler()
@@ -347,6 +353,14 @@ refresh = function()
 		bought = {}
 	end
 	local profile = State.Get()
+	local strip = row
+	if strip then
+		-- Four cards (the intro offer) need a shorter row to fit across; the row stays centred where it was.
+		local shown = if visit then #visit.offers else Peddler.OffersPerVisit
+		local scale = if shown > Peddler.OffersPerVisit then INTRO_SCALE else 1
+		strip.Size = UDim2.fromScale(1 - Theme.Margin * 2, ROW_H * scale)
+		strip.Position = UDim2.fromScale(Theme.Margin, ROW_Y + ROW_H * (1 - scale) / 2)
+	end
 	for index, card in ipairs(cards) do
 		local offer: Types.PeddlerOffer? = if visit then visit.offers[index] else nil
 		if not offer then
@@ -355,7 +369,7 @@ refresh = function()
 		end
 		card.frame.Visible = true
 		recolorCard(card, offerAccent(offer))
-		card.chipLabel.Text = Builder.text("PEDDLER_KIND_" .. offer.kind)
+		card.chipLabel.Text = if index > Peddler.OffersPerVisit then Strings.PEDDLER_KIND_INTRO else Builder.text("PEDDLER_KIND_" .. offer.kind)
 		card.name.Text = offerName(offer)
 		card.description.Text = offerDescription(offer)
 		card.price.Text = offerPrice(offer)
@@ -410,13 +424,13 @@ local function build()
 	})
 	panel = body
 
-	-- The header band: gold for the Peddler, the shop icon, the "Leaves in 2:30" pill (refreshCountdown), the red X.
+	-- The header band: gold for the Peddler, the shop icon, the "Here for 1:30" pill (refreshCountdown), the red X.
 	header = Builder.panelHeader(body, { panelId = "Peddler", panelAspect = PANEL_ASPECT, panelHeight = PANEL_H }, function()
 		PeddlerScreen.Close()
 	end)
 
 	-- The offer row: three aspect-fit cards centred, built once and refreshed in place.
-	local row = Builder.frame({
+	local offersRow = Builder.frame({
 		parent = body,
 		name = "Offers",
 		position = UDim2.fromScale(Theme.Margin, ROW_Y),
@@ -429,11 +443,23 @@ local function build()
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	layout.VerticalAlignment = Enum.VerticalAlignment.Center
 	layout.Padding = UDim.new(CARD_GAP, 0)
-	layout.Parent = row
+	layout.Parent = offersRow
+	row = offersRow
 	cards = {}
-	for index = 1, Peddler.OffersPerVisit do
-		table.insert(cards, buildCard(row, index))
+	for index = 1, Peddler.OffersPerVisit + 1 do -- the last card is the intro offer, shown only when the server sent it
+		table.insert(cards, buildCard(offersRow, index))
 	end
+	-- A calm line under the offers: he comes back, so nothing here is a last chance.
+	Builder.label({
+		parent = body,
+		name = "Note",
+		text = Strings.PEDDLER_INTRO_LINE,
+		textSize = Theme.TextSize.Body,
+		position = UDim2.fromScale(0.5, ROW_Y + ROW_H + 0.004),
+		size = UDim2.fromScale(1 - Theme.Margin * 2, NOTE_H),
+		anchor = Vector2.new(0.5, 0),
+		zIndex = Builder.blockTop(body),
+	})
 
 	-- Server pushes: redraw whenever the mirror changes (cheap while closed: refresh returns early).
 	for _, topic in ipairs({ "peddler", "scrap", "inventory" }) do

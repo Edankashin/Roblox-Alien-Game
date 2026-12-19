@@ -62,6 +62,26 @@ function MenuMath.Panel(count: number, rowH: number, gap: number, pad: number, a
 	return { height = height, canvas = content / height, rowY = rowY, rowH = rowH / content, scrolls = content > height + 1e-9 }
 end
 
+-- How many columns the rows tile in: one when all `count` rows fit whole in `available` (fractions of the screen height), else
+-- `maxCols` (a phone), so the rows read without a scroll. Never more than the count.
+function MenuMath.Columns(count: number, rowH: number, gap: number, pad: number, available: number, maxCols: number): number
+	local rows = math.max(0, math.floor(count))
+	if rows <= 1 or maxCols <= 1 then
+		return 1
+	end
+	local content = 2 * pad + rows * rowH + (rows - 1) * gap
+	if content <= available + 1e-9 then
+		return 1
+	end
+	return math.min(math.floor(maxCols), rows)
+end
+
+-- The lines of a `count`-row panel tiled in `cols` columns.
+function MenuMath.Lines(count: number, cols: number): number
+	local rows = math.max(0, math.floor(count))
+	return math.ceil(rows / math.max(1, math.floor(cols)))
+end
+
 -- Where the panel's top stands: at `top` (level with the Menu button's top) when `minRows` whole rows fit between there and
 -- `bottom`, and otherwise as far above it as they need (never above the screen's top). `extra` is what the panel adds round its
 -- rows besides the pad (its ink, top and bottom together). With fewer rows than `minRows` the panel only has to fit its own.

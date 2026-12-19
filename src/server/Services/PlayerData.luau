@@ -17,6 +17,9 @@ local Jobs = require(Shared.data.Jobs)
 local CinematicsData = require(Shared.data.Cinematics)
 local MountsData = require(Shared.data.Mounts)
 local Net = require(Shared.Net)
+local AnalyticsData = require(Shared.data.Analytics)
+local SaveRetry = require(Shared.SaveRetry)
+local Analytics = require(script.Parent.Analytics)
 local AlienSync = require(script.Parent.AlienSync)
 local ProfileSchema = require(script.Parent.Parent.ProfileSchema)
 local SaveGate = require(script.Parent.Parent.SaveGate)
@@ -42,6 +45,14 @@ local settling: { [number]: boolean } = {}
 -- than SessionLockSeconds and the player's data was loaded elsewhere: nothing more from this session can be written.
 local lostLock: { [number]: number } = {}
 local LOST_LOCK_SAVES_BEFORE_KICK = 2
+-- One write per player at a time. A save asked for while one runs does not start a second UpdateAsync on the key (two in flight
+-- race each other and queue in the DataStore): it waits and shares ONE follow-up write, which starts after the request, so it
+-- holds everything changed before the request. A follow-up asked to release the lock releases it.
+local saving: { [number]: boolean } = {}
+local saveWaiters: { [number]: { thread } } = {}
+local saveWaiterRelease: { [number]: boolean } = {}
+-- Writes in a row that failed (error or refused), per player: one warn each, one Analytics event when it reaches the streak.
+local failStreak: { [number]: number } = {}
 -- Plain callbacks, not a BindableEvent: they run synchronously, before the join payload is sent, on the
 -- live profile (a BindableEvent would hand them a copy and run after the client already has stale data).
 local loadedCallbacks: { (Player, Types.Profile) -> () } = {}
@@ -96,9 +107,20 @@ local function tryLoad(player: Player): (Types.Profile?, string?)
 	return result :: Types.Profile, nil
 end
 
+-- Counts a failed write and reports it once the streak reaches Config.SaveFailAlertStreak (a leave save reports at once: it is
+-- the last chance, and release() has already retried it).
+local function noteFailure(player: Player, where: string)
+	local count = (failStreak[player.UserId] or 0) + 1
+	failStreak[player.UserId] = count
+	if where == "release" or count == Config.SaveFailAlertStreak then
+		warn(("[%s] SAVE AT RISK for %s: %d failed save(s) in a row (%s)"):format(Config.WorkingTitle, player.Name, count, where))
+		Analytics.Event(player, AnalyticsData.Events.SaveFailed, count, { where = where })
+	end
+end
+
 -- Writes the player's profile. Answers true when the write landed (or there is no store to write to:
 -- memory-only profiles), false when it failed or another server holds the lock.
-local function save(player: Player, releaseLock: boolean): boolean
+local function write(player: Player, releaseLock: boolean): boolean
 	local profile = profiles[player.UserId]
 	if not profile then
 		return false
@@ -129,6 +151,7 @@ local function save(player: Player, releaseLock: boolean): boolean
 	end)
 	if not ok then
 		warn(("[%s] save failed for %s: %s"):format(Config.WorkingTitle, player.Name, tostring(err)))
+		noteFailure(player, if releaseLock or releasing[player.UserId] then "release" else "autosave")
 		-- A NaN or an infinity anywhere in the profile fails every save of it. Replace them with 0 so the next save (the
 		-- autosave, a receipt's retry, the leave save's retry) can land, and say which fields they were.
 		local scrubbed = Finite.Scrub(profile :: any)
@@ -139,7 +162,13 @@ local function save(player: Player, releaseLock: boolean): boolean
 	end
 	if written then
 		lostLock[player.UserId] = nil
-	elseif not releaseLock and not releasing[player.UserId] then
+		failStreak[player.UserId] = nil
+	else
+		-- Refused by the gate: another server holds the lock, or a newer game version wrote the key. Nothing was written.
+		warn(("[%s] save refused for %s: another server holds the profile (or a newer version wrote it)"):format(Config.WorkingTitle, player.Name))
+		Analytics.Event(player, AnalyticsData.Events.SaveLockRefused, 1, { where = "save" })
+	end
+	if not written and not releaseLock and not releasing[player.UserId] then
 		-- Another server owns the profile now. Playing on would lose everything from here, so end the session.
 		local count = (lostLock[player.UserId] or 0) + 1
 		lostLock[player.UserId] = count
@@ -149,6 +178,59 @@ local function save(player: Player, releaseLock: boolean): boolean
 		end
 	end
 	return written
+end
+
+-- The single entry for every save. See `saving` above: one write in flight per player; a request during it waits for the
+-- shared follow-up and gets that write's answer. A write that errors in an unexpected way is caught so the flag cannot stick.
+local function save(player: Player, releaseLock: boolean): boolean
+	local userId = player.UserId
+	if saving[userId] then
+		saveWaiterRelease[userId] = saveWaiterRelease[userId] == true or releaseLock
+		local waiters = saveWaiters[userId]
+		if not waiters then
+			waiters = {}
+			saveWaiters[userId] = waiters
+		end
+		table.insert(waiters, coroutine.running())
+		return coroutine.yield() :: any
+	end
+	saving[userId] = true
+	local function guarded(release: boolean): boolean
+		local ok, result = pcall(write, player, release)
+		if not ok then
+			warn(("[%s] save crashed for %s: %s"):format(Config.WorkingTitle, player.Name, tostring(result)))
+			return false
+		end
+		return result :: boolean
+	end
+	local result = guarded(releaseLock)
+	while saveWaiters[userId] do
+		local batch = saveWaiters[userId] :: { thread }
+		local release = saveWaiterRelease[userId] == true
+		saveWaiters[userId] = nil
+		saveWaiterRelease[userId] = nil
+		local followUp = guarded(release)
+		for _, thread in ipairs(batch) do
+			task.spawn(thread, followUp)
+		end
+	end
+	saving[userId] = nil
+	return result
+end
+
+-- Autosave and SaveSoon only: they wait (answer false, nothing written) when the DataStore request budget is nearly spent, so a
+-- burst of urgent saves (leaves, receipts) is not starved by background ones. The next tick tries again.
+local function saveWhenBudgetAllows(player: Player): boolean
+	if not memoryOnly then
+		local ok, budget = pcall(function(): number
+			return DataStoreService:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.UpdateAsync)
+		end)
+		if SaveRetry.ShouldDefer(if ok then budget else nil, Config.SaveBudgetFloor, false) then
+			warn(("[%s] save for %s deferred: DataStore budget is %d"):format(Config.WorkingTitle, player.Name, budget :: number))
+			return false
+		end
+	end
+	return save(player, false)
 end
 
 local function sanitized(profile: Types.Profile): Types.Profile
@@ -200,9 +282,10 @@ local function release(player: Player)
 		end
 		if attempt < Config.ReleaseSaveRetries then
 			task.wait(pause)
-			pause *= 2
+			pause = SaveRetry.Backoff(attempt + 1, Config.ReleaseSaveRetrySeconds, Config.ReleaseSaveRetryCapSeconds)
 		else
 			warn(("[%s] release save failed %d times for %s; the lock expires in %d s"):format(Config.WorkingTitle, attempt, player.Name, Config.SessionLockSeconds))
+			Analytics.Event(player, AnalyticsData.Events.SaveFailed, attempt, { where = "release" })
 		end
 	end
 	if profiles[userId] == leaving then -- a rejoin to this same server may already have loaded a fresh one
@@ -249,6 +332,10 @@ local function onPlayerAdded(player: Player)
 		end
 	end
 	if not profile then
+		if lastErr == "locked" then
+			warn(("[%s] load refused for %s: another server still holds the profile after %d tries"):format(Config.WorkingTitle, player.Name, Config.LoadRetries))
+			Analytics.Event(player, AnalyticsData.Events.SaveLockRefused, 1, { where = "load" })
+		end
 		local strings = require(Shared.strings.en)
 		player:Kick(if lastErr == "locked" then strings.ERR_LOCKED elseif lastErr == "newer" then strings.ERR_NEWER else strings.ERR_LOAD)
 		return
@@ -287,6 +374,7 @@ end
 local function onPlayerRemoving(player: Player)
 	release(player) -- runs the OnReleasing callbacks, then the leave save
 	lostLock[player.UserId] = nil
+	failStreak[player.UserId] = nil
 	AlienSync.Forget(player)
 	Net.forget(player)
 end
@@ -318,9 +406,103 @@ function PlayerData.SaveSoon(player: Player)
 	task.delay(Config.SaveSoonSeconds, function()
 		saveSoonPending[userId] = nil
 		if player.Parent == Players and not releasing[userId] then
-			save(player, false)
+			if not saveWhenBudgetAllows(player) and not saving[userId] and profiles[userId] and not memoryOnly then
+				-- Deferred by the budget (or the write failed): ask again later, still one pending call. The autosave is the net.
+				PlayerData.SaveSoon(player)
+			end
 		end
 	end)
+end
+
+-- Credits a player who may not be in this server. `apply` runs on that player's profile (never yields) and answers true when the
+-- profile now holds the credit (including: it was already there, so apply must be idempotent by a key it records itself, see
+-- CatchRush), false to refuse. In this server: the normal Update path. Away: ONE UpdateAsync on their key through the same
+-- store and the same SaveGate rules (migrate first; a key that was never written is not created; a live lock held by another
+-- server, or a save from a newer version, writes nothing and answers false, so the caller keeps the credit for a rejoin or a
+-- later try). DataStore errors retry Config.GrantOfflineRetries times with the leave save's backoff. Memory-only: false.
+-- Yields. A player who joins this server while the write runs would load a profile without it, so the call waits for that
+-- profile and applies `apply` to it as well (idempotent), so the credit is never lost under a later save.
+function PlayerData.GrantOffline(userId: number, reason: string, apply: (Types.Profile) -> boolean): boolean
+	local here = Players:GetPlayerByUserId(userId)
+	if here then
+		local profile = profiles[userId]
+		if not profile or releasing[userId] then
+			return false
+		end
+		local done = false
+		PlayerData.Update(here, function(p)
+			done = apply(p)
+		end)
+		if done then
+			PlayerData.SaveSoon(here)
+		end
+		return done
+	end
+	if memoryOnly or not store then
+		return false
+	end
+	-- Gone from Players but still leaving this server (review R5): the leave save will write the in-memory profile, which has
+	-- not seen this grant, over the stored one, so a direct write here would be wiped. Keep it pending for the rejoin instead.
+	if profiles[userId] or releasing[userId] then
+		return false
+	end
+	local ds = store :: DataStore
+	local pause = Config.ReleaseSaveRetrySeconds
+	for attempt = 1, Config.GrantOfflineRetries do
+		local refused = false
+		local landed = false
+		local ok, err = pcall(function()
+			ds:UpdateAsync(keyOf(userId), function(old)
+				refused, landed = false, false
+				if old == nil or judge(old) ~= "Write" then
+					refused = true
+					return nil
+				end
+				local lock = (old :: any).lock
+				local data = migrate(old)
+				data.lock = lock -- the grant is not a session: whoever holds the lock keeps it
+				if not apply(data) then
+					refused = true
+					return nil
+				end
+				landed = true
+				return data
+			end)
+		end)
+		if ok then
+			if refused or not landed then
+				warn(("[%s] GrantOffline %s for %d not written (locked, newer, unknown or refused)"):format(Config.WorkingTitle, reason, userId))
+				return false
+			end
+			-- Joined this server while the write ran: make sure the loaded profile has it too.
+			local joined = Players:GetPlayerByUserId(userId)
+			if joined then
+				local waited = 0
+				while joined.Parent == Players and not profiles[userId] and waited < Config.GrantOfflineLoadWaitSeconds do
+					task.wait(0.5)
+					waited += 0.5
+				end
+				if joined.Parent == Players and profiles[userId] then
+					PlayerData.Update(joined, function(p)
+						apply(p)
+					end)
+					PlayerData.SaveSoon(joined)
+				end
+			end
+			return true
+		end
+		warn(("[%s] GrantOffline %s for %d failed (attempt %d): %s"):format(Config.WorkingTitle, reason, userId, attempt, tostring(err)))
+		if attempt < Config.GrantOfflineRetries then
+			task.wait(pause)
+			pause = SaveRetry.Backoff(attempt + 1, Config.ReleaseSaveRetrySeconds, Config.ReleaseSaveRetryCapSeconds)
+		end
+	end
+	return false
+end
+
+-- True from the moment a player's leave or shutdown save starts: a purchase must not be granted into a profile about to be dropped.
+function PlayerData.IsReleasing(player: Player): boolean
+	return releasing[player.UserId] == true
 end
 
 function PlayerData.Get(player: Player): Types.Profile?
@@ -420,7 +602,9 @@ function PlayerData.Start()
 		while true do
 			task.wait(Config.AutosaveSeconds)
 			for _, player in ipairs(Players:GetPlayers()) do
-				save(player, false)
+				if profiles[player.UserId] and not releasing[player.UserId] then
+					task.spawn(saveWhenBudgetAllows, player)
+				end
 			end
 		end
 	end)

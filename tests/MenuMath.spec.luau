@@ -207,4 +207,25 @@ describe("MenuMath zero-value lines", function()
 	end)
 end)
 
+describe("MenuMath.Columns and Lines (phone pass 2026-12-19)", function()
+	it("tiles nine rows in two columns at an iPhone SE, where one column would scroll", function()
+		local rowH = MenuMath.RowHeight(375, Menu.RowHeight, Menu.MinRowPx)
+		expect(MenuMath.Columns(9, rowH, Menu.RowGap, Menu.Pad, Menu.Bottom - 0.1, Menu.TwoColumns)).toEqual(2)
+		expect(MenuMath.Lines(9, 2)).toEqual(5)
+		local window = MenuMath.Panel(5, rowH, Menu.RowGap, Menu.Pad, Menu.Bottom - 0.2)
+		assert(not window.scrolls, "five lines of 44 px rows fit under the screen's top")
+	end)
+	it("keeps one column where every row fits (the default window, an iPad)", function()
+		for _, h in ipairs({ 663, 768 }) do
+			local rowH = MenuMath.RowHeight(h, Menu.RowHeight, Menu.MinRowPx)
+			expect(MenuMath.Columns(9, rowH, Menu.RowGap, Menu.Pad, Menu.Bottom - 0.1, Menu.TwoColumns)).toEqual(1)
+		end
+	end)
+	it("is one column for no rows or a single row", function()
+		expect(MenuMath.Columns(1, 0.12, 0.01, 0.01, 0.01, 2)).toEqual(1)
+		expect(MenuMath.Lines(0, 2)).toEqual(0)
+		expect(MenuMath.Lines(3, 2)).toEqual(2)
+	end)
+end)
+
 return true

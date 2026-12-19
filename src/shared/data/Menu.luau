@@ -20,6 +20,17 @@ local Menu = {
 	CueHeight = 0.34, -- the "More" cue's height, as a fraction of a row's: shown at the window's foot while rows wait below
 	CueWidth = 0.22, -- and its width, as a fraction of the panel's
 	CueRight = 0.03, -- its gap from the window's right edge, as a fraction of the panel's width
+	-- Phone pass, 2026-12-19: on an iPhone SE nine 45 px rows in one column showed three and the panel covered the thumbstick.
+	-- Where one column cannot hold every row (MenuMath.Columns) the rows tile in TwoColumns columns, and the panel never stands
+	-- left of the touch thumbstick's right edge plus ThumbGapPx (the thumbstick's real frame is read; ThumbFallbackPx is the guess).
+	TwoColumns = 2,
+	ColumnAspect = 3.6, -- a row's width over its height in the two-column panel (a row is 158 px wide at an iPhone SE)
+	TwoColumnMaxWidth = 0.5, -- of the screen width, at most, in two columns
+	ColumnGap = 0.02, -- between the two columns, as a fraction of the window's width
+	ThumbGapPx = 12,
+	ThumbFallbackPx = 190,
+	-- Most-used first (the bootstrap adds rows in its own order; the panel shows them in this one, ids not listed follow in the order added).
+	RowOrder = { "Quests", "Gifts", "Mail", "Codex", "Ship", "Friends", "Ranks", "Playtime", "Settings" },
 	Dim = 0.3, -- the outside-tap layer's dim over the world while the drop-down is open (0 clear, 1 black)
 }
 

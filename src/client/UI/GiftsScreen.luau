@@ -100,20 +100,22 @@ local GRID_Y = 0.345
 local GRID_COLS = 3 -- 3 + 3 + 1: Day 7 ends the last row alone and the hint fills the two free cells beside it
 local GRID_ROWS = 3
 local GRID_H = LEFT_W * PANEL_ASPECT * GRID_ROWS / GRID_COLS -- square cells at any panel size
-local TILE_INSET = 0.92 -- the card inside its grid slot; the rest is the gap
+local TILE_INSET = 0.96 -- the card inside its grid slot; the rest is the gap (was 0.92: phone pass 2026-12-19, the tiles are 62 px at an iPhone SE)
 -- A tile is a small square (about 55 px at iPhone SE), so it stacks three rows of fractions of the card with no overlap: the day chip
 -- (0.30 tall, so its 14 px text box fits), the reward's icon centred under it, and one bottom line (0.28 tall: the reward word while
 -- locked, the Claim button when it can be taken, the Claimed chip once taken). A padlock sits beside the icon while locked.
 local TILE_CHIP_Y = 0.04
 local TILE_CHIP_W = 0.92
-local TILE_CHIP_H = 0.30
+local TILE_CHIP_H = 0.26
 local TILE_ICON_W = 0.30
-local TILE_ICON_Y = 0.38
+local TILE_ICON_Y = 0.33
 local TILE_LOCK_W = 0.22
 local TILE_LOCK_X = 0.06
 local TILE_LOCK_Y = 0.42
 local TILE_BOTTOM_Y = 0.97 -- the bottom line's lower edge (anchored there)
-local TILE_BOTTOM_H = 0.28
+local TILE_BOTTOM_H = 0.36 -- was 0.28: the Claim face was 51 by 12 px at an iPhone SE (the 44 px hit area is unchanged); now about 57 by 17
+local TILE_REWARD_Y = 0.92 -- the reward line's lower edge, a little above the buttons' so a descender (the g of "Egg", cut to "Ega" on an iPad) stays inside the card's ink
+local TILE_REWARD_H = 0.28
 local TILE_BOTTOM_W = 0.94
 local TILE_LABEL_FILL = 0.92 -- a label's box inside its chip or button face
 local WHEEL_Y = 0.235
@@ -712,8 +714,8 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 		name = "Reward",
 		text = "",
 		textSize = Theme.TextSize.Label,
-		position = UDim2.fromScale(0.5, TILE_BOTTOM_Y),
-		size = UDim2.fromScale(TILE_BOTTOM_W, TILE_BOTTOM_H),
+		position = UDim2.fromScale(0.5, TILE_REWARD_Y),
+		size = UDim2.fromScale(TILE_BOTTOM_W, TILE_REWARD_H),
 		anchor = Vector2.new(0.5, 1),
 		zIndex = Builder.blockTop(card),
 	})

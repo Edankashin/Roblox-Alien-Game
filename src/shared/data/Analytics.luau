@@ -8,6 +8,7 @@ return {
 		Catch = "Catch", -- value 1; fields friends (the player's Roblox friends in this server at the catch, 0 when none; split Catch rows by it for co-play), perfect, species. Roblox keeps three custom fields per event, so tier is not sent: it is the species' tier (data/Species)
 		CatchMiss = "CatchMiss", -- value 1; fields tier (a sweep missed)
 		Flee = "Flee", -- value 1; fields tier
+		SuspectMove = "SuspectMove", -- value: 1 per flagged impossible move (MoveGuard); logged, never acted on beyond a short refusal window
 		SuspectTiming = "SuspectTiming", -- value: the Perfect share over the window as a whole percent; fields window (Config.SuspectPerfectWindow); logged, never acted on (Exploit-Review D1)
 		FirstCatchSeconds = "FirstCatchSeconds", -- value: seconds since firstSeen, once
 		FirstModuleSeconds = "FirstModuleSeconds", -- value: seconds since firstSeen, once
@@ -37,6 +38,8 @@ return {
 		Display = "Display", -- value 1; fields action (on, off), species
 		HomePlace = "HomePlace", -- value: the Scrap paid; fields item
 		HomeRemove = "HomeRemove", -- value 1; fields item
+		SaveFailed = "SaveFailed", -- value: failed attempts in a row; field where (autosave, release). A save that did not land after its retries: progress at risk
+		SaveLockRefused = "SaveLockRefused", -- value 1; field where (load, save). Another server holds the profile's session lock
 		Admin = "Admin", -- value 1; fields action (luck, shower, weather, say), by (the developer's user id); once per server that applies it
 		Sighting = "Sighting", -- value 1 per player online when a Warden sighting starts; field species
 		WeeklyFlip = "WeeklyFlip", -- value: the rotation index; fields species, weather; once per server when the week changes

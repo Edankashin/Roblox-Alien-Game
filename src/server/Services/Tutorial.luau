@@ -5,7 +5,7 @@
 -- profile.tutorialCounter for the current step's trigger, advances profile.tutorialStep when the count
 -- is reached, and pushes TutorialChanged(step, counter). A poll every Config.TutorialPollSeconds
 -- handles the one trigger nobody reports, standing in a biome. A step with `spawn` keeps one wild
--- alien of that species by the camp (Camp.TutorialSpawnOffset, through Spawner.SpawnAt), reserved
+-- alien of that species by the camp (data/Tutorial TraineeOffset, through Spawner.SpawnAt), reserved
 -- for the player and with no lifetime, so the trainee catches never depend on luck: it comes back
 -- Config.TutorialSpawnRespawnSeconds after it fled, and a rejoin places it again. The client shows the
 -- hint and the waypoint; every count and every step change is decided here.
@@ -19,7 +19,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Types = require(Shared.types.Types)
 local Config = require(Shared.data.Config)
 local AnalyticsData = require(Shared.data.Analytics)
-local Camp = require(Shared.data.Camp)
 local TutorialData = require(Shared.data.Tutorial)
 local Biomes = require(Shared.Biomes)
 local Net = require(Shared.Net)
@@ -77,11 +76,12 @@ end
 
 -- Trainee spawns ---------------------------------------------------------
 
--- Where the trainee stands: Camp.TutorialSpawnOffset from the camp pad centre (the origin), as a flat
--- point; Spawner.SpawnAt seats it on the surface there (Meadow.GetSurfaceTop).
+-- Where the trainee stands: data/Tutorial TraineeOffset from the camp pad centre (the origin), as a flat
+-- point; Spawner.SpawnAt seats it on the surface there (Meadow.GetSurfaceTop). It was Camp.TutorialSpawnOffset
+-- (-30, 0, 4), behind the spawn camera; now it stands in the first view, about 21 studs ahead-left.
 local function traineePosition(): Vector3
-	local offset = Camp.TutorialSpawnOffset
-	return Vector3.new(offset.X, 0, offset.Z)
+	local offset = TutorialData.TraineeOffset
+	return Vector3.new(offset.x, 0, offset.z)
 end
 
 -- Makes the player's one trainee match the step: the species the step's `spawn` asks for, or none when
