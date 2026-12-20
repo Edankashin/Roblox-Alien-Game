@@ -161,3 +161,8 @@ Needs owner review: the three-angle sheets of the 7 PASS aliens for OWNER_APPROV
 Blocked on uploads the owner must approve: any re-export of a changed model needs a new `tools/voxel/hand/upload_cubes.py` run (Open Cloud; the auto-mode rule blocks `tools/upload_assets.py`-style publishes until the owner asks). Re-uploads for Otis, Kevin, Levi and any rebuilt alien, and uploads of new asset ids into `CubeAssets` for the 11 unwired aliens once they get live ids. Also blocked: T-MODEL-006 (batch rollout), T-MODEL-009 (Zapfinch to WebP benchmark), T-COLL-001.
 
 Evidence not found: no independent score newer than 2026-12-09; no whole-roster review after the deepening; cube counts; per-model phone frame cost.
+
+
+## Review 7 (2026-12-19)
+
+The nine models changed after review 6 were rescored blind: see docs/production/reviews/2026-12-19_models_rescore_7.md. Middle scores: Snailbyte 73, Capybubble 77, Drippo 76, Kevin 70, Wisplet 62, Atlas 60, Radish 57 (REDO), Otis 59 (REDO), Levi 51 (REDO). The 12-16 deepen pass lowered Drippo (was PASS), Wisplet and Radish. All three reviewers report streaked side and back views: a pipeline fault under diagnosis. [[Decisions]]
