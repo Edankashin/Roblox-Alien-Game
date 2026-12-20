@@ -1920,7 +1920,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "IN_PROGRESS",
    "owner": "owner decision",
    "files": [
     "src/shared/data/Worlds.luau",
@@ -1932,7 +1932,148 @@
    "acceptance": "World 3 built=true with a place id; launch from World 2 works",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "owner: build World 3 next or label the end of World 2"
+   "next_action": "2026-12-19 owner: build World 3 (R-ASK-015); split into T-R6-W3*"
+  },
+  {
+   "id": "T-R6-PAY",
+   "title": "Paid-product audit and fulfilment policy: once products never left unresolved, server-side ownership, entitlement migration",
+   "source": "owner message 2026-12-19 (R-ASK-015)",
+   "requirement_ids": [
+    "R-ASK-015"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "src/server/Services/Monetization.luau",
+    "src/shared/data/Shop.luau"
+   ],
+   "acceptance": "Policy table per product; specs for duplicate, retry, partial, concurrent, disconnect; owner-only items listed",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: started"
+  },
+  {
+   "id": "T-R6-PERSIST",
+   "title": "Challenge round 5: Catch Rush across servers and shutdown, cross-server idempotent reward inbox, MoveGuard false positives",
+   "source": "owner message 2026-12-19 (R-ASK-015)",
+   "requirement_ids": [
+    "R-ASK-015"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "src/server/Services/CatchRush.luau",
+    "src/server/Services/PlayerData.luau",
+    "src/server/MoveGuard.luau"
+   ],
+   "acceptance": "Prize reaches a player in another server or after a shutdown exactly once; legit movement cases tested",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: started"
+  },
+  {
+   "id": "T-R6-W3SYS",
+   "title": "World 3 systems: Power Surge rule, Tinker job and station, Data Shard and Surge Cell, ship module, Field Notes, launch from World 2, traversal (vents, zip lines)",
+   "source": "owner message 2026-12-19 (R-ASK-015)",
+   "requirement_ids": [
+    "R-ASK-015"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "src/shared/data/Worlds.luau",
+    "src/shared/data/NeonNexus.luau",
+    "src/shared/data/Modules.luau",
+    "src/shared/data/Quests.luau",
+    "src/shared/data/KeyMaterials.luau"
+   ],
+   "acceptance": "World 3 playable in Studio from a World 2 launch; distinct verb; data-driven",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: started"
+  },
+  {
+   "id": "T-R6-W3ROSTER",
+   "title": "World 3 species roster (12 to 15 species, Warden Hephaestron, signature Voltwisp)",
+   "source": "owner message 2026-12-19 (R-ASK-015)",
+   "requirement_ids": [
+    "R-ASK-015"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "coordinator + worker",
+   "files": [
+    "src/shared/data/Species.luau",
+    "src/shared/data/Spawns.luau"
+   ],
+   "acceptance": "Owner-approved roster; V5 forbids inventing expansion worlds",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: started"
+  },
+  {
+   "id": "T-R6-ECON",
+   "title": "Long-term progression past 10 h: analysis and chosen improvements",
+   "source": "owner message 2026-12-19 (R-ASK-015)",
+   "requirement_ids": [
+    "R-ASK-015"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "docs/production/reviews/2026-12-19_progression.md"
+   ],
+   "acceptance": "Ranked proposals with value, cost and fit; chosen ones implemented",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: started"
+  },
+  {
+   "id": "T-R6-MODELS",
+   "title": "Per-alien reconstruction tracker (reference, geometry, fidelity, components, rig, VFX, Roblox, perf, index)",
+   "source": "owner message 2026-12-19 (R-ASK-015)",
+   "requirement_ids": [
+    "R-ASK-015"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "docs/vault/07-alien-game/Alien-Tracker.md"
+   ],
+   "acceptance": "46 rows with evidence; independent visual review",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: started"
+  },
+  {
+   "id": "T-R6-ROADMAP",
+   "title": "Production roadmap for worlds 4 to 7 on the reusable pipeline",
+   "source": "owner message 2026-12-19 (R-ASK-015)",
+   "requirement_ids": [
+    "R-ASK-015"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [
+    "docs/production/WORLD_ROADMAP.md"
+   ],
+   "acceptance": "Per-world gaps, order, gates",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2026-12-19: started"
   }
  ]
 }
