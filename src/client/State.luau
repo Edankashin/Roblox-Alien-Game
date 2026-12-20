@@ -828,7 +828,7 @@ function State.Start()
 		end)
 	end)
 	task.spawn(function()
-		Net.event("GearChanged").OnClientEvent:Connect(function(gear: { boots: boolean, hoverboard: boolean, glider: boolean, radar: number })
+		Net.event("GearChanged").OnClientEvent:Connect(function(gear: { boots: boolean, hoverboard: boolean, glider: boolean, jetBoost: boolean, radar: number })
 			if profile then
 				profile.gear = gear
 				fire("gear")

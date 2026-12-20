@@ -64,6 +64,7 @@ local CompanionRenderer = require(script:WaitForChild("World"):WaitForChild("Com
 local SightingRenderer = require(script:WaitForChild("World"):WaitForChild("SightingRenderer"))
 local NodeRenderer = require(script:WaitForChild("World"):WaitForChild("NodeRenderer"))
 local PeddlerRenderer = require(script:WaitForChild("World"):WaitForChild("PeddlerRenderer"))
+local TraversalFx = require(script:WaitForChild("World"):WaitForChild("TraversalFx"))
 local PeddlerScreen = require(script:WaitForChild("UI"):WaitForChild("PeddlerScreen"))
 local PowerUpBar = require(script:WaitForChild("UI"):WaitForChild("PowerUpBar"))
 local QuestsScreen = require(script:WaitForChild("UI"):WaitForChild("QuestsScreen"))
@@ -423,6 +424,8 @@ local function beginCapture(part: Part)
 			MusicDirector.SetCapture(nil)
 			if reason == "InFlight" then
 				Toast.Show(Strings.TOAST_IN_FLIGHT, Theme.Colors.Select) -- a launch or flight is in progress (Exploit-Review D4)
+			elseif reason == "Moving" then
+				Toast.Show(Strings.TOAST_MOVING, Theme.Colors.Select) -- MoveGuard refused just after an impossible move (no silent tap)
 			elseif reason == "Busy" then
 				captureCancel:FireServer() -- a stale encounter of ours: drop it so the next tap works, and say so (no silent tap)
 				Toast.Show(Strings.TOAST_CATCH_RETRY, Theme.Colors.Select)
@@ -483,6 +486,8 @@ local function tryCollectNearest(): boolean
 			Toast.Show(Strings.TOAST_NODE_EMPTY, Theme.Colors.Close)
 		elseif reason == "InFlight" then
 			Toast.Show(Strings.TOAST_IN_FLIGHT, Theme.Colors.Select) -- a launch or flight is in progress (Exploit-Review D4)
+		elseif reason == "Moving" then
+			Toast.Show(Strings.TOAST_MOVING, Theme.Colors.Select) -- MoveGuard refused just after an impossible move (no silent tap)
 		else
 			print(("[%s] collect refused: %s"):format(Config.WorkingTitle, tostring(reason)))
 		end
@@ -1553,6 +1558,7 @@ local function start(profile: Types.Profile)
 	PeddlerScreen.OnGrant(showGrantReveal)
 	QuestsScreen.OnGrant(showGrantReveal)
 	PeddlerRenderer.Start()
+	TraversalFx.Start() -- applies the server's vent and Jet Boost launches to this character (World 3 traversal)
 	PowerUpBar.Build()
 	State.OnChanged("luck", function()
 		Hud.SetLuck(State.GetLuck())

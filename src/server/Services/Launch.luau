@@ -96,7 +96,13 @@ local function teleportLater(player: Player, nextWorld: Worlds.WorldDef, placeLi
 			Flight.End(player.UserId)
 			return
 		end
-		PlayerData.SaveNow(player) -- the launch, outpost and world change are in the store before the player leaves
+		-- The launch, outpost and world change must be in the store before the player leaves: the next place loads from it.
+		-- One retry, then the teleport is called off (round 5 challenge): the player stays here with nothing lost and can launch again.
+		if not PlayerData.SaveNow(player) and not PlayerData.SaveNow(player) then
+			warn(("[%s] Launch: %s's save before the teleport failed twice; teleport cancelled"):format(Config.WorkingTitle, player.Name))
+			Flight.End(player.UserId)
+			return
+		end
 		local ok, err = pcall(function(): any
 			return TeleportService:TeleportAsync(nextWorld.placeId, { player }, options)
 		end)

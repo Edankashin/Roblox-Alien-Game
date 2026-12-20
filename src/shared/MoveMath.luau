@@ -94,4 +94,19 @@ function MoveMath.Step(state: State, x: number, y: number, z: number, t: number,
 	return false, 0
 end
 
+-- How long position actions are refused after a flag (review R6). A flag that beat the bucket by less than `softExcess` studs is the
+-- shape of a lag burst on a phone (the bucket holds about a second of top speed; a longer stall that then delivers its real
+-- movement at once overshoots it by a few tens of studs), so the first such flag costs only `softSeconds`. A big overshoot (a
+-- teleport), or any flag within `escalateWindow` seconds of the last one (a hopper), costs the full `hardSeconds`. A "two flags
+-- before refusing" rule would let every exploiter teleport once for free and act in the same frame, so the grading is by size.
+function MoveMath.RefuseSeconds(excess: number, secondsSinceLastFlag: number?, softExcess: number, softSeconds: number, hardSeconds: number, escalateWindow: number): number
+	if excess >= softExcess then
+		return hardSeconds
+	end
+	if secondsSinceLastFlag ~= nil and secondsSinceLastFlag <= escalateWindow then
+		return hardSeconds
+	end
+	return math.min(softSeconds, hardSeconds)
+end
+
 return MoveMath

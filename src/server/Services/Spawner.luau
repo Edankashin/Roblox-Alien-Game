@@ -57,6 +57,7 @@ local WorldGrid = require(Shared.WorldGrid)
 local WorldClock = require(script.Parent.WorldClock)
 local Meadow = require(script.Parent.Meadow)
 local Buffs = require(script.Parent.Buffs)
+local WorldRules = require(script.Parent.WorldRules)
 local Events = require(script.Parent.Events)
 local Weekly = require(script.Parent.Weekly)
 local Seasons = require(script.Parent.Seasons)
@@ -359,6 +360,8 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 	if spot then
 		luck *= spot.luck
 	end
+	-- the world's rule (data/WorldRules): e.g. Neon Nexus's Power Surge doubles luck inside the Server Farm core while it runs; 1 elsewhere
+	luck *= WorldRules.LuckAt(flat)
 	local biome: Types.Biome = Biomes.At(flat)
 	-- the season's event aliens take their share of the world's spawns, in any biome, then the species it brings
 	-- back take theirs (one roll, so each share is of all spawns); a share with an empty pool (not an event world,
@@ -491,7 +494,7 @@ local function tick()
 			if wildTotal >= Config.SpawnMaxWild then
 				break
 			end
-			if done[entry] or Config.SpawnDensityTarget - nearCount(entry.position, now) <= 0 then
+			if done[entry] or Config.SpawnDensityTarget * WorldRules.DensityAt(entry.position) - nearCount(entry.position, now) <= 0 then -- the world rule can raise the density (1 elsewhere)
 				continue
 			end
 			local luck = lucks[entry]

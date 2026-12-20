@@ -253,6 +253,50 @@
       ]
     }
   ],
+  "traversal": {
+    "_doc": "Rooftop traversal for the world rule and the verb (R6 lane W3). Heights are studs above the camp ground (floor top 0). Vents launch a player along a ballistic arc from the pad to the landing (apex = studs above the higher end), zip lines carry a player one way from end A (prompt there) to end B (ay and by are the rider's root height at each end; A is a hop above the roof, B a landing), the arcade is the hidden three-part vent obby under the Undercity pit, respawn pads catch a fall. tools/blocky/traversal_gen.py turns this block into src/shared/data/Traversal3.luau and checks it (tools/tests/test_traversal_gen.py).",
+    "specialAreas": [
+      { "id": "ServerFarmCore", "x": -66, "z": 0, "r": 11, "y": 0 }
+    ],
+    "vents": [
+      { "id": "PodiumVent", "x": 50, "z": -12, "y": 6, "tx": 64, "tz": -28, "ty": 18, "apex": 5 },
+      { "id": "SkyboxVent", "x": 64, "z": -26, "y": 18, "tx": 66, "tz": -62, "ty": 20, "apex": 28 },
+      { "id": "WestVent", "x": -20, "z": -40, "y": 0, "tx": -16, "tz": -54, "ty": 13, "apex": 5 },
+      { "id": "CrossVent", "x": -14, "z": -52, "y": 13, "tx": -28, "tz": -55, "ty": 20, "apex": 6 },
+      { "id": "FarmVent", "x": -40, "z": -60, "y": 0, "tx": -56, "tz": -64, "ty": 12, "apex": 5 }
+    ],
+    "zips": [
+      { "id": "SkyZip", "ax": 56, "az": -62, "ay": 26, "bx": -58, "bz": -66, "by": 23.5 },
+      { "id": "CrossZip", "ax": -30, "az": -56, "ay": 26, "bx": 38, "bz": -56, "by": 15.5 },
+      { "id": "FarmZip", "ax": -60, "az": -66, "ay": 26, "bx": -60, "bz": -4, "by": 3.5 }
+    ],
+    "arcade": {
+      "id": "Arcade",
+      "grate": { "x": 16, "z": -40, "r": 2.2 },
+      "stages": [
+        { "id": "DuctOne", "x": -2, "z": -44, "y": -30, "tx": 18, "tz": -44, "ty": -30, "apex": 5 },
+        { "id": "DuctTwo", "x": 18, "z": -44, "y": -30, "tx": 38, "tz": -44, "ty": -26, "apex": 6 },
+        { "id": "DuctThree", "x": 38, "z": -44, "y": -26, "tx": 60, "tz": -44, "ty": -24, "apex": 6 }
+      ],
+      "room": { "x": 66, "z": -44, "y": -24, "w": 20, "d": 20, "h": 9 },
+      "exit": { "x": 66, "z": -52, "y": -24 },
+      "fallBelow": -50
+    },
+    "respawnPads": [
+      { "id": "Plaza", "x": 0, "z": 6, "y": 0 },
+      { "id": "Podium", "x": 50, "z": -8, "y": 6 },
+      { "id": "SkyboxRoof", "x": 60, "z": -62, "y": 20 },
+      { "id": "MidRoof", "x": 40, "z": -56, "y": 12 },
+      { "id": "WestRoof", "x": -16, "z": -54, "y": 13 },
+      { "id": "SouthwestRoof", "x": -56, "z": -62, "y": 12 },
+      { "id": "FarmPath", "x": -60, "z": -4, "y": 0 },
+      { "id": "SpireFoot", "x": 0, "z": 50, "y": 0 },
+      { "id": "TallRoof", "x": 64, "z": -28, "y": 18 },
+      { "id": "WestTower", "x": -28, "z": -55, "y": 20 },
+      { "id": "SouthwestTower", "x": -58, "z": -66, "y": 20 }
+    ],
+    "killBelow": -14
+  },
   "features": [
     {"type": "base", "height": 0.0, "amp": 0.0, "scale": 60, "octaves": 1},
     {"type": "edge", "width": 14, "height": 12, "kind": "cityCliff", "kindFrom": 0.25, "terrace": 3, "lump": 16},

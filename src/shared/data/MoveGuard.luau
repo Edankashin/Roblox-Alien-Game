@@ -22,7 +22,10 @@ return {
 	-- After MoveGuard.Allow (respawn, a server teleport, a flight ending) nothing is flagged for this long (Allow takes its own seconds).
 	RespawnAllowSeconds = 3,
 	FlightGraceSeconds = 3, -- after a flight latch clears (Flight.IsInFlight turns false)
-	RefuseSeconds = 6, -- position-dependent actions answer "Moving" for this long after a flagged jump
+	RefuseSeconds = 6, -- position-dependent actions answer "Moving" for this long after a flagged jump (a big one, or a repeat; a small first one is SoftRefuseSeconds)
+	SoftExcessStuds = 40, -- a flag that beat the bucket by less than this is a lag burst, not a teleport (MoveMath.RefuseSeconds)
+	SoftRefuseSeconds = 2, -- the refusal after such a flag, unless another flag came within EscalateWindowSeconds before it
+	EscalateWindowSeconds = 20,
 	WarnEveryFlags = 5, -- the warn line logs the first flag and then every Nth, so a hopper does not flood the output
 	SuspectEvent = "SuspectMove", -- Analytics event name (value: studs over the allowance; field kind): add to data/Analytics Events
 }

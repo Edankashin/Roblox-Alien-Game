@@ -50,7 +50,7 @@ local HUMANOID_WAIT_SECONDS = 10 -- a fresh character gets this long to grow its
 -- be looked up by the id the client sends.
 local GEAR_ROWS: { [string]: GearRow } = { Boots = Gear.Boots, Hoverboard = Gear.Hoverboard, Glider = Gear.Glider, JetBoost = Gear.JetBoost }
 -- The profile.gear flag each gear id sets. Jet Boost has no flag yet (World 3 traversal, a later milestone).
-local GEAR_FLAG: { [string]: string } = { Boots = "boots", Hoverboard = "hoverboard", Glider = "glider" }
+local GEAR_FLAG: { [string]: string } = { Boots = "boots", Hoverboard = "hoverboard", Glider = "glider", JetBoost = "jetBoost" } -- JetBoost: a Field Notes reward (World 3), never sold
 -- The profile starts with the first world unlocked (PlayerData's template), so any later world in the list means
 -- the ship has launched at least once: the Glider's unlock (Gear.Glider.unlock = "FirstLaunch", paid by Launch).
 -- The home planet (world 0) joins the list on that launch too, or through a dev command, so it never counts.

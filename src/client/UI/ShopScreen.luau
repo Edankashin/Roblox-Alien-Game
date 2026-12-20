@@ -412,8 +412,8 @@ end
 local function handlePromptRefusal(id: string, reason: any)
 	if reason == "Restricted" then
 		Toast.Show(Strings.SHOP_RESTRICTED, Theme.Rarity.Common)
-	elseif reason == "AlreadyOwned" then
-		fetchPurchases(false) -- the mirror is behind the server; its answer redraws the card as held
+	elseif reason == "AlreadyOwned" or reason == "Busy" then
+		fetchPurchases(false) -- the mirror is behind the server (or the last purchase is still landing); its answer redraws the card
 	elseif reason == "NoChoice" then
 		Toast.Show(Strings.SHOP_STARTER_PICK, Theme.Colors.Select)
 	elseif reason == "NotLive" then
@@ -429,6 +429,10 @@ end
 local function promptPurchase(id: string)
 	if pending then
 		return
+	end
+	local row = shopItems[id]
+	if row and row.once == true and (State.GetPurchases().purchases[id] or 0) > 0 then
+		return -- a held once-only card never asks again (the server refuses it too: Monetization.onPromptPurchase)
 	end
 	pending = true
 	task.spawn(function()

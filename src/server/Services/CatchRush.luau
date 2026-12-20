@@ -11,12 +11,16 @@
 -- live in memory for the one round only, cleared at its end. A player who leaves mid-round KEEPS their tally
 -- and their place: a rejoin in the same server continues the same count (never a fresh one), and at the end the places are
 -- worked out over everyone who qualified (at least MinCatches catches; no catch, no prize, not even Participation).
--- A leaver's prize is paid at settle through PlayerData.GrantOffline (one UpdateAsync on their key, refused while another
--- server holds their session lock), with a per-round key recorded in the same write (RushPayKey, in shop.receipts), so it never
--- pays twice. Only scrap and spin rewards can be written that way; anything else, a refused write or a held lock falls back to
--- this: the prize waits in server memory (RushMath's book, PendingSeconds, PendingMax per
--- player) and is paid when they rejoin THIS server; it is taken out of the book before it is paid, so it never pays twice.
--- A leaver who does not come back to this server before it closes does not get it (open gap, see the Fake-Player-QA note).
+-- A leaver's prize (a ranked player not in the server at settle) goes to the durable reward inbox (Services/RewardInbox: its own
+-- DataStore, one key per user id, an entry per round with a unique key and an expiry). The player's own server, wherever they are
+-- or whenever they next join, credits it into their profile exactly once (the claim is recorded in the profile in the same step as
+-- the credit) and then tells their client the result. No server memory holds a prize, so a shutdown or a player in another server
+-- loses nothing. A present player whose grant is refused (no profile yet) goes to the inbox the same way.
+-- A server that shuts down while a round runs settles it early (settleForShutdown): the ranking at that moment pays as normal once
+-- the round has run ShutdownMinSeconds, otherwise everyone ranked gets Participation (RushMath.ShutdownRank). The tallies live in
+-- memory only, so the alternative (leave it pending) would lose every catch of the round with the server; nobody can force a
+-- shutdown, so the early rule cannot be farmed. Present players are credited before their leave save starts (PlayerData's
+-- OnReleasing hook runs first), the away ones are written to the inbox inside BindToClose, which waits for those writes.
 -- At the end the ranked players present are paid through Gifts.GrantRewards (Rewards by rank up to TopCount,
 -- Participation for the rest), each player present hears CatchRushResult, the winner is announced to
 -- everyone through the Announcement event (kind "rush"), and Analytics gets a CatchRush event per ranked
@@ -43,11 +47,13 @@ local AnalyticsData = require(Shared.data.Analytics)
 local Net = require(Shared.Net)
 local RushMath = require(Shared.RushMath)
 local RushPayKey = require(Shared.RushPayKey)
+local InboxData = require(Shared.data.RewardInbox)
 local Place = require(Shared.Place)
 local PlayerData = require(script.Parent.PlayerData)
 local Analytics = require(script.Parent.Analytics)
 local Events = require(script.Parent.Events)
 local Gifts = require(script.Parent.Gifts)
+local RewardInbox = require(script.Parent.RewardInbox)
 
 local CatchRush = {}
 
@@ -60,7 +66,8 @@ local COUNT_PUSH_GAP_SECONDS = 1 -- a count change reaches clients at most this 
 local SLOTS_AHEAD = 3 -- how many slots secondsToNextRun looks past the current one for a round that will run
 
 local counts: { [number]: Tally } = {} -- this round's catches by user id; a leaver's tally stays until the round ends
-local owed: RushMath.Book = {} -- prizes of players who were away when a round settled, by user id, paid at their rejoin
+local settleSerial = 0 -- rounds this server has settled; part of every inbox key, so two settles in one second never share a key
+local shutdownDone = false -- settleForShutdown ran: this server is closing and takes no more rounds
 local wasActive = false -- the last state the loop acted on
 local dirty = false -- a count changed since the last broadcast
 local lastPush = 0 -- os.clock() of the last CatchRushChanged broadcast
@@ -175,58 +182,54 @@ end
 
 -- The end of a round ------------------------------------------------------
 
--- Pay and tell one player present. `rank` is 0 for anyone not ranked (nothing paid).
-local function settlePlayer(player: Player, catches: number, rank: number)
-	local rewards: { any } = {}
-	if rank >= 1 then
-		local row = if rank <= Data.TopCount then Data.Rewards[rank] else nil
-		local granted = row or Data.Participation
-		if Gifts.GrantRewards(player, granted) then
-			rewards = granted
-			local scrap = 0
-			for _, reward in ipairs(granted) do
-				if reward.kind == "scrap" then
-					scrap += reward.amount
-				end
-			end
-			local live = PlayerData.Get(player)
-			if scrap > 0 and live then
-				Analytics.Economy(player, "Source", scrap, live.scrap, "Gameplay", AnalyticsData.Economy.Sources.Rush)
-			end
+-- The rewards of a place: Rewards[rank] up to TopCount, Participation for any other ranked place.
+local function rewardsFor(rank: number): { any }
+	local granted = if rank <= Data.TopCount then Data.Rewards[rank] else nil
+	return granted or Data.Participation
+end
+
+-- Reports a settled prize that is now in the profile: the Analytics rows and the client's result.
+local function report(player: Player, catches: number, rank: number, rewards: { any })
+	local scrap = 0
+	for _, reward in ipairs(rewards) do
+		if reward.kind == "scrap" then
+			scrap += reward.amount
 		end
+	end
+	local live = PlayerData.Get(player)
+	if scrap > 0 and live then
+		Analytics.Economy(player, "Source", scrap, live.scrap, "Gameplay", AnalyticsData.Economy.Sources.Rush)
+	end
+	if rank >= 1 then
 		Analytics.Event(player, AnalyticsData.Events.CatchRush, catches, { rank = tostring(rank) })
 	end
 	local result: Types.CatchRushResult = { rank = rank, catches = catches, rewards = rewards }
 	Net.event("CatchRushResult"):FireClient(player, result)
 end
 
--- A ranked player who is not in the server: paid straight into their save (GrantOffline); when that is refused (a lock held
--- elsewhere, an unwritable reward, a store error) the prize goes in the book for a rejoin to this server, as before.
-local function payAway(userId: number, rank: number, catches: number, settledAt: number)
-	local granted = if rank <= Data.TopCount then Data.Rewards[rank] else nil
-	local rewards = granted or Data.Participation
-	local writable = true
-	for _, reward in ipairs(rewards) do
-		if reward.kind ~= "scrap" and reward.kind ~= "spin" then
-			writable = false
+-- A ranked player's prize into the durable inbox (they are away, or their grant was refused). Yields.
+local function toInbox(userId: number, rank: number, catches: number, key: string)
+	RewardInbox.Deposit(userId, key, { rewards = rewardsFor(rank), reason = "rush", rank = rank, catches = catches })
+end
+
+local function nextKey(settledAt: number): string
+	settleSerial += 1
+	return RushPayKey.Key(settledAt, game.JobId) .. ":" .. tostring(settleSerial)
+end
+
+-- Pay and tell one player present. `rank` is 0 for anyone not ranked (nothing paid). A refused grant goes to the inbox, and the
+-- result reaches the client when that entry is applied.
+local function settlePlayer(player: Player, catches: number, rank: number, key: string)
+	if rank >= 1 then
+		local rewards = rewardsFor(rank)
+		if Gifts.GrantRewards(player, rewards) then
+			report(player, catches, rank, rewards)
+		else
+			toInbox(player.UserId, rank, catches, key .. ":" .. tostring(player.UserId))
 		end
+		return
 	end
-	local key = RushPayKey.Key(settledAt, game.JobId)
-	local paid = writable and PlayerData.GrantOffline(userId, "CatchRush", function(p: Types.Profile): boolean
-		if RushPayKey.Claim(p.shop.receipts, key, settledAt, Data.PaidKeyMemory) then
-			for _, reward in ipairs(rewards) do
-				if reward.kind == "scrap" then
-					p.scrap += reward.amount
-				else
-					p.spins.banked += reward.amount
-				end
-			end
-		end
-		return true
-	end)
-	if not paid then
-		RushMath.Add(owed, userId, rank, catches, settledAt, Data.PendingMax)
-	end
+	report(player, catches, 0, {})
 end
 
 -- The round is over: rank, pay, tell everyone, clear. The table is taken and cleared first so nothing
@@ -252,18 +255,53 @@ local function settle()
 		}
 		Net.event("Announcement"):FireAllClients(note)
 	end
+	local now = os.time()
+	local key = nextKey(now)
 	local present: { [number]: boolean } = {}
 	for _, player in ipairs(Players:GetPlayers()) do
 		present[player.UserId] = true
 		local tally = tallies[player.UserId]
-		task.spawn(settlePlayer, player, if tally then tally.catches else 0, rankOf[player.UserId] or 0)
+		task.spawn(settlePlayer, player, if tally then tally.catches else 0, rankOf[player.UserId] or 0, key)
 	end
-	-- Ranked players who are away: their result waits for a rejoin to this server.
-	local now = os.time()
-	RushMath.Prune(owed, now, Data.PendingSeconds)
+	-- Ranked players who are away: durable inbox, credited by whichever server holds them next.
 	for _, entry in ipairs(order) do
 		if not present[entry.userId] then
-			task.spawn(payAway, entry.userId, rankOf[entry.userId], entry.catches, now)
+			task.spawn(toInbox, entry.userId, rankOf[entry.userId], entry.catches, key .. ":" .. tostring(entry.userId))
+		end
+	end
+end
+
+-- The server is closing (BindToClose, or the first leave save of a shutdown): settle a running round now. No yield until every
+-- present player has their prize in their profile (their leave save writes it), then the away ones are written to the inbox in
+-- threads that BindToClose waits for (RewardInbox.Flush). Once only.
+local function settleForShutdown()
+	if shutdownDone then
+		return
+	end
+	shutdownDone = true
+	local clock = readClock()
+	local round = wasActive
+	wasActive = false
+	local tallies = counts
+	counts = {}
+	if not round then
+		return
+	end
+	local elapsed = if clock.active then Data.DurationSeconds - clock.secondsLeft else Data.DurationSeconds
+	local list: { RushMath.Tally } = {}
+	for userId, tally in pairs(tallies) do
+		table.insert(list, { userId = userId, name = tally.name, catches = tally.catches, reachedAt = tally.reachedAt })
+	end
+	local order = RushMath.Rank(list, Data.MinCatches)
+	local now = os.time()
+	local key = nextKey(now)
+	for index, entry in ipairs(order) do
+		local rank = RushMath.ShutdownRank(index, elapsed, Data.ShutdownMinSeconds, Data.TopCount)
+		local player = Players:GetPlayerByUserId(entry.userId)
+		if player then
+			task.spawn(settlePlayer, player, entry.catches, rank, key)
+		else
+			task.spawn(toInbox, entry.userId, rank, entry.catches, key .. ":" .. tostring(entry.userId))
 		end
 	end
 end
@@ -271,6 +309,9 @@ end
 -- The loop ----------------------------------------------------------------
 
 local function tick()
+	if shutdownDone then
+		return
+	end
 	local clock = readClock()
 	if clock.active ~= wasActive then
 		wasActive = clock.active
@@ -366,21 +407,18 @@ function CatchRush.Init()
 	Net.event("CatchRushChanged")
 	Net.event("CatchRushResult")
 	Net.func("GetCatchRush").OnServerInvoke = onGetCatchRush
-	-- A leaver keeps their tally (see the header), so nothing is dropped on PlayerRemoving. A rejoin is paid what a round
-	-- settled for them while they were away. The prize leaves the book in the same step it is paid in (no yield between),
-	-- and only once the player is still here and loaded; a short wait first lets the client start listening for the result.
-	PlayerData.OnLoaded(function(player: Player, _profile: Types.Profile)
-		if not owed[player.UserId] then
-			return
+	-- A leaver keeps their tally (see the header), so nothing is dropped on PlayerRemoving. Prizes for players who were away at
+	-- settle arrive through the reward inbox: when RewardInbox credits one of ours, this reports it and tells the client.
+	RewardInbox.OnApplied(function(player: Player, entry)
+		if entry.reason == "rush" then
+			report(player, entry.catches, entry.rank, entry.rewards)
 		end
-		task.delay(Data.RejoinPaySeconds, function()
-			if player.Parent ~= Players or not PlayerData.Get(player) then
-				return -- gone again: it stays in the book for the next rejoin
-			end
-			for _, result in ipairs(RushMath.Take(owed, player.UserId, os.time(), Data.PendingSeconds)) do
-				settlePlayer(player, result.catches, result.rank)
-			end
-		end)
+	end)
+	-- A shutdown: the first leave save settles a running round before any profile is written (PlayerData runs this first).
+	PlayerData.OnReleasing(function(_player: Player)
+		if PlayerData.IsShuttingDown() then
+			settleForShutdown()
+		end
 	end)
 end
 
@@ -394,6 +432,11 @@ function CatchRush.Start()
 	local clock = readClock()
 	wasActive = clock.active
 	lastPush = os.clock()
+
+	game:BindToClose(function()
+		settleForShutdown()
+		RewardInbox.Flush(InboxData.ShutdownWaitSeconds)
+	end)
 
 	task.spawn(function()
 		while true do

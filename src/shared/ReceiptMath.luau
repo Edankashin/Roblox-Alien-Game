@@ -13,6 +13,16 @@ function ReceiptMath.PartKey(purchaseId: string, part: number): string
 	return purchaseId .. "#" .. tostring(part)
 end
 
+-- Mode and claim marks of a `once` product's receipt (ProductPolicy.ClaimMode): "<id>#mode" -> 1 (Primary) or 2 (MakeGood), and
+-- "claim:<item>:<id>" -> os.time() for the receipt that took the item's one primary grant. Same table, so saved and pruned with the rest.
+function ReceiptMath.ModeKey(purchaseId: string): string
+	return purchaseId .. "#mode"
+end
+
+function ReceiptMath.ClaimKey(itemId: string, purchaseId: string): string
+	return "claim:" .. itemId .. ":" .. purchaseId
+end
+
 -- Is this receipt finished (all parts granted and the id recorded)?
 function ReceiptMath.IsRecorded(receipts: Receipts, purchaseId: string): boolean
 	return receipts[purchaseId] ~= nil
@@ -62,6 +72,7 @@ function ReceiptMath.Finish(receipts: Receipts, purchaseId: string, parts: numbe
 	for part = 1, parts do
 		receipts[ReceiptMath.PartKey(purchaseId, part)] = nil
 	end
+	receipts[ReceiptMath.ModeKey(purchaseId)] = nil
 	receipts[purchaseId] = now
 	ReceiptMath.Prune(receipts, memory, { [purchaseId] = true })
 end

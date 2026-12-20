@@ -33,6 +33,7 @@ type Tracked = {
 	state: MoveMath.State?, -- nil until the first sample of a character
 	untrustedUntil: number, -- os.clock()
 	flags: number,
+	lastFlagAt: number?, -- os.clock() of the previous flag
 	wasInFlight: boolean,
 	pendingAllow: number, -- seconds to allow from the next sample (set before a character exists)
 }
@@ -87,7 +88,7 @@ local limits: MoveMath.Limits = buildLimits()
 local function trackFor(userId: number): Tracked
 	local t = tracked[userId]
 	if not t then
-		t = { state = nil, untrustedUntil = 0, flags = 0, wasInFlight = false, pendingAllow = 0 }
+		t = { state = nil, untrustedUntil = 0, flags = 0, lastFlagAt = nil, wasInFlight = false, pendingAllow = 0 }
 		tracked[userId] = t
 	end
 	return t
@@ -126,10 +127,13 @@ end
 
 local function flag(player: Player, t: Tracked, excess: number)
 	t.flags += 1
-	t.untrustedUntil = os.clock() + Data.RefuseSeconds
+	local now = os.clock()
+	local refuse = MoveMath.RefuseSeconds(excess, if t.lastFlagAt then now - t.lastFlagAt else nil, Data.SoftExcessStuds, Data.SoftRefuseSeconds, Data.RefuseSeconds, Data.EscalateWindowSeconds)
+	t.lastFlagAt = now
+	t.untrustedUntil = now + refuse
 	Analytics.Event(player, Data.SuspectEvent, math.floor(excess), { kind = "jump" })
 	if t.flags == 1 or t.flags % Data.WarnEveryFlags == 0 then
-		warn(("[%s] MoveGuard: %s moved %d studs more than any legitimate speed allows (%d flags; position actions refused for %d s, nothing else)"):format(Config.WorkingTitle, player.Name, math.floor(excess), t.flags, Data.RefuseSeconds))
+		warn(("[%s] MoveGuard: %s moved %d studs more than any legitimate speed allows (%d flags; position actions refused for %d s, nothing else)"):format(Config.WorkingTitle, player.Name, math.floor(excess), t.flags, refuse))
 	end
 end
 

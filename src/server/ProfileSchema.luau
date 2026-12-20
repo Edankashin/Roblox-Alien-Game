@@ -2,7 +2,7 @@
 -- ServerScriptService.Server.ProfileSchema: serialized save defaults and migrations.
 -- Dependencies are data tables supplied by PlayerData; no services, yields or persistence.
 local ProfileSchema = {}
-local SCHEMA_VERSION = 21
+local SCHEMA_VERSION = 22
 
 function ProfileSchema.new(
 	Config: { StationStartSlots: number },
@@ -78,7 +78,7 @@ function ProfileSchema.new(
 			modules = {},
 			world = { current = 1, unlocked = { 1 }, outposts = {} },
 			codex = {},
-			gear = { boots = false, hoverboard = false, glider = false, radar = 0 },
+			gear = { boots = false, hoverboard = false, glider = false, jetBoost = false, radar = 0 },
 			companions = {},
 			companionSlots = 0,
 			home = { unlocked = false, visits = 0, items = {}, habitatSettled = 0, mail = {}, visitors = {}, waves = { day = 0, sent = 0, got = 0 } },
@@ -354,6 +354,14 @@ function ProfileSchema.new(
 			if data.tutorialStep == 1 or data.tutorialStep == 2 then
 				data.tutorialStep = 1
 				data.tutorialCounter = 0
+			end
+			return data
+		end,
+		-- v22: the Jet Boost (World 3 Field Notes step 2, Services/Traversal) is owned gear like the Glider; a saved gear table
+		-- gains jetBoost = false unless it already says true. A save with no gear table gets the template's at the fill below.
+		[22] = function(data)
+			if type(data.gear) == "table" then
+				data.gear.jetBoost = data.gear.jetBoost == true
 			end
 			return data
 		end,

@@ -58,6 +58,10 @@ local failStreak: { [number]: number } = {}
 local loadedCallbacks: { (Player, Types.Profile) -> () } = {}
 local store: DataStore? = nil
 local memoryOnly = false
+-- True from the start of BindToClose: no new load, no autosave or SaveSoon (they would compete with the leave saves for the
+-- DataStore request budget inside the 30 s the server has left), and OnReleasing callbacks may tell a shutdown from a leave.
+local shuttingDown = false
+local loadsInFlight = 0 -- onPlayerAdded loads between their first read and their profile being kept: BindToClose waits for them
 
 local function keyOf(userId: number): string
 	return "User_" .. tostring(userId)
@@ -309,6 +313,10 @@ local function onPlayerAdded(player: Player)
 			return
 		end
 	end
+	if shuttingDown then
+		return -- the server is closing: a profile loaded now would hold the lock for SessionLockSeconds with nobody to release it
+	end
+	loadsInFlight += 1
 	local profile: Types.Profile? = nil
 	local lastErr: string? = nil
 	-- A held lock (another server still saving) and a DataStore error both get another try; only a save from a newer
@@ -328,9 +336,11 @@ local function onPlayerAdded(player: Player)
 		end
 		task.wait(Config.LoadRetrySeconds)
 		if player.Parent ~= Players then
+			loadsInFlight -= 1
 			return
 		end
 	end
+	loadsInFlight -= 1
 	if not profile then
 		if lastErr == "locked" then
 			warn(("[%s] load refused for %s: another server still holds the profile after %d tries"):format(Config.WorkingTitle, player.Name, Config.LoadRetries))
@@ -347,8 +357,8 @@ local function onPlayerAdded(player: Player)
 	profiles[player.UserId] = profile
 	-- The player left while the load was running: PlayerRemoving found no profile then, so this releases the lock the
 	-- load just took (otherwise a quick rejoin would wait out SessionLockSeconds and be kicked as locked).
-	if player.Parent ~= Players then
-		release(player)
+	if player.Parent ~= Players or shuttingDown then
+		release(player) -- also a load that finished after BindToClose began: save and unlock it now, inside the shutdown wait
 		return
 	end
 	-- Other services settle the profile first (module states, offline income), so the one payload the
@@ -405,7 +415,7 @@ function PlayerData.SaveSoon(player: Player)
 	saveSoonPending[userId] = true
 	task.delay(Config.SaveSoonSeconds, function()
 		saveSoonPending[userId] = nil
-		if player.Parent == Players and not releasing[userId] then
+		if player.Parent == Players and not releasing[userId] and not shuttingDown then
 			if not saveWhenBudgetAllows(player) and not saving[userId] and profiles[userId] and not memoryOnly then
 				-- Deferred by the budget (or the write failed): ask again later, still one pending call. The autosave is the net.
 				PlayerData.SaveSoon(player)
@@ -524,6 +534,11 @@ function PlayerData.OnLoaded(callback: (Player, Types.Profile) -> ())
 	table.insert(loadedCallbacks, callback)
 end
 
+-- True from the start of BindToClose (leave saves running). A leave callback (OnReleasing) uses it to tell a shutdown from a leave.
+function PlayerData.IsShuttingDown(): boolean
+	return shuttingDown
+end
+
 function PlayerData.IsMemoryOnly(): boolean
 	return memoryOnly
 end
@@ -602,7 +617,7 @@ function PlayerData.Start()
 		while true do
 			task.wait(Config.AutosaveSeconds)
 			for _, player in ipairs(Players:GetPlayers()) do
-				if profiles[player.UserId] and not releasing[player.UserId] then
+				if profiles[player.UserId] and not releasing[player.UserId] and not shuttingDown then
 					task.spawn(saveWhenBudgetAllows, player)
 				end
 			end
@@ -610,6 +625,7 @@ function PlayerData.Start()
 	end)
 
 	game:BindToClose(function()
+		shuttingDown = true -- first, before any release: the OnReleasing callbacks read it
 		if memoryOnly then
 			return
 		end
@@ -624,7 +640,7 @@ function PlayerData.Start()
 		-- A player who left just before the close is no longer in GetPlayers, but their release (the final save) may still be
 		-- writing: wait for those too, inside the same deadline, or the process ends mid-write and the lock stays held.
 		local deadline = os.clock() + 25
-		while (pending > 0 or next(releasing) ~= nil) and os.clock() < deadline do
+		while (pending > 0 or loadsInFlight > 0 or next(releasing) ~= nil) and os.clock() < deadline do
 			task.wait(0.25)
 		end
 	end)

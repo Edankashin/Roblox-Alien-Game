@@ -35,7 +35,7 @@ local Streaming = {
 	-- slow server ran past the script timeout part-way through the ground (seen in Studio, 2026-12-03) and the world never finished
 	GroundBuildYieldEvery = 300,
 	-- server containers (Workspace.World.<name>) made as Persistent Models; Shared/WorldContainer.Get
-	Persistent = { "Wild", "Materials", "Heaters", "Sightings" } :: { string },
+	Persistent = { "Wild", "Materials", "Heaters", "Sightings", "Traversal", "SpecialAreas" } :: { string },
 
 	-- The arrival cinematic's camera flies far from the character, and the camera does not move the streaming focus: before a moment
 	-- plays, the client asks the server to stream around up to this many shot positions that lie farther than MinRadius from the

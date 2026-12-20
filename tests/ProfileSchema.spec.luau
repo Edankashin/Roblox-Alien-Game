@@ -82,6 +82,7 @@ local seenVersion = storageVersion + F.one -- v18
 local mountsVersion = seenVersion + F.one -- v19
 local savedFieldsVersion = mountsVersion + F.one -- v20
 local peddlerVersion = savedFieldsVersion + F.one -- v21
+local jetBoostVersion = peddlerVersion + F.one -- v22
 
 -- The seen key of a world's first arrival, spelled the way data/Cinematics names it.
 local function arrivalKey(worldId)
@@ -327,6 +328,19 @@ describe("ProfileSchema", function()
 		Schema.migrations[peddlerVersion](later)
 		expect(later.tutorialStep).toEqual(two + F.one)
 		expect(later.tutorialCounter).toEqual(F.one)
+	end)
+	it("v22 adds jetBoost to a saved gear table and keeps a saved true", function()
+		local old = { gear = { boots = true, hoverboard = false, glider = false, radar = F.one } }
+		Schema.migrations[jetBoostVersion](old)
+		expect(old.gear.jetBoost).toEqual(false)
+		expect(old.gear.boots).toEqual(true)
+		local owned = { gear = { jetBoost = true } }
+		Schema.migrations[jetBoostVersion](owned)
+		expect(owned.gear.jetBoost).toEqual(true)
+		local none = {}
+		Schema.migrations[jetBoostVersion](none)
+		expect(none.gear).toEqual(nil)
+		expect(Schema.template().gear.jetBoost).toEqual(false)
 	end)
 	it("favorites and shipCelebrated survive a round trip through migrate", function()
 		local saved = Schema.template()

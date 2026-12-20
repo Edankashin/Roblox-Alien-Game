@@ -390,6 +390,11 @@ return {
 	JOB_Build = "Build",
 	JOB_Spark = "Spark",
 	JOB_Tinker = "Tinker",
+	MODULE_CircuitHull = "Circuit Hull",
+	MODULE_PlasmaThrusters = "Plasma Thrusters",
+	MODULE_HoloPod = "Holo Pod",
+	MODULE_LinkArray = "Link Array",
+	MODULE_NexusEngine = "Nexus Engine",
 	MODULE_HullFrame = "Hull Frame",
 	MODULE_Thrusters = "Thrusters",
 	MODULE_LifePod = "Life Pod",
@@ -408,6 +413,9 @@ return {
 	MATERIAL_IcePlate = "Ice Plate",
 	MATERIAL_GeyserPearl = "Geyser Pearl",
 	MATERIAL_FrostCore = "Frost Core",
+	MATERIAL_DataShard = "Data Shard",
+	MATERIAL_SurgeCell = "Surge Cell",
+	MATERIAL_HephaestronCore = "Hephaestron's Core",
 	MATERIAL_BlizzardShard = "Blizzard Shard",
 	MATERIAL_SkaddleCore = "Ezekiel's Core",
 	HUD_BIOME = "%s", -- the biome chip; a prefix can be added here for other languages
@@ -544,6 +552,7 @@ return {
 	TOAST_VISIT_CROWDED = "Lots of visits right now. Try again in a moment",
 	TOAST_CATCH_RETRY = "Try again!",
 	TOAST_CATCH_TAKEN = "Someone else is catching that one",
+	TOAST_MOVING = "Steady! Try that again in a moment", -- a position action refused just after an impossible move (MoveGuard; a lag spike is 2 s)
 	TOAST_IN_FLIGHT = "Hold on, your ship is taking off", -- a catch, pickup, module payment or heater refused while a launch or flight is in progress (Exploit-Review D4)
 	TOAST_VISIT_RETURN = "Back at your own home",
 	AFK_TITLE = "Resting",
@@ -1136,4 +1145,17 @@ return {
 	-- loading screen (src/first/LoadingScreen, ReplicatedFirst; it keeps an English fallback of both lines for when this table has not arrived)
 	LOADING_ALIENS = "Loading aliens... %d / %d", -- models arrived over models expected
 	LOADING_PLAIN = "Loading aliens...",
+	-- World 3 rooftop verb (Services/Traversal)
+	ZIP_PROMPT = "Zip",
+	ZIP_OBJECT = "Zip line",
+	FN_W3S1_TITLE = "Lights On",
+	FN_W3S1_LEGEND = "The city hums awake after dark. Meet its neon locals before the grid forgets you.",
+	FN_W3S2_TITLE = "Shard Hunt",
+	FN_W3S2_LEGEND = "Data Shards fall from the rooftops like glittering rain. Gather a few and the rooftops will lend you their jets.",
+	FN_W3S3_TITLE = "Bright Lure",
+	FN_W3S3_LEGEND = "A stronger lure draws something rarer out of the wires.",
+	FN_W3S4_TITLE = "Surge Night",
+	FN_W3S4_LEGEND = "When the grid overloads, the big ones come to feed on it. Be there when it does.",
+	FN_W3S5_TITLE = "The Forge Wakes",
+	FN_W3S5_LEGEND = "Sound the horn at the foot of the Data Spire in a surge, and the maker of the city will answer.",
 }

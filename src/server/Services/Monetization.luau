@@ -39,6 +39,7 @@ local AnalyticsData = require(Shared.data.Analytics)
 local Net = require(Shared.Net)
 local ShelfMath = require(Shared.ShelfMath)
 local ReceiptMath = require(Shared.ReceiptMath)
+local ProductPolicy = require(Shared.ProductPolicy)
 local PlayerData = require(script.Parent.PlayerData)
 local Analytics = require(script.Parent.Analytics)
 
@@ -67,13 +68,17 @@ for _, item in ipairs(ShopData.Items) do
 	ITEMS_BY_ID[item.id] = item
 	-- An item with an id but no Grants row (a product made on the dashboard before its feature exists) is never mapped: its
 	-- receipt answers NotProcessedYet (no Robux kept) instead of being granted nothing.
-	if ShelfMath.IsSellable(item, ShopData.Grants[item.id]) then
+	-- A receipt (or a pass found on join) is fulfilled for any item with a dashboard id and a Grants row, even one held off sale:
+	-- a player who paid before the hold must still get it (owner rule). Off sale only closes the prompt (onPromptPurchase).
+	local liveId = if item.kind == "pass" then item.passId or 0 else item.productId or 0
+	local rows = ShopData.Grants[item.id]
+	if liveId ~= 0 and rows ~= nil and #rows > 0 then
 		if item.kind == "product" then
 			ITEMS_BY_PRODUCT[item.productId or 0] = item
 		else
 			ITEMS_BY_PASS[item.passId or 0] = item
 		end
-	elseif ShelfMath.IsLive(item) then
+	elseif liveId ~= 0 then
 		warn(("[%s] Monetization: %s has a dashboard id but no Shop.Grants row; it is not sold"):format(Config.WorkingTitle, item.id))
 	end
 end
@@ -249,13 +254,17 @@ local function applyGrant(player: Player, grant: Grant): (boolean, string?)
 end
 
 -- Hands over everything an item grants, in order, then records it. Reasons: Unknown (no such item),
--- NoProfile, AlreadyOwned (a `once` product or a pass already recorded), NoChoice (a Starter Pack
--- before the player picked a Rare; a receipt then stays NotProcessedYet so nobody is charged early),
+-- NoProfile, AlreadyOwned (a pass already recorded, or a `once` item from a Studio command), NoChoice (a Starter Pack from a
+-- Studio command before a pick; a RECEIPT with no pick takes Shop.StarterChoices[1], so a payer is never stuck),
 -- NoGranter (no service registered that kind), BadGrant, or whatever the owning granter refused with.
--- `receiptId` (a Robux receipt's PurchaseId) makes it restartable: each finished part is marked in profile.shop.receipts
--- (ReceiptMath), so a retry after a failed save, a refused later part or a disconnect skips the parts already handed over, and the
--- purchase count, the receipt id and the removal of the part marks land in ONE PlayerData.Update (no yield inside), so they are
--- saved together or not at all.
+-- `receiptId` (a Robux receipt's PurchaseId, or "pass:<item>" for a pass) makes it restartable AND never-stuck (ProductPolicy):
+--   * each finished part is marked in profile.shop.receipts (ReceiptMath), so a retry skips the parts already handed over;
+--   * a `once` product already owned (or claimed by another receipt) is a MAKE-GOOD: it hands over Shop.DuplicateGrants instead
+--     (decided and claimed inside one PlayerData.Update with no yield, ProductPolicy.ClaimMode);
+--   * a part its owner refuses for a reason a retry cannot fix (storage full, unknown id, no granter) is saved as a PENDING
+--     entitlement in profile.purchases and delivered on the buyer's next load (deliverPending); the receipt still finishes.
+--     Only NoProfile (the buyer left) fails the call, and then the retry resumes where it stopped;
+--   * the purchase count, the receipt id and the removal of the marks land in ONE PlayerData.Update (no yield inside).
 function Monetization.GrantItem(player: Player, itemId: string, source: GrantSource, receiptId: string?): (boolean, string?)
 	local item = ITEMS_BY_ID[itemId]
 	if not item then
@@ -266,33 +275,76 @@ function Monetization.GrantItem(player: Player, itemId: string, source: GrantSou
 		return false, "NoProfile"
 	end
 	local recorded = profile.purchases[itemId]
-	if (item.once or item.kind == "pass") and recorded ~= nil and recorded > 0 then
+	local owned = recorded ~= nil and recorded > 0
+	if item.kind == "pass" and owned then
 		return false, "AlreadyOwned"
+	end
+	if source ~= "receipt" and item.once and owned then
+		return false, "AlreadyOwned" -- a Studio command; a real receipt for an owned once product is a make-good, never refused
+	end
+
+	local mode: ProductPolicy.Mode = "Primary"
+	if receiptId and source == "receipt" then
+		local decided: ProductPolicy.Mode = "Primary"
+		local okMode = PlayerData.Update(player, function(p)
+			decided = ProductPolicy.ClaimMode(p.shop.receipts, p.purchases, itemId, receiptId, item.once == true, os.time())
+		end)
+		if not okMode then
+			return false, "NoProfile"
+		end
+		mode = decided
+	end
+	local dup = mode == "MakeGood"
+	local rows: { Grant } = if dup then (ShopData.DuplicateGrants[itemId] or {}) else grantsOf(itemId)
+	if dup and #rows == 0 then
+		warn(("[%s] Monetization: DATA BUG: once product %s has no DuplicateGrants row; receipt %s finishes with nothing handed over"):format(Config.WorkingTitle, itemId, tostring(receiptId)))
 	end
 
 	-- Resolve everything that can be checked before anything is written.
 	local resolved: { Grant } = {}
-	for _, grant in ipairs(grantsOf(itemId)) do
+	local forced: string? = nil -- a Starter Pick the receipt had to choose
+	for _, grant in ipairs(rows) do
 		local copy = table.clone(grant)
 		if copy.kind == "alien" and copy.choose then
 			local species = profile.shop.starterSpecies
 			if not species then
-				return false, "NoChoice"
+				if not receiptId then
+					return false, "NoChoice"
+				end
+				species = ShopData.StarterChoices[1]
+				forced = species
 			end
 			copy.id = species
 		end
 		table.insert(resolved, copy)
 	end
+	if forced then
+		PlayerData.Update(player, function(p)
+			p.shop.starterSpecies = p.shop.starterSpecies or forced
+		end)
+	end
 
 	local alreadyDone = if receiptId then ReceiptMath.PartsDone(profile.shop.receipts, receiptId) else 0
+	local deferred = 0
 	for index, grant in ipairs(resolved) do
 		if index > alreadyDone then
 			local ok, reason = applyGrant(player, grant)
 			if not ok then
 				warn(("[%s] Monetization: %s grant %s for %s refused: %s"):format(Config.WorkingTitle, itemId, grant.kind, player.Name, tostring(reason)))
-				return false, reason
-			end
-			if receiptId then
+				if not receiptId or ProductPolicy.IsTransient(reason) then
+					return false, reason
+				end
+				-- A refusal a retry cannot fix: owe the part, mark it handed over, and carry on (never stuck, never lost).
+				local owed = PlayerData.Update(player, function(p)
+					ProductPolicy.AddPending(p.purchases, itemId, index, dup)
+					ReceiptMath.MarkPart(p.shop.receipts, receiptId, index, os.time())
+				end)
+				if not owed then
+					return false, "NoProfile"
+				end
+				deferred += 1
+				Analytics.Event(player, AnalyticsData.Events.ShopPending, 1, { id = itemId, part = tostring(index), reason = tostring(reason) })
+			elseif receiptId then
 				local marked = PlayerData.Update(player, function(p)
 					ReceiptMath.MarkPart(p.shop.receipts, receiptId, index, os.time())
 				end)
@@ -319,7 +371,54 @@ function Monetization.GrantItem(player: Player, itemId: string, source: GrantSou
 	end
 	pushPurchases(player)
 	Analytics.Event(player, AnalyticsData.Events.ShopBuy, 1, { kind = "robux", id = itemId, source = source :: string })
+	if dup then
+		Analytics.Event(player, AnalyticsData.Events.ShopDuplicate, 1, { id = itemId, deferred = tostring(deferred) })
+	end
 	return true, nil
+end
+
+-- Delivers what earlier grants owed (ProductPolicy pending entries), on every load. A part that is still refused stays owed for the
+-- next load. Returns how many parts were delivered.
+local function deliverPending(player: Player): number
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return 0
+	end
+	local delivered = 0
+	for _, owedPart in ipairs(ProductPolicy.PendingList(profile.purchases)) do
+		local rows = if owedPart.dup then ShopData.DuplicateGrants[owedPart.itemId] else ShopData.Grants[owedPart.itemId]
+		local grant = if rows then rows[owedPart.part] else nil
+		if not grant then
+			warn(("[%s] Monetization: pending %s has no grant row any more; it stays owed"):format(Config.WorkingTitle, owedPart.key))
+		else
+			local copy = table.clone(grant)
+			if copy.kind == "alien" and copy.choose then
+				copy.id = profile.shop.starterSpecies or ShopData.StarterChoices[1]
+			end
+			for _ = 1, owedPart.count do
+				if player.Parent ~= Players then
+					return delivered
+				end
+				local ok, reason = applyGrant(player, copy)
+				if not ok then
+					warn(("[%s] Monetization: pending %s for %s still refused: %s"):format(Config.WorkingTitle, owedPart.key, player.Name, tostring(reason)))
+					break
+				end
+				local cleared = PlayerData.Update(player, function(p)
+					ProductPolicy.ClearPending(p.purchases, owedPart.key)
+				end)
+				if not cleared then
+					return delivered
+				end
+				delivered += 1
+				Analytics.Event(player, AnalyticsData.Events.ShopPendingDelivered, 1, { id = owedPart.itemId, part = tostring(owedPart.part) })
+			end
+		end
+	end
+	if delivered > 0 then
+		pushPurchases(player)
+	end
+	return delivered
 end
 
 -- Passes ------------------------------------------------------------------
@@ -333,7 +432,7 @@ local function applyPassGrants(player: Player, itemId: string, source: GrantSour
 	if not profile or profile.purchases[itemId] ~= nil then
 		return
 	end
-	Monetization.GrantItem(player, itemId, source)
+	Monetization.GrantItem(player, itemId, source, if source == "dev" then nil else "pass:" .. itemId) -- marks make a refused part owed, not lost
 end
 
 -- Asks Roblox about every live launch pass, all at once, retrying each up to PassCheckRetries. Yields
@@ -387,6 +486,7 @@ local function onLoaded(player: Player, _profile: Types.Profile)
 	for itemId in pairs(ownedPasses(player.UserId)) do
 		applyPassGrants(player, itemId, "owned") -- reported with source owned, so a join never reads as a purchase
 	end
+	deliverPending(player) -- parts a granter refused earlier (a full cap) are owed; try them again now
 	pushPurchases(player)
 	if serverLuck then
 		Net.event("ServerLuckChanged"):FireClient(player, luckSnapshot())
@@ -595,14 +695,19 @@ local function onPromptPurchase(player: Player, itemId: any): (boolean, string?)
 	if item.paidRandom and paidRandomRestricted(player) then
 		return false, "Restricted"
 	end
-	if item.kind == "pass" then
-		if ownedPasses(player.UserId)[itemId] then
-			return false, "AlreadyOwned"
-		end
-	else
-		if item.once and (profile.purchases[itemId] or 0) > 0 then
-			return false, "AlreadyOwned"
-		end
+	-- Ownership comes from the SAVED profile (purchases), never from what the client shows (ProductPolicy.PromptRefusal).
+	local refusal = ProductPolicy.PromptRefusal({
+		kind = item.kind,
+		once = item.once == true,
+		savedCount = ProductPolicy.OwnedCount(profile.purchases, itemId),
+		passOwnedLive = ownedPasses(player.UserId)[itemId] == true,
+		receiptBusy = receiptBusy[player.UserId] == true,
+		live = ShelfMath.IsSellable(item, ShopData.Grants[itemId]), -- off sale and placeholder ids close the prompt
+	})
+	if refusal then
+		return false, refusal
+	end
+	if item.kind ~= "pass" then
 		for _, grant in ipairs(grantsOf(itemId)) do
 			if grant.kind == "alien" and grant.choose and not profile.shop.starterSpecies then
 				return false, "NoChoice"
@@ -610,9 +715,6 @@ local function onPromptPurchase(player: Player, itemId: any): (boolean, string?)
 		end
 	end
 	local liveId = if item.kind == "pass" then item.passId or 0 else item.productId or 0
-	if liveId == 0 then
-		return false, "NotLive"
-	end
 	local ok, err = pcall(function(): any
 		if item.kind == "pass" then
 			MarketplaceService:PromptGamePassPurchase(player, liveId)

@@ -304,7 +304,7 @@ export type Profile = {
 	modules: { [string]: { [string]: ModuleProgress } }, -- modules[worldId][moduleId]
 	world: { current: number, unlocked: { number }, outposts: { [string]: OutpostState } },
 	codex: { [string]: { count: number, bestOverlay: Overlay, firstCaughtAt: number } },
-	gear: { boots: boolean, hoverboard: boolean, glider: boolean, radar: number },
+	gear: { boots: boolean, hoverboard: boolean, glider: boolean, jetBoost: boolean, radar: number },
 	companions: { string }, -- uids of the aliens following the player (data/Companions), in slot order
 	companionSlots: number, -- extra slots unlocked with Companion Tokens (the pass adds its own at read time)
 	home: HomeState, -- the home planet (data/Home): unlocked by the first launch; the house grid comes in 42a's second part

@@ -20,6 +20,9 @@ return {
 		Spin = "Spin", -- value 1; field segmentId
 		PlaytimeGift = "PlaytimeGift", -- value: the gift's index (1 to 6, data/Playtime)
 		ShopBuy = "ShopBuy", -- value 1; fields kind, id, and source for Robux items (receipt: a product bought now; pass: a pass bought now; owned: a pass found on join; dev: a Studio command). Count purchases as source receipt or pass only
+		ShopDuplicate = "ShopDuplicate", -- value 1; fields id, deferred: a `once` product paid for again was fulfilled with its make-good (data/Shop DuplicateGrants)
+		ShopPending = "ShopPending", -- value 1; fields id, part, reason: a grant part its owner refused for good is owed to the buyer (delivered on a later load)
+		ShopPendingDelivered = "ShopPendingDelivered", -- value 1; fields id, part: an owed part was delivered
 		SessionSeconds = "SessionSeconds", -- value: seconds, on leave
 		Launch = "Launch", -- value 1; fields from, to (world ids)
 		Fly = "Fly", -- value 1; fields from, to (world ids): a Star Chart flight

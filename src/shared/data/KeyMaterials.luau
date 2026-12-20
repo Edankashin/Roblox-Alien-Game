@@ -28,6 +28,12 @@ local list: { [string]: KeyMaterialDef } = {
 	FrostCore = { name = "Frost Core", world = 2, biome = "IceCave", condition = "Night", dropCount = 1, respawnSeconds = 180, nodes = 3, color = "7FDBFF", shape = "Ball", glows = true },
 	BlizzardShard = { name = "Blizzard Shard", world = 2, biome = "Snowfield", condition = "Blizzard", dropCount = 1, respawnSeconds = 240, nodes = 3, color = "E0F7FF", shape = "Block", glows = true },
 	SkaddleCore = { name = "Skaddle's Core", world = 2, biome = "Snowfield", condition = "Quest", dropCount = 1, respawnSeconds = 0, nodes = 0, color = "F7F9FC", shape = "Ball" },
+	-- World 3, Neon Nexus. Fixed night (data/Worlds[3].fixedClock) makes Night always on, and the Power Surge is a 30% weather, so neither
+	-- gates a ship material (the pacing rule: never idle on a weather window). The surge only makes Surge Cells plentiful (WorldRules).
+	-- Server Farm and Undercity are not regions yet (Layout.Regions is empty), so the base biome Rooftops holds every node.
+	DataShard = { name = "Data Shard", world = 3, biome = "Rooftops", condition = "Any", dropCount = 1, respawnSeconds = 30, nodes = 6, color = "3FE6F5", shape = "Block", glows = true },
+	SurgeCell = { name = "Surge Cell", world = 3, biome = "Rooftops", condition = "Any", dropCount = 1, respawnSeconds = 120, nodes = 4, color = "FF2BD6", shape = "Ball", glows = true },
+	HephaestronCore = { name = "Hephaestron's Core", world = 3, biome = "Rooftops", condition = "Quest", dropCount = 1, respawnSeconds = 0, nodes = 0, color = "FFC83D", shape = "Ball", glows = true },
 }
 
 return list

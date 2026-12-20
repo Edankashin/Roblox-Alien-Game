@@ -80,6 +80,15 @@ local Grants: { [string]: { ShopGrant } } = {
 	Spins12 = { { kind = "spins", amount = 12 } },
 }
 
+-- Make-goods: what a `once` product hands over when it is paid for AGAIN while already owned (a second server, a stale client, a
+-- race before the first save landed). The player paid, so the receipt is fulfilled, never refused (Monetization, ProductPolicy).
+-- Never Scrap (Scrap is not sold for Robux) and never a second copy of what is owned for good (gear, cosmetics). Every `once`
+-- product has a row (tests/ProductPolicy.spec). OWNER APPROVAL PENDING for the content (review 2026-12-19_purchase_policy):
+-- StarterPack again = the Rare alien (the saved pick), 5 Speed Bursts and 3 Steady Hands, about 150 Robux of the 199 paid.
+local DuplicateGrants: { [string]: { ShopGrant } } = {
+	StarterPack = { { kind = "alien", tier = "Rare", choose = true }, { kind = "powerUp", id = "SpeedBurst", amount = 5 }, { kind = "powerUp", id = "SteadyHands", amount = 3 } },
+}
+
 -- Tab order, shelf order and colours (hex, read through Theme.Hex). Gold, orange, green, blue and purple: none is a rarity
 -- colour (Theme.Rarity), and the green is not the buy pill's. Scrap holds what Scrap buys, in display order.
 local Categories: { Category } = {
@@ -201,6 +210,7 @@ return {
 	Tabs = { "Featured", "Aliens", "Camp", "Gear", "Boosts", "Home", "Spins" },
 	Items = Items,
 	Grants = Grants,
+	DuplicateGrants = DuplicateGrants,
 	Categories = Categories,
 	Ribbons = Ribbons,
 	Seals = Seals,

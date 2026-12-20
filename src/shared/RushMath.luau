@@ -74,4 +74,17 @@ function RushMath.Take(book: Book, userId: number, now: number, ttl: number): { 
 	return out
 end
 
+-- The place a prize is paid for when a server shuts down while a round still runs and the round is settled early: the normal rank
+-- once the round has run `minSeconds` (enough play for the order to mean something), otherwise participation for everyone ranked
+-- (a place past `topCount`), so a few seconds of play never pays a top prize.
+function RushMath.ShutdownRank(rank: number, elapsedSeconds: number, minSeconds: number, topCount: number): number
+	if rank < 1 then
+		return 0
+	end
+	if elapsedSeconds >= minSeconds then
+		return rank
+	end
+	return math.max(rank, topCount + 1)
+end
+
 return RushMath
