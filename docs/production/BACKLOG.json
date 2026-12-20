@@ -2124,13 +2124,21 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
-   "files": [],
+   "files": [
+    "src/server/Services/Mastery.luau",
+    "src/shared/MasteryMath.luau",
+    "src/shared/data/Mastery.luau",
+    "src/client/UI/CodexScreen.luau"
+   ],
    "acceptance": "3 stars per species; Sets; no second currency",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "after Wardrobe"
+   "attempts": 1,
+   "artifacts": [
+    "tests/MasteryMath.spec.luau",
+    "Studio World 3 2026-12-20: /mastery page 1 3 paid three Sets, Set Wardrobe items owned"
+   ],
+   "next_action": "schema v24 built. Open: Codex star UI not yet seen in Studio; the Star 1 Set pays no luck (Luck.Sources.CodexPagePermanent has no reader); eggs and gifts do not count for size bands; Chimera route waits on the World 3 roster"
   }
  ]
 }

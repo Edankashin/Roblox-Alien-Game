@@ -35,6 +35,7 @@ local Leaderboard = require(script.Parent.Leaderboard)
 local CatchRush = require(script.Parent.CatchRush)
 local DailyQuests = require(script.Parent.DailyQuests)
 local Seasons = require(script.Parent.Seasons)
+local Mastery = require(script.Parent.Mastery)
 local WorldClock = require(script.Parent.WorldClock)
 local Spawner = require(script.Parent.Spawner)
 local Economy = require(script.Parent.Economy)
@@ -456,6 +457,7 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 			CatchRush.OnCatch(player)
 			DailyQuests.OnCatch(player, tier, WorldClock.GetConditions(), perfect)
 			Seasons.OnCatch(player, species, overlay)
+			Mastery.OnCatch(player, species, grant.size) -- the size band for Star 2, and any Set it completes
 			if species == WARDEN_SPECIES then
 				grantWardenCore(player)
 			end

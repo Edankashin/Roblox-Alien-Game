@@ -69,6 +69,7 @@ local Spawner = require(script.Parent.Spawner)
 local Monetization = require(script.Parent.Monetization)
 local Companions = require(script.Parent.Companions)
 local Mounts = require(script.Parent.Mounts)
+local Mastery = require(script.Parent.Mastery)
 local Flight = require(script.Parent.Parent.Flight)
 
 local EconomyService = {}
@@ -643,6 +644,7 @@ local function tickIncome(dt: number)
 				Analytics.Income(player, profile.scrap - before, profile.scrap)
 			end
 			announceGrew(player, grew)
+			Mastery.OnGrew(player, grew) -- an alien that reached Elder gives its species Star 3 (data/Mastery)
 			if #completed > 0 or #grew > 0 then
 				-- A completed module can also have grown the station slots; a new stage changes the work
 				-- speed (RateChanged) and the drawn scale (the AliensDelta carries the records).
@@ -930,6 +932,7 @@ function EconomyService.DevGrow(player: Player, seconds: number): number
 		return 0
 	end
 	announceGrew(player, grew)
+	Mastery.OnGrew(player, grew)
 	pushCamp(player, profile) -- the records (workedSeconds) and the new work speed, crossing or not
 	announceCompleted(player, profile.world.current, completed)
 	return #grew
@@ -1034,6 +1037,7 @@ function EconomyService.Fuse(player: Player, species: string): (Types.FuseResult
 		Companions.Push(player) -- the followers' list or a follower's level changed: every client redraws
 	end
 	Analytics.Event(player, AnalyticsData.Events.Fuse, fused.level, { species = species })
+	Mastery.OnFused(player, species, fused.level) -- a copy at the fusion level gives its species Star 3 (data/Mastery)
 	return fused, nil
 end
 

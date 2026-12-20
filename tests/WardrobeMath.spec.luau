@@ -60,7 +60,7 @@ describe("WardrobeMath", function()
 		expect(clean.equipped.Trail).toEqual(nil)
 		expect(next(Math.Clean(byId, F.one).owned)).toEqual(nil)
 	end)
-	it("the catalog is well formed: unique ids, known slots, a name and a price each, Scrap only", function()
+	it("the catalog is well formed: unique ids, known slots, a name and a price each (a Set reward has none), Scrap only", function()
 		local slots = {}
 		for _, slot in ipairs(Data.Slots) do slots[slot] = true end
 		local seen = {}
@@ -68,7 +68,7 @@ describe("WardrobeMath", function()
 			expect(seen[item.id]).toEqual(nil)
 			seen[item.id] = true
 			expect(slots[item.slot]).toEqual(true)
-			expect(item.scrap > F.zero).toEqual(true)
+			expect(if item.setOnly == true then item.scrap == F.zero else item.scrap > F.zero).toEqual(true) -- a Set reward (data/Mastery) has no price
 			expect(type(Strings[item.nameKey])).toEqual("string")
 		end
 		for _, slot in ipairs(Data.Slots) do

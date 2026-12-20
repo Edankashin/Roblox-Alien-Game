@@ -20,6 +20,8 @@ return {
 		Spin = "Spin", -- value 1; field segmentId
 		PlaytimeGift = "PlaytimeGift", -- value: the gift's index (1 to 6, data/Playtime)
 		WardrobeBuy = "WardrobeBuy", -- value: the Scrap paid; fields id, slot (a Ship Wardrobe item bought)
+		MasteryStar = "MasteryStar", -- value: the star gained (2 all labelled sizes, 3 Elder or fused); fields species (data/Mastery)
+		SetComplete = "SetComplete", -- value: the star a Codex page's Set reached (1 to 3), paid once; fields world (data/Mastery)
 		ShopBuy = "ShopBuy", -- value 1; fields kind, id, and source for Robux items (receipt: a product bought now; pass: a pass bought now; owned: a pass found on join; dev: a Studio command). Count purchases as source receipt or pass only
 		ShopDuplicate = "ShopDuplicate", -- value 1; fields id, deferred: a `once` product paid for again was fulfilled with its make-good (data/Shop DuplicateGrants)
 		ShopPending = "ShopPending", -- value 1; fields id, part, reason: a grant part its owner refused for good is owed to the buyer (delivered on a later load)

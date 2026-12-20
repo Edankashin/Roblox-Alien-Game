@@ -44,6 +44,8 @@ local IndexMath = require(Shared:WaitForChild("IndexMath"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
 local FeaturedMath = require(Shared:WaitForChild("FeaturedMath"))
+local MasteryData = require(Shared:WaitForChild("data"):WaitForChild("Mastery"))
+local MasteryMath = require(Shared:WaitForChild("MasteryMath"))
 local WeeklyMath = require(Shared:WaitForChild("WeeklyMath"))
 local SeasonMath = require(Shared:WaitForChild("SeasonMath"))
 local Builder = require(script.Parent.Builder)
@@ -72,6 +74,7 @@ type Cell = {
 	stamp: TextLabel, -- top-left: "This week" for the Alien of the Week, "Vaulted" for a limited species out of its window
 	favoriteMark: Frame?, -- top-right: the star of a favourite (the Alien Index only)
 	eventMark: Frame, -- top-left: a small purple block for an event alien (or a returning drop) while its season runs
+	stars: { Frame }, -- bottom-left of the picture: the three mastery stars (data/Mastery), gold when earned, grey when not; caught species only
 	thumb: SpeciesThumb.Thumb, -- the species' model, still, filling the picture area (hidden without one)
 	speciesId: string,
 	tier: string,
@@ -92,6 +95,11 @@ local STAMP_X = 0.06
 local STAMP_Y = 0.03
 local STAMP_W = 0.84
 local STAMP_H = 0.14 -- one line of the minimum text; taller touched the unknown mark on an 81 px cell
+-- The mastery stars on a card (data/Mastery): three small flat blocks along the bottom of the picture, as fractions of the card.
+local STAR_X = 0.06
+local STAR_Y = 0.52
+local STAR_W = 0.14
+local STAR_GAP = 0.03
 local EVENT_MARK_W = 0.13 -- the event block's side, of the card: about 10 px on an 81 px card
 -- A grid card's layers: the card plate at 4 takes 4 to 7 (its ink, face and edges); on it the square at CARD_TOP (its mark at
 -- its own top), the badge one above, the stamp over both, the tap button over everything.
@@ -331,6 +339,36 @@ end
 
 -- Fills the featured card from the selected species (a caught one: model, tier, name, flavour, facts and "See in Aliens"; an uncaught
 -- one: its silhouette, the hint and what the first catch pays, no button), or with the prompt when the page has no species.
+local STAR_BANDS = MasteryMath.StarBands()
+local MASTERY_ENTRIES = MasteryMath.Entries()
+
+-- The page's Set (data/Mastery) for `worldId`: its line for the featured card ("Set: 4 / 6 at Star 2", the star the Set is working on) and whether the
+-- Set is whole at the last star (the Master page). nil for a world with no Set (no species, or only Secret and event ones).
+local function setLine(profile: Types.Profile, worldId: number): (string?, boolean)
+	local roster = MasteryMath.Roster(MASTERY_ENTRIES, worldId)
+	if #roster == 0 then
+		return nil, false
+	end
+	local caught: { [string]: boolean } = {}
+	for id, entry in pairs(profile.codex) do
+		if entry.count > 0 then
+			caught[id] = true
+		end
+	end
+	local set = MasteryMath.SetState(profile.mastery, caught, roster, STAR_BANDS)
+	if set.complete[MasteryData.Stars] then
+		return Strings.MASTERY_SET_MASTER:format(MasteryData.Stars), true
+	end
+	local target = MasteryData.Stars
+	for star = 1, MasteryData.Stars do
+		if not set.complete[star] then
+			target = star
+			break
+		end
+	end
+	return Strings.MASTERY_SET_LINE:format(set.at[target], set.total, target), false
+end
+
 local function fillFeatured(profile: Types.Profile)
 	local card = featured
 	if not card then
@@ -366,6 +404,14 @@ local function fillFeatured(profile: Types.Profile)
 	if caught then
 		content.flavour = Builder.text(FeaturedMath.FlavourKey(def.id, tierId, has))
 		content.facts = caughtFacts(def, count, if entry then entry.bestOverlay else "None", tierWord)
+		local line = setLine(profile, def.world)
+		if line then
+			-- the three fact lines are all there is room for: the Set line takes the last, over a rare overlay description
+			while #content.facts >= 3 do
+				table.remove(content.facts)
+			end
+			table.insert(content.facts, line)
+		end
 		local buttons = FeaturedMath.Button({ screen = "Codex", caught = true })
 		local main = buttons.main
 		if main then
@@ -385,6 +431,10 @@ local function fillFeatured(profile: Types.Profile)
 		content.mark = true
 		content.flavour = hintLine(def)
 		content.facts = { jobsText(def), Strings.CODEX_FIRST_CATCH:format(Builder.formatNumber(Tiers.Tiers[tierId].codexScrap)) }
+		local line = setLine(profile, def.world)
+		if line then
+			table.insert(content.facts, line)
+		end
 	end
 	if INDEX and caught then
 		-- The star toggle (Alien Index only): the card's second button. The mirror changes only after the server says ok.
@@ -616,6 +666,24 @@ local function buildCell(parent: ScrollingFrame, index: number): Cell
 	})
 	eventMark.Visible = false
 
+	-- The mastery stars: Star 1 caught, Star 2 every labelled size, Star 3 Elder or fused (the featured card's last line gives the page's Set).
+	local starBlocks: { Frame } = {}
+	for index = 1, MasteryData.Stars do
+		local block = Builder.blockPlate({
+			parent = card,
+			name = "Star" .. index,
+			color = Builder.lighter(Theme.Rarity.Common, 0.6),
+			aspect = 1,
+			rows = Theme.Block.MinRows,
+			cells = false,
+			position = UDim2.fromScale(STAR_X + (index - 1) * (STAR_W + STAR_GAP), STAR_Y),
+			size = UDim2.fromScale(STAR_W, STAR_W),
+			zIndex = STAMP_Z,
+		})
+		block.Visible = false
+		starBlocks[index] = block
+	end
+
 	-- A favourite's star (Alien Index only), the Star Chart's gold four-point star, top-right on the card.
 	local favoriteMark: Frame? = nil
 	if INDEX then
@@ -645,6 +713,7 @@ local function buildCell(parent: ScrollingFrame, index: number): Cell
 		badgeLabel = badgeLabel,
 		stamp = stamp,
 		eventMark = eventMark,
+		stars = starBlocks,
 		favoriteMark = favoriteMark,
 		thumb = thumb,
 		speciesId = "",
@@ -684,7 +753,7 @@ local function ensureCells(count: number)
 	end
 end
 
-local function fillCell(cell: Cell, def: Types.SpeciesDef, count: number, now: number, offset: number, override: string?)
+local function fillCell(cell: Cell, def: Types.SpeciesDef, count: number, now: number, offset: number, override: string?, stars: { boolean })
 	cell.speciesId = def.id
 	cell.tier = def.tier
 	cell.slot.Visible = true
@@ -713,6 +782,10 @@ local function fillCell(cell: Cell, def: Types.SpeciesDef, count: number, now: n
 		cell.square.Visible = not SpeciesThumb.Show(cell.thumb, def, silhouette or def.tier == "Secret")
 		cell.mark.Text = UNKNOWN_MARK
 		cell.name.TextColor3 = Theme.Rarity.Common
+	end
+	for index, block in ipairs(cell.stars) do
+		block.Visible = caught
+		Builder.setBlockColor(block, if stars[index] then Theme.Colors.Featured else Builder.lighter(Theme.Rarity.Common, 0.6))
 	end
 	cell.name.Text = displayName(def, caught)
 	cell.badge.Visible = count > 1
@@ -908,7 +981,7 @@ local function refresh()
 		local count = caughtCount(profile, def.id)
 		tiers[index] = def.tier
 		flags[index] = count > 0
-		fillCell(cell, def, count, now, offset, override)
+		fillCell(cell, def, count, now, offset, override, MasteryMath.Stars(profile.mastery, def.id, count > 0, STAR_BANDS))
 		local star = cell.favoriteMark
 		if star then
 			star.Visible = count > 0 and State.IsFavorite(def.id)
@@ -971,6 +1044,17 @@ local function refresh()
 		end
 	else
 		updatePills(worldId, caughtSet)
+	end
+	-- The Master frame: a page whose Set is whole at the last star wears a gold ring on the panel (data/Mastery).
+	local frame = panel
+	if frame then
+		local pageWorld = if result then result.filter.world else worldId
+		local master = false
+		if pageWorld then
+			local _line
+			_line, master = setLine(profile, pageWorld)
+		end
+		Builder.setBlockInk(frame, if master then Theme.Colors.Featured else Theme.Colors.Outline)
 	end
 	applySelection(profile)
 end
@@ -1197,6 +1281,7 @@ local function build()
 	-- A catch changes the codex counts; the server pushes aliens with stations (cheap while closed).
 	State.OnChanged("stations", refresh)
 	State.OnChanged("codex", refresh)
+	State.OnChanged("mastery", refresh) -- a size band, an Elder copy or a Set paid: the stars and the Set line follow
 	State.OnChanged("weekly", refresh) -- the week flips or the Studio shift changes: stamps and hints follow
 	State.OnChanged("season", refresh) -- a season starts or ends: the Event and Vaulted stamps and the hint follow
 	Prefs.OnChanged(refresh) -- the Silhouettes preference changes how uncaught species draw

@@ -1217,4 +1217,14 @@ return {
 	PILL_WARDROBE_OWNED = "Owned %d / %d",
 	PILL_WARDROBE_SCRAP = "Scrap %s",
 	WARDROBE_PRICE = "%s Scrap",
+	-- Species mastery stars and Sets (data/Mastery)
+	WARDROBE_SETVERDANTFLAG = "Verdant Set Pennant",
+	WARDROBE_SETVERDANTTRAIL = "Verdant Set Trail",
+	WARDROBE_SETFROSTFLAG = "Frostbyte Set Star Flag",
+	WARDROBE_SETFROSTTRAIL = "Frostbyte Set Trail",
+	WARDROBE_FROM_SET = "From a Set", -- the Wardrobe row of a Set reward: no price, no Buy button
+	MASTERY_SET_LINE = "Set: %d / %d at Star %d", -- the Codex card: this page's species at the star the Set is working on
+	MASTERY_SET_MASTER = "Master page: every species at Star %d", -- the page's Set is whole at the last star (the Master frame)
+	MASTERY_TOAST_SET = "Set complete: %s, Star %d", -- a page's Set reached a star (page world name, star)
+	MASTERY_TOAST_REWARD = "Set reward: %s", -- the Wardrobe item that came with it (its name)
 }

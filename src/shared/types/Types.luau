@@ -296,6 +296,10 @@ export type SeasonProgress = { progress: { [string]: number }, claimed: { [strin
 export type PlaytimeProgress = { day: number, seconds: number, claimed: { [string]: boolean } }
 export type PeriodQuests = { period: string, ids: { string }, progress: { [string]: number }, claimed: { [string]: boolean }, rerolls: number }
 
+-- Species mastery (data/Mastery, Shared/MasteryMath): the labelled size bands caught per species (species -> band id -> true), the species
+-- with a copy that reached Elder or the fusion level (species -> true), and the Set stars already paid ("<world>:<star>" -> true).
+export type MasteryState = { bands: { [string]: { [string]: boolean } }, elder: { [string]: boolean }, setsClaimed: { [string]: boolean } }
+
 export type Profile = {
 	version: number,
 	scrap: number,
@@ -321,6 +325,7 @@ export type Profile = {
 	favorites: { [string]: boolean }, -- species ids the player starred in the Alien Index (speciesId -> true; only caught species)
 	shipCelebrated: { [string]: boolean }, -- ships whose completion was celebrated or noticed (Shared/ShipCelebrationMath.ShipId -> true)
 	peddler: { met: boolean, freeDay: number }, -- the Peddler: has bought from him once (the intro offer stops), and the UTC day number of the last free gift taken (0 never)
+	mastery: MasteryState, -- species mastery stars and Sets (data/Mastery)
 	wardrobe: { owned: { [string]: boolean }, equipped: { [string]: string } }, -- the Ship Wardrobe (data/Wardrobe): item ids bought, and the id worn in each slot
 	mounts: MountsState, -- the dedicated mount slot (data/Mounts Slot): the mounts earned and the one picked to ride
 	storage: { bayLevel: number }, -- Storage Bay levels bought with Scrap (data/Storage); the alien cap is StorageMath.CapFor over this, the modules finished and the pass

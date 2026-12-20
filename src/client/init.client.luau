@@ -33,6 +33,7 @@ local CatchRush = require(Shared:WaitForChild("data"):WaitForChild("CatchRush"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
+local WardrobeData = require(Shared:WaitForChild("data"):WaitForChild("Wardrobe"))
 local ShopData = require(Shared:WaitForChild("data"):WaitForChild("Shop"))
 local MountsData = require(Shared:WaitForChild("data"):WaitForChild("Mounts"))
 local ShelfMath = require(Shared:WaitForChild("ShelfMath"))
@@ -1255,6 +1256,25 @@ local function connectToasts()
 				)
 			end
 			CampRenderer.Grew(uid)
+		end)
+	end)
+	-- A Codex page's Set paid a star (data/Mastery): one quiet toast per star, naming the page, and the Wardrobe item that came with it.
+	task.spawn(function()
+		Net.event("MasteryChanged").OnClientEvent:Connect(function(_block: any, earned: any)
+			if type(earned) ~= "table" then
+				return
+			end
+			for _, entry in ipairs(earned) do
+				if type(entry) == "table" and type(entry.world) == "number" and type(entry.star) == "number" then
+					local world = Worlds[entry.world]
+					local row = if type(entry.item) == "string" then WardrobeData.ById[entry.item] else nil
+					local item = if row then Builder.text(row.nameKey) else nil
+					Toast.Show(Strings.MASTERY_TOAST_SET:format(if world then world.name else tostring(entry.world), entry.star), Theme.Colors.Featured)
+					if item then
+						Toast.Show(Strings.MASTERY_TOAST_REWARD:format(item), Theme.Colors.Confirm)
+					end
+				end
+			end
 		end)
 	end)
 	-- The offline settlement is claimed rather than pushed, so it is never missed on a slow boot.

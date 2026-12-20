@@ -95,13 +95,16 @@ local function refresh()
 		if own then
 			owned += 1
 		end
-		row.price.Text = if own then Strings.WARDROBE_OWNED else Strings.WARDROBE_PRICE:format(Builder.formatNumber(item.scrap))
+		local setOnly = item.setOnly == true
+		row.price.Text = if own then Strings.WARDROBE_OWNED elseif setOnly then Strings.WARDROBE_FROM_SET else Strings.WARDROBE_PRICE:format(Builder.formatNumber(item.scrap))
 		local text, color
 		if worn then
 			text, color = Strings.WARDROBE_UNEQUIP, Builder.roleColor("select")
 			row.price.Text = Strings.WARDROBE_EQUIPPED
 		elseif own then
 			text, color = Strings.WARDROBE_EQUIP, Builder.roleColor("main")
+		elseif setOnly then
+			text, color = Strings.WARDROBE_FROM_SET, Builder.roleColor("current") -- a Set reward (data/Mastery): no Buy, the tap says where it comes from
 		elseif scrap >= item.scrap then
 			text, color = Strings.WARDROBE_BUY, Builder.roleColor("main")
 		else
@@ -133,6 +136,11 @@ local function onTap(id: string)
 		return
 	end
 	local own = snap.owned[id] == true
+	if item.setOnly == true and not own then
+		Builder.playSound(Sounds.Click)
+		Toast.Show(Strings.WARDROBE_FROM_SET, Theme.Colors.Close)
+		return
+	end
 	pending = true
 	task.spawn(function()
 		local ok, reason

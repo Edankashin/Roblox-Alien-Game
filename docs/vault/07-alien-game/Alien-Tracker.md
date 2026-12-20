@@ -124,6 +124,7 @@ Counts (46 aliens):
 - Reference: 13 full sheets, 33 contact-sheet crops marked preliminary (roster_audit.csv). Back and sides shown on all 46 (tiny on the crops).
 - Geometry: 46 hullpaint exports; 0 complete; 0 owner-approved.
 - Fidelity (review 6): 7 PASS (Drippo 82, Flapsicle 86, Glimmo 85, Moop 82, Pebblet 82, Pengoo 83, Toastoad 80), 30 FIX, 9 REDO (Fenripup, Frostfang, Gaiabloom, Levi, Otis, Sol, Sora, Thunderhog, Yuki). Mean 67.9. One-to-one verified: 0. Seven (Atlas, Wisplet, Radish, Snailbyte, Capybubble, Otis, Drippo) were deepened on 2026-12-16 and Kevin and Levi rebuilt on 2026-12-14 after review 6, so their scores are stale.
+- Fidelity (review 8, 2026-12-20, the 22 sidefilled aliens with side and back views, `docs/production/reviews/2026-12-20_models_rescore_8.md`): 5 PASS (Moop 86, Pebblet 86, Puffpuff 81, Reindazzle 81, Pengoo 80), 13 FIX, 4 REDO (Radish 45, Frostfang 49, Wisplet 56, Atlas 58); mean 70.2. These scores replace review 6 or 7 for those 22. Blind before/after on side and back: sidefill preferred 10, before 4, same 8; Bob reverted.
 - Rig: 46 partial (4 weak with a single moving part: Puffpuff, Otis, Levi, Kevin); 0 built to spec; 0 none.
 - VFX: 35 generic StateFx; 18 species effects; 30 blink; 0 per-species capture reveals.
 - Integration: 46 of 46 uploaded as private Approved assets (`media/models-v3/asset_ids.json`); 35 in `CubeAssets`, live behind `Flags.CubeModels` (true since B83); 11 not wired (no live id).

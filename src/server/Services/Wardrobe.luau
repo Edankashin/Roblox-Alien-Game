@@ -119,6 +119,12 @@ local function onEquip(player: Player, id: any, slot: any): (boolean, string?)
 	return true, nil
 end
 
+-- Re-sends the whole wardrobe state to its owner: Services/Mastery calls it after it writes a Set reward into profile.wardrobe.owned (inside its own
+-- PlayerData.Update), so the Wardrobe screen and the camp ship follow what the server saved.
+function Wardrobe.Push(player: Player)
+	push(player)
+end
+
 function Wardrobe.Init()
 	Net.event("WardrobeChanged")
 	Net.event("ScrapChanged")

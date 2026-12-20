@@ -2,14 +2,15 @@
 -- ServerScriptService.Server.ProfileSchema: serialized save defaults and migrations.
 -- Dependencies are data tables supplied by PlayerData; no services, yields or persistence.
 local ProfileSchema = {}
-local SCHEMA_VERSION = 23
+local SCHEMA_VERSION = 24
 
 function ProfileSchema.new(
 	Config: { StationStartSlots: number },
 	SettingsData: { Order: { { key: string, kind: "level" | "toggle", levels: { number }?, levelKeys: { string }?, default: number } } },
 	Jobs: { Order: { string } },
 	CinematicsData: { ArrivalPrefix: string, SeenKeys: { [string]: boolean } },
-	MountsData: { Slot: { [string]: any } } -- rows read for grantOnModule (data/Mounts)
+	MountsData: { Slot: { [string]: any } }, -- rows read for grantOnModule (data/Mounts)
+	MasteryRules: { elderSeconds: number, fusionLevel: number, starBands: { string } } -- what proves Stars 2 and 3 on an old save (data/Growth Elder, data/Mastery FusionLevel, the labelled data/Sizes bands)
 )
 	-- Every preference at its data default (data/Settings.luau).
 	local function defaultSettings(): { [string]: number }
@@ -70,6 +71,11 @@ function ProfileSchema.new(
 		return { owned = {}, equipped = {} }
 	end
 
+	-- Species mastery (data/Mastery): no band, no Elder, no Set paid yet.
+	local function defaultMastery()
+		return { bands = {}, elder = {}, setsClaimed = {} }
+	end
+
 	local function template(): any
 		local stations: { [string]: { slots: number, assigned: { string } } } = {}
 		for _, job in ipairs(Jobs.Order) do
@@ -97,6 +103,7 @@ function ProfileSchema.new(
 			shipCelebrated = {},
 			peddler = defaultPeddler(),
 			wardrobe = defaultWardrobe(),
+			mastery = defaultMastery(),
 			spins = { free = 1, banked = 0, lastFree = 0 },
 			luck = { pity = 0 },
 			purchases = {},
@@ -384,6 +391,40 @@ function ProfileSchema.new(
 				end
 			end
 			data.wardrobe = { owned = trueFlags(saved.owned), equipped = equipped }
+			return data
+		end,
+		-- v24: species mastery (data/Mastery). A saved block keeps only its string keys that are true. Star 1 is the codex entry, which the
+		-- profile already holds, so nothing is stored for it. Star 3 is back-filled from the records: a species with an alien that has
+		-- worked as long as the Elder stage, or is at the fusion level, is marked. A labelled size band is marked for each alien still held in
+		-- it; a band whose alien was released or fused away cannot be proven, so it counts again from the next catch.
+		[24] = function(data)
+			local saved = if type(data.mastery) == "table" then data.mastery else {}
+			local bands: { [string]: { [string]: boolean } } = {}
+			if type(saved.bands) == "table" then
+				for species, set in pairs(saved.bands) do
+					if type(species) == "string" and type(set) == "table" then
+						bands[species] = trueFlags(set)
+					end
+				end
+			end
+			local elder = trueFlags(saved.elder)
+			if type(data.aliens) == "table" then
+				for _, record in pairs(data.aliens) do
+					if type(record) == "table" and type(record.species) == "string" then
+						if type(record.size) == "string" and table.find(MasteryRules.starBands, record.size) then
+							local seen = bands[record.species] or {}
+							seen[record.size] = true
+							bands[record.species] = seen
+						end
+						local worked = tonumber(record.workedSeconds) or 0
+						local level = tonumber(record.level) or 1
+						if worked >= MasteryRules.elderSeconds or level >= MasteryRules.fusionLevel then
+							elder[record.species] = true
+						end
+					end
+				end
+			end
+			data.mastery = { bands = bands, elder = elder, setsClaimed = trueFlags(saved.setsClaimed) }
 			return data
 		end,
 	}

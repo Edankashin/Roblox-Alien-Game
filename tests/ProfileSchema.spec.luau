@@ -6,8 +6,12 @@ local Jobs = require(Shared.data.Jobs)
 local Sizes = require(Shared.data.Sizes)
 local Cinematics = require(Shared.data.Cinematics)
 local MountsData = require(Shared.data.Mounts)
+local MasteryData = require(Shared.data.Mastery)
+local GrowthData = require(Shared.data.Growth)
+local MasteryMath = require(Shared.MasteryMath)
+local ELDER_SECONDS = GrowthData.ById[MasteryData.ElderStage].workedSeconds
 local F = require(script.Parent.Fixtures)
-local Schema = require(script.Parent.Parent.src.server.ProfileSchema).new(Config, Settings, Jobs, Cinematics, MountsData)
+local Schema = require(script.Parent.Parent.src.server.ProfileSchema).new(Config, Settings, Jobs, Cinematics, MountsData, { elderSeconds = ELDER_SECONDS, fusionLevel = MasteryData.FusionLevel, starBands = MasteryMath.StarBands() })
 
 local function clone(value)
 	if type(value) ~= "table" then return value end
@@ -84,6 +88,7 @@ local savedFieldsVersion = mountsVersion + F.one -- v20
 local peddlerVersion = savedFieldsVersion + F.one -- v21
 local jetBoostVersion = peddlerVersion + F.one -- v22
 local wardrobeVersion = jetBoostVersion + F.one -- v23
+local masteryVersion = wardrobeVersion + F.one -- v24
 
 -- The seen key of a world's first arrival, spelled the way data/Cinematics names it.
 local function arrivalKey(worldId)
@@ -357,6 +362,32 @@ describe("ProfileSchema", function()
 		local profile = Schema.migrate({ version = jetBoostVersion })
 		expect(profile.version).toEqual(Schema.SCHEMA_VERSION)
 		same(profile.wardrobe, { owned = {}, equipped = {} })
+	end)
+	it("v24 adds species mastery: empty for a new save, Star 3 and held size bands back-filled from the records, a saved block cleaned", function()
+		same(Schema.template().mastery, { bands = {}, elder = {}, setsClaimed = {} })
+		local old = {
+			aliens = {
+				a = { species = "Mossbop", workedSeconds = ELDER_SECONDS, level = F.one, size = "Normal" },
+				b = { species = "Pebblet", workedSeconds = F.zero, level = MasteryData.FusionLevel, size = "Huge" },
+				c = { species = "Glimmo", workedSeconds = ELDER_SECONDS - F.one, level = F.one, size = "Tiny" },
+				d = { species = "Twiglet" },
+			},
+		}
+		Schema.migrations[masteryVersion](old)
+		same(old.mastery, {
+			bands = { Pebblet = { Huge = true }, Glimmo = { Tiny = true } },
+			elder = { Mossbop = true, Pebblet = true },
+			setsClaimed = {},
+		})
+		local saved = { mastery = { bands = { Mossbop = { Big = true, Gone = false } }, elder = { Pengoo = true, Bad = false }, setsClaimed = { ["1:2"] = true, [F.one] = true } } }
+		Schema.migrations[masteryVersion](saved)
+		same(saved.mastery, { bands = { Mossbop = { Big = true } }, elder = { Pengoo = true }, setsClaimed = { ["1:2"] = true } })
+		local damaged = { mastery = F.one }
+		Schema.migrations[masteryVersion](damaged)
+		same(damaged.mastery, { bands = {}, elder = {}, setsClaimed = {} })
+		local profile = Schema.migrate({ version = wardrobeVersion })
+		expect(profile.version).toEqual(Schema.SCHEMA_VERSION)
+		same(profile.mastery, { bands = {}, elder = {}, setsClaimed = {} })
 	end)
 	it("favorites and shipCelebrated survive a round trip through migrate", function()
 		local saved = Schema.template()

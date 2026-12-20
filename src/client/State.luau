@@ -34,7 +34,7 @@ local State = {}
 export type DailyQuestsSnapshot = { daily: Types.PeriodQuests, weekly: Types.PeriodQuests, dailyResetsAt: number, weeklyResetsAt: number }
 
 -- "profile" fires once when the whole profile arrives; every topic listener also runs then.
-export type Topic = "scrap" | "stations" | "modules" | "inventory" | "gear" | "rate" | "clock" | "biome" | "codex" | "buffs" | "peddler" | "luck" | "quests" | "tutorial" | "gifts" | "shower" | "rush" | "settings" | "purchases" | "serverLuck" | "world" | "outposts" | "friends" | "companions" | "weekly" | "season" | "home" | "mail" | "visit" | "storage" | "mounts" | "profile"
+export type Topic = "scrap" | "stations" | "modules" | "inventory" | "gear" | "rate" | "clock" | "biome" | "codex" | "buffs" | "peddler" | "luck" | "quests" | "tutorial" | "gifts" | "shower" | "rush" | "settings" | "purchases" | "serverLuck" | "world" | "outposts" | "friends" | "companions" | "weekly" | "season" | "home" | "mail" | "visit" | "storage" | "mounts" | "mastery" | "profile"
 
 local profile: Types.Profile? = nil
 local rate: Types.CampState = { ratePerSecond = 0, assemblySpeed = {} }
@@ -786,6 +786,15 @@ function State.Start()
 			if profile and type(species) == "string" and type(entry) == "table" and type(entry.count) == "number" then
 				profile.codex[species] = { count = entry.count, bestOverlay = entry.bestOverlay or "None", firstCaughtAt = entry.firstCaughtAt or 0 }
 				fire("codex")
+			end
+		end)
+	end)
+	task.spawn(function()
+		-- Species mastery (data/Mastery): the server's whole block after every change (a size band, an Elder copy, a Set paid). The mirror takes it as it is.
+		Net.event("MasteryChanged").OnClientEvent:Connect(function(block: any)
+			if profile and type(block) == "table" and type(block.bands) == "table" and type(block.elder) == "table" and type(block.setsClaimed) == "table" then
+				profile.mastery = block :: Types.MasteryState
+				fire("mastery")
 			end
 		end)
 	end)

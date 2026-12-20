@@ -8,7 +8,8 @@
 -- (a coloured burst at lift-off). Decal, Pose and WindowLight are owned and equipped but not drawn yet (they need art).
 
 export type Slot = "Paint" | "Decal" | "Flag" | "Trail" | "Fanfare" | "Pose" | "WindowLight"
-export type Item = { id: string, slot: Slot, scrap: number, color: string?, color2: string?, style: string?, nameKey: string }
+-- setOnly: a Set reward (data/Mastery): never sold, scrap is 0 and WardrobeMath.CanBuy refuses it with the reason "SetOnly"; Services/Mastery grants it.
+export type Item = { id: string, slot: Slot, scrap: number, color: string?, color2: string?, style: string?, nameKey: string, setOnly: boolean? }
 
 local Wardrobe = {
 	-- The Wardrobe opens once the first ship (Config.FirstWorldId) is whole, or the profile has launched to a later world.
@@ -70,6 +71,11 @@ local Wardrobe = {
 	{ id = "PoseSalute", slot = "Pose", scrap = 150000, color = nil, color2 = nil, style = "salute", nameKey = "WARDROBE_POSESALUTE" },
 	{ id = "PoseCheer", slot = "Pose", scrap = 200000, color = nil, color2 = nil, style = "cheer", nameKey = "WARDROBE_POSECHEER" },
 	{ id = "PoseDance", slot = "Pose", scrap = 250000, color = nil, color2 = nil, style = "dance", nameKey = "WARDROBE_POSEDANCE" },
+	-- Set rewards (data/Mastery): granted by Services/Mastery when a Codex page is whole at a star; there is no price path.
+	{ id = "SetVerdantFlag", slot = "Flag", scrap = 0, color = "6BCB3F", color2 = nil, style = "pennant", nameKey = "WARDROBE_SETVERDANTFLAG", setOnly = true },
+	{ id = "SetVerdantTrail", slot = "Trail", scrap = 0, color = "9BE37A", color2 = "FFE066", style = "sparkle", nameKey = "WARDROBE_SETVERDANTTRAIL", setOnly = true },
+	{ id = "SetFrostFlag", slot = "Flag", scrap = 0, color = "BFEFFF", color2 = nil, style = "star", nameKey = "WARDROBE_SETFROSTFLAG", setOnly = true },
+	{ id = "SetFrostTrail", slot = "Trail", scrap = 0, color = "9FD8FF", color2 = "FFFFFF", style = "frost", nameKey = "WARDROBE_SETFROSTTRAIL", setOnly = true },
 	{ id = "WindowWarm", slot = "WindowLight", scrap = 60000, color = "FFD98A", color2 = nil, style = "warm", nameKey = "WARDROBE_WINDOWWARM" },
 	} :: { Item },
 	ById = {} :: { [string]: Item },

@@ -3,7 +3,8 @@
 ## Round 6, 2026-12-20 (R-ASK-015)
 - Built and in CI: purchase fulfilment policy, cross-server reward inbox, World 3 systems (rules, vents, zip lines, respawn, Jet Boost), Ship Wardrobe (schema v23, 36 Scrap-only items), sidefill for 22 aliens.
 - Studio-verified today at SE and iPad sizes: Shop, Gifts, Peddler, Wardrobe (unlock, buy, equip, tint). Fixed: blank iPad Shop header, Peddler card text cut at SE, Wardrobe row not appearing until rejoin, Wardrobe swatches invisible.
-- Open: World 3 roster (owner answer needed: options 1, 2 or 3), blind rescore of the 22 sidefilled aliens, Wardrobe visuals for Decal, Pose and WindowLight, mastery stars, World 3 music and publish entry, the section H report.
+- Later 2026-12-20: mastery stars and Sets (schema v24), Jet Boost double jump, /gear dev command, World 3 publish entry (skipped while built = false), arcade fixed (west wall), model review 8 (mean 70.2 for the 22; sidefill kept by blind A/B, Bob reverted). Studio-verified in World 3: arcade end to end, SkyZip, kill plane, Jet Boost and cooldown toast, Set rewards.
+- Open: World 3 roster (owner answer needed: options 1, 2 or 3); World 3 music track (needs someone who can listen); Codex star UI look; Wardrobe Decal, Pose and WindowLight visuals; 4 REDO models (Radish, Frostfang, Wisplet, Atlas) need part rebuilds; Otis over the triangle cap.
 - Owner-only: publishing, model uploads, live products, real-phone checks.
 
 ## Now (2026-12-16; Decisions B83)

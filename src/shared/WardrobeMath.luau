@@ -5,7 +5,7 @@
 
 local WardrobeMath = {}
 
-export type Item = { id: string, slot: string, scrap: number }
+export type Item = { id: string, slot: string, scrap: number, setOnly: boolean? }
 export type State = { owned: { [string]: boolean }, equipped: { [string]: string } }
 
 -- The Wardrobe opens after the first ship: that ship is whole, or the profile has already launched to a later world.
@@ -13,7 +13,7 @@ function WardrobeMath.Unlocked(firstShipComplete: boolean, worldsUnlocked: numbe
 	return firstShipComplete or worldsUnlocked > firstWorldCount
 end
 
--- Whether `id` can be bought now, with the reason when it cannot. Reasons: Locked, Unknown, Owned, NotEnoughScrap.
+-- Whether `id` can be bought now, with the reason when it cannot. Reasons: Locked, Unknown, SetOnly (a Set reward, data/Mastery: never sold), Owned, NotEnoughScrap.
 function WardrobeMath.CanBuy(byId: { [string]: Item }, owned: { [string]: boolean }, scrap: number, id: any, unlocked: boolean): (boolean, string?)
 	if not unlocked then
 		return false, "Locked"
@@ -24,6 +24,9 @@ function WardrobeMath.CanBuy(byId: { [string]: Item }, owned: { [string]: boolea
 	local item = byId[id]
 	if not item then
 		return false, "Unknown"
+	end
+	if item.setOnly == true then
+		return false, "SetOnly"
 	end
 	if owned[id] == true then
 		return false, "Owned"

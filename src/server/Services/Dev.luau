@@ -1,7 +1,7 @@
 --!strict
 -- ServerScriptService.Server.Services.Dev: chat commands for testing, available only in Studio.
 -- Typed in the chat box: /scrap 1000, /night, /day, /rain, /clear, /shower [end | in N], /rush [end | in N], /sighting [end], /days 7, /spins 3, /radar [N], /tutorial 6,
--- /buy StarterPack, /pass AutoOptimize [off], /world 2 (0 is the home planet), /complete (every module of this world done, so the launch
+-- /buy StarterPack, /gear JetBoost, /pass AutoOptimize [off], /world 2 (0 is the home planet), /complete (every module of this world done, so the launch
 -- can be tested in minutes), /outpost 2 3 (world 2's outpost has 3 hours to collect), /social reset | credit N | ask
 -- (forget the social flags, pay N inviter rewards, show the notifications card at once), /lb N | flush (N catches on the
 -- weekly board through its per-minute cap; send them to the store now and refresh the board), /dq reset | done (deal the
@@ -87,6 +87,7 @@ local StorageData = require(Shared.data.Storage)
 local StorageMath = require(Shared.StorageMath)
 local CinematicsData = require(Shared.data.Cinematics)
 local Seen = require(script.Parent.Seen)
+local Mastery = require(script.Parent.Mastery)
 local Models = require(script.Parent.Models)
 
 local Dev = {}
@@ -322,6 +323,28 @@ local function growCamp(player: Player, text: string)
 	local hours = tonumber(string.match(text, "^/%S+%s+(%S+)") or "") or 2
 	local crossed = EconomyService.DevGrow(player, hours * 3600) -- hours to seconds, a unit conversion
 	print(("[%s] dev: %s camp worked %g hours; %d alien(s) crossed a growth stage"):format(Config.WorkingTitle, player.Name, hours, crossed))
+end
+
+-- /mastery <speciesId> <1|2|3>: the species stands at exactly that many stars (data/Mastery), and any Codex Set that becomes whole is paid as in play.
+-- /mastery page <world> <1|2|3>: every species of that world's page at that star. Setting stars never takes back a Set reward already paid.
+local function setMastery(player: Player, text: string)
+	local first, second, third = string.match(text, "^/%S+%s+(%S+)%s*(%S*)%s*(%S*)")
+	if first == "page" then
+		local world, stars = tonumber(second), tonumber(third)
+		if not world or not stars then
+			print(("[%s] dev: /mastery page <world> <1|2|3>"):format(Config.WorkingTitle))
+			return
+		end
+		local count = Mastery.DevSetPage(player, world, stars)
+		print(("[%s] dev: %s page %d set to Star %d for %d species"):format(Config.WorkingTitle, player.Name, world, stars, count))
+		return
+	end
+	local stars = tonumber(second)
+	if not first or not stars or not Mastery.DevSetSpecies(player, first, stars) then
+		print(("[%s] dev: /mastery <speciesId> <1|2|3> (a known species id and a star from 1 to 3)"):format(Config.WorkingTitle))
+		return
+	end
+	print(("[%s] dev: %s %s set to Star %d"):format(Config.WorkingTitle, player.Name, first, stars))
 end
 
 local DUPES_DEFAULT = 5 -- /dupes grants this many copies when N is missing (one fusion needs DuplicatesPerLevel + 1)
@@ -567,6 +590,17 @@ local function buyItem(player: Player, text: string)
 	end
 	local ok, reason = Monetization.DevGrant(player, id)
 	print(("[%s] dev: %s buy %s %s"):format(Config.WorkingTitle, player.Name, id, if ok then "ok" else "refused: " .. tostring(reason)))
+end
+
+-- /gear <id>: hand this player a gear row through Shop.GrantGear (the Field Notes reward path), e.g. /gear JetBoost.
+local function giveGear(player: Player, text: string)
+	local id = string.match(text, "^/%S+%s+(%S+)")
+	if not id then
+		print(("[%s] dev: /gear needs a gear id (Shared/data/Shop gear rows, e.g. JetBoost)"):format(Config.WorkingTitle))
+		return
+	end
+	local ok, reason = Shop.GrantGear(player, id)
+	print(("[%s] dev: %s gear %s %s"):format(Config.WorkingTitle, player.Name, id, if ok then "granted" else "refused: " .. tostring(reason)))
 end
 
 -- /pass <itemId> [off]: own (or drop) a game pass for this session; owning applies its one-time grants.
@@ -1025,6 +1059,7 @@ function Dev.Init()
 	command("spawn", spawnSpecies)
 	command("variant", setVariant)
 	command("grow", growCamp)
+	command("mastery", setMastery)
 	command("dupes", grantDupes)
 	command("token", grantTokens)
 	command("follow", followSpecies)
@@ -1044,6 +1079,7 @@ function Dev.Init()
 	command("spins", addSpins)
 	command("buy", buyItem)
 	command("pass", setPass)
+	command("gear", giveGear)
 	command("world", setWorld)
 	command("complete", completeModules)
 	command("celebrate", function(player: Player, _text: string)
@@ -1089,7 +1125,7 @@ end
 
 function Dev.Start()
 	if enabled then
-		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /celebrate, /perf [seconds], /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
+		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /mastery <species> <1|2|3>|page <world> <star>, /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /celebrate, /perf [seconds], /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
 	end
 end
 
