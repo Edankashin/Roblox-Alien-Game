@@ -61,3 +61,7 @@ Triangle counts in EX are the live numbers. `2026-12-09_geometry_check.md` lists
 - **A high outline number said little.** Pebblet Hand reached IoU 0.98 front and was rejected. Gen shapes agree with the outline at 0.96 to 1.00 on almost every view, yet the Gen look needed 35k to 48k triangles and still had no ring motifs on Zapfinch. Outline is a gate, not a bar.
 - **Scores from different panels do not line up.** The 12-05 Gen panel gave Zapfinch 85 and Moop 92. The independent reviews gave Zapfinch 44 to 65 and Moop 77 to 83. Judge a route only inside one panel, and use the blind A/B to keep or revert a change (Moop reverted, Bob kept, Zapfinch and Pebblet unchanged).
 - **Records are thin where they matter.** 11 cells in the table say "not recorded", most of them for Hull outline numbers on Bob, Moop and Zapfinch and for Hand reviewer scores. Next time write `score.py` IoU, triangles and round count into one `stats.json` at every kept round.
+
+## 2026-12-20: a triage bar drifted into an acceptance bar
+
+From 2026-12-08 the model reviews used a shorter rubric with "PASS 80+" for speed. Reports then called models "PASS" though V5's bar is a weighted rubric at 95 with measured silhouette IoU, ratio and landmark checks. Fix: triage labels never say PASS; production reviews use `docs/production/reviews/RUBRIC_V5.md` with the measured checks attached. Lesson: when a faster proxy standard is introduced, name it as a proxy in every report that uses it, and keep the contract's standard visible beside it.
