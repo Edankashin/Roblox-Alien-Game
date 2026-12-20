@@ -2166,13 +2166,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see R-ASK-016",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "worker lane OTIS"
+   "next_action": "3,972 triangles (cap 4,000) with no visible loss (block-phase alignment, thinner rim); candidate in media/models-v3/Otis/r7_candidate. No exception needed. Fidelity faults (tentacles, helmet cracks, collar gems) untouched"
   },
   {
    "id": "T-R7-GEOM",
@@ -2183,13 +2183,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see R-ASK-016",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "worker lanes GEOM-A and GEOM-B"
+   "next_action": "Blind before/after: Radish 49 to 74, Atlas 45 to 69, Wisplet 59 to 70, Frostfang 56 to 64 (all preferred over the adopted model). Round 2 kept for Radish, Atlas, Frostfang; round 1 for Wisplet. None at 80. Candidates in media/models-v3/<Alien>/r7_candidate; adoption needs the four out of deepen.json and owner approval (no uploads)"
   },
   {
    "id": "T-R7-RECEIPTS",

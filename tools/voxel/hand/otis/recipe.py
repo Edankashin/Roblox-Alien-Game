@@ -38,19 +38,20 @@ def curl(bx, y, d, R0=5.5, R1=2.0, row0=38, off=10, turn=300, r0=3.0, r1=1.3):
             out.append({"a": sh(a), "b": sh(b), "r": ra * 0.5, "r_tip": rb * 0.5, "colour": PK})
     return out
 SPIKES = []
-SPIKES += curl(20, 12, -1, 8, 3, off=12)
+SPIKES += curl(23, 12, -1, 8, 3, off=12)
 SPIKES += curl(43, 12, 1, 8, 3, off=12)
-SPIKES += curl(27, 11, -1, 4.5, 2, off=5, row0=41, turn=290)
+SPIKES += curl(26, 11, -1, 4.5, 2, off=5, row0=41, turn=290)
 SPIKES += curl(36, 11, 1, 4.5, 2, off=5, row0=41, turn=290)
-SPIKES += curl(18, 34, -1, 7, 2.5, off=10)
-SPIKES += curl(45, 34, 1, 7, 2.5, off=10)
-SPIKES += curl(9, 22, -1, 4, 1.8, off=4, row0=40)
+SPIKES += curl(20, 34, -1, 7, 2.5, off=10)
+SPIKES += curl(44, 34, 1, 7, 2.5, off=10)
+SPIKES += curl(10, 22, -1, 4, 1.8, off=4, row0=40)
 SPIKES += curl(54, 22, 1, 4, 1.8, off=4, row0=40)
-for _i in range(30):   # thin cream rim of the helmet, a circle facing front
-    t0 = 2 * math.pi * _i / 30
-    t1 = 2 * math.pi * (_i + 1.2) / 30
-    SPIKES.append({"a": (30 + 16.5 * math.cos(t0), 9.5, 20 + 14.5 * math.sin(t0)), "b": (30 + 16.5 * math.cos(t1), 9.5, 20 + 14.5 * math.sin(t1)),
-                   "r": 1.5, "r_tip": 1.5, "colour": "#F2E8D4"})
+NR = 30
+for _i in range(NR):   # thin cream rim of the helmet, a circle facing front
+    t0 = 2 * math.pi * _i / NR
+    t1 = 2 * math.pi * (_i + 1.2) / NR
+    SPIKES.append({"a": (30 + 16.0 * math.cos(t0), 9.5, 20 + 14.0 * math.sin(t0)), "b": (30 + 16.0 * math.cos(t1), 9.5, 20 + 14.0 * math.sin(t1)),
+                   "r": 1.2, "r_tip": 1.2, "colour": "#F2E8D4"})
 RINGS = [{"c": (30, 23, 20 - 14 * k / 5), "r": (16.5 * (1 - (k / 5) ** 2) ** 0.5 + 0.5, 14.5 * (1 - (k / 5) ** 2) ** 0.5 + 0.5), "t": 0.5, "colour": "#CFE0F8"} for k in (1, 2, 3, 4)]
 VOLUMES = []
 VOLUMES += [

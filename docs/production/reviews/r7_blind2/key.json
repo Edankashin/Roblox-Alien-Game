@@ -1,0 +1,22 @@
+{
+ "alien_1.png": {
+  "alien": "Radish",
+  "X": "round1",
+  "Y": "round2"
+ },
+ "alien_2.png": {
+  "alien": "Wisplet",
+  "X": "round2",
+  "Y": "round1"
+ },
+ "alien_3.png": {
+  "alien": "Atlas",
+  "X": "round2",
+  "Y": "round1"
+ },
+ "alien_4.png": {
+  "alien": "Frostfang",
+  "X": "round1",
+  "Y": "round2"
+ }
+}
