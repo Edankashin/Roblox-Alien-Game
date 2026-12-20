@@ -35,6 +35,7 @@ local PANELS: { [string]: { w: number, aspect: number, old: number } } = {
 	Visit = { w = 0.8, aspect = 1.6, old = 0.78 },
 	Ranks = { w = 0.8, aspect = 1.15, old = 0.8 },
 	Peddler = { w = 0.8, aspect = 1.35, old = 0.78 },
+	Wardrobe = { w = 0.8, aspect = 1.6, old = 0.78 },
 	Settings = { w = 0.64, aspect = 1.3, old = 0.84 },
 }
 
@@ -172,7 +173,7 @@ describe("Panels Shell and Headers", function()
 			end
 			assert(SHELL.Accent[header.color] ~= nil, id .. " colour " .. header.color .. " has no accent")
 		end
-		expect(count).toEqual(13)
+		expect(count).toEqual(14)
 	end)
 	it("keeps the thirteen panels of the spec", function()
 		for _, id in ipairs({ "Aliens", "Codex", "Ship", "StarChart", "Quests", "Gifts", "Playtime", "Shop", "Mail", "Visit", "Ranks", "Peddler", "Settings" }) do

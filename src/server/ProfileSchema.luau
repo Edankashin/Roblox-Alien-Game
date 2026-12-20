@@ -2,7 +2,7 @@
 -- ServerScriptService.Server.ProfileSchema: serialized save defaults and migrations.
 -- Dependencies are data tables supplied by PlayerData; no services, yields or persistence.
 local ProfileSchema = {}
-local SCHEMA_VERSION = 22
+local SCHEMA_VERSION = 23
 
 function ProfileSchema.new(
 	Config: { StationStartSlots: number },
@@ -65,6 +65,11 @@ function ProfileSchema.new(
 		return { met = false, freeDay = 0 }
 	end
 
+	-- The Ship Wardrobe (data/Wardrobe): nothing owned, nothing worn.
+	local function defaultWardrobe()
+		return { owned = {}, equipped = {} }
+	end
+
 	local function template(): any
 		local stations: { [string]: { slots: number, assigned: { string } } } = {}
 		for _, job in ipairs(Jobs.Order) do
@@ -91,6 +96,7 @@ function ProfileSchema.new(
 			favorites = {},
 			shipCelebrated = {},
 			peddler = defaultPeddler(),
+			wardrobe = defaultWardrobe(),
 			spins = { free = 1, banked = 0, lastFree = 0 },
 			luck = { pity = 0 },
 			purchases = {},
@@ -363,6 +369,21 @@ function ProfileSchema.new(
 			if type(data.gear) == "table" then
 				data.gear.jetBoost = data.gear.jetBoost == true
 			end
+			return data
+		end,
+		-- v23: the Ship Wardrobe. owned keeps only string keys that are true; equipped keeps only string slot -> string id pairs. Whether an
+		-- id is still in the catalog is Services/Wardrobe's check when it reads, so a retired id never breaks a save.
+		[23] = function(data)
+			local saved = if type(data.wardrobe) == "table" then data.wardrobe else {}
+			local equipped: { [string]: string } = {}
+			if type(saved.equipped) == "table" then
+				for slot, id in pairs(saved.equipped) do
+					if type(slot) == "string" and type(id) == "string" then
+						equipped[slot] = id
+					end
+				end
+			end
+			data.wardrobe = { owned = trueFlags(saved.owned), equipped = equipped }
 			return data
 		end,
 	}

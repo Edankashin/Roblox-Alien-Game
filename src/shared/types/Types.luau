@@ -321,6 +321,7 @@ export type Profile = {
 	favorites: { [string]: boolean }, -- species ids the player starred in the Alien Index (speciesId -> true; only caught species)
 	shipCelebrated: { [string]: boolean }, -- ships whose completion was celebrated or noticed (Shared/ShipCelebrationMath.ShipId -> true)
 	peddler: { met: boolean, freeDay: number }, -- the Peddler: has bought from him once (the intro offer stops), and the UTC day number of the last free gift taken (0 never)
+	wardrobe: { owned: { [string]: boolean }, equipped: { [string]: string } }, -- the Ship Wardrobe (data/Wardrobe): item ids bought, and the id worn in each slot
 	mounts: MountsState, -- the dedicated mount slot (data/Mounts Slot): the mounts earned and the one picked to ride
 	storage: { bayLevel: number }, -- Storage Bay levels bought with Scrap (data/Storage); the alien cap is StorageMath.CapFor over this, the modules finished and the pass
 	spins: { free: number, banked: number, lastFree: number },

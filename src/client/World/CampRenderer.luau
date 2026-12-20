@@ -58,6 +58,7 @@ local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Models = require(script.Parent:WaitForChild("Models"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
+local WardrobeFx = require(script.Parent:WaitForChild("WardrobeFx")) -- the equipped Ship Wardrobe paint and flag (World/WardrobeFx)
 local RigAnimator = require(script.Parent:WaitForChild("RigAnimator"))
 
 local CampRenderer = {}
@@ -360,6 +361,7 @@ local function buildShip(parent: Folder, world: number)
 		part.CanQuery = false
 		table.insert(modules, { id = def.id, part = part, targetSize = size, visual = nil, pulse = nil })
 	end
+	WardrobeFx.ApplyShip(slab) -- the equipped hull paint and flag
 end
 
 -- Lift-off ----------------------------------------------------------------------
@@ -832,6 +834,7 @@ function CampRenderer.LiftShip(studs: number, seconds: number, onDone: (() -> ()
 	cancelLift()
 	local rest = liftRest or {}
 	liftRest = rest
+	WardrobeFx.StartLaunch(shipBase) -- the equipped trail and fanfare
 	local parts = shipParts()
 	if #parts == 0 then
 		if onDone then
@@ -882,6 +885,7 @@ end
 -- Stops any lift and puts every ship part back on its rest CFrame. Nothing to do while landed.
 function CampRenderer.ResetShip()
 	cancelLift()
+	WardrobeFx.StopLaunch(shipBase)
 	local rest = liftRest
 	liftRest = nil
 	if not rest then
@@ -922,5 +926,13 @@ function CampRenderer.Stop()
 		existing:Destroy()
 	end
 end
+
+-- A Wardrobe change (a buy, an equip, the first seed) redraws the paint and flag while the ship is landed; a lifted ship keeps what it
+-- left with, and ResetShip's rest frames never include a part that did not exist at the lift.
+WardrobeFx.OnChanged(function()
+	if shipBase and shipBase.Parent and liftRest == nil then
+		WardrobeFx.ApplyShip(shipBase)
+	end
+end)
 
 return CampRenderer

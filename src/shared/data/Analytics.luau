@@ -19,6 +19,7 @@ return {
 		GiftClaim = "GiftClaim", -- value: day
 		Spin = "Spin", -- value 1; field segmentId
 		PlaytimeGift = "PlaytimeGift", -- value: the gift's index (1 to 6, data/Playtime)
+		WardrobeBuy = "WardrobeBuy", -- value: the Scrap paid; fields id, slot (a Ship Wardrobe item bought)
 		ShopBuy = "ShopBuy", -- value 1; fields kind, id, and source for Robux items (receipt: a product bought now; pass: a pass bought now; owned: a pass found on join; dev: a Studio command). Count purchases as source receipt or pass only
 		ShopDuplicate = "ShopDuplicate", -- value 1; fields id, deferred: a `once` product paid for again was fulfilled with its make-good (data/Shop DuplicateGrants)
 		ShopPending = "ShopPending", -- value 1; fields id, part, reason: a grant part its owner refused for good is owed to the buyer (delivered on a later load)
@@ -57,7 +58,7 @@ return {
 	Economy = {
 		Currency = "Scrap",
 		Sources = { Catch = "Catch", Codex = "Codex", Income = "Income", Gift = "Gift", Playtime = "Playtime", Spin = "Spin", Offline = "Offline", Outpost = "Outpost", Social = "Social", Rush = "Rush", Habitat = "Habitat", Mail = "Mail", Wave = "Wave", Release = "Release", Overflow = "Overflow" }, -- Release: aliens released for Scrap; Overflow: a catch past the storage cap (data/Storage) turned into Scrap
-		Sinks = { Module = "Module", Shop = "Shop", Peddler = "Peddler", Heater = "Heater", Outpost = "Outpost", Home = "Home", StorageBay = "StorageBay" }, -- StorageBay: a Storage Bay level bought (data/Storage)
+		Sinks = { Module = "Module", Shop = "Shop", Peddler = "Peddler", Heater = "Heater", Outpost = "Outpost", Home = "Home", StorageBay = "StorageBay", Wardrobe = "Wardrobe" }, -- Wardrobe: a Ship Wardrobe item bought (data/Wardrobe); StorageBay: a Storage Bay level bought (data/Storage)
 	},
 	-- Screen opens the client may report (the UiOpened event). Only these names are accepted, each at most MaxPerSession times
 	-- a session, so a modified client cannot invent event names or flood the charts.

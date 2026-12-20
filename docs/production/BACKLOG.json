@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -2098,13 +2098,22 @@
    "depends_on": [
     "T-R6-PERSIST"
    ],
-   "status": "READY",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
-   "files": [],
+   "files": [
+    "src/shared/data/Wardrobe.luau",
+    "src/shared/WardrobeMath.luau",
+    "src/server/Services/Wardrobe.luau",
+    "src/client/UI/WardrobeScreen.luau",
+    "src/client/World/WardrobeFx.luau"
+   ],
    "acceptance": "Scrap sink after World 2; no Robux; schema step with migration",
-   "attempts": 0,
-   "artifacts": [],
-   "next_action": "start when ProfileSchema is free"
+   "attempts": 1,
+   "artifacts": [
+    "tests/WardrobeMath.spec.luau",
+    "Studio SE capture r6_se_wardrobe_buy (2026-12-20)"
+   ],
+   "next_action": "schema v23 built; Studio-verified at SE: unlock on ship completion, buy, equip, hull tint. Open: flag, trail and fanfare look on the real hull mesh; Decal, Pose and WindowLight have no visuals yet (art); balance.py pacing scenario"
   },
   {
    "id": "T-R6-MASTERY",

@@ -30,7 +30,7 @@ local Menu = {
 	ThumbGapPx = 12,
 	ThumbFallbackPx = 190,
 	-- Most-used first (the bootstrap adds rows in its own order; the panel shows them in this one, ids not listed follow in the order added).
-	RowOrder = { "Quests", "Gifts", "Mail", "Codex", "Ship", "Friends", "Ranks", "Playtime", "Settings" },
+	RowOrder = { "Quests", "Gifts", "Mail", "Codex", "Ship", "Wardrobe", "Friends", "Ranks", "Playtime", "Settings" },
 	Dim = 0.3, -- the outside-tap layer's dim over the world while the drop-down is open (0 clear, 1 black)
 }
 

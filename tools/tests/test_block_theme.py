@@ -182,7 +182,7 @@ class PanelBand(unittest.TestCase):
         names = self.colour_names()
         rarities = set(re.findall(r"^\s*(\w+) = Color3", re.search(r"Theme\.Rarity = \{(.*?)\n\}", self.theme, re.S)[1], re.M))
         colours = re.findall(r'color = "(\w+)", icon = "(\w+)"', self.panels)
-        self.assertEqual(len(colours), 13)
+        self.assertEqual(len(colours), 14)
         for colour, _ in colours:
             self.assertIn(colour, names, colour)
         accents = re.search(r"Accent = \{(.*?)\}", self.panels, re.S)

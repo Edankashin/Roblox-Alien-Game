@@ -5,10 +5,13 @@ which hullpaint painted from the front cell of that (column, row) and spread unc
 "nearest painted cube" sweeps). Seen from the side, a front cell repeated along y is a horizontal streak.
 Fix: each such face takes the median colour of its nearest VERIFIED faces of the same direction (a side face from side faces), snapped to
 the palette. Verified faces, fine patches and front faces are not touched. export.py calls fill(g, fine) after deepen.apply."""
+import json, os
 import numpy as np
 from scipy.spatial import cKDTree
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 K_NEAR = 7
+MIN_SHARE = 0.1  # a direction with fewer verified faces than this share of its unverified ones has too little to copy from (Radish back: 54 against 3155, all crown) and keeps its cube colour
 BLEED = 90  # summed RGB over the face colour that counts as background bleed
 TREAD = 1.0  # a tread takes its riser's colour as it is (0.85 drew dark lines from behind: the sun lights front and side treads, not back ones)
 
@@ -30,7 +33,7 @@ def fill(g, fine, dirs=(0, 1, 3, 4, 5), k=K_NEAR):
             sl = [slice(None)] * 3; sl[ax] = slice(0, 1); ex[tuple(sl)] = solid[tuple(sl)]
         ver = ex & (g.face[d] > 0)
         todo = ex & (g.face[d] == 0)
-        if ver.sum() < 20 or not todo.any():
+        if ver.sum() < 20 or not todo.any() or ver.sum() < MIN_SHARE * todo.sum():
             continue
         w = np.array([1.0, 1.0, 1.0]); w[ax] = 0.35  # the plane of the face counts, the layers it sits in count little
         vp, tp = np.argwhere(ver), np.argwhere(todo)
@@ -72,3 +75,12 @@ def fill(g, fine, dirs=(0, 1, 3, 4, 5), k=K_NEAR):
             fine.pop((5,) + tuple(int(x) for x in p), None)
         done[5] = len(sel)
     return done
+
+
+def enabled(alien, env=None):
+    """SIDEFILL=1 forces it for every alien, SIDEFILL=0 for none; unset, the aliens listed in sidefill.json ("adopted") get it."""
+    v = (os.environ if env is None else env).get("SIDEFILL")
+    if v in ("1", "0"):
+        return v == "1"
+    with open(os.path.join(HERE, "sidefill.json")) as f:
+        return alien in json.load(f).get("adopted", [])

@@ -287,6 +287,30 @@ ART: dict[str, dict] = {
             "..OOOOOOOOOOOO..",
         ],
     },
+    # a ship's hull under a red pennant on a white pole: the Ship Wardrobe
+    "Wardrobe": {
+        "note": "a gold hull flying a red pennant on a white pole",
+        "tile": "Featured",
+        "legend": {"O": "Outline", "L": "FF9A9A", "R": "E5383B", "E": "9E1F22", "W": "White", "Y": "Featured", "G": "D99A00"},
+        "rows": [
+            "................",
+            "..OOOOOOOO......",
+            "..OLRRRRRROO....",
+            "..OLRRRRRRRRO...",
+            "..OLRRRRRREO....",
+            "..OLRRRREOO.....",
+            "..OWOOOOO.......",
+            "..OWO...........",
+            "..OWO...........",
+            "..OWO...........",
+            ".OOOWOOOOOOOOOO.",
+            ".OYYYYYYYYYYYGO.",
+            "..OYYYYYYYYYGO..",
+            "...OGGGGGGGGO...",
+            "....OOOOOOOO....",
+            "................",
+        ],
+    },
     # two friends: a green head and a gold head, shoulders under each
     "Friends": {
         "note": "two friends, a green one and a gold one, heads and shoulders",

@@ -128,7 +128,7 @@ def export(alien, height=3.0, studio=None):
         K = int(gz["fine_px"].shape[1])
         fine = {tuple(int(x) for x in ix): px for ix, px in zip(gz["fine_idx"], gz["fine_px"])}
     g, fine = deepen.apply(alien, g, fine)  # depth the board's two flat pictures could not give (deepen.json)
-    if os.environ.get("SIDEFILL", "0") == "1":  # side and back faces no view verified take their neighbours' colour (sidefill.py); off unless SIDEFILL=1 (proven on Drippo only, 2026-12-19)
+    if sidefill.enabled(alien):  # side and back faces no view verified take their neighbours' colour (sidefill.py); SIDEFILL=1 all, 0 none, unset = sidefill.json
         sidefill.fill(g, fine)
     qs = shape_quads(g)
     while True:

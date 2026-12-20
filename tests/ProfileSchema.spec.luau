@@ -51,7 +51,7 @@ local shape = {
 		fieldNotes = "table", progress = "table" },
 	gifts = { daysPlayed = "number", claimed = "table", lastPlayDay = "number" },
 	playtime = { day = "number", seconds = "number", claimed = "table" }, storage = { bayLevel = "number" },
-	seen = "table", favorites = "table", shipCelebrated = "table", peddler = { met = "boolean", freeDay = "number" }, mounts = { owned = "table" },
+	seen = "table", favorites = "table", shipCelebrated = "table", peddler = { met = "boolean", freeDay = "number" }, wardrobe = { owned = "table", equipped = "table" }, mounts = { owned = "table" },
 	spins = { free = "number", banked = "number", lastFree = "number" }, luck = { pity = "number" },
 	purchases = "table", shop = { receipts = "table" }, buffs = "table",
 	inventory = { keyMaterials = "table", lures = "table", powerUps = "table", items = "table" },
@@ -83,6 +83,7 @@ local mountsVersion = seenVersion + F.one -- v19
 local savedFieldsVersion = mountsVersion + F.one -- v20
 local peddlerVersion = savedFieldsVersion + F.one -- v21
 local jetBoostVersion = peddlerVersion + F.one -- v22
+local wardrobeVersion = jetBoostVersion + F.one -- v23
 
 -- The seen key of a world's first arrival, spelled the way data/Cinematics names it.
 local function arrivalKey(worldId)
@@ -341,6 +342,21 @@ describe("ProfileSchema", function()
 		Schema.migrations[jetBoostVersion](none)
 		expect(none.gear).toEqual(nil)
 		expect(Schema.template().gear.jetBoost).toEqual(false)
+	end)
+	it("v23 adds the Ship Wardrobe: nothing owned or worn; a saved block keeps only valid pairs", function()
+		local old = {}
+		Schema.migrations[wardrobeVersion](old)
+		same(old.wardrobe, { owned = {}, equipped = {} })
+		same(Schema.template().wardrobe, { owned = {}, equipped = {} })
+		local saved = { wardrobe = { owned = { PaintSky = true, Gone = false, [F.one] = true }, equipped = { Paint = "PaintSky", Trail = F.one } } }
+		Schema.migrations[wardrobeVersion](saved)
+		same(saved.wardrobe, { owned = { PaintSky = true }, equipped = { Paint = "PaintSky" } })
+		local damaged = { wardrobe = F.one }
+		Schema.migrations[wardrobeVersion](damaged)
+		same(damaged.wardrobe, { owned = {}, equipped = {} })
+		local profile = Schema.migrate({ version = jetBoostVersion })
+		expect(profile.version).toEqual(Schema.SCHEMA_VERSION)
+		same(profile.wardrobe, { owned = {}, equipped = {} })
 	end)
 	it("favorites and shipCelebrated survive a round trip through migrate", function()
 		local saved = Schema.template()

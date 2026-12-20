@@ -1711,6 +1711,15 @@ local function build()
 	local band = Builder.panelHeader(layer, { panelId = "Shop", panelAspect = 0, panelHeight = 1 }, function()
 		ShopScreen.Close()
 	end)
+	-- Raise the band and everything inside it by the same step. Raising only the band left its title, icon and pill at the old
+	-- layers, and the band's cells, redrawn at the new layer when the screen resizes (a fitted plate redraws), covered them: the
+	-- iPad Shop showed an empty header (Studio, 2026-12-20).
+	local lift = HEADER_Z - band.band.ZIndex
+	for _, child in ipairs(band.band:GetDescendants()) do
+		if child:IsA("GuiObject") then
+			child.ZIndex += lift
+		end
+	end
 	band.band.ZIndex = HEADER_Z
 	band.close.ZIndex = CLOSE_Z
 	header = band

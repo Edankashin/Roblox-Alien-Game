@@ -79,6 +79,7 @@ Panels.Headers = {
 	Visit = { color = "Select", icon = "Friends", title = "VISIT_TITLE", pills = { "PILL_VISIT_ONLINE" } },
 	Ranks = { color = "Featured", icon = "Ranks", title = "LB_TITLE", pills = { "PILL_RANKS_YOU" } },
 	Peddler = { color = "Featured", icon = "Shop", title = "PEDDLER_TITLE", pills = { "PEDDLER_LEAVES" } },
+	Wardrobe = { color = "Featured", icon = "Ship", title = "WARDROBE_TITLE", pills = { "PILL_WARDROBE_OWNED", "PILL_WARDROBE_SCRAP" } },
 	Settings = { color = "Select", icon = "Settings", title = "SETTINGS_TITLE", pills = {} },
 } :: { [string]: Header }
 

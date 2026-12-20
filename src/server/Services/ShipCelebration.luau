@@ -25,9 +25,22 @@ local PlayerData = require(script.Parent.PlayerData)
 local ShipCelebration = {}
 
 local ledger = Math.Ledger()
+local listeners: { (player: Player, worldId: number) -> () } = {}
+
+-- Runs `listener` after every commit that finished modules, whatever Flags.ShipCelebration says: a service whose state follows
+-- the ship (the Wardrobe opens when the first ship is whole) pushes it then, instead of waiting for the next join.
+function ShipCelebration.OnShipProgress(listener: (player: Player, worldId: number) -> ())
+	table.insert(listeners, listener)
+end
 
 function ShipCelebration.OnModulesCompleted(player: Player, worldId: number, completed: { string })
-	if not Flags.ShipCelebration or #completed == 0 then
+	if #completed == 0 then
+		return
+	end
+	for _, listener in ipairs(listeners) do
+		task.spawn(listener, player, worldId)
+	end
+	if not Flags.ShipCelebration then
 		return
 	end
 	local profile = PlayerData.Get(player)

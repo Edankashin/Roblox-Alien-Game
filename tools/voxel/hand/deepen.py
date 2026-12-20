@@ -6,6 +6,7 @@ so grid.npz, the recipe and the front view stay what they were. Moves per alien 
                                                               edge: a flat side becomes a dome
   {"op": "cross", "z": [c, d]}                                the slice of rows also stands turned a quarter about the upright axis
                                                               through its own middle (a crown, a hoop, legs): solid from the side too
+                                                              "fresh": true leaves the turned copy's side and back faces unpainted (for sidefill.py)
   {"op": "wave", "by": 5, "turns": 1, "y": [a, b]}            the body winds to both sides along its length (a serpent)
   {"op": "pad", ...} is not needed: the grid grows by itself.
 
@@ -113,6 +114,9 @@ def apply_move(f, m):
         # face directions turn too: 0/1 = -x/+x, 2/3 = -y/+y, 4/5 = down/up
         turn = [3, 2, 0, 1, 4, 5]
         face, pid = face[turn], pid[turn]
+        if m.get("fresh"):  # the turned copy keeps only its front picture; its sides and back are left unpainted for sidefill.py (a quarter turn put the board's front picture on the side, a streak)
+            for q in (0, 1, 3):
+                face[q] = 0; pid[q] = -1
         if m.get("part"):
             v = np.where(part == f.parts.index(m["part"]), v, 0)
         merge(f, (v, part, face, pid), (v > 0) & (f.v == 0), f.v > 0)

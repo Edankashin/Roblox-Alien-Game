@@ -1,7 +1,7 @@
 {
  "Atlas": [{"op": "scale", "axis": "y", "by": 1.9}],
- "Wisplet": [{"op": "cross", "z": [0.74, 1]}, {"op": "scale", "axis": "y", "by": 1.7, "z": [0, 0.76]}],
- "Radish": [{"op": "cross", "z": [0.63, 1], "x": [0.2, 1], "by": 0.7}, {"op": "cross", "z": [0.47, 0.63], "x": [0.2, 1], "by": 0.7}],
+ "Wisplet": [{"op": "cross", "z": [0.74, 1], "fresh": true}, {"op": "scale", "axis": "y", "by": 1.7, "z": [0, 0.76]}],
+ "Radish": [{"op": "cross", "z": [0.63, 1], "x": [0.2, 1], "by": 0.7, "fresh": true}, {"op": "cross", "z": [0.47, 0.63], "x": [0.2, 1], "by": 0.7, "fresh": true}],
  "Snailbyte": [{"op": "bulge", "axis": "x", "by": 0.6, "y": [0.36, 1.04], "z": [0.04, 0.82], "steps": 2}],
  "Capybubble": [{"op": "bulge", "axis": "x", "by": 0.4, "y": [0.05, 1.0], "z": [0.1, 0.82], "steps": 3}],
  "Otis": [{"op": "cross", "z": [0, 0.36]}],

@@ -85,6 +85,10 @@ local function formatTime(seconds: number): string
 	if total >= 3600 then
 		return Strings.TIME_HM:format(total // 3600, (total % 3600) // 60)
 	elseif total >= 60 then
+		-- Whole minutes read "10m", not "10m 0s": the four-card row on a phone has room for three lines of 14 px text, no more.
+		if total % 60 == 0 then
+			return Strings.TIME_M:format(total // 60)
+		end
 		return Strings.TIME_MS:format(total // 60, total % 60)
 	end
 	return Strings.TIME_S:format(total)
@@ -240,7 +244,7 @@ local function buildCard(parent: Frame, index: number): Card
 		text = "",
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(0.5, 0.5),
-		size = UDim2.fromScale(0.86, 0.75),
+		size = UDim2.fromScale(0.92, 0.95),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(chip),
 	})
@@ -249,8 +253,10 @@ local function buildCard(parent: Frame, index: number): Card
 		name = "Name",
 		text = "",
 		textSize = Theme.TextSize.Label,
-		position = UDim2.fromScale(0.05, 0.17),
-		size = UDim2.fromScale(0.9, 0.14),
+		-- Sized in lines at the 14 px floor on an SE phone's four-card row (a card about 155 px tall): the name two lines (0.19),
+		-- the description three (0.28), the price one (0.11), all above the Buy button's top at 0.74 (Studio, 2026-12-20).
+		position = UDim2.fromScale(0.04, 0.155),
+		size = UDim2.fromScale(0.92, 0.19),
 		zIndex = Builder.blockTop(frame),
 	})
 	local description = Builder.label({
@@ -258,8 +264,8 @@ local function buildCard(parent: Frame, index: number): Card
 		name = "Description",
 		text = "",
 		textSize = Theme.TextSize.Body,
-		position = UDim2.fromScale(0.05, 0.32),
-		size = UDim2.fromScale(0.9, 0.26),
+		position = UDim2.fromScale(0.04, 0.345),
+		size = UDim2.fromScale(0.92, 0.28),
 		zIndex = Builder.blockTop(frame),
 	})
 	local price = Builder.label({
@@ -268,8 +274,8 @@ local function buildCard(parent: Frame, index: number): Card
 		text = "",
 		textSize = Theme.TextSize.Label,
 		color = Theme.Colors.Featured,
-		position = UDim2.fromScale(0.05, 0.6),
-		size = UDim2.fromScale(0.9, 0.12),
+		position = UDim2.fromScale(0.05, 0.625),
+		size = UDim2.fromScale(0.9, 0.11),
 		zIndex = Builder.blockTop(frame),
 	})
 

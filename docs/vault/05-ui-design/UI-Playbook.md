@@ -756,3 +756,11 @@ A panel that opens over an open screen (the detail view over the Index or the ga
 - **Keep descenders inside the ink.** A reward line standing on a card's bottom edge cut the g of "Egg" ("Ega"); text lines end a little above the card's foot.
 - **A banner under an open panel takes the strip below the panel's foot** (`Panels.Shell` Top + Height) when it holds 30 px, instead of covering the panel's bottom.
 - **Quests Daily at SE:** `QuestLists.MinCardPx` 98 to 88, `MinHeadPx` 24 to 22, and a 3 px gap more between the tab strip and the "What's on" heading.
+
+## Phone and tablet pass, 2026-12-20 (Studio device simulator, iPhone 7 = SE size and iPad 10th gen, landscape) [[Fake-Player-QA]]
+
+- **Lift a header band and its contents together.** The Shop raised only its band's ZIndex; the band is a fitted plate, so it redrew its cells at the new layer on the iPad's resize and covered the title, icon and Scrap pill. A screen that moves a built group up or down the layers shifts every descendant by the same step (ShopScreen does now).
+- **Size text boxes in lines at the 14 px floor on the smallest card.** The Peddler's four-card row on an SE is 80 by 155 px a card: the name box needs two 14 px lines (0.19 of the card), the description three (0.28), the price one (0.11). A box one line short drops the line silently ("Steady Hands" showed "Steady").
+- **Shorten the words before shrinking the box.** "10m 0s" reads "10m" (whole minutes drop the seconds), and the intro chip says "Welcome!", which fits the 72 px chip; "Welcome offer" never could at the floor.
+- **An aspect-fitted square needs a box wider than the square.** A swatch sized `(0, h)` with a UIAspectRatioConstraint in the default FitWithinMaxSize mode fits a square into a zero-width box: 0 by 0, invisible. Give it room (`(0.5, h)` on a wide card) and let the constraint fit.
+- **A Menu row that unlocks during play must hear the unlock.** The Wardrobe row followed only the join and its own buys, so finishing the ship showed nothing until a rejoin; services whose state follows the ship listen on `ShipCelebration.OnShipProgress`.

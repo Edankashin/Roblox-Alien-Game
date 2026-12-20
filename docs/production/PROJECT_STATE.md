@@ -1,5 +1,11 @@
 # Project state
 
+## Round 6, 2026-12-20 (R-ASK-015)
+- Built and in CI: purchase fulfilment policy, cross-server reward inbox, World 3 systems (rules, vents, zip lines, respawn, Jet Boost), Ship Wardrobe (schema v23, 36 Scrap-only items), sidefill for 22 aliens.
+- Studio-verified today at SE and iPad sizes: Shop, Gifts, Peddler, Wardrobe (unlock, buy, equip, tint). Fixed: blank iPad Shop header, Peddler card text cut at SE, Wardrobe row not appearing until rejoin, Wardrobe swatches invisible.
+- Open: World 3 roster (owner answer needed: options 1, 2 or 3), blind rescore of the 22 sidefilled aliens, Wardrobe visuals for Decal, Pose and WindowLight, mastery stars, World 3 music and publish entry, the section H report.
+- Owner-only: publishing, model uploads, live products, real-phone checks.
+
 ## Now (2026-12-16; Decisions B83)
 1. The six features are on in `data/Flags` (Index, detail view, gallery, ship celebration, cube models, animation states). The owner publishes.
 2. Flat aliens: seven deepened, checked and uploaded again (`tools/voxel/hand/deepen.json`, `roundcheck.py`).

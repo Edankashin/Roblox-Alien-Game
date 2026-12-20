@@ -557,6 +557,40 @@ local Icons: { [string]: { Pixel } } = {
 		{ 12, 13, 1, 1, "BFC3D6" },
 		{ 3, 14, 10, 1, "BFC3D6" },
 	},
+	-- a gold hull flying a red pennant on a white pole
+	Wardrobe = {
+		{ 2, 1, 8, 1, "Outline" },
+		{ 2, 2, 1, 8, "Outline" },
+		{ 10, 2, 2, 1, "Outline" },
+		{ 12, 3, 1, 1, "Outline" },
+		{ 11, 4, 1, 1, "Outline" },
+		{ 9, 5, 2, 1, "Outline" },
+		{ 4, 6, 5, 1, "Outline" },
+		{ 4, 7, 1, 3, "Outline" },
+		{ 1, 10, 3, 1, "Outline" },
+		{ 5, 10, 10, 1, "Outline" },
+		{ 1, 11, 1, 1, "Outline" },
+		{ 14, 11, 1, 1, "Outline" },
+		{ 2, 12, 1, 1, "Outline" },
+		{ 13, 12, 1, 1, "Outline" },
+		{ 3, 13, 1, 1, "Outline" },
+		{ 12, 13, 1, 1, "Outline" },
+		{ 4, 14, 8, 1, "Outline" },
+		{ 3, 2, 1, 4, "FF9A9A" },
+		{ 4, 2, 6, 1, "E5383B" },
+		{ 4, 3, 8, 1, "E5383B" },
+		{ 4, 4, 6, 1, "E5383B" },
+		{ 10, 4, 1, 1, "9E1F22" },
+		{ 4, 5, 4, 1, "E5383B" },
+		{ 8, 5, 1, 1, "9E1F22" },
+		{ 3, 6, 1, 4, "White" },
+		{ 4, 10, 1, 1, "White" },
+		{ 2, 11, 11, 1, "Featured" },
+		{ 13, 11, 1, 1, "D99A00" },
+		{ 3, 12, 9, 1, "Featured" },
+		{ 12, 12, 1, 1, "D99A00" },
+		{ 4, 13, 8, 1, "D99A00" },
+	},
 	-- two friends, a green one and a gold one, heads and shoulders
 	Friends = {
 		{ 2, 2, 3, 1, "Outline" },
@@ -939,6 +973,7 @@ local Grids: { [string]: number } = {
 	Mail = 16,
 	Menu = 16,
 	Friends = 16,
+	Wardrobe = 16,
 }
 PixelIcons.Grids = Grids
 PixelIcons.DefaultGrid = 8 -- Theme.Block.PixelGrid (tests/PixelIcons.spec.luau keeps the two equal)
