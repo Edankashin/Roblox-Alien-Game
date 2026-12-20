@@ -106,6 +106,8 @@ local passListeners: { (Player, string) -> () } = {} -- Economy's storage push: 
 local luckLoopRunning = false
 local receiptsInFlight: { [string]: boolean } = {} -- PurchaseIds whose ProcessReceipt is still running (a grant or the save yields)
 local receiptBusy: { [number]: boolean } = {} -- UserIds with a receipt being granted: one at a time per player (a `once` product checked twice would grant twice)
+local devItems: { [number]: ShopData.ShopItem } = {} -- Studio receipt simulator only: fake negative product ids -> item (DevReceipt)
+local devFault: { [number]: { kind: string, reason: string } } = {} -- Studio only: a grant kind that refuses, by UserId
 local RECEIPT_WAIT_SECONDS = 15 -- how long a second receipt for the same player waits its turn before asking Roblox to retry
 
 -- Helpers -----------------------------------------------------------------
@@ -231,6 +233,10 @@ end
 -- Runs one grant through its owner. The resolved grant is a copy, so a chosen species can be filled in.
 local function applyGrant(player: Player, grant: Grant): (boolean, string?)
 	local kind = grant.kind
+	local fault = devFault[player.UserId] -- never set outside Studio (DevSetFault refuses)
+	if fault and fault.kind == kind then
+		return false, fault.reason
+	end
 	if kind == "serverLuck" then
 		startServerLuck(player.DisplayName, grant.bonus or 0, grant.seconds or 0)
 		return true, nil
@@ -555,7 +561,7 @@ local function processReceipt(receipt: { [string]: any }): Enum.ProductPurchaseD
 	local busyUser = 0
 	local ok, decision = pcall(function(): Enum.ProductPurchaseDecision
 		local productId = tonumber(receipt.ProductId) or 0
-		local item = ITEMS_BY_PRODUCT[productId]
+		local item = ITEMS_BY_PRODUCT[productId] or devItems[productId]
 		local userId = tonumber(receipt.PlayerId) or 0
 		-- Two different receipts for one player take turns: each grant checks and records the purchase count, and a granter
 		-- can yield, so two at once could both pass a `once` check.
@@ -785,6 +791,53 @@ end
 -- pass for this session (owning applies its one-time grants once, like a real pass).
 function Monetization.DevGrant(player: Player, itemId: string): (boolean, string?)
 	return Monetization.GrantItem(player, itemId, "dev")
+end
+
+-- Receipt simulator (Studio only; Dev "/receipt"). Builds a fake receipt and runs it through the SAME processReceipt Roblox calls, so the
+-- decision, the make-good, the part marks, the pending entries and the save are the real ones. It never calls MarketplaceService
+-- (no prompt, no live product, no Robux): the product id is a fake negative number that only this module maps.
+local function studioOnly(): boolean
+	return RunService:IsStudio()
+end
+
+function Monetization.DevReceipt(player: Player, itemId: string, purchaseId: string): (string?, string?)
+	if not studioOnly() then
+		return nil, "StudioOnly"
+	end
+	local item = ITEMS_BY_ID[itemId]
+	if not item or item.kind ~= "product" then
+		return nil, "NotAProduct"
+	end
+	local fakeId = -1
+	for index, entry in ipairs(ShopData.Items) do
+		if entry.id == itemId then
+			fakeId = -index
+		end
+	end
+	devItems[fakeId] = item
+	local decision = processReceipt({ PurchaseId = purchaseId, PlayerId = player.UserId, ProductId = fakeId, CurrencySpent = 0 })
+	return decision.Name, nil
+end
+
+-- Makes every grant of `kind` refuse with `reason` for this player ("Full" = owed, "NoProfile" = the buyer left); nil kind clears.
+function Monetization.DevSetFault(player: Player, kind: string?, reason: string?): boolean
+	if not studioOnly() then
+		return false
+	end
+	if kind and reason then
+		devFault[player.UserId] = { kind = kind, reason = reason }
+	else
+		devFault[player.UserId] = nil
+	end
+	return true
+end
+
+-- What the next load does for this player: delivers every owed part. Returns how many were delivered.
+function Monetization.DevDeliverPending(player: Player): number
+	if not studioOnly() then
+		return 0
+	end
+	return deliverPending(player)
 end
 
 function Monetization.DevSetPass(player: Player, itemId: string, owned: boolean): (boolean, string?)

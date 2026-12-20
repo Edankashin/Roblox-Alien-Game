@@ -2,6 +2,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Data = require(Shared.data.Mastery)
 local Wardrobe = require(Shared.data.Wardrobe)
+local Luck = require(Shared.data.Luck)
 local Math = require(Shared.MasteryMath)
 local WardrobeMath = require(Shared.WardrobeMath)
 local F = require(script.Parent.Fixtures)
@@ -142,6 +143,43 @@ describe("MasteryMath", function()
 		local ok, why = WardrobeMath.CanBuy(byId, {}, F.tick, id, true)
 		expect(ok).toEqual(false)
 		expect(why).toEqual("SetOnly")
+	end)
+	it("a page whole at Star 1 gives the permanent page luck, a page short of it gives none, and an empty page gives none", function()
+		local state = Math.Empty()
+		local roster = Math.Roster(entries, WORLD)
+		local caught: { [string]: boolean } = {}
+		expect(Math.PageLuck(Math.SetState(state, caught, roster, starBands))).toEqual(F.zero)
+		caught.A = true
+		expect(Math.PageLuck(Math.SetState(state, caught, roster, starBands))).toEqual(F.zero)
+		caught.B = true
+		expect(Math.PageLuck(Math.SetState(state, caught, roster, starBands))).toEqual(Luck.Sources.CodexPagePermanent)
+		expect(Math.PageLuck(Math.SetState(state, caught, {}, starBands))).toEqual(F.zero)
+		-- Star 2 and 3 being missing changes nothing: the luck is the Star 1 page's
+		expect(Math.PageLuck(Math.SetState(state, { Other = true }, Math.Roster(entries, F.two), starBands))).toEqual(Luck.Sources.CodexPagePermanent)
+	end)
+	it("an egg or gift in a labelled band counts like a catch, and Normal or Small do not", function()
+		expect(Math.CountsBand(BAND, starBands)).toEqual(true)
+		expect(Math.CountsBand("Normal", starBands)).toEqual(false)
+		expect(Math.CountsBand("Small", starBands)).toEqual(false)
+		expect(Math.CountsBand("NoSuchBand", starBands)).toEqual(false)
+		local state = Math.Empty()
+		expect(Math.RecordBand(state, "A", BAND, starBands)).toEqual(Math.CountsBand(BAND, starBands))
+	end)
+	it("packs card lines by rank, in reading order, and never drops the overlay line for the Set", function()
+		local lines: { Math.RankedLine } = {
+			{ text = "event", rank = F.two + F.two },
+			{ text = "jobs", rank = F.two + F.one },
+			{ text = "caught", rank = F.one },
+			{ text = "overlay", rank = F.two },
+		}
+		local room = F.two
+		local kept = Math.PackLines(lines, room)
+		expect(#kept).toEqual(room)
+		expect(kept[F.one]).toEqual("caught") -- reading order: caught came before the overlay line in the list
+		expect(kept[F.two]).toEqual("overlay")
+		expect(#Math.PackLines(lines, F.two + F.one)).toEqual(F.two + F.one)
+		expect(Math.PackLines(lines, F.zero)[F.one]).toEqual(nil)
+		expect(#Math.PackLines(lines, F.two * F.two * F.two)).toEqual(#lines)
 	end)
 	it("cleans a saved block to string keys with true", function()
 		local out = Math.Clean({ bands = { A = { Tiny = true, Big = F.one } }, elder = { A = true, B = false }, setsClaimed = { ["1:2"] = true } })

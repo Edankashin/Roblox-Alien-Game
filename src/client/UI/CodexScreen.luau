@@ -246,29 +246,28 @@ end
 -- Featured card -----------------------------------------------------------------------------------------
 
 -- The card's facts for a caught species: the event it belongs to while its season runs, the jobs, the copies caught with the best
--- overlay, and the overlay's line when it has one; at most three (the card has room for three), the earlier ones first.
-local function caughtFacts(def: Types.SpeciesDef, count: number, best: string, tierWord: string): { string }
-	local facts: { string } = {}
+-- overlay, and the overlay's line when it has one. The card has three fact lines and the page's Set line takes one of them (`room` is what is
+-- left, 3 or 2), so when they do not all fit MasteryMath.PackLines keeps by rank: caught and best overlay, then the overlay's own line, then
+-- the jobs, then the event; the lines stay in reading order. The Set line never replaces the overlay's line.
+local function caughtFacts(def: Types.SpeciesDef, count: number, best: string, tierWord: string, room: number): { string }
+	local lines: { MasteryMath.RankedLine } = {}
 	local now, override = State.Now(), State.GetSeasonOverride()
 	local eventSeason = SeasonMath.Current(now, override)
 	if eventSeason and limitedState(def.id, now, State.GetWeeklyOffset(), override) == "event" then
-		table.insert(facts, Strings.CODEX_TIER_EVENT:format(tierWord, Builder.text("SEASON_" .. eventSeason.season.id)))
+		table.insert(lines, { text = Strings.CODEX_TIER_EVENT:format(tierWord, Builder.text("SEASON_" .. eventSeason.season.id)), rank = 4 })
 	end
-	table.insert(facts, jobsText(def))
+	table.insert(lines, { text = jobsText(def), rank = 3 })
 	if best == "None" then
-		table.insert(facts, Strings.CODEX_CAUGHT:format(count))
+		table.insert(lines, { text = Strings.CODEX_CAUGHT:format(count), rank = 1 })
 	else
-		table.insert(facts, Strings.FEATURED_CAUGHT_BEST:format(count, Builder.text("OVERLAY_" .. best)))
+		table.insert(lines, { text = Strings.FEATURED_CAUGHT_BEST:format(count, Builder.text("OVERLAY_" .. best)), rank = 1 })
 		-- an overlay with a `desc` row says what it is ("Caught during launch week.")
 		local overlayRow = Overlays.Overlays[best]
 		if overlayRow and overlayRow.desc then
-			table.insert(facts, Builder.text(overlayRow.desc))
+			table.insert(lines, { text = Builder.text(overlayRow.desc), rank = 2 })
 		end
 	end
-	while #facts > 3 do
-		table.remove(facts)
-	end
-	return facts
+	return MasteryMath.PackLines(lines, room)
 end
 
 -- The hint an uncaught species wears in place of its flavour line: an uncaught Alien of the Week says how long it stays; an uncaught
@@ -319,7 +318,7 @@ local function detailInfo(id: string): AlienDetail.Info?
 		tier = tierId,
 		tierWord = tierWord,
 		flavour = Builder.text(FeaturedMath.FlavourKey(def.id, tierId, has)),
-		facts = caughtFacts(def, entry.count, entry.bestOverlay, tierWord),
+		facts = caughtFacts(def, entry.count, entry.bestOverlay, tierWord, 3),
 	}
 end
 
@@ -403,14 +402,10 @@ local function fillFeatured(profile: Types.Profile)
 	}
 	if caught then
 		content.flavour = Builder.text(FeaturedMath.FlavourKey(def.id, tierId, has))
-		content.facts = caughtFacts(def, count, if entry then entry.bestOverlay else "None", tierWord)
 		local line = setLine(profile, def.world)
+		content.facts = caughtFacts(def, count, if entry then entry.bestOverlay else "None", tierWord, if line then 2 else 3)
 		if line then
-			-- the three fact lines are all there is room for: the Set line takes the last, over a rare overlay description
-			while #content.facts >= 3 do
-				table.remove(content.facts)
-			end
-			table.insert(content.facts, line)
+			table.insert(content.facts, line) -- the third line: the page's Set, beside (not instead of) the overlay's own line
 		end
 		local buttons = FeaturedMath.Button({ screen = "Codex", caught = true })
 		local main = buttons.main

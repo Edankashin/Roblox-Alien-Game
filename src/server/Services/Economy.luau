@@ -851,6 +851,7 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 	end)
 	Quests.OnCatch(player, species, tier, WorldClock.GetConditions())
 	Tutorial.OnCatch(player, species)
+	Mastery.OnCatch(player, species, sizeId) -- the size band for Star 2 (a hatched or gifted Big counts like a caught one), and any Set it completes
 	-- Analytics: the catch, its Scrap split into the catch pay and the codex payout, and the first catch ever.
 	local codexScrap = if isNew then tierDef.codexScrap else 0
 	-- Three fields is Roblox's limit per event; friends (the co-play split) took the place of tier, which is the species' tier.

@@ -231,6 +231,13 @@ local function applyVisual(record: ModuleRecord, visual: ModuleVisual)
 		part.Transparency = 0
 		part.CanCollide = true
 		part.CanQuery = true
+		-- a new module can be the ship's new body: redraw the Wardrobe once the snap has settled at its rest size
+		task.delay(Theme.Tween.Open, function()
+			local slab = shipBase
+			if slab and slab.Parent and liftRest == nil then
+				WardrobeFx.ApplyShip(slab)
+			end
+		end)
 		if previous ~= nil then
 			for _, listener in ipairs(snapListeners) do
 				task.spawn(listener, record.id, part) -- before the pop sets its scale, so the listener sees the rest size
@@ -888,14 +895,14 @@ function CampRenderer.ResetShip()
 	WardrobeFx.StopLaunch(shipBase)
 	local rest = liftRest
 	liftRest = nil
-	if not rest then
-		return
-	end
-	for part, cframe in pairs(rest) do
-		if part.Parent then
-			part.CFrame = cframe
+	if rest then
+		for part, cframe in pairs(rest) do
+			if part.Parent then
+				part.CFrame = cframe
+			end
 		end
 	end
+	WardrobeFx.ResumePose(shipBase) -- the equipped Pose starts again from the rest frames
 end
 
 -- Distance from the local character to the ship, or math.huge without a character.
@@ -929,6 +936,14 @@ end
 
 -- A Wardrobe change (a buy, an equip, the first seed) redraws the paint and flag while the ship is landed; a lifted ship keeps what it
 -- left with, and ResetShip's rest frames never include a part that did not exist at the lift.
+WardrobeFx.SetShipParts(function()
+	local out: { BasePart } = {}
+	for _, record in ipairs(modules) do
+		table.insert(out, record.part)
+	end
+	return out
+end)
+
 WardrobeFx.OnChanged(function()
 	if shipBase and shipBase.Parent and liftRest == nil then
 		WardrobeFx.ApplyShip(shipBase)

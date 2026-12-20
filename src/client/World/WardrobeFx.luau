@@ -2,12 +2,17 @@
 -- StarterPlayerScripts.Client.World.WardrobeFx: the client's mirror of the Ship Wardrobe (data/Wardrobe) and what it draws on the camp
 -- ship. The server owns the state (Services/Wardrobe: GetWardrobe seeds it, WardrobeChanged pushes the whole thing); nothing here
 -- decides anything. CampRenderer calls ApplyShip after it builds the ship and when the state changes, StartLaunch when the lift
--- begins and StopLaunch when the ship is put back. Drawn today: hull Paint (the hull parts' colours lean toward the paint; the
--- original colours are kept in an attribute), the Flag (a pole and a pennant on the hull's top), the Trail (a Trail behind the
--- lifting ship) and the Fanfare (a coloured burst at lift-off). Every part is anchored, uncollidable and unqueryable, and a child
--- of the landing slab, so the lift carries it. Decal, Pose and WindowLight are owned and equipped but not drawn yet.
+-- begins and StopLaunch when the ship is put back. CampRenderer also hands over its built module parts (SetShipParts): the ship's body is the
+-- biggest built module, not the landing slab, whose mesh is a flat pad. All seven slots draw: hull Paint (the slab's and the body's colours lean
+-- toward the paint; the original colours are kept in an attribute), the Decal (a pixel emblem of small parts on both long sides of the body,
+-- from data/Wardrobe EmblemPatterns), the Flag (a pole and a pennant on the ship's top), the WindowLight (neon panes and a point light on both
+-- sides of the body, and any ship part named "window" tinted), the Pose (the whole ship, slab, modules and drawn parts, sways, bobs, hovers or
+-- leans at camp from data/Wardrobe PoseMotion; it stops while the ship lifts and resumes when it is put back), the Trail (a Trail behind the
+-- lifting ship) and the Fanfare (a coloured burst at lift-off). Every part is anchored, uncollidable and unqueryable, and a child of the
+-- landing slab, so the lift carries it. With no body built yet the emblem and windows fall back to the slab's +Z side.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
@@ -20,13 +25,26 @@ export type Snapshot = { unlocked: boolean, scrap: number, owned: { [string]: bo
 
 local FLAG_NAME = "WardrobeFlag"
 local TRAIL_NAME = "WardrobeTrail"
+local EMBLEM_NAME = "WardrobeEmblem"
+local WINDOW_NAME = "WardrobeWindows"
 local BASE_ATTRIBUTE = "WardrobeBaseColor"
+local WINDOW_COLOR_ATTRIBUTE = "WardrobeWindowColor"
+local WINDOW_MATERIAL_ATTRIBUTE = "WardrobeWindowMaterial"
 local RETRY_SECONDS = 2
 local MAX_TRIES = 10
 
 local snapshot: Snapshot = { unlocked = false, scrap = 0, owned = {}, equipped = {} }
 local listeners: { (Snapshot) -> () } = {}
 local started = false
+local launching = false -- the ship is lifting: nothing is measured or posed until ResumePose
+local poseConnection: RBXScriptConnection? = nil
+local poseBase: { [BasePart]: CFrame } = {} -- each posed part's rest CFrame, so the pose is always offset from it
+local shipPartsSource: (() -> { BasePart })? = nil -- CampRenderer's built module parts (SetShipParts)
+
+-- CampRenderer registers a getter for the ship's built module parts (they are siblings of the slab, not its children).
+function WardrobeFx.SetShipParts(getter: () -> { BasePart })
+	shipPartsSource = getter
+end
 
 function WardrobeFx.Get(): Snapshot
 	return snapshot
@@ -78,19 +96,70 @@ local function colorOf(hex: string?, fallback: Color3): Color3
 	return if hex then Theme.Hex(hex) else fallback
 end
 
+-- Whether a part is one the Wardrobe drew (flag, emblem, windows, trail), never the hull itself.
+function WardrobeFx.IsOwnPart(part: Instance): boolean
+	for _, name in ipairs({ FLAG_NAME, EMBLEM_NAME, WINDOW_NAME, TRAIL_NAME }) do
+		if part:FindFirstAncestor(name) then
+			return true
+		end
+	end
+	return false
+end
+
 local function hullParts(slab: BasePart): { BasePart }
 	local out: { BasePart } = {}
 	for _, descendant in ipairs(slab:GetDescendants()) do
-		if descendant:IsA("BasePart") and not descendant:FindFirstAncestor(FLAG_NAME) and not descendant:FindFirstAncestor(TRAIL_NAME) then
+		if descendant:IsA("BasePart") and not WardrobeFx.IsOwnPart(descendant) then
 			table.insert(out, descendant)
 		end
 	end
 	return out
 end
 
+-- The ship's built modules that stand (ghost modules and parts gone from the world are left out).
+local function moduleParts(): { BasePart }
+	local out: { BasePart } = {}
+	local getter = shipPartsSource
+	if getter then
+		for _, part in ipairs(getter()) do
+			if part.Parent and part.Transparency < Data.ModuleBuiltBelow then
+				table.insert(out, part)
+			end
+		end
+	end
+	return out
+end
+
+-- The ship's body: the biggest built module by volume, or nil before any is built.
+local function bodyPart(): BasePart?
+	local best: BasePart? = nil
+	local bestVolume = 0
+	for _, part in ipairs(moduleParts()) do
+		local volume = part.Size.X * part.Size.Y * part.Size.Z
+		if volume > bestVolume then
+			best, bestVolume = part, volume
+		end
+	end
+	return best
+end
+
+-- Every part the paint and flag measure: the slab's hull and the built modules.
+local function shipParts(slab: BasePart): { BasePart }
+	local out = hullParts(slab)
+	for _, part in ipairs(moduleParts()) do
+		table.insert(out, part)
+	end
+	return out
+end
+
 local function applyPaint(slab: BasePart)
 	local item = itemFor("Paint")
-	for _, part in ipairs(hullParts(slab)) do
+	local painted = hullParts(slab)
+	local body = bodyPart()
+	if body then
+		table.insert(painted, body)
+	end
+	for _, part in ipairs(painted) do
 		local stored = part:GetAttribute(BASE_ATTRIBUTE)
 		if typeof(stored) ~= "Color3" then
 			stored = part.Color
@@ -121,7 +190,7 @@ end
 -- The highest point of the hull's parts (the slab's own top when it has none).
 local function hullTop(slab: BasePart): Vector3
 	local top = slab.Position + Vector3.new(0, slab.Size.Y / 2, 0)
-	for _, part in ipairs(hullParts(slab)) do
+	for _, part in ipairs(shipParts(slab)) do
 		local y = part.Position.Y + part.Size.Y / 2
 		if y > top.Y then
 			top = Vector3.new(slab.Position.X, y, slab.Position.Z)
@@ -155,13 +224,213 @@ local function applyFlag(slab: BasePart)
 	model.Parent = slab
 end
 
--- Draws the equipped Paint and Flag on the landing slab. Call after the ship is built and after any change while it is landed.
-function WardrobeFx.ApplyShip(slab: BasePart?)
-	if not slab or not slab.Parent then
+-- The hull's box in world space: its parts' extents, or Data.HullFallback standing on the slab when it has none yet. Returns the centre of its
+-- camp-facing (+Z) side at the base height, and its height.
+local function hullFace(slab: BasePart): (Vector3, number)
+	local minY, maxY, maxZ, sumX, n = math.huge, -math.huge, -math.huge, 0, 0
+	for _, part in ipairs(hullParts(slab)) do
+		local half = part.Size / 2
+		minY = math.min(minY, part.Position.Y - half.Y)
+		maxY = math.max(maxY, part.Position.Y + half.Y)
+		maxZ = math.max(maxZ, part.Position.Z + half.Z)
+		sumX += part.Position.X
+		n += 1
+	end
+	if n == 0 then
+		local fallback = Data.HullFallback
+		local bottom = slab.Position.Y + slab.Size.Y / 2
+		return Vector3.new(slab.Position.X, bottom, slab.Position.Z + fallback.z / 2), fallback.y
+	end
+	return Vector3.new(sumX / n, minY, maxZ), maxY - minY
+end
+
+local function clearFolder(slab: BasePart, name: string)
+	local old = slab:FindFirstChild(name)
+	while old do
+		old:Destroy()
+		old = slab:FindFirstChild(name)
+	end
+end
+
+-- The places a side drawing goes: on each long (X) side of the body, along its length at `along` (a share of its depth from the centre) and
+-- `heightShare` of its height up, each with the outward normal and the direction a column steps (so the picture reads the right way round
+-- from both sides). Before a body is built: the slab's +Z side as one place.
+type Side = { centre: Vector3, normal: Vector3, across: Vector3, height: number }
+local function sidePlaces(slab: BasePart, along: number, heightShare: number, gap: number): { Side }
+	local body = bodyPart()
+	if body then
+		local half = body.Size / 2
+		local y = body.Position.Y - half.Y + body.Size.Y * heightShare
+		local z = body.Position.Z + body.Size.Z * along
+		local out: { Side } = {}
+		for _, sign in ipairs({ 1, -1 }) do
+			table.insert(out, {
+				centre = Vector3.new(body.Position.X + sign * (half.X + gap), y, z),
+				normal = Vector3.new(sign, 0, 0),
+				across = Vector3.new(0, 0, -sign),
+				height = body.Size.Y,
+			})
+		end
+		return out
+	end
+	local face, height = hullFace(slab)
+	return { { centre = face + Vector3.new(0, height * heightShare, gap), normal = Vector3.new(0, 0, 1), across = Vector3.new(1, 0, 0), height = height } }
+end
+
+-- A flat plate of `w` by `h` studs, `depth` thick, facing `normal`, its width along `across`.
+local function plateSize(normal: Vector3, w: number, h: number, depth: number): Vector3
+	return if math.abs(normal.X) > 0.5 then Vector3.new(depth, h, w) else Vector3.new(w, h, depth)
+end
+
+local function applyDecal(slab: BasePart)
+	clearFolder(slab, EMBLEM_NAME)
+	local item = itemFor("Decal")
+	local rows = if item and item.style then Data.EmblemPatterns[item.style] else nil
+	if not item or not rows then
 		return
 	end
+	local first = colorOf(item.color, Theme.Colors.White)
+	local second = colorOf(item.color2, first)
+	local model = Instance.new("Model")
+	model.Name = EMBLEM_NAME
+	local width = #rows[1]
+	for _, side in ipairs(sidePlaces(slab, Data.EmblemAlong, Data.EmblemHeightShare, Data.EmblemGap + Data.EmblemDepth / 2)) do
+		local cell = math.min(Data.EmblemCell, side.height * Data.EmblemFill / #rows)
+		for r, row in ipairs(rows) do
+			for c = 1, #row do
+				local mark = row:sub(c, c)
+				if mark ~= "." then
+					local offset = side.across * ((c - (width + 1) / 2) * cell) + Vector3.new(0, ((#rows + 1) / 2 - r) * cell, 0)
+					newPart("Pixel", plateSize(side.normal, cell, cell, Data.EmblemDepth), CFrame.new(side.centre + offset), if mark == "o" then second else first, model)
+				end
+			end
+		end
+	end
+	model.Parent = slab
+end
+
+local function restoreWindowTint(slab: BasePart)
+	for _, descendant in ipairs(slab:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			local color, material = descendant:GetAttribute(WINDOW_COLOR_ATTRIBUTE), descendant:GetAttribute(WINDOW_MATERIAL_ATTRIBUTE)
+			if typeof(color) == "Color3" then
+				descendant.Color = color
+				descendant:SetAttribute(WINDOW_COLOR_ATTRIBUTE, nil)
+			end
+			if typeof(material) == "EnumItem" then
+				descendant.Material = material :: Enum.Material
+				descendant:SetAttribute(WINDOW_MATERIAL_ATTRIBUTE, nil)
+			end
+		end
+	end
+end
+
+local function applyWindows(slab: BasePart)
+	clearFolder(slab, WINDOW_NAME)
+	restoreWindowTint(slab)
+	local item = itemFor("WindowLight")
+	if not item then
+		return
+	end
+	local glow = colorOf(item.color, Theme.Colors.White)
+	for _, part in ipairs(shipParts(slab)) do
+		if part.Name:lower():find(Data.WindowNameMatch, 1, true) then
+			part:SetAttribute(WINDOW_COLOR_ATTRIBUTE, part.Color)
+			part:SetAttribute(WINDOW_MATERIAL_ATTRIBUTE, part.Material)
+			part.Color = glow
+			part.Material = Enum.Material.Neon
+		end
+	end
+	local model = Instance.new("Model")
+	model.Name = WINDOW_NAME
+	local count = Data.WindowCount
+	local lamp: Part? = nil
+	for _, side in ipairs(sidePlaces(slab, Data.WindowAlong, Data.WindowHeightShare, Data.WindowGap + Data.WindowSize.z / 2)) do
+		for index = 1, count do
+			local at = side.centre + side.across * ((index - (count + 1) / 2) * Data.WindowSpacing)
+			local pane = newPart("Pane", plateSize(side.normal, Data.WindowSize.x, Data.WindowSize.y, Data.WindowSize.z), CFrame.new(at), glow, model)
+			pane.Material = Enum.Material.Neon
+			lamp = lamp or pane
+		end
+	end
+	if lamp then
+		local light = Instance.new("PointLight")
+		light.Color = glow
+		light.Range = Data.WindowLightRange
+		light.Brightness = Data.WindowLightBrightness
+		light.Parent = lamp
+	end
+	model.Parent = slab
+end
+
+-- Pose ---------------------------------------------------------------------------------------------------
+
+local function stopPose()
+	local connection = poseConnection
+	if connection then
+		connection:Disconnect()
+		poseConnection = nil
+	end
+	for part, base in pairs(poseBase) do
+		if part.Parent then
+			part.CFrame = base
+		end
+	end
+	poseBase = {}
+end
+
+local function startPose(slab: BasePart)
+	stopPose()
+	local item = itemFor("Pose")
+	local motion = if item and item.style then Data.PoseMotion[item.style] else nil
+	if not motion then
+		return
+	end
+	-- the whole ship moves as one: the slab's hull and drawn parts and every built module (the slab itself stays, it is the landing pad)
+	for _, descendant in ipairs(slab:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			poseBase[descendant] = descendant.CFrame
+		end
+	end
+	for _, part in ipairs(moduleParts()) do
+		poseBase[part] = part.CFrame
+	end
+	local pivot = Vector3.new(slab.Position.X, slab.Position.Y + slab.Size.Y / 2, slab.Position.Z)
+	local started = os.clock()
+	local function place()
+		local t = os.clock() - started
+		local roll = math.rad(motion.tiltZ + motion.sway * math.sin(t * math.pi * 2 * motion.swayHz))
+		local lift = motion.hover + motion.bob * math.sin(t * math.pi * 2 * motion.bobHz)
+		local move = CFrame.new(0, lift, 0) * CFrame.new(pivot) * CFrame.Angles(math.rad(motion.tiltX), 0, roll) * CFrame.new(-pivot)
+		for part, base in pairs(poseBase) do
+			if part.Parent then
+				part.CFrame = move * base
+			end
+		end
+	end
+	place()
+	if motion.swayHz > 0 or motion.bobHz > 0 then
+		poseConnection = RunService.Heartbeat:Connect(function()
+			if not slab.Parent then
+				stopPose()
+				return
+			end
+			place()
+		end)
+	end
+end
+
+-- Draws the equipped Paint, Decal, Flag, WindowLight and Pose on the landing slab. Call after the ship is built and after any change while it is landed.
+function WardrobeFx.ApplyShip(slab: BasePart?)
+	if not slab or not slab.Parent or launching then
+		return
+	end
+	stopPose() -- the parts are measured and drawn from their rest CFrames, then posed again
 	applyPaint(slab)
+	applyDecal(slab)
 	applyFlag(slab)
+	applyWindows(slab)
+	startPose(slab)
 end
 
 -- The lift begins: the equipped Trail follows the slab and the equipped Fanfare bursts from it.
@@ -170,6 +439,8 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 		return
 	end
 	WardrobeFx.StopLaunch(slab)
+	launching = true
+	stopPose() -- the hull rests at its base CFrames before the lift records them
 	local trailItem = itemFor("Trail")
 	local fanfareItem = itemFor("Fanfare")
 	if not trailItem and not fanfareItem then
@@ -230,6 +501,14 @@ function WardrobeFx.StopLaunch(slab: BasePart?)
 			found:Destroy()
 			found = slab:FindFirstChild(name)
 		end
+	end
+end
+
+-- The ship is back on its rest frames (CampRenderer.ResetShip calls this after it restores them): the equipped Pose starts again.
+function WardrobeFx.ResumePose(slab: BasePart?)
+	launching = false
+	if slab and slab.Parent then
+		startPose(slab)
 	end
 end
 

@@ -43,6 +43,8 @@ local Monetization = require(script.Parent.Monetization)
 local Friends = require(script.Parent.Friends)
 local Companions = require(script.Parent.Companions)
 local Afk = require(script.Parent.Afk)
+local Mastery = require(script.Parent.Mastery)
+local Place = require(Shared.Place)
 
 local Buffs = {}
 
@@ -164,6 +166,7 @@ function Buffs.Luck(player: Player): number
 	luck += Monetization.ServerLuckBonus()
 	luck += Friends.Boost(player)
 	luck += Companions.Perk(player, "luck")
+	luck += Mastery.PageLuck(player, Place.WorldId()) -- this world's Codex page whole at Star 1 (data/Luck CodexPagePermanent)
 	return math.min(luck, Config.LuckCap)
 end
 
@@ -303,6 +306,12 @@ function Buffs.Init()
 	-- (registered here rather than required from Events; see the header).
 	Events.OnShowerChanged(function()
 		Buffs.PushLuckAll()
+	end)
+	-- A Codex page that turns whole at Star 1 adds its permanent luck (Mastery never requires Buffs, so it calls back).
+	Mastery.OnChanged(function(player: Player)
+		if PlayerData.Get(player) then
+			pushLuck(player)
+		end
 	end)
 	-- A bought Server Luck is part of every player's luck the same way.
 	Monetization.OnServerLuckChanged(function()

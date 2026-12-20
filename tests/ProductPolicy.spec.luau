@@ -106,9 +106,9 @@ describe("ProductPolicy.PromptRefusal", function()
 end)
 
 describe("Shop data policy", function()
-	it("every once product has a make-good row, and a make-good never sells or grants Scrap", function()
+	it("every SELLABLE once product has a make-good row, and a make-good never sells or grants Scrap", function()
 		for _, item in ipairs(Shop.Items) do
-			if item.once then
+			if item.once and (item.productId or 0) ~= 0 then
 				local rows = Shop.DuplicateGrants[item.id]
 				expect(rows ~= nil and #rows > 0).toEqual(true)
 				for _, grant in ipairs(rows or {}) do
@@ -117,6 +117,28 @@ describe("Shop data policy", function()
 				end
 			end
 		end
+	end)
+	it("RadarMk1Unlock stays a once (non-repeatable) product; with no make-good row a second receipt is finished with nothing granted", function()
+		local radar
+		for _, item in ipairs(Shop.Items) do
+			if item.id == "RadarMk1Unlock" then
+				radar = item
+			end
+		end
+		expect(radar ~= nil).toEqual(true)
+		expect(radar.once).toEqual(true)
+		expect(radar.kind).toEqual("product")
+		-- Not sellable yet: no live id and no rows, so a real receipt can never map to it. If a row is ever added, a make-good must come with it.
+		if (radar.productId or 0) ~= 0 or Shop.Grants.RadarMk1Unlock ~= nil then
+			expect(Shop.DuplicateGrants.RadarMk1Unlock ~= nil).toEqual(true)
+		end
+		-- The decision path: first receipt primary, any other a make-good (even with no row, GrantItem finishes it and warns), never repeatable.
+		local receipts: ReceiptMath.Receipts = {}
+		local purchases: { [string]: number } = {}
+		expect(ProductPolicy.ClaimMode(receipts, purchases, "RadarMk1Unlock", "A", radar.once == true, 1)).toEqual("Primary")
+		purchases.RadarMk1Unlock = 1
+		expect(ProductPolicy.ClaimMode(receipts, purchases, "RadarMk1Unlock", "B", radar.once == true, 2)).toEqual("MakeGood")
+		expect(ProductPolicy.PromptRefusal({ kind = "product", once = true, savedCount = 1, passOwnedLive = false, receiptBusy = false, live = true })).toEqual("AlreadyOwned")
 	end)
 	it("make-goods exist only for once products, and a pass never carries once", function()
 		for id in pairs(Shop.DuplicateGrants) do
@@ -143,6 +165,46 @@ describe("Shop data policy", function()
 				end
 			end
 		end
+	end)
+end)
+
+describe("ProductPolicy receipt simulator helpers", function()
+	it("parses /receipt item and scenario", function()
+		local item, scenario = ProductPolicy.ParseReceiptCommand("/receipt StarterPack")
+		expect(item).toEqual("StarterPack")
+		expect(scenario).toEqual("first")
+		item, scenario = ProductPolicy.ParseReceiptCommand("/receipt RadarMk1Unlock dup")
+		expect(item).toEqual("RadarMk1Unlock")
+		expect(scenario).toEqual("dup")
+		item, scenario = ProductPolicy.ParseReceiptCommand("/receipt X nonsense")
+		expect(item).toEqual("X")
+		expect(scenario).toEqual(nil)
+		item = ProductPolicy.ParseReceiptCommand("/receipt")
+		expect(item).toEqual(nil)
+	end)
+	it("injects the fault on the last real part: owed for partial, transient for leave", function()
+		local rows = Shop.Grants.StarterPack
+		local kind, reason = ProductPolicy.FaultFor(rows, "partial")
+		expect(kind).toEqual("cosmetic")
+		expect(reason).toEqual("Full")
+		expect(ProductPolicy.IsTransient(reason)).toEqual(false)
+		kind, reason = ProductPolicy.FaultFor(rows, "leave")
+		expect(ProductPolicy.IsTransient(reason)).toEqual(true)
+		expect(ProductPolicy.FaultFor(rows, "dup")).toEqual(nil)
+		expect(ProductPolicy.FaultFor({ { kind = "passFlag" } }, "partial")).toEqual(nil)
+	end)
+	it("diffs two snapshots and names purchase ids uniquely", function()
+		local lines = ProductPolicy.DiffKeys({ a = 1, b = 2 }, { a = 1, b = 3, c = 1 })
+		expect(#lines).toEqual(2)
+		expect(lines[1]).toEqual("b: 2 -> 3")
+		expect(lines[2]).toEqual("c: - -> 1")
+		expect(#ProductPolicy.DiffKeys({ a = 1 }, { a = 1 })).toEqual(0)
+		expect(ProductPolicy.SimPurchaseId(5, "X", 1) ~= ProductPolicy.SimPurchaseId(5, "X", 2)).toEqual(true)
+	end)
+	it("a retry of a finished receipt changes nothing in the marks (Finish then IsRecorded)", function()
+		local receipts: ReceiptMath.Receipts = {}
+		ReceiptMath.Finish(receipts, "sim:1:X:1", 2, 5, 100)
+		expect(ReceiptMath.IsRecorded(receipts, "sim:1:X:1")).toEqual(true)
 	end)
 end)
 

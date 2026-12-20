@@ -150,4 +150,63 @@ function ProductPolicy.PromptRefusal(facts: PromptFacts): string?
 	return nil
 end
 
+-- Studio receipt simulator helpers (Dev "/receipt <itemId> [dup|retry|partial|leave]"). Pure, so tests/ProductPolicy.spec checks them.
+export type Scenario = "first" | "dup" | "retry" | "partial" | "leave"
+local SCENARIOS: { [string]: boolean } = { first = true, dup = true, retry = true, partial = true, leave = true }
+
+-- "/receipt StarterPack dup" -> "StarterPack", "dup". No scenario word means "first". nil item when the text has none; nil scenario
+-- when the word is not one of the five (the caller prints the usage).
+function ProductPolicy.ParseReceiptCommand(text: string): (string?, Scenario?)
+	local item, word = string.match(text, "^/%S+%s+([%w_]+)%s*(%S*)")
+	if not item or not word then
+		return nil, nil
+	end
+	if word == "" then
+		return item, "first"
+	end
+	if SCENARIOS[word] then
+		return item, word :: Scenario
+	end
+	return item, nil
+end
+
+function ProductPolicy.SimPurchaseId(userId: number, itemId: string, serial: number): string
+	return ("sim:%d:%s:%d"):format(userId, itemId, serial)
+end
+
+-- The grant kind a fault is injected on, and the reason it refuses with: partial = a permanent refusal (the part is owed), leave =
+-- the buyer vanishing (NoProfile, transient). The LAST part, so earlier parts of a bundle are already marked done when it hits.
+function ProductPolicy.FaultFor(rows: { any }, scenario: string): (string?, string?)
+	if scenario ~= "partial" and scenario ~= "leave" then
+		return nil, nil
+	end
+	for index = #rows, 1, -1 do
+		local kind: string = rows[index].kind
+		if kind ~= "passFlag" then
+			return kind, if scenario == "partial" then "Full" else "NoProfile"
+		end
+	end
+	return nil, nil
+end
+
+-- The keys that differ between two snapshots, sorted, as "key: before -> after" lines ("-" = absent).
+function ProductPolicy.DiffKeys(before: { [string]: number }, after: { [string]: number }): { string }
+	local keys: { string } = {}
+	local seen: { [string]: boolean } = {}
+	for _, map in ipairs({ before, after }) do
+		for key in pairs(map) do
+			if not seen[key] and before[key] ~= after[key] then
+				seen[key] = true
+				table.insert(keys, key)
+			end
+		end
+	end
+	table.sort(keys)
+	local lines: { string } = {}
+	for _, key in ipairs(keys) do
+		table.insert(lines, ("%s: %s -> %s"):format(key, tostring(before[key] or "-"), tostring(after[key] or "-")))
+	end
+	return lines
+end
+
 return ProductPolicy

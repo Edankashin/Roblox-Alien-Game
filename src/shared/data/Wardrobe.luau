@@ -4,11 +4,15 @@
 -- timers, no rotation, no limited items. Every number is here: prices, the rate limit, the unlock rule. Names are strings (nameKey).
 -- Services/Wardrobe decides every buy and equip; Shared/WardrobeMath holds the pure rules; UI/WardrobeScreen shows them;
 -- World/WardrobeFx draws the paint, flag, trail and fanfare on the camp ship. Colours are hex strings (Color3.fromHex on the client).
--- Slots drawn today: Paint (hull tint), Flag (a pole and pennant on the hull), Trail (a Trail behind the lifting ship), Fanfare
--- (a coloured burst at lift-off). Decal, Pose and WindowLight are owned and equipped but not drawn yet (they need art).
+-- Slots drawn: Paint (hull tint), Decal (a pixel emblem built from small parts on the hull's camp-facing side, EmblemPatterns), Flag (a pole
+-- and pennant on the hull), Trail (a Trail behind the lifting ship), Fanfare (a coloured burst at lift-off), Pose (how the hull sits at
+-- camp: PoseMotion) and WindowLight (a glow row and a light on the hull). No uploaded art: every shape is parts, every number is here.
 
 export type Slot = "Paint" | "Decal" | "Flag" | "Trail" | "Fanfare" | "Pose" | "WindowLight"
 -- setOnly: a Set reward (data/Mastery): never sold, scrap is 0 and WardrobeMath.CanBuy refuses it with the reason "SetOnly"; Services/Mastery grants it.
+-- One pose: hover lifts the hull (studs), tiltX/tiltZ are a fixed lean (degrees), sway tilts it back and forth (degrees about Z at swayHz),
+-- bob moves it up and down (studs at bobHz). A zero Hz is a still pose.
+export type Motion = { hover: number, tiltX: number, tiltZ: number, sway: number, swayHz: number, bob: number, bobHz: number }
 export type Item = { id: string, slot: Slot, scrap: number, color: string?, color2: string?, style: string?, nameKey: string, setOnly: boolean? }
 
 local Wardrobe = {
@@ -35,6 +39,44 @@ local Wardrobe = {
 	FlagPoleThickness = 0.3,
 	FlagWidth = 3.2,
 	FlagHeight = 1.8,
+	-- Decal emblem (pixel art of EmblemCell studs a pixel): each style is rows of equal length, "#" the item's colour, "o" its second colour (the
+	-- first when it has none), "." nothing. Row 1 is the top. The emblem goes on both long sides of the ship's body (its biggest built module),
+	-- EmblemAlong of the body's depth from its centre, centred EmblemHeightShare of its height up, at most EmblemFill of that height tall
+	-- (EmblemCell shrinks to fit), EmblemGap studs off the body so it does not z-fight with it.
+	EmblemCell = 0.7,
+	EmblemDepth = 0.15,
+	EmblemGap = 0.1,
+	EmblemHeightShare = 0.5,
+	EmblemAlong = -0.22,
+	EmblemFill = 0.8,
+	ModuleBuiltBelow = 0.5, -- a module part this transparent or less counts as built (ghosts are data/Camp GhostTransparency, 0.8)
+	HullFallback = { x = 10, y = 8, z = 12 }, -- the hull's size when the ship has no mesh parts yet
+	EmblemPatterns = {
+		stars = { "...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", ".#...#." },
+		stripes = { "#######", ".......", "#######", ".......", "#######", ".......", "#######" },
+		checker = { "#o#o#o#", "o#o#o#o", "#o#o#o#", "o#o#o#o", "#o#o#o#", "o#o#o#o", "#o#o#o#" },
+		flames = { "...#...", "..##...", ".###.#.", ".#o##o#", "##oo#oo", "#ooooo#", ".ooooo." },
+		paw = { ".#...#.", "##...##", "...#...", "..###..", ".#####.", ".#####.", "..#.#.." },
+		planet = { "..###..", ".#####.", "o#####o", "ooooooo", ".#####.", ".#####.", "..###.." },
+	} :: { [string]: { string } },
+	-- Pose motions by item style: the whole ship (slab hull, modules, drawn parts) moves as one about the slab's top.
+	PoseMotion = {
+		wave = { hover = 0, tiltX = 0, tiltZ = 0, sway = 1.5, swayHz = 0.35, bob = 0, bobHz = 0 },
+		salute = { hover = 0.4, tiltX = -3, tiltZ = 0, sway = 0, swayHz = 0, bob = 0, bobHz = 0 },
+		cheer = { hover = 0.3, tiltX = 0, tiltZ = 0, sway = 0, swayHz = 0, bob = 0.35, bobHz = 0.9 },
+		dance = { hover = 0.2, tiltX = 0, tiltZ = 0, sway = 3, swayHz = 0.8, bob = 0.25, bobHz = 1.6 },
+	} :: { [string]: Motion },
+	-- Window light: a row of glowing panes on both long sides of the body, WindowAlong of its depth from the centre, plus a point light; parts whose
+	-- name contains WindowNameMatch also take the colour.
+	WindowCount = 3,
+	WindowSize = { x = 1.1, y = 1.1, z = 0.15 }, -- studs
+	WindowSpacing = 2.2, -- studs between pane centres
+	WindowHeightShare = 0.62, -- of the body's height
+	WindowAlong = 0.24,
+	WindowGap = 0.1,
+	WindowLightRange = 16,
+	WindowLightBrightness = 1.4,
+	WindowNameMatch = "window",
 	Items = {
 	{ id = "PaintSky", slot = "Paint", scrap = 20000, color = "6EC6FF", color2 = nil, style = nil, nameKey = "WARDROBE_PAINTSKY" },
 	{ id = "PaintMint", slot = "Paint", scrap = 20000, color = "7FE3B4", color2 = nil, style = nil, nameKey = "WARDROBE_PAINTMINT" },

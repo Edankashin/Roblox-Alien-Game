@@ -1,7 +1,8 @@
 --!strict
 -- ServerScriptService.Server.Services.Dev: chat commands for testing, available only in Studio.
 -- Typed in the chat box: /scrap 1000, /night, /day, /rain, /clear, /shower [end | in N], /rush [end | in N], /sighting [end], /days 7, /spins 3, /radar [N], /tutorial 6,
--- /buy StarterPack, /gear JetBoost, /pass AutoOptimize [off], /world 2 (0 is the home planet), /complete (every module of this world done, so the launch
+-- /buy StarterPack, /receipt <itemId> [dup|retry|partial|leave] (run a fake Robux receipt through the real ProcessReceipt handler, no
+-- prompt and no live product; prints each decision and the purchases keys it touched), /gear JetBoost, /pass AutoOptimize [off], /world 2 (0 is the home planet), /complete (every module of this world done, so the launch
 -- can be tested in minutes), /outpost 2 3 (world 2's outpost has 3 hours to collect), /social reset | credit N | ask
 -- (forget the social flags, pay N inviter rewards, show the notifications card at once), /lb N | flush (N catches on the
 -- weekly board through its per-minute cap; send them to the store now and refresh the board), /dq reset | done (deal the
@@ -66,6 +67,8 @@ local Tutorial = require(script.Parent.Tutorial)
 local Spawner = require(script.Parent.Spawner)
 local Catching = require(script.Parent.Catching)
 local Monetization = require(script.Parent.Monetization)
+local ProductPolicy = require(Shared.ProductPolicy)
+local ShopData = require(Shared.data.Shop)
 local Companions = require(script.Parent.Companions)
 local Mounts = require(script.Parent.Mounts)
 local Habitats = require(script.Parent.Habitats)
@@ -592,6 +595,99 @@ local function buyItem(player: Player, text: string)
 	print(("[%s] dev: %s buy %s %s"):format(Config.WorkingTitle, player.Name, id, if ok then "ok" else "refused: " .. tostring(reason)))
 end
 
+-- /receipt <itemId> [first|dup|retry|partial|leave]: the receipt simulator (Studio only, never a MarketplaceService call). Builds a fake receipt
+-- and runs it through the handler Monetization registers. dup: bought again, expects the Shop.DuplicateGrants make-good; retry: the same
+-- PurchaseId twice, the second changes nothing; partial: the last part refuses ("Full"), is saved as a pending: key and delivered on the next
+-- load (simulated by the same deliverPending); leave: the buyer goes mid-grant (NotProcessedYet), then the same receipt is granted on return.
+local receiptSerial = 0
+local function snapshotPurchases(player: Player): { [string]: number }
+	local out: { [string]: number } = {}
+	local profile = PlayerData.Get(player)
+	if profile then
+		for key, value in pairs(profile.purchases) do
+			out["purchases." .. key] = value
+		end
+		for key, value in pairs(profile.shop.receipts) do
+			out["receipts." .. key] = value
+		end
+	end
+	return out
+end
+
+local function receiptStep(player: Player, itemId: string, purchaseId: string, label: string): string?
+	local before = snapshotPurchases(player)
+	local decision, why = Monetization.DevReceipt(player, itemId, purchaseId)
+	local after = snapshotPurchases(player)
+	print(("[%s] dev: /receipt %s %s (%s) -> %s%s"):format(Config.WorkingTitle, itemId, label, purchaseId, tostring(decision), if why then " refused: " .. why else ""))
+	local lines = ProductPolicy.DiffKeys(before, after)
+	if #lines == 0 then
+		print("    keys touched: none")
+	end
+	for _, line in ipairs(lines) do
+		print("    " .. line)
+	end
+	return decision
+end
+
+local function receiptSim(player: Player, text: string)
+	local itemId, scenario = ProductPolicy.ParseReceiptCommand(text)
+	if not itemId or not scenario then
+		print(("[%s] dev: /receipt <itemId> [first|dup|retry|partial|leave] (a product from Shared/data/Shop)"):format(Config.WorkingTitle))
+		return
+	end
+	local item
+	for _, entry in ipairs(ShopData.Items) do
+		if entry.id == itemId then
+			item = entry
+		end
+	end
+	if not item or item.kind ~= "product" then
+		print(("[%s] dev: /receipt: %s is not a product in Shared/data/Shop"):format(Config.WorkingTitle, itemId))
+		return
+	end
+	local function newId(): string
+		receiptSerial += 1
+		return ProductPolicy.SimPurchaseId(player.UserId, itemId, receiptSerial)
+	end
+	local rows = (if scenario == "dup" and item.once then ShopData.DuplicateGrants[itemId] else ShopData.Grants[itemId]) or ShopData.Grants[itemId] or {}
+	local kind, reason = ProductPolicy.FaultFor(ShopData.Grants[itemId] or {}, scenario)
+	if scenario == "dup" then
+		print(("[%s] dev: dup: once=%s, make-good rows=%d"):format(Config.WorkingTitle, tostring(item.once == true), #(ShopData.DuplicateGrants[itemId] or {})))
+		local profile = PlayerData.Get(player)
+		if profile and (profile.purchases[itemId] or 0) == 0 then
+			receiptStep(player, itemId, newId(), "first purchase")
+		end
+		receiptStep(player, itemId, newId(), "bought again")
+	elseif scenario == "retry" then
+		local id = newId()
+		receiptStep(player, itemId, id, "first call")
+		receiptStep(player, itemId, id, "same PurchaseId again (must touch nothing)")
+	elseif scenario == "partial" or scenario == "leave" then
+		if not kind or not reason then
+			print(("[%s] dev: /receipt %s: no grant part to refuse (flag-only or no Grants row)"):format(Config.WorkingTitle, itemId))
+			return
+		end
+		local id = newId()
+		Monetization.DevSetFault(player, kind, reason)
+		print(("[%s] dev: fault on grant kind %s: %s"):format(Config.WorkingTitle, kind, reason))
+		receiptStep(player, itemId, id, if scenario == "partial" then "a part refused" else "buyer gone mid-grant")
+		Monetization.DevSetFault(player, nil, nil)
+		if scenario == "partial" then
+			local delivered = Monetization.DevDeliverPending(player)
+			print(("[%s] dev: next load delivered %d owed part(s)"):format(Config.WorkingTitle, delivered))
+		else
+			receiptStep(player, itemId, id, "buyer back, same receipt")
+		end
+	else
+		receiptStep(player, itemId, newId(), "first purchase")
+	end
+	local profile = PlayerData.Get(player)
+	if profile then
+		local owed = ProductPolicy.PendingList(profile.purchases)
+		print(("[%s] dev: %s count=%d, owed parts=%d, grant rows=%d"):format(Config.WorkingTitle, itemId, profile.purchases[itemId] or 0, #owed, #rows))
+	end
+end
+
 -- /gear <id>: hand this player a gear row through Shop.GrantGear (the Field Notes reward path), e.g. /gear JetBoost.
 local function giveGear(player: Player, text: string)
 	local id = string.match(text, "^/%S+%s+(%S+)")
@@ -1078,6 +1174,7 @@ function Dev.Init()
 	command("days", setDays)
 	command("spins", addSpins)
 	command("buy", buyItem)
+	command("receipt", receiptSim)
 	command("pass", setPass)
 	command("gear", giveGear)
 	command("world", setWorld)

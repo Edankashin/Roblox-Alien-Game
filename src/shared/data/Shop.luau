@@ -42,7 +42,7 @@ local Items: { ShopItem } = {
 	{ id = "AutoOptimize", tab = "Camp", kind = "pass", robux = 299, passId = 2014838379, paidRandom = false },
 	{ id = "ModuleRush", tab = "Camp", kind = "product", robux = 59, productId = 0, paidRandom = false },
 	{ id = "ExplorerPack", tab = "Gear", kind = "pass", robux = 399, passId = 2014814394, paidRandom = false },
-	{ id = "RadarMk1Unlock", tab = "Gear", kind = "product", robux = 149, productId = 0, paidRandom = false },
+	{ id = "RadarMk1Unlock", tab = "Gear", kind = "product", robux = 149, productId = 0, once = true, paidRandom = false }, -- a permanent unlock, so once (round 7, owner: non-repeatable); no id, no Grants row and no make-good row yet
 	{ id = "ScannerPulse1", tab = "Boosts", kind = "product", robux = 9, productId = 3721127003, paidRandom = false }, -- the cheap first purchase (B51): one Scanner Pulse, repeatable
 	{ id = "SpeedBurstx5", tab = "Boosts", kind = "product", robux = 49, productId = 3717062564, paidRandom = false },
 	{ id = "SteadyHandsx3", tab = "Boosts", kind = "product", robux = 79, productId = 3717062704, paidRandom = false },
@@ -81,7 +81,7 @@ local Grants: { [string]: { ShopGrant } } = {
 }
 
 -- Make-goods: what a `once` product hands over when it is paid for AGAIN while already owned (a second server, a stale client, a
--- race before the first save landed). The player paid, so the receipt is fulfilled, never refused (Monetization, ProductPolicy).
+-- race before the first save landed). PROPOSAL, not approved content: the owner has not signed off on any row here. The player paid, so the receipt is fulfilled, never refused (Monetization, ProductPolicy).
 -- Never Scrap (Scrap is not sold for Robux) and never a second copy of what is owned for good (gear, cosmetics). Every `once`
 -- product has a row (tests/ProductPolicy.spec). OWNER APPROVAL PENDING for the content (review 2026-12-19_purchase_policy):
 -- StarterPack again = the Rare alien (the saved pick), 5 Speed Bursts and 3 Steady Hands, about 150 Robux of the 199 paid.

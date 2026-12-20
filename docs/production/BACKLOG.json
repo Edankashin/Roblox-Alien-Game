@@ -2139,6 +2139,108 @@
     "Studio World 3 2026-12-20: /mastery page 1 3 paid three Sets, Set Wardrobe items owned"
    ],
    "next_action": "schema v24 built. Open: Codex star UI not yet seen in Studio; the Star 1 Set pays no luck (Luck.Sources.CodexPagePermanent has no reader); eggs and gifts do not count for size bands; Chimera route waits on the World 3 roster"
+  },
+  {
+   "id": "T-R7-ROSTER",
+   "title": "World 3 roster (Option 1) from Catch-an-Alien-Round-7.md",
+   "source": "owner message 2026-12-20 (round 7)",
+   "requirement_ids": [
+    "R-ASK-016"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see R-ASK-016",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "owner file Catch-an-Alien-Round-7.md not found; ask the owner to place it in the repo root"
+  },
+  {
+   "id": "T-R7-OTIS",
+   "title": "Otis under the 4,000 triangle cap with no visible loss (before/after renders, blind check)",
+   "source": "owner message 2026-12-20 (round 7)",
+   "requirement_ids": [
+    "R-ASK-016"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see R-ASK-016",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "worker lane OTIS"
+  },
+  {
+   "id": "T-R7-GEOM",
+   "title": "Part rebuilds for the four REDO models (Radish, Frostfang, Wisplet, Atlas) with blind before/after against the references; no uploads",
+   "source": "owner message 2026-12-20 (round 7)",
+   "requirement_ids": [
+    "R-ASK-016"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see R-ASK-016",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "worker lanes GEOM-A and GEOM-B"
+  },
+  {
+   "id": "T-R7-RECEIPTS",
+   "title": "Local end-to-end test of the duplicate-purchase reconciliation (Studio-only receipt simulator: first, duplicate, retry, partial, leave mid-grant)",
+   "source": "owner message 2026-12-20 (round 7)",
+   "requirement_ids": [
+    "R-ASK-016"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see R-ASK-016",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Studio 2026-12-20 via /receipt: first, dup (make-good), retry (no change), partial (pending key delivered on next load), leave (NotProcessedYet then granted) all correct. RadarMk1Unlock set once=true; it has no Grants or DuplicateGrants row, so before the product is created it needs both (owner decision on the make-good)"
+  },
+  {
+   "id": "T-R7-WARDROBE",
+   "title": "Finish Wardrobe: Decal, Pose and WindowLight visuals; flag, trail and fanfare checked on the real hull in Studio",
+   "source": "owner message 2026-12-20 (round 7)",
+   "requirement_ids": [
+    "R-ASK-016"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see R-ASK-016",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Decal, WindowLight, Pose drawn. Studio 2026-12-20: emblem and windows were hidden behind the Thrusters (measured the flat landing pad); fixed to sit on both long sides of the biggest built module, paint now reaches the hull body, Pose moves the whole ship with no drift. Open: lift-off trail and fanfare on the real launch"
+  },
+  {
+   "id": "T-R7-MASTERY",
+   "title": "Finish Mastery and Sets: Star 1 page luck read by Luck; eggs and gifts count for size bands; Codex star UI checked in Studio at SE and iPad",
+   "source": "owner message 2026-12-20 (round 7)",
+   "requirement_ids": [
+    "R-ASK-016"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see R-ASK-016",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Star 1 page luck read in Buffs.Luck (that world only); eggs and gifts count for size bands (Mastery.OnCatch moved into Economy.grantAlien); Set line no longer hides the overlay text. Open: Codex card look at iPhone SE"
   }
  ]
 }

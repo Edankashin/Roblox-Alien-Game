@@ -10,6 +10,15 @@ local byId = (Data.ById :: any) :: { [string]: Math.Item }
 local PAINT = "PaintSky"
 local price = Data.ById[PAINT].scrap
 
+local function row_uses_second(rows: { string }): boolean
+	for _, row in ipairs(rows) do
+		if row:find("o", F.one, true) then
+			return true
+		end
+	end
+	return false
+end
+
 describe("WardrobeMath", function()
 	it("opens after the first ship is whole or the profile has launched", function()
 		expect(Math.Unlocked(false, F.one, Config.FirstWorldId)).toEqual(false)
@@ -75,6 +84,30 @@ describe("WardrobeMath", function()
 			expect(type(Strings[Data.SlotNameKeys[slot]])).toEqual("string")
 		end
 		expect(Math.Total(Data.Items :: any) >= Data.Items[F.one].scrap).toEqual(true)
+	end)
+	it("every drawn slot has what the Fx needs: a pattern for each Decal, a motion for each Pose, a colour for each WindowLight", function()
+		for _, item in ipairs(Data.Items) do
+			if item.slot == "Decal" then
+				local rows = Data.EmblemPatterns[item.style :: string]
+				expect(rows ~= nil).toEqual(true)
+				for _, row in ipairs(rows) do
+					expect(#row).toEqual(#rows[F.one])
+					expect(row:gsub("[#o%.]", "")).toEqual("")
+				end
+				expect(#rows).toEqual(#rows[F.one]) -- square pixel art
+				if row_uses_second(rows) then
+					expect(item.color2 ~= nil).toEqual(true)
+				end
+			elseif item.slot == "Pose" then
+				local motion = Data.PoseMotion[item.style :: string]
+				expect(motion ~= nil).toEqual(true)
+				expect(motion.swayHz >= F.zero and motion.bobHz >= F.zero).toEqual(true)
+				expect(if motion.sway ~= F.zero then motion.swayHz > F.zero else true).toEqual(true)
+				expect(if motion.bob ~= F.zero then motion.bobHz > F.zero else true).toEqual(true)
+			elseif item.slot == "WindowLight" then
+				expect(item.color ~= nil).toEqual(true)
+			end
+		end
 	end)
 end)
 

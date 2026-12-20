@@ -82,3 +82,26 @@ A part is one entry of the item's grant list. Marks (`<id>#<n>`) skip finished p
 4. A receipt for a product id not in data (created on the dashboard, no row, or a row with no Grants) still answers NotProcessedYet:
    the server cannot know what to give. Prompts never open for these; only a direct dashboard purchase could. Keep ids at 0 until Grants exist.
 5. Unproven: real Roblox receipts, two-server race, DataStore failure. Prove in a private server with two clients and a test product.
+
+## Round 7 local test harness
+
+Owner (round 7): implement and test the reconciliation locally; no live product changes, no live compensation. Evidence: spec (headless)
+plus a Studio command that has NOT been run in Studio by this lane (analyzed only). Nothing here calls MarketplaceService prompts or any
+live product API; the simulator maps fake negative product ids that exist only in `Monetization` and refuses outside `RunService:IsStudio()`.
+
+Run in Studio (Play, chat): `/receipt <itemId> [first|dup|retry|partial|leave]`, item must be a `product` in `data/Shop` (the item need not
+have a live id). Each step prints the decision and the `purchases.*` / `receipts.*` keys it changed ("keys touched").
+- `/receipt StarterPack` : first purchase. Expect PurchaseGranted, `purchases.StarterPack: - -> 1`, the Rare alien, Boots, 5 Speed Burst, skin.
+- `/receipt StarterPack dup` : a second receipt (a first one runs first if not owned). Expect PurchaseGranted, count 2, the DuplicateGrants
+  (Rare alien again, 5 Speed Burst, 3 Steady Hands), no second Boots or skin. A proposal; owner has not approved the content.
+- `/receipt SpeedBurstx5 retry` : the same PurchaseId twice. Second call: PurchaseGranted, "keys touched: none", nothing new granted.
+- `/receipt StarterPack partial` : the last part (cosmetic) refuses "Full". Expect PurchaseGranted, a `purchases.pending:StarterPack:4:p` key;
+  the command then runs the load-time delivery (`DevDeliverPending`) and the key goes away.
+- `/receipt StarterPack leave` : the last part answers NoProfile (buyer gone mid-grant). Expect NotProcessedYet with the earlier parts marked
+  (`receipts.<id>#1..3`), then the same receipt again gives PurchaseGranted without repeating them.
+- `/receipt RadarMk1Unlock` then `... dup` : first buy records the item with nothing to hand over (no Grants row); the second is a make-good
+  with no row: loud DATA BUG warning, finishes, grants nothing twice. Count rises to 2 only as a record.
+
+RadarMk1Unlock was a repeatable product in data (a permanent unlock; a second buy would give nothing). It is now `once = true`. It still has
+no live id, no Grants row and no DuplicateGrants row, so no real receipt can reach it; the spec "every once product has a make-good row"
+now applies to sellable once products (live id). Before the product is created it needs a Grants row (Radar1 via `gear`) and a make-good row.

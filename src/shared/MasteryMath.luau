@@ -8,6 +8,7 @@
 
 local Mastery = require(script.Parent.data.Mastery)
 local Sizes = require(script.Parent.data.Sizes)
+local Luck = require(script.Parent.data.Luck)
 local Species = require(script.Parent.data.Species)
 local SeasonMath = require(script.Parent.SeasonMath)
 local WeeklyMath = require(script.Parent.WeeklyMath)
@@ -140,6 +141,46 @@ function MasteryMath.SetState(state: State, caught: { [string]: boolean }, roste
 		complete[star] = #roster > 0 and at[star] == #roster
 	end
 	return { total = #roster, at = at, complete = complete }
+end
+
+-- The permanent luck a whole Star 1 page adds (data/Luck CodexPagePermanent), else 0. Scope is the page's own world: Services/Mastery.PageLuck
+-- asks it for the world the server runs, so the bonus applies to that world's catches only. A page with no species gives nothing.
+function MasteryMath.PageLuck(set: SetState): number
+	return if set.complete[Mastery.StarCaught] then Luck.Sources.CodexPagePermanent :: number else 0
+end
+
+-- Whether an alien that entered the profile in `band` by any road (a catch, an egg, a gift, a shop grant) is recorded for Star 2: the same
+-- test RecordBand makes, so a hatched Big counts exactly as a caught Big does.
+function MasteryMath.CountsBand(band: string, starBands: { string }): boolean
+	return table.find(starBands, band) ~= nil
+end
+
+export type RankedLine = { text: string, rank: number }
+
+-- The lines to show when there are only `room` slots: the `room` lowest ranks (1 first), kept in their given order, ties by order. The Codex
+-- card has three fact lines; the Set line is reserved one and the rest compete here, so the overlay's description is never silently replaced.
+function MasteryMath.PackLines(lines: { RankedLine }, room: number): { string }
+	local order: { number } = {}
+	for index = 1, #lines do
+		order[index] = index
+	end
+	table.sort(order, function(a: number, b: number): boolean
+		if lines[a].rank ~= lines[b].rank then
+			return lines[a].rank < lines[b].rank
+		end
+		return a < b
+	end)
+	local keep: { [number]: boolean } = {}
+	for place = 1, math.min(math.max(room, 0), #order) do
+		keep[order[place]] = true
+	end
+	local out: { string } = {}
+	for index, line in ipairs(lines) do
+		if keep[index] then
+			table.insert(out, line.text)
+		end
+	end
+	return out
 end
 
 -- The key a Set star is paid under in setsClaimed.

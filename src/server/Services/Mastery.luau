@@ -1,7 +1,7 @@
 --!strict
 -- ServerScriptService.Server.Services.Mastery: species mastery stars and Sets (data/Mastery, rules in Shared/MasteryMath). The server records
 -- and pays; the client only draws (UI/CodexScreen reads the profile's `mastery` block and the MasteryChanged push).
---   Star 1 is the codex entry (nothing stored). Star 2: OnCatch records the labelled size band of a wild catch (Catching, after GrantAlien).
+--   Star 1 is the codex entry (nothing stored). Star 2: OnCatch records the labelled size band of every alien that enters (Economy.grantAlien: catches, eggs, gifts, shop grants).
 --   Star 3: OnGrew records a copy that reached Elder (Economy's income tick, the offline settlement and /grow), OnFused one fused to the
 --   data/Mastery fusion level (Economy.Fuse); Reconcile reads the aliens still held when a profile loads, so a path that missed is caught up.
 -- Every change runs through settle: apply the record, then pay each Set star that is whole and not yet in setsClaimed. A paid star writes its
@@ -25,6 +25,8 @@ local Analytics = require(script.Parent.Analytics)
 local Wardrobe = require(script.Parent.Wardrobe)
 
 local Mastery = {}
+
+local changedListeners: { (Player) -> () } = {}
 
 local STAR_BANDS = Math.StarBands()
 local ELDER_SECONDS = GrowthData.ById[Data.ElderStage].workedSeconds
@@ -136,15 +138,36 @@ local function settle(player: Player, apply: (Types.Profile) -> { Gain }): boole
 	if #gains > 0 or #paid > 0 then
 		push(player, paid)
 	end
+	for _, cb in ipairs(changedListeners) do
+		task.spawn(cb, player) -- a page may have just become whole at Star 1: Buffs re-sends luck
+	end
 	if granted then
 		Wardrobe.Push(player)
 	end
 	return true
 end
 
--- The size band of a wild catch (Catching, after GrantAlien): Star 2 when it was the last labelled band the species was missing.
+-- cb(player) runs after every settled change (Buffs registers its luck re-send here; Mastery never requires Buffs).
+function Mastery.OnChanged(cb: (Player) -> ())
+	table.insert(changedListeners, cb)
+end
+
+-- The permanent luck from Codex pages for `world`: data/Luck CodexPagePermanent when that world's page is whole at Star 1, else 0. Scope:
+-- the page's own world, so Buffs asks with the world this server runs and the bonus applies to that world's catches only (the Spawner
+-- rolls tiers with Buffs.Luck). Server-only; the client just shows the luck number it is sent.
+function Mastery.PageLuck(player: Player, world: number): number
+	local profile = PlayerData.Get(player)
+	local roster = rosters[world]
+	if not profile or not roster then
+		return 0
+	end
+	return Math.PageLuck(Math.SetState(profile.mastery, caughtSet(profile), roster, STAR_BANDS))
+end
+
+-- The size band of an alien that entered the profile (Economy.grantAlien, for a wild catch, an egg, a gift or a shop grant; the band was
+-- rolled or given there): Star 2 when it was the last labelled band the species was missing.
 function Mastery.OnCatch(player: Player, species: string, size: string)
-	if not Species.ById[species] or table.find(STAR_BANDS, size) == nil then
+	if not Species.ById[species] or not Math.CountsBand(size, STAR_BANDS) then
 		return -- Normal and Small are free: nothing to record, and no Set can have moved
 	end
 	settle(player, function(profile)

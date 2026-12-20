@@ -1,5 +1,10 @@
 # Project state
 
+## Round 7, 2026-12-20 (R-ASK-016)
+
+- Owner chose Option 1 for World 3 with the roster in `Catch-an-Alien-Round-7.md`; that file is missing from the repo, so the roster is BLOCKED on it.
+- In progress: Otis under the triangle cap, part rebuilds for the four REDO aliens (no uploads), local receipt simulator, Wardrobe Decal/Pose/WindowLight visuals, Star 1 page luck, egg and gift size bands.
+
 ## Round 6, 2026-12-20 (R-ASK-015)
 - Built and in CI: purchase fulfilment policy, cross-server reward inbox, World 3 systems (rules, vents, zip lines, respawn, Jet Boost), Ship Wardrobe (schema v23, 36 Scrap-only items), sidefill for 22 aliens.
 - Studio-verified today at SE and iPad sizes: Shop, Gifts, Peddler, Wardrobe (unlock, buy, equip, tint). Fixed: blank iPad Shop header, Peddler card text cut at SE, Wardrobe row not appearing until rejoin, Wardrobe swatches invisible.
