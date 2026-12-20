@@ -44,6 +44,10 @@ local Rows: { [string]: Row } = {
 	VerdantNight = { assetId = 1842619720, volume = 0.20, loop = true, layer = "bed", fadeIn = 3, fadeOut = 3, priority = 10 },
 	FrostbyteDay = { assetId = 1840810235, volume = 0.20, loop = true, layer = "bed", fadeIn = 3, fadeOut = 3, priority = 10 },
 	FrostbyteNight = { assetId = 1844634116, volume = 0.20, loop = true, layer = "bed", fadeIn = 3, fadeOut = 3, priority = 10 },
+	-- World 3 (Neon Nexus, always night, Decision B81): one bed for both clock states. assetId 0 until someone auditions an APM
+	-- track against Music-Plan.md's NeonGridNight brief ("playful cyber synth city night", 94 to 106 bpm, soft arpeggiator);
+	-- the 2026-12-20 Creator Store search found no clear fit, and a track picked without listening breaks the plan's rule.
+	NeonNexusNight = { assetId = 0, volume = 0.20, loop = true, layer = "bed", fadeIn = 3, fadeOut = 3, priority = 10 },
 	-- The home planet (day and night share one cozy track): 3 s in, 2 s out.
 	Home = { assetId = 9040068735, volume = 0.18, loop = true, layer = "bed", fadeIn = 3, fadeOut = 2, priority = 10 },
 	-- Resting: 4 s in, 1.5 s back to the world on waking; never a rhythm.
@@ -68,6 +72,7 @@ local Worlds: { [number]: WorldBeds } = {
 	[0] = { day = "Home", night = "Home" },
 	[1] = { day = "VerdantDay", night = "VerdantNight" },
 	[2] = { day = "FrostbyteDay", night = "FrostbyteNight" },
+	[3] = { day = "NeonNexusNight", night = "NeonNexusNight" },
 }
 
 return {

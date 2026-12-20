@@ -44,6 +44,11 @@ local Traversal = {
 		RiseStuds = 24, -- PROVISIONAL: apex above the take-off point
 		CooldownSeconds = 6,
 		AllowSeconds = 2.5,
+		-- The client's trigger: a jump press while airborne (a double jump), so the phone's jump button, Space and a gamepad's
+		-- A all work with no new button. AirborneSeconds: time off the ground before a press counts (the take-off's own press
+		-- repeats for a moment). ToastSeconds: the shortest gap between two "recharging" toasts.
+		AirborneSeconds = 0.2,
+		ToastSeconds = 2,
 	},
 	Arcade = {
 		GrateColor = "FF2BD6", -- dim magenta grate in the Undercity floor

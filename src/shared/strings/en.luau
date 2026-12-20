@@ -553,6 +553,7 @@ return {
 	TOAST_CATCH_RETRY = "Try again!",
 	TOAST_CATCH_TAKEN = "Someone else is catching that one",
 	TOAST_MOVING = "Steady! Try that again in a moment", -- a position action refused just after an impossible move (MoveGuard; a lag spike is 2 s)
+	TOAST_JET_RECHARGING = "Jet Boost recharging", -- a mid-air jump press while the Jet Boost cools down
 	TOAST_IN_FLIGHT = "Hold on, your ship is taking off", -- a catch, pickup, module payment or heater refused while a launch or flight is in progress (Exploit-Review D4)
 	TOAST_VISIT_RETURN = "Back at your own home",
 	AFK_TITLE = "Resting",

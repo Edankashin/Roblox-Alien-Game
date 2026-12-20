@@ -36,6 +36,7 @@ def key_from_env():
     return None
 PROJECTS = (('world1', 'default.project.json', 1),
             ('world2', 'world2.project.json', 2),
+            ('world3', 'world3.project.json', 3),
             ('home', 'home.project.json', 0))
 CHECKS = (('./tools/analyze.sh',), (sys.executable, '-I', 'tools/lint_data.py'),
           ('./tools/test.sh',), ('./tools/lint.sh',))
@@ -64,6 +65,13 @@ def checked_build(root, only=None, runner=run):
     selected = []
     for name, project, world in PROJECTS:
         if only and only != name:
+            continue
+        row = worlds.get(world) if isinstance(worlds, dict) else None
+        if isinstance(row, dict) and row.get('built') is False:
+            # A world still being built (Worlds.luau built = false) has no live place yet: skip it in a full publish, refuse it alone.
+            if only:
+                raise ToolError(name + ' is not built yet (Worlds built = false); refusing to build/upload')
+            print('publish: skipping ' + name + ' (Worlds built = false)')
             continue
         try:
             place = positive(worlds[world]['placeId'])
@@ -156,6 +164,13 @@ def self_test():
             builds = checked_build(self.root, 'home', self.runner)
             self.assertEqual([(n, p) for n, p, _ in builds], [('home', self.worlds[0]['placeId'])])
             self.assertIn('home.project.json', self.commands[-1])
+
+        def test_unbuilt_world_skipped_in_full_publish_refused_alone(self):
+            self.worlds[3] = {'placeId': 0, 'built': False}
+            builds = checked_build(self.root, runner=self.runner)
+            self.assertNotIn('world3', [n for n, _, _ in builds])
+            self.assertEqual(len(builds), len(PROJECTS) - 1)
+            with self.assertRaises(ToolError): checked_build(self.root, 'world3', self.runner)
 
         def test_zero_refuses_before_build(self):
             self.worlds[0]['placeId'] = 0
