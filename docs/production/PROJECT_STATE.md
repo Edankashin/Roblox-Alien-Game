@@ -1,5 +1,13 @@
 # Project state
 
+## Round 9, 2026-12-20 (R-ASK-018)
+
+- Report: docs/production/reviews/2026-12-20_round9_report.md; ZIP ~/Downloads/Catch-an-Alien-Round-9-Review.zip.
+- Blocked on the owner: publish the QA experience from Studio (docs/production/QA_EXPERIENCE.md), then Studio Clients and Servers for multiplayer.
+- Done: QA-build guard; World 3 at 13 species (9 placeholders); Warden-core and camp-slot regressions; the Radar gear make-good; display names; Mags glow; the World 3 ending in Studio; the idle study; the city-comes-alive prototype.
+- Models: the silhouette family stalled at about 75 ((e) best); strategy (h), a sculpted head, is in progress; Otis is blocked on a validated method.
+- Owner decisions proposed: raise the offline cap; more and smaller Field Notes steps; hide late meta systems until World 2.
+
 ## Round 8, 2026-12-20 (R-ASK-017)
 
 - Report: docs/production/reviews/2026-12-20_round8_report.md (10 items, screenshots in reviews/r8_media/). Directive: ROUND_8_DIRECTIVE.md.

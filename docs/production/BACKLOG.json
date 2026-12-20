@@ -2421,13 +2421,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "tools/review_zip.py; Round 8 and Round 9 ZIPs in ~/Downloads."
   },
   {
    "id": "T-R9-NAMES",
@@ -2438,13 +2438,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "fullName on SpeciesDef (Hephaestron/Hepha, Voltwisp/Vivi); Index shows the full name; Raiju a future concept, no row."
   },
   {
    "id": "T-R9-RADARGEAR",
@@ -2455,13 +2455,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "3 Steady Hands + 5 Speed Burst, kept until used; once per PurchaseId; Studio /receipt verified; specs cover save failure, two sessions, rejoin. Product stays off sale."
   },
   {
    "id": "T-R9-QAPLACE",
@@ -2472,13 +2472,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "BLOCKED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "Owner step: publish build/qa_world0..3.rbxl from Studio per docs/production/QA_EXPERIENCE.md (no tool can create an experience). Code guard done."
   },
   {
    "id": "T-R9-MPQA",
@@ -2491,13 +2491,13 @@
    "depends_on": [
     "T-R9-QAPLACE"
    ],
-   "status": "READY",
+   "status": "BLOCKED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "Needs the QA experience and the owner's Studio Clients and Servers click."
   },
   {
    "id": "T-R9-W3ROSTER",
@@ -2508,13 +2508,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "13 species with World 3 rows, spawning in Studio; 9 are DEV ART placeholders."
   },
   {
    "id": "T-R9-W3PATH",
@@ -2525,13 +2525,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "Warden real catch pays HephaestronCore; ship completes with all 5 parts and the celebration; onward World 4 not built (end of content)."
   },
   {
    "id": "T-R9-REGRESS",
@@ -2542,13 +2542,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "tests/WorldRegression.spec.luau plus tools/tests/test_world_regression.py, for every world with modules."
   },
   {
    "id": "T-R9-FROSTFANG",
@@ -2612,13 +2612,13 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "Prototype behind Flags.CityAlive; Studio before/after; lights toned down after the first look; recommendation in the round 9 report."
   },
   {
    "id": "T-R9-REPORT",
@@ -2629,13 +2629,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "docs/production/reviews/2026-12-20_round9_report.md; ZIP in ~/Downloads."
   }
  ]
 }
