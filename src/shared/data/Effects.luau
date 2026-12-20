@@ -825,6 +825,122 @@ local species: { [string]: Types.SpeciesFx } = {
 		},
 		idle = { kind = "Hover", amplitude = 0.5, period = 3 },
 	},
+	-- World 3, the rest of the roster (R9 lane A). DEV ART: generic placeholder looks (body regions only, no signature pieces) until each species' own
+	-- effects pass; each row has exactly its tier's layer count and uses only kinds the tier may draw.
+	Nori = {
+		element = "Static",
+		layers = {
+			-- a faint ticker-tape shimmer off the receipt strip
+			{ kind = "Burst", color = "DFF7E8", at = "Back", every = 5, count = 2, size = 0.05, lifetime = 0.8, speed = 0.1, spread = 60, rise = 0.05, glow = 0.6, sprite = "PixelMote" },
+		},
+		idle = { kind = "Breathe", amplitude = 3, period = 2.8 },
+	},
+	Benny = {
+		element = "Static",
+		layers = {
+			-- coin-op sparkles off the claws
+			{ kind = "Burst", color = "FFD27A", at = "FrontL", every = 4, count = 2, size = 0.05, lifetime = 0.7, speed = 0.12, spread = 70, rise = 0.05, glow = 1, sprite = "PixelSpark" },
+		},
+		idle = { kind = "Breathe", amplitude = 3, period = 2.4 },
+	},
+	Lou = {
+		element = "Static",
+		layers = {
+			{ kind = "Burst", color = "FFC9A8", at = "Feet", every = 4, count = 2, size = 0.05, lifetime = 0.8, speed = 0.1, spread = 60, rise = 0.05, glow = 0.5, sprite = "PixelMote" },
+			-- a violet crackle down the zigzag tail
+			{ kind = "Sparkle", color = "9C8BFF", at = "Tail", every = 2.5, count = 1, size = 0.07, lifetime = 0.4, glow = 1, sprite = "PixelSpark" },
+		},
+		idle = { kind = "Breathe", amplitude = 3, period = 2.6 },
+	},
+	Otis = {
+		element = "Glow",
+		signature = "Top",
+		layers = {
+			-- the cracked helmet glows and leaks a few bubbles
+			{ kind = "Light", color = "9BE7FF", at = "Top", brightness = 1, range = 3, pulse = 3, flourish = true },
+			{ kind = "Emitter", color = "CFF4FF", at = "Top", rate = 3, size = 0.05, lifetime = 1.4, speed = 0.1, spread = 40, rise = 0.08, glow = 0.6, dir = "Up", sprite = "PixelMote" },
+			{ kind = "Sparkle", color = "FFFFFF", at = "Back", every = 2.2, count = 1, size = 0.07, lifetime = 0.4, glow = 1, sprite = "PixelTwinkle" },
+		},
+		idle = { kind = "Hover", amplitude = 0.3, period = 3 },
+	},
+	Voltwisp = {
+		element = "Static",
+		signature = "Body",
+		layers = {
+			-- the warm-white zigzag body lights the street; the plates throw sparks
+			{ kind = "Light", color = "FFF1C9", at = "Body", brightness = 1.3, range = 3.4, pulse = 1.2, flourish = true },
+			{ kind = "Burst", color = "FFE9A8", at = "Body", every = 2.5, count = 3, size = 0.06, lifetime = 0.5, speed = 0.3, spread = 150, glow = 1, sprite = "PixelSpark" },
+			{ kind = "Sparkle", color = "FFFFFF", at = "Top", every = 1.6, count = 1, size = 0.07, lifetime = 0.35, glow = 1, sprite = "PixelSpark" },
+		},
+		idle = { kind = "Hover", amplitude = 0.5, period = 2.2 },
+	},
+	Kenshi = {
+		element = "Glow",
+		signature = "Top",
+		layers = {
+			-- amber wing light, a pulse of dust at the bow, a gleam on the crescent crest
+			{ kind = "Light", color = "FFC266", at = "Top", brightness = 1, range = 3, pulse = 3 },
+			{ kind = "Burst", color = "FFC266", at = "Back", every = 5, count = 3, size = 0.06, lifetime = 0.9, speed = 0.2, spread = 70, rise = 0.1, glow = 1, sprite = "PixelMote" },
+			{ kind = "Sparkle", color = "FFF2C0", at = "Top", every = 2, count = 1, size = 0.07, lifetime = 0.4, glow = 1, sprite = "PixelTwinkle" },
+			{ kind = "Emitter", color = "FFB347", at = "Body", rate = 2, size = 0.04, lifetime = 1.3, speed = 0.08, spread = 50, rise = 0.05, glow = 0.6, dir = "Up", sprite = "PixelMote" },
+			{ kind = "Burst", color = "FFE9A8", at = "Top", every = 8, flourish = true, count = 14, size = 0.06, lifetime = 0.6, speed = 0.7, spread = 180, glow = 1, sprite = "PixelSpark" },
+		},
+		idle = { kind = "Breathe", amplitude = 2, period = 3.2 },
+	},
+	Atlas = {
+		element = "Glow",
+		accent = "9BE7FF",
+		flourishEvery = 12,
+		signature = "Body",
+		layers = {
+			-- the luminous chest core
+			{ kind = "Light", color = "9BE7FF", at = "Body", brightness = 1.4, range = 4, pulse = 4, flourish = true },
+			{ kind = "Emitter", color = "9BE7FF", at = "Body", rate = 3, size = 0.05, lifetime = 1.5, speed = 0.08, spread = 50, rise = 0.06, glow = 0.8, dir = "Up", sprite = "PixelMote" },
+			-- the floating shoulder rocks: motes circling the shoulders
+			{ kind = "Orbit", color = "C9D3E8", at = "Top", count = 5, radius = 0.6, period = 5, rate = 5, size = 0.07, lifetime = 0.6, glow = 0.4, sprite = "PixelMote" },
+			{ kind = "RingPulse", color = "9BE7FF", at = "Feet", every = 3.5, count = 1, size = 1.2, lifetime = 2, glow = 0.8, sprite = "PixelRing" },
+			{ kind = "Sparkle", color = "FFFFFF", at = "Back", every = 2.4, count = 1, size = 0.07, lifetime = 0.4, glow = 1, sprite = "PixelTwinkle" },
+			{ kind = "Burst", color = "CFF4FF", at = "Body", every = 9, flourish = true, count = 18, size = 0.07, lifetime = 1, speed = 0.6, spread = 180, glow = 1, sprite = "PixelSpark" },
+		},
+		idle = { kind = "Breathe", amplitude = 1.5, period = 4 },
+	},
+	Gryph = {
+		element = "Metal",
+		accent = "FFD27A",
+		flourishEvery = 10,
+		signature = "Tail",
+		layers = {
+			-- the glowing tail tuft
+			{ kind = "Light", color = "FFB347", at = "Tail", brightness = 1.3, range = 3.2, pulse = 2 },
+			{ kind = "Emitter", color = "FFB347", at = "Tail", rate = 5, size = 0.05, lifetime = 0.9, speed = 0.1, spread = 40, rise = 0.1, glow = 1, dir = "Up", sprite = "PixelMote" },
+			-- chrome glints on the feathers
+			{ kind = "Sparkle", color = "FFFFFF", at = "Back", every = 1.5, count = 1, size = 0.07, lifetime = 0.4, glow = 1, sprite = "PixelTwinkle" },
+			{ kind = "Orbit", color = "E6ECF8", at = "Top", count = 4, radius = 0.55, period = 3, rate = 5, size = 0.06, lifetime = 0.6, glow = 0.6, sprite = "PixelMote" },
+			{ kind = "RingPulse", color = "FFD27A", at = "Feet", flourish = true, count = 1, size = 1.2, lifetime = 1.4, glow = 0.8, sprite = "PixelRing" },
+			{ kind = "Burst", color = "FFE9A8", at = "Tail", flourish = true, count = 18, size = 0.07, lifetime = 0.8, speed = 0.7, spread = 180, glow = 1, sprite = "PixelSpark" },
+		},
+		idle = { kind = "Hover", amplitude = 0.35, period = 2.4 },
+	},
+	Thothbyte = {
+		element = "Moon",
+		accent = "9BE7FF",
+		flourishEvery = 20,
+		signature = "Top",
+		layers = {
+			-- the holographic scroll glows under its wings
+			{ kind = "Light", color = "9BE7FF", at = "Top", brightness = 1.6, range = 4, pulse = 3 },
+			{ kind = "Emitter", color = "CFF4FF", at = "Body", rate = 6, size = 0.05, lifetime = 1.4, speed = 0.12, spread = 60, rise = 0.05, glow = 1, dir = "Up", sprite = "PixelMote" },
+			{ kind = "Aura", color = "9BE7FF", at = "Top", rate = 1.2, size = 0.45, lifetime = 2, glow = 0.5, sprite = "PixelHalo" },
+			{ kind = "Sparkle", color = "FFFFFF", at = "Top", every = 2, count = 1, size = 0.08, lifetime = 0.5, glow = 1, sprite = "PixelTwinkle" },
+			-- the reveal: the scroll opens into a column of star-map light and a flare of points
+			{ kind = "Pillar", color = "CFF4FF", at = "Top", flourish = true, reach = 45, width = 0.35, lifetime = 2.6 },
+			{ kind = "Burst", color = "E6ECFF", at = "Body", flourish = true, count = 24, size = 0.07, lifetime = 1.4, speed = 0.8, spread = 150, rise = 0.1, glow = 1, sprite = "PixelTwinkle" },
+			{ kind = "Orbit", color = "9BE7FF", at = "Top", count = 6, radius = 0.7, period = 4, rate = 6, size = 0.06, lifetime = 0.6, glow = 1, sprite = "PixelMote" },
+			{ kind = "RingPulse", color = "9BE7FF", at = "Feet", every = 3, count = 1, size = 1.1, lifetime = 2, glow = 0.9, spin = 30, sprite = "PixelRing" },
+			{ kind = "Trail", color = "9BE7FF", at = "FrontL", to = "FrontR", lifetime = 0.9, width = 0.4 },
+		},
+		idle = { kind = "Hover", amplitude = 0.5, period = 2.6 },
+	},
 	Hephaestron = {
 		element = "Ember",
 		signature = "Top",

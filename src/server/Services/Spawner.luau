@@ -279,6 +279,16 @@ local function place(def: Types.SpeciesDef, flat: Vector3, overlay: Types.Overla
 	part.CFrame = cframe
 	part.Color = Color3.fromHex(def.placeholder.color)
 	part.Material = Enum.Material.SmoothPlastic
+	local glow = def.placeholder.glow
+	if glow then
+		-- a placeholder that must read at night (Mags in World 3's always-dark streets): Neon, with a small light of its own colour
+		part.Material = Enum.Material.Neon
+		local light = Instance.new("PointLight")
+		light.Color = part.Color
+		light.Range = glow.range
+		light.Brightness = glow.brightness
+		light.Parent = part
+	end
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false

@@ -2411,6 +2411,231 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "start"
+  },
+  {
+   "id": "T-R9-ZIP",
+   "title": "Review ZIP to ~/Downloads after every milestone (tools/review_zip.py)",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-NAMES",
+   "title": "Hepha display vs Hephaestron full name in the Alien Index; Vivi as Voltwisp's display name; Raiju kept as a future concept",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-RADARGEAR",
+   "title": "Radar duplicate make-good: Steady Hands + Speed Burst gear instead of 1,500 Scrap; kept until used; once per PurchaseId; disconnect, save failure, two sessions, rejoin",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-QAPLACE",
+   "title": "Create ONE private test experience 'Catch an Alien - Private QA' (Worlds 0-3), verify audience and access, record ids and rollback; no production touch",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-MPQA",
+   "title": "Studio Server & Clients multiplayer QA, then private-server persistence and multiplayer list from the directive section 4",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P0",
+   "depends_on": [
+    "T-R9-QAPLACE"
+   ],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-W3ROSTER",
+   "title": "World 3 roster to 13: Nori, Benny, Lou, Vivi/Voltwisp, Gryph, Thothbyte rows; Atlas W3 config; reconcile all 13 with Codex, spawns, jobs, Field Notes, modules, Warden",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-W3PATH",
+   "title": "World 3 full path: Warden, final module, celebration, onward destination; Codex denominator; Mags night visibility",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-REGRESS",
+   "title": "Parameterised regression tests: Warden pays each world's Quest core; every world's modules have a camp slot (and future worlds)",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-FROSTFANG",
+   "title": "Frostfang (e) follow-up: long thin curved ivory tusks at muzzle corners, facial depth, rounded cheeks, less boxy 3/4, no seams; body silhouette kept; blind review",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-OTIS",
+   "title": "Apply the validated method to Otis and similar species",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P1",
+   "depends_on": [
+    "T-R9-FROSTFANG"
+   ],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-IDLE",
+   "title": "Idle-time study: meaningful play while each module builds",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P2",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-ALIVE",
+   "title": "Neon Nexus 'comes alive' prototype from Dot's repair and sign system, reversible, per-player, before/after evidence",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P2",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R9-REPORT",
+   "title": "Round 9 report and QA ZIP to Downloads",
+   "source": "owner round 9 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-018"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
   }
  ]
 }

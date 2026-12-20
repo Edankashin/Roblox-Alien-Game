@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Worlds = require(script.Parent.data.Worlds)
 local Layouts = require(script.Parent.data.Layouts)
+local QaPlaces = require(script.Parent.data.QaPlaces)
 
 local Place = {}
 
@@ -32,6 +33,56 @@ function Place.WorldId(): number
 	end
 	cached = id
 	return id
+end
+
+-- Whether this server runs a QA build in the private QA experience (data/QaPlaces; Round 9): the build's QaBuild attribute is
+-- set and the universe is a real one other than production. False in Studio for an unpublished file (GameId 0).
+function Place.IsQaUniverse(): boolean
+	return Workspace:GetAttribute(QaPlaces.BuildAttribute) == true and game.GameId ~= 0 and game.GameId ~= QaPlaces.ProductionUniverseId
+end
+
+-- QA mode's world -> place map, read once from this universe's own places ("QA World <n>"). Server only (AssetService).
+local qaMap: { [number]: number }? = nil
+
+-- The QA map, read once (a failed read is retried on the next call). Names come from the Creator Dashboard / Publish dialog.
+local function qaPlaces(): { [number]: number }
+	local known = qaMap
+	if known then
+		return known
+	end
+	local found: { [number]: number } = {}
+	local ok = pcall(function()
+		local pages = game:GetService("AssetService"):GetGamePlacesAsync()
+		while true do
+			for _, entry in ipairs(pages:GetCurrentPage()) do
+				local name = tostring(entry.Name)
+				if string.sub(name, 1, #QaPlaces.PlaceNamePrefix) == QaPlaces.PlaceNamePrefix then
+					local worldId = tonumber(string.sub(name, #QaPlaces.PlaceNamePrefix + 1))
+					if worldId and Worlds[worldId] ~= nil then
+						found[worldId] = entry.PlaceId
+					end
+				end
+			end
+			if pages.IsFinished then
+				break
+			end
+			pages:AdvanceToNextPageAsync()
+		end
+	end)
+	if ok then
+		qaMap = found
+	end
+	return found
+end
+
+-- The Roblox place that runs a world, for teleports: in QA mode the QA universe's own "QA World <n>" place (0, not live, when
+-- it has none), else data/Worlds' production place id. Every teleport target goes through here. May yield in QA mode.
+function Place.PlaceIdFor(worldId: number): number
+	if Place.IsQaUniverse() then
+		return qaPlaces()[worldId] or 0
+	end
+	local world = Worlds[worldId]
+	return if world then world.placeId else 0
 end
 
 -- Whether this place is the home planet (world 0): no wild spawns, nodes, Field Notes, Peddler, sightings or

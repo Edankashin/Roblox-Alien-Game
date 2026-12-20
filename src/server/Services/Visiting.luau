@@ -474,7 +474,7 @@ end
 
 -- Whether a visit can teleport at all: the home place has an id and this is not Studio.
 local function homePlaceIsLive(): boolean
-	return homeWorld().placeId > 0 and not RunService:IsStudio()
+	return Place.PlaceIdFor(homeWorld().id) > 0 and not RunService:IsStudio()
 end
 
 -- Launch's HomeOptions hook: the player's OWN reserved home server. nil in Studio, with no live home place, or when
@@ -483,7 +483,7 @@ local function homeOptions(player: Player): TeleportOptions?
 	if not homePlaceIsLive() then
 		return nil
 	end
-	local code = reservedCode(player.UserId, homeWorld().placeId)
+	local code = reservedCode(player.UserId, Place.PlaceIdFor(homeWorld().id))
 	if not code then
 		return nil
 	end
@@ -701,7 +701,7 @@ local function onVisitHome(player: Player, ownerArg: any): (boolean, string?)
 	if not TokenBucket.Take(lookupBudget, os.clock()) then
 		return false, "Crowded" -- the home server map read below is a lookup too
 	end
-	local code = reservedCode(ownerId, world.placeId)
+	local code = reservedCode(ownerId, Place.PlaceIdFor(world.id))
 	if not code then
 		return false, "Away"
 	end
@@ -916,7 +916,7 @@ function Visiting.Start()
 		VisitingData.WaveScrapVisitor,
 		VisitingData.WaveScrapOwner,
 		VisitingData.WaveOwnerScrapCapPerDay,
-		if homePlaceIsLive() then "live (place " .. tostring(world.placeId) .. ")" else "not live (visits work in this server only)",
+		if homePlaceIsLive() then "live (place " .. tostring(Place.PlaceIdFor(world.id)) .. ")" else "not live (visits work in this server only)",
 		if PlayerData.IsMemoryOnly() or inboxStore == nil then "this server" else "the DataStore"
 	))
 end

@@ -48,29 +48,31 @@ local Biomes: { [string]: BiomeTable } = {
 		Blizzard = {},
 		Shower = { "Fenripup" },
 	},
-	-- World 3, Neon Nexus (R8 lane A). The whole district is the base biome Rooftops (streets, plazas and rooftops: Dot and Mags); the Server
-	-- Farm is a region west of the plaza (data/NeonNexus Regions) and holds Kevin, the Epic. World 3 is always night, so "Night" is always
-	-- on there. Undercity has no species yet (Nori, Benny and Otis come with the rest of the roster) and no region, so nothing rolls from it.
+	-- World 3, Neon Nexus (R8 lane A, completed in R9). The whole district is the base biome Rooftops (streets, plazas and rooftops); the Server
+	-- Farm is a region west of the plaza and the Undercity one south of it (data/NeonNexus Regions). World 3 is always night, so "Night" is always
+	-- on. Every region lists a Common so the tier roll never comes up empty. Rare and up are optional: Vivi (Voltwisp) only in a Power Surge,
+	-- Gryph and Atlas as the Legendary share, Thothbyte (Cosmic) only in a Meteor Shower. Nothing the Field Notes ask for is here but Commons
+	-- and Uncommons (data/Quests).
 	Rooftops = {
-		Any = { "Dot", "Mags" },
+		Any = { "Dot", "Mags", "Gryph" },
 		Day = {},
-		Night = {},
-		PowerSurge = {},
-		Shower = {},
+		Night = { "Kenshi" },
+		PowerSurge = { "Voltwisp" },
+		Shower = { "Thothbyte" },
 	},
 	ServerFarm = {
-		Any = { "Dot", "Mags" }, -- Commons and Uncommons wander in, so a Common always exists in the biome (the tier roll never comes up empty)
+		Any = { "Dot", "Mags", "Lou" },
 		Day = {},
 		Night = { "Kevin" },
-		PowerSurge = {},
-		Shower = {},
+		PowerSurge = { "Voltwisp" },
+		Shower = { "Thothbyte" },
 	},
 	Undercity = {
-		Any = {},
+		Any = { "Nori", "Benny", "Mags", "Otis", "Atlas" },
 		Day = {},
 		Night = {},
-		PowerSurge = {},
-		Shower = {},
+		PowerSurge = { "Voltwisp" },
+		Shower = { "Thothbyte" },
 	},
 }
 
@@ -81,6 +83,6 @@ return {
 	LiveBiomes = {
 		[1] = { "Meadow", "Forest", "Cave" },
 		[2] = { "Snowfield", "IceCave", "GeyserField" },
-		[3] = { "Rooftops", "ServerFarm" }, -- Undercity joins when it has species and a region
+		[3] = { "Rooftops", "ServerFarm", "Undercity" },
 	},
 }

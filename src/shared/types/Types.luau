@@ -59,7 +59,9 @@ export type SpeciesDef = {
 	world: number,
 	ride: Traversal?,
 	-- placeholder rendering until real meshes exist
-	placeholder: { shape: "Ball" | "Block" | "Cylinder", color: string, scale: number },
+	placeholder: { shape: "Ball" | "Block" | "Cylinder", color: string, scale: number, glow: { range: number, brightness: number }? },
+	-- the full species name when it differs from the short display name `name` (Hephaestron / Hepha, Voltwisp / Vivi): the Alien Index detail shows it
+	fullName: string?,
 	-- ReplicatedStorage.<Config.ModelFolderName> child to render instead of the placeholder when it exists;
 	-- defaults to id (the client's World.Models looks it up)
 	model: string?,

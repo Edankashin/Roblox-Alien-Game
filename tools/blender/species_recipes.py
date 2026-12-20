@@ -720,6 +720,26 @@ _stub("Kevin", "Epic", 3, "ServerFarm", 0, 3.0, "a floating spherical eyeball wi
       "the iris and the scanning rings", _W3)
 _stub("Hephaestron", "Legendary", 3, "Rooftops", 0, 3.0, "a low-slung mechanical forge beast with a massive hammer tail and glowing seams, an echo of Hephaestus (DEV ART)",
       "the hammer tail and the glowing seams", _W3)
+# R9: the rest of the approved World 3 roster, all DEV ART stubs (Species.luau Ball, Block and Cylinder shapes) until each model exists.
+# Otis, Kenshi and Atlas already have approved designs under media/models-v2; Vivi is the short display name of the Voltwisp row.
+_stub("Nori", "Common", 3, "Undercity", 0, 1.6, "a long mint-green caterpillar with a curled receipt-like strip on its back, rolling into a spiral when startled (DEV ART)",
+      "the receipt strip on its back", _W3)
+_stub("Benny", "Common", 3, "Undercity", 0, 1.8, "a tangerine arcade crab with mismatched arcade-button claws, the small one always trying to out-tap the big one (DEV ART)",
+      "the two mismatched button claws", _W3)
+_stub("Lou", "Uncommon", 3, "ServerFarm", 0, 2.2, "an indigo gecko with oversized peach suction toes, a zigzag tail and an expressive face (DEV ART)",
+      "the peach suction toes and the zigzag tail", _W3)
+_stub("Otis", "Rare", 3, "Undercity", 0, 2.6, "an astronaut octopus with a cracked helmet, eight tentacles, an antenna, a dish and a reactor backpack (approved design in media/models-v2; DEV ART shape)",
+      "the cracked helmet and the eight tentacles", _W3)
+_stub("Voltwisp", "Rare", 3, "Rooftops", 0, 2.2, "a living electrical circuit: two curved insulating plates orbiting a warm-white zigzag body, shown to players as Vivi (DEV ART)",
+      "the orbiting plates round the zigzag body", _W3)
+_stub("Kenshi", "Epic", 3, "Rooftops", 0, 2.8, "a samurai beetle with six legs, a crescent crest, articulated armor and folding amber wings, bowing respectfully (approved design in media/models-v2; DEV ART shape)",
+      "the crescent crest and the folding amber wings", _W3)
+_stub("Atlas", "Legendary", 3, "Undercity", 0, 4.0, "a stone titan with floating shoulder rocks and a luminous chest core (approved design in media/models-v2; no scenery attached; DEV ART shape)",
+      "the floating shoulder rocks and the chest core", _W3)
+_stub("Gryph", "Legendary", 3, "Rooftops", 0, 3.0, "a chrome-feathered griffin cub with an oversized beak, heavy cat paws and a glowing tail tuft (DEV ART)",
+      "the oversized beak and the glowing tail tuft", _W3)
+_stub("Thothbyte", "Cosmic", 3, "Rooftops", 0, 3.2, "a celestial ibis with a long curved bill and a folded holographic data scroll under its wings that unfolds into a star map (DEV ART)",
+      "the curved bill and the data scroll", _W3)
 # ==== FROSTBYTE BEGIN (the 16 World 2 recipes) ====
 # World 2 (Frostbyte): 16 full recipes, batch 6..9 = F1..F4 (docs/vault/06-art-pipelines/Silhouette-Pass.md). Rounded snow and ice, knitted
 # accessories, pale blues and whites with one warm accent per alien; coolness grows with the tier. The white puffs of Kettlepuff's steam and

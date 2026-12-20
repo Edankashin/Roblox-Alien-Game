@@ -156,7 +156,7 @@ local rosterCache: { [number]: { Types.SpeciesDef } } = {}
 local codexEntries: { FeaturedMath.CodexEntry } = {} -- every species with its world, for the pills
 local builtWorlds: { [number]: boolean } = {}
 for _, def in ipairs(Species.List) do
-	table.insert(codexEntries, { id = def.id, world = def.world })
+	table.insert(codexEntries, { id = def.id, world = def.world, secret = def.tier == "Secret" })
 end
 for id, world in pairs(Worlds) do
 	builtWorlds[id] = world.built
@@ -257,6 +257,9 @@ local function caughtFacts(def: Types.SpeciesDef, count: number, best: string, t
 		table.insert(lines, { text = Strings.CODEX_TIER_EVENT:format(tierWord, Builder.text("SEASON_" .. eventSeason.season.id)), rank = 4 })
 	end
 	table.insert(lines, { text = jobsText(def), rank = 3 })
+	if def.fullName ~= nil and def.fullName ~= def.name then
+		table.insert(lines, { text = Strings.INDEX_FULL_NAME:format(def.fullName), rank = 5 }) -- the species' full name where the short one differs (Hepha, Vivi)
+	end
 	if best == "None" then
 		table.insert(lines, { text = Strings.CODEX_CAUGHT:format(count), rank = 1 })
 	else

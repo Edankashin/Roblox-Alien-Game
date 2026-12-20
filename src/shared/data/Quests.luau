@@ -35,8 +35,8 @@ local FieldNotes: { [number]: { Step } } = {
 	-- World 3, Neon Nexus. Step 2 pays the Jet Boost (GAME_DESIGN gear table). R8 (Ethan, section 2): ordinary ship progression never needs an
 	-- Epic, a weather event, a Chase or a mount, and the Warden's Core gates the last part, so the whole chain runs on Commons, Uncommons and
 	-- the always-on night (Worlds[3].fixedClock: Night counts at once and the horn needs no Power Surge). Step 3 asks an Uncommon (Mags) where
-	-- the other worlds ask a Rare, step 4 three Uncommons and two Surge Cells where they ask a weather Epic. Put a Rare or the surge back as an
-	-- optional step once the roster has a Rare (Otis, Vivi). Scrap pays small next to 7,000 Scrap/min: the prizes are items.
+	-- the other worlds ask a Rare, step 4 three Uncommons and two Surge Cells where they ask a weather Epic. The roster is complete (R9: Otis and Vivi are Rares, Kenshi an Epic), but the chain stays Common and Uncommon on purpose; a Rare or surge step may
+	-- come back only as an optional one. Scrap pays small next to 7,000 Scrap/min: the prizes are items.
 	[3] = {
 		{ id = "W3S1", objectives = { { id = "w3s1_catch", kind = "catchCount", count = 10 } }, rewards = { { kind = "scrap", amount = 2000 }, { kind = "lure", id = "Lure1", amount = 3 } } },
 		{ id = "W3S2", objectives = { { id = "w3s2_night", kind = "catchCondition", count = 2, condition = "Night" }, { id = "w3s2_shard", kind = "collect", count = 3, material = "DataShard" } }, rewards = { { kind = "gear", id = "JetBoost" }, { kind = "lure", id = "Lure2", amount = 2 }, { kind = "spin", amount = 1 } } },

@@ -153,7 +153,7 @@ end
 
 -- DEV ART species with no model yet, hence no rig row and no flourish beat: the flourish check waits for the model (remove the id when its
 -- model and RigsCube row land). Every other Rare-and-up species is checked in full.
-local DEV_ART_NO_RIG: { [string]: boolean } = { Hephaestron = true }
+local DEV_ART_NO_RIG: { [string]: boolean } = { Hephaestron = true, Gryph = true, Voltwisp = true, Thothbyte = true }
 
 local function rigParts(id: string): { [string]: boolean }
 	local out: { [string]: boolean } = {}

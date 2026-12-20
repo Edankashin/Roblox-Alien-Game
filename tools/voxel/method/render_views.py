@@ -1,4 +1,5 @@
-"""Render a GLB from fixed orthographic directions with a transparent background (the alpha channel is the silhouette).
+"""(NOSHADOW=1 in the environment turns the sun's cast shadows off: they read as grey lines on terraced voxels.)
+Render a GLB from fixed orthographic directions with a transparent background (the alpha channel is the silhouette).
 Blender -b --python tools/voxel/method/render_views.py -- <file.glb> <outdir> <prefix> [px]
 Views follow the Tundra board: front, right (head on the image's left), back, left, top (head at the bottom), bottom (head on the left),
 q_front (3/4 from the front, head left; azimuth 40, elevation 10 degrees, fitted by threeq.py to the board's figure), q_back (azimuth 70, elevation 15, fitted), hero. The GLB is first scaled so its height is 3.0 and its
@@ -51,7 +52,7 @@ sc.render.resolution_x = sc.render.resolution_y = px
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.7
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); sc.collection.objects.link(sun)
-sun.data.energy = 2.6; sun.rotation_euler = (math.radians(50), math.radians(10), math.radians(200))
+sun.data.energy = 2.6; sun.data.use_shadow = not os.environ.get('NOSHADOW'); sun.rotation_euler = (math.radians(50), math.radians(10), math.radians(200))
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.type = "ORTHO"; cam.data.ortho_scale = 5.2; cam.data.clip_end = 100
 V = mathutils.Vector

@@ -343,6 +343,13 @@ def lint_shapes(tables, strings, types):
             if kind == 'powerUp':
                 check(tables['PowerUps'].get(gid, {}).get('sellable') is True,
                       f'Shop.Grants.{sid}.{i}: power-up {gid!r} is not sellable in data/PowerUps')
+    # Make-goods (a once product paid for again) hand over gear, never Scrap: a Robux receipt never pays the currency (round 9).
+    for sid, grants in shop['DuplicateGrants'].items():
+        for i, grant in grants.items():
+            check(grant['kind'] != 'scrap', f'Shop.DuplicateGrants.{sid}.{i}: a make-good never pays Scrap')
+            if grant['kind'] == 'powerUp':
+                check(tables['PowerUps'].get(grant.get('id'), {}).get('sellable') is True,
+                      f'Shop.DuplicateGrants.{sid}.{i}: power-up {grant.get("id")!r} is not sellable in data/PowerUps')
     for row in tables['Settings']['Order'].values():
         where = 'Settings.' + row['key']
         levels = row.get('levels') or {}

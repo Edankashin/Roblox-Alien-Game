@@ -97,6 +97,15 @@ Dot and Mags are DEV ART (temporary placeholders until their approved models exi
 | Mags | Mags | Uncommon | cute: the pass 2 face, nothing changes | Metal | magnetic dust drifts off the paws, a violet crackle in the winglets (DEV ART) | hover 0.4 studs, 2.8 s | a "mrrk" |
 | Kevin | Kevin | Epic | cool: a precise, unblinking stare; the eye is the face | Glow | the scanning ring above the iris glows and pulses; on the flourish a ring of scan light flares and the body turns once | hover 0.5 studs, 3 s | a "bzzt" |
 | Hephaestron | Hepha | Legendary | fierce: a low brow and a set jaw; a warden's glare, the eyes stay big | Ember | the glowing seams light the body, forge sparks off its back; on the flourish the hammer tail strikes and throws sparks (DEV ART body) | breathe 2 degrees, 3.6 s | a "clang" |
+| Nori | Nori | Common | cute | Static | a faint ticker-tape shimmer off the receipt strip (DEV ART) | breathe 3 degrees, 2.8 s | a "shff" |
+| Benny | Benny | Common | cute | Static | coin-op sparkles off the claws (DEV ART) | breathe 3 degrees, 2.4 s | a "tap" |
+| Lou | Lou | Uncommon | cute | Static | peach dust off the toes and a violet crackle down the tail (DEV ART) | breathe 3 degrees, 2.6 s | a "squk" |
+| Otis | Otis | Rare | cute | Glow | the cracked helmet glows and leaks bubbles (DEV ART) | hover 0.3 studs, 3 s | a "blub" |
+| Voltwisp | Vivi | Rare | cute | Static | the warm-white zigzag body lights the street and the plates throw sparks (DEV ART) | hover 0.5 studs, 2.2 s | a "zzzt" |
+| Kenshi | Kenshi | Epic | cool: a respectful, level gaze | Glow | amber wing light and dust at the bow (DEV ART) | breathe 2 degrees, 3.2 s | a "tink" |
+| Atlas | Atlas | Legendary | fierce: a heavy, patient brow | Glow | the chest core pulses; motes circle the shoulder rocks (DEV ART) | breathe 1.5 degrees, 4 s | a "rumm" |
+| Gryph | Gryph | Legendary | fierce: a young, proud glare | Metal | the tail tuft glows; chrome glints on the feathers (DEV ART) | hover 0.35 studs, 2.4 s | a "skree" |
+| Thothbyte | Thothbyte | Cosmic | spectacular: wide, starry eyes | Moon | the holographic scroll glows; on the reveal it opens into a column of star-map light (DEV ART) | hover 0.5 studs, 2.6 s | a "kraa" |
 
 ## 3. Noticeable aliens: the hero slate
 
@@ -257,3 +266,12 @@ From the research (the report and [[Character-Pipeline]] "Animation without a ri
 6. **The Studio check on a phone.** A new milestone in `docs/TESTING.md` and its rows in `docs/STUDIO-QUEUE.md`: the device emulator at iPhone SE and iPad, a dozen wild aliens in range with a Cosmic among them, frame rate and particle count from `tools/perf_report.py`, Reduced Motion on and off, a Legendary and a Cosmic reveal filmed for ten seconds each; the numbers into [[Performance]] and the result into the [[Board]].
 
 Open for Ethan: the names (any letter per species, or his own), the eight heroes and their worlds, the Hindu-and-Japanese "creatures, not deities" line (B37), Skadi and Fenrir as plain myth names, and whether Frostbyte takes a second Legendary (Airava) and its first Secret (Suiryn).
+
+## 8. World 3 roster and display names (R9 lane A, 2026-12-20)
+
+- **Thirteen species, one world.** Dot, Nori, Benny (Common); Mags, Lou (Uncommon); Otis, Vivi (Rare); Kevin, Kenshi (Epic); Atlas, Gryph, Hephaestron (Legendary); Thothbyte (Cosmic). Every row is `world = 3` in `data/Species`; all but Dot, Mags, Kevin and Hephaestron are DEV ART placeholder shapes until their models exist. Raiju stays a future Legendary concept with no row; Bob is unchanged.
+- **Vivi is Voltwisp.** The species id stays `Voltwisp` (Worlds[3] names it as the Power Surge species); its short everyday name is `name = "Vivi"`.
+- **Display names.** `name` is the short everyday name used by nameplates, cards and the Codex tile (at most 10 characters, tests/SpeciesNames). The optional `fullName` keeps the full species name where it differs (Hepha / Hephaestron, Vivi / Voltwisp); the Alien Index detail card adds a "Full name: ..." fact line (string `INDEX_FULL_NAME`, lowest rank, so it is the first line dropped when the card is full).
+- **Spawns.** Rooftops: Dot, Mags, Gryph (Any), Kenshi (Night, always on), Vivi (Power Surge), Thothbyte (Shower). Server Farm: Dot, Mags, Lou, Kevin (Night). Undercity (a region again, centre 24, -44): Nori, Benny, Mags, Otis, Atlas. Vivi and Thothbyte also roll in every live biome. Hephaestron is in no table (Field Notes finale). Gryph carries `variant = "Chase"`.
+- **Codex denominator.** "Neon 1/4" was simply the four species rows that existed (the pill counts `world == 3` rows). It is now 13. The legacy page pill (`FeaturedMath.CodexCounts`) also counted uncaught Secrets, which the Index excludes; it now skips them too, so a hidden Secret never changes the number.
+- **Mags at night.** Its placeholder is now pale and Neon with a small PointLight (`placeholder.glow` in data, applied by `Spawner`). The uncaught silhouette (`Theme.Shadow`) is a separate client rule: a Mags the player has not caught can still read dark.

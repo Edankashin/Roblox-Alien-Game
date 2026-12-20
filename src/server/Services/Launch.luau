@@ -79,7 +79,7 @@ local REMOTE_RATE_PER_SECOND = 2 -- Launch calls per player per second
 
 -- A place is live when it has a published id and this is not Studio (TeleportAsync errors in Studio).
 local function placeIsLive(world: Worlds.WorldDef): boolean
-	return world.placeId > 0 and not RunService:IsStudio()
+	return Place.PlaceIdFor(world.id) > 0 and not RunService:IsStudio() -- the QA universe's own place there (data/QaPlaces)
 end
 
 -- The move itself, `delay` seconds after the launch or flight was accepted (Config.LaunchTeleportDelaySeconds
@@ -108,10 +108,10 @@ local function teleportLater(player: Player, nextWorld: Worlds.WorldDef, placeLi
 			return
 		end
 		local ok, err = pcall(function(): any
-			return TeleportService:TeleportAsync(nextWorld.placeId, { player }, options)
+			return TeleportService:TeleportAsync(Place.PlaceIdFor(nextWorld.id), { player }, options)
 		end)
 		if not ok then
-			warn(("[%s] Launch: teleport of %s to world %d (place %d) failed: %s"):format(Config.WorkingTitle, player.Name, nextWorld.id, nextWorld.placeId, tostring(err)))
+			warn(("[%s] Launch: teleport of %s to world %d (place %d) failed: %s"):format(Config.WorkingTitle, player.Name, nextWorld.id, Place.PlaceIdFor(nextWorld.id), tostring(err)))
 			Flight.End(player.UserId)
 		end
 		-- On success the player leaves this server; PlayerRemoving clears the flag. A failure Roblox reports
@@ -215,7 +215,7 @@ local function onLaunch(player: Player): (boolean, string?)
 		Net.event("HomeUnlocked"):FireClient(player)
 	end
 	Tutorial.OnWorldChanged(player) -- off World 1 the tutorial is over: its hint and trainee go
-	print(("[%s] Launch: %s lifts off from world %d to world %d (%s)"):format(Config.WorkingTitle, player.Name, here, nextId, if placeLive then "place " .. tostring(nextWorld.placeId) else "no live place"))
+	print(("[%s] Launch: %s lifts off from world %d to world %d (%s)"):format(Config.WorkingTitle, player.Name, here, nextId, if placeLive then "place " .. tostring(Place.PlaceIdFor(nextWorld.id)) else "no live place"))
 	teleportLater(player, nextWorld, placeLive, Config.LaunchTeleportDelaySeconds, nil)
 	return true, nil
 end
@@ -234,7 +234,7 @@ local function flyGuest(player: Player, destination: Worlds.WorldDef, toHome: bo
 		return true, nil
 	end
 	Net.event("Flew"):FireClient(player, destination.id, placeLive)
-	print(("[%s] Launch: guest %s flies to world %d where the ship is (%s)"):format(Config.WorkingTitle, player.Name, destination.id, if placeLive then "place " .. tostring(destination.placeId) else "no live place"))
+	print(("[%s] Launch: guest %s flies to world %d where the ship is (%s)"):format(Config.WorkingTitle, player.Name, destination.id, if placeLive then "place " .. tostring(Place.PlaceIdFor(destination.id)) else "no live place"))
 	if toHome then
 		teleportHome(player, destination, placeLive, Config.FlyTeleportDelaySeconds)
 	else
@@ -324,7 +324,7 @@ local function onFlyTo(player: Player, worldArg: any): (boolean, string?)
 		Net.event("ModulesChanged"):FireClient(player, moved.world.current, moved.modules[tostring(moved.world.current)] or {})
 	end
 	Tutorial.OnWorldChanged(player)
-	print(("[%s] Launch: %s flies from world %d to world %d (%s)"):format(Config.WorkingTitle, player.Name, origin, worldId, if placeLive then "place " .. tostring(destination.placeId) else "no live place"))
+	print(("[%s] Launch: %s flies from world %d to world %d (%s)"):format(Config.WorkingTitle, player.Name, origin, worldId, if placeLive then "place " .. tostring(Place.PlaceIdFor(destination.id)) else "no live place"))
 	if toHome then
 		teleportHome(player, destination, placeLive, Config.FlyTeleportDelaySeconds)
 	else
@@ -350,7 +350,7 @@ function Launch.Trip(player: Player, destination: Worlds.WorldDef, options: Tele
 	end
 	local placeLive = placeIsLive(destination)
 	Net.event("Flew"):FireClient(player, destination.id, placeLive)
-	print(("[%s] Launch: %s takes a trip to world %d (%s)"):format(Config.WorkingTitle, player.Name, destination.id, if placeLive then "place " .. tostring(destination.placeId) else "no live place"))
+	print(("[%s] Launch: %s takes a trip to world %d (%s)"):format(Config.WorkingTitle, player.Name, destination.id, if placeLive then "place " .. tostring(Place.PlaceIdFor(destination.id)) else "no live place"))
 	teleportLater(player, destination, placeLive, Config.FlyTeleportDelaySeconds, options)
 	return true, nil
 end
@@ -382,7 +382,7 @@ function Launch.Start()
 	local nextWorld: Worlds.WorldDef? = Worlds[here + 1]
 	local tail: string
 	if nextWorld then
-		local placeText = if nextWorld.placeId > 0 then tostring(nextWorld.placeId) else "not published"
+		local placeText = if Place.PlaceIdFor(nextWorld.id) > 0 then tostring(Place.PlaceIdFor(nextWorld.id)) else "not published"
 		tail = ("next world %d place %s"):format(nextWorld.id, placeText)
 	else
 		tail = "last world"

@@ -191,8 +191,8 @@ describe("Flavour lines", function()
 	it("falls back to its tier's line so a new species never prints a blank", function()
 		expect(FeaturedMath.FlavourKey("Brandnew", "Rare", has)).toEqual("FLAVOUR_TIER_Rare")
 	end)
-	it("has a line for each of the 39 species, one line of at most 48 characters, and one for each tier", function()
-		expect(#Species.List).toEqual(39)
+	it("has a line for each of the 48 species, one line of at most 48 characters, and one for each tier", function()
+		expect(#Species.List).toEqual(48)
 		for _, def in ipairs(Species.List) do
 			local line = strings["FLAVOUR_" .. def.id]
 			assert(line ~= nil, "no flavour line for " .. def.id)
@@ -267,6 +267,21 @@ describe("Codex sections and counts", function()
 		expect(total).toEqual(3)
 		expect(pageFound).toEqual(1)
 		expect(pageTotal).toEqual(1)
+	end)
+	it("leaves an uncaught Secret out of both pills, and counts it once caught", function()
+		local list: { FeaturedMath.CodexEntry } = {
+			{ id = "a", world = 3 },
+			{ id = "b", world = 3 },
+			{ id = "s", world = 3, secret = true },
+		}
+		local found, total, pageFound, pageTotal = FeaturedMath.CodexCounts(list, { a = true }, { [3] = true }, 3)
+		expect(found).toEqual(1)
+		expect(total).toEqual(2)
+		expect(pageFound).toEqual(1)
+		expect(pageTotal).toEqual(2)
+		found, total, pageFound, pageTotal = FeaturedMath.CodexCounts(list, { a = true, s = true }, { [3] = true }, 3)
+		expect(total).toEqual(3)
+		expect(pageTotal).toEqual(3)
 	end)
 	it("picks the column count from the window's width within the limits", function()
 		local c = Panels.Featured.Codex

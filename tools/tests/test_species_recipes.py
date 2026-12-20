@@ -55,7 +55,7 @@ class RecipeCoverage(unittest.TestCase):
         stubs = [k for k, v in shipped().items() if v["status"] == "TODO"]
         # the Haunted Nebula species keep their event bodies; the World 3 species are built by the voxel pipeline or are DEV ART (no Blender recipe)
         self.assertEqual(sorted(k for k in stubs if sr.RECIPES[k]["world"] != 3), ["Nebulyn", "Spookum", "Wisplet"])
-        self.assertEqual(sorted(k for k in stubs if sr.RECIPES[k]["world"] == 3), ["Dot", "Hephaestron", "Kevin", "Mags"])
+        self.assertEqual(sorted(k for k in stubs if sr.RECIPES[k]["world"] == 3), ["Atlas", "Benny", "Dot", "Gryph", "Hephaestron", "Kenshi", "Kevin", "Lou", "Mags", "Nori", "Otis", "Thothbyte", "Voltwisp"])
         for sid in stubs:
             self.assertEqual(sr.RECIPES[sid]["steps"], [])
             self.assertIn("TODO", sr.RECIPES[sid]["todo"])
@@ -537,7 +537,7 @@ class PrototypeRoster(unittest.TestCase):
         done = {b for batch in (DesignPassPrototypes.BATCH, DesignPassBatch2.BATCH, DesignPassBatch3.BATCH, DesignPassBatch4.BATCH) for b in batch}
         self.assertEqual(len(done), 31)
         world3_stubs = {k for k, v in shipped().items() if v["world"] == 3 and v["status"] == "TODO"}
-        self.assertEqual(sorted(world3_stubs), ["Dot", "Hephaestron", "Kevin", "Mags"])
+        self.assertEqual(sorted(world3_stubs), ["Atlas", "Benny", "Dot", "Gryph", "Hephaestron", "Kenshi", "Kevin", "Lou", "Mags", "Nori", "Otis", "Thothbyte", "Voltwisp"])
         self.assertEqual(sorted(set(species_ids()) - done - world3_stubs), ["Fenripup", "Nebulyn", "Spookum", "Wisplet"])
 
 

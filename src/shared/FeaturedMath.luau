@@ -191,10 +191,10 @@ function FeaturedMath.Sections(tiers: { string }, caught: { boolean }): { Sectio
 	return out
 end
 
-export type CodexEntry = { id: string, world: number }
+export type CodexEntry = { id: string, world: number, secret: boolean? } -- secret: a Secret-tier species, in no count until it is caught
 
 -- The Codex pills' numbers: found and total over the species of every built world (the first pill), and found and total of `page`
--- (the second). `caught` is the set of species ids with a codex entry; `built` the set of built worlds.
+-- (the second); an uncaught Secret counts in neither. `caught` is the set of species ids with a codex entry; `built` the set of built worlds.
 function FeaturedMath.CodexCounts(
 	list: { CodexEntry },
 	caught: { [string]: boolean },
@@ -204,6 +204,9 @@ function FeaturedMath.CodexCounts(
 	local found, total, pageFound, pageTotal = 0, 0, 0, 0
 	for _, entry in ipairs(list) do
 		local isCaught = caught[entry.id] == true
+		if entry.secret == true and not isCaught then
+			continue -- an uncaught Secret is in neither number: the denominator must not give it away (same rule as IndexMath)
+		end
 		if built[entry.world] == true then
 			total += 1
 			if isCaught then

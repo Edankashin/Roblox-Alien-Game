@@ -24,10 +24,11 @@ export type Region = {
 
 -- The Server Farm is a region for the biome lookup only (Shared/Biomes.At): the generated district never draws region patches, scatter or
 -- walls (Services/Meadow returns before buildRegion), so these colours and counts are inert. Centre and size follow the generated Server
--- Farm cluster (tools/blocky/worlds/world3.json landmark ServerFarm at -66, 0). The Undercity (24, -44, r 14, floor -8) is left out until it has
--- species: a region with an empty spawn table would roll nothing there. Region circles must not overlap (tests/Layouts.spec).
+-- Farm cluster (tools/blocky/worlds/world3.json landmark ServerFarm at -66, 0). The Undercity (24, -44, r 14, floor -8) joined in R9 once it had
+-- species (Nori, Benny, Otis, Atlas). Region circles must not overlap (tests/Layouts.spec).
 local Regions: { [string]: Region } = {
 	ServerFarm = { x = -66, z = 0, radius = 34, floorColor = "1B1F3B", treeCount = 0, rockCount = 0 },
+	Undercity = { x = 24, z = -44, radius = 14, floorColor = "141830", treeCount = 0, rockCount = 0 },
 }
 
 return {

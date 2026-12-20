@@ -383,6 +383,12 @@ SPECIES = {
     # iris and scanning rings are the model's, not the sculpt's). Hephaestron, the forge-beast Warden: fierce (a low brow, a set jaw)
     "Kevin": {"face": {"mood": "cool"}},
     "Hephaestron": {"face": {"mood": "fierce"}},
+    # R9: the other stubs. Nori, Benny, Lou, Otis and Voltwisp (Common to Rare) stay cute by default. Kenshi, the bowing samurai beetle: cool.
+    # Atlas, the stone titan, and Gryph, the chrome griffin cub: fierce. Thothbyte, the celestial ibis (Cosmic): spectacular.
+    "Kenshi": {"face": {"mood": "cool"}},
+    "Atlas": {"face": {"mood": "fierce"}},
+    "Gryph": {"face": {"mood": "fierce"}},
+    "Thothbyte": {"face": {"mood": "spectacular"}},
     # six crisp parts (388 triangles) leave most of the budget to the body: the core may take 80 percent of it, not 65 (2,016 to 2,372)
     "Flapsicle": {"hybrid": {"core_share": 0.8}},
     # 0.84 overlap at the default cell: the thin legs of the 64 px shape (0.851 at 0.03)

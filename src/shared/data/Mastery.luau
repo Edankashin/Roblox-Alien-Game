@@ -21,7 +21,7 @@ local Mastery = {
 	SetRewards = {
 		[1] = { [2] = "SetVerdantFlag", [3] = "SetVerdantTrail" },
 		[2] = { [2] = "SetFrostFlag", [3] = "SetFrostTrail" },
-		-- World 3's page (Dot, Mags, Kevin: MasteryMath.Roster takes every non-Secret species of the world from data/Species, so the page exists
+		-- World 3's page (all thirteen: MasteryMath.Roster takes every non-Secret species of the world from data/Species, so the page exists
 		-- already, with progress and the +5% page luck). Its Star 2 and 3 rewards are NOT set: they need two setOnly Wardrobe items
 		-- (SetNeonFlag, SetNeonTrail in data/Wardrobe, Wardrobe lane). Once they exist add [3] = { [2] = "SetNeonFlag", [3] = "SetNeonTrail" }.
 	} :: { [number]: SetRewards },

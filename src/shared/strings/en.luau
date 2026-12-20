@@ -268,6 +268,15 @@ return {
 	FLAVOUR_Mags = "Lands belly-first on any metal rail.",
 	FLAVOUR_Kevin = "Watches everything. Blinks rarely.",
 	FLAVOUR_Hephaestron = "The forge never goes cold where it walks.",
+	FLAVOUR_Nori = "Rolls up tight when you say boo.",
+	FLAVOUR_Benny = "Its small claw never stops trying.",
+	FLAVOUR_Lou = "Sticks to walls and to its opinions.",
+	FLAVOUR_Otis = "Cracked helmet, calm heart.",
+	FLAVOUR_Voltwisp = "A tiny circuit that hums when happy.",
+	FLAVOUR_Kenshi = "Always bows before it is caught.",
+	FLAVOUR_Atlas = "Holds up a little of the city.",
+	FLAVOUR_Gryph = "Quick on the roofs, proud of its tail.",
+	FLAVOUR_Thothbyte = "Its scroll unfolds into the stars.",
 	FLAVOUR_TIER_Common = "A friendly little alien, ready to help.",
 	FLAVOUR_TIER_Uncommon = "A cheerful alien with a knack for helping.",
 	FLAVOUR_TIER_Rare = "A rare find that brightens any camp.",
@@ -936,6 +945,7 @@ return {
 	INDEX_SCOPE_OWNED = "Owned",
 	INDEX_SCOPE_FAVORITES = "Favourites",
 	INDEX_EMPTY_FAVORITES = "No favourites yet. Open a caught alien and tap Favourite.",
+	INDEX_FULL_NAME = "Full name: %s", -- the Alien Index detail line for a species whose everyday name is short (Hepha: Hephaestron, Vivi: Voltwisp)
 	INDEX_FAVORITE = "Favourite",
 	INDEX_FAVORITED = "Saved", -- short: the grey "current" face wears the Check before it, and "Favourited" ran under the Check on the strip card (Studio, 2026-12-07)
 	INDEX_WORLD_ALL = "All worlds",

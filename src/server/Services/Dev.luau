@@ -29,7 +29,8 @@
 -- last alien-list delta sent and the records the server believes the client holds) | gap (skip one delta number, so the client
 -- sees a gap and pulls the alien list once), /models (print the runtime model loader's counts and failed names) | retry (load
 -- the failed ones again). Nothing
--- here exists in a live server, so none of it can be abused; the guard is RunService:IsStudio() at Init.
+-- here exists in a production server, so none of it can be abused; the guard at Init is RunService:IsStudio() or the private QA
+-- experience (Place.IsQaUniverse, data/QaPlaces), and in QA each command answers Admin.DeveloperUserIds only.
 
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
@@ -47,6 +48,7 @@ local AlienStatesData = require(Shared.data.AlienStates)
 local PerfData = require(Shared.data.Perf)
 local PerfMath = require(Shared.PerfMath)
 local Place = require(Shared.Place)
+local AdminData = require(Shared.data.Admin)
 local Economy = require(Shared.Economy)
 local PlayerData = require(script.Parent.PlayerData)
 local EconomyService = require(script.Parent.Economy)
@@ -117,7 +119,8 @@ local function command(alias: string, onTriggered: (Player, string) -> ())
 	cmd.PrimaryAlias = "/" .. alias
 	cmd.Triggered:Connect(function(source: TextSource, text: string)
 		local player = playerFrom(source)
-		if player then
+		-- Studio: anyone in the test. The private QA experience (Round 9): the team's developer ids only.
+		if player and (RunService:IsStudio() or table.find(AdminData.DeveloperUserIds, player.UserId) ~= nil) then
 			onTriggered(player, text)
 		end
 	end)
@@ -640,6 +643,9 @@ local function snapshotPurchases(player: Player): { [string]: number }
 		for key, value in pairs(profile.shop.receipts) do
 			out["receipts." .. key] = value
 		end
+		for key, value in pairs(profile.inventory.powerUps) do
+			out["powerUps." .. key] = value -- the gear a make-good hands over (counts never expire)
+		end
 	end
 	return out
 end
@@ -657,6 +663,15 @@ local function receiptStep(player: Player, itemId: string, purchaseId: string, l
 		print("    " .. line)
 	end
 	return decision
+end
+
+-- "3 SteadyHands + 5 SpeedBurst": the gear amounts a make-good row list pays, for the /receipt output.
+local function describeGoods(rows: { any }): string
+	local parts: { string } = {}
+	for _, grant in ipairs(rows) do
+		table.insert(parts, ("%s %s"):format(tostring(grant.amount or 1), tostring(grant.id or grant.kind)))
+	end
+	return if #parts == 0 then "none" else table.concat(parts, " + ")
 end
 
 local function receiptSim(player: Player, text: string)
@@ -682,7 +697,7 @@ local function receiptSim(player: Player, text: string)
 	local rows = (if scenario == "dup" and item.once then ShopData.DuplicateGrants[itemId] else ShopData.Grants[itemId]) or ShopData.Grants[itemId] or {}
 	local kind, reason = ProductPolicy.FaultFor(ShopData.Grants[itemId] or {}, scenario)
 	if scenario == "dup" then
-		print(("[%s] dev: dup: once=%s, make-good rows=%d"):format(Config.WorkingTitle, tostring(item.once == true), #(ShopData.DuplicateGrants[itemId] or {})))
+		print(("[%s] dev: dup: once=%s, make-good rows=%d (%s)"):format(Config.WorkingTitle, tostring(item.once == true), #(ShopData.DuplicateGrants[itemId] or {}), describeGoods(ShopData.DuplicateGrants[itemId] or {})))
 		local profile = PlayerData.Get(player)
 		if profile and (profile.purchases[itemId] or 0) == 0 then
 			receiptStep(player, itemId, newId(), "first purchase")
@@ -715,6 +730,7 @@ local function receiptSim(player: Player, text: string)
 			receiptStep(player, itemId, newId(), "first purchase")
 		end
 		local goods = ShopData.DuplicateGrants[itemId] or {}
+		print(("[%s] dev: make-good gear: %s (expected powerUps.* above, never Scrap)"):format(Config.WorkingTitle, describeGoods(goods)))
 		local id = newId()
 		if scenario == "dupretry" then
 			receiptStep(player, itemId, id, "make-good, first call")
@@ -1173,7 +1189,8 @@ end
 -- Public API -------------------------------------------------------------
 
 function Dev.Init()
-	if not RunService:IsStudio() then
+	-- Studio, or the private QA experience (data/QaPlaces), never the production experience.
+	if not RunService:IsStudio() and not Place.IsQaUniverse() then
 		return
 	end
 	enabled = true

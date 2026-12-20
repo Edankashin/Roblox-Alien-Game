@@ -27,6 +27,7 @@ local Worlds = require(Shared.data.Worlds)
 local AnalyticsData = require(Shared.data.Analytics)
 local CatchVariants = require(Shared.data.CatchVariants)
 local Place = require(Shared.Place)
+local WardenCore = require(Shared.WardenCore)
 local Capture = require(Shared.Capture)
 local Net = require(Shared.Net)
 local PlayerData = require(script.Parent.PlayerData)
@@ -77,14 +78,7 @@ type Encounter = {
 local WARDEN_SPECIES: string = Worlds[Place.WorldId()].warden
 -- The Core this world's Warden carries: its KeyMaterials row with condition "Quest" for this world (World 1 WardenCore, World 2
 -- SkaddleCore, World 3 HephaestronCore). Granting World 1's Core everywhere left the World 2 and 3 final modules unbuildable.
-local WARDEN_CORE: string = (function(): string
-	for id, row in pairs(KeyMaterials :: { [string]: any }) do
-		if row.condition == "Quest" and row.world == Place.WorldId() then
-			return id
-		end
-	end
-	return "WardenCore"
-end)()
+local WARDEN_CORE: string = WardenCore.PaidIn(Place.WorldId()) -- the world's own Quest Core (Shared/WardenCore, B86)
 local START_RATE_PER_SECOND = 2 -- CaptureStart calls per player per second (one encounter at a time)
 local HIT_RATE_PER_SECOND = 6 -- CaptureHit calls per player per second (taps on the bar; faster than a thumb, slower than a flood)
 

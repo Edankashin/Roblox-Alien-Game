@@ -188,6 +188,15 @@ local family: { [string]: string } = {
 	Mags = "flyer", -- floating drone-cat (DEV ART)
 	Kevin = "flyer", -- floating eyeball
 	Hephaestron = "quadruped", -- forge beast (DEV ART)
+	Nori = "serpentine", -- caterpillar (DEV ART)
+	Benny = "multilegged", -- crab (DEV ART)
+	Lou = "quadruped", -- gecko (DEV ART)
+	Otis = "biped", -- astronaut octopus (DEV ART)
+	Voltwisp = "flyer", -- circuit wisp, Vivi (DEV ART)
+	Kenshi = "multilegged", -- samurai beetle (DEV ART)
+	Atlas = "biped", -- stone titan (DEV ART)
+	Gryph = "flyer", -- griffin cub (DEV ART)
+	Thothbyte = "flyer", -- celestial ibis (DEV ART)
 }
 
 return {

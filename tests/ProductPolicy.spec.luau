@@ -120,7 +120,7 @@ describe("Shop data policy", function()
 			end
 		end
 	end)
-	it("RadarMk1Unlock is a once product held off sale with no live id, a Radar1 gear grant and a 1,500 Scrap make-good", function()
+	it("RadarMk1Unlock is a once product held off sale with no live id, a Radar1 gear grant and a gear make-good (no Scrap)", function()
 		local radar
 		for _, item in ipairs(Shop.Items) do
 			if item.id == "RadarMk1Unlock" then
@@ -137,21 +137,20 @@ describe("Shop data policy", function()
 		expect(grants[1].kind).toEqual("gear")
 		expect(grants[1].id).toEqual("Radar1")
 		local goods = Shop.DuplicateGrants.RadarMk1Unlock
-		expect(#goods).toEqual(1)
-		expect(goods[1].kind).toEqual("scrap")
-		expect(goods[1].amount).toEqual(Radar[1].scrap) -- the Mk1 Scrap price, once
+		expect(#goods).toEqual(2)
+		expect(goods[1].kind).toEqual("powerUp")
+		expect(goods[1].id).toEqual("SteadyHands")
+		expect(goods[1].amount).toEqual(3)
+		expect(goods[2].kind).toEqual("powerUp")
+		expect(goods[2].id).toEqual("SpeedBurst")
+		expect(goods[2].amount).toEqual(5)
 		expect(ShelfMath.IsSellable(radar, grants)).toEqual(false)
 	end)
-	it("Scrap is never sold: no Grants row carries it, and only RadarMk1Unlock's make-good does", function()
-		for id, rows in pairs(Shop.Grants) do
-			for _, grant in ipairs(rows) do
-				expect(grant.kind ~= "scrap").toEqual(true)
-			end
-		end
-		for id, rows in pairs(Shop.DuplicateGrants) do
-			for _, grant in ipairs(rows) do
-				if grant.kind == "scrap" then
-					expect(id).toEqual("RadarMk1Unlock")
+	it("Scrap is never sold or made good: no grant row, Grants or DuplicateGrants, carries a scrap kind", function()
+		for _, table_ in ipairs({ Shop.Grants, Shop.DuplicateGrants }) do
+			for _, rows in pairs(table_) do
+				for _, grant in ipairs(rows) do
+					expect((grant.kind :: string) ~= "scrap").toEqual(true)
 				end
 			end
 		end
@@ -225,47 +224,72 @@ describe("ProductPolicy receipt simulator helpers", function()
 end)
 
 
--- The RadarMk1Unlock make-good through the same pure steps Monetization runs (ClaimMode, PartsDone, PayScrapPart, Finish).
--- `profile` is shaped like the saved profile; `receipt` mirrors GrantItem for the Scrap make-good: decide the mode, pay the part, record.
-local MAKE_GOOD = Radar[1].scrap
-type Sim = { scrap: number, purchases: { [string]: number }, shop: { receipts: ReceiptMath.Receipts }, radar: number }
+-- The RadarMk1Unlock make-good through the same pure steps Monetization runs (ClaimMode, PartsDone, MarkPart, AddPending, Finish).
+-- `profile` is shaped like the saved profile; `deliver` mirrors GrantItem for the gear make-good: decide the mode, hand over each
+-- powerUp part (the granter adds to inventory.powerUps, which never expires) and mark it, then record. The two make-good rows are
+-- parts 1 and 2 of the receipt.
+local GOODS = Shop.DuplicateGrants.RadarMk1Unlock
+type Sim = { powerUps: { [string]: number }, scrap: number, purchases: { [string]: number }, shop: { receipts: ReceiptMath.Receipts }, radar: number }
 local function newProfile(radar: number): Sim
-	return { scrap = 0, purchases = {}, shop = { receipts = {} }, radar = radar }
+	return { powerUps = {}, scrap = 0, purchases = {}, shop = { receipts = {} }, radar = radar }
 end
--- One delivery attempt. `crashAfterPay` models the buyer leaving after the part landed but before Finish (NotProcessedYet).
-local function deliver(profile: Sim, id: string, crashAfterPay: boolean?): string
+-- One delivery attempt. `crashAfterPart` = n models the buyer leaving after part n landed but before Finish (NotProcessedYet);
+-- `refuse` = n models part n refused for good (owed, saved as pending, marked done).
+local function deliver(profile: Sim, id: string, crashAfterPart: number?, refuse: number?): string
 	if ReceiptMath.IsRecorded(profile.shop.receipts, id) then
 		return "AlreadyGranted"
 	end
-	local mode = ProductPolicy.ClaimMode(profile.shop.receipts, profile.purchases, "RadarMk1Unlock", id, true, 1)
-	if ReceiptMath.PartsDone(profile.shop.receipts, id) < 1 then
-		if mode == "MakeGood" then
-			ProductPolicy.PayScrapPart(profile, id, 1, MAKE_GOOD, 1)
-		else
-			profile.radar = math.max(profile.radar, 1) -- Shop.GrantGear: raises, never lowers
-			ReceiptMath.MarkPart(profile.shop.receipts, id, 1, 1)
+	local mode = ProductPolicy.ClaimMode(profile.shop.receipts, profile.purchases, "RadarMk1Unlock", id, true, #GOODS)
+	local rows = if mode == "MakeGood" then GOODS else Shop.Grants.RadarMk1Unlock
+	local done = ReceiptMath.PartsDone(profile.shop.receipts, id)
+	for index, grant in ipairs(rows) do
+		if index > done then
+			if refuse == index then
+				ProductPolicy.AddPending(profile.purchases, "RadarMk1Unlock", index, mode == "MakeGood")
+			elseif grant.kind == "gear" then
+				profile.radar = math.max(profile.radar, 1) -- Shop.GrantGear: raises, never lowers
+			else
+				profile.powerUps[grant.id :: string] = (profile.powerUps[grant.id :: string] or 0) + (grant.amount or 0)
+			end
+			ReceiptMath.MarkPart(profile.shop.receipts, id, index, 1)
+			if crashAfterPart == index then
+				return "NotProcessedYet"
+			end
 		end
 	end
-	if crashAfterPay then
-		return "NotProcessedYet"
-	end
 	profile.purchases.RadarMk1Unlock = (profile.purchases.RadarMk1Unlock or 0) + 1
-	ReceiptMath.Finish(profile.shop.receipts, id, 1, 1, 100)
+	ReceiptMath.Finish(profile.shop.receipts, id, #rows, 1, 100)
 	return "PurchaseGranted"
+end
+-- The next-load delivery of owed parts (Monetization.deliverPending): one grant per pending count, the count cleared with it.
+local function deliverPending(profile: Sim): number
+	local delivered = 0
+	for _, owed in ipairs(ProductPolicy.PendingList(profile.purchases)) do
+		local grant = (if owed.dup then Shop.DuplicateGrants else Shop.Grants)[owed.itemId][owed.part]
+		for _ = 1, owed.count do
+			profile.powerUps[grant.id :: string] = (profile.powerUps[grant.id :: string] or 0) + (grant.amount or 0)
+			ProductPolicy.ClearPending(profile.purchases, owed.key)
+			delivered += 1
+		end
+	end
+	return delivered
 end
 
 describe("RadarMk1Unlock receipts", function()
-	it("first purchase grants Mk1 and no Scrap", function()
+	it("first purchase grants Mk1 and no gear, no Scrap", function()
 		local p = newProfile(0)
 		expect(deliver(p, "A")).toEqual("PurchaseGranted")
 		expect(p.radar).toEqual(1)
 		expect(p.scrap).toEqual(0)
+		expect(p.powerUps.SteadyHands).toEqual(nil)
 	end)
-	it("a duplicate payment (another PurchaseId) pays 1,500 Scrap once and grants nothing else", function()
+	it("a duplicate payment (another PurchaseId) hands over 3 Steady Hands and 5 Speed Bursts once and never Scrap", function()
 		local p = newProfile(0)
 		deliver(p, "A")
 		expect(deliver(p, "B")).toEqual("PurchaseGranted")
-		expect(p.scrap).toEqual(MAKE_GOOD)
+		expect(p.powerUps.SteadyHands).toEqual(3)
+		expect(p.powerUps.SpeedBurst).toEqual(5)
+		expect(p.scrap).toEqual(0)
 		expect(p.radar).toEqual(1)
 		expect(p.purchases.RadarMk1Unlock).toEqual(2)
 	end)
@@ -275,58 +299,78 @@ describe("RadarMk1Unlock receipts", function()
 		deliver(p, "B")
 		expect(deliver(p, "B")).toEqual("AlreadyGranted")
 		expect(deliver(p, "A")).toEqual("AlreadyGranted")
-		expect(p.scrap).toEqual(MAKE_GOOD)
-		-- (the finished receipt id, not the part mark, guards a replay: Finish drops the marks, ReceiptMath.Decide answers AlreadyGranted)
+		expect(p.powerUps.SteadyHands).toEqual(3)
+		expect(p.powerUps.SpeedBurst).toEqual(5)
 	end)
-	it("leaving mid make-good then a redelivery pays exactly once", function()
+	it("two simultaneous sessions (both claim a receipt before either saved) make-good once per PurchaseId", function()
+		-- the second receipt sees the first one's claim in the shared receipts/purchases, so it is the make-good, not a second primary
+		local p = newProfile(0)
+		ProductPolicy.ClaimMode(p.shop.receipts, p.purchases, "RadarMk1Unlock", "A", true, #GOODS)
+		expect(ProductPolicy.ClaimMode(p.shop.receipts, p.purchases, "RadarMk1Unlock", "B", true, #GOODS)).toEqual("MakeGood")
+		expect(deliver(p, "A")).toEqual("PurchaseGranted")
+		expect(deliver(p, "B")).toEqual("PurchaseGranted")
+		expect(deliver(p, "B")).toEqual("AlreadyGranted")
+		expect(p.powerUps.SteadyHands).toEqual(3)
+		expect(p.powerUps.SpeedBurst).toEqual(5)
+	end)
+	it("leaving mid make-good (after either part) then a redelivery pays each part exactly once", function()
+		for part = 1, #GOODS do
+			local p = newProfile(0)
+			deliver(p, "A")
+			expect(deliver(p, "B", part)).toEqual("NotProcessedYet")
+			expect(deliver(p, "B")).toEqual("PurchaseGranted")
+			expect(deliver(p, "B")).toEqual("AlreadyGranted")
+			expect(p.powerUps.SteadyHands).toEqual(3)
+			expect(p.powerUps.SpeedBurst).toEqual(5)
+		end
+	end)
+	it("a refused part (storage or save failure) is owed once and delivered once on the next load; rejoining pays nothing more", function()
 		local p = newProfile(0)
 		deliver(p, "A")
-		expect(deliver(p, "B", true)).toEqual("NotProcessedYet")
-		expect(p.scrap).toEqual(MAKE_GOOD) -- the Scrap and its mark landed together
-		expect(deliver(p, "B")).toEqual("PurchaseGranted")
-		expect(p.scrap).toEqual(MAKE_GOOD)
-		expect(deliver(p, "B")).toEqual("AlreadyGranted")
-		expect(p.scrap).toEqual(MAKE_GOOD)
-	end)
-	it("a make-good pays only if its mark and Scrap are written together: the mark is the receipt's own part key", function()
-		local p = newProfile(0)
-		expect(p.shop.receipts[ReceiptMath.PartKey("X", 1)]).toEqual(nil)
-		ProductPolicy.PayScrapPart(p, "X", 1, MAKE_GOOD, 5)
-		expect(p.shop.receipts[ReceiptMath.PartKey("X", 1)]).toEqual(5)
-		expect(p.scrap).toEqual(MAKE_GOOD)
-		expect(ProductPolicy.PayScrapPart(p, "X", 2, 0, 5)).toEqual(0) -- no amount, no mark
-		expect(p.shop.receipts[ReceiptMath.PartKey("X", 2)]).toEqual(nil)
-	end)
-	it("an owed Scrap part (a refusal for good) pays once on the next load and the count clears", function()
-		local p = newProfile(0)
-		local key = ProductPolicy.PendingKey("RadarMk1Unlock", 1, true)
-		ProductPolicy.AddPending(p.purchases, "RadarMk1Unlock", 1, true)
-		expect(ProductPolicy.PayPendingScrap(p, key, MAKE_GOOD)).toEqual(MAKE_GOOD)
+		expect(deliver(p, "B", nil, 2)).toEqual("PurchaseGranted")
+		expect(p.powerUps.SteadyHands).toEqual(3)
+		expect(p.powerUps.SpeedBurst).toEqual(nil) -- owed, not yet in the inventory
+		local key = ProductPolicy.PendingKey("RadarMk1Unlock", 2, true)
+		expect(p.purchases[key]).toEqual(1)
+		expect(deliverPending(p)).toEqual(1)
+		expect(p.powerUps.SpeedBurst).toEqual(5)
 		expect(p.purchases[key]).toEqual(nil)
-		expect(ProductPolicy.PayPendingScrap(p, key, MAKE_GOOD)).toEqual(0) -- a second load pays nothing
-		expect(p.scrap).toEqual(MAKE_GOOD)
+		expect(deliverPending(p)).toEqual(0) -- a rejoin delivers nothing again
+		expect(deliver(p, "B")).toEqual("AlreadyGranted")
+		expect(p.powerUps.SpeedBurst).toEqual(5)
 	end)
-	it("an owner of Mk2 or Mk3 who buys it keeps the higher tier", function()
+	it("an owner of Mk2 or Mk3 who buys it keeps the higher tier and still gets the make-good on a duplicate", function()
 		for _, tier in ipairs({ 2, 3 }) do
 			local p = newProfile(tier)
 			expect(deliver(p, "A")).toEqual("PurchaseGranted")
 			expect(p.radar).toEqual(tier)
 			expect(deliver(p, "B")).toEqual("PurchaseGranted")
 			expect(p.radar).toEqual(tier)
-			expect(p.scrap).toEqual(MAKE_GOOD)
+			expect(p.powerUps.SteadyHands).toEqual(3)
+			expect(p.powerUps.SpeedBurst).toEqual(5)
+			expect(p.scrap).toEqual(0)
 		end
 	end)
-	it("the simulator knows the make-good scenarios and faults a Scrap part", function()
+	it("the make-good gear is sellable power-ups from data/PowerUps and is valued under the 149 Robux paid", function()
+		local price = { SteadyHands = 79 / 3, SpeedBurst = 49 / 5 } -- per unit from SteadyHandsx3 and SpeedBurstx5
+		local value = 0
+		for _, grant in ipairs(GOODS) do
+			expect(grant.kind).toEqual("powerUp")
+			value += (price[grant.id :: string] or math.huge) * (grant.amount or 0)
+		end
+		expect(value <= 149).toEqual(true)
+	end)
+	it("the simulator knows the make-good scenarios and faults the last make-good part", function()
 		for _, word in ipairs({ "dupretry", "dupleave", "duppartial" }) do
 			local item, scenario = ProductPolicy.ParseReceiptCommand("/receipt RadarMk1Unlock " .. word)
 			expect(item).toEqual("RadarMk1Unlock")
 			expect(scenario).toEqual(word)
 		end
 		local kind, reason = ProductPolicy.FaultFor(Shop.DuplicateGrants.RadarMk1Unlock, "duppartial")
-		expect(kind).toEqual("scrap")
+		expect(kind).toEqual("powerUp")
 		expect(reason).toEqual("Full")
 		kind, reason = ProductPolicy.FaultFor(Shop.DuplicateGrants.RadarMk1Unlock, "dupleave")
-		expect(kind).toEqual("scrap")
+		expect(kind).toEqual("powerUp")
 		expect(ProductPolicy.IsTransient(reason)).toEqual(true)
 	end)
 end)

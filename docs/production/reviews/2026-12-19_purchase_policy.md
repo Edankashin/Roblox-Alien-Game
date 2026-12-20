@@ -181,3 +181,19 @@ row to a non-Scrap make-good (3 Steady Hands and 5 Speed Burst, like StarterPack
 route: Roblox support refunds a developer product on request, and the game offers no compensation. Wording if (1) stays: amend the CLAUDE.md rule to "Scrap is
 never sold for Robux. The only Scrap a Robux receipt can pay is a one-off make-good for a duplicate payment of a once-only item, equal to that item's Scrap
 price (data/Shop DuplicateGrants)." Recommendation: ship (2) unless the owner insists; the implementation keeps (1) and changing it is one data row.
+
+## Round 9: radar compensation is gear, never Scrap (owner decision, ROUND_9_DIRECTIVE section 2)
+
+The 1,500 Scrap make-good for `RadarMk1Unlock` is gone. A second, genuinely separate payment for the Mk1 radar now hands over deterministic gear:
+`DuplicateGrants.RadarMk1Unlock = 3 SteadyHands + 5 SpeedBurst` (powerUp rows, in that order). Value: 3 Steady Hands is 79 Robux (SteadyHandsx3) and 5 Speed Bursts is
+49 Robux (SpeedBurstx5), so 128 Robux of the 149 paid. PROPOSED amounts; the owner still reviews the value before the product goes live (it stays `offSale`, `productId 0`).
+
+- Storage: the powerUp granter (Buffs) adds to `inventory.powerUps[id]`, a plain count that never expires. Only using one starts a timed buff, so the gear waits until the player chooses.
+- The earned Radar Mk1 unlock (Field Notes W1S2) and `Shop.GrantGear` (never lowers a tier) are untouched; a Mk2 or Mk3 owner keeps the tier.
+- The `scrap` grant kind is removed entirely (ShopGrant type, `Monetization.payScrapPart` and its pending branch, `ProductPolicy.PayScrapPart` and `PayPendingScrap`). `tools/lint_data.py`
+  fails any DuplicateGrants row of kind `scrap` or any make-good power-up not `sellable`; the spec checks Grants and DuplicateGrants carry no `scrap`.
+- Failure cases, all in `tests/ProductPolicy.spec.luau` ("RadarMk1Unlock receipts"): same PurchaseId twice (AlreadyGranted, nothing added); disconnect after either part then
+  redelivery (each part once, part marks); a refused part owed as `pending:RadarMk1Unlock:2:d`, delivered once on next load, a rejoin delivers nothing; two simultaneous sessions
+  (the second receipt is the make-good via ClaimMode, each PurchaseId pays once); Mk2/Mk3 owner keeps the tier. A part's grant and its mark run in one tick (PlayerData.Update does not yield).
+- Dev `/receipt RadarMk1Unlock dup|dupretry|dupleave|duppartial` now prints `make-good gear: 3 SteadyHands + 5 SpeedBurst` and the `powerUps.SteadyHands` / `powerUps.SpeedBurst`
+  key changes in the diff; `profile.scrap` does not move. The earlier Scrap criticism above (item 2d) is resolved by option (2).
