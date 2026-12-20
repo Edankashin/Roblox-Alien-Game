@@ -149,3 +149,17 @@ Environment variable `R8` points at the scratch folder that holds `refmask_*.npy
   - The three-quarter head still reads as a box.
 - Next: two long thin curved ivory prongs from the muzzle corners, about one head-height long with a clear gap between them (reviewer's estimate +6 to +8 points), then round off the head's corners in the three-quarter view.
 - Sheets: `media/models-v3/Frostfang/r8_method/Frostfang_methods_sheet_e.png` and `Frostfang_head_closeup_e.png`.
+
+## Addendum 2: method (f) rejected; strategy change (Round 9)
+- (f) changed the tusks (long, tapered, curved), added brow overhang, eye sockets and stepped cheeks, and rounded the head corners. IoU stayed the same (mean 0.9165), at 3,768 triangles.
+- Blind V5 review on the same sheet: **(e) 74, (f) 67.**
+  - (f)'s tusks run past the chin and hang as ragged strips at the three-quarter view.
+  - The face picks up noise.
+  - Both methods still fail the three-quarter check: the head reads as a box with pasted-on details.
+- The "seam and banding" in (e)'s renders came from Blender's sun shadows, not the model. Sheets now render with flat light (`NOSHADOW=1`).
+- Diagnosis: the stall is structural. A visual hull carved from the six straight views keeps every corner that none of those views sees, so the three-quarter head stays a cube however the features are painted on. Adding features to the front does not fix it.
+- Next strategy, (g):
+  - Carve the head volume also from the board's three-quarter front and back silhouettes; method b3's three-quarter carve does this.
+  - Model the muzzle and cheeks as their own rounded volume, protruding in front of the eye plane, with a cream chin ruff, and raised pointed ear prisms.
+  - Keep (e)'s face features, with tusks between (e)'s and (f)'s length (about 0.6 of a head height) and clean edges.
+  - Same IoU and triangle gates.

@@ -2559,13 +2559,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "IN_PROGRESS",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
-   "attempts": 0,
+   "attempts": 1,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "(f) rejected by blind review (67 vs e 74). Strategy change to (g): 3/4 silhouette carve for the head volume, a separate rounded muzzle and cheeks, a cream chin ruff, raised ears; e's features; tusks about 0.6 head-height."
   },
   {
    "id": "T-R9-OTIS",
