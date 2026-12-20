@@ -29,6 +29,7 @@
 
 local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.data.Config)
@@ -51,6 +52,7 @@ export type Status = {
 
 local POLL_SECONDS = 0.1 -- how often Init checks whether the loads have finished
 local CUBE_MODEL = "CubeModel" -- the attribute an installed cube model carries (read by Shared/RigSource users)
+local DEV_FOLDER = "DevModels" -- ReplicatedStorage.DevModels, present only in a dev.*.project.json build
 local FAILED_NAMES_SHOWN = 10 -- the boot warning names this many failed models
 
 -- The generated tables, typed as maps (their literal types list every key).
@@ -393,6 +395,50 @@ local function ensureFolder(parent: Instance, name: string): Folder?
 	return folder
 end
 
+-- Dev models ---------------------------------------------------------------
+
+-- Development only (docs/vault/06-art-pipelines/Dev-Model-Override.md). ReplicatedStorage.<DEV_FOLDER> holds Models
+-- built out of plain Parts by tools/voxel/hand/devparts.py and synced only by the dev.*.project.json files, because importing a GLB in
+-- Studio uploads its meshes and Rojo cannot sync mesh data. In Studio, when that folder exists (or Flags.DevModelOverride is true), each
+-- Model in it is cloned into the models folder in place of the asset load for that species, scaled like an uploaded cube model. The
+-- shipping project has no such folder, and outside Studio nothing here runs. Returns the species installed (sorted).
+local function installDev(models: Folder): { string }
+	local installed: { string } = {}
+	if not RunService:IsStudio() then
+		return installed
+	end
+	local folder = ReplicatedStorage:FindFirstChild(DEV_FOLDER)
+	if not folder then
+		if Flags.DevModelOverride then
+			warn(("[%s] Models: Flags.DevModelOverride is on but ReplicatedStorage.%s is missing; build with a dev.*.project.json (tools/voxel/hand/devparts.py makes the models)"):format(Config.WorkingTitle, DEV_FOLDER))
+		end
+		return installed
+	end
+	local scales = CubeAssets.Scale :: { [string]: number }
+	for _, child in ipairs(folder:GetChildren()) do
+		if not child:IsA("Model") then
+			continue
+		end
+		local model = child:Clone()
+		-- devparts builds every model with its feet at y 0 and its centre on the y axis; a rbxmx WorldPivot is not read
+		-- back by Studio (it stores WorldPivotData), so the pivot would default to the box centre and sink the alien.
+		model.WorldPivot = CFrame.new()
+		local scale = scales[child.Name]
+		if scale then
+			model:ScaleTo(scale)
+		end
+		model:SetAttribute(CUBE_MODEL, true)
+		local old = models:FindFirstChild(child.Name)
+		if old then
+			old:Destroy()
+		end
+		model.Parent = models
+		table.insert(installed, child.Name)
+	end
+	table.sort(installed)
+	return installed
+end
+
 -- Public API -------------------------------------------------------------
 
 -- The counts so far and the failed names (sorted). Loads still pending are not in any other count.
@@ -443,9 +489,22 @@ function Models.Init()
 	end
 	table.sort(names)
 
+	local devNames = installDev(models)
+	if #devNames > 0 then
+		print(("[%s] Models: DEV MODELS (Parts, not uploaded) for %d species: %s; remove ReplicatedStorage.%s (build with default.project.json) to use the uploaded models"):format(Config.WorkingTitle, #devNames, table.concat(devNames, ", "), DEV_FOLDER))
+	end
+	local isDev: { [string]: boolean } = {}
+	for _, name in ipairs(devNames) do
+		isDev[name] = true
+	end
+
 	batchStartedAt = os.clock()
 	local toLoad: { string } = {}
 	for _, name in ipairs(names) do
+		if isDev[name] then
+			presentCount += 1
+			continue
+		end
 		local target = if propNames[name] == true then props else models
 		local existing = target:FindFirstChild(name)
 		local _, wantsCube = ModelInstall.ModelId(Flags.CubeModels, name, assetIds, CubeAssets.AssetIds :: { [string]: number })

@@ -6,6 +6,7 @@ return {
 	AlienIndex = true, -- the unified Alien Index: the Codex with a filter row, no tiles for uncaught Secrets and distinct-species progress (shared/IndexMath, UI/CodexScreen)
 	ShipCelebration = true, -- the "SHIP COMPLETE!" presentation (data/ShipCelebration, Services/ShipCelebration, UI/ShipCelebration)
 	CubeModels = true, -- the 35 live species use the cube models (data/CubeAssets, data/RigsCube) in place of the B46 ones: Services/Models loads them, Shared/RigSource picks their rig rows
+	DevModelOverride = false, -- Studio only: true also asks Services/Models for the dev Part models (ReplicatedStorage.DevModels, built by dev.*.project.json; the folder alone switches them on), see docs/vault/06-art-pipelines/Dev-Model-Override.md
 	AlienStates = true, -- per-alien presentation states over the procedural rigs (data/AlienStates, shared/AlienStateMath, World.RigAnimator.SetState)
 	AlienDetail = true, -- the animated detail view of a caught Index entry (data/Collection, UI/AlienDetail, shared/GalleryMath); needs AlienIndex
 	CollectionGallery = true, -- the favourites gallery opened from the Index (data/Collection, UI/GalleryScreen, shared/GalleryMath); needs AlienIndex
