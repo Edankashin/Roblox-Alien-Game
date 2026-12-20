@@ -2149,13 +2149,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see R-ASK-016",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "owner file Catch-an-Alien-Round-7.md not found; ask the owner to place it in the repo root"
+   "next_action": "Superseded: the owner supplied the roster in the round 8 directive (R-ASK-017, docs/production/ROUND_8_DIRECTIVE.md); work continues as T-R8-W3-*"
   },
   {
    "id": "T-R7-OTIS",
@@ -2241,6 +2241,176 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "Star 1 page luck read in Buffs.Luck (that world only); eggs and gifts count for size bands (Mastery.OnCatch moved into Economy.grantAlien); Set line no longer hides the overlay text. Open: Codex card look at iPhone SE"
+  },
+  {
+   "id": "T-R8-OVERRIDE",
+   "title": "Dev-only reversible model override: Radish, Wisplet, Atlas, Frostfang, Otis candidates in local builds; originals and mappings untouched; one switch back; Bob unchanged",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
+  },
+  {
+   "id": "T-R8-LUCKDOC",
+   "title": "Document the +5% Star 1 page luck maths, stacking and progression effect; prove it is multiplicative on luck, not +5 percentage points of rare chance",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
+  },
+  {
+   "id": "T-R8-W3-CORE",
+   "title": "World 3 playable core with Dot, Mags, Kevin: Dot traffic-light intro, Tinker job and station with Dot's sign-repair work event, arrival to first catch to assignment to resources to ship repair to Codex to save and rejoin",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
+  },
+  {
+   "id": "T-R8-W3-ROSTER",
+   "title": "World 3 remaining roster: Nori, Benny, Lou, Otis, Vivi (reconcile Voltwisp and Raiju), Kenshi, Atlas staging, Gryph Chase, Hephaestron warden, Thothbyte Meteor Shower; temporary dev art clearly marked",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
+  },
+  {
+   "id": "T-R8-MODELMETHOD",
+   "title": "Model method study on Frostfang: causes of thin side and back geometry; compare reconstruction approaches; matched sheets (reference, previous, current, revised; six views; components; in-game distance; VFX off); blind review; explain 80 preliminary vs 95 production",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
+  },
+  {
+   "id": "T-R8-OTIS",
+   "title": "Otis helmet and tentacle geometry under the 4,000 cap",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
+  },
+  {
+   "id": "T-R8-RADAR",
+   "title": "Radar Mk1 against the archived design; RadarMk1Unlock once-only, 1,500 Scrap make-good for a separate duplicate payment, replay-safe, product disabled, no tier downgrade",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
+  },
+  {
+   "id": "T-R8-WARDROBE36",
+   "title": "All 36 Wardrobe items tested on the ship; no item that buys nothing visible",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
+  },
+  {
+   "id": "T-R8-MASTERYQA",
+   "title": "Every Mastery Set requirement, independent and combined completion, no duplicates after reconnect, luck maths, hatched and gifted stars, mobile, cross-world saves, Catch Rush cross-server, purchase protections; evidence kinds kept apart",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
+  },
+  {
+   "id": "T-R8-REPORT",
+   "title": "Round 8 milestone report and review ZIPs under 25 MB each",
+   "source": "owner round 8 directive 2026-12-20",
+   "requirement_ids": [
+    "R-ASK-017"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start"
   }
  ]
 }
