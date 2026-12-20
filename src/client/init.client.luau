@@ -2145,6 +2145,7 @@ local function start(profile: Types.Profile)
 	LampDirector.Start() -- the nearest few lantern, glowcap and crystal lights lit and lifted at night (data/Lighting Lamps)
 	WeatherFx.Start()
 	require(script:WaitForChild("World"):WaitForChild("TinkerRenderer")).Start() -- World 3: the traffic light, Dot's hop and the Gadget Nook's signs (nothing elsewhere)
+	require(script:WaitForChild("World"):WaitForChild("CityAliveRenderer")).Start() -- World 3: the city comes alive by this player's progress (Flags.CityAlive; nothing elsewhere)
 	ShortcutRenderer.Start() -- the Power Node shortcuts as this player sees them (nothing in a world without any)
 	HoverTrainRenderer.Start() -- the hover train and its stop labels, where the world has a ring (nothing elsewhere)
 	SkyDome.Start() -- a world's own blocky sky (data/Skies); worlds without a row keep the engine's

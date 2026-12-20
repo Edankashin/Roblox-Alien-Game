@@ -10,5 +10,6 @@ return {
 	AlienStates = true, -- per-alien presentation states over the procedural rigs (data/AlienStates, shared/AlienStateMath, World.RigAnimator.SetState)
 	AlienDetail = true, -- the animated detail view of a caught Index entry (data/Collection, UI/AlienDetail, shared/GalleryMath); needs AlienIndex
 	CollectionGallery = true, -- the favourites gallery opened from the Index (data/Collection, UI/GalleryScreen, shared/GalleryMath); needs AlienIndex
+	CityAlive = true, -- DEV: the Neon Nexus city-comes-alive prototype (data/CityAlive, shared/CityAliveMath, World/CityAliveRenderer); false removes it and leaves the city as built
 	StudioNoPasses = false, -- QA switch, Studio only: a session does not ask Roblox which passes the player owns, so the creator's account can play as a non-paying player (Services/Monetization checkPasses). No effect outside Studio.
 }

@@ -44,6 +44,7 @@ local Config = require(Shared.data.Config)
 local Quests = require(Shared.data.Quests)
 local Net = require(Shared.Net)
 local Flags = require(Shared.data.Flags)
+local CityAliveData = require(Shared.data.CityAlive)
 local AlienStatesData = require(Shared.data.AlienStates)
 local PerfData = require(Shared.data.Perf)
 local PerfMath = require(Shared.PerfMath)
@@ -359,6 +360,15 @@ local function tinkerDev(player: Player, text: string)
 	else
 		print(("[%s] dev: /tinker cycle | hop | mats | core"):format(Config.WorkingTitle))
 	end
+end
+
+-- /alive <0-4|off> (World 3): forces this player's city-alive stage for before/after screenshots (data/CityAlive); off follows progress again.
+-- The client reads the player attribute; nothing is saved.
+local function aliveDev(player: Player, text: string)
+	local arg = string.match(text, "^/%S+%s+(%S+)") or ""
+	local stage = tonumber(arg)
+	player:SetAttribute(CityAliveData.StudioAttribute, if arg == "off" then nil else stage)
+	print(("[%s] dev: %s city alive stage %s"):format(Config.WorkingTitle, player.Name, if stage then tostring(stage) else "follows progress"))
 end
 
 -- /mastery <speciesId> <1|2|3>: the species stands at exactly that many stars (data/Mastery), and any Codex Set that becomes whole is paid as in play.
@@ -1230,6 +1240,7 @@ function Dev.Init()
 	command("grow", growCamp)
 	command("mastery", setMastery)
 	command("tinker", tinkerDev)
+	command("alive", aliveDev)
 	command("dupes", grantDupes)
 	command("token", grantTokens)
 	command("follow", followSpecies)

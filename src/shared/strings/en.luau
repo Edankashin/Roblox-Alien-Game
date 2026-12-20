@@ -374,6 +374,7 @@ return {
 	TOAST_SHORTCUT_OPENED = "%s powered up!",
 	TOAST_TINKER_LIGHT = "A traffic light is blinking out of rhythm. Take a look!", -- World 3 arrival, until Dot is caught
 	TOAST_DOT_HOP = "Something hopped down from the light!",
+	CITY_ALIVE_SCROLL = "NEXUS ONLINE", -- the scrolling sign the city-alive prototype wakes (data/CityAlive)
 	TOAST_TINKER_REPAIR = "%s fixed a circuit. The signs are glowing!", -- worker's name
 	TOAST_SHORTCUT_TOO_FAR = "Step closer to the power node.",
 	HOVER_STOP_South = "Dockside Stop",
