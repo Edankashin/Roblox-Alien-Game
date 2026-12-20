@@ -1,0 +1,57 @@
+{
+ "alien": "Frostfang",
+ "triangles": 3550,
+ "quads": 1775,
+ "atlas": [
+  512,
+  512
+ ],
+ "texels_used": 71416,
+ "height_studs": 3.0,
+ "cube_studs": 0.03125,
+ "size_studs": [
+  2.5,
+  3.0,
+  4.312
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1234,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "head": {
+   "triangles": 2316,
+   "pivot": [
+    -0.0156,
+    1.3125,
+    -1.4688
+   ]
+  }
+ },
+ "method": "e: calibrated hull body (1x) + hand-placed head at 2x (tools/voxel/method/run_e.py)",
+ "seam_y_hull_cubes": 22,
+ "landmarks_used": {
+  "eye_z": 27.6,
+  "eye_dx": 5.4,
+  "nose_z": 25.104,
+  "tusk_tip_z": 9.12,
+  "tusk_dx": 3.6,
+  "tusk_top_z": 20.16
+ },
+ "iou_norm": {
+  "front": 0.955,
+  "right": 0.956,
+  "back": 0.908,
+  "left": 0.951,
+  "top": 0.806,
+  "bottom": 0.925,
+  "q_front": 0.807,
+  "q_back": 0.852
+ },
+ "iou_mean_six": 0.917,
+ "iou_note": "norm IoU vs board masks (iou.py); q_front/q_back use fitted cameras"
+}

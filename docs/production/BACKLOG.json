@@ -2325,7 +2325,7 @@
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Study done (docs/production/reviews/2026-12-20_model_method_study.md); two blind V5 reviewers rank (b) calibrated hull first (66 both), hybrid 58-64; next: hull plus hand-placed head components (tusks, eyes, brows, ears) on Frostfang, then re-review."
+   "next_action": "Method (e) hull + hand head: IoU 0.917, blind V5 74 (b 62). Next: long thin ivory sabre tusks, rounder 3/4 head; then apply to Otis."
   },
   {
    "id": "T-R8-OTIS",

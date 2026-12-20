@@ -140,3 +140,12 @@ ROWSTEP=10 HULLMANE=1 python3 -I tools/voxel/method/run_cd.py d <outdir>   # (d)
 python3 -I tools/voxel/method/sheet.py <outdir> "label|prefix|tris" ...
 ```
 Environment variable `R8` points at the scratch folder that holds `refmask_*.npy`.
+
+## Addendum: method (e), hull plus hand head (2026-12-20, later)
+- Built by `tools/voxel/method/run_e.py`. The (b) hull body sits on a 2x grid and the head is its own `head` part, re-carved at 2x. The hand-placed parts sit at the measured landmarks: eyes, brows, nose, muzzle, two tusks, ears lined with pink, and a ruff.
+- Mean IoU over six views is 0.917, against (b)'s 0.919. The three-quarter views score 0.81 front and 0.85 back. 3,550 triangles.
+- A fresh blind V5 reviewer, who saw no earlier scores, gave (b) 62 and (e) 74.
+  - The most-wrong part is still the tusks: short and splayed, where the board has long thin ivory sabres.
+  - The three-quarter head still reads as a box.
+- Next: two long thin curved ivory prongs from the muzzle corners, about one head-height long with a clear gap between them (reviewer's estimate +6 to +8 points), then round off the head's corners in the three-quarter view.
+- Sheets: `media/models-v3/Frostfang/r8_method/Frostfang_methods_sheet_e.png` and `Frostfang_head_closeup_e.png`.
