@@ -40,7 +40,10 @@ class CubeData(unittest.TestCase):
     def test_committed_files_are_shaped(self):
         assets = (ROOT / "src/shared/data/CubeAssets.luau").read_text()
         live = set(cubedata.live_species((ROOT / "src/shared/data/Species.luau").read_text()))
-        self.assertEqual(len(live), 35)
+        # The roster size is data, not a constant: every `{ id = "..."` row of Species.luau is live, and a species without an uploaded cube is simply
+        # absent from CubeAssets (Kenshi, Dot, Mags, Hephaestron until their uploads), so only the names that ARE in CubeAssets are checked below.
+        self.assertEqual(len(live), len(set(re.findall(r'^\t\{ id = "(\w+)", name =', (ROOT / "src/shared/data/Species.luau").read_text(), re.M))))
+        self.assertGreaterEqual(len(live), 35)
         for name, value in re.findall(r"^\t(\w+) = (\d+),$", assets, re.M):
             self.assertIn(name, live)
             self.assertGreater(int(value), 0)

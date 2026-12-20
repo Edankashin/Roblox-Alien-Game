@@ -84,6 +84,9 @@ local pieces: { [string]: Types.FxPiece } = {
 	Moon = { part = "halo", spot = { 0, 0.15, -0.46 }, region = "Top" }, -- Fenrir: the silver crescent behind it, its front face (the brow moon was cut, v2b)
 	Mane = { part = "mane", spot = { 0.3, 0.2, -0.21 }, region = "Back" }, -- Fenrir: the nebula mane
 	Phases = { part = "phases", spot = { 0, 0, -0.46 }, region = "Body" }, -- Fenrir: the front of the satellite ring (moon phases and frost shards)
+	-- World 3 (the cube model's own parts, data/RigsCube)
+	Iris = { part = "ring", spot = { 0, 0, -0.8 }, region = "Eyes" }, -- Kevin: the mechanical iris, at the front of the eyeball (the ring part's box is centred on the eye)
+	Rings = { part = "ring", spot = { 0.5, 0, 0 }, region = "Halo" }, -- Kevin: the geometric scanning rings that turn round it
 }
 
 -- Budgets. The rate caps are particles per second for one emitter after the tier's rateScale; a phone is a device with a
@@ -787,6 +790,56 @@ local species: { [string]: Types.SpeciesFx } = {
 			{ kind = "RingPulse", color = "FFC266", at = "Feet", every = 2.5, count = 1, size = 1.1, lifetime = 1.8, glow = 0.9, spin = 30, sprite = "PixelRing" },
 		},
 		idle = { kind = "Hover", amplitude = 0.5, period = 3 },
+	},
+	-- World 3 (R8 lane A). Placeholder looks, one quiet layer each, until the species' own effects pass (DEV ART for Dot, Mags and Hephaestron).
+	Dot = {
+		element = "Static",
+		layers = {
+			-- three throat lights flicker out of step: small sparks off the top
+			{ kind = "Burst", color = "FFE066", at = "Top", every = 5, count = 2, size = 0.05, lifetime = 0.8, speed = 0.1, spread = 60, rise = 0.05, glow = 1, sprite = "PixelSpark" },
+		},
+		idle = { kind = "Breathe", amplitude = 3, period = 2.6 },
+	},
+	Mags = {
+		element = "Metal",
+		layers = {
+			-- magnetic dust drifts off the paws
+			{ kind = "Burst", color = "B8C4E8", at = "Feet", every = 4, count = 3, size = 0.05, lifetime = 0.9, speed = 0.15, spread = 70, rise = -0.1, glow = 0.3, sprite = "PixelMote" },
+			-- and a violet static crackle in the winglets
+			{ kind = "Sparkle", color = "C084FC", at = "Back", every = 2.5, count = 1, size = 0.07, lifetime = 0.4, glow = 1, sprite = "PixelSpark" },
+		},
+		idle = { kind = "Hover", amplitude = 0.4, period = 2.8 },
+	},
+	Kevin = {
+		element = "Glow",
+		signature = "Iris",
+		layers = {
+			-- the iris glows and pulses; on the flourish it flares
+			{ kind = "Light", color = "9BE7FF", at = "Iris", brightness = 1.2, range = 3, pulse = 3, flourish = true },
+			-- a scanning pulse leaves the rings
+			{ kind = "Burst", color = "9BE7FF", at = "Rings", every = 6, count = 2, size = 0.06, lifetime = 1.2, speed = 0.12, spread = 40, rise = 0.04, glow = 1, sprite = "PixelMote" },
+			{ kind = "Sparkle", color = "FFFFFF", at = "Body", every = 2, count = 1, size = 0.07, lifetime = 0.4, glow = 1, sprite = "PixelTwinkle" },
+			-- the flourish: a ring of scan light off the scanning rings
+			{ kind = "Burst", color = "CFF4FF", at = "Rings", every = 8, flourish = true, count = 12, size = 0.06, lifetime = 0.6, speed = 0.7, spread = 180, glow = 1, sprite = "PixelSpark" },
+			{ kind = "Emitter", color = "9BE7FF", at = "Body", rate = 2, size = 0.04, lifetime = 1.4, speed = 0.1, spread = 50, rise = 0.05, glow = 0.6, dir = "Up", sprite = "PixelMote" },
+		},
+		idle = { kind = "Hover", amplitude = 0.5, period = 3 },
+	},
+	Hephaestron = {
+		element = "Ember",
+		signature = "Top",
+		layers = {
+			-- the glowing seams light the whole body; on the flourish they flare
+			{ kind = "Light", color = "FF8C42", at = "Top", brightness = 1.4, range = 4, pulse = 2, flourish = true },
+			-- forge sparks off its back
+			{ kind = "Burst", color = "FF8C42", at = "Back", every = 4, count = 3, size = 0.07, lifetime = 0.9, speed = 0.3, spread = 60, rise = 0.2, glow = 1, sprite = "PixelSpark" },
+			{ kind = "Sparkle", color = "FFD08A", at = "Body", every = 1.8, count = 1, size = 0.08, lifetime = 0.4, glow = 1, sprite = "PixelTwinkle" },
+			{ kind = "Emitter", color = "FF6B35", at = "Body", rate = 3, size = 0.05, lifetime = 1.5, speed = 0.08, spread = 50, rise = 0.08, glow = 0.5, dir = "Up", sprite = "PixelMote" },
+			-- the flourish: the hammer tail strikes and throws sparks
+			{ kind = "Burst", color = "FFF0C0", at = "Feet", every = 7, flourish = true, count = 16, size = 0.07, lifetime = 0.5, speed = 0.9, spread = 180, glow = 1, sprite = "PixelSpark" },
+			{ kind = "Emitter", color = "FFB066", at = "Feet", rate = 4, size = 0.05, lifetime = 1.2, speed = 0.1, spread = 40, rise = 0.1, glow = 0.6, dir = "Up", sprite = "PixelMote" },
+		},
+		idle = { kind = "Breathe", amplitude = 2, period = 3.6 },
 	},
 	Fenripup = {
 		element = "Moon",

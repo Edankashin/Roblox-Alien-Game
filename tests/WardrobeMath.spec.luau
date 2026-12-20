@@ -111,4 +111,77 @@ describe("WardrobeMath", function()
 	end)
 end)
 
+
+describe("every Wardrobe item draws something", function()
+	it("sells exactly 36 items, and every item of the catalog has a drawing signature", function()
+		local sellable = F.zero
+		for _, item in ipairs(Data.Items) do
+			if not item.setOnly then
+				sellable += F.one
+			end
+			expect(Math.DrawSignature(item, Data :: any) ~= nil).toEqual(true)
+		end
+		expect(sellable).toEqual(36)
+	end)
+	it("no two items look the same: the signature (slot, style data, colours) is unique", function()
+		local seen: { [string]: string } = {}
+		for _, item in ipairs(Data.Items) do
+			local signature = Math.DrawSignature(item, Data :: any) :: string
+			expect(seen[signature]).toEqual(nil)
+			seen[signature] = item.id
+		end
+	end)
+	it("a style differs from the others of its slot in more than colour (trail, fanfare, flag, decal, pose)", function()
+		local bare: { [string]: string } = {}
+		for _, item in ipairs(Data.Items) do
+			if item.slot == "Trail" or item.slot == "Fanfare" or item.slot == "Flag" or item.slot == "Decal" or item.slot == "Pose" then
+				local plain = { slot = item.slot, style = item.style, color = "000000", color2 = nil }
+				local signature = Math.DrawSignature(plain, Data :: any) :: string
+				local key = item.slot .. ":" .. (item.style :: string)
+				bare[key] = signature
+			end
+		end
+		local seen: { [string]: string } = {}
+		for key, signature in pairs(bare) do
+			expect(seen[signature]).toEqual(nil)
+			seen[signature] = key
+		end
+	end)
+	it("the drawing needs only what the data gives: paint and window colours, flag and emblem cells, pose motion", function()
+		for _, item in ipairs(Data.Items) do
+			if item.slot == "Paint" or item.slot == "WindowLight" then
+				expect(item.color ~= nil).toEqual(true)
+			elseif item.slot == "Flag" then
+				local rows = Data.FlagPatterns[item.style :: string]
+				expect(#rows > F.zero).toEqual(true)
+				local symbols = F.zero
+				for _, row in ipairs(rows) do
+					expect(#row).toEqual(Data.FlagCols)
+					expect(row:gsub("[wok%.]", "")).toEqual("")
+					symbols += #row - #row:gsub("[wok]", "")
+				end
+				expect(symbols > F.zero).toEqual(true) -- a symbol is drawn, not just a coloured rectangle
+				if table.concat(rows):find("o", 1, true) then
+					expect(item.color2 ~= nil).toEqual(true)
+				end
+			elseif item.slot == "Trail" then
+				local style = Data.TrailStyles[item.style :: string]
+				expect(style.widthScale > F.zero).toEqual(true)
+				expect(style.rate > F.zero or style.stops ~= nil).toEqual(true) -- sparks or a multi-colour ribbon
+			elseif item.slot == "Fanfare" then
+				local style = Data.FanfareStyles[item.style :: string]
+				expect(style.count > F.zero and style.size > F.zero and style.life > F.zero).toEqual(true)
+				expect(style.speedMax >= style.speedMin).toEqual(true)
+			end
+		end
+	end)
+	it("an item that draws nothing is never sold", function()
+		local ghost = { id = "Ghost", slot = "Trail", style = "nope", color = "FFFFFF" }
+		expect(Math.DrawSignature(ghost, Data :: any)).toEqual(nil)
+		local still = { slot = "Pose", style = "still" }
+		local tables: any = { EmblemPatterns = {}, FlagPatterns = {}, TrailStyles = {}, FanfareStyles = {}, PoseMotion = { still = { hover = 0, tiltX = 0, tiltZ = 0, sway = 0, swayHz = 0, bob = 0, bobHz = 0 } } }
+		expect(Math.DrawSignature(still, tables)).toEqual(nil)
+	end)
+end)
+
 return true

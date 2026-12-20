@@ -37,6 +37,79 @@ function WardrobeMath.CanBuy(byId: { [string]: Item }, owned: { [string]: boolea
 	return true, nil
 end
 
+export type Tables = {
+	EmblemPatterns: { [string]: { string } },
+	FlagPatterns: { [string]: { string } },
+	TrailStyles: { [string]: { [string]: any } },
+	FanfareStyles: { [string]: { [string]: any } },
+	PoseMotion: { [string]: { [string]: any } },
+}
+
+local function describe(value: any): string
+	if type(value) ~= "table" then
+		return tostring(value)
+	end
+	local keys: { string } = {}
+	for key in pairs(value) do
+		table.insert(keys, tostring(key))
+	end
+	table.sort(keys)
+	local parts: { string } = {}
+	for _, key in ipairs(keys) do
+		local inner = value[key] ~= nil and value[key] or value[tonumber(key) :: number]
+		table.insert(parts, key .. "=" .. describe(inner))
+	end
+	return "{" .. table.concat(parts, ",") .. "}"
+end
+
+-- What an item actually draws, as one string: its slot, the data its style looks up, and its colours. nil when it draws nothing (an
+-- unknown style, no colour where one is drawn, a pose that does not move). Two items of a slot with the same signature look the same,
+-- so the spec forbids it, and the server refuses to sell an item with no signature (Services/Wardrobe, reason NoEffect).
+function WardrobeMath.DrawSignature(item: any, tables: Tables): string?
+	local style = item.style
+	local looked: any = nil
+	if item.slot == "Paint" or item.slot == "WindowLight" then
+		if item.color == nil then
+			return nil
+		end
+	elseif item.slot == "Decal" then
+		looked = if style then tables.EmblemPatterns[style] else nil
+		if looked == nil or item.color == nil then
+			return nil
+		end
+	elseif item.slot == "Flag" then
+		looked = if style then tables.FlagPatterns[style] else nil
+		if looked == nil or item.color == nil then
+			return nil
+		end
+	elseif item.slot == "Trail" then
+		looked = if style then tables.TrailStyles[style] else nil
+		if looked == nil or item.color == nil then
+			return nil
+		end
+	elseif item.slot == "Fanfare" then
+		looked = if style then tables.FanfareStyles[style] else nil
+		if looked == nil or item.color == nil then
+			return nil
+		end
+	elseif item.slot == "Pose" then
+		looked = if style then tables.PoseMotion[style] else nil
+		if looked == nil then
+			return nil
+		end
+		local moves = false
+		for _, key in ipairs({ "hover", "tiltX", "tiltZ", "sway", "bob" }) do
+			moves = moves or (looked[key] :: number) ~= 0
+		end
+		if not moves then
+			return nil
+		end
+	else
+		return nil
+	end
+	return table.concat({ item.slot, describe(looked), item.color or "-", item.color2 or "-" }, "|")
+end
+
 -- Equip `id` (or, with id nil and a slot, take that slot's item off). Returns ok, reason, slot. Only owned items can be worn; one item per slot.
 -- Reasons: Locked, Unknown, NotOwned, BadSlot.
 function WardrobeMath.Equip(byId: { [string]: Item }, state: State, id: any, slot: any, unlocked: boolean): (boolean, string?, string?)

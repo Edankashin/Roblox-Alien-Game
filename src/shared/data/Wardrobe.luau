@@ -13,6 +13,9 @@ export type Slot = "Paint" | "Decal" | "Flag" | "Trail" | "Fanfare" | "Pose" | "
 -- One pose: hover lifts the hull (studs), tiltX/tiltZ are a fixed lean (degrees), sway tilts it back and forth (degrees about Z at swayHz),
 -- bob moves it up and down (studs at bobHz). A zero Hz is a still pose.
 export type Motion = { hover: number, tiltX: number, tiltZ: number, sway: number, swayHz: number, bob: number, bobHz: number }
+export type TrailStyle = { widthScale: number, lightEmission: number, stops: { string }?, rate: number, size: number, speed: number, life: number, accelY: number, spread: number }
+-- A fanfare burst by style: count, speed range, spread, life, size, gravity (accelY, negative falls), spin (degrees a second).
+export type FanfareStyle = { count: number, speedMin: number, speedMax: number, spread: number, life: number, size: number, accelY: number, spin: number }
 export type Item = { id: string, slot: Slot, scrap: number, color: string?, color2: string?, style: string?, nameKey: string, setOnly: boolean? }
 
 local Wardrobe = {
@@ -39,6 +42,36 @@ local Wardrobe = {
 	FlagPoleThickness = 0.3,
 	FlagWidth = 3.2,
 	FlagHeight = 1.8,
+	FlagInk = "1F1F2E", -- the dark of a flag cell marked "k"
+	FlagCols = 9, -- cells across the cloth; the rows are the pattern's height (FlagHeight / rows tall)
+	FlagSymbolDepth = 0.12, -- studs a symbol cell stands proud of each face of the cloth
+	-- What each flag style draws on the cloth (rows of FlagCols characters: "." the cloth, "o" the second colour, "w" white, "k" FlagInk). One pattern per style.
+	FlagPatterns = {
+		pennant = { "wwwwwwwww", ".........", ".........", ".........", "wwwwwwwww" },
+		heart = { "..ww.ww..", ".wwwwwww.", ".wwwwwww.", "..wwwww..", "....w...." },
+		star = { "....w....", "...www...", "wwwwwwwww", ".wwwwwww.", "..ww.ww.." },
+		swirl = { "..wwwww..", ".w.....w.", ".w.www.w.", ".w...w.w.", "..wwww.w." },
+		alien = { ".wwwwwww.", "wwkwwwkww", "wwkwwwkww", ".wwwwwww.", "..w...w.." },
+		rainbow = { ".........", "ooooooooo", ".........", "ooooooooo", "........." },
+	} :: { [string]: { string } },
+	-- Trail by style: the ribbon behind the lifting ship (width x TrailWidth, glow, colours: the item's two, or `stops` when given) and the
+	-- sparks it sheds (rate a second, size, speed, life, gravity up when positive, spread). Every style differs in more than colour.
+	TrailStyles = {
+		sparkle = { widthScale = 1, lightEmission = 1, rate = 25, size = 0.5, speed = 4, life = 1.0, accelY = 0, spread = 180 },
+		rainbow = { widthScale = 1.4, lightEmission = 1, stops = { "FF6B6B", "FFD23F", "7FE38A", "6EC6FF", "9B7BFF" }, rate = 0, size = 0, speed = 0, life = 0, accelY = 0, spread = 0 },
+		embers = { widthScale = 0.8, lightEmission = 1, rate = 30, size = 0.6, speed = 6, life = 1.2, accelY = 8, spread = 40 },
+		frost = { widthScale = 1.2, lightEmission = 0.4, rate = 18, size = 0.4, speed = 2, life = 1.6, accelY = -4, spread = 180 },
+		bubbles = { widthScale = 0.5, lightEmission = 0.2, rate = 12, size = 1.0, speed = 3, life = 1.8, accelY = 6, spread = 120 },
+		cosmic = { widthScale = 1.8, lightEmission = 1, rate = 40, size = 0.35, speed = 10, life = 1.4, accelY = 0, spread = 180 },
+	} :: { [string]: TrailStyle },
+	-- Fanfare by style (the lift-off burst). Same shape rule: every style differs in more than colour.
+	FanfareStyles = {
+		confetti = { count = 70, speedMin = 10, speedMax = 24, spread = 180, life = 2.2, size = 0.6, accelY = -22, spin = 360 },
+		streamers = { count = 40, speedMin = 20, speedMax = 36, spread = 45, life = 2.0, size = 1.6, accelY = -10, spin = 90 },
+		fireworks = { count = 80, speedMin = 24, speedMax = 40, spread = 180, life = 1.6, size = 0.9, accelY = -6, spin = 0 },
+		starburst = { count = 36, speedMin = 30, speedMax = 30, spread = 180, life = 1.2, size = 1.8, accelY = 0, spin = 180 },
+		goldenrain = { count = 90, speedMin = 2, speedMax = 8, spread = 180, life = 2.6, size = 0.5, accelY = -30, spin = 0 },
+	} :: { [string]: FanfareStyle },
 	-- Decal emblem (pixel art of EmblemCell studs a pixel): each style is rows of equal length, "#" the item's colour, "o" its second colour (the
 	-- first when it has none), "." nothing. Row 1 is the top. The emblem goes on both long sides of the ship's body (its biggest built module),
 	-- EmblemAlong of the body's depth from its centre, centred EmblemHeightShare of its height up, at most EmblemFill of that height tall

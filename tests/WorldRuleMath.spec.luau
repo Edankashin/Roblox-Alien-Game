@@ -110,11 +110,10 @@ describe("falls", function()
 end)
 
 describe("World 3 economy data", function()
-	it("keeps the Planned modules to the pacing target and off Worlds until built", function()
-		expect(Modules.Worlds[3] == nil).toEqual(true)
+	it("keeps the World 3 modules to the pacing target while the world stays unbuilt", function()
 		local total, weight = 0, 0
 		local last = 0
-		for _, m in ipairs(Modules.Planned[3]) do
+		for _, m in ipairs(Modules.Worlds[3]) do
 			total += m.scrap
 			weight += m.weight
 			expect(m.scrap > last).toEqual(true)

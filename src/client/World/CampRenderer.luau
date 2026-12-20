@@ -69,7 +69,7 @@ local PLATE_LIFT = 1.2 -- studs between the top of a part (plus its bob) and its
 
 -- Cylinders point along X. Camp cylinders stand upright like Meadow's trees, except these, which are
 -- antennas and keep their axis along X.
-local HORIZONTAL_CYLINDERS: { [string]: boolean } = { NavArray = true }
+local HORIZONTAL_CYLINDERS: { [string]: boolean } = { NavArray = true, BeaconArray = true, LinkArray = true } -- each world's array slot
 
 local SHAPES: { [string]: Enum.PartType } = {
 	Ball = Enum.PartType.Ball,
@@ -459,6 +459,9 @@ local function buildStations(parent: Folder, world: number)
 		-- anchor (collision and nameplate), and is the visible placeholder when the mesh was never imported.
 		local skins = StationSkins[Place.WorldId()]
 		local skin = if skins then skins[job] else nil
+		if skin == nil and job == "Tinker" then
+			skin = Camp.TinkerLook -- the Gadget Nook has no imported mesh or world skin yet: its placeholder look is built from parts (data/Camp)
+		end
 		local propName = if skin then nil else Camp.Props.stations[job]
 		if skin then
 			buildStationSkin(part, skin, Vector3.new(centre.X, centre.Y - layout.size.Y / 2, centre.Z))
@@ -816,6 +819,15 @@ function CampRenderer.WorkersNear(position: Vector3, radius: number, cap: number
 		table.insert(result, found[i].model)
 	end
 	return result
+end
+
+-- Where a job's station block stands now (its centre), or nil when it is not built here (the Gadget Nook outside World 3).
+function CampRenderer.StationPosition(job: string): Vector3?
+	local record = stations[job]
+	if record and record.part.Parent then
+		return record.part.Position
+	end
+	return nil
 end
 
 function CampRenderer.ShipPosition(): Vector3

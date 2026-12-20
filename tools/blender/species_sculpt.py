@@ -379,6 +379,10 @@ SPECIES = {
     "Wisplet": {"face": {"mood": "cute"}},
     "Spookum": {"face": {"mood": "cool"}},
     "Nebulyn": {"face": {"mood": "spectacular"}},
+    # World 3 (round 8). Dot and Mags (Common, Uncommon) stay cute by default. Kevin, the floating eyeball: cool (the stare is the face; its
+    # iris and scanning rings are the model's, not the sculpt's). Hephaestron, the forge-beast Warden: fierce (a low brow, a set jaw)
+    "Kevin": {"face": {"mood": "cool"}},
+    "Hephaestron": {"face": {"mood": "fierce"}},
     # six crisp parts (388 triangles) leave most of the budget to the body: the core may take 80 percent of it, not 65 (2,016 to 2,372)
     "Flapsicle": {"hybrid": {"core_share": 0.8}},
     # 0.84 overlap at the default cell: the thin legs of the 64 px shape (0.851 at 0.03)

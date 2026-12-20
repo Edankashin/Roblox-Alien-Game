@@ -215,9 +215,23 @@ local function applyFlag(slab: BasePart)
 	local clothColor = colorOf(item.color, Theme.Colors.White)
 	local clothAt = top + Vector3.new(Data.FlagWidth / 2 + Data.FlagPoleThickness / 2, Data.FlagPoleHeight - Data.FlagHeight / 2, 0)
 	local cloth = newPart("Cloth", Vector3.new(Data.FlagWidth, Data.FlagHeight, Data.FlagPoleThickness), CFrame.new(clothAt), clothColor, model)
-	if item.color2 then
-		-- a second colour band on the lower half (rainbow and the like)
-		newPart("Band", Vector3.new(Data.FlagWidth, Data.FlagHeight / 2, Data.FlagPoleThickness * 1.1), CFrame.new(clothAt - Vector3.new(0, Data.FlagHeight / 4, 0)), colorOf(item.color2, clothColor), model)
+	-- the style's symbol: small cells proud of both faces of the cloth (data/Wardrobe FlagPatterns); "o" is the second colour (white when none)
+	local rows = if item.style then Data.FlagPatterns[item.style] else nil
+	if rows then
+		local second = colorOf(item.color2, Theme.Colors.White)
+		local cellW, cellH = Data.FlagWidth / Data.FlagCols, Data.FlagHeight / #rows
+		for r, row in ipairs(rows) do
+			for c = 1, #row do
+				local mark = row:sub(c, c)
+				if mark ~= "." then
+					local color = if mark == "o" then second elseif mark == "k" then colorOf(Data.FlagInk, Theme.Colors.Black) else Theme.Colors.White
+					local at = clothAt + Vector3.new((c - (Data.FlagCols + 1) / 2) * cellW, ((#rows + 1) / 2 - r) * cellH, 0)
+					for _, face in ipairs({ 1, -1 }) do
+						newPart("Symbol", Vector3.new(cellW, cellH, Data.FlagSymbolDepth), CFrame.new(at + Vector3.new(0, 0, face * (Data.FlagPoleThickness + Data.FlagSymbolDepth) / 2)), color, model)
+					end
+				end
+			end
+		end
 	end
 	pole.Name = "Pole"
 	cloth.Name = "Cloth"
@@ -451,34 +465,67 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 	holder.Parent = slab
 	local half = slab.Size.Y / 2
 	if trailItem then
+		local style = if trailItem.style then Data.TrailStyles[trailItem.style] else nil
+		local widthScale = if style then style.widthScale else 1
 		local first = colorOf(trailItem.color, Theme.Colors.White)
 		local second = colorOf(trailItem.color2, first)
 		local a0 = Instance.new("Attachment")
 		a0.Name = "TrailA0"
-		a0.Position = Vector3.new(-Data.TrailWidth / 2, -half, 0)
+		a0.Position = Vector3.new(-Data.TrailWidth * widthScale / 2, -half, 0)
 		a0.Parent = slab
 		local a1 = Instance.new("Attachment")
 		a1.Name = "TrailA1"
-		a1.Position = Vector3.new(Data.TrailWidth / 2, -half, 0)
+		a1.Position = Vector3.new(Data.TrailWidth * widthScale / 2, -half, 0)
 		a1.Parent = slab
 		local trail = Instance.new("Trail")
 		trail.Attachment0 = a0
 		trail.Attachment1 = a1
 		trail.Lifetime = Data.TrailLifetime
-		trail.LightEmission = 1
-		trail.Color = ColorSequence.new(first, second)
+		trail.LightEmission = if style then style.lightEmission else 1
+		if style and style.stops then
+			local points: { ColorSequenceKeypoint } = {}
+			for index, hex in ipairs(style.stops) do
+				table.insert(points, ColorSequenceKeypoint.new((index - 1) / (#style.stops - 1), colorOf(hex, first)))
+			end
+			trail.Color = ColorSequence.new(points)
+		else
+			trail.Color = ColorSequence.new(first, second)
+		end
 		trail.Transparency = NumberSequence.new(0, 1)
 		trail.Parent = holder
+		if style and style.rate > 0 then
+			-- the sparks the style sheds behind the ship (rising embers, falling frost, bubbles, glitter)
+			local sparks = Instance.new("ParticleEmitter")
+			sparks.Name = "TrailSparks"
+			sparks.Rate = style.rate
+			sparks.Lifetime = NumberRange.new(style.life * Data.BurstShortShare, style.life)
+			sparks.Speed = NumberRange.new(style.speed * Data.BurstShortShare, style.speed)
+			sparks.SpreadAngle = Vector2.new(style.spread, style.spread)
+			sparks.Acceleration = Vector3.new(0, style.accelY, 0)
+			sparks.Size = NumberSequence.new(style.size, 0)
+			sparks.LightEmission = style.lightEmission
+			sparks.Color = ColorSequence.new(first, second)
+			local under = Instance.new("Attachment")
+			under.Name = "TrailSparkAt"
+			under.Position = Vector3.new(0, -half, 0)
+			under.Parent = slab
+			sparks.Parent = under
+		end
 	end
 	if fanfareItem then
+		local style = if fanfareItem.style then Data.FanfareStyles[fanfareItem.style] else nil
 		local first = colorOf(fanfareItem.color, Theme.Colors.White)
 		local second = colorOf(fanfareItem.color2, first)
 		local emitter = Instance.new("ParticleEmitter")
 		emitter.Rate = 0
-		emitter.Lifetime = NumberRange.new(Data.BurstLifetime * Data.BurstShortShare, Data.BurstLifetime)
-		emitter.Speed = NumberRange.new(Data.BurstSpeedMin, Data.BurstSpeedMax)
-		emitter.SpreadAngle = Vector2.new(Data.BurstSpread, Data.BurstSpread)
-		emitter.Size = NumberSequence.new(Data.BurstSize, 0)
+		local life = if style then style.life else Data.BurstLifetime
+		emitter.Lifetime = NumberRange.new(life * Data.BurstShortShare, life)
+		emitter.Speed = if style then NumberRange.new(style.speedMin, style.speedMax) else NumberRange.new(Data.BurstSpeedMin, Data.BurstSpeedMax)
+		local spread = if style then style.spread else Data.BurstSpread
+		emitter.SpreadAngle = Vector2.new(spread, spread)
+		emitter.Size = NumberSequence.new(if style then style.size else Data.BurstSize, 0)
+		emitter.Acceleration = Vector3.new(0, if style then style.accelY else 0, 0)
+		emitter.RotSpeed = NumberRange.new(0, if style then style.spin else 0)
 		emitter.LightEmission = 0.6
 		emitter.Color = ColorSequence.new(first, second)
 		local at = Instance.new("Attachment")
@@ -486,7 +533,7 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 		at.Position = Vector3.new(0, half, 0)
 		at.Parent = slab
 		emitter.Parent = at
-		emitter:Emit(Data.BurstCount)
+		emitter:Emit(if style then style.count else Data.BurstCount)
 	end
 end
 
@@ -495,7 +542,7 @@ function WardrobeFx.StopLaunch(slab: BasePart?)
 	if not slab then
 		return
 	end
-	for _, name in ipairs({ TRAIL_NAME, "TrailA0", "TrailA1", "BurstAt" }) do
+	for _, name in ipairs({ TRAIL_NAME, "TrailA0", "TrailA1", "TrailSparkAt", "BurstAt" }) do
 		local found = slab:FindFirstChild(name)
 		while found do
 			found:Destroy()

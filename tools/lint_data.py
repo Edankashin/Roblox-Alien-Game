@@ -819,6 +819,8 @@ def lint_effects(tables, types):
     points = set(attach) | set(pieces)
     particles = tables['Icons']['Particles']
     rigs = (tables.get('Rigs') or {}).get('Species')
+    if isinstance(rigs, dict):  # a species born on the cube pipeline (Kevin) has only its RigsCube row
+        rigs = {**((tables.get('RigsCube') or {}).get('Species') or {}), **rigs}
     for name, piece in pieces.items():
         where = f'Effects.Pieces.{name}'
         check(name not in attach, where + ': a piece may not share a name with a body region')

@@ -66,6 +66,10 @@ local function onBuy(player: Player, id: any): (boolean, string?)
 	if type(id) ~= "string" or #id > 64 then
 		return false, "BadArgs"
 	end
+	local wanted = Data.ById[id]
+	if wanted and not wanted.setOnly and Math.DrawSignature(wanted, Data :: any) == nil then
+		return false, "NoEffect" -- never take Scrap for a cosmetic that draws nothing (a data bug the spec also fails)
+	end
 	local reason: string? = nil
 	local paid = 0
 	local ok = PlayerData.Update(player, function(profile)

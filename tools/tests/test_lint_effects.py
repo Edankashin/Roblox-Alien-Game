@@ -20,7 +20,7 @@ try:
 except ImportError:  # Pillow is not installed (CI): the lint cases still run, the sprite cases skip
     pixel_sprites = None
 
-NAMES = ("Effects", "Tiers", "Icons", "Species", "Sounds", "Rigs")
+NAMES = ("Effects", "Tiers", "Icons", "Species", "Sounds", "Rigs", "RigsCube")
 
 
 def tables():

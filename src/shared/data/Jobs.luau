@@ -1,7 +1,9 @@
 --!strict
--- Three jobs at launch, named to feel like play. Tinker arrives with World 3.
+-- Three jobs at launch, named to feel like play. Tinker arrives with World 3 (unlockWorld 3: its station stands, and its workers
+-- seat, only once the ship has reached World 3). It is in Order so it pays Scrap, assembles ship parts and grows its workers like the
+-- others; data/Tinker holds what is special about it.
 return {
-	Order = { "Gather", "Build", "Spark" },
+	Order = { "Gather", "Build", "Spark", "Tinker" },
 	Jobs = {
 		Gather = { name = "Gather", station = "Picnic Table", verb = "gathering", commonsOnly = true, unlockWorld = 1 },
 		Build = { name = "Build", station = "Treehouse Bench", verb = "building", commonsOnly = false, unlockWorld = 1 },

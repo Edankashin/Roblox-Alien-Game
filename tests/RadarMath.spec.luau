@@ -25,6 +25,16 @@ describe("data/Radar", function()
 		expect(Radar[2].slots).toEqual(7)
 		expect(Radar[3].slots).toEqual(9)
 	end)
+	it("Radar Mk1 is the archived design: 120 studs, 5 slots, 1,500 Scrap, earned by Field Notes step 2", function()
+		expect(Radar[1].range).toEqual(120)
+		expect(Radar[1].slots).toEqual(5)
+		expect(Radar[1].scrap).toEqual(1500)
+		expect(Radar[1].unlock).toEqual("FieldNotes2")
+		-- the row carries no field that could show a map, a distance, a direction or a rarity
+		for key in pairs(Radar[1]) do
+			expect(table.find({ "name", "range", "slots", "scrap", "unlock" }, key) ~= nil).toEqual(true)
+		end
+	end)
 	it("widens range and slots with every tier", function()
 		for tier = 1, 3 do
 			assert(Radar[tier].range > Radar[tier - 1].range, "range does not grow at tier " .. tier)

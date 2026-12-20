@@ -15,6 +15,9 @@
       },
       "DevModels": {
         "$path": "dev/models"
+      },
+      "DevTools": {
+        "$path": "tools/studio"
       }
     },
     "ServerScriptService": {

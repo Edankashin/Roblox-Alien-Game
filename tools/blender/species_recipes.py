@@ -708,6 +708,18 @@ _stub("Spookum", "Epic", 1, "Cave", 0, 3.17, "a round ghost with eight scalloped
       "the scalloped hem and the pumpkin grin", _EVENT)
 _stub("Nebulyn", "Legendary", 1, "Meadow", 0, 3.52, "a puffy four-lobe cloud with two big bright eyes and a trailing tail of five gold stars curving up and back",
       "the star tail", _EVENT)
+# World 3 (Neon Nexus, round 8): bodies come from other pipelines, so these are stubs like the event species. Kevin is the approved voxel
+# model (media/models-v3/Kevin/export, the tools/voxel/hand builder); Dot, Mags and Hephaestron are DEV ART placeholders (tools/voxel/hand/devparts.py
+# for the dev Part models, the Species.luau Ball and Block shapes otherwise) until their approved models exist. No Blender recipe is built for them.
+_W3 = "TODO (DEV ART or voxel pipeline): not built by this script; see tools/voxel/hand and docs/vault/06-art-pipelines/Dev-Model-Override.md."
+_stub("Dot", "Common", 3, "Rooftops", 0, 2.0, "a butter-yellow tree frog squatting low, three stacked traffic-light pads down the throat that blink out of rhythm (DEV ART)",
+      "the three stacked throat lights", _W3)
+_stub("Mags", "Uncommon", 3, "Rooftops", 0, 2.2, "a rounded floating drone-cat with folding winglets and magnetic paws that lands belly-first on metal rails (DEV ART)",
+      "the folding winglets and magnetic paws", _W3)
+_stub("Kevin", "Epic", 3, "ServerFarm", 0, 3.0, "a floating spherical eyeball with a mechanical iris and geometric scanning rings round it, no tentacles, a precise hover",
+      "the iris and the scanning rings", _W3)
+_stub("Hephaestron", "Legendary", 3, "Rooftops", 0, 3.0, "a low-slung mechanical forge beast with a massive hammer tail and glowing seams, an echo of Hephaestus (DEV ART)",
+      "the hammer tail and the glowing seams", _W3)
 # ==== FROSTBYTE BEGIN (the 16 World 2 recipes) ====
 # World 2 (Frostbyte): 16 full recipes, batch 6..9 = F1..F4 (docs/vault/06-art-pipelines/Silhouette-Pass.md). Rounded snow and ice, knitted
 # accessories, pale blues and whites with one warm accent per alien; coolness grows with the tier. The white puffs of Kettlepuff's steam and

@@ -75,7 +75,16 @@ type Encounter = {
 
 -- The world this place runs: catching its warden drops the Warden's Core, the key material no node holds.
 local WARDEN_SPECIES: string = Worlds[Place.WorldId()].warden
-local WARDEN_CORE = "WardenCore" -- KeyMaterials row (condition "Quest", nodes 0)
+-- The Core this world's Warden carries: its KeyMaterials row with condition "Quest" for this world (World 1 WardenCore, World 2
+-- SkaddleCore, World 3 HephaestronCore). Granting World 1's Core everywhere left the World 2 and 3 final modules unbuildable.
+local WARDEN_CORE: string = (function(): string
+	for id, row in pairs(KeyMaterials :: { [string]: any }) do
+		if row.condition == "Quest" and row.world == Place.WorldId() then
+			return id
+		end
+	end
+	return "WardenCore"
+end)()
 local START_RATE_PER_SECOND = 2 -- CaptureStart calls per player per second (one encounter at a time)
 local HIT_RATE_PER_SECOND = 6 -- CaptureHit calls per player per second (taps on the bar; faster than a thumb, slower than a flood)
 

@@ -53,7 +53,9 @@ class RecipeCoverage(unittest.TestCase):
         self.assertEqual(sum(1 for k in full if sr.RECIPES[k]["world"] == 1), 16)
         self.assertEqual(sum(1 for k in full if sr.RECIPES[k]["world"] == 2), 16)
         stubs = [k for k, v in shipped().items() if v["status"] == "TODO"]
-        self.assertEqual(sorted(stubs), ["Nebulyn", "Spookum", "Wisplet"])  # the Haunted Nebula species keep their event bodies
+        # the Haunted Nebula species keep their event bodies; the World 3 species are built by the voxel pipeline or are DEV ART (no Blender recipe)
+        self.assertEqual(sorted(k for k in stubs if sr.RECIPES[k]["world"] != 3), ["Nebulyn", "Spookum", "Wisplet"])
+        self.assertEqual(sorted(k for k in stubs if sr.RECIPES[k]["world"] == 3), ["Dot", "Hephaestron", "Kevin", "Mags"])
         for sid in stubs:
             self.assertEqual(sr.RECIPES[sid]["steps"], [])
             self.assertIn("TODO", sr.RECIPES[sid]["todo"])
@@ -530,11 +532,13 @@ class PrototypeRoster(unittest.TestCase):
         self.assertEqual(sum(len(b) for b in batches), len(set().union(*map(set, batches))))
 
     def test_every_species_has_a_v2_except_the_hero_and_the_event_species(self):
-        """After batch 4: 31 of the 35 species have a design-pass V2; the four without are the hero Fenripup (FenripupV2 is its own hero prototype) and the
-        three Haunted Nebula event species, which `event_species.py` builds."""
+        """After batch 4: 31 species have a design-pass V2; the others are the hero Fenripup (FenripupV2 is its own hero prototype), the three Haunted
+        Nebula event species, which `event_species.py` builds, and every stub recipe of World 3 (built by the voxel pipeline or DEV ART, no Blender body)."""
         done = {b for batch in (DesignPassPrototypes.BATCH, DesignPassBatch2.BATCH, DesignPassBatch3.BATCH, DesignPassBatch4.BATCH) for b in batch}
         self.assertEqual(len(done), 31)
-        self.assertEqual(sorted(set(species_ids()) - done), ["Fenripup", "Nebulyn", "Spookum", "Wisplet"])
+        world3_stubs = {k for k, v in shipped().items() if v["world"] == 3 and v["status"] == "TODO"}
+        self.assertEqual(sorted(world3_stubs), ["Dot", "Hephaestron", "Kevin", "Mags"])
+        self.assertEqual(sorted(set(species_ids()) - done - world3_stubs), ["Fenripup", "Nebulyn", "Spookum", "Wisplet"])
 
 
 class Maths(unittest.TestCase):

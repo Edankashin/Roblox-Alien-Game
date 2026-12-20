@@ -43,6 +43,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Types = require(Shared.types.Types)
 local Config = require(Shared.data.Config)
 local Tiers = require(Shared.data.Tiers)
+local LuckMath = require(Shared.LuckMath)
 local Species = require(Shared.data.Species)
 local Spawns = require(Shared.data.Spawns)
 local OverlayMath = require(Shared.OverlayMath)
@@ -111,24 +112,15 @@ end
 
 -- Luck scales every share above Common; Common takes what is left (or 0 if luck pushes past 100%).
 -- Cosmic has no wild share of its own: it spawns only while a Meteor Shower runs (Config.ShowerCosmicShare).
+local tierShares: { [string]: number } = {}
+for _, tier in ipairs(Tiers.Order) do
+	tierShares[tier] = Tiers.Tiers[tier].share
+end
+
+-- The tier roll: Shared/LuckMath.TierWeights is the rule (tests/LuckMath.spec.luau proves luck scales shares, never adds points).
 local function rollTier(luck: number): string
-	luck = math.clamp(luck, 1, Config.LuckCap)
 	local cosmicShare = if Events.IsShowerActive() then Config.ShowerCosmicShare else 0
-	local weights: { [string]: number } = {}
-	local upperTotal = 0
-	for _, tier in ipairs(Tiers.Order) do
-		if tier ~= "Common" then
-			local share = Tiers.Tiers[tier].share
-			if tier == "Cosmic" then
-				share += cosmicShare
-			end
-			local w = share * luck
-			weights[tier] = w
-			upperTotal += w
-		end
-	end
-	weights.Common = math.max(0, 100 - upperTotal)
-	local total = math.max(100, upperTotal)
+	local weights, total = LuckMath.TierWeights(tierShares, Tiers.Order, luck, Config.LuckCap, cosmicShare)
 	local roll = rng:NextNumber(0, total)
 	local acc = 0
 	for _, tier in ipairs(Tiers.Order) do

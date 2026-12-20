@@ -151,8 +151,10 @@ function ProductPolicy.PromptRefusal(facts: PromptFacts): string?
 end
 
 -- Studio receipt simulator helpers (Dev "/receipt <itemId> [dup|retry|partial|leave]"). Pure, so tests/ProductPolicy.spec checks them.
-export type Scenario = "first" | "dup" | "retry" | "partial" | "leave"
-local SCENARIOS: { [string]: boolean } = { first = true, dup = true, retry = true, partial = true, leave = true }
+export type Scenario = "first" | "dup" | "retry" | "partial" | "leave" | "dupretry" | "dupleave" | "duppartial"
+-- dupretry: the make-good's own PurchaseId delivered twice; dupleave: the buyer leaves mid make-good, then returns; duppartial: the
+-- make-good part is refused for good (owed) and delivered on the next load. All three need the item bought once first.
+local SCENARIOS: { [string]: boolean } = { first = true, dup = true, retry = true, partial = true, leave = true, dupretry = true, dupleave = true, duppartial = true }
 
 -- "/receipt StarterPack dup" -> "StarterPack", "dup". No scenario word means "first". nil item when the text has none; nil scenario
 -- when the word is not one of the five (the caller prints the usage).
@@ -174,16 +176,42 @@ function ProductPolicy.SimPurchaseId(userId: number, itemId: string, serial: num
 	return ("sim:%d:%s:%d"):format(userId, itemId, serial)
 end
 
+-- A Scrap part of a make-good, as ONE step with no yield (meant to run inside one PlayerData.Update): adds the Scrap and marks the part
+-- done together, so a save can never land the Scrap without the mark (or the mark without the Scrap). A part already marked pays
+-- nothing, so a retry after a disconnect or a redelivery of the same PurchaseId cannot pay twice. Returns the Scrap paid (0 when done).
+-- `ledger` is shaped like the profile (profile.scrap, profile.shop.receipts, profile.purchases), so the caller passes the profile itself.
+export type ScrapLedger = { scrap: number, shop: { receipts: ReceiptMath.Receipts, starterSpecies: string? }, purchases: { [string]: number } }
+function ProductPolicy.PayScrapPart(ledger: ScrapLedger, purchaseId: string, part: number, amount: number, now: number): number
+	if ledger.shop.receipts[ReceiptMath.PartKey(purchaseId, part)] ~= nil or amount <= 0 then
+		return 0
+	end
+	ledger.scrap += amount
+	ReceiptMath.MarkPart(ledger.shop.receipts, purchaseId, part, now)
+	return amount
+end
+
+-- An owed Scrap part delivered on a load: pays one copy and clears one pending count in the same step. Returns the Scrap paid
+-- (0 when nothing is owed under `key`).
+function ProductPolicy.PayPendingScrap(ledger: ScrapLedger, key: string, amount: number): number
+	if (ledger.purchases[key] or 0) <= 0 or amount <= 0 then
+		return 0
+	end
+	ledger.scrap += amount
+	ProductPolicy.ClearPending(ledger.purchases, key)
+	return amount
+end
+
 -- The grant kind a fault is injected on, and the reason it refuses with: partial = a permanent refusal (the part is owed), leave =
 -- the buyer vanishing (NoProfile, transient). The LAST part, so earlier parts of a bundle are already marked done when it hits.
 function ProductPolicy.FaultFor(rows: { any }, scenario: string): (string?, string?)
-	if scenario ~= "partial" and scenario ~= "leave" then
+	local dupScenario = scenario == "dupleave" or scenario == "duppartial"
+	if scenario ~= "partial" and scenario ~= "leave" and not dupScenario then
 		return nil, nil
 	end
 	for index = #rows, 1, -1 do
 		local kind: string = rows[index].kind
 		if kind ~= "passFlag" then
-			return kind, if scenario == "partial" then "Full" else "NoProfile"
+			return kind, if scenario == "partial" or scenario == "duppartial" then "Full" else "NoProfile"
 		end
 	end
 	return nil, nil

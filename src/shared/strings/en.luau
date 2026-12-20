@@ -264,6 +264,10 @@ return {
 	FLAVOUR_Frostfang = "A snowflake sneezer with a big soft heart.",
 	FLAVOUR_Skaddle = "Glides about on its tiny skis. Hoo hoo!",
 	FLAVOUR_Fenripup = "Its moon mark glows brighter near its friends.",
+	FLAVOUR_Dot = "Its throat lights blink out of step.",
+	FLAVOUR_Mags = "Lands belly-first on any metal rail.",
+	FLAVOUR_Kevin = "Watches everything. Blinks rarely.",
+	FLAVOUR_Hephaestron = "The forge never goes cold where it walks.",
 	FLAVOUR_TIER_Common = "A friendly little alien, ready to help.",
 	FLAVOUR_TIER_Uncommon = "A cheerful alien with a knack for helping.",
 	FLAVOUR_TIER_Rare = "A rare find that brightens any camp.",
@@ -359,6 +363,9 @@ return {
 	SHORTCUT_SkyBridge = "Sky Bridge",
 	SHORTCUT_SpireLift = "Spire Lift",
 	TOAST_SHORTCUT_OPENED = "%s powered up!",
+	TOAST_TINKER_LIGHT = "A traffic light is blinking out of rhythm. Take a look!", -- World 3 arrival, until Dot is caught
+	TOAST_DOT_HOP = "Something hopped down from the light!",
+	TOAST_TINKER_REPAIR = "%s fixed a circuit. The signs are glowing!", -- worker's name
 	TOAST_SHORTCUT_TOO_FAR = "Step closer to the power node.",
 	HOVER_STOP_South = "Dockside Stop",
 	HOVER_STOP_West = "Server Farm Stop",
@@ -426,6 +433,9 @@ return {
 	BIOME_Snowfield = "Snowfield",
 	BIOME_IceCave = "Ice Cave",
 	BIOME_GeyserField = "Geyser Field",
+	BIOME_Rooftops = "Neon Streets", -- World 3's base biome: the plaza, the streets and the rooftops
+	BIOME_ServerFarm = "Server Farm",
+	BIOME_Undercity = "Undercity",
 	-- the named sights of the generated worlds (data/WorldGen1 Sights, B48: the Starhollow Forest's stops)
 	SIGHT_MoonPool = "Moon Pool",
 	SIGHT_GiantGlowcaps = "Giant Glowcaps",

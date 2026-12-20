@@ -9,6 +9,7 @@
 local Mastery = require(script.Parent.data.Mastery)
 local Sizes = require(script.Parent.data.Sizes)
 local Luck = require(script.Parent.data.Luck)
+local Wardrobe = require(script.Parent.data.Wardrobe)
 local Species = require(script.Parent.data.Species)
 local SeasonMath = require(script.Parent.SeasonMath)
 local WeeklyMath = require(script.Parent.WeeklyMath)
@@ -197,6 +198,43 @@ function MasteryMath.Earned(set: SetState, claimed: { [string]: boolean }, world
 		end
 	end
 	return out
+end
+
+export type Paid = { world: number, star: number, item: string? }
+
+-- Pays every Set star that is whole and unclaimed, in world then star order: writes its key into `state.setsClaimed` and returns what was paid
+-- (with the reward item id, nil when the star pays none). Pure and idempotent: a second call right after pays nothing, so a reconnect, a reconcile
+-- on join and a second server (each reading the saved setsClaimed) cannot pay a star twice. The caller (Services/Mastery) runs it inside one
+-- PlayerData.Update and writes the items. `rosters` is world -> species ids, `worlds` the worlds that have a Set.
+function MasteryMath.PaySets(state: State, caught: { [string]: boolean }, worlds: { number }, rosters: { [number]: { string } }, starBands: { string }): { Paid }
+	local paid: { Paid } = {}
+	for _, world in ipairs(worlds) do
+		local roster = rosters[world]
+		if roster then
+			local set = MasteryMath.SetState(state, caught, roster, starBands)
+			for _, star in ipairs(MasteryMath.Earned(set, state.setsClaimed, world)) do
+				local item = MasteryMath.RewardItem(world, star)
+				if star > Mastery.StarCaught and not (item and Wardrobe.ById[item]) then
+					-- a whole page at Star 2 or 3 whose reward row (or Wardrobe item) does not exist yet stays UNCLAIMED, so the day the row is
+					-- added the next load pays it; claiming it now would lose the reward for good (World 3 has no rows yet).
+					continue
+				end
+				state.setsClaimed[MasteryMath.SetKey(world, star)] = true
+				table.insert(paid, { world = world, star = star, item = item })
+			end
+		end
+	end
+	return paid
+end
+
+-- What one alien still held proves (the load-time reconcile): its labelled size band (Star 2) and, by its worked time or fusion level, Star 3.
+-- A hatched or gifted alien is just a record with a size, so it proves exactly what a caught one does. Returns true when the state changed.
+function MasteryMath.RecordHeld(state: State, species: string, size: string, workedSeconds: number, level: number, starBands: { string }, elderSeconds: number): boolean
+	local changed = MasteryMath.RecordBand(state, species, size, starBands)
+	if MasteryMath.ProvesStar3(workedSeconds, level, elderSeconds) and MasteryMath.RecordElder(state, species) then
+		changed = true
+	end
+	return changed
 end
 
 -- The reward item id of a Set star (nil when the star pays nothing: Star 1 is the existing luck page, and a world without a row has none).

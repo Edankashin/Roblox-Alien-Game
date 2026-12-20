@@ -31,7 +31,7 @@ local ReleaseScrap: { [string]: number } = {
 local BulkReleaseTiers: { string } = { "Common", "Uncommon" }
 
 -- Storage added when a ship module completes, by module id (data/Modules). A module with no row adds nothing. World 1's
--- five add 120 (180 in all with BaseCap), World 2's five add 160 more (340). Worlds 3 to 7 get rows when they are built.
+-- five add 120 (180 in all with BaseCap), World 2's five add 160 more (340), World 3's five add 190 more (530). Worlds 4 to 7 get rows when they are built.
 local ModuleBonus: { [string]: number } = {
 	HullFrame = 10,
 	Thrusters = 20,
@@ -43,6 +43,11 @@ local ModuleBonus: { [string]: number } = {
 	CryoPod = 30,
 	BeaconArray = 40,
 	FrostEngine = 45,
+	CircuitHull = 25, -- World 3 adds 190 (a rise on World 2's 160 for a longer world; 530 with BaseCap, under the 1,500 HardCap)
+	PlasmaThrusters = 30,
+	HoloPod = 35,
+	LinkArray = 45,
+	NexusEngine = 55,
 }
 
 -- The Storage Bay, bought one level at a time with Scrap. `scrap` is the price of that level and `world` the world the

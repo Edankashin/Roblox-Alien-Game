@@ -105,3 +105,79 @@ have a live id). Each step prints the decision and the `purchases.*` / `receipts
 RadarMk1Unlock was a repeatable product in data (a permanent unlock; a second buy would give nothing). It is now `once = true`. It still has
 no live id, no Grants row and no DuplicateGrants row, so no real receipt can reach it; the spec "every once product has a make-good row"
 now applies to sellable once products (live id). Before the product is created it needs a Grants row (Radar1 via `gear`) and a make-good row.
+
+## Round 8 (lane C): RadarMk1Unlock grant and duplicate make-good
+
+Owner (R-ASK-017, development only, pending final price and compensation review): RadarMk1Unlock stays a once-only permanent entitlement; a genuinely
+separate duplicate payment returns 1,500 Scrap once; a replay of the same PurchaseId never pays; no Robux-to-Scrap exchange; product kept off sale.
+
+- `data/Shop.luau`: item is `once = true, offSale = true, productId = 0` (not live, not sellable). `Grants.RadarMk1Unlock = { gear Radar1 }` (Shop.GrantGear raises
+  gear.radar to 1 and NEVER lowers it: an owner of Mk2 or Mk3 keeps the higher tier, the part counts as done). `DuplicateGrants.RadarMk1Unlock = { scrap 1500 }`,
+  equal to `data/Radar[1].scrap` (spec).
+- New grant kind `scrap`, allowed only in a DuplicateGrants row (spec fails a Grants row that uses it).
+- `Monetization.payScrapPart` and `ProductPolicy.PayScrapPart`: the Scrap and the receipt's part mark are written in ONE `PlayerData.Update`, so a save
+  cannot land the Scrap without the mark or the mark without the Scrap. The existing machinery does the rest: `ClaimMode` stores `<id>#mode = 2` so a retry
+  stays a make-good; `PartsDone` skips a marked part; `Finish` records the id so `Decide` answers AlreadyGranted on a redelivery; a transient `NoProfile`
+  (buyer left) fails the call and the same receipt resumes on return; a permanent refusal is saved as `pending:RadarMk1Unlock:1:d` and `deliverPending`
+  pays it on the next load through `ProductPolicy.PayPendingScrap` (Scrap and cleared count in one Update).
+- Evidence: spec only (`tests/ProductPolicy.spec.luau`, "RadarMk1Unlock receipts": first, duplicate, replay of the same id, leave mid-grant, Mk2 and Mk3
+  owners). The Studio run of `/receipt` is the coordinator's.
+
+### Studio scenarios for `/receipt RadarMk1Unlock`
+
+Works today: `first` (Radar1, no Scrap), `dup` (first then a second id: 1,500 Scrap), `retry` (same id twice: nothing on the second), `partial` and `leave`
+(these fault the primary gear part). Setup for the no-downgrade case: `/radar 2`, then `/receipt RadarMk1Unlock first` and `dup` (tier stays 2); Mk3: `/gear Radar3`
+first (Dev's `/radar 3` refuses, Mk3 has no buy rule).
+NEW scenarios need Dev.luau (not lane C's file). `ProductPolicy.ParseReceiptCommand` and `FaultFor` already accept `dupretry`, `dupleave`, `duppartial` and fault the
+`scrap` kind on `DuplicateGrants`. Exact change for Dev.receiptSim (add before the final `else`; and extend the usage string):
+
+```lua
+	elseif scenario == "dupretry" or scenario == "dupleave" or scenario == "duppartial" then
+		local profile = PlayerData.Get(player)
+		if profile and (profile.purchases[itemId] or 0) == 0 then
+			receiptStep(player, itemId, newId(), "first purchase")
+		end
+		local goods = ShopData.DuplicateGrants[itemId] or {}
+		local id = newId()
+		if scenario == "dupretry" then
+			receiptStep(player, itemId, id, "make-good, first call")
+			receiptStep(player, itemId, id, "same PurchaseId again (must touch nothing)")
+		else
+			local faultKind, faultReason = ProductPolicy.FaultFor(goods, scenario)
+			if not faultKind or not faultReason then
+				print(("[%s] dev: /receipt %s: no make-good part to refuse"):format(Config.WorkingTitle, itemId))
+				return
+			end
+			Monetization.DevSetFault(player, faultKind, faultReason)
+			receiptStep(player, itemId, id, if scenario == "duppartial" then "make-good part refused" else "buyer gone mid make-good")
+			Monetization.DevSetFault(player, nil, nil)
+			if scenario == "duppartial" then
+				print(("[%s] dev: next load delivered %d owed part(s)"):format(Config.WorkingTitle, Monetization.DevDeliverPending(player)))
+			else
+				receiptStep(player, itemId, id, "buyer back, same receipt")
+			end
+		end
+```
+Expected: `dupretry` second call "keys touched: none", Scrap +1,500 once; `dupleave` NotProcessedYet then PurchaseGranted, +1,500 once; `duppartial`
+PurchaseGranted with `purchases.pending:RadarMk1Unlock:1:d`, then the delivery adds 1,500 once and the key goes. Check the Scrap in the HUD or `profile.scrap`.
+
+### Radar Mk1 versus the archived design (item 2a)
+
+Checked data/Radar.luau and Client/UI/RadarColumn.luau: 120 studs (`Radar[1].range`), 5 slots, nearest first (`RadarMath.Offer`), shadow until caught
+and the real thumbnail after (`RadarMath.Shadowed`), no names, distances, directions or rarity on the column (only a "?" glyph when a model is missing),
+Secret never listed (`RadarMath.TierListed`), earned by Field Notes step 2 (`Quests` W1S2 pays `Radar1`) or bought for 1,500 Scrap at any time (`Shop`
+`RADAR_BUYABLE[1] = always`). No behavioural gap. One comment fixed: data/Radar said "1,500 Scrap after Field Notes 2", which read as a gate; the `unlock`
+field is only a note. New spec rows pin range 120, slots 5, scrap 1500, and that the Mk1 row carries no extra field.
+
+### Criticism: is a Scrap make-good consistent with "Scrap is never sold for Robux"? (item 2d)
+
+Not strictly. CLAUDE.md says "One currency, Scrap. It is never sold for Robux." A payer who pays twice and receives 1,500 Scrap has been given Scrap in return
+for Robux, and a deliberate double payment would then be a (poor, 149 Robux for 1,500 Scrap, which Mk1 itself costs free in play) Robux-to-Scrap route. It is
+also not a refund. Risks: it sets a precedent that Scrap can be an apology currency; a support or Roblox policy reviewer may read it as selling currency; and
+a player could find that two buys is "Mk1 plus 1,500 Scrap".
+Safest options, in order: (1) the owner's make-good is kept as implemented, development only, documented as a one-off compensation and never advertised, not
+purchasable by design (the prompt refuses an owned once product, `onPromptPurchase`, so a duplicate can only arise from a race or a stale client); (2) change the
+row to a non-Scrap make-good (3 Steady Hands and 5 Speed Burst, like StarterPack, about 150 Robux of value) with no rule change; (3) give the genuine refund
+route: Roblox support refunds a developer product on request, and the game offers no compensation. Wording if (1) stays: amend the CLAUDE.md rule to "Scrap is
+never sold for Robux. The only Scrap a Robux receipt can pay is a one-off make-good for a duplicate payment of a once-only item, equal to that item's Scrap
+price (data/Shop DuplicateGrants)." Recommendation: ship (2) unless the owner insists; the implementation keeps (1) and changing it is one data row.

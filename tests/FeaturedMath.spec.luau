@@ -191,8 +191,8 @@ describe("Flavour lines", function()
 	it("falls back to its tier's line so a new species never prints a blank", function()
 		expect(FeaturedMath.FlavourKey("Brandnew", "Rare", has)).toEqual("FLAVOUR_TIER_Rare")
 	end)
-	it("has a line for each of the 35 species, one line of at most 48 characters, and one for each tier", function()
-		expect(#Species.List).toEqual(35)
+	it("has a line for each of the 39 species, one line of at most 48 characters, and one for each tier", function()
+		expect(#Species.List).toEqual(39)
 		for _, def in ipairs(Species.List) do
 			local line = strings["FLAVOUR_" .. def.id]
 			assert(line ~= nil, "no flavour line for " .. def.id)

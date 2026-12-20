@@ -48,6 +48,30 @@ local Biomes: { [string]: BiomeTable } = {
 		Blizzard = {},
 		Shower = { "Fenripup" },
 	},
+	-- World 3, Neon Nexus (R8 lane A). The whole district is the base biome Rooftops (streets, plazas and rooftops: Dot and Mags); the Server
+	-- Farm is a region west of the plaza (data/NeonNexus Regions) and holds Kevin, the Epic. World 3 is always night, so "Night" is always
+	-- on there. Undercity has no species yet (Nori, Benny and Otis come with the rest of the roster) and no region, so nothing rolls from it.
+	Rooftops = {
+		Any = { "Dot", "Mags" },
+		Day = {},
+		Night = {},
+		PowerSurge = {},
+		Shower = {},
+	},
+	ServerFarm = {
+		Any = { "Dot", "Mags" }, -- Commons and Uncommons wander in, so a Common always exists in the biome (the tier roll never comes up empty)
+		Day = {},
+		Night = { "Kevin" },
+		PowerSurge = {},
+		Shower = {},
+	},
+	Undercity = {
+		Any = {},
+		Day = {},
+		Night = {},
+		PowerSurge = {},
+		Shower = {},
+	},
 }
 
 return {
@@ -57,5 +81,6 @@ return {
 	LiveBiomes = {
 		[1] = { "Meadow", "Forest", "Cave" },
 		[2] = { "Snowfield", "IceCave", "GeyserField" },
+		[3] = { "Rooftops", "ServerFarm" }, -- Undercity joins when it has species and a region
 	},
 }

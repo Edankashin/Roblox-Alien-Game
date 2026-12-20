@@ -53,6 +53,25 @@ class GlbTests(unittest.TestCase):
     def test_kevin(self):
         self.check("Kevin", "export")
 
+    def test_every_dev_species_faces_plus_z(self):
+        """The export faces -Z (eyes and front legs at negative z); the dev Part model turns it 180 about Y, so it faces +Z like the uploaded one.
+        Kenshi was reported facing +X: its eye voxels (255, 230, 10) and front legs sit at z -1.6 in the export, so it is no different (EXTRA_YAW)."""
+        parts, c, vox, boxes, origins = D.build_species("Kenshi", "export")
+        eyes = [k for k, v in vox["Body"].items() if v == (255, 230, 10)]
+        self.assertTrue(eyes)
+        z = sum((k[2] + 0.5 + origins["Body"][2]) * c for k in eyes) / len(eyes)
+        self.assertLess(z, -1.0)
+        self.assertLess(parts["legFR"]["pos"][:, 2].max(), parts["legBR"]["pos"][:, 2].min())
+        for name in D.EXTRA_YAW:
+            self.assertIn(name, D.DEV_SPECIES)
+
+    def test_a_part_turns_by_the_species_yaw(self):
+        box = (0, 0, 0, 0, 0, 0, (1, 2, 3))
+        a = D.part_xml(D.Ref(), "p", box, 1.0, (1, 2, 3), (0, 0, 0), 0.0)
+        b = D.part_xml(D.Ref(), "p", box, 1.0, (1, 2, 3), (0, 0, 0), 90.0)
+        self.assertIn("<R00>-1</R00>", a)
+        self.assertIn("<R02>-1</R02>", b)  # 180 + 90 = 270 about Y: cos 0, sin -1
+
     def test_every_dev_species_has_a_glb(self):
         for alien, folder in D.DEV_SPECIES.items():
             self.assertTrue((ROOT / "media/models-v3" / alien / folder / (alien + ".glb")).exists(), alien)

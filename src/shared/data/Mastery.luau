@@ -21,6 +21,9 @@ local Mastery = {
 	SetRewards = {
 		[1] = { [2] = "SetVerdantFlag", [3] = "SetVerdantTrail" },
 		[2] = { [2] = "SetFrostFlag", [3] = "SetFrostTrail" },
+		-- World 3's page (Dot, Mags, Kevin: MasteryMath.Roster takes every non-Secret species of the world from data/Species, so the page exists
+		-- already, with progress and the +5% page luck). Its Star 2 and 3 rewards are NOT set: they need two setOnly Wardrobe items
+		-- (SetNeonFlag, SetNeonTrail in data/Wardrobe, Wardrobe lane). Once they exist add [3] = { [2] = "SetNeonFlag", [3] = "SetNeonTrail" }.
 	} :: { [number]: SetRewards },
 	-- Secret-tier route (docs/GAME_DESIGN.md: Chimera as a Set reward): NOT built. The Secret roster for worlds 3 and up is waiting on the
 	-- owner, so no species is added here. When it is decided, a row like { world = 1, star = 3, secretSpecies = "<id>" } belongs in this table

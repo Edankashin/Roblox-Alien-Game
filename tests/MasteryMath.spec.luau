@@ -192,4 +192,200 @@ describe("MasteryMath", function()
 	end)
 end)
 
+
+-- Round 8 (lane C): every Set requirement, independent and combined completion, no duplicate pay after a reconnect or a reconcile on join,
+-- and hatched or gifted aliens counting by the same size rule. Rosters are the real World 1 and 2 pages; the "profile" is a plain State.
+local GrowthData = require(Shared.data.Growth)
+local ELDER = GrowthData.ById[Data.ElderStage].workedSeconds
+local allEntries = Math.Entries()
+local realWorlds = { F.one, F.two }
+local realRosters: { [number]: { string } } = { [F.one] = Math.Roster(allEntries, F.one), [F.two] = Math.Roster(allEntries, F.two) }
+
+local function caughtAll(world: number): { [string]: boolean }
+	local out: { [string]: boolean } = {}
+	for _, id in ipairs(realRosters[world]) do
+		out[id] = true
+	end
+	return out
+end
+
+describe("MasteryMath every Set requirement", function()
+	it("Star 1 needs only the codex entry, nothing else", function()
+		local state = Math.Empty()
+		local stars = Math.Stars(state, "A", true, starBands)
+		expect(stars[Data.StarCaught]).toEqual(true)
+		expect(stars[Data.StarSizes]).toEqual(false)
+		expect(stars[Data.StarElder]).toEqual(false)
+		expect(Math.Stars(state, "A", false, starBands)[Data.StarCaught]).toEqual(false)
+	end)
+	it("Star 2 needs every labelled band: leaving out any one band keeps it off", function()
+		for _, left in ipairs(starBands) do
+			local state = Math.Empty()
+			for _, band in ipairs(starBands) do
+				if band ~= left then
+					Math.RecordBand(state, "A", band, starBands)
+				end
+			end
+			expect(Math.Stars(state, "A", true, starBands)[Data.StarSizes]).toEqual(false)
+			Math.RecordBand(state, "A", left, starBands)
+			expect(Math.Stars(state, "A", true, starBands)[Data.StarSizes]).toEqual(true)
+		end
+		-- and never without the species being caught
+		local state = Math.Empty()
+		for _, band in ipairs(starBands) do
+			Math.RecordBand(state, "A", band, starBands)
+		end
+		expect(Math.Stars(state, "A", false, starBands)[Data.StarSizes]).toEqual(false)
+	end)
+	it("Star 3 needs Elder worked time or the fusion level, and one less of either is not enough", function()
+		expect(Math.ProvesStar3(ELDER, F.one, ELDER)).toEqual(true)
+		expect(Math.ProvesStar3(ELDER - F.one, F.one, ELDER)).toEqual(false)
+		expect(Math.ProvesStar3(F.zero, Data.FusionLevel, ELDER)).toEqual(true)
+		expect(Math.ProvesStar3(F.zero, Data.FusionLevel - F.one, ELDER)).toEqual(false)
+		local state = Math.Empty()
+		expect(Math.Stars(state, "A", true, starBands)[Data.StarElder]).toEqual(false)
+		Math.RecordElder(state, "A")
+		expect(Math.Stars(state, "A", true, starBands)[Data.StarElder]).toEqual(true)
+	end)
+	it("a Set star needs EVERY species of the page: one species short at each star keeps the Set open", function()
+		for _, world in ipairs(realWorlds) do
+			local roster = realRosters[world]
+			for star = F.one, Data.Stars do
+				for _, missing in ipairs(roster) do
+					local state = Math.Empty()
+					local caught = caughtAll(world)
+					for _, id in ipairs(roster) do
+						if id ~= missing then
+							if star >= Data.StarSizes then
+								for _, band in ipairs(starBands) do
+									Math.RecordBand(state, id, band, starBands)
+								end
+							end
+							if star >= Data.StarElder then
+								Math.RecordElder(state, id)
+							end
+						end
+					end
+					if star == F.one then
+						caught[missing] = nil
+					end
+					local set = Math.SetState(state, caught, roster, starBands)
+					expect(set.complete[star]).toEqual(false)
+				end
+			end
+		end
+	end)
+end)
+
+describe("MasteryMath Set completion and payment", function()
+	local function fill(state: Math.State, world: number, stars: { number })
+		for _, id in ipairs(realRosters[world]) do
+			for _, star in ipairs(stars) do
+				if star == Data.StarSizes then
+					for _, band in ipairs(starBands) do
+						Math.RecordBand(state, id, band, starBands)
+					end
+				elseif star == Data.StarElder then
+					Math.RecordElder(state, id)
+				end
+			end
+		end
+	end
+	it("stars complete independently: Star 3 alone pays Star 3 (and the caught star) but not Star 2", function()
+		local state = Math.Empty()
+		fill(state, F.one, { Data.StarElder })
+		local paid = Math.PaySets(state, caughtAll(F.one), realWorlds, realRosters, starBands)
+		local got: { [number]: string? } = {}
+		for _, entry in ipairs(paid) do
+			if entry.world == F.one then
+				got[entry.star] = entry.item or "none"
+			end
+		end
+		expect(got[Data.StarCaught]).toEqual("none") -- Star 1 pays no item (the page luck)
+		expect(got[Data.StarSizes]).toEqual(nil)
+		expect(got[Data.StarElder]).toEqual(Data.SetRewards[F.one][Data.StarElder])
+	end)
+	it("completing all three together pays each star once, Star 1 with no item", function()
+		local state = Math.Empty()
+		fill(state, F.one, { Data.StarSizes, Data.StarElder })
+		local paid = Math.PaySets(state, caughtAll(F.one), realWorlds, realRosters, starBands)
+		expect(#paid).toEqual(Data.Stars)
+		expect(paid[F.one].item).toEqual(nil)
+		expect(paid[F.two].item).toEqual(Data.SetRewards[F.one][Data.StarSizes])
+		expect(paid[Data.Stars].item).toEqual(Data.SetRewards[F.one][Data.StarElder])
+	end)
+	it("a worlds' pages are separate: filling World 1 pays nothing for World 2", function()
+		local state = Math.Empty()
+		fill(state, F.one, { Data.StarSizes, Data.StarElder })
+		for _, entry in ipairs(Math.PaySets(state, caughtAll(F.one), realWorlds, realRosters, starBands)) do
+			expect(entry.world).toEqual(F.one)
+		end
+	end)
+	it("nothing is paid twice: a second pass, a reconnect (saved state cleaned and read back) and a reconcile on join pay nothing", function()
+		local state = Math.Empty()
+		fill(state, F.one, { Data.StarSizes, Data.StarElder })
+		local caught = caughtAll(F.one)
+		expect(#Math.PaySets(state, caught, realWorlds, realRosters, starBands)).toEqual(Data.Stars)
+		expect(#Math.PaySets(state, caught, realWorlds, realRosters, starBands)).toEqual(F.zero)
+		local reloaded = Math.Clean(state) -- what the save keeps
+		expect(#Math.PaySets(reloaded, caught, realWorlds, realRosters, starBands)).toEqual(F.zero)
+		-- the load-time reconcile: every held alien is recorded again, then the Sets are paid again
+		for _, id in ipairs(realRosters[F.one]) do
+			Math.RecordHeld(reloaded, id, BAND, ELDER, F.one, starBands, ELDER)
+		end
+		expect(#Math.PaySets(reloaded, caught, realWorlds, realRosters, starBands)).toEqual(F.zero)
+		-- a second server that loaded the same saved block pays nothing either
+		expect(#Math.PaySets(Math.Clean(state), caught, realWorlds, realRosters, starBands)).toEqual(F.zero)
+	end)
+	it("a star whose reward row does not exist yet stays unclaimed, so the reward is not lost when the row is added", function()
+		local world = F.two * F.two * F.two * F.two * F.two * F.two -- a world with no SetRewards row
+		expect(Data.SetRewards[world]).toEqual(nil)
+		local roster = { "A" }
+		local state = Math.Empty()
+		giveAll(state, "A")
+		local paid = Math.PaySets(state, { A = true }, { world }, { [world] = roster }, starBands)
+		expect(#paid).toEqual(F.one) -- only Star 1 (which pays no item) is claimed
+		expect(paid[F.one].star).toEqual(Data.StarCaught)
+		expect(state.setsClaimed[Math.SetKey(world, Data.StarSizes)]).toEqual(nil)
+		expect(state.setsClaimed[Math.SetKey(world, Data.StarElder)]).toEqual(nil)
+		expect(#Math.PaySets(state, { A = true }, { world }, { [world] = roster }, starBands)).toEqual(F.zero)
+	end)
+end)
+
+describe("MasteryMath hatched and gifted aliens", function()
+	it("a hatched or gifted alien proves a size star exactly as a caught one: a labelled band counts, Normal and Small do not", function()
+		for _, band in ipairs(starBands) do
+			local state = Math.Empty()
+			expect(Math.RecordHeld(state, "A", band, F.zero, F.one, starBands, ELDER)).toEqual(true)
+			expect(state.bands.A[band]).toEqual(true)
+		end
+		for _, plain in ipairs({ "Normal", "Small" }) do
+			local state = Math.Empty()
+			expect(Math.RecordHeld(state, "A", plain, F.zero, F.one, starBands, ELDER)).toEqual(false)
+			expect(state.bands.A).toEqual(nil)
+		end
+	end)
+	it("holding one alien of every labelled band, whatever road they came by, gives Star 2; one band short does not", function()
+		local state = Math.Empty()
+		for index, band in ipairs(starBands) do
+			Math.RecordHeld(state, "A", band, F.zero, F.one, starBands, ELDER)
+			expect(Math.Stars(state, "A", true, starBands)[Data.StarSizes]).toEqual(index == #starBands)
+		end
+	end)
+	it("a held Elder or fusion-level copy gives Star 3 on load, a young level-1 one does not", function()
+		local young = Math.Empty()
+		expect(Math.RecordHeld(young, "A", "Normal", ELDER - F.one, F.one, starBands, ELDER)).toEqual(false)
+		local elder = Math.Empty()
+		expect(Math.RecordHeld(elder, "A", "Normal", ELDER, F.one, starBands, ELDER)).toEqual(true)
+		local fused = Math.Empty()
+		expect(Math.RecordHeld(fused, "A", "Normal", F.zero, Data.FusionLevel, starBands, ELDER)).toEqual(true)
+	end)
+	it("the page luck follows only the caught star, however the aliens came", function()
+		local state = Math.Empty()
+		local caught = caughtAll(F.one)
+		expect(Math.PageLuck(Math.SetState(state, caught, realRosters[F.one], starBands))).toEqual(Luck.Sources.CodexPagePermanent)
+		expect(Math.PageLuck(Math.SetState(state, {}, realRosters[F.one], starBands))).toEqual(F.zero)
+	end)
+end)
+
 return true

@@ -184,6 +184,10 @@ local family: { [string]: string } = {
 	Frostfang = "quadruped", -- sabre-tooth cub
 	Skaddle = "flyer", -- snow owl
 	Fenripup = "quadruped", -- puppy
+	Dot = "hopper", -- tree frog (DEV ART)
+	Mags = "flyer", -- floating drone-cat (DEV ART)
+	Kevin = "flyer", -- floating eyeball
+	Hephaestron = "quadruped", -- forge beast (DEV ART)
 }
 
 return {

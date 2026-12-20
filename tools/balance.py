@@ -43,9 +43,9 @@ class Model:
         self.growth = list(self.data['Growth']['Stages'].values())
         self.jobs = list(self.data['Jobs']['Order'].values())
         self.world_ids = sorted(self.modules)
-        # The card covers the two implemented module worlds, not placeholder worlds.
-        if len(self.world_ids) != 2:
-            raise ValueError('expected exactly two implemented module worlds')
+        # The card covers the implemented module worlds (World 3 joined in R8; 4 to 7 have no module rows), not placeholder worlds.
+        if self.world_ids != list(range(1, len(self.world_ids) + 1)) or not 2 <= len(self.world_ids) <= 3:
+            raise ValueError('expected module worlds 1 and 2, optionally 3')
         files = sorted(reader.cache)
         self.digest = hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:16]
 
@@ -398,7 +398,10 @@ class Player:
             self.shower_phase = self.rng.uniform(0, self.c['ShowerIntervalSeconds'])
             self.spawn_ready = [self.t] * self.c['SpawnDensityTarget']
             self.nodes = {name: [self.t]*row['nodes'] for name, row in self.m.materials.items() if row['world'] == world and row['nodes']}
-            self.special_caught, self.warden_retry = False, self.t
+            # A special species that is not in the roster yet (World 3's Voltwisp, replaced by Vivi later) is not required: since R8 the Field Notes
+            # chain asks no weather catch or Epic (data/Quests), so the Warden is reachable on Night alone.
+            self.special_caught = self.world_data['weather']['special']['speciesId'] not in self.m.species
+            self.warden_retry = self.t
             self.entry_scrap[world] = self.scrap
             self.entry_rates[world] = self.rates()[0] * 60
             self.optimize()  # World 2 carries the real inventory/crew/slots from World 1.
@@ -478,7 +481,7 @@ def report(model, continuous, daily, args):
     lines += ['## Outliers', '']
     for _, text in sorted(outliers, key=lambda row: -row[0]):
         lines.append('- ' + text)
-    w1, w2 = model.world_ids
+    w1, w2 = model.world_ids[:2]  # the plan comparison is World 1 against World 2; World 3 has its own table in the extended report
     first = list(model.modules[w1].values())[0]
     last = list(model.modules[w1].values())[-1]
     first_minutes = summary(continuous, w1, first['id'], 'active')/60
@@ -565,7 +568,7 @@ def extended_report(model, players, daily, args):
         if b > .30: flags.append('offline')
         lines.append(f'| {name} | {active[name]:.1f} | {100*a:.1f}% | {offline[name]:.1f} | {100*b:.1f}% | {", ".join(flags) or "—"} |')
     # Fit only the report's copied model. Use representative seeds for a bounded offline tool runtime.
-    w1,w2=model.world_ids
+    w1,w2=model.world_ids[:2]
     last1=list(model.modules[w1].values())[-1]['id'];last2=list(model.modules[w2].values())[-1]['id']
     target=summary(players,w1,last1,'active')*1.5
     carried=median([p.entry_rates[w2] for p in players])

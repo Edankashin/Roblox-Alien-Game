@@ -54,6 +54,7 @@ local ShipCelebration = require(script.Parent.ShipCelebration)
 local WorldClock = require(script.Parent.WorldClock)
 local Events = require(script.Parent.Events)
 local Sightings = require(script.Parent.Sightings)
+local Tinker = require(script.Parent.Tinker)
 local Weekly = require(script.Parent.Weekly)
 local Seasons = require(script.Parent.Seasons)
 local CatchRush = require(script.Parent.CatchRush)
@@ -328,6 +329,35 @@ local function growCamp(player: Player, text: string)
 	print(("[%s] dev: %s camp worked %g hours; %d alien(s) crossed a growth stage"):format(Config.WorkingTitle, player.Name, hours, crossed))
 end
 
+-- /tinker cycle | hop | mats | core (World 3): cycle fires one Gadget Nook repair now (somebody must be seated there); hop runs Dot's hop from
+-- the traffic light now; mats adds 30 Data Shards and 30 Surge Cells; core adds the Warden's Core the Nexus Engine takes (HephaestronCore, which the
+-- Warden catch pays the world's own Core since round 8).
+local function tinkerDev(player: Player, text: string)
+	local action = string.match(text, "^/%S+%s+(%S+)") or ""
+	if action == "cycle" then
+		print(("[%s] dev: %s tinker cycle %s"):format(Config.WorkingTitle, player.Name, if Tinker.DevCycle(player) then "fired" else "skipped (nobody seated at the Gadget Nook)"))
+	elseif action == "hop" then
+		print(("[%s] dev: %s Dot hop %s"):format(Config.WorkingTitle, player.Name, if Tinker.DevHop(player) then "started" else "skipped (one is already out)"))
+	elseif action == "mats" or action == "core" then
+		local ok = PlayerData.Update(player, function(profile)
+			local held = profile.inventory.keyMaterials
+			if action == "mats" then
+				held.DataShard = (held.DataShard or 0) + 30
+				held.SurgeCell = (held.SurgeCell or 0) + 30
+			else
+				held.HephaestronCore = (held.HephaestronCore or 0) + 1
+			end
+		end)
+		local profile = PlayerData.Get(player)
+		if ok and profile then
+			Net.event("InventoryChanged"):FireClient(player, profile.inventory)
+		end
+		print(("[%s] dev: %s tinker %s %s"):format(Config.WorkingTitle, player.Name, action, if ok then "granted" else "failed"))
+	else
+		print(("[%s] dev: /tinker cycle | hop | mats | core"):format(Config.WorkingTitle))
+	end
+end
+
 -- /mastery <speciesId> <1|2|3>: the species stands at exactly that many stars (data/Mastery), and any Codex Set that becomes whole is paid as in play.
 -- /mastery page <world> <1|2|3>: every species of that world's page at that star. Setting stars never takes back a Set reward already paid.
 local function setMastery(player: Player, text: string)
@@ -595,7 +625,7 @@ local function buyItem(player: Player, text: string)
 	print(("[%s] dev: %s buy %s %s"):format(Config.WorkingTitle, player.Name, id, if ok then "ok" else "refused: " .. tostring(reason)))
 end
 
--- /receipt <itemId> [first|dup|retry|partial|leave]: the receipt simulator (Studio only, never a MarketplaceService call). Builds a fake receipt
+-- /receipt <itemId> [first|dup|retry|partial|leave|dupretry|dupleave|duppartial]: the receipt simulator (Studio only, never a MarketplaceService call). Builds a fake receipt
 -- and runs it through the handler Monetization registers. dup: bought again, expects the Shop.DuplicateGrants make-good; retry: the same
 -- PurchaseId twice, the second changes nothing; partial: the last part refuses ("Full"), is saved as a pending: key and delivered on the next
 -- load (simulated by the same deliverPending); leave: the buyer goes mid-grant (NotProcessedYet), then the same receipt is granted on return.
@@ -632,7 +662,7 @@ end
 local function receiptSim(player: Player, text: string)
 	local itemId, scenario = ProductPolicy.ParseReceiptCommand(text)
 	if not itemId or not scenario then
-		print(("[%s] dev: /receipt <itemId> [first|dup|retry|partial|leave] (a product from Shared/data/Shop)"):format(Config.WorkingTitle))
+		print(("[%s] dev: /receipt <itemId> [first|dup|retry|partial|leave|dupretry|dupleave|duppartial] (a product from Shared/data/Shop)"):format(Config.WorkingTitle))
 		return
 	end
 	local item
@@ -677,6 +707,32 @@ local function receiptSim(player: Player, text: string)
 			print(("[%s] dev: next load delivered %d owed part(s)"):format(Config.WorkingTitle, delivered))
 		else
 			receiptStep(player, itemId, id, "buyer back, same receipt")
+		end
+	elseif scenario == "dupretry" or scenario == "dupleave" or scenario == "duppartial" then
+		-- the make-good path of a once product (round 8): replay, leave and refuse the DuplicateGrants part
+		local profile = PlayerData.Get(player)
+		if profile and (profile.purchases[itemId] or 0) == 0 then
+			receiptStep(player, itemId, newId(), "first purchase")
+		end
+		local goods = ShopData.DuplicateGrants[itemId] or {}
+		local id = newId()
+		if scenario == "dupretry" then
+			receiptStep(player, itemId, id, "make-good, first call")
+			receiptStep(player, itemId, id, "same PurchaseId again (must touch nothing)")
+		else
+			local faultKind, faultReason = ProductPolicy.FaultFor(goods, scenario)
+			if not faultKind or not faultReason then
+				print(("[%s] dev: /receipt %s: no make-good part to refuse"):format(Config.WorkingTitle, itemId))
+				return
+			end
+			Monetization.DevSetFault(player, faultKind, faultReason)
+			receiptStep(player, itemId, id, if scenario == "duppartial" then "make-good part refused" else "buyer gone mid make-good")
+			Monetization.DevSetFault(player, nil, nil)
+			if scenario == "duppartial" then
+				print(("[%s] dev: next load delivered %d owed part(s)"):format(Config.WorkingTitle, Monetization.DevDeliverPending(player)))
+			else
+				receiptStep(player, itemId, id, "buyer back, same receipt")
+			end
 		end
 	else
 		receiptStep(player, itemId, newId(), "first purchase")
@@ -1156,6 +1212,7 @@ function Dev.Init()
 	command("variant", setVariant)
 	command("grow", growCamp)
 	command("mastery", setMastery)
+	command("tinker", tinkerDev)
 	command("dupes", grantDupes)
 	command("token", grantTokens)
 	command("follow", followSpecies)
@@ -1222,7 +1279,7 @@ end
 
 function Dev.Start()
 	if enabled then
-		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /mastery <species> <1|2|3>|page <world> <star>, /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /celebrate, /perf [seconds], /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
+		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /mastery <species> <1|2|3>|page <world> <star>, /tinker cycle|hop|mats|core, /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /celebrate, /perf [seconds], /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
 	end
 end
 

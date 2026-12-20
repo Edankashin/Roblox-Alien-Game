@@ -5,8 +5,8 @@
 -- product receipts idempotently (profile.shop.receipts remembers every granted PurchaseId, pruned to
 -- Config.ReceiptMemory), detects game passes on join (UserOwnsGamePassAsync, retried
 -- Config.PassCheckRetries times) and when a prompt finishes, and hands each item's grants
--- (Shop.Grants, in order) to the service that owns that kind of thing. Scrap is never sold; no grant
--- here writes profile.scrap. The two Server Luck products are the only paid random items and are hidden
+-- (Shop.Grants, in order) to the service that owns that kind of thing. Scrap is never sold; no Grants row
+-- writes profile.scrap (only a DuplicateGrants make-good row may, payScrapPart). The two Server Luck products are the only paid random items and are hidden
 -- and refused where PolicyService says ArePaidRandomItemsRestricted.
 --
 -- Requires run one way: this module requires PlayerData, Analytics, Net, Config, the data tables and
@@ -259,6 +259,35 @@ local function applyGrant(player: Player, grant: Grant): (boolean, string?)
 	return granter(player, grant)
 end
 
+-- A make-good's Scrap part (kind "scrap"): the Scrap and the receipt's part mark land in ONE PlayerData.Update (ProductPolicy.PayScrapPart),
+-- so a save, a disconnect or a redelivery of the same PurchaseId can never pay it twice or lose the mark. Scrap is never sold: only
+-- a DuplicateGrants row may carry this kind (the spec fails a Grants row that does), and it never runs without a receipt id.
+local function payScrapPart(player: Player, grant: Grant, receiptId: string?, part: number): (boolean, string?)
+	local fault = devFault[player.UserId]
+	if fault and fault.kind == "scrap" then
+		return false, fault.reason
+	end
+	local amount = grant.amount or 0
+	if not receiptId or amount <= 0 then
+		return false, "BadGrant"
+	end
+	local paid = 0
+	local ok = PlayerData.Update(player, function(p)
+		paid = ProductPolicy.PayScrapPart(p, receiptId, part, amount, os.time())
+	end)
+	if not ok then
+		return false, "NoProfile"
+	end
+	if paid > 0 then
+		local profile = PlayerData.Get(player)
+		if profile then
+			Net.event("ScrapChanged"):FireClient(player, profile.scrap)
+			Analytics.Economy(player, "Source", paid, profile.scrap, "Shop", AnalyticsData.Economy.Sources.Gift)
+		end
+	end
+	return true, nil
+end
+
 -- Hands over everything an item grants, in order, then records it. Reasons: Unknown (no such item),
 -- NoProfile, AlreadyOwned (a pass already recorded, or a `once` item from a Studio command), NoChoice (a Starter Pack from a
 -- Studio command before a pick; a RECEIPT with no pick takes Shop.StarterChoices[1], so a payer is never stuck),
@@ -334,7 +363,12 @@ function Monetization.GrantItem(player: Player, itemId: string, source: GrantSou
 	local deferred = 0
 	for index, grant in ipairs(resolved) do
 		if index > alreadyDone then
-			local ok, reason = applyGrant(player, grant)
+			local ok, reason
+			if grant.kind == "scrap" then
+				ok, reason = payScrapPart(player, grant, receiptId, index)
+			else
+				ok, reason = applyGrant(player, grant)
+			end
 			if not ok then
 				warn(("[%s] Monetization: %s grant %s for %s refused: %s"):format(Config.WorkingTitle, itemId, grant.kind, player.Name, tostring(reason)))
 				if not receiptId or ProductPolicy.IsTransient(reason) then
@@ -405,16 +439,39 @@ local function deliverPending(player: Player): number
 				if player.Parent ~= Players then
 					return delivered
 				end
-				local ok, reason = applyGrant(player, copy)
-				if not ok then
-					warn(("[%s] Monetization: pending %s for %s still refused: %s"):format(Config.WorkingTitle, owedPart.key, player.Name, tostring(reason)))
-					break
-				end
-				local cleared = PlayerData.Update(player, function(p)
-					ProductPolicy.ClearPending(p.purchases, owedPart.key)
-				end)
-				if not cleared then
-					return delivered
+				if copy.kind == "scrap" then
+					-- the Scrap and the cleared pending count land in one Update: a disconnect cannot pay it twice or drop it
+					local fault = devFault[player.UserId]
+					if fault and fault.kind == "scrap" then
+						break
+					end
+					local paid = 0
+					local done = PlayerData.Update(player, function(p)
+						paid = ProductPolicy.PayPendingScrap(p, owedPart.key, copy.amount or 0)
+					end)
+					if not done then
+						return delivered
+					end
+					if paid == 0 then
+						break
+					end
+					local now = PlayerData.Get(player)
+					if now then
+						Net.event("ScrapChanged"):FireClient(player, now.scrap)
+						Analytics.Economy(player, "Source", paid, now.scrap, "Shop", AnalyticsData.Economy.Sources.Gift)
+					end
+				else
+					local ok, reason = applyGrant(player, copy)
+					if not ok then
+						warn(("[%s] Monetization: pending %s for %s still refused: %s"):format(Config.WorkingTitle, owedPart.key, player.Name, tostring(reason)))
+						break
+					end
+					local cleared = PlayerData.Update(player, function(p)
+						ProductPolicy.ClearPending(p.purchases, owedPart.key)
+					end)
+					if not cleared then
+						return delivered
+					end
 				end
 				delivered += 1
 				Analytics.Event(player, AnalyticsData.Events.ShopPendingDelivered, 1, { id = owedPart.itemId, part = tostring(owedPart.part) })

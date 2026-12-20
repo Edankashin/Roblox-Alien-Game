@@ -42,7 +42,7 @@ local Items: { ShopItem } = {
 	{ id = "AutoOptimize", tab = "Camp", kind = "pass", robux = 299, passId = 2014838379, paidRandom = false },
 	{ id = "ModuleRush", tab = "Camp", kind = "product", robux = 59, productId = 0, paidRandom = false },
 	{ id = "ExplorerPack", tab = "Gear", kind = "pass", robux = 399, passId = 2014814394, paidRandom = false },
-	{ id = "RadarMk1Unlock", tab = "Gear", kind = "product", robux = 149, productId = 0, once = true, paidRandom = false }, -- a permanent unlock, so once (round 7, owner: non-repeatable); no id, no Grants row and no make-good row yet
+	{ id = "RadarMk1Unlock", tab = "Gear", kind = "product", robux = 149, productId = 0, once = true, offSale = true, paidRandom = false }, -- a permanent unlock, so once (owner: non-repeatable). Held off sale with no live id (round 8): final price and the make-good need review before it is created
 	{ id = "ScannerPulse1", tab = "Boosts", kind = "product", robux = 9, productId = 3721127003, paidRandom = false }, -- the cheap first purchase (B51): one Scanner Pulse, repeatable
 	{ id = "SpeedBurstx5", tab = "Boosts", kind = "product", robux = 49, productId = 3717062564, paidRandom = false },
 	{ id = "SteadyHandsx3", tab = "Boosts", kind = "product", robux = 79, productId = 3717062704, paidRandom = false },
@@ -57,9 +57,9 @@ local Items: { ShopItem } = {
 -- What a product or pass hands over, in order. alien: one alien of `tier` (choose = the player picked the
 -- species beforehand, Starter Pack); gear: a Gear or radar id through Shop.GrantGear; spins: banked spins;
 -- powerUp: inventory power-ups; slots: +n on every station; serverLuck: `bonus` added to everyone's luck
--- for `seconds`; cosmetic: an owned cosmetic id (rendered by a later milestone); passFlag: the pass's own
+-- for `seconds`; cosmetic: an owned cosmetic id (rendered by a later milestone); scrap: Scrap paid once, used ONLY by a make-good row (never by a Grants row: Scrap is not sold); passFlag: the pass's own
 -- effect, read live by the service named (AutoOptimize and StorageBoost: Economy).
-export type ShopGrant = { kind: "alien" | "gear" | "spins" | "powerUp" | "slots" | "serverLuck" | "cosmetic" | "passFlag", id: string?, tier: string?, choose: boolean?, amount: number?, bonus: number?, seconds: number? }
+export type ShopGrant = { kind: "alien" | "gear" | "spins" | "powerUp" | "slots" | "serverLuck" | "cosmetic" | "passFlag" | "scrap", id: string?, tier: string?, choose: boolean?, amount: number?, bonus: number?, seconds: number? }
 
 local Grants: { [string]: { ShopGrant } } = {
 	StarterPack = { { kind = "alien", tier = "Rare", choose = true }, { kind = "gear", id = "Boots" }, { kind = "powerUp", id = "SpeedBurst", amount = 5 }, { kind = "cosmetic", id = "HoverSkinStarter" } },
@@ -68,6 +68,7 @@ local Grants: { [string]: { ShopGrant } } = {
 	CompanionSlot4 = { { kind = "passFlag", id = "CompanionSlot4" } }, -- Companions reads the pass live for its extra slot
 	StorageBoost = { { kind = "passFlag", id = "StorageBoost" } }, -- Economy reads the pass live: Storage.PassBonus more alien storage (Robux buys space, never Scrap)
 	AutoOptimize = { { kind = "passFlag", id = "AutoOptimize" } },
+	RadarMk1Unlock = { { kind = "gear", id = "Radar1" } }, -- radar tier 1; Shop.GrantGear never lowers a higher tier (an owner of Mk2 or Mk3 keeps it, and the grant counts as done)
 	ExplorerPack = { { kind = "gear", id = "Boots" }, { kind = "gear", id = "Hoverboard" }, { kind = "gear", id = "Radar1" } },
 	ScannerPulse1 = { { kind = "powerUp", id = "ScannerPulse", amount = 1 } }, -- one unit, so no bundle of ours is undercut (we sell no Scanner bundle)
 	SpeedBurstx5 = { { kind = "powerUp", id = "SpeedBurst", amount = 5 } },
@@ -82,11 +83,15 @@ local Grants: { [string]: { ShopGrant } } = {
 
 -- Make-goods: what a `once` product hands over when it is paid for AGAIN while already owned (a second server, a stale client, a
 -- race before the first save landed). PROPOSAL, not approved content: the owner has not signed off on any row here. The player paid, so the receipt is fulfilled, never refused (Monetization, ProductPolicy).
--- Never Scrap (Scrap is not sold for Robux) and never a second copy of what is owned for good (gear, cosmetics). Every `once`
+-- Never Scrap (Scrap is not sold for Robux), except the one owner-set development row RadarMk1Unlock below, and never a second copy of what is owned for good (gear, cosmetics). Every `once`
 -- product has a row (tests/ProductPolicy.spec). OWNER APPROVAL PENDING for the content (review 2026-12-19_purchase_policy):
 -- StarterPack again = the Rare alien (the saved pick), 5 Speed Bursts and 3 Steady Hands, about 150 Robux of the 199 paid.
 local DuplicateGrants: { [string]: { ShopGrant } } = {
 	StarterPack = { { kind = "alien", tier = "Rare", choose = true }, { kind = "powerUp", id = "SpeedBurst", amount = 5 }, { kind = "powerUp", id = "SteadyHands", amount = 3 } },
+	-- Owner decision (round 8, DEVELOPMENT ONLY, pending final review): a genuinely separate duplicate payment returns the Mk1 radar's
+	-- Scrap price (data/Radar [1].scrap, 1,500) once. It is a one-off refund-in-kind for an accidental double payment, not an exchange:
+	-- there is no Robux-to-Scrap purchase anywhere, the product is off sale and the row is only reachable by a second receipt for a once item.
+	RadarMk1Unlock = { { kind = "scrap", amount = 1500 } },
 }
 
 -- Tab order, shelf order and colours (hex, read through Theme.Hex). Gold, orange, green, blue and purple: none is a rarity

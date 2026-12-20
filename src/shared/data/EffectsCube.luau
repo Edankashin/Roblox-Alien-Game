@@ -39,6 +39,10 @@ local points: { [string]: { [string]: Types.FxCubePoint } } = {
 		Panes = { part = "wingR", spot = { -0.2, 0.2, -0.4 } },
 		PanesL = { part = "wingL", spot = { 0.2, 0.2, -0.4 } },
 	},
+	Kevin = { -- the iris is the front of the eyeball (Body); the scanning rings are the moving part `ring`, which turns round it
+		Iris = { part = "Body", spot = { 0, 0, -0.5 } },
+		Rings = { part = "ring", spot = { 0.45, 0, 0 } },
+	},
 	Nebulyn = { -- the high end of the tilted ring (back left)
 		Comet = { part = "ring", spot = { -0.42, 0.4, 0.38 } },
 		CometTail = { part = "ring", spot = { -0.42, 0.5, 0.38 } },

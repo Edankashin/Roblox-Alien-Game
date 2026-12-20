@@ -29,6 +29,10 @@ DEV_SPECIES = {
     "Otis": "r7_candidate", "Kevin": "export", "Kenshi": "export",
 }
 YAW_180 = True  # the export faces -Z; the uploaded model stands facing +Z, parts turned 180 about Y (EffectsCube.PartYawDegrees)
+# Extra turn about Y in degrees, per species, on top of YAW_180, for a GLB whose face is not on the export's -Z. Empty today: every GLB here
+# (Kenshi's included: its eyes, muzzle and front legs sit at z -1.6 in the export, see tools/tests/test_devparts.py test_every_dev_species_faces_plus_z)
+# comes out facing +Z. If a species is seen facing sideways in Studio, put its measured offset here, e.g. {"Kenshi": 90}, and rerun --all.
+EXTRA_YAW = {}
 
 
 # A cube with faces of different colours (an eye painted on the front only) keeps the colour of its most seen face: the front first.
@@ -182,17 +186,17 @@ def f(v):
     return repr(round(float(v), 5))
 
 
-def part_xml(ref, name, box, c, colour, origin=(0, 0, 0)):
+def part_xml(ref, name, box, c, colour, origin=(0, 0, 0), extra_yaw=0.0):
     """One anchored Part for a box (cube units, export axes). The part is turned 180 about Y like an imported cube part."""
     i0, j0, k0, i1, j1, k1, _ = box
     # export axes: x right, y up, z (back is +). Box centre and size in studs.
     cx, cy, cz = ((i0 + i1 + 1) / 2 + origin[0]) * c, ((j0 + j1 + 1) / 2 + origin[1]) * c, ((k0 + k1 + 1) / 2 + origin[2]) * c
     sx, sy, sz = (i1 - i0 + 1) * c, (j1 - j0 + 1) * c, (k1 - k0 + 1) * c
-    if YAW_180:
-        cx, cz = -cx, -cz
-        r = (-1, 0, 0, 0, 1, 0, 0, 0, -1)
-    else:
-        r = (1, 0, 0, 0, 1, 0, 0, 0, 1)
+    import math
+    yaw = math.radians((180.0 if YAW_180 else 0.0) + extra_yaw)  # turn about +Y, Roblox right-handed: x' = x cos + z sin, z' = -x sin + z cos
+    co, si = round(math.cos(yaw), 6), round(math.sin(yaw), 6)
+    cx, cz = cx * co + cz * si, -cx * si + cz * co
+    r = (co, 0, si, 0, 1, 0, -si, 0, co)
     rgb = 0xFF000000 | (colour[0] << 16) | (colour[1] << 8) | colour[2]
     return (
         '<Item class="Part" referent="%s"><Properties>'
@@ -203,12 +207,12 @@ def part_xml(ref, name, box, c, colour, origin=(0, 0, 0)):
         '<float name="Transparency">0</float><float name="Reflectance">0</float>'
         '<Vector3 name="size"><X>%s</X><Y>%s</Y><Z>%s</Z></Vector3>'
         '<CoordinateFrame name="CFrame"><X>%s</X><Y>%s</Y><Z>%s</Z>'
-        '<R00>%d</R00><R01>%d</R01><R02>%d</R02><R10>%d</R10><R11>%d</R11><R12>%d</R12><R20>%d</R20><R21>%d</R21><R22>%d</R22></CoordinateFrame>'
+        '<R00>%s</R00><R01>%s</R01><R02>%s</R02><R10>%s</R10><R11>%s</R11><R12>%s</R12><R20>%s</R20><R21>%s</R21><R22>%s</R22></CoordinateFrame>'
         '</Properties></Item>'
-    ) % ((ref.next(), esc(name), rgb, f(sx), f(sy), f(sz), f(cx), f(cy), f(cz)) + r)
+    ) % ((ref.next(), esc(name), rgb, f(sx), f(sy), f(sz), f(cx), f(cy), f(cz)) + tuple(str(int(v)) if v == int(v) else repr(v) for v in r))
 
 
-def model_xml(alien, boxes_by_part, c, origins):
+def model_xml(alien, boxes_by_part, c, origins, extra_yaw=0.0):
     ref = Ref()
     out = ['<roblox version="4"><Item class="Model" referent="%s"><Properties>' % ref.next(),
            '<string name="Name">%s</string>' % esc(alien),
@@ -218,7 +222,7 @@ def model_xml(alien, boxes_by_part, c, origins):
     for pname, boxes in boxes_by_part.items():
         out.append('<Item class="Model" referent="%s"><Properties><string name="Name">%s</string></Properties>' % (ref.next(), esc(pname)))
         for bx in boxes:
-            out.append(part_xml(ref, pname, bx, c, bx[6], origins[pname]))
+            out.append(part_xml(ref, pname, bx, c, bx[6], origins[pname], extra_yaw))
         out.append("</Item>")
     out.append("</Item></roblox>")
     return "".join(out)
@@ -242,7 +246,7 @@ def build_species(alien, folder):
 def write_species(alien, folder):
     import base64
     parts, c, vox, boxes, origins = build_species(alien, folder)
-    xml = model_xml(alien, boxes, c, origins)
+    xml = model_xml(alien, boxes, c, origins, EXTRA_YAW.get(alien, 0.0))
     xml = xml.replace('<BinaryString name="AttributesSerialize"></BinaryString>',
                       '<BinaryString name="AttributesSerialize">%s</BinaryString>' % base64.b64encode(attribute_blob()).decode())
     os.makedirs(OUT, exist_ok=True)
@@ -261,6 +265,7 @@ def write_projects():
         data = json.load(open(src))
         rs = data["tree"]["ReplicatedStorage"]
         rs["DevModels"] = {"$path": "dev/models"}
+        rs["DevTools"] = {"$path": "tools/studio"}  # Studio test scripts as ModuleScripts: require(ReplicatedStorage.DevTools.wardrobe_all)
         out = "dev." + base
         data["name"] = data.get("name", "RobloxAlienGame") + "Dev"
         with open(os.path.join(ROOT, out), "w") as fh:

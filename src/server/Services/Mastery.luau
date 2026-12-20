@@ -85,19 +85,14 @@ end
 -- Pays every Set star that is whole and unclaimed (call inside PlayerData.Update). Returns what was paid, in world then star order.
 local function payEarned(profile: Types.Profile): { Earned }
 	local paid: { Earned } = {}
-	local caught = caughtSet(profile)
-	for _, world in ipairs(setWorlds) do
-		local set = Math.SetState(profile.mastery, caught, rosters[world], STAR_BANDS)
-		for _, star in ipairs(Math.Earned(set, profile.mastery.setsClaimed, world)) do
-			profile.mastery.setsClaimed[Math.SetKey(world, star)] = true
-			local item = Math.RewardItem(world, star)
-			if item and WardrobeData.ById[item] then
-				profile.wardrobe.owned[item] = true
-			else
-				item = nil
-			end
-			table.insert(paid, { world = world, star = star, item = item })
+	for _, entry in ipairs(Math.PaySets(profile.mastery, caughtSet(profile), setWorlds, rosters, STAR_BANDS)) do
+		local item = entry.item
+		if item and WardrobeData.ById[item] then
+			profile.wardrobe.owned[item] = true
+		else
+			item = nil
 		end
+		table.insert(paid, { world = entry.world, star = entry.star, item = item })
 	end
 	return paid
 end
@@ -225,10 +220,7 @@ local function reconcile(player: Player)
 		for _, record in pairs(profile.aliens) do
 			if Species.ById[record.species] then
 				for _, gain in ipairs(gainsOf(profile, record.species, function()
-					Math.RecordBand(profile.mastery, record.species, record.size, STAR_BANDS)
-					if Math.ProvesStar3(record.workedSeconds, record.level, ELDER_SECONDS) then
-						Math.RecordElder(profile.mastery, record.species)
-					end
+					Math.RecordHeld(profile.mastery, record.species, record.size, record.workedSeconds, record.level, STAR_BANDS, ELDER_SECONDS)
 				end)) do
 					table.insert(gains, gain)
 				end

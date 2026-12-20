@@ -75,6 +75,7 @@ describe("the shipped data", function()
 			expect(RigSource.Row(id, true)).toEqual(RigsCube.Species[id] or row)
 		end
 	end)
+	local CUBE_NATIVE: { [string]: boolean } = { Kevin = true }
 	it("every cube asset is a live species with a positive id and a cube rig row", function()
 		local live = {}
 		for _, def in ipairs(Species.List) do
@@ -84,7 +85,8 @@ describe("the shipped data", function()
 			expect(live[id]).toEqual(true)
 			expect(asset > 0).toEqual(true)
 			expect(RigsCube.Species[id] ~= nil).toEqual(true)
-			expect(ModelAssets.AssetIds[id] ~= nil).toEqual(true)
+			-- the old model the flag-off path falls back to; a species born on the cube pipeline (Kevin) never had one
+			expect(CUBE_NATIVE[id] == true or ModelAssets.AssetIds[id] ~= nil).toEqual(true)
 		end
 	end)
 	it("the model Moop is keyed by its species id", function()

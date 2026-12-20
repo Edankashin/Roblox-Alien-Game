@@ -1,9 +1,11 @@
 --!strict
+local Types = require(script.Parent.Parent.types.Types)
 -- Placeholder layout of a player's camp around the pad at the origin: the ship (five module parts that
 -- appear as each module completes) and the three stations with a row of worker slots beside each.
 -- The client renders its own camp from these numbers; nothing here is replicated.
 export type PlaceholderPart = { offset: Vector3, size: Vector3, color: string, shape: "Ball" | "Block" | "Cylinder" }
 export type StationLayout = { offset: Vector3, size: Vector3, color: string, slotDirection: Vector3 }
+export type StationLook = { variant: string, boxes: { Types.RecipeBox } }
 
 local Modules: { [string]: PlaceholderPart } = {
 	HullFrame = { offset = Vector3.new(0, 2, 0), size = Vector3.new(10, 4, 16), color = "C8CCD4", shape = "Block" },
@@ -11,6 +13,19 @@ local Modules: { [string]: PlaceholderPart } = {
 	LifePod = { offset = Vector3.new(0, 6.5, -2), size = Vector3.new(6, 5, 6), color = "68C9FE", shape = "Ball" },
 	NavArray = { offset = Vector3.new(0, 10.5, -5), size = Vector3.new(3, 1, 1), color = "FFC83D", shape = "Cylinder" },
 	EngineCore = { offset = Vector3.new(0, 2.5, 4.5), size = Vector3.new(4, 4, 4), color = "C026D3", shape = "Ball" },
+	-- Worlds 2 and 3 (R8 coordinator, 2026-12-20): every world's five modules fill the same five slots, in data/Modules order (hull, thrusters,
+	-- pod, array, engine). Without these rows CampRenderer skipped the module (no layout), so a World 2 or 3 repair showed nothing on the ship.
+	-- Same offsets and sizes as World 1's slot; the colour is the world's.
+	HeatShield = { offset = Vector3.new(0, 2, 0), size = Vector3.new(10, 4, 16), color = "DCEBF5", shape = "Block" },
+	IceDrill = { offset = Vector3.new(0, 1.5, 9.5), size = Vector3.new(8, 3, 3), color = "7FD3F7", shape = "Block" },
+	CryoPod = { offset = Vector3.new(0, 6.5, -2), size = Vector3.new(6, 5, 6), color = "A5F3FC", shape = "Ball" },
+	BeaconArray = { offset = Vector3.new(0, 10.5, -5), size = Vector3.new(3, 1, 1), color = "F7F9FC", shape = "Cylinder" },
+	FrostEngine = { offset = Vector3.new(0, 2.5, 4.5), size = Vector3.new(4, 4, 4), color = "60A5FA", shape = "Ball" },
+	CircuitHull = { offset = Vector3.new(0, 2, 0), size = Vector3.new(10, 4, 16), color = "2B2F45", shape = "Block" },
+	PlasmaThrusters = { offset = Vector3.new(0, 1.5, 9.5), size = Vector3.new(8, 3, 3), color = "FF4FD8", shape = "Block" },
+	HoloPod = { offset = Vector3.new(0, 6.5, -2), size = Vector3.new(6, 5, 6), color = "3FE6F5", shape = "Ball" },
+	LinkArray = { offset = Vector3.new(0, 10.5, -5), size = Vector3.new(3, 1, 1), color = "FFC83D", shape = "Cylinder" },
+	NexusEngine = { offset = Vector3.new(0, 2.5, 4.5), size = Vector3.new(4, 4, 4), color = "A855F7", shape = "Ball" },
 }
 
 local Stations: { [string]: StationLayout } = {
@@ -20,7 +35,22 @@ local Stations: { [string]: StationLayout } = {
 	Build = { offset = Vector3.new(17, 0, 6), size = Vector3.new(5, 2.5, 3), color = "8B5A2B", slotDirection = Vector3.new(0, 0, 1) },
 	-- Glow Flower: a thin bright column
 	Spark = { offset = Vector3.new(0, 0, 19), size = Vector3.new(2, 4, 2), color = "A855F7", slotDirection = Vector3.new(1, 0, 0) },
+	-- Gadget Nook (World 3's Tinker job, R8): a workbench with a console, behind the Spark lamp on the camp's far side. Its slots run toward -X
+	-- from x -8 at z 27, clear of the Gather row (x -17, z 9.5 to 21.5) and the Spark row (z 19).
+	Tinker = { offset = Vector3.new(-8, 0, 27), size = Vector3.new(5, 2.5, 3), color = "3FE6F5", slotDirection = Vector3.new(-1, 0, 0) },
 }
+
+-- The Gadget Nook's placeholder look, built from parts by the camp renderer in place of an imported mesh (same recipe shape as
+-- data/StationSkins, studs with feet at y = 0 and centred on the station). Temporary development look until a mesh exists.
+local TinkerLook: StationLook = { variant = "Tinker", boxes = {
+	{ size = { 5, 0.4, 3 }, at = { 0, 1.2, 0 }, color = "2A2F5C", material = "Metal" },
+	{ size = { 0.5, 1.2, 2.6 }, at = { -2.2, 0.6, 0 }, color = "363B72", material = "Metal" },
+	{ size = { 0.5, 1.2, 2.6 }, at = { 2.2, 0.6, 0 }, color = "363B72", material = "Metal" },
+	{ size = { 3.4, 1.6, 0.3 }, at = { 0, 2.2, -1.2 }, color = "3FE6F5", material = "Neon", neon = true },
+	{ size = { 3.8, 0.2, 0.2 }, at = { 0, 1.45, 1.4 }, color = "FF2BD6", material = "Neon", neon = true },
+	{ size = { 0.6, 0.3, 0.6 }, at = { -1, 1.55, 0 }, color = "FFE600", material = "Neon", neon = true },
+	{ size = { 0.6, 0.3, 0.6 }, at = { 1, 1.55, 0 }, color = "00E5FF", material = "Neon", neon = true },
+} }
 
 -- Imported camp meshes (Shared/Props names): the ship's hull stands on the landing slab and one model per
 -- station job; the renderer uses the placeholder parts above wherever a name was never imported.
@@ -42,6 +72,7 @@ return {
 	SnapPopScale = 1.3, -- a completed module pops in from this scale
 	Modules = Modules,
 	Stations = Stations,
+	TinkerLook = TinkerLook, -- the Gadget Nook's parts (data/Tinker holds its production and Dot's introduction)
 	Props = Props,
 	SlotSpacing = 3, -- studs between worker slots beside a station
 	SlotOffsetFromStation = 3.5, -- the slot row sits this far from the station centre

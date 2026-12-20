@@ -87,6 +87,17 @@ Sixteen elements, each with one colour and one particle sprite in `Icons.Particl
 | Skaddle | Skaddle | Legendary | fierce: the hunter's glare: a thick brow and a set jaw; the owl's eyes stay big | Wind | a snow flurry swirls around it at 1 stud, frost ski-tracks trail behind it (two Trails), a ground ring of frost, a halo of ice crystals turning above; the flourish is a gust that lifts it 0.5 studs and spreads the flurry | hover (gliding on the skis) 0.25 studs, 2.6 s, banking 5 degrees; flourish every 10 s | an owl hoot over a wind chord |
 | Fenripup | Fenrikin | Cosmic | spectacular: the myth's menace: a wolf's brow, the zigzag grin of four teeth, the moon 30 percent larger | Moon | the forehead moon glows and passes through its phases over 30 s, a moonlit mist glow (blue-white), moon-dust motes orbit at 1.5 studs, a ground ring of runes turning once in 12 s, a moon-dust trail while it runs; at full moon the eyes flash and it howls: a beam of moonlight from the forehead and the ring brightens | a full loop: weight shifts paw to paw every 2 s, head sweep 15 degrees; the howl flourish every 20 s | a howl ("awoo") over a low drum |
 
+### World 3 Neon Nexus (round 8)
+
+Dot and Mags are DEV ART (temporary placeholders until their approved models exist); their effects rows are quiet placeholders too. Kevin's model is the approved floating eyeball (mechanical iris, scanning rings, no tentacles; `media/models-v3/Kevin/export`): its signature pieces are the iris and the rings. Hepha is the World 3 Warden. The section 1 counts predate this world; it adds one cool Epic (Kevin) and one fierce Legendary (Hephaestron), and a Common and an Uncommon that stay cute.
+
+| Id | Name now | Tier | Temperament | Element | Signature effect | Idle motion | Sound cue |
+|---|---|---|---|---|---|---|---|
+| Dot | Dot | Common | cute: the pass 2 face, nothing changes | Static | its three throat lights blink out of rhythm and throw small yellow sparks (DEV ART) | breathe 3 degrees, 2.6 s | a "blip" |
+| Mags | Mags | Uncommon | cute: the pass 2 face, nothing changes | Metal | magnetic dust drifts off the paws, a violet crackle in the winglets (DEV ART) | hover 0.4 studs, 2.8 s | a "mrrk" |
+| Kevin | Kevin | Epic | cool: a precise, unblinking stare; the eye is the face | Glow | the scanning ring above the iris glows and pulses; on the flourish a ring of scan light flares and the body turns once | hover 0.5 studs, 3 s | a "bzzt" |
+| Hephaestron | Hepha | Legendary | fierce: a low brow and a set jaw; a warden's glare, the eyes stay big | Ember | the glowing seams light the body, forge sparks off its back; on the flourish the hammer tail strikes and throws sparks (DEV ART body) | breathe 2 degrees, 3.6 s | a "clang" |
+
 ## 3. Noticeable aliens: the hero slate
 
 ### Fenrir first: the Fenripup redesign brief
