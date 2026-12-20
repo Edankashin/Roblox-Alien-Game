@@ -2563,9 +2563,9 @@
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
-   "attempts": 1,
+   "attempts": 2,
    "artifacts": [],
-   "next_action": "(f) rejected by blind review (67 vs e 74). Strategy change to (g): 3/4 silhouette carve for the head volume, a separate rounded muzzle and cheeks, a cream chin ruff, raised ears; e's features; tusks about 0.6 head-height."
+   "next_action": "(g) rejected (72 vs e 76). The silhouette family has stalled near 75. Next: strategy (h), a primitive-sculpted head voxelized at 2x on the (b) body (study Addendum 3). (e) is the best candidate."
   },
   {
    "id": "T-R9-OTIS",
@@ -2578,13 +2578,13 @@
    "depends_on": [
     "T-R9-FROSTFANG"
    ],
-   "status": "READY",
+   "status": "BLOCKED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "Waiting for a Frostfang method validated by blind review; none has passed (best 76)."
   },
   {
    "id": "T-R9-IDLE",

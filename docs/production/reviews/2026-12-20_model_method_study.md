@@ -163,3 +163,21 @@ Environment variable `R8` points at the scratch folder that holds `refmask_*.npy
   - Model the muzzle and cheeks as their own rounded volume, protruding in front of the eye plane, with a cream chin ruff, and raised pointed ear prisms.
   - Keep (e)'s face features, with tusks between (e)'s and (f)'s length (about 0.6 of a head height) and clean edges.
   - Same IoU and triangle gates.
+
+## Addendum 3: method (g) rejected; the silhouette family has stalled (Round 9)
+- (g) adds a head carve from the board's three-quarter front and back silhouettes (b3's cameras), a recessed forehead and cheeks, taller ears, tusks at 0.6 of a head height and a small cream ruff.
+  - Mean IoU 0.9167; three-quarter front 0.816 and three-quarter back 0.861 (both up 0.009 on e). 3,694 triangles.
+  - The carve removes little: the head's corners already lie inside the fitted three-quarter outline, and the excess is the mane spikes.
+- Blind V5 review, (e) against (g) on one sheet: **(e) 76, (g) 72.** The carve leaves seams and stray cubes, and the tusks are skinny and broken.
+- Scores so far: (b) 62 to 66, (e) 74 and 76, (f) 67, (g) 72. Three strategies inside the silhouette-carving family have topped out around 75. The reviewers name the same failure every time: the three-quarter head is a box with a face on it, because the volume between the views is never modelled.
+- **Decision (coordinator, Round 9):**
+  - Stop iterating this family, as the directive requires.
+  - (e) stays the best Frostfang candidate.
+  - Do not apply the method to Otis, since it is not validated at 95.
+- **Next strategy (h), not started:** sculpt the head as a smooth 3D volume, then voxelize it, instead of carving it from silhouettes.
+  - Build the volume in Blender from primitives: a skull ellipsoid, a muzzle capsule, cheek spheres, tusk curves and ear cones, sized at the measured landmarks.
+  - Voxelize it at 2x.
+  - Colour it per face from the board.
+  - Keep (b)'s body.
+  - This models the volume the silhouettes cannot see.
+  - It costs about one Blender session per species, so it applies only to the heroes that need it.
