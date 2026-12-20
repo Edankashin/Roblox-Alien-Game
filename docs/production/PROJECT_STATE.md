@@ -149,3 +149,4 @@ V4 Milestone B is built behind flags (state machine, effects, comfort settings, 
 Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then the last heading of the newest `docs/vault/08-log/` note.
 
 - 2026-12-19 round 5 (R-ASK-014): receipts, saves, MoveGuard, Catch Rush leavers, Peddler intro, first five minutes and phone fixes in b4e01d0d; check.sh exit 0, headless 1355/0; Studio first catch 48 s. Not ready to publish: worlds 3 to 7 have no content (T-R5-W3, owner decision); owner checklist in reviews/2026-12-19_release_readiness.md.
+- 2026-12-19 round 6 (R-ASK-015): purchase policy, RewardInbox, World 3 systems (vents verified in Studio), streak cause found (sidefill tool); reviews: purchase_policy, round5_challenge, progression, models_rescore_7; WORLD_ROADMAP. Blocked on owner: World 3 roster (T-R6-W3ROSTER), StarterPack make-good content. check.sh exit 0 at 464fc40e.

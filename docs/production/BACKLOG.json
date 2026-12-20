@@ -1943,7 +1943,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "src/server/Services/Monetization.luau",
@@ -1951,8 +1951,10 @@
    ],
    "acceptance": "Policy table per product; specs for duplicate, retry, partial, concurrent, disconnect; owner-only items listed",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: started"
+   "artifacts": [
+    "464fc40e"
+   ],
+   "next_action": "464fc40e: policy + make-good + owed parts; owner approves StarterPack make-good; prove in private server"
   },
   {
    "id": "T-R6-PERSIST",
@@ -1963,7 +1965,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "src/server/Services/CatchRush.luau",
@@ -1972,8 +1974,10 @@
    ],
    "acceptance": "Prize reaches a player in another server or after a shutdown exactly once; legit movement cases tested",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: started"
+   "artifacts": [
+    "464fc40e"
+   ],
+   "next_action": "464fc40e: RewardInbox, shutdown settle, save gaps, MoveGuard 2 s/6 s; prove with real DataStores in a private server"
   },
   {
    "id": "T-R6-W3SYS",
@@ -1995,8 +1999,10 @@
    ],
    "acceptance": "World 3 playable in Studio from a World 2 launch; distinct verb; data-driven",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: started"
+   "artifacts": [
+    "464fc40e"
+   ],
+   "next_action": "464fc40e: rules, traversal, materials, quests, planned modules; Studio: vent lands on pad, no false flag. Left: Tinker job, music, publish entry, place, roster"
   },
   {
    "id": "T-R6-W3ROSTER",
