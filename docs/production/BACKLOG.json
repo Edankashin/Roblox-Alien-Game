@@ -2595,13 +2595,13 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": ""
+   "next_action": "Done: docs/production/reviews/2026-12-20_idle_time.md. No compulsory idle; repetition is the issue; the casual daily player cannot finish World 2 in 7 days (1 h offline cap). Owner decision proposed: raise the offline cap; split Field Notes into 8-10 steps."
   },
   {
    "id": "T-R9-ALIVE",
