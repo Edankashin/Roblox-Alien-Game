@@ -1,5 +1,14 @@
 # Project state
 
+## Round 8, 2026-12-20 (R-ASK-017)
+
+- Report: docs/production/reviews/2026-12-20_round8_report.md (10 items, screenshots in reviews/r8_media/). Directive: ROUND_8_DIRECTIVE.md.
+- Done, Studio-checked (memory-only profiles): the dev model override (B84); World 3 arrival, Dot intro and real catches of Dot, Mags and Kevin; the Tinker repair event lighting the signs; Circuit Hull from real nodes (Ship 10%); Codex; all 8 RadarMk1Unlock receipt scenarios (B85); Wardrobe 36 of 36.
+- Fixed from the walk: Warden pays each world's own Core (B86, World 2 and 3 ships were unfinishable); World 2 and 3 modules show on the ship (B87).
+- Models: two blind V5 reviewers put the calibrated hull first (66 and 66, against the 95 target). Next: hull plus a hand-built head on Frostfang, then Otis.
+- Left: 9 World 3 roster items; Mastery reconnect in Studio; per-item trail and fanfare look; anything that needs a published test place (save and rejoin, multiplayer, devices, Catch Rush across servers).
+- Owner: test place yes or no; 1,500 Scrap make-good or the gear alternative; "Hepha"; Vivi.
+
 ## Round 7, 2026-12-20 (R-ASK-016)
 
 - Owner chose Option 1 for World 3 with the roster in `Catch-an-Alien-Round-7.md`; that file is missing from the repo, so the roster is BLOCKED on it.

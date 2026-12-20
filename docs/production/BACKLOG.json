@@ -2251,13 +2251,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "Done 2026-12-20 (0b4244a8, B84): dev.*.project.json builds show the candidates as Parts; verified in Studio; default build switches back."
   },
   {
    "id": "T-R8-LUCKDOC",
@@ -2268,13 +2268,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "Done 2026-12-20: docs/production/reviews/2026-12-20_star1_luck.md; LuckMath + spec; 1.05x on non-Common shares, not +5 points (B89)."
   },
   {
    "id": "T-R8-W3-CORE",
@@ -2285,13 +2285,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "IN_PROGRESS",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "Studio walk 2026-12-20 (memory-only profiles): Dot intro hop, Dot/Mags/Kevin real catches, Tinker repair lit the signs, Circuit Hull built from real nodes and paid (ship 10%, hull visible after B87), Codex Neon 1/4. Left: real-DataStore save/rejoin (needs a published test place), mobile pass."
   },
   {
    "id": "T-R8-W3-ROSTER",
@@ -2302,13 +2302,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "IN_PROGRESS",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "Dot, Mags, Kevin, Hephaestron ('Hepha', DEV ART) rows in; Nori, Benny, Lou, Otis, Vivi, Kenshi, Atlas staging, Gryph, Thothbyte still to add."
   },
   {
    "id": "T-R8-MODELMETHOD",
@@ -2319,13 +2319,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "IN_PROGRESS",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "Study done (docs/production/reviews/2026-12-20_model_method_study.md); two blind V5 reviewers rank (b) calibrated hull first (66 both), hybrid 58-64; next: hull plus hand-placed head components (tusks, eyes, brows, ears) on Frostfang, then re-review."
   },
   {
    "id": "T-R8-OTIS",
@@ -2342,7 +2342,7 @@
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "Not rebuilt this round; apply the hull + head-components method once Frostfang proves it."
   },
   {
    "id": "T-R8-RADAR",
@@ -2353,13 +2353,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "Done 2026-12-20: off sale, once, never lowers a tier; Studio /receipt all 8 scenarios: each separate duplicate pays 1,500 once, replays touch nothing, a refused make-good is held and delivered once (B85)."
   },
   {
    "id": "T-R8-WARDROBE36",
@@ -2370,13 +2370,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "IN_PROGRESS",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "Studio wardrobe_all: 36 of 36 visible on the ship (Paints, Decals, Flags, Poses, Window); real launch showed the trail and fanfare emitter through the lift; per-item trail/fanfare look still to check by eye."
   },
   {
    "id": "T-R8-MASTERYQA",
@@ -2387,13 +2387,13 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "IN_PROGRESS",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "Headless: PaySets pays combined Sets once, RecordHeld, no-reward pages left unclaimed; Studio reconnect check still to do."
   },
   {
    "id": "T-R8-REPORT",
