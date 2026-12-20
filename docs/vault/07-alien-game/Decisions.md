@@ -159,3 +159,4 @@ Frostbyte's content data, authored in the World 1 voice: 16 species (5 Common, 4
 
 ## 2026-12-19: world quality target
 - The owner accepted the round 17 worlds (a blind middle score of about 7.5, "par for a shipped Roblox game") for now, in place of the 8.5 target (R-WORLD-018). Next: one focused pass on Verdant and Dreamdrift (6.5 each), then judge the worlds by the playthrough.
+| B80 | World pacing from World 3: a flat 6 to 7 h per world, not World 2's 1.57x ratio (coordinator, 2026-12-19, from the progression review; reversible). The free Peddler gift stays as is (1.9% of Scrap in the first 30 min, 0.1% later). The late Scrap sink is a Ship Wardrobe (Scrap only). |

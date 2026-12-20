@@ -2027,15 +2027,17 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "docs/production/reviews/2026-12-19_progression.md"
    ],
    "acceptance": "Ranked proposals with value, cost and fit; chosen ones implemented",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: started"
+   "artifacts": [
+    "docs/production/reviews/2026-12-19_progression.md"
+   ],
+   "next_action": "build top 3: Ship Wardrobe (after T-R6-PERSIST frees ProfileSchema), mastery stars and Sets, secret spots"
   },
   {
    "id": "T-R6-MODELS",
@@ -2046,15 +2048,17 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "docs/vault/07-alien-game/Alien-Tracker.md"
    ],
    "acceptance": "46 rows with evidence; independent visual review",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": "2026-12-19: started"
+   "artifacts": [
+    "docs/vault/07-alien-game/Alien-Tracker.md"
+   ],
+   "next_action": "rescore the nine changed models (sheets in progress), then the work list in the tracker"
   },
   {
    "id": "T-R6-ROADMAP",
@@ -2065,15 +2069,53 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator + worker",
    "files": [
     "docs/production/WORLD_ROADMAP.md"
    ],
    "acceptance": "Per-world gaps, order, gates",
    "attempts": 0,
-   "artifacts": [],
+   "artifacts": [
+    "docs/production/WORLD_ROADMAP.md"
+   ],
    "next_action": "2026-12-19: started"
+  },
+  {
+   "id": "T-R6-WARDROBE",
+   "title": "Ship Wardrobe: Scrap-only ship cosmetics as the late sink (36 items, 20k to 1M)",
+   "source": "progression review 2026-12-19",
+   "requirement_ids": [
+    "R-ASK-015"
+   ],
+   "priority": "P1",
+   "depends_on": [
+    "T-R6-PERSIST"
+   ],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "Scrap sink after World 2; no Robux; schema step with migration",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "start when ProfileSchema is free"
+  },
+  {
+   "id": "T-R6-MASTERY",
+   "title": "Species mastery stars and Sets (cosmetic rewards; a route to Secret tier)",
+   "source": "progression review 2026-12-19",
+   "requirement_ids": [
+    "R-ASK-015"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator + worker",
+   "files": [],
+   "acceptance": "3 stars per species; Sets; no second currency",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "after Wardrobe"
   }
  ]
 }
