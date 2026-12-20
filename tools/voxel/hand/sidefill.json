@@ -1,7 +1,6 @@
 {
  "adopted": [
   "Atlas",
-  "Bob",
   "Buzzlebee",
   "Capybubble",
   "Chipmole",
@@ -22,5 +21,6 @@
   "Wisplet",
   "Radish",
   "Zapfinch"
- ]
+ ],
+ "_note": "Blind A/B 2026-12-20 (side and back, before vs after): after preferred 10, before 4, same 8. Bob reverted (before preferred, medium confidence)."
 }

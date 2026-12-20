@@ -243,7 +243,9 @@ local function buildArcade(folder: Instance)
 	local r = arcade.Room
 	local top = floorTop + r.y
 	block(model, "RoomFloor", Vector3.new(r.x, top - 0.5, r.z), Vector3.new(r.w, 1, r.d), Data.Arcade.RoomColor, false, true)
-	for _, side in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+	-- Three walls: the west side (-x), where the last duct's arc comes in, stays open. A wall there stopped the arc at about
+	-- y -20 (the wall reaches -15), so every run fell back to the shaft and looped (Studio, 2026-12-20).
+	for _, side in ipairs({ { 1, 0 }, { 0, 1 }, { 0, -1 } }) do
 		local wx, wz = side[1], side[2]
 		local wide = if wx ~= 0 then Vector3.new(0.6, r.h, r.d) else Vector3.new(r.w, r.h, 0.6)
 		block(model, "RoomWall", Vector3.new(r.x + wx * r.w / 2, top + r.h / 2, r.z + wz * r.d / 2), wide, Data.Arcade.RoomNeon, true, true).Transparency = 0.6
