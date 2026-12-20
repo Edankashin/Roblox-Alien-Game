@@ -3,7 +3,9 @@
 ## Round 7, 2026-12-20 (R-ASK-016)
 
 - Owner chose Option 1 for World 3 with the roster in `Catch-an-Alien-Round-7.md`; that file is missing from the repo, so the roster is BLOCKED on it.
-- In progress: Otis under the triangle cap, part rebuilds for the four REDO aliens (no uploads), local receipt simulator, Wardrobe Decal/Pose/WindowLight visuals, Star 1 page luck, egg and gift size bands.
+- Done and Studio-checked: local receipt simulator (all five scenarios), Wardrobe Decal/WindowLight/Pose on the ship body (placement bug found and fixed), lift-off trail and burst, Star 1 page luck, egg and gift size bands, Codex stars at SE size.
+- Models (candidates only, nothing adopted or uploaded): blind A/B says the hand rebuilds beat the adopted Radish, Atlas, Wisplet and Frostfang; Otis under the triangle cap with no visible loss. Report: docs/production/reviews/2026-12-20_models_r7_blind.md.
+- Owner next: the roster file; whether to adopt the five candidates locally (still no uploads); RadarMk1Unlock grant and make-good content before it is created.
 
 ## Round 6, 2026-12-20 (R-ASK-015)
 - Built and in CI: purchase fulfilment policy, cross-server reward inbox, World 3 systems (rules, vents, zip lines, respawn, Jet Boost), Ship Wardrobe (schema v23, 36 Scrap-only items), sidefill for 22 aliens.
