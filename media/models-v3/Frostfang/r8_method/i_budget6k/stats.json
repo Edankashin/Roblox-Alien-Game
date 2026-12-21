@@ -1,0 +1,67 @@
+{
+ "alien": "Frostfang",
+ "triangles": 5604,
+ "quads": 2802,
+ "atlas": [
+  512,
+  512
+ ],
+ "texels_used": 71200,
+ "height_studs": 3.0,
+ "cube_studs": 0.03125,
+ "size_studs": [
+  2.5,
+  3.0,
+  4.312
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1234,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "head": {
+   "triangles": 4370,
+   "pivot": [
+    -0.0,
+    1.3125,
+    -1.4688
+   ]
+  }
+ },
+ "method": "i: hull body (1x) + full 2x sculpted head, e face features; 6000-tri budget test (tools/voxel/method/run_i.py)",
+ "seam_y_hull_cubes": 22,
+ "landmarks_used": {
+  "eye_z": 27.6,
+  "eye_dx": 5.4,
+  "nose_z": 25.104,
+  "tusk_tip_z": 9.12,
+  "tusk_dx": 3.6,
+  "tusk_top_z": 20.16
+ },
+ "iou_norm": {
+  "front": 0.954,
+  "right": 0.945,
+  "back": 0.909,
+  "left": 0.948,
+  "top": 0.799,
+  "bottom": 0.914,
+  "q_front": 0.804,
+  "q_back": 0.851
+ },
+ "iou_mean_six": 0.9115,
+ "iou_e": {
+  "front": 0.955,
+  "right": 0.956,
+  "back": 0.908,
+  "left": 0.951,
+  "top": 0.806,
+  "bottom": 0.925,
+  "q_front": 0.807,
+  "q_back": 0.852
+ },
+ "iou_note": "norm IoU vs board masks (iou.py); q_front/q_back use fitted cameras; e figures re-measured with the same flat-light renders"
+}

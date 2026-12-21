@@ -189,3 +189,16 @@ Environment variable `R8` points at the scratch folder that holds `refmask_*.npy
 - Running tally for (e): 74, 76, 78 across three independent reviewers. It is the best Frostfang candidate.
 - Finding: the exporter already merges faces by shape (export2 `shape_quads`), so a rounded 2x head costs triangles by nature, since every curve step is another face. Both hand rounding (f) and the sculpt (h) were cut back to fit 4,000. The budget may be the binding constraint, not the method.
 - Next experiment (i): (e)'s face features and paint on a full 2x sculpted head (skull, muzzle, cheeks, brows, chin ruff, ears and thick forward tusks), with the budget raised to 6,000 for this one test. If (i) scores clearly above (e), the owner decides whether hero species may exceed 4,000 (Roblox meshes allow far more; the cost is memory per spawn). If it doesn't, the budget isn't the problem and the board references are the ceiling.
+
+## Addendum 5: (i) rejected; the budget is not the limit; Frostfang stops here (Round 9)
+- (i): (e)'s face on a full 2x sculpted head, with a 6,000 cap for this test. 5,604 triangles; mean IoU 0.9115; the right view is 0.011 below (e), just over the 0.010 gate.
+- Blind V5 review: **(e) 74, (i) 66.** The side and three-quarter muzzle smear to cream, the tusks are malformed side-on, and the eyes and brows are lost away from the front.
+- **Conclusion:** 40% more triangles did not help, so the budget is not what holds the head back. Across eight builds and six blind reviewers, (e) stays best at 74 to 78. Every reviewer names the three-quarter head.
+- **Decision (coordinator, Round 9):** stop Frostfang iterations, per the directive's "not unlimited iterations".
+  - (e) is the Frostfang candidate for the dev override.
+  - The 95 target is not reachable from these inputs. The ceiling is the input: the board's orthographic views disagree with each other by about 3 px per cube, and they show no three-quarter head in detail.
+  - Paths to 95, each an owner decision:
+    1. Better references: one clean three-quarter head turnaround per hero (front, three-quarter, side) that agree with each other.
+    2. A hand sculpt by an artist (Blockbench or Blender), with the pipeline only colouring and exporting.
+    3. Accept about 78 for dev and keep (e).
+  - Otis stays blocked until one of these is chosen, since none of the eight methods transfers at 95.

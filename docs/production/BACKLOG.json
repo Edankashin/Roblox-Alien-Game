@@ -2559,13 +2559,13 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "BLOCKED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
-   "attempts": 2,
+   "attempts": 4,
    "artifacts": [],
-   "next_action": "(g) rejected (72 vs e 76). The silhouette family has stalled near 75. Next: strategy (h), a primitive-sculpted head voxelized at 2x on the (b) body (study Addendum 3). (e) is the best candidate."
+   "next_action": "Stopped after 8 builds and 6 blind reviews: (e) best at 74-78; the budget is not the limit ((i) at 5.6k scored 66). Owner decision: better three-quarter references, an artist sculpt, or accept (e). Study Addendum 5."
   },
   {
    "id": "T-R9-OTIS",
