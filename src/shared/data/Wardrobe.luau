@@ -32,6 +32,7 @@ local Wardrobe = {
 	TrailLifetime = 1.6, -- seconds a trail segment lasts behind the lifting ship
 	TrailWidth = 3, -- studs
 	BurstCount = 60, -- particles in a fanfare burst
+	BurstDelaySeconds = 1.6, -- the burst waits for the launch camera's glide (Config.LaunchCameraGlideSeconds 1.5): fired at lift-off it went off behind the player's avatar, unseen (R10 Studio check)
 	BurstLifetime = 1.8,
 	BurstShortShare = 0.6, -- the shortest particle life, as a share of BurstLifetime
 	BurstSpeedMin = 14, -- studs a second

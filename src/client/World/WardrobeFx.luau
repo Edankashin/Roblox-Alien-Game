@@ -493,6 +493,20 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 		end
 		trail.Transparency = NumberSequence.new(0, 1)
 		trail.Parent = holder
+		-- A trail is a flat ribbon: seen along its edge it vanishes, and the launch camera stands on whichever side the
+		-- player faced. A second ribbon at right angles (across the slab's depth) keeps it visible from every side (R10 Studio check).
+		local b0 = a0:Clone()
+		b0.Name = "TrailB0"
+		b0.Position = Vector3.new(0, -half, -Data.TrailWidth * widthScale / 2)
+		b0.Parent = slab
+		local b1 = a1:Clone()
+		b1.Name = "TrailB1"
+		b1.Position = Vector3.new(0, -half, Data.TrailWidth * widthScale / 2)
+		b1.Parent = slab
+		local cross = trail:Clone()
+		cross.Attachment0 = b0
+		cross.Attachment1 = b1
+		cross.Parent = holder
 		if style and style.rate > 0 then
 			-- the sparks the style sheds behind the ship (rising embers, falling frost, bubbles, glitter)
 			local sparks = Instance.new("ParticleEmitter")
@@ -533,7 +547,12 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 		at.Position = Vector3.new(0, half, 0)
 		at.Parent = slab
 		emitter.Parent = at
-		emitter:Emit(if style then style.count else Data.BurstCount)
+		local count = if style then style.count else Data.BurstCount
+		task.delay(Data.BurstDelaySeconds, function()
+			if emitter.Parent and at.Parent then -- StopLaunch may have cleared it (a short or cancelled lift)
+				emitter:Emit(count)
+			end
+		end)
 	end
 end
 
@@ -542,7 +561,7 @@ function WardrobeFx.StopLaunch(slab: BasePart?)
 	if not slab then
 		return
 	end
-	for _, name in ipairs({ TRAIL_NAME, "TrailA0", "TrailA1", "TrailSparkAt", "BurstAt" }) do
+	for _, name in ipairs({ TRAIL_NAME, "TrailA0", "TrailA1", "TrailB0", "TrailB1", "TrailSparkAt", "BurstAt" }) do
 		local found = slab:FindFirstChild(name)
 		while found do
 			found:Destroy()
