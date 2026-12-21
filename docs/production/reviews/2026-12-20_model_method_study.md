@@ -181,3 +181,11 @@ Environment variable `R8` points at the scratch folder that holds `refmask_*.npy
   - Keep (b)'s body.
   - This models the volume the silhouettes cannot see.
   - It costs about one Blender session per species, so it applies only to the heroes that need it.
+
+## Addendum 4: method (h) rejected; is the triangle budget the limit? (Round 9)
+- (h) was built without Blender: numpy implicit primitives, with the skull, muzzle and wedge at 1x (hull grid). Only the ears, tusks and features are at 2x, because a 2x skull alone cost about 4,700 triangles. Cheek spheres and brow ridges were dropped for the budget.
+  - Mean IoU 0.9125, three-quarter front 0.815, 3,198 triangles.
+- Blind V5 review: **(e) 78, (h) 66.** The eyes are lost, the face smears, and the three-quarter view shows streaks.
+- Running tally for (e): 74, 76, 78 across three independent reviewers. It is the best Frostfang candidate.
+- Finding: the exporter already merges faces by shape (export2 `shape_quads`), so a rounded 2x head costs triangles by nature, since every curve step is another face. Both hand rounding (f) and the sculpt (h) were cut back to fit 4,000. The budget may be the binding constraint, not the method.
+- Next experiment (i): (e)'s face features and paint on a full 2x sculpted head (skull, muzzle, cheeks, brows, chin ruff, ears and thick forward tusks), with the budget raised to 6,000 for this one test. If (i) scores clearly above (e), the owner decides whether hero species may exceed 4,000 (Roblox meshes allow far more; the cost is memory per spawn). If it doesn't, the budget isn't the problem and the board references are the ceiling.
