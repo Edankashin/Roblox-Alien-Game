@@ -37,6 +37,7 @@ local CameraDirector = require(script.Parent:WaitForChild("CameraDirector"))
 local CampRenderer = require(script.Parent:WaitForChild("CampRenderer"))
 local MusicDirector = require(script.Parent:WaitForChild("MusicDirector"))
 local Vfx = require(script.Parent:WaitForChild("Vfx"))
+local WardrobeFx = require(script.Parent:WaitForChild("WardrobeFx"))
 
 local LaunchSequence = {}
 
@@ -198,7 +199,12 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 		CameraDirector.Cancel() -- the last module's pan may still be gliding; the launch takes its place
 	end
 	-- The ship's position now, not the point it rests at: it rises Config.LaunchLiftStuds and the shot rises with it.
-	CameraDirector.FollowShip(CampRenderer.ShipFocus, followSeconds())
+	-- The equipped fanfare waits for this camera to settle on its side shot (with a fallback timer in WardrobeFx), so the
+	-- burst goes off on screen and not behind the player's avatar during the glide.
+	WardrobeFx.ExpectCamera()
+	if not CameraDirector.FollowShip(CampRenderer.ShipFocus, followSeconds(), nil, WardrobeFx.CameraReady) then
+		WardrobeFx.CameraReady() -- no camera move: nothing to wait for
+	end
 
 	-- One gate per launch: the lift reports its end once, and the return (the hold, the toast, the fade back) runs once,
 	-- however many times the engine raises the event the report rides on.

@@ -392,7 +392,9 @@ end
 -- settle hands it back sooner). `focus` is read once before the first frame for the ship at rest and again every frame,
 -- so it does not matter whether the lift has started. Reduced motion shortens the glide only: the ship still has to be
 -- followed. Answers false (and does nothing) while another sequence runs or there is no camera.
-function CameraDirector.FollowShip(focus: () -> Vector3, seconds: number, onDone: (() -> ())?): boolean
+-- onSettled (optional) runs once, the first frame the glide to the side shot is over (the camera is in place and aimed
+-- at the ship): the launch fanfare waits for it. It does not run when the follow is refused (false) or cut short.
+function CameraDirector.FollowShip(focus: () -> Vector3, seconds: number, onDone: (() -> ())?, onSettled: (() -> ())?): boolean
 	if busy then
 		return false
 	end
@@ -424,6 +426,7 @@ function CameraDirector.FollowShip(focus: () -> Vector3, seconds: number, onDone
 	cam.CameraType = Enum.CameraType.Scriptable
 	task.spawn(function()
 		local started = os.clock()
+		local settled = onSettled
 		while generation == mine do
 			local elapsed = os.clock() - started
 			if elapsed >= seconds then
@@ -431,6 +434,10 @@ function CameraDirector.FollowShip(focus: () -> Vector3, seconds: number, onDone
 			end
 			local pose = LaunchCamera.Pose(params, start, rest, toVec(focus()), side, elapsed)
 			cam.CFrame = CFrame.lookAt(Vector3.new(pose.eye.x, pose.eye.y, pose.eye.z), Vector3.new(pose.focus.x, pose.focus.y, pose.focus.z))
+			if settled and elapsed >= params.glideSeconds then
+				settled = nil -- once: this frame drew the first settled shot
+				task.spawn(onSettled :: () -> ())
+			end
 			RunService.RenderStepped:Wait()
 		end
 		if generation == mine then

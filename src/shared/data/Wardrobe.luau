@@ -31,8 +31,14 @@ local Wardrobe = {
 	PaintStrength = 0.55,
 	TrailLifetime = 1.6, -- seconds a trail segment lasts behind the lifting ship
 	TrailWidth = 3, -- studs
+	-- R10 Studio check (bright World 1 day and night, graphics high): at full glow every trail washed to white over a bright sky
+	-- (two crossed ribbons add up), and the fanfare and spark particles, sized for close-up, were dots from the launch camera
+	-- (Config.LaunchCameraDistance 60 studs away). These scale the styles below for the launch shot.
+	TrailLightScale = 0.35, -- times each style's lightEmission, on both ribbons
+	BurstSizeScale = 2.5, -- times each fanfare style's size
+	TrailSparkSizeScale = 2, -- times each trail style's spark size
 	BurstCount = 60, -- particles in a fanfare burst
-	BurstDelaySeconds = 1.6, -- the burst waits for the launch camera's glide (Config.LaunchCameraGlideSeconds 1.5): fired at lift-off it went off behind the player's avatar, unseen (R10 Studio check)
+	BurstFallbackSeconds = 2.0, -- the fanfare fires when the launch camera settles (CameraDirector.FollowShip onSettled); if that never comes, after this long (above Config.LaunchCameraGlideSeconds 1.5). R10: fired at lift-off it went off behind the player's avatar
 	BurstLifetime = 1.8,
 	BurstShortShare = 0.6, -- the shortest particle life, as a share of BurstLifetime
 	BurstSpeedMin = 14, -- studs a second

@@ -1,0 +1,76 @@
+{
+ "alien": "Frostfang",
+ "candidate": "r10_head (e body/mane/tail + supplied head palette GLB)",
+ "triangles": 3539,
+ "parts": {
+  "Body": {
+   "triangles": 1555,
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "note": "(e) Body 1234 + 321 chest/front-paw tris moved from (e) head part"
+  },
+  "head": {
+   "triangles": 1984,
+   "pivot": [
+    -0.0156,
+    1.3125,
+    -1.4688
+   ],
+   "note": "13+1 package objects joined, incl IceCollar 256"
+  }
+ },
+ "materials": {
+  "count": 2,
+  "names": [
+   "Body",
+   "Frostfang_head_palette"
+  ]
+ },
+ "bounds_blender_xyz": [
+  [
+   -1.25,
+   -2.1562,
+   0.0
+  ],
+  [
+   1.25,
+   2.1828,
+   3.0
+  ]
+ ],
+ "transform_used": {
+  "rotate_z_deg": 180,
+  "uniform_scale": 0.7,
+  "package_origin_placed_at_blender_xyz": [
+   0,
+   1.08,
+   1.518
+  ],
+  "landmarks": "eye z 1.725 (0.575H), nose y near 2.18, ear tops about 2.31",
+  "blender_forward": "(e) faces +Y; package faces -Y"
+ },
+ "removed_from_duplicate": [
+  "(e) head part faces above z 1.0 or beyond y 1.5: head volume, ears, cheek and chin ruff, tusks, muzzle, face (1995 of 2316 tris)",
+  "Body: no cubes removed"
+ ],
+ "kept_and_moved_to_body": "321 tris of (e) head part with centroid z<1.0 and y<1.5 (chest, front paws)",
+ "seam_cap_recolour": "39 Body faces on the neck seam plane (y 0.78125, z>=0.55) were unpainted (hidden under (e) head); UVs set from the 10 nearest white/ice (e) front texels",
+ "collar": "IceCollar kept (without it the seam shows a flat wall in 3/4; both rendered, kept)",
+ "duplicate_faces_in_head": 0,
+ "plate_mapping": {
+  "A": "e baseline media/models-v3/Frostfang/r8_method/e_hull_head/Frostfang.glb",
+  "B": "this candidate"
+ },
+ "outputs_sha256": {
+  "Frostfang.glb": "64b296d8cebd32ab8bacd1bab51de6cd76be5e8be2183d13a805b9ac69e29a8b"
+ },
+ "scripts": [
+  "tools/voxel/method/r10_frostfang_build.py",
+  "r10_frostfang_render.py",
+  "r10_frostfang_plates.py",
+  "r10_frostfang_inspect.py"
+ ]
+}

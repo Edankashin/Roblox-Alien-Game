@@ -2636,6 +2636,91 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "docs/production/reviews/2026-12-20_round9_report.md; ZIP in ~/Downloads."
+  },
+  {
+   "id": "T-R10-FROSTFANG",
+   "title": "Frostfang: supplied head on (e), one fit + one review",
+   "source": "owner round 10 directive 2026-12-21",
+   "requirement_ids": [
+    "R-ASK-019"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "CLAUDE_TASK.md step 1; plates per step 3; blind V5 review",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Supplied head on (e): blind 66 vs 62; the 3/4 box is the body/mane. Owner: request a whole-body 3D study. Keep (e)."
+  },
+  {
+   "id": "T-R10-OTIS",
+   "title": "Otis: supplied GLB vs r7 candidate, one fit + one review",
+   "source": "owner round 10 directive 2026-12-21",
+   "requirement_ids": [
+    "R-ASK-019"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "CLAUDE_TASK.md step 2; plates per step 3; blind V5 review",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Supplied model blind 80 vs r7 33; candidate media/models-v3/Otis/r10_eval/Otis.glb. Next: one Blender pass (eyes warm, glass pale, wider low body), then owner upload decision."
+  },
+  {
+   "id": "T-R10-OFFLINE",
+   "title": "Offline-cap study: 5 rules x 6 player types; World 3 cause; recommendation",
+   "source": "owner round 10 directive 2026-12-21",
+   "requirement_ids": [
+    "R-ASK-019"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "no live data change; data tables + report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Recommend OfflineCapSeconds 14400 and World 3 Scrap 400k-2M; owner decision before applying. docs/production/reviews/2026-12-21_offline_study.md"
+  },
+  {
+   "id": "T-R10-CELEBRATE",
+   "title": "Fanfare on camera readiness with fallback; every trail and fanfare bright/dark; full celebration check",
+   "source": "owner round 10 directive 2026-12-21",
+   "requirement_ids": [
+    "R-ASK-019"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "PARTIAL",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Studio evidence",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Camera-ready fanfare with fallback, crossed trail, glow and size scaling done; checked on rigs day/night. Not confirmed inside a real launch; no stats card; lift has no skip (proposed)."
+  },
+  {
+   "id": "T-R10-QA",
+   "title": "QA cloud tests after the owner's verified publish",
+   "source": "owner round 10 directive 2026-12-21",
+   "requirement_ids": [
+    "R-ASK-019"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "CLAUDE_TASK.md QA section",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Owner has not published the QA experience."
   }
  ]
 }

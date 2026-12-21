@@ -37,6 +37,11 @@ local snapshot: Snapshot = { unlocked = false, scrap = 0, owned = {}, equipped =
 local listeners: { (Snapshot) -> () } = {}
 local started = false
 local launching = false -- the ship is lifting: nothing is measured or posed until ResumePose
+-- The launch fanfare waits for the camera (CameraReady, from the launch camera's settled shot) so it goes off on screen;
+-- a fallback timer fires it if that signal never comes. cameraReady is true outside a launch sequence (a lift with no
+-- camera move bursts at once, as before) and between ExpectCamera and CameraReady it is false.
+local cameraReady = true
+local pendingBurst: (() -> ())? = nil
 local poseConnection: RBXScriptConnection? = nil
 local poseBase: { [BasePart]: CFrame } = {} -- each posed part's rest CFrame, so the pose is always offset from it
 local shipPartsSource: (() -> { BasePart })? = nil -- CampRenderer's built module parts (SetShipParts)
@@ -481,7 +486,7 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 		trail.Attachment0 = a0
 		trail.Attachment1 = a1
 		trail.Lifetime = Data.TrailLifetime
-		trail.LightEmission = if style then style.lightEmission else 1
+		trail.LightEmission = (if style then style.lightEmission else 1) * Data.TrailLightScale
 		if style and style.stops then
 			local points: { ColorSequenceKeypoint } = {}
 			for index, hex in ipairs(style.stops) do
@@ -516,7 +521,7 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 			sparks.Speed = NumberRange.new(style.speed * Data.BurstShortShare, style.speed)
 			sparks.SpreadAngle = Vector2.new(style.spread, style.spread)
 			sparks.Acceleration = Vector3.new(0, style.accelY, 0)
-			sparks.Size = NumberSequence.new(style.size, 0)
+			sparks.Size = NumberSequence.new(style.size * Data.TrailSparkSizeScale, 0)
 			sparks.LightEmission = style.lightEmission
 			sparks.Color = ColorSequence.new(first, second)
 			local under = Instance.new("Attachment")
@@ -537,7 +542,7 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 		emitter.Speed = if style then NumberRange.new(style.speedMin, style.speedMax) else NumberRange.new(Data.BurstSpeedMin, Data.BurstSpeedMax)
 		local spread = if style then style.spread else Data.BurstSpread
 		emitter.SpreadAngle = Vector2.new(spread, spread)
-		emitter.Size = NumberSequence.new(if style then style.size else Data.BurstSize, 0)
+		emitter.Size = NumberSequence.new((if style then style.size else Data.BurstSize) * Data.BurstSizeScale, 0)
 		emitter.Acceleration = Vector3.new(0, if style then style.accelY else 0, 0)
 		emitter.RotSpeed = NumberRange.new(0, if style then style.spin else 0)
 		emitter.LightEmission = 0.6
@@ -548,16 +553,44 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 		at.Parent = slab
 		emitter.Parent = at
 		local count = if style then style.count else Data.BurstCount
-		task.delay(Data.BurstDelaySeconds, function()
+		local function burst()
+			if pendingBurst ~= burst then
+				return -- already fired, or a newer launch replaced it
+			end
+			pendingBurst = nil
 			if emitter.Parent and at.Parent then -- StopLaunch may have cleared it (a short or cancelled lift)
 				emitter:Emit(count)
 			end
-		end)
+		end
+		pendingBurst = burst
+		if cameraReady then
+			burst()
+		else
+			task.delay(Data.BurstFallbackSeconds, burst) -- the camera never reported in: fire anyway
+		end
 	end
 end
 
 -- The ship is back (or no ship): remove the trail, its attachments and the burst.
+-- LaunchSequence calls this before the launch camera starts: the next StartLaunch holds its fanfare until CameraReady
+-- (or the fallback timer).
+function WardrobeFx.ExpectCamera()
+	cameraReady = false
+end
+
+-- The launch camera is in place (CameraDirector.FollowShip's onSettled): fire a held fanfare now, or let the next
+-- StartLaunch fire at once.
+function WardrobeFx.CameraReady()
+	cameraReady = true
+	local burst = pendingBurst
+	if burst then
+		burst()
+	end
+end
+
 function WardrobeFx.StopLaunch(slab: BasePart?)
+	pendingBurst = nil
+	cameraReady = true
 	if not slab then
 		return
 	end

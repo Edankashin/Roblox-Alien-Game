@@ -1,0 +1,118 @@
+{
+ "mapping": {
+  "A": "media/models-v3/Otis/r7_candidate/Otis.glb (sha256 01d66294...)",
+  "B": "supplied Round 10 Otis/Otis_palette.glb (sha256 537ffb69...)"
+ },
+ "A": {
+  "triangles": 3972,
+  "objects": [
+   "Body",
+   "antenna"
+  ],
+  "materials": 1,
+  "design_note": "yellow-eyed smiling octopus astronaut; does not match approved source (crab-like walker, 8 external arms, dish)"
+ },
+ "B": {
+  "triangles": 3938,
+  "objects": 26,
+  "materials": 4,
+  "glass_materials": {
+   "7095FA": 0.05,
+   "628CFF": 0.09,
+   "4E76F7": 0.24
+  },
+  "palette_emission_strength": 3.0
+ },
+ "scale_B_to_height_3.0": 0.7747933884297521,
+ "B_export": {
+  "file": "Otis.glb",
+  "sha256": "ede7283c84b1750c3f7764d8f8a539502cd9157e9bd488c31ccaf70f3dbd70cd",
+  "detail": {
+   "source": "Otis_palette.glb",
+   "triangles_in": 3938,
+   "objects": {
+    "antenna": {
+     "tris": 48,
+     "parent": null,
+     "origin_world_blender_zup": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox_min": [
+      0.582,
+      0.641,
+      2.307
+     ],
+     "bbox_max": [
+      1.019,
+      0.892,
+      3.3
+     ],
+     "materials": [
+      "Otis_palette"
+     ]
+    },
+    "Dish": {
+     "tris": 212,
+     "parent": "antenna",
+     "origin_world_blender_zup": [
+      0.893,
+      0.718,
+      3.339
+     ],
+     "bbox_min": [
+      0.593,
+      0.155,
+      3.111
+     ],
+     "bbox_max": [
+      1.444,
+      1.155,
+      3.872
+     ],
+     "materials": [
+      "Otis_palette"
+     ]
+    },
+    "Body": {
+     "tris": 3678,
+     "parent": null,
+     "origin_world_blender_zup": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bbox_min": [
+      -1.857,
+      -1.814,
+      0.0
+     ],
+     "bbox_max": [
+      1.857,
+      1.814,
+      3.688
+     ],
+     "materials": [
+      "Otis_palette",
+      "Otis_palette",
+      "7095FA",
+      "628CFF",
+      "4E76F7"
+     ]
+    }
+   },
+   "triangles_out": 3938
+  },
+  "transform": "native units, +Y up/+Z fwd, no scale applied; multiply by 0.7748 to reach 3.0 studs total height (incl. dish)",
+  "notes": "Mast renamed antenna, Dish parented to it, 24 other meshes joined into Body (no vertex edits). Exporter writes the palette material twice (identical, 2 images shared); 4 distinct materials."
+ },
+ "plates": {
+  "plate_below_back.png": "0726656276a802bac84800e40fd3336da3f7fd5f99a4ce59d4429ed2b947e687",
+  "plate_codex96.png": "79320da4f8219137523a86bb5bdde8d1739c9597c57106493486089f645e5ed8",
+  "plate_dark_bright.png": "31c4faf1414f05dc1428b0f9915945d492ae453cc064072e817ff5700b87c77d",
+  "plate_distance.png": "c7acf2bb57353e360623eab8e16113b0412dcaba286d1c801e7e711a17652e57",
+  "plate_face.png": "348413cb5b8380e802a5e8670ba4996ca60093d9ba6036541198583afd6b8d8e",
+  "plate_views.png": "16375806c133f4939d989338fd946bb8632f3e710cd757998869868524603b8c"
+ }
+}

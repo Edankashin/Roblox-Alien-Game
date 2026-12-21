@@ -1,5 +1,13 @@
 # Project state
 
+## Round 10, 2026-12-21 (R-ASK-019)
+
+- Report: docs/production/reviews/2026-12-21_round10_report.md; ZIP ~/Downloads/Catch-an-Alien-Round-10-Review.zip.
+- Otis: the supplied model is the candidate (blind 80); one fix pass is next. Frostfang: keep (e); a whole-body study is needed.
+- Offline: recommended 4 h cap plus World 3 Scrap x2, not applied (owner decision).
+- Launch effects reworked and checked on test rigs; real-launch confirmation pending; stats card and lift skip proposed.
+- Still blocked on the owner: QA experience publish, and Studio Clients and Servers.
+
 ## Round 9, 2026-12-20 (R-ASK-018)
 
 - Report: docs/production/reviews/2026-12-20_round9_report.md; ZIP ~/Downloads/Catch-an-Alien-Round-9-Review.zip.
