@@ -3358,13 +3358,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "18 before frames in r14_media/before; Codex failure reproduced before fixing."
   },
   {
    "id": "T-R14-FIELDHUD",
@@ -3375,13 +3377,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Built behind Flags.FieldHud (off). Seen in Studio at four sizes; flag-off look confirmed unchanged. Gamepad and focus restoration NOT tested. Owner decides whether to default it on."
   },
   {
    "id": "T-R14-NOTICES-LABELS",
@@ -3392,13 +3396,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Notice strip seen under the quest card. Label pass fixed three times (inset space, strong tables, size rule); last fix read by script, no phone frame."
   },
   {
    "id": "T-R14-CODEX",
@@ -3409,13 +3415,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "World 3 pages and candidate entries fixed; tests cover Otis W3, Frostfang W2, empty, locked, secret. Frostfang after-frame missing."
   },
   {
    "id": "T-R14-SHIPROWS",
@@ -3426,13 +3434,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Pay, add, queue, cancel with exact refund (45,000 back), re-queue and auto-start race seen in Studio; clip recorded. Rejoin not tested."
   },
   {
    "id": "T-R14-SHIPART",
@@ -3443,13 +3453,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Three Part-built prototypes behind Flags.ShipArt (off), Studio preview only. Halo Skiff weakest. Not wired to the live ship; owner picks a direction."
   },
   {
    "id": "T-R14-CATCHBAR",
@@ -3460,13 +3472,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Hatching, outlined marker, instruction, hit/miss cue seen. Launch recap NOT built. Reduced motion not checked in Studio."
   },
   {
    "id": "T-R14-ANIM-GLOW",
@@ -3477,13 +3491,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Glow reads up close at night, fails at 40 studs (27 px). 1/20/80 render-only copies held 16.67 ms. Animation transform, collision and canopy checks NOT done; day frame not taken."
   },
   {
    "id": "T-R14-NEON",
@@ -3494,13 +3510,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Six matched city frames; lit parts 404 to 2,207 across the six modules; dev value CityAlive.Blackout."
   },
   {
    "id": "T-R14-ECONOMY",
@@ -3511,13 +3529,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Three-variant study written; no value changed. Boost is on 99 to 100% of play in B and C. Owner decision pending."
   },
   {
    "id": "T-R14-PLAYTHROUGH",
@@ -3528,13 +3548,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Fresh save to launch played in Studio with disclosed shortcuts; 14 faults found, 10 seen fixed, 4 fixed in code and not re-seen. Gamepad, blocked travel message, real device and server not tested."
   },
   {
    "id": "T-R14-REPORT",
@@ -3545,13 +3567,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "seen in Studio and recorded in the round 14 report",
    "attempts": 0,
-   "artifacts": [],
-   "next_action": ""
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round14_report.md"
+   ],
+   "next_action": "Report and review ZIP produced."
   }
  ]
 }

@@ -89,4 +89,20 @@ return {
 	DeadlineTapDelaySeconds = 0.1,
 	-- The chase clock turns red and pops once a second for its last seconds.
 	CountdownUrgentSeconds = 3,
+	-- Round 14 Field UI (Flags.FieldHud): the bar's readable presentation. Presentation only; zones and scoring never read this.
+	FieldBar = {
+		StripeStep = 0.02, -- hatch spacing along the Good zone, of the bar's width
+		StripeThickness = 0.007, -- one hatch line, of the bar's width
+		StripeAngle = 40, -- degrees the hatch leans
+		StripeTransparency = 0.25, -- of the dark hatch lines
+		MaxStripes = 24, -- stripe frames per zone piece
+		ZoneStrokePx = 2, -- the dark outline round each zone, px at the reference height
+		TrackStrokePx = 3, -- the dark outline round the whole track
+		MissFlashSeconds = 0.5, -- the track outline turns red, then back
+		CueSeconds = 0.9, -- how long the word and its shape stay by the marker
+		CueY = -1.05, -- the cue's centre above the bar, in bar heights (negative is up)
+		InstructionY = 0.705, -- the one instruction line, of the screen height, directly above the bar
+		NameY = 0.6, -- the alien's name and rarity move up to make room, of the screen height
+		TierY = 0.655,
+	},
 }

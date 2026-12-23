@@ -75,13 +75,27 @@ function ModuleQueue.IsQueued(profile: Types.Profile, worldId: number, index: nu
 	return state ~= nil and not state.started and state.completedAt == nil and Economy.gatesPaid(def, state)
 end
 
--- Cancelling an order (Round 12). Only a module that is queued (paid, not started, behind the active one) can be cancelled;
+-- Cancelling an order (Round 12, widened in Round 14 to a part-paid order, see IsOrdered). Only a module that is ordered ahead (paid in any amount,
+-- not started, behind the active one) can be cancelled;
 -- once its clock has started, or it is finished, or it was never paid, the answer is a refusal. The refund is what the
 -- entry itself records as paid: ModuleProgress.scrapPaid and keyPaid are written at payment time, so a price change in
 -- the data after the order (World 3 costs, a rebalance) cannot change what comes back, and no new save field or migration
 -- is needed. Saves written by Round 11 hold exactly these two fields, so they refund the same way.
 -- Reasons: NotQueued (not an order: unknown module, unpaid, active, or finished) and AlreadyStarted (its clock is running).
 export type Refund = { scrap: number, keyMaterial: string, keyCount: number }
+
+-- Whether the module at `index` has been ordered ahead in any amount (Round 14): behind the active one, not started, not finished,
+-- with any Scrap or key part paid. IsQueued is the fully paid case; this also covers an order with only its Scrap (or only some
+-- parts) paid, which holds the player's resources just the same and must be cancellable with an exact refund.
+function ModuleQueue.IsOrdered(profile: Types.Profile, worldId: number, index: number): boolean
+	local active = Economy.activeModuleIndex(profile, worldId)
+	local def = Economy.moduleDefs(worldId)[index]
+	if not active or not def or index <= active then
+		return false
+	end
+	local state = Economy.moduleState(profile, worldId, def.id)
+	return state ~= nil and not state.started and state.completedAt == nil and (state.scrapPaid > 0 or state.keyPaid > 0)
+end
 
 function ModuleQueue.CanCancel(profile: Types.Profile, worldId: number, moduleId: string): (boolean, string?)
 	local defs = Economy.moduleDefs(worldId)
@@ -91,13 +105,24 @@ function ModuleQueue.CanCancel(profile: Types.Profile, worldId: number, moduleId
 			if state and (state.started or state.completedAt ~= nil) then
 				return false, "AlreadyStarted"
 			end
-			if ModuleQueue.IsQueued(profile, worldId, index) then
+			if ModuleQueue.IsOrdered(profile, worldId, index) then
 				return true, nil
 			end
 			return false, "NotQueued"
 		end
 	end
 	return false, "NotQueued"
+end
+
+-- What cancelling `moduleId` would give back right now, for the confirmation text; nil when it cannot be cancelled. Cancel
+-- returns exactly this, so the number on the confirmation is the number that comes back.
+function ModuleQueue.RefundPreview(profile: Types.Profile, worldId: number, moduleId: string): Refund?
+	if not (ModuleQueue.CanCancel(profile, worldId, moduleId)) then
+		return nil
+	end
+	local def = Economy.moduleDef(worldId, moduleId) :: Modules.ModuleDef
+	local state = Economy.moduleState(profile, worldId, moduleId) :: Types.ModuleProgress
+	return { scrap = math.max(0, state.scrapPaid), keyMaterial = def.keyMaterial, keyCount = math.max(0, state.keyPaid) }
 end
 
 -- Cancels the order for `moduleId` and gives back everything recorded as paid, into the profile, in one step: the module
@@ -109,9 +134,8 @@ function ModuleQueue.Cancel(profile: Types.Profile, worldId: number, moduleId: s
 	if not ok then
 		return nil, reason
 	end
-	local def = Economy.moduleDef(worldId, moduleId) :: Modules.ModuleDef
 	local state = Economy.moduleState(profile, worldId, moduleId) :: Types.ModuleProgress
-	local refund: Refund = { scrap = math.max(0, state.scrapPaid), keyMaterial = def.keyMaterial, keyCount = math.max(0, state.keyPaid) }
+	local refund = ModuleQueue.RefundPreview(profile, worldId, moduleId) :: Refund
 	state.scrapPaid = 0
 	state.keyPaid = 0
 	state.started = false

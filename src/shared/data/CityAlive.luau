@@ -73,8 +73,10 @@ local Elements: { Element } = {
 local BlackoutLook = {
 	Emergency = 0.12, -- the share of neon parts (and lights) that never dim: stable by position, so the dark city stays navigable and pretty
 	Shares = { -- the extra share of the dimmed neon each finished module restores; "CityGrid" restores everything left, so it is not listed
-		CircuitHull = 0.10,
-		PlasmaThrusters = 0.10,
+		-- Round 14, measured in Studio: at 0.10 each the first module lit no new part (416 of 2,218 before and after) and the second 59,
+		-- because the nearest parts are already on the walking route. The first two steps now restore enough to be seen.
+		CircuitHull = 0.24,
+		PlasmaThrusters = 0.14,
 		HoloPod = 0.12,
 		LinkArray = 0.12,
 		NexusEngine = 0.12,
@@ -88,6 +90,30 @@ local BlackoutLook = {
 	MaxPerFrame = 40, -- parts switched per frame during a sweep (low-graphics friendly); no per-frame work otherwise
 	Ambient = { Brightness = -0.07, Saturation = -0.2, Tint = "C8D0F0" }, -- a ColorCorrectionEffect at full blackout, eased to nothing as the city returns
 	AmbientSeconds = 2.5,
+	-- T-R14-NEON: a bright walking route. Neon parts and lights within Width/2 studs (flat distance) of any segment of these polylines never dim,
+	-- so the arrival is navigable: ship pad and the camp loop to the three station rows and the Gadget Nook, then the road to the shrine slot at z 56.
+	-- Points are (x, z) in world studs from data/Camp (ShipOffset 0,-20; Stations Gather -17,6, Build 17,6, Spark 0,19, Tinker -8,27) and data/NeonNexus (Shrine 0,56).
+	Route = {
+		Width = 16,
+		Lines = {
+			{ { x = 0, z = -20 }, { x = 0, z = 0 }, { x = 0, z = 19 }, { x = 0, z = 56 } }, -- ship, camp, Spark row, the shrine road
+			{ { x = -17, z = 6 }, { x = 0, z = 6 }, { x = 17, z = 6 } }, -- Gather and Build
+			{ { x = 0, z = 19 }, { x = -8, z = 27 } }, -- the Gadget Nook
+		},
+	},
+	-- The toast when a module restores its share (keys in strings/en); the colour is a hex. CityGrid (the whole city) has its own line.
+	Cues = {
+		Color = "3FE6F5",
+		Seconds = 4,
+		Keys = {
+			CircuitHull = "TOAST_CITY_CIRCUITHULL",
+			PlasmaThrusters = "TOAST_CITY_PLASMATHRUSTERS",
+			HoloPod = "TOAST_CITY_HOLOPOD",
+			LinkArray = "TOAST_CITY_LINKARRAY",
+			CityGrid = "TOAST_CITY_CITYGRID",
+			NexusEngine = "TOAST_CITY_NEXUSENGINE",
+		} :: { [string]: string },
+	},
 }
 
 return {
@@ -103,5 +129,6 @@ return {
 	Window = Window,
 	Tower = Tower,
 	Beacon = Beacon,
+	DevStepAttribute = "DevBlackoutStep", -- Studio only: set on Workspace to 0..6 to force the step shown (the first N modules of the world finished); nil follows progress
 	StudioAttribute = "CityAliveStage", -- Dev's /alive sets this Player attribute; the client forces that stage (Studio only; -1 or unset follows progress)
 }

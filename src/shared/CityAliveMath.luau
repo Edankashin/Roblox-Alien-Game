@@ -114,4 +114,58 @@ function CityAliveMath.SweepDelay(distance01: number, seconds: number): number
 	return math.clamp(distance01, 0, 1) * seconds
 end
 
+-- T-R14-NEON ----------------------------------------------------------------------------------------
+
+export type Pt = { x: number, z: number }
+
+-- Flat distance from (x, z) to the segment a-b.
+function CityAliveMath.SegmentDistance(x: number, z: number, a: Pt, b: Pt): number
+	local dx, dz = b.x - a.x, b.z - a.z
+	local lenSq = dx * dx + dz * dz
+	local t = 0
+	if lenSq > 0 then
+		t = math.clamp(((x - a.x) * dx + (z - a.z) * dz) / lenSq, 0, 1)
+	end
+	local px, pz = a.x + t * dx, a.z + t * dz
+	return math.sqrt((x - px) ^ 2 + (z - pz) ^ 2)
+end
+
+-- Whether (x, z) is within width/2 of any polyline (a single-point line counts as a disc).
+function CityAliveMath.NearRoute(x: number, z: number, lines: { { Pt } }, width: number): boolean
+	local reach = width / 2
+	for _, line in ipairs(lines) do
+		if #line == 1 then
+			if CityAliveMath.SegmentDistance(x, z, line[1], line[1]) <= reach then
+				return true
+			end
+		end
+		for i = 1, #line - 1 do
+			if CityAliveMath.SegmentDistance(x, z, line[i], line[i + 1]) <= reach then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- The modules finished at a forced step: the first `step` ids of the world's module list (clamped to 0..#ids).
+function CityAliveMath.DoneForStep(ids: { string }, step: number): { [string]: boolean }
+	local done: { [string]: boolean } = {}
+	for i = 1, math.clamp(math.floor(step), 0, #ids) do
+		done[ids[i]] = true
+	end
+	return done
+end
+
+-- The module ids in `now` that were not in `before`, in list order (the cue per step).
+function CityAliveMath.NewlyDone(ids: { string }, before: { [string]: boolean }, now: { [string]: boolean }): { string }
+	local out = {}
+	for _, id in ipairs(ids) do
+		if now[id] == true and before[id] ~= true then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
 return CityAliveMath

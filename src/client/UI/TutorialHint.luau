@@ -281,7 +281,7 @@ local function build()
 	})
 	reward.Visible = false
 	rewardChip = reward
-	rewardLabel = Builder.label({
+	local rewardText = Builder.label({
 		parent = reward,
 		name = "Text",
 		text = "",
@@ -293,6 +293,19 @@ local function build()
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = Builder.blockTop(reward),
 	})
+	-- Round 14: the amount must never clip ("+800" read "+80" on a phone, "+2,000" read "+2,"). The chip is short, so its text may
+	-- shrink under the usual floor instead of losing digits.
+	rewardLabel = rewardText
+	local rewardSizes = rewardText:FindFirstChildOfClass("UITextSizeConstraint")
+	if rewardSizes then
+		rewardSizes.MinTextSize = 1
+	end
+	-- The count beside it, for the same reason (at 568x320 "0/10" read "0/1").
+	local countText = chipLabel
+	local countSizes = if countText then countText:FindFirstChildOfClass("UITextSizeConstraint") else nil
+	if countSizes then
+		countSizes.MinTextSize = 1
+	end
 
 	-- The tap area over the plate while it shows a Field Notes step: a tap opens Quests.
 	local tap = Instance.new("TextButton")

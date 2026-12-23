@@ -25,6 +25,9 @@ local Biomes = require(Shared:WaitForChild("Biomes"))
 local Place = require(Shared:WaitForChild("Place"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local FieldNoticeData = require(Shared:WaitForChild("data"):WaitForChild("FieldNotice"))
+-- The Field HUD trial's shared state, only while the flag is on (nil otherwise: nothing of it is required or connected).
+local FieldState = if Flags.FieldHud then require(script:WaitForChild("UI"):WaitForChild("FieldState")) else nil
 local HomeBuild = require(Shared:WaitForChild("data"):WaitForChild("HomeBuild"))
 local HomeData = require(Shared:WaitForChild("data"):WaitForChild("Home"))
 local VisitingData = require(Shared:WaitForChild("data"):WaitForChild("Visiting"))
@@ -97,6 +100,7 @@ local SkyDome = require(script:WaitForChild("World"):WaitForChild("SkyDome"))
 local ShortcutRenderer = require(script:WaitForChild("World"):WaitForChild("ShortcutRenderer"))
 local HoverTrainRenderer = require(script:WaitForChild("World"):WaitForChild("HoverTrainRenderer"))
 local CameraDirector = require(script:WaitForChild("World"):WaitForChild("CameraDirector"))
+local LabelGate = require(script:WaitForChild("World"):WaitForChild("LabelGate"))
 local LaunchSequence = require(script:WaitForChild("World"):WaitForChild("LaunchSequence"))
 local LaunchStats = require(Shared:WaitForChild("LaunchStats"))
 local Prefs = require(script:WaitForChild("Prefs"))
@@ -213,7 +217,10 @@ end
 -- kind (its priority in the queue); `mergeKey` lets a later message with the same key update a live toast in place.
 local function notify(id: string, text: string, color: Color3, iconKey: string?, mergeKey: string?)
 	local class = NotifyMath.MessageClass(id)
-	if class == "Banner" then
+	if class == "Banner" and FieldState ~= nil and FieldNoticeData.Banners[id] then
+		-- Field HUD trial: the one notice inbox shows it (held during a catch, reveal, panel, launch or travel), not the banner slot.
+		FieldState.Notify(id, text, Config.AnnounceSeconds)
+	elseif class == "Banner" then
 		Toast.Banner(text, color, Config.AnnounceSeconds, id)
 	elseif class == "Quiet" then
 		Toast.Quiet(text, color, iconKey, mergeKey)
@@ -239,6 +246,7 @@ end
 
 local function finishCapture()
 	inCapture = false
+	LabelGate.SetCaptureTarget(nil)
 	captureToken = nil
 	CaptureBar.End()
 	MusicDirector.SetCapture(nil) -- the world's bed returns
@@ -402,6 +410,7 @@ local function beginCapture(part: Part)
 		return
 	end
 	inCapture = true
+	LabelGate.SetCaptureTarget(part) -- Field HUD label pass: this alien's label stays during the catch
 	Toast.Hush() -- the capture bar is a quiet moment: a banner or toast drawn a moment ago leaves and replays after the Reveal
 	capturePart = part
 	Spectacle.Focus(part) -- if the server removes it, its clone plays the catch's outro instead of vanishing
@@ -506,6 +515,9 @@ local function refreshShip()
 		return
 	end
 	local profile = State.Get()
+	if FieldState ~= nil then
+		Hud.SetShipWorld(profile.world.current) -- the Field objective card reads the Ship panel's module weights
+	end
 	Hud.SetShip(Economy.shipPercent(profile, profile.world.current, State.Now()))
 end
 
@@ -903,7 +915,9 @@ local function connectToasts()
 		task.spawn(function()
 			Net.event("ShipComplete").OnClientEvent:Connect(function(shipId: string, _worldId: number, replay: boolean?)
 				ShipCelebration.Offer(shipId, replay == true, function(): boolean
-					return quietMoment() or LaunchSequence.IsPlaying()
+					-- Round 14 playthrough: the headline drew over the open Ship panel and two toasts. With the Field HUD it waits for the
+					-- panel to close (the queue's own wait still ends in the plain toast).
+					return quietMoment() or LaunchSequence.IsPlaying() or (Flags.FieldHud and Screens.IsAnyOpen())
 				end)
 			end)
 		end)
@@ -944,9 +958,15 @@ local function connectToasts()
 			end
 			cinematic = true
 			Hud.SetVisible(false)
+			if FieldState ~= nil then
+				FieldState.ClearNotices() -- the lift-off (skipped or not) starts clean
+			end
 			LaunchSequence.Play(nextWorldId, placeLive, function()
 				cinematic = false
 				Hud.SetVisible(true)
+				if FieldState ~= nil then
+					FieldState.ClearNotices() -- nothing raised during the launch (or its skip) shows afterwards
+				end
 			end, LaunchStats.Clean(summary))
 		end)
 	end)
@@ -1032,6 +1052,9 @@ local function connectToasts()
 			flying = true
 			cinematic = true
 			Hud.SetVisible(false)
+			if FieldState ~= nil then
+				FieldState.ClearNotices()
+			end
 			Screens.CloseAll()
 			local worldKey = "WORLD_" .. tostring(worldId)
 			local worldDef = Worlds[worldId]
@@ -1042,6 +1065,9 @@ local function connectToasts()
 					flying = false
 					cinematic = false
 					Hud.SetVisible(true)
+					if FieldState ~= nil then
+						FieldState.ClearNotices() -- the teleport never came or the world is not live: no stale offer
+					end
 					if afterwards then
 						afterwards()
 					end
@@ -1071,7 +1097,13 @@ local function connectToasts()
 	task.spawn(function()
 		Net.event("Announcement").OnClientEvent:Connect(function(note: Types.Announcement)
 			if note.kind == "rush" then
-				notify("rushWinner", Strings.ANNOUNCE_RUSH:format(note.playerName, note.catches or 0), Theme.Colors.Featured)
+				-- Round 14 playthrough: the winner already gets their own result toast, so the server-wide line is for everyone else
+				-- (two stacked toasts said the same thing), and one catch reads "1 catch".
+				if note.playerName ~= localPlayer.Name and note.playerName ~= localPlayer.DisplayName then
+					local catches = note.catches or 0
+					local line = if catches == 1 then Strings.ANNOUNCE_RUSH_ONE:format(note.playerName) else Strings.ANNOUNCE_RUSH:format(note.playerName, catches)
+					notify("rushWinner", line, Theme.Colors.Featured)
+				end
 				return
 			elseif note.kind == "notice" then
 				-- A line from the team (the developer panel), shown as typed in the Codex purple.
@@ -1582,6 +1614,10 @@ local function start(profile: Types.Profile)
 	PeddlerScreen.OnGrant(showGrantReveal)
 	QuestsScreen.OnGrant(showGrantReveal)
 	PeddlerRenderer.Start()
+	if FieldState ~= nil then
+		require(script:WaitForChild("UI"):WaitForChild("FieldNotice")).Start()
+		LabelGate.StartFieldPass()
+	end
 	TraversalFx.Start() -- applies the server's vent and Jet Boost launches to this character (World 3 traversal)
 	PowerUpBar.Build()
 	State.OnChanged("luck", function()
@@ -1726,6 +1762,12 @@ local function start(profile: Types.Profile)
 	State.OnChanged("mounts", refreshRideButton)
 	State.OnChanged("profile", refreshRideButton)
 	refreshRideButton()
+	-- Field HUD trial (data/Flags.FieldHud): every HUD button and row now exists, so the compact layout can take them over. A failure
+	-- inside leaves the standard HUD exactly as built (Hud.EnableField restores it and warns once).
+	if FieldState ~= nil then
+		Hud.EnableField()
+		refreshShip()
+	end
 	-- The one-time grant moment: the server fires MountGranted the first time a mount is earned (the Hull Frame finishing).
 	task.spawn(function()
 		Net.event("MountGranted").OnClientEvent:Connect(function(mountId: string)
@@ -1861,7 +1903,11 @@ local function start(profile: Types.Profile)
 					-- shower's banner (below) shows and the rush is already in the event chip. A rush that starts later queues behind a
 					-- banner on screen (Toast keeps one at a time).
 					if not (rushBannerHeld and shower.active) then
-						Toast.Banner(Strings.RUSH_NOW, Theme.Colors.Featured, Config.AnnounceSeconds, "rush")
+						if FieldState ~= nil then
+							FieldState.Notify("rush", Strings.RUSH_NOW, math.min(Config.AnnounceSeconds, math.max(1, rushState.secondsLeft - rushElapsed)))
+						else
+							Toast.Banner(Strings.RUSH_NOW, Theme.Colors.Featured, Config.AnnounceSeconds, "rush")
+						end
 					end
 				end
 				rushBannerHeld = false
@@ -1889,10 +1935,18 @@ local function start(profile: Types.Profile)
 			if not showerWasActive then
 				Builder.playSound(Sounds.ShowerHorn)
 				Vfx.SetShowerSky(true)
-				Toast.Banner(Strings.SHOWER_NOW, Theme.Colors.Codex, Config.AnnounceSeconds, "shower")
+				if FieldState ~= nil then
+					FieldState.Notify("shower", Strings.SHOWER_NOW, math.min(Config.AnnounceSeconds, math.max(1, shower.secondsLeft - elapsed)))
+				else
+					Toast.Banner(Strings.SHOWER_NOW, Theme.Colors.Codex, Config.AnnounceSeconds, "shower")
+				end
 			elseif showerBannerHeld then
 				-- The hold just lifted mid-shower: the banner it kept back shows now, without the horn.
-				Toast.Banner(Strings.SHOWER_NOW, Theme.Colors.Codex, Config.AnnounceSeconds, "shower")
+				if FieldState ~= nil then
+					FieldState.Notify("shower", Strings.SHOWER_NOW, math.min(Config.AnnounceSeconds, math.max(1, shower.secondsLeft - elapsed)))
+				else
+					Toast.Banner(Strings.SHOWER_NOW, Theme.Colors.Codex, Config.AnnounceSeconds, "shower")
+				end
 			end
 			showerBannerHeld = false
 			showerWasActive = true
@@ -2281,6 +2335,11 @@ local function start(profile: Types.Profile)
 		currentAction = action
 		Hud.SetAction(if action then ACTION_TEXT[action] else nil)
 		Hud.SetMenuVisible(not inCapture and not Reveal.IsOpen() and not cinematic)
+		if FieldState ~= nil then
+			FieldState.Set("catching", inCapture)
+			FieldState.Set("reveal", Reveal.IsOpen())
+			FieldState.Set("cinematic", cinematic or LaunchSequence.IsPlaying())
+		end
 		PowerUpBar.SetVisible(not inCapture and not Reveal.IsOpen() and not cinematic) -- it shares the lower third with the capture bar
 		TutorialHint.SetVisible(not inCapture and not Reveal.IsOpen() and not Screens.IsAnyOpen() and not cinematic)
 		Compass.SetVisible(not inCapture and not Reveal.IsOpen() and not Screens.IsAnyOpen() and not cinematic)
@@ -2355,6 +2414,9 @@ local function start(profile: Types.Profile)
 
 	-- If the character dies mid-catch, release the server-side encounter so the alien is not stuck "Taken".
 	localPlayer.CharacterAdded:Connect(function()
+		if FieldState ~= nil then
+			FieldState.ClearNotices() -- a notice raised before the respawn is stale
+		end
 		if inCapture then
 			captureCancel:FireServer()
 			finishCapture()

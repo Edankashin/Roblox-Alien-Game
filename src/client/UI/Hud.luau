@@ -37,6 +37,10 @@ local HudStages = require(Shared:WaitForChild("HudStages"))
 local ActiveBonusData = require(Shared:WaitForChild("data"):WaitForChild("ActiveBonus"))
 local ActiveBonusMath = require(Shared:WaitForChild("ActiveBonusMath"))
 local Modules = require(Shared:WaitForChild("data"):WaitForChild("Modules"))
+local FieldData = require(Shared:WaitForChild("data"):WaitForChild("FieldHud"))
+local ShipProgress = require(Shared:WaitForChild("data"):WaitForChild("ShipProgress"))
+local FieldHudMath = require(Shared:WaitForChild("FieldHudMath"))
+local FieldPolicy = require(Shared:WaitForChild("FieldPolicy"))
 local Builder = require(script.Parent.Builder)
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Screens = require(script.Parent.Screens)
@@ -115,6 +119,34 @@ local friendLabel: TextLabel? = nil
 local friendCountShown = 0
 local onFriendChipTapped: (() -> ())? = nil
 
+-- Field HUD trial (data/Flags.FieldHud, Round 14; EnableField / DisableField below). All of it is inert while fieldOn is false.
+local fieldOn = false
+local fieldState: any = nil -- UI/FieldState, required only when the trial is enabled
+local fieldUnlisten: (() -> ())? = nil
+local fieldMode: FieldPolicy.Mode = "explore"
+local railFull = true -- the rail shows Aliens, Ship and Menu; false: the Menu alone, carrying Aliens and Ship
+local shipRail: Frame? = nil -- the rail's Ship slot, built by EnableField
+local fieldRowIds: { string } = {} -- rows EnableField added (removed again by DisableField)
+local fieldShopSeen = false
+local handlers: { [string]: () -> () } = {} -- every button's and row's own handler, so the rail and the Menu run the same ones
+local colors: { [string]: Color3 } = {}
+local sideIds: { string } = {}
+local sideWanted: { [string]: boolean } = {} -- what SetSideButtonVisible last asked, shown on the HUD only without the Field rail
+local buttonCounts: { [string]: number } = {}
+local shipMarks: { number } = {}
+local shipWeights: { number }? = nil -- data/ShipProgress Weights for the current world (the Ship panel's progress), nil: a plain share
+local shipPercentRaw = 0
+local refreshFieldRows: () -> () -- defined with the rows
+local fieldRelayout: (() -> ())? = nil
+local function fieldTouch()
+	if fieldState then
+		fieldState.Invalidate()
+	end
+end
+local function menuSlotIndex(): number
+	return if fieldOn and not railFull then 0 else MENU_SLOT_INDEX
+end
+
 -- The Menu drop-down: one row per screen in a scrolling panel that drops under the Menu button.
 type Row = {
 	id: string,
@@ -126,6 +158,7 @@ type Row = {
 	badgeCount: TextLabel,
 	count: number, -- what the badge shows now
 	visible: boolean, -- a feature switched off hides its row (SetMenuRowVisible)
+	fieldHide: boolean, -- Field HUD: the screen is on the rail, so its row is not shown too
 }
 local rows: { Row } = {} -- in the order added, which is the order shown
 local rowById: { [string]: Row } = {}
@@ -379,6 +412,9 @@ end
 -- beside it, three whole rows fit there (tests/MenuMath.spec.luau). The slot is Theme.Menu.SlotH tall on a wide screen and shorter on
 -- a tall one, and its aspect sets its width, so the left edge reads the screen.
 local function dropTop(_screen: Vector2): number
+	if fieldOn and not railFull then
+		return leftColumn.columnTop -- the Field HUD's Menu alone stands in the first slot
+	end
 	return leftColumn.columnTop + MENU_SLOT * MENU_SLOT_INDEX
 end
 
@@ -398,7 +434,7 @@ local function refreshMenuBadge()
 	local hidden: { [string]: boolean } = {}
 	for _, row in ipairs(rows) do
 		counts[row.id] = row.count
-		hidden[row.id] = not row.visible
+		hidden[row.id] = not row.visible or row.fieldHide
 	end
 	local total = MenuMath.BadgeTotal(counts, hidden)
 	local badge = button:FindFirstChild("Badge")
@@ -455,14 +491,15 @@ local function layoutMenu()
 	local shown: { Row } = {}
 	local ids: { string } = {}
 	for _, row in ipairs(rows) do
-		row.frame.Visible = row.visible
-		if row.visible then
+		local on = row.visible and not row.fieldHide
+		row.frame.Visible = on
+		if on then
 			table.insert(shown, row)
 		end
 	end
 	-- most-used first (data/Menu Order); rows it does not name keep the order they were added in, after the named ones
 	local rank: { [string]: number } = {}
-	for index, id in ipairs(MenuData.RowOrder) do
+	for index, id in ipairs(if fieldOn then FieldData.RowOrder else MenuData.RowOrder) do
 		rank[id] = index
 	end
 	local added: { [Row]: number } = {}
@@ -750,6 +787,7 @@ local function buildRow(scroll: ScrollingFrame, id: string, color: Color3, onCli
 		badgeCount = badgeCount,
 		count = 0,
 		visible = true,
+		fieldHide = false,
 	}
 end
 
@@ -863,6 +901,25 @@ local function layoutLeft()
 	end
 	for slot, index in pairs(slotIndex) do
 		slot.Position = UDim2.fromScale(MENU_LEFT, leftColumn.columnTop + index * MENU_SLOT)
+	end
+	if fieldOn then
+		-- The Field rail: Aliens, Ship, Menu in the first three slots; too short for them, the Menu alone in the first.
+		local fits = FieldHudMath.RailFits(leftColumn.columnTop, MENU_SLOT, FieldData.Rail.Slots, FieldData.Rail.BottomMax, screen.Y, FieldData.Rail.MinHeightPx)
+		local changed = fits ~= railFull
+		railFull = fits
+		local function place(button: Frame?, index: number)
+			local slot = if button then button.Parent else nil
+			if slot and slot:IsA("Frame") then
+				slot.Position = UDim2.fromScale(MENU_LEFT, leftColumn.columnTop + index * MENU_SLOT)
+			end
+		end
+		place(menuButtons.Aliens, 0)
+		place(menuButtons.Ship, 1)
+		place(menuButtons.Menu, menuSlotIndex())
+		if changed and fieldRelayout then
+			fieldRelayout()
+		end
+		fieldTouch()
 	end
 end
 
@@ -1038,17 +1095,33 @@ local function layoutRight()
 		return
 	end
 	local chips = HudData.Chips
+	local placeHeight = chips.PlaceHeight
+	if fieldOn then
+		placeHeight = FieldData.Chips.PlaceHeight
+		if FieldHudMath.IsCompact(screen.X, screen.Y, FieldData.CompactWidthPx, FieldData.CompactHeightPx) then
+			placeHeight *= FieldData.Chips.CompactScale
+		end
+	end
 	local heights = {
-		HudStages.AtLeast(chips.PlaceHeight, chips.PlaceMinPx, screen.Y),
+		HudStages.AtLeast(placeHeight, chips.PlaceMinPx, screen.Y),
 		HudStages.AtLeast(chips.EventHeight, chips.EventMinPx, screen.Y),
 		HudStages.AtLeast(chips.FriendHeight, chips.FriendMinPx, screen.Y),
 		HudStages.AtLeast(chips.FriendHeight, chips.FriendMinPx, screen.Y),
 	}
-	local tops = HudStages.Stack(chips.Top, chips.Gap, heights, { place.Visible, event.Visible, friend.Visible, boost.Visible })
+	local shown = { place.Visible, event.Visible, friend.Visible, boost.Visible }
+	if fieldOn then
+		-- under the radar column: the stack shrinks together rather than reach it
+		local scale = FieldHudMath.FitScale(heights, shown, chips.Top, chips.Gap, FieldData.Chips.RadarTop, FieldData.Chips.MinScale)
+		for index, height in ipairs(heights) do
+			heights[index] = height * scale
+		end
+	end
+	local tops = HudStages.Stack(chips.Top, chips.Gap, heights, shown)
 	for index, chip in ipairs({ place, event, friend, boost }) do
 		chip.Position = UDim2.fromScale(chips.Right, tops[index])
 		chip.Size = UDim2.fromScale(chips.MaxWidth, heights[index])
 	end
+	fieldTouch()
 end
 
 -- On a touch screen Roblox draws its jump button bottom right, where the action button stands: keep the action button's
@@ -1064,21 +1137,31 @@ local function layoutAction()
 	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
 	local touchGui = if playerGui then playerGui:FindFirstChild("TouchGui") else nil
 	local jump = if touchGui then touchGui:FindFirstChild("JumpButton", true) else nil
-	if
-		touchGui
+	local jumpUp = touchGui ~= nil
 		and touchGui:IsA("ScreenGui")
 		and touchGui.Enabled
-		and jump
+		and jump ~= nil
 		and jump:IsA("GuiObject")
 		and jump.Visible
-		and parent
+		and parent ~= nil
 		and parent:IsA("GuiObject")
 		and parent.AbsoluteSize.X > 0
-	then
-		local rightPx = jump.AbsolutePosition.X - data.JumpGapPx
-		x = math.min(x, (rightPx - parent.AbsolutePosition.X) / parent.AbsoluteSize.X)
+	if jumpUp and jump and parent then
+		local rightPx = (jump :: GuiObject).AbsolutePosition.X - data.JumpGapPx
+		x = math.min(x, (rightPx - (parent :: GuiObject).AbsolutePosition.X) / (parent :: GuiObject).AbsoluteSize.X)
 	end
-	button.Position = UDim2.fromScale(x, data.Y)
+	if fieldOn and not jumpUp then
+		-- Field HUD: bottom centre where no touch controls stand (desktop, tablet with a keyboard); with them it keeps the old corner
+		button.AnchorPoint = Vector2.new(0.5, 1)
+		x = 0.5
+	else
+		button.AnchorPoint = Vector2.new(1, 1)
+	end
+	local target = UDim2.fromScale(x, data.Y)
+	if button.Position ~= target then
+		button.Position = target
+		fieldTouch()
+	end
 end
 
 local function buildActionButton(parent: Instance)
@@ -1114,27 +1197,29 @@ local stageReady = false -- SetStage has run once: a newly shown element pops fr
 
 -- Applies the three rules to the two ScreenGuis and the two groups. Nothing pops: a panel closing brings the HUD back as it was.
 local function applyVisibility()
+	local away = fieldOn and fieldMode ~= "explore" -- Field HUD: it shows only while exploring (a catch keeps the Scrap pill)
 	if gui then
 		gui.Enabled = hudOn
 	end
 	if panelGroup then
-		panelGroup.Visible = not panelOpen
+		panelGroup.Visible = not panelOpen and not away
 	end
 	-- The pill goes with the rest under a panel (playtest 1, 2026-11-05: under Roblox's top bar it now stands where a panel's band
 	-- is; the Shop's band says the balance, a price line says what is missing).
 	if scrapPill then
-		scrapPill.Visible = not panelOpen
+		scrapPill.Visible = not panelOpen and not (away and fieldMode ~= "catch")
 	end
 	if edgeGroup then
 		edgeGroup.Visible = menuOn
 	end
-	local menuShows = hudOn and menuOn and not panelOpen
+	local menuShows = hudOn and menuOn and not panelOpen and not away
 	if menuGui then
 		menuGui.Enabled = menuShows
 	end
 	if not menuShows then
 		setMenuOpen(false, true) -- a drop-down open when the column goes is closed at once
 	end
+	fieldTouch()
 end
 
 -- A newly shown element pops once and is still (Reduced Motion: it just appears).
@@ -1182,6 +1267,18 @@ local function applyStage(pop: boolean)
 		local slot = if button then button.Parent else nil
 		if button and slot and slot:IsA("Frame") then
 			local show = stageShown[id]
+			if fieldOn then
+				if id == "Shop" then
+					-- the Shop left the rail for the Menu: when it is earned, the Menu pops in its place
+					if show and pop and not fieldShopSeen and menuButtons.Menu then
+						popIn(menuButtons.Menu)
+					end
+					fieldShopSeen = fieldShopSeen or show
+					show = false
+				elseif id == "Aliens" then
+					show = show and railFull
+				end
+			end
 			if slot.Visible ~= show then
 				slot.Visible = show
 				if show and pop then
@@ -1199,8 +1296,52 @@ local function applyStage(pop: boolean)
 			end
 		end
 	end
+	if fieldOn then
+		local rail = shipRail
+		if rail then
+			rail.Visible = railFull and stageShown.ShipBar
+		end
+		refreshFieldRows()
+	end
 	refreshEvent()
 	layoutRight()
+end
+
+-- Rows the Field HUD adds to the Menu for what left the HUD, and which rows the rail already shows. A screen on the rail has no row;
+-- every other row's own state (SetMenuRowVisible) is untouched.
+refreshFieldRows = function()
+	if not fieldOn then
+		return
+	end
+	local function set(id: string, visible: boolean?, hide: boolean?)
+		local row = rowById[id]
+		if not row then
+			return
+		end
+		if visible ~= nil then
+			row.visible = visible
+		end
+		if hide ~= nil then
+			row.fieldHide = hide
+		end
+	end
+	set("Shop", stageShown.Shop, nil)
+	set("Aliens", stageShown.Aliens, railFull)
+	set("Ship", nil, railFull and stageShown.ShipBar)
+	for _, id in ipairs(sideIds) do
+		set(id, sideWanted[id] == true and (if id == "Ride" then stageShown.Aliens else stageShown.Shop), nil)
+		local sideButton = menuButtons[id]
+		local slot = if sideButton then sideButton.Parent else nil
+		if slot and slot:IsA("Frame") then
+			slot.Visible = false -- never a second copy on the HUD
+		end
+	end
+	layoutKey = ""
+	layoutMenu()
+	refreshMenuBadge()
+end
+fieldRelayout = function()
+	applyStage(false)
 end
 
 -- Public API -------------------------------------------------------------
@@ -1269,6 +1410,9 @@ function Hud.Build()
 			local open = Screens.IsAnyOpen()
 			if open ~= panelOpen then
 				panelOpen = open
+				if fieldOn and fieldState then
+					fieldState.Set("panel", open)
+				end
 				applyVisibility()
 			end
 			task.wait(HudData.PanelPollSeconds)
@@ -1295,6 +1439,17 @@ function Hud.SetShip(percent01: number)
 		return
 	end
 	local p = math.clamp(percent01, 0, 1)
+	shipPercentRaw = p
+	local fieldText: string? = nil
+	if fieldOn then
+		-- The objective card: modules installed over modules in all, and the percent the Ship panel shows (FieldPolicy.ShipFraction)
+		local done, total = FieldHudMath.SegmentsDone(p, shipMarks)
+		if shipWeights ~= nil and #shipWeights == total then
+			p = FieldPolicy.ShipFraction(done, total, shipWeights)
+		end
+		-- Round 14 playthrough: at 5/5 the card still read as a progress count; a finished ship names the next action instead.
+		fieldText = if total > 0 and done >= total then Strings.HUD_FIELD_SHIP_READY else Strings.HUD_FIELD_SHIP:format(math.floor(p * 100), done, total)
+	end
 	if shipTween then
 		shipTween:Cancel()
 	end
@@ -1302,16 +1457,30 @@ function Hud.SetShip(percent01: number)
 	local tween = TweenService:Create(value, info, { Value = p })
 	shipTween = tween
 	tween:Play()
-	label.Text = Strings.HUD_SHIP:format(math.floor(p * 100))
+	label.Text = fieldText or Strings.HUD_SHIP:format(math.floor(p * 100))
+end
+
+-- The world whose module weights the Field objective card reads (data/ShipProgress); only the Field HUD uses it.
+function Hud.SetShipWorld(worldId: number)
+	local weights = (ShipProgress.Weights :: { [number]: { number } })[worldId]
+	if weights ~= shipWeights then
+		shipWeights = weights
+		if fieldOn then
+			Hud.SetShip(shipPercentRaw)
+		end
+	end
 end
 
 -- Milestone tick marks (cumulative module weights, 0..1). The final mark sits at the bar's end and
 -- is skipped, so the caller may pass Economy.milestones(world) as is.
 function Hud.SetShipTicks(marks: { number })
+	shipMarks = marks
 	local holder = shipTicks
 	if not holder then
 		return
 	end
+	local tickWidth = if fieldOn then FieldData.Segments.TickWidth else TICK_WIDTH
+	local tickAlpha = if fieldOn then FieldData.Segments.TickTransparency else 0.45
 	for _, child in ipairs(holder:GetChildren()) do
 		child:Destroy()
 	end
@@ -1321,10 +1490,10 @@ function Hud.SetShipTicks(marks: { number })
 				parent = holder,
 				name = "Tick",
 				position = UDim2.fromScale(mark, 0.5),
-				size = UDim2.fromScale(TICK_WIDTH, 1),
+				size = UDim2.fromScale(tickWidth, 1),
 				anchor = Vector2.new(0.5, 0.5),
 				color = Theme.Colors.White,
-				transparency = 0.45,
+				transparency = tickAlpha,
 				zIndex = 3,
 			})
 		end
@@ -1518,6 +1687,8 @@ function Hud.AddMenuButton(id: string, color: Color3, onClick: () -> ())
 	if not root or menuButtons[id] or menuCount >= MENU_SLOT_INDEX then
 		return
 	end
+	handlers[id] = onClick
+	colors[id] = color
 	buildMenuButton(root, id, color, menuCount, onClick)
 	menuCount += 1
 	applyStage(false) -- a new player's Shop and Aliens wait for the first catch
@@ -1533,6 +1704,9 @@ function Hud.AddSideButton(id: string, color: Color3, onClick: () -> (), besideI
 	if not root or menuButtons[id] or not shopSlot or not shopSlot:IsA("Frame") then
 		return
 	end
+	handlers[id] = onClick
+	colors[id] = color
+	table.insert(sideIds, id)
 	local button = buildMenuButton(root, id, color, 0, onClick, shopSlot)
 	local slot = button.Parent
 	if slot and slot:IsA("Frame") then
@@ -1548,9 +1722,18 @@ function Hud.SetSideButtonLabel(id: string, text: string)
 	if label and label:IsA("TextLabel") then
 		label.Text = text
 	end
+	local row = rowById[id]
+	if row then
+		row.label.Text = text -- the Field HUD's Menu row reads the same
+	end
 end
 
 function Hud.SetSideButtonVisible(id: string, visible: boolean)
+	sideWanted[id] = visible
+	if fieldOn then
+		refreshFieldRows() -- the Menu row follows; the HUD slot stays hidden
+		return
+	end
 	local button = menuButtons[id]
 	local slot = if button then button.Parent else nil
 	if slot and slot:IsA("Frame") then
@@ -1565,6 +1748,8 @@ function Hud.AddMenuRow(id: string, color: Color3, onClick: () -> ())
 	if not scroll or rowById[id] then
 		return
 	end
+	handlers[id] = onClick
+	colors[id] = color
 	local row = buildRow(scroll, id, color, onClick)
 	table.insert(rows, row)
 	rowById[id] = row
@@ -1603,12 +1788,22 @@ end
 -- Shows a red dot with a count on a Menu row or a standalone left button (the Shop); 0 hides it. A row's count also adds up on the
 -- Menu button.
 function Hud.SetBadge(id: string, count: number)
+	buttonCounts[id] = math.max(0, count)
 	local row = rowById[id]
 	if row then
 		row.count = math.max(0, count)
 		row.badge.Visible = count > 0
 		row.badgeCount.Text = MenuMath.BadgeText(count)
 		refreshMenuBadge()
+		local rail = if fieldOn and id == "Ship" then menuButtons.Ship else nil
+		if rail then
+			local dot = rail:FindFirstChild("Badge")
+			local text = if dot then dot:FindFirstChild("Count") else nil
+			if dot and dot:IsA("Frame") and text and text:IsA("TextLabel") then
+				dot.Visible = count > 0
+				text.Text = MenuMath.BadgeText(count)
+			end
+		end
 		return
 	end
 	local button = menuButtons[id]
@@ -1698,6 +1893,220 @@ end
 function Hud.SetVisible(visible: boolean)
 	hudOn = visible
 	applyVisibility()
+end
+
+-- Field HUD trial (data/Flags.FieldHud, Round 14) -------------------------------------------------
+
+-- Is `object` on screen: it and every ancestor up to its ScreenGui visible (or enabled)?
+local function shownOnScreen(object: GuiObject): boolean
+	local node: Instance? = object
+	while node do
+		if node:IsA("GuiObject") and not node.Visible then
+			return false
+		end
+		if node:IsA("ScreenGui") then
+			return node.Enabled
+		end
+		node = node.Parent
+	end
+	return false
+end
+
+-- The HUD's visible blocks as screen rectangles (these ScreenGuis ignore the inset, so their pixels are the screen's).
+local function hudRects(): { FieldPolicy.Rect }
+	local out: { FieldPolicy.Rect } = {}
+	local function add(object: GuiObject?)
+		if object and shownOnScreen(object) and object.AbsoluteSize.X > 0 then
+			local at, size = object.AbsolutePosition, object.AbsoluteSize
+			table.insert(out, { x = at.X, y = at.Y, w = size.X, h = size.Y })
+		end
+	end
+	if not fieldOn then
+		return out
+	end
+	add(scrapPill)
+	add(rateLabel)
+	add(shipBar)
+	add(clockChip)
+	add(eventChip)
+	add(friendChip)
+	add(boostChip)
+	add(actionButton)
+	for _, id in ipairs({ "Aliens", "Ship", "Menu" }) do
+		local button = menuButtons[id]
+		local slot = if button then button.Parent else nil
+		if slot and slot:IsA("GuiObject") then
+			add(slot)
+		end
+	end
+	return out
+end
+
+-- Roblox's touch jump button and thumbstick, in screen pixels (TouchGui keeps the top inset unless it ignores it).
+local function touchRects(): { FieldPolicy.Rect }
+	local out: { FieldPolicy.Rect } = {}
+	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local touchGui = if playerGui then playerGui:FindFirstChild("TouchGui") else nil
+	if not touchGui or not touchGui:IsA("ScreenGui") or not touchGui.Enabled then
+		return out
+	end
+	-- Every AbsolutePosition is in one space (from under the top bar), which is also World/LabelGate's (WorldToScreenPoint), so no
+	-- inset is added here (Round 14: adding it shifted these rectangles 58 px down from where the labels were tested).
+	local inset = 0
+	for _, name in ipairs({ "JumpButton", "ThumbstickFrame", "DynamicThumbstickFrame" }) do
+		local object = touchGui:FindFirstChild(name, true)
+		if object and object:IsA("GuiObject") and object.Visible and object.AbsoluteSize.X > 0 then
+			local at, size = object.AbsolutePosition, object.AbsoluteSize
+			table.insert(out, { x = at.X, y = at.Y + inset, w = size.X, h = size.Y })
+		end
+	end
+	return out
+end
+
+local function teardownField()
+	fieldOn = false
+	fieldMode = "explore"
+	if fieldUnlisten then
+		fieldUnlisten()
+		fieldUnlisten = nil
+	end
+	if fieldState then
+		fieldState.SetReserved("hud", nil)
+		fieldState.SetReserved("touch", nil)
+		fieldState.Set("panel", false)
+	end
+	for _, id in ipairs(fieldRowIds) do
+		local row = rowById[id]
+		if row then
+			row.frame:Destroy()
+			rowById[id] = nil
+			local at = table.find(rows, row)
+			if at then
+				table.remove(rows, at)
+			end
+		end
+	end
+	table.clear(fieldRowIds)
+	for _, row in ipairs(rows) do
+		row.fieldHide = false
+	end
+	local rail = shipRail
+	if rail then
+		slotIndex[rail] = nil
+		rail:Destroy()
+		shipRail = nil
+	end
+	menuButtons.Ship = nil :: any
+	railFull = true
+	if actionButton then
+		actionButton.AnchorPoint = Vector2.new(1, 1)
+	end
+	for _, id in ipairs(sideIds) do
+		local button = menuButtons[id]
+		local slot = if button then button.Parent else nil
+		if slot and slot:IsA("Frame") then
+			slot.Visible = sideWanted[id] == true
+		end
+	end
+	for id, count in pairs(buttonCounts) do
+		if menuButtons[id] and not rowById[id] then
+			Hud.SetBadge(id, count)
+		end
+	end
+	Hud.SetShipTicks(shipMarks)
+	Hud.SetShip(shipPercentRaw)
+	layoutKey = ""
+	layoutLeft()
+	layoutGoal()
+	layoutRight()
+	layoutAction()
+	applyStage(false)
+	applyVisibility()
+	layoutMenu()
+	refreshMenuBadge()
+end
+
+-- Switches the compact exploring layout on (data/Flags.FieldHud). Call once, after every AddMenuButton, AddMenuRow and AddSideButton.
+-- Nothing is built twice: the rail's Aliens and Menu are the existing buttons moved, the Ship button is the one new slot, and what left the
+-- HUD (Shop, Starter, Ride, and Aliens/Ship on a short screen) becomes a Menu row running the same handler. Built inside a pcall: if
+-- anything fails the old layout is restored and false returns. Safe to call again (does nothing while on).
+function Hud.EnableField(): boolean
+	if fieldOn then
+		return true
+	end
+	local ok, err = pcall(function()
+		local root = menuGui
+		if not root or not gui then
+			error("HUD not built")
+		end
+		fieldState = require(script.Parent.FieldState)
+		fieldOn = true
+		local shipHandler = handlers.Ship
+		local slotButton = buildMenuButton(root, "Ship", Theme.Colors.Select, 1, function()
+			local run = handlers.Ship
+			if run then
+				run()
+			end
+		end)
+		local slot = slotButton.Parent
+		if slot and slot:IsA("Frame") then
+			shipRail = slot
+			slotIndex[slot] = nil
+		end
+		if not shipHandler then
+			error("no Ship handler")
+		end
+		for _, id in ipairs({ "Shop", "Aliens" }) do
+			if not rowById[id] and handlers[id] then
+				Hud.AddMenuRow(id, colors[id] or Theme.Colors.Featured, handlers[id])
+				table.insert(fieldRowIds, id)
+			end
+		end
+		for _, id in ipairs(sideIds) do
+			if not rowById[id] and handlers[id] then
+				Hud.AddMenuRow(id, colors[id] or Theme.Colors.Featured, handlers[id])
+				table.insert(fieldRowIds, id)
+			end
+		end
+		for _, id in ipairs(fieldRowIds) do
+			Hud.SetBadge(id, buttonCounts[id] or 0) -- the button's count rides on its new Menu row
+		end
+		local ship = rowById.Ship
+		if ship then
+			Hud.SetBadge("Ship", ship.count)
+		end
+		fieldState.SetReserved("hud", hudRects)
+		fieldState.SetReserved("touch", touchRects)
+		fieldMode = fieldState.Mode()
+		fieldUnlisten = fieldState.OnChanged(function(state: FieldPolicy.State)
+			fieldMode = FieldPolicy.Mode(state)
+			applyVisibility()
+		end)
+		Hud.SetShipTicks(shipMarks)
+		Hud.SetShip(shipPercentRaw)
+		layoutLeft()
+		layoutRight()
+		layoutAction()
+		applyStage(false)
+		applyVisibility()
+	end)
+	if not ok then
+		warn(("[FieldHud] the compact HUD could not be built, the standard HUD stays: %s"):format(tostring(err)))
+		pcall(teardownField)
+		return false
+	end
+	return true
+end
+
+-- Puts the standard HUD back exactly (rows removed, rail Ship destroyed, the Shop, Starter and Ride returned to their slots).
+function Hud.DisableField()
+	if fieldOn then
+		teardownField()
+	end
+end
+
+function Hud.IsFieldOn(): boolean
+	return fieldOn
 end
 
 return Hud

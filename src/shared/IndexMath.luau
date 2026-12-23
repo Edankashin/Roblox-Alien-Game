@@ -22,7 +22,8 @@ export type Result = {
 	found: number, -- distinct species caught in the world scope
 	total: number, -- species visible in the world scope (reached worlds, owned Secrets only)
 	rarities: { string }, -- the rarity values the filter may offer: tiers present after scope and world, in Tiers.Order
-	worlds: { number }, -- the reached worlds that have a visible species, ascending (the world control's values)
+	worlds: { number }, -- the worlds the world control offers, ascending: those with a visible species, plus `pages` worlds not reached yet (locked pages)
+	locked: boolean, -- the applied world filter is a page the player has not reached: no tile, no count, the screen says how to reach it
 	filter: Filter, -- the filter as it applies: a world not reached or a rarity not offered falls back to nil
 }
 
@@ -35,7 +36,8 @@ local function isOwned(owned: { [string]: number }, id: string): boolean
 end
 
 local function visible(entry: Entry, owned: { [string]: number }, reached: { [number]: boolean }): boolean
-	if reached[entry.world] ~= true then
+	-- A species the player owns always shows, whatever world it was caught in (a guest, a dev grant, a world still marked unreached).
+	if reached[entry.world] ~= true and not isOwned(owned, entry.id) then
 		return false
 	end
 	return entry.tier ~= "Secret" or isOwned(owned, entry.id)
@@ -111,7 +113,15 @@ function IndexMath.NextRarity(rarities: { string }, current: string?): string?
 	return nil
 end
 
-function IndexMath.Build(entries: { Entry }, owned: { [string]: number }, reached: { [number]: boolean }, filter: Filter): Result
+-- `pages` (optional): worlds the control may offer even when not reached (the built worlds); one that has species but nothing visible is a
+-- locked page: it lists nothing and counts nothing (so no species of it leaks), and Result.locked says so.
+function IndexMath.Build(
+	entries: { Entry },
+	owned: { [string]: number },
+	reached: { [number]: boolean },
+	filter: Filter,
+	pages: { [number]: boolean }?
+): Result
 	local rank = rankOf()
 	local order: { [string]: number } = {} -- registry position
 	local worldSeen: { [number]: boolean } = {}
@@ -127,10 +137,19 @@ function IndexMath.Build(entries: { Entry }, owned: { [string]: number }, reache
 			end
 		end
 	end
+	local locked: { [number]: boolean } = {}
+	if pages then
+		for _, entry in ipairs(entries) do
+			if pages[entry.world] == true and not worldSeen[entry.world] and not locked[entry.world] then
+				locked[entry.world] = true
+				table.insert(worlds, entry.world)
+			end
+		end
+	end
 	table.sort(worlds)
 
 	local world: number? = filter.world
-	if world ~= nil and not worldSeen[world] then
+	if world ~= nil and not worldSeen[world] and not locked[world] then
 		world = nil
 	end
 
@@ -205,6 +224,7 @@ function IndexMath.Build(entries: { Entry }, owned: { [string]: number }, reache
 		total = total,
 		rarities = rarities,
 		worlds = worlds,
+		locked = world ~= nil and locked[world] == true,
 		filter = applied,
 	}
 end

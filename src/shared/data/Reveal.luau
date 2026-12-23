@@ -209,6 +209,7 @@ return {
 	ButtonBottom = 0.985,
 	FooterY = 0.95, -- "Tap anywhere to continue": between the buttons, two lines tall for a portrait phone
 	FooterWidth = 0.46,
+	FieldOwnedY = 0.82, -- Round 14 Field UI (Flags.FieldHud): the "You have N" line, of the screen height, between the card and the Scrap line
 	FooterHeight = 0.08,
 	ButtonSlideDistance = 0.3, -- the buttons start this far below their place, of the screen height
 	ButtonRows = 5, -- the buttons' face rows (block buttons in cells: 7.5 px cells at the reference height)

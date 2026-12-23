@@ -41,6 +41,7 @@ local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Net = require(Shared:WaitForChild("Net"))
 local IndexMath = require(Shared:WaitForChild("IndexMath"))
+local Place = require(Shared:WaitForChild("Place"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
 local FeaturedMath = require(Shared:WaitForChild("FeaturedMath"))
@@ -167,7 +168,8 @@ end
 local INDEX = Flags.AlienIndex
 local indexEntries: { IndexMath.Entry } = {}
 local indexFilter: IndexMath.Filter = { scope = "all", world = nil, rarity = nil, sort = "registry" }
-local indexStarted = false -- the world filter starts on the ship's world once, on the first refresh
+local lastProfileWorld: number? = nil -- the profile's world at the last refresh: a change moves the page with it
+local indexWorld: number? = nil -- the ship's world the world filter last started on: it follows the ship when the world changes
 local indexResult: IndexMath.Result? = nil
 local filterButtons: { [string]: Frame } = {}
 local emptyLabel: TextLabel? = nil
@@ -187,6 +189,10 @@ end
 -- The line a filter combination that shows nothing wears (Index only): Owned with nothing caught says so, any other says no match.
 local function emptyText(): string
 	local result = indexResult
+	if result and result.locked then
+		local world = if result.filter.world then Worlds[result.filter.world] else nil
+		return Strings.INDEX_EMPTY_LOCKED:format(if world then world.name else "")
+	end
 	if result and result.filter.scope == "favorites" then
 		return Strings.INDEX_EMPTY_FAVORITES
 	end
@@ -853,11 +859,21 @@ local function updateIndexPills(profile: Types.Profile, result: IndexMath.Result
 	if not band then
 		return
 	end
-	local found, total = IndexMath.Count(indexEntries, owned, builtWorlds)
+	-- Over the built worlds and any world the player has reached (a species owned anywhere counts, see IndexMath.visible).
+	local counted: { [number]: boolean } = {}
+	for id, isBuilt in pairs(builtWorlds) do
+		counted[id] = isBuilt
+	end
+	local openWorlds = WorldCard.OpenWorlds(profile)
+	for id in pairs(openWorlds) do
+		counted[id] = true
+	end
+	counted[Place.WorldId()] = true
+	local found, total = IndexMath.Count(indexEntries, owned, counted)
 	local overall: { any } = { found, total }
 	local worldId = result.filter.world
 	local world = if worldId then Worlds[worldId] else nil
-	if worldId == nil or world == nil then
+	if worldId == nil or world == nil or result.locked then
 		band.setPills({ overall })
 		return
 	end
@@ -946,12 +962,25 @@ local function refresh()
 		for _, entry in ipairs(indexEntries) do
 			entry.favorite = State.IsFavorite(entry.id)
 		end
-		if not indexStarted then
-			indexStarted = true
-			indexFilter.world = worldId -- opens on this world; a tap on the world button reaches the others
+		-- Which page the world filter opens on: the first time, the world this place runs (a fresh save's ship record may still say World 1
+		-- while the player stands in World 3); afterwards the profile's world, live, whenever it changes (a launch, /world N). Home has no
+		-- species, so it falls back to the profile's world.
+		local here = Place.WorldId()
+		local pageWorld = indexWorld or (if Worlds[here] and roster(here)[1] ~= nil then here else worldId)
+		if lastProfileWorld ~= worldId then
+			if lastProfileWorld ~= nil then
+				pageWorld = worldId
+			end
+			lastProfileWorld = worldId
+			indexWorld = nil -- force the filter onto pageWorld below
+		end
+		if indexWorld ~= pageWorld then
+			indexWorld = pageWorld
+			indexFilter.world = pageWorld
 		end
 		local reached = WorldCard.OpenWorlds(profile)
-		local built = IndexMath.Build(indexEntries, owned, reached, indexFilter)
+		reached[pageWorld] = true -- the world the player stands in is reached by definition
+		local built = IndexMath.Build(indexEntries, owned, reached, indexFilter, builtWorlds) -- built worlds not reached are offered as locked pages
 		result = built
 		indexResult = built
 		indexFilter = built.filter -- a world or rarity that no longer applies is dropped
@@ -1279,6 +1308,7 @@ local function build()
 	-- A catch changes the codex counts; the server pushes aliens with stations (cheap while closed).
 	State.OnChanged("stations", refresh)
 	State.OnChanged("codex", refresh)
+	State.OnChanged("world", refresh) -- the ship moved (a launch, /world N): the page, pills and counts follow while open
 	State.OnChanged("mastery", refresh) -- a size band, an Elder copy or a Set paid: the stars and the Set line follow
 	State.OnChanged("weekly", refresh) -- the week flips or the Studio shift changes: stamps and hints follow
 	State.OnChanged("season", refresh) -- a season starts or ends: the Event and Vaulted stamps and the hint follow

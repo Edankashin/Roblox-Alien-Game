@@ -189,4 +189,36 @@ describe("CityAliveMath blackout", function()
 	end)
 end)
 
+describe("CityAliveMath route and steps (T-R14-NEON)", function()
+	local Route = Data.BlackoutLook.Route
+	it("distance to a segment clamps at its ends", function()
+		expect(Math.SegmentDistance(0, 5, { x = 0, z = 0 }, { x = 10, z = 0 })).toEqual(5)
+		expect(Math.SegmentDistance(-3, 4, { x = 0, z = 0 }, { x = 10, z = 0 })).toEqual(5)
+		expect(Math.SegmentDistance(13, 4, { x = 0, z = 0 }, { x = 10, z = 0 })).toEqual(5)
+	end)
+	it("the route keeps the spawn, ship, stations and shrine bright and the far city out", function()
+		for _, p in ipairs({ { 0, 0 }, { 0, -20 }, { -17, 6 }, { 17, 6 }, { 0, 19 }, { -8, 27 }, { 0, 56 } }) do
+			expect(Math.NearRoute(p[1], p[2], Route.Lines, Route.Width)).toEqual(true)
+		end
+		expect(Math.NearRoute(-60, -30, Route.Lines, Route.Width)).toEqual(false)
+		expect(Math.NearRoute(80, 80, Route.Lines, Route.Width)).toEqual(false)
+	end)
+	it("a forced step finishes the first N modules and cues only the new ones", function()
+		local ids = { "A", "B", "C" }
+		local two = Math.DoneForStep(ids, 2)
+		expect(two.A and two.B and two.C == nil).toEqual(true)
+		expect(Math.DoneForStep(ids, 9).C).toEqual(true)
+		expect(Math.DoneForStep(ids, -1).A).toEqual(nil)
+		local fresh = Math.NewlyDone(ids, Math.DoneForStep(ids, 1), Math.DoneForStep(ids, 3))
+		expect(#fresh).toEqual(2)
+		expect(fresh[1]).toEqual("B")
+		expect(#Math.NewlyDone(ids, two, two)).toEqual(0)
+	end)
+	it("every World 3 module has a cue line", function()
+		for _, module in ipairs(require(Shared.data.Modules).Worlds[3]) do
+			expect(Data.BlackoutLook.Cues.Keys[module.id] ~= nil).toEqual(true)
+		end
+	end)
+end)
+
 return {}

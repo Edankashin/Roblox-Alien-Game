@@ -12,5 +12,6 @@ return {
 	CollectionGallery = true, -- the favourites gallery opened from the Index (data/Collection, UI/GalleryScreen, shared/GalleryMath); needs AlienIndex
 	CityAlive = true, -- DEV: the Neon Nexus city-comes-alive prototype (data/CityAlive, shared/CityAliveMath, World/CityAliveRenderer); false removes it and leaves the city as built
 	FieldHud = false, -- DEV (Round 14, owner's Field UI trial): the compact exploring HUD, the one-notice inbox, HUD-aware world labels and the Ship row states (shared/FieldPolicy, UI/FieldHud). false = the interface exactly as before; nothing of it is built or connected
+	ShipArt = false, -- DEV (Round 14): the Part-built ship prototypes (data/ShipArt, shared/ShipArtMath, World/ShipArtBuilder); false = the camp ship exactly as before and nothing is built. Studio preview only (Workspace attributes DevShipArt, DevShipArtStep), the live ship is not replaced
 	StudioNoPasses = false, -- QA switch, Studio only: a session does not ask Roblox which passes the player owns, so the creator's account can play as a non-paying player (Services/Monetization checkPasses). No effect outside Studio.
 }

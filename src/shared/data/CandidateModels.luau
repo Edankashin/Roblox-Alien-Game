@@ -110,6 +110,28 @@ return {
 		glass2 = { color = "AAD8FF", transparency = 0.87 },
 		glass3 = { color = "B8D6FF", transparency = 0.93 },
 	} :: { [string]: { color: string, transparency: number } },
+	-- T-R14-ANIM-GLOW: the glow the import lost, rebuilt client-side by World/CandidateGlow (Studio only, with Enabled). First guesses; tune in Studio.
+	-- Offsets and sizes are model-local studs at height 3 (RefHeight), x right, y up, -z the front, from the model's pivot (bottom centre); they scale
+	-- with the clone. The Neon screen is one thin Part; the light is a PointLight (none in a ViewportFrame thumbnail).
+	Glow = {
+		RefHeight = 3,
+		MaxUpdateDistance = 140, -- studs from the camera: beyond this the accent is not moved (nothing sees it)
+		LightDistance = 60, -- a light only shines within this many studs of the camera
+		MaxLights = 8, -- at most this many glow lights on at once (the nearest)
+		Species = {
+			Otis = {
+				ScreenOffset = { 0, 1.03, -1.235 }, -- just proud of the chest screen: rays in Studio hit the body at z -1.217 for y 0.9 to 1.1 (at -1.08 the part was buried)
+				ScreenSize = { 0.55, 0.28, 0.03 },
+				ScreenColor = "3FE6F5",
+				ScreenTransparency = 0.4, -- seen in Studio: at 0.1 the plate hid the screen's own drawn lines
+				LampPart = "lamp", -- the articulated variant lights from this part
+				LampOffset = { -0.77, 2.6, 0.59 }, -- the two-part variant (no lamp part): the antenna's tip
+				LampColor = "FFC878",
+				LampBrightness = 0.8,
+				LampRange = 7,
+			},
+		} :: { [string]: { [string]: any } },
+	},
 	Rigs = {
 		two = { Otis = otisTwo, Frostfang = frostTwo },
 		art = { Otis = otisArt, Frostfang = frostArt },

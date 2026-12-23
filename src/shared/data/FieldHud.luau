@@ -1,0 +1,32 @@
+--!strict
+-- ReplicatedStorage.Shared.data.FieldHud: every number of the Field HUD trial layout (data/Flags.FieldHud, Round 14; UI/Hud EnableField,
+-- shared/FieldHudMath). Fractions are of the screen's width (x) or height (y) unless a name says Px.
+return {
+	-- The owner's prototype rule: a safe area under CompactWidthPx wide or CompactHeightPx tall uses the compact sizes.
+	CompactWidthPx = 800,
+	CompactHeightPx = 425,
+	-- The left rail holds Aliens, Ship and Menu (three slots). It shows whole only while its last slot ends above BottomMax of the screen's
+	-- height and the screen is at least MinHeightPx tall; otherwise the rail is the Menu alone and the Menu carries Aliens and Ship.
+	Rail = {
+		Slots = 3,
+		BottomMax = 0.7, -- the standard three-row column ends at 0.67 on a 16:9 desktop (seen in Studio, Round 14); a phone ends lower and keeps the Menu alone
+		MinHeightPx = 300,
+	},
+	-- The top-right stack under the radar column (UI/RadarColumn starts at RadarTop): the chips shrink together to fit above it.
+	Chips = {
+		RadarTop = 0.228,
+		Gap = 0.008,
+		PlaceHeight = 0.062, -- the place card kept short (the standard HUD uses data/Hud Chips.PlaceHeight)
+		CompactScale = 0.85, -- the place card's height share on a compact safe area
+		MinScale = 0.6, -- the stack never shrinks below this share of its heights
+	},
+	-- The objective card's segments (the ship bar's milestone marks, one per module).
+	Segments = {
+		TickWidth = 0.012, -- of the bar's width: a bolder divider than the standard 0.004
+		TickTransparency = 0.1,
+	},
+	-- Menu drop-down order with the Field rail: what left the HUD comes first after the usual rows.
+	RowOrder = { "Shop", "StarterPack", "Quests", "Gifts", "Mail", "Aliens", "Codex", "Ship", "Ride", "Wardrobe", "Friends", "Ranks", "Playtime", "Settings" },
+	-- A hidden button's slot hands its bounds to the label gate only while it shows; the touch controls' bounds are read from TouchGui.
+	TouchJumpGapPx = 12,
+}

@@ -16,6 +16,7 @@
 
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -33,6 +34,11 @@ local SpectacleMath = require(Shared:WaitForChild("SpectacleMath"))
 local Comfort = require(Shared:WaitForChild("data"):WaitForChild("Settings")).Comfort
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Builder = require(script.Parent.Builder)
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local CatchCue = require(Shared:WaitForChild("CatchCue"))
+
+local FIELD = Flags.FieldHud -- Round 14 Field UI: the readable bar (hatching, outlines, one instruction line, hit and miss cues)
+local Look = CatchVariants.FieldBar
 
 local CaptureBar = {}
 
@@ -79,6 +85,13 @@ local lureLabel: TextLabel? = nil
 local countdownChip: Frame? = nil
 local countdownLabel: TextLabel? = nil
 local dots: { Frame } = {}
+local hatches: { [Frame]: { Frame } } = {} -- Field UI: a Good piece's hatch lines
+local trackStroke: UIStroke? = nil
+local instruction: TextLabel? = nil -- Field UI: the one line above the bar
+local cueFrame: Frame? = nil
+local cueWord: TextLabel? = nil
+local cueBars: { Frame } = {} -- the shape beside the word: an X or a tick
+local cueToken = 0
 
 local active = false
 local awaiting = false -- a tap is in flight; ignore more until the server answers
@@ -104,6 +117,88 @@ local alienTier = "Common"
 local press: () -> () -- defined below; build() wires the backdrop to them
 local release: () -> ()
 local placeZones: (number) -> ()
+local inputKind: () -> string
+
+-- Field UI (Flags.FieldHud): hatching on the Good zone, dark outlines, the instruction line and the cue by the marker. Added to
+-- the finished bar; nothing here moves a zone or reads a score.
+local function buildField(root: ScreenGui, trough: Frame)
+	local ink = Theme.Colors.Outline
+	trackStroke = Builder.stroke(trough, Builder.strokeThickness(Look.TrackStrokePx), ink, Enum.ApplyStrokeMode.Border)
+	for _, frame in ipairs(goodZone) do
+		frame.ClipsDescendants = true
+		Builder.stroke(frame, Builder.strokeThickness(Look.ZoneStrokePx), ink, Enum.ApplyStrokeMode.Border)
+		local lines: { Frame } = {}
+		for index = 1, Look.MaxStripes do
+			local line = Builder.frame({
+				parent = frame,
+				name = "Hatch",
+				color = ink,
+				transparency = Look.StripeTransparency,
+				anchor = Vector2.new(0.5, 0.5),
+				zIndex = frame.ZIndex + 1,
+			})
+			line.Rotation = Look.StripeAngle
+			line.Visible = false
+			lines[index] = line
+		end
+		hatches[frame] = lines
+	end
+	for _, frame in ipairs(perfectZone) do
+		Builder.stroke(frame, Builder.strokeThickness(Look.ZoneStrokePx), ink, Enum.ApplyStrokeMode.Border)
+	end
+	instruction = Builder.label({
+		parent = root,
+		name = "Instruction",
+		text = "",
+		textSize = Theme.TextSize.Body,
+		position = UDim2.fromScale(0.5, Look.InstructionY),
+		size = UDim2.fromScale(0.8, 0.04),
+		anchor = Vector2.new(0.5, 0.5),
+		zIndex = 3,
+	})
+	-- The cue: a dark pill by the marker with a shape (X or tick) and a word, shown after the server's verdict.
+	local cue = Builder.frame({
+		parent = trough,
+		name = "Cue",
+		color = ink,
+		transparency = 0.15,
+		position = UDim2.fromScale(0.5, Look.CueY),
+		size = UDim2.fromScale(0.22, 0.9),
+		anchor = Vector2.new(0.5, 0.5),
+		zIndex = trough.ZIndex + 20,
+	})
+	cue.Visible = false
+	cueFrame = cue
+	local icon = Builder.frame({
+		parent = cue,
+		name = "Shape",
+		position = UDim2.fromScale(0.04, 0.5),
+		size = UDim2.fromScale(0.7, 0.7),
+		anchor = Vector2.new(0, 0.5),
+		aspect = 1,
+		zIndex = cue.ZIndex + 1,
+	})
+	cueBars = {}
+	for index = 1, 2 do
+		cueBars[index] = Builder.frame({
+			parent = icon,
+			name = "Bar" .. index,
+			color = Theme.Colors.White,
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = cue.ZIndex + 2,
+		})
+	end
+	cueWord = Builder.label({
+		parent = cue,
+		name = "Word",
+		text = "",
+		textSize = Theme.TextSize.Label,
+		position = UDim2.fromScale(0.97, 0.5),
+		size = UDim2.fromScale(0.62, 0.9),
+		anchor = Vector2.new(1, 0.5),
+		zIndex = cue.ZIndex + 1,
+	})
+end
 
 local function build()
 	if gui then
@@ -143,7 +238,7 @@ local function build()
 		name = "Species",
 		text = "",
 		textSize = Theme.TextSize.Title,
-		position = UDim2.fromScale(0.5, 0.64),
+		position = UDim2.fromScale(0.5, if FIELD then Look.NameY else 0.64),
 		size = UDim2.fromScale(0.6, 0.08),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = 2,
@@ -153,7 +248,7 @@ local function build()
 		name = "Tier",
 		text = "",
 		textSize = Theme.TextSize.Label,
-		position = UDim2.fromScale(0.5, 0.705),
+		position = UDim2.fromScale(0.5, if FIELD then Look.TierY else 0.705),
 		size = UDim2.fromScale(0.4, 0.05),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = 2,
@@ -344,6 +439,9 @@ local function build()
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = 2,
 	})
+	if FIELD then
+		buildField(root, trough)
+	end
 end
 
 -- Puts `frames` (a band's two bars) over `left` to `left + width` of the bar, cut to the trough's face.
@@ -355,6 +453,17 @@ local function placeBand(frames: { Frame }, grid: BlockMath.Grid, left: number, 
 			frame.Position = UDim2.fromScale(rect.x, rect.y)
 			frame.Size = UDim2.fromScale(rect.w, rect.h)
 			frame.Visible = rect.w > 0
+			local lines = hatches[frame]
+			if lines then
+				local count = CatchCue.StripeCount(rect.w, Look.StripeStep, #lines)
+				for k, line in ipairs(lines) do
+					line.Visible = k <= count
+					if k <= count then
+						line.Position = UDim2.fromScale((k - 0.5) * Look.StripeStep / rect.w, 0.5)
+						line.Size = UDim2.fromScale(Look.StripeThickness / rect.w, 3)
+					end
+				end
+			end
 		end
 	end
 end
@@ -409,6 +518,17 @@ local function centerAt(now: number): number
 	return Capture.driftCenter(now - startClock, baseCenter, row.driftAmplitude, row.driftPeriodSeconds, driftPhase, row.driftClampMin, row.driftClampMax)
 end
 
+-- The player's current input family for the instruction line.
+function inputKind(): string
+	local last = UserInputService:GetLastInputType()
+	if last == Enum.UserInputType.Gamepad1 or last == Enum.UserInputType.Gamepad2 then
+		return "Gamepad"
+	elseif last == Enum.UserInputType.Keyboard then
+		return "Keyboard"
+	end
+	return "Touch"
+end
+
 -- The hint under the bar: the row's own, or the hold hint while the reel's hold is down.
 local function setHolding(on: boolean)
 	holding = on
@@ -416,6 +536,16 @@ local function setHolding(on: boolean)
 	if label then
 		local holdKey = row.holdHintKey
 		label.Text = Builder.text(if on and holdKey ~= nil then holdKey else row.hintKey)
+	end
+	local line = instruction
+	if line then
+		local key = row.hintKey
+		if on and row.holdHintKey ~= nil then
+			key = row.holdHintKey
+		elseif key == "CATCH_TAP_HINT" then
+			key = CatchCue.InstructionKey(inputKind())
+		end
+		line.Text = Builder.text(key)
 	end
 end
 
@@ -481,6 +611,73 @@ local function flashAlien(hit: Types.HitOutcome?)
 		for _, frame in ipairs(perfectZone) do
 			TweenService:Create(frame, info, { BackgroundColor3 = bright }):Play()
 		end
+	end
+end
+
+-- Field UI: the word and shape by the marker for the server's verdict, and the red track outline on a miss.
+local function showCue(hit: string?, pos: number?)
+	local frame, word = cueFrame, cueWord
+	if not frame or not word then
+		return
+	end
+	local kind = CatchCue.CueFor(hit)
+	local color = if kind == "miss" then Theme.Colors.Close elseif kind == "perfect" then Theme.Colors.Featured else Theme.Colors.Confirm
+	word.Text = if kind == "miss" then Strings.CATCH_FIELD_MISS elseif kind == "perfect" then Strings.CATCH_FIELD_PERFECT else Strings.CATCH_FIELD_GOOD
+	word.TextColor3 = color
+	local a, b = cueBars[1], cueBars[2]
+	if a and b then
+		a.BackgroundColor3 = color
+		b.BackgroundColor3 = color
+		if kind == "miss" then
+			a.Position = UDim2.fromScale(0.5, 0.5)
+			a.Size = UDim2.fromScale(0.2, 0.95)
+			a.Rotation = 45
+			b.Position = UDim2.fromScale(0.5, 0.5)
+			b.Size = UDim2.fromScale(0.2, 0.95)
+			b.Rotation = -45
+		else
+			a.Position = UDim2.fromScale(0.3, 0.64)
+			a.Size = UDim2.fromScale(0.2, 0.42)
+			a.Rotation = -45
+			b.Position = UDim2.fromScale(0.62, 0.46)
+			b.Size = UDim2.fromScale(0.2, 0.9)
+			b.Rotation = 45
+		end
+	end
+	local plate = bar
+	local grid = if plate then Builder.blockGrid(plate) else nil
+	local along = if grid and pos ~= nil and pos >= 0 then BlockMath.Along(grid, pos) else tickerPos
+	frame.Position = UDim2.fromScale(math.clamp(along, 0.12, 0.88), Look.CueY)
+	frame.Visible = true
+	-- The cue and the instruction share the strip above the bar (seen in Studio: "Miss" drew under "Tap before it bolts!"), so the
+	-- instruction steps aside for the cue's short life.
+	local line = instruction
+	if line then
+		line.TextTransparency = 1
+		local lineStroke = line:FindFirstChildWhichIsA("UIStroke")
+		if lineStroke then
+			lineStroke.Transparency = 1
+		end
+	end
+	cueToken += 1
+	local token = cueToken
+	task.delay(Look.CueSeconds, function()
+		if cueToken == token and frame then
+			frame.Visible = false
+			if line then
+				line.TextTransparency = 0
+				local lineStroke = line:FindFirstChildWhichIsA("UIStroke")
+				if lineStroke then
+					lineStroke.Transparency = 0
+				end
+			end
+		end
+	end)
+	-- A miss turns the track outline red and back; reduced motion or flashes off keep the word and shape only.
+	local stroke = trackStroke
+	if kind == "miss" and stroke and Prefs.Flashes() and not Prefs.ReducedMotion() then
+		stroke.Color = Theme.Colors.Close
+		TweenService:Create(stroke, TweenInfo.new(Look.MissFlashSeconds, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { Color = Theme.Colors.Outline }):Play()
 	end
 end
 
@@ -641,6 +838,17 @@ function CaptureBar.Begin(info: BeginInfo)
 		hint.Visible = true
 	end
 	setHolding(false)
+	if FIELD then
+		if hint then
+			hint.Visible = false -- the one instruction line above the bar replaces the bottom line
+		end
+		if cueFrame then
+			cueFrame.Visible = false
+		end
+		for _, frame in ipairs(tickerFill) do
+			frame.BackgroundColor3 = Theme.Colors.White -- light fill on every world and variant
+		end
+	end
 	shownSeconds = -1
 	local timer, timerLabel = countdownChip, countdownLabel
 	if timer and timerLabel then
@@ -699,21 +907,33 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 		local limit = deadline
 		local bolted = limit ~= nil and workspace:GetServerTimeNow() >= limit
 		showFeedback(if bolted then Strings.CATCH_BOLTED else Strings.CATCH_ESCAPED, Theme.Colors.Close)
+		if FIELD then
+			showCue("Miss", result.pos)
+		end
 		Builder.playSound(Sounds.Fled)
 		return
 	end
 	if hit == "Perfect" or hit == "Good" then
 		flashAlien(hit)
 	end
+	if FIELD then
+		showCue(hit, result.pos)
+	end
+	-- Field UI (Round 14, seen in Studio): the cue by the marker already says Perfect, Good or Miss, so the big centre word is
+	-- kept only for what the cue does not say (a wiggle, a near miss, a flight). One verdict, said once.
 	if hit == "Perfect" then
-		showFeedback(Strings.CATCH_PERFECT, Theme.Colors.Featured)
+		if not FIELD then
+			showFeedback(Strings.CATCH_PERFECT, Theme.Colors.Featured)
+		end
 		Builder.playSound(Sounds.Perfect)
 	elseif hit == "Good" then
 		if result.outcome == "Wiggle" then
 			showFeedback(Strings.CATCH_WIGGLE, Theme.Colors.Select)
 			Builder.playSound(Sounds.Wiggle)
 		else
-			showFeedback(Strings.CATCH_GOOD, Theme.Colors.Confirm)
+			if not FIELD then
+				showFeedback(Strings.CATCH_GOOD, Theme.Colors.Confirm)
+			end
 			Builder.playSound(Sounds.CatchHit)
 		end
 	else
@@ -722,7 +942,9 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 		if pos ~= nil and pos >= 0 then
 			near = Capture.isNearMiss(pos, heldCenter or zoneCenter, goodWidth, Config.CaptureNearMissWidth)
 		end
-		showFeedback(if near then Strings.CATCH_NEAR_MISS else Strings.CATCH_MISS, Theme.Colors.Close)
+		if near or not FIELD then
+			showFeedback(if near then Strings.CATCH_NEAR_MISS else Strings.CATCH_MISS, Theme.Colors.Close)
+		end
 		Builder.playSound(Sounds.Miss)
 		if near then
 			flashZone()

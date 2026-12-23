@@ -14,6 +14,8 @@ local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local Theme = require(Shared:WaitForChild("Theme"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 
+local CandidateGlow = require(script.Parent:WaitForChild("CandidateGlow"))
+
 local Models = {}
 
 -- Attributes on each part that remember the look SetShadow paints over, so un-shadowing restores it exactly.
@@ -116,6 +118,7 @@ function Models.Clone(def: Types.SpeciesDef, scale: number): Model?
 	local bottom = Vector3.new((minV.X + maxV.X) / 2, minV.Y, (minV.Z + maxV.Z) / 2)
 	local facing = if Config.ModelFacesPlusZ then CFrame.Angles(0, math.pi, 0) else CFrame.identity
 	clone.WorldPivot = CFrame.new(bottom) * facing
+	CandidateGlow.Attach(clone) -- T-R14-ANIM-GLOW: Studio-only accent on a development candidate model; a no-op for every other model
 	return clone
 end
 

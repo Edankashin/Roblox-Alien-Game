@@ -22,7 +22,9 @@ local CityAliveMath = require(Shared:WaitForChild("CityAliveMath"))
 local Data = require(Shared:WaitForChild("data"):WaitForChild("CityAlive"))
 local LightingData = require(Shared:WaitForChild("data"):WaitForChild("Lighting"))
 local Modules = require(Shared:WaitForChild("data"):WaitForChild("Modules"))
+local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local State = require(script.Parent.Parent:WaitForChild("State"))
+local Toast = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Toast"))
 
 local CityBlackout = {}
 
@@ -52,6 +54,11 @@ local pendingIndex = 1
 local sweepStart = 0
 local sweepConnection: RBXScriptConnection? = nil
 local ambient: ColorCorrectionEffect? = nil
+local lastDone: { [string]: boolean }? = nil -- the modules finished at the last progress read (nil until the first read: no cue for the initial state)
+local moduleIds: { string } = {}
+for _, module in ipairs(Modules.Worlds[Data.WorldId] or {}) do
+	table.insert(moduleIds, module.id)
+end
 local dimTint = Theme.Hex(Look.DimTint)
 
 local function positionOf(instance: Instance): Vector3?
@@ -121,6 +128,7 @@ local function register(instance: Instance)
 	entry.rank = CityAliveMath.Rank(position.X, position.Y, position.Z, Look.DistanceWeight, Look.MaxDistance)
 	entry.delay = CityAliveMath.Distance01(position.X, position.Z, Look.MaxDistance)
 	entry.emergency = CityAliveMath.IsEmergency(position.X, position.Y, position.Z, Look.Emergency)
+		or CityAliveMath.NearRoute(position.X, position.Z, Look.Route.Lines, Look.Route.Width) -- T-R14-NEON: the walking route stays bright
 	byInstance[instance] = entry
 	table.insert(entries, entry)
 	if ready and share < 1 then
@@ -213,7 +221,7 @@ local function startSweep(list: { Entry }, seconds: number)
 end
 
 -- Apply a restored share: instantly the first time, with a wave when it rises afterwards.
-local function applyShare(newShare: number)
+local function applyShare(newShare: number, instant: boolean?)
 	if ready and newShare == share then
 		return
 	end
@@ -242,6 +250,14 @@ local function applyShare(newShare: number)
 		end
 	end
 	local seconds = if newShare >= 1 then Look.GridSweepSeconds else Look.ModuleSweepSeconds
+	if instant == true then -- the Studio step switch: matched frames, no wave
+		stopSweep()
+		for _, entry in ipairs(rising) do
+			draw(entry, true)
+		end
+		setAmbient(1 - newShare, 0.1)
+		return
+	end
 	if #rising > 0 then
 		startSweep(rising, seconds)
 	end
@@ -253,14 +269,31 @@ end
 
 -- Progress --------------------------------------------------------------------------------------------
 
-local function readShare(): number
+local function forcedStep(): number?
+	if not RunService:IsStudio() then
+		return nil
+	end
+	local value = Workspace:GetAttribute(Data.DevStepAttribute)
+	if type(value) == "number" and value >= 0 and value == math.floor(value) then
+		return math.min(value, #moduleIds)
+	end
+	return nil
+end
+
+-- The finished modules and the restored share they give.
+local function readProgress(): ({ [string]: boolean }, number, boolean)
+	local forced = forcedStep()
+	if forced ~= nil then
+		local done = CityAliveMath.DoneForStep(moduleIds, forced)
+		return done, CityAliveMath.RestoredShare(done, Look.Shares, Data.Score.GridModule, false), true
+	end
 	local done: { [string]: boolean } = {}
 	local profile = State.Has() and State.Get() or nil
 	if profile then
-		for _, module in ipairs(Modules.Worlds[Data.WorldId] or {}) do
-			local row = profile.modules[WORLD_KEY] and profile.modules[WORLD_KEY][module.id]
+		for _, id in ipairs(moduleIds) do
+			local row = profile.modules[WORLD_KEY] and profile.modules[WORLD_KEY][id]
 			if row and row.completedAt ~= nil then
-				done[module.id] = true
+				done[id] = true
 			end
 		end
 	end
@@ -270,11 +303,29 @@ local function readShare(): number
 			launched = true
 		end
 	end
-	return CityAliveMath.RestoredShare(done, Look.Shares, Data.Score.GridModule, launched)
+	return done, CityAliveMath.RestoredShare(done, Look.Shares, Data.Score.GridModule, launched), false
+end
+
+-- One toast per module that just finished (never for the first read, so a rejoin or arrival stays quiet).
+local function cue(done: { [string]: boolean }, forced: boolean)
+	local before = lastDone
+	lastDone = if forced then nil else done
+	if before == nil or forced then
+		return
+	end
+	for _, id in ipairs(CityAliveMath.NewlyDone(moduleIds, before, done)) do
+		local key = Look.Cues.Keys[id]
+		local text = if key then Strings[key] else nil
+		if text then
+			Toast.Show(text, Theme.Hex(Look.Cues.Color), nil, Look.Cues.Seconds, "CityRestore" .. id)
+		end
+	end
 end
 
 local function refresh()
-	applyShare(readShare())
+	local done, newShare, forced = readProgress()
+	cue(done, forced)
+	applyShare(newShare, forced and ready)
 end
 
 -- Start -----------------------------------------------------------------------------------------------
@@ -326,6 +377,9 @@ function CityBlackout.Start()
 		end
 		State.OnChanged("modules", refresh)
 		State.OnChanged("outposts", refresh)
+		if RunService:IsStudio() then
+			Workspace:GetAttributeChangedSignal(Data.DevStepAttribute):Connect(refresh)
+		end
 		refresh()
 	end)
 end

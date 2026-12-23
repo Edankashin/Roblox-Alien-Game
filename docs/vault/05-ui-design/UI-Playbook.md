@@ -764,3 +764,13 @@ A panel that opens over an open screen (the detail view over the Index or the ga
 - **Shorten the words before shrinking the box.** "10m 0s" reads "10m" (whole minutes drop the seconds), and the intro chip says "Welcome!", which fits the 72 px chip; "Welcome offer" never could at the floor.
 - **An aspect-fitted square needs a box wider than the square.** A swatch sized `(0, h)` with a UIAspectRatioConstraint in the default FitWithinMaxSize mode fits a square into a zero-width box: 0 by 0, invisible. Give it room (`(0.5, h)` on a wide card) and let the constraint fit.
 - **A Menu row that unlocks during play must hear the unlock.** The Wardrobe row followed only the join and its own buys, so finishing the ship showed nothing until a rejoin; services whose state follows the ship listen on `ShipCelebration.OnShipProgress`.
+
+## Field HUD pass, 2026-12-23 (Round 14, Studio playthrough, `Flags.FieldHud`) [[Roblox-Engine]]
+
+- **One notice, under the objective card.** The strip hangs below the lowest visible objective plate, never at a fixed height; it is solid, not see-through, and 0.36 of the width.
+- **A cue replaces the instruction, it does not share the line.** "Perfect!" or "Missed" hides the catch instruction for the cue's time.
+- **A celebration waits for an open panel.** The ship-complete headline holds until the Ship panel closes.
+- **A world label taller than 16% of the screen is hidden** (a sign beside the camera), unless it is the catch target.
+- **An armed destructive action states its amount on a fixed line**, not inside a scrolling list (the cancel refund).
+- **Counts and rewards in a chip may shrink below the text floor; they never lose digits.**
+- **Measure every rectangle in one pixel space** (AbsolutePosition and WorldToScreenPoint) before testing overlap.

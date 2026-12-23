@@ -43,3 +43,8 @@ What the engine taught us, written so it is only learned once. Several of these 
 
 A local `.rbxl` has PlaceId 0 and DataStore calls fail ("You must publish this place"). In Edit, `game:SetUniverseId(<universe>)` then `game:SetPlaceId(<place>)` (command bar or the Studio MCP) makes Play in that file use the published universe's real DataStore, with the file's own code. It is not saved with the file. Stop Play then Start Play is a true leave and rejoin (wait about 6 s between them: Start is ignored while the old server is still closing). Set both back to 0 afterwards. The universe id comes from `https://apis.roblox.com/universes/v1/places/<placeId>/universe`.
 - [[Studio-By-Script]]: checking server behaviour in Studio by script when the screen is locked (dev commands, remote calls, what hangs).
+
+## Screen spaces and weak tables (Round 14, 2026-12-23)
+
+- `GuiObject.AbsolutePosition` is measured from under the top bar (the GUI inset), also in a ScreenGui with `IgnoreGuiInset = true`. `Camera:WorldToScreenPoint` answers in that same space; `WorldToViewportPoint` and a Scale position in an inset-ignoring ScreenGui are of the whole screen (add `GuiService:GetGuiInset().Y`). Mixing them put rectangles 58 px apart.
+- Do not key a weak table (`__mode = "k"`) by Instances and expect entries to live as long as the Instance: they were collected while the Instance was in the world. Use a strong table and clear the entry on removal.

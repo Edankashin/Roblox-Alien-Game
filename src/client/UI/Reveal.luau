@@ -55,6 +55,7 @@ local RevealMath = require(Shared:WaitForChild("RevealMath"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
 local Builder = require(script.Parent.Builder)
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Toast = require(script.Parent.Toast)
 local SpeciesThumb = require(script.Parent.SpeciesThumb)
 local Prefs = require(script.Parent.Parent.Prefs)
@@ -214,6 +215,7 @@ local oddsLabel: TextLabel? = nil
 local firstCatch = false -- the card on screen is the player's first alien ever (isFirstCatchEver): its line and a confetti burst
 local buttonsHolder: Frame? = nil
 local placeButton: Frame? = nil
+local ownedLabel: TextLabel? = nil -- Field UI: "You have N"
 local footerLabel: TextLabel? = nil
 
 -- The sequence's state.
@@ -1165,6 +1167,20 @@ local function build()
 	})
 	footer.Visible = false
 	footerLabel = footer
+	if Flags.FieldHud then
+		local owned = Builder.label({
+			parent = root,
+			name = "Owned",
+			text = "",
+			textSize = Theme.TextSize.Label,
+			position = UDim2.fromScale(0.5, RevealData.FieldOwnedY),
+			size = UDim2.fromScale(0.4, 0.05),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = Z_LINES,
+		})
+		owned.Visible = false
+		ownedLabel = owned
+	end
 	buildStage(root)
 	buildButtons(root)
 end
@@ -1561,6 +1577,9 @@ local function resetStage()
 	if buttonsHolder then
 		buttonsHolder.Visible = false
 		buttonsHolder.Position = UDim2.fromScale(0, 0)
+	end
+	if ownedLabel then
+		ownedLabel.Visible = false
 	end
 	if footerLabel then
 		footerLabel.Visible = false
@@ -1981,6 +2000,8 @@ local function showButtons(animate: boolean)
 		placeButton.Visible = placeHandler ~= nil and not chipStorage
 	end
 	holder.Visible = true
+	-- Round 14, seen in Studio: the card already has one green primary (Place it, the action that moves the ship forward) and one
+	-- blue secondary (Keep going). A trial that swapped them did not take effect and argued with the tutorial, so the emphasis stays.
 	if animate and not reducedNow then
 		holder.Position = UDim2.fromScale(0, RevealData.ButtonSlideDistance)
 		play(holder, RevealData.ButtonSlideSeconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Position = UDim2.fromScale(0, 0) })
@@ -1997,6 +2018,12 @@ local function finishCard()
 	end
 	if footerLabel then
 		footerLabel.Visible = true
+	end
+	if ownedLabel and ownedLabel.Text ~= "" then
+		ownedLabel.Visible = true
+		if not reducedNow then
+			Builder.pop(ownedLabel, 1.2)
+		end
 	end
 end
 
@@ -2781,6 +2808,20 @@ function Reveal.Show(info: RevealInfo, onClosed: (() -> ())?)
 	end
 	if perfectLabel and chipPerfect then
 		perfectLabel.Text = Strings.CATCH_PERFECT_BONUS:format(Config.PerfectScrapMultiplier)
+	end
+	if ownedLabel then
+		-- Owned count of the caught species (the profile mirror already holds this catch); shown when the card settles.
+		ownedLabel.Visible = false
+		local count = 0
+		if def and State.Has() then
+			for _, record in pairs(State.Get().aliens) do
+				if record.species == def.id then
+					count += 1
+				end
+			end
+		end
+		ownedLabel.Text = if count > 0 then Strings.REVEAL_OWNED:format(count) else ""
+		ownedLabel.TextColor3 = tierColor
 	end
 	scrapGen += 1
 	scrapStarted = false

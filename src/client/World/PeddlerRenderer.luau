@@ -25,6 +25,8 @@ local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local State = require(script.Parent.Parent:WaitForChild("State"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
+local Flags = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("data"):WaitForChild("Flags"))
+local FieldState = if Flags.FieldHud then require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("FieldState")) else nil
 local Toast = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Toast"))
 local Vfx = require(script.Parent:WaitForChild("Vfx"))
 local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
@@ -277,7 +279,12 @@ local function apply(visit: Types.PeddlerVisit?)
 		if not (TutorialData.Script.HoldEventBannersWhileActive and tutorialActive()) then
 			inItsOwnFrame(function()
 				if current == visit then -- still the visit that landed
-					Toast.Banner(Strings.PEDDLER_ARRIVED, Theme.Colors.Featured, Config.AnnounceSeconds, "peddler") -- an event, so it stays up
+					if FieldState ~= nil then
+						-- Field HUD trial: the notice inbox, for as long as the visit still stands (held while a panel or launch is up)
+						FieldState.Notify("peddler", Strings.PEDDLER_ARRIVED, math.max(1, visit.endsAt - State.Now()))
+					else
+						Toast.Banner(Strings.PEDDLER_ARRIVED, Theme.Colors.Featured, Config.AnnounceSeconds, "peddler") -- an event, so it stays up
+					end
 				end
 			end)
 		end

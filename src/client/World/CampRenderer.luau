@@ -60,6 +60,7 @@ local Models = require(script.Parent:WaitForChild("Models"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
 local WardrobeFx = require(script.Parent:WaitForChild("WardrobeFx")) -- the equipped Ship Wardrobe paint and flag (World/WardrobeFx)
 local RigAnimator = require(script.Parent:WaitForChild("RigAnimator"))
+local ShipArtBuilder = require(script.Parent:WaitForChild("ShipArtBuilder")) -- Flags.ShipArt: the Studio preview of the Part-built ships (the live ship is not replaced)
 
 local CampRenderer = {}
 
@@ -768,6 +769,10 @@ function CampRenderer.Start()
 		end
 		floorTop = floor.Position.Y + floor.Size.Y / 2
 		ensureBuilt()
+		local floorY = floorTop
+		if Flags.ShipArt and floorY then
+			ShipArtBuilder.StartPreview(floorY, Camp.ShipOffset)
+		end
 		-- Assembly keeps running between pushes, so poll the clock for modules that finish quietly.
 		while running do
 			task.wait(REFRESH_SECONDS)

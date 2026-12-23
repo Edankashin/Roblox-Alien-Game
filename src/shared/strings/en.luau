@@ -8,6 +8,8 @@ return {
 	TOAST_FRIEND_JOINED = "%s is here! Friend Boost +%d%%",
 	TOAST_FRIEND_LEFT = "Friend Boost +%d%%",
 	HUD_SHIP = "Ship %d%%",
+	HUD_FIELD_SHIP_READY = "Ship ready! Go launch", -- the same card once every module is installed
+	HUD_FIELD_SHIP = "Ship %d%%  %d/%d", -- the Field HUD objective card (data/Flags.FieldHud): percent, modules installed, modules in all
 	ACTION_CATCH = "Catch!",
 	ACTION_BUILD = "Build",
 	ACTION_COLLECT = "Collect",
@@ -35,6 +37,13 @@ return {
 	CATCH_NEAR_MISS = "So close!",
 	CATCH_ROUND = "Round %d/%d",
 	CATCH_TAP_HINT = "Tap to stop!",
+	CATCH_FIELD_TAP = "Tap when the marker is in the stripes", -- Round 14 Field UI: the one line above the bar, by input
+	CATCH_FIELD_KEY = "Press Space when the marker is in the stripes",
+	CATCH_FIELD_PAD = "Press A when the marker is in the stripes",
+	CATCH_FIELD_MISS = "Miss!",
+	CATCH_FIELD_GOOD = "Good!",
+	CATCH_FIELD_PERFECT = "Perfect!",
+	REVEAL_OWNED = "You have %d", -- Round 14 Field UI: the reveal card's owned count of the caught species
 	REVEAL_TAP = "Tap anywhere to continue",
 	REVEAL_SCRAP = "+%s Scrap",
 	UNKNOWN_NAME = "???",
@@ -313,6 +322,20 @@ return {
 	TOAST_CANCEL_DONE = "Order cancelled. Scrap and parts refunded",
 	TOAST_CANCEL_STARTED = "Too late, this one has already started",
 	TOAST_CANCEL_REFUSED = "That order can't be cancelled",
+	SHIP_STATE_INSTALLED = "Installed", -- Round 14, FieldHud row status (FieldPolicy.ModuleState)
+	SHIP_STATE_ASSEMBLING = "Assembling",
+	SHIP_STATE_QUEUED = "Queued",
+	SHIP_STATE_READY = "Ready to start",
+	SHIP_STATE_LOCKED = "Locked",
+	SHIP_STATE_COLLECT = "Collect parts",
+	SHIP_CANCEL_REFUND = "Tap again to cancel. You get back %s", -- the amounts that return, e.g. "300 Scrap and 2 Glowroot"
+	SHIP_CANCEL_REFUND_SHORT = "Confirm: back %s",
+	SHIP_REFUND_SCRAP = "%s Scrap",
+	SHIP_REFUND_PART = "%d %s",
+	SHIP_REFUND_AND = "%s and %s",
+	SHIP_PROGRESS = "Ship %d%%",
+	SHIP_STEP_DONE = "Step %d of %d: done",
+	SHIP_STEP_TODO = "Step %d of %d",
 	SHIP_COMPLETE_SHORT = "Ship complete! Launch it.",
 	SHIP_HOME_SHORT = "Your ship rests at home.",
 	SHIP_COMPLETE = "Ship complete! Walk to the ship and launch.",
@@ -402,6 +425,12 @@ return {
 	TOAST_SHORTCUT_OPENED = "%s powered up!",
 	TOAST_TINKER_LIGHT = "A traffic light is blinking out of rhythm. Take a look!", -- World 3 arrival, until Dot is caught
 	TOAST_DOT_HOP = "Something hopped down from the light!",
+	TOAST_CITY_CIRCUITHULL = "Circuit Hull online: the nearest blocks light up",
+	TOAST_CITY_PLASMATHRUSTERS = "Plasma Thrusters online: more of the skyline glows",
+	TOAST_CITY_HOLOPOD = "Holo Pod online: the neon signs flicker back",
+	TOAST_CITY_LINKARRAY = "Link Array online: the far districts wake up",
+	TOAST_CITY_CITYGRID = "Neon Nexus lit: the whole city is back",
+	TOAST_CITY_NEXUSENGINE = "Nexus Engine online: the city stays lit",
 	CITY_ALIVE_SCROLL = "NEXUS ONLINE", -- the scrolling sign the city-alive prototype wakes (data/CityAlive)
 	TOAST_TINKER_REPAIR = "%s fixed a circuit. The signs are glowing!", -- worker's name
 	TOAST_SHORTCUT_TOO_FAR = "Step closer to the power node.",
@@ -750,6 +779,7 @@ return {
 	RUSH_PART_ONE = "Catch Rush: 1 catch! %s",
 	RUSH_NONE = "Catch Rush over: catch one next time!",
 	ANNOUNCE_RUSH = "%s won the Catch Rush with %d catches!",
+	ANNOUNCE_RUSH_ONE = "%s won the Catch Rush with 1 catch!",
 	ANNOUNCE_NOTICE = "%s", -- a line from the team, shown as typed
 	ADMIN_LUCK_NAME = "the team", -- who gifted a luck window from the developer panel
 	-- Field Notes (quest chain)
@@ -984,6 +1014,7 @@ return {
 	INDEX_SORT_NAME = "By name",
 	INDEX_SORT_RARITY = "By rarity",
 	INDEX_EMPTY_OWNED = "Nothing caught here yet. Go find some aliens!",
+	INDEX_EMPTY_LOCKED = "Reach %s to see its aliens.", -- a world page the player has not reached yet (Codex world button)
 	INDEX_EMPTY_FILTER = "No aliens match these filters.",
 	INDEX_GALLERY = "Gallery", -- the Index's fifth button (Flags.CollectionGallery)
 	DETAIL_HINT = "Tap to inspect", -- over a caught alien's picture on the Index card (Flags.AlienDetail)

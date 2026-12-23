@@ -1,5 +1,15 @@
 # Project state
 
+## Round 14, 2026-12-23 (R-ASK-023)
+
+- Report: docs/production/reviews/2026-12-23_round14_report.md; economy: 2026-12-23_economy_round14.md; media: reviews/r14_media/; ZIP ~/Downloads/Catch-an-Alien-Round-14-Review.zip.
+- Field UI built behind `Flags.FieldHud` (OFF in the tree); ship prototypes behind `Flags.ShipArt` (OFF). Flag-off look confirmed unchanged in Studio. To test: flip both in `src/shared/data/Flags.luau` and build a dev place.
+- Played in Studio from a fresh save to a launch (shortcuts disclosed in the report). 14 faults found; 4 are fixed in code but not re-seen (rush result toast, celebration waiting for the panel, quest count at 568x320, "Ship ready" card).
+- CI: check passes, 1648 headless tests.
+- Not done: gamepad and focus test, launch recap card, animation transform and collision checks, glow at 40 studs (fails, 27 px), real device and server.
+- Dev values to revert before release: CandidateModels.Enabled, ActiveBonus.Enabled, CityAlive.Blackout, Config.OfflineCapSeconds 14400 to 3600, Modules.DevScrapScale[3] 2 to 1.
+- Waiting on the owner: FieldHud default; two-part or articulated rig; active bonus variant; ship direction; QA publish and a phone.
+
 ## Round 12, 2026-12-23 (R-ASK-021)
 
 - Report: docs/production/reviews/2026-12-23_round12_report.md; economy: 2026-12-23_economy_round12.md; ships: 2026-12-23_ship_proposals.md; ZIP ~/Downloads/Catch-an-Alien-Round-12-Review.zip.

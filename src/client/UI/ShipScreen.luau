@@ -31,6 +31,9 @@ local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Modules = require(Shared:WaitForChild("data"):WaitForChild("Modules"))
 local KeyMaterials = require(Shared:WaitForChild("data"):WaitForChild("KeyMaterials"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local ShipProgress = require(Shared:WaitForChild("data"):WaitForChild("ShipProgress"))
+local FieldPolicy = require(Shared:WaitForChild("FieldPolicy"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
@@ -112,6 +115,22 @@ local panel: Frame? = nil
 local header: Builder.PanelHeader? = nil
 local helpLabel: TextLabel? = nil
 local list: ScrollingFrame? = nil
+
+-- Round 14, seen in Studio: the armed Cancel's line ("You get back 800,000 Scrap") sat below the list's window, so the amount was
+-- named but not shown. Scrolls the list just far enough to show that line.
+local function revealInList(gui: GuiObject)
+	local frame = list
+	if not frame then
+		return
+	end
+	task.defer(function()
+		local bottom = gui.AbsolutePosition.Y + gui.AbsoluteSize.Y
+		local limit = frame.AbsolutePosition.Y + frame.AbsoluteWindowSize.Y
+		if bottom > limit then
+			frame.CanvasPosition += Vector2.new(0, bottom - limit)
+		end
+	end)
+end
 local listLayout: UIListLayout? = nil
 local starChartButton: Frame? = nil
 local optimizeButton: Frame? = nil
@@ -127,7 +146,10 @@ local rows: { Row } = {}
 local open = false
 local heartbeat: RBXScriptConnection? = nil
 local accumulator = 0
-local pending = false -- one server request in flight at a time
+-- Controls that have asked the server and are waiting for the answer: key "Remote|moduleId" to the os.clock() time the wait ends
+-- (the answer clears it sooner; data/ShipProgress.RequestTimeoutSeconds). A pressed control ignores further presses and draws grey.
+local pendingUntil: { [string]: number } = {}
+local helpColor: Color3? = nil -- the intro line's own text colour (the progress readout borrows the line while FieldHud is on)
 
 -- Helpers ----------------------------------------------------------------
 
@@ -200,11 +222,26 @@ local function handleRefusal(name: string, moduleId: string?, reason: any)
 end
 
 -- Invokes a RemoteFunction that answers (ok, reason). Runs in its own thread: callers are taps.
+local function pendingKey(name: string, moduleId: string?): string
+	return name .. "|" .. (moduleId or "")
+end
+
+local function isPending(name: string, moduleId: string?): boolean
+	local untilTime = pendingUntil[pendingKey(name, moduleId)]
+	return untilTime ~= nil and os.clock() < untilTime
+end
+
+local refreshRows: () -> () = function() end -- set to refresh below (buildRow comes first)
+
 local function ask(name: string, moduleId: string?)
-	if pending then
+	if isPending(name, moduleId) then
 		return
 	end
-	pending = true
+	local key = pendingKey(name, moduleId)
+	pendingUntil[key] = os.clock() + ShipProgress.RequestTimeoutSeconds
+	if open then
+		refreshRows() -- the pressed state
+	end
 	task.spawn(function()
 		local ok, reason
 		if moduleId then
@@ -212,7 +249,10 @@ local function ask(name: string, moduleId: string?)
 		else
 			ok, reason = Net.func(name):InvokeServer()
 		end
-		pending = false
+		pendingUntil[key] = nil
+		if open then
+			refreshRows()
+		end
 		if ok ~= true then
 			handleRefusal(name, moduleId, reason)
 		elseif name == "ModuleCancel" then
@@ -235,11 +275,42 @@ end
 -- Cancelling a queued order: the id of the module whose Cancel button was tapped once (a second tap inside
 -- CANCEL_ARM_SECONDS confirms). Local only; the server decides.
 local armedCancel: string? = nil
-local refreshRows: () -> () = function() end -- set to refresh below (buildRow comes first)
 local CANCEL_ARM_SECONDS = 4
+-- Which button of a row's card is its Cancel this refresh: "pay" (the slot of the Paid chip), "add" or none. Set by refresh.
+local cancelSlots: { [number]: string } = {}
 
-local function queuedAt(index: number): boolean
-	return State.Has() and ModuleQueue.IsQueued(State.Get(), State.Get().world.current, index)
+-- "300 Scrap and 2 Glowroot": exactly what ModuleCancel gives back for this order (ModuleQueue.RefundPreview).
+local function refundText(refund: ModuleQueue.Refund): string
+	local scrap = if refund.scrap > 0 then Strings.SHIP_REFUND_SCRAP:format(Builder.formatNumber(refund.scrap)) else nil
+	local parts = if refund.keyCount > 0 then Strings.SHIP_REFUND_PART:format(refund.keyCount, materialName(refund.keyMaterial)) else nil
+	if scrap and parts then
+		return Strings.SHIP_REFUND_AND:format(scrap, parts)
+	end
+	return scrap or parts or ""
+end
+
+-- Cancelling an order: the first tap arms it (the row then names the amounts that come back), the second inside the window asks.
+local function tapCancel(index: number)
+	local moduleId = moduleIdAt(index)
+	if not moduleId then
+		return
+	end
+	if armedCancel == moduleId then
+		armedCancel = nil
+		ask("ModuleCancel", moduleId)
+	else
+		armedCancel = moduleId
+		local armedFor = moduleId
+		task.delay(CANCEL_ARM_SECONDS, function()
+			if armedCancel == armedFor then
+				armedCancel = nil
+				if open then
+					refreshRows()
+				end
+			end
+		end)
+		refreshRows()
+	end
 end
 
 -- Rows ---------------------------------------------------------------------
@@ -320,6 +391,10 @@ local function buildRow(parent: GuiObject, index: number): Row
 		hit = true, -- a phone's face is under the 44 px tap floor
 		zIndex = Builder.blockTop(card),
 	}, function()
+		if cancelSlots[index] == "pay" then
+			tapCancel(index)
+			return
+		end
 		local moduleId = moduleIdAt(index)
 		if moduleId then
 			ask("ModulePay", moduleId)
@@ -369,29 +444,12 @@ local function buildRow(parent: GuiObject, index: number): Row
 		hit = true,
 		zIndex = Builder.blockTop(card),
 	}, function()
-		local moduleId = moduleIdAt(index)
-		if not moduleId then
+		if cancelSlots[index] == "add" then
+			tapCancel(index)
 			return
 		end
-		if queuedAt(index) then
-			-- A queued card's button is Cancel: the first tap arms it ("Tap again": a mis-tap costs nothing and it disarms
-			-- by itself), the second inside the window asks the server, which refunds what the order recorded as paid.
-			if armedCancel == moduleId then
-				armedCancel = nil
-				ask("ModuleCancel", moduleId)
-			else
-				armedCancel = moduleId
-				local armedFor = moduleId
-				task.delay(CANCEL_ARM_SECONDS, function()
-					if armedCancel == armedFor then
-						armedCancel = nil
-						if open then
-							refreshRows()
-						end
-					end
-				end)
-				refreshRows()
-			end
+		local moduleId = moduleIdAt(index)
+		if not moduleId then
 			return
 		end
 		ask("ModuleInsertKey", moduleId)
@@ -661,7 +719,9 @@ local function refresh()
 	local firstDef = defs[1]
 	local firstState = if firstDef then Economy.moduleState(profile, worldId, firstDef.id) else nil
 	local firstScrapPaid = firstDef ~= nil and firstState ~= nil and firstState.scrapPaid >= firstDef.scrap
-	local helpShown = activeDef ~= nil and PanelQuiet.ShipIntroShown(activeIndex, firstScrapPaid, Economy.isComplete(firstState))
+	local introShown = activeDef ~= nil and PanelQuiet.ShipIntroShown(activeIndex, firstScrapPaid, Economy.isComplete(firstState))
+	-- With FieldHud the line is always there: the intro first, then the ship's weighted progress.
+	local helpShown = introShown or (Flags.FieldHud and #defs > 0)
 	-- The last row that takes Scrap and parts: the active one, or the one after it while the active one assembles (Shared/ModuleQueue).
 	local lastOpen = ModuleQueue.LastOpenIndex(profile, worldId)
 	layoutPlan(helpShown, #defs, if activeIndex and lastOpen then lastOpen - activeIndex + 1 else 1)
@@ -675,6 +735,7 @@ local function refresh()
 			continue
 		end
 		row.card.Visible = true
+		cancelSlots[index] = nil
 		row.name.Text = Builder.text("MODULE_" .. def.id)
 		local state = Economy.moduleState(profile, worldId, def.id)
 		local speed = speeds[def.job] or Config.AssemblyPlayerSpeed
@@ -690,8 +751,8 @@ local function refresh()
 			layoutRow(row, false, true)
 			setCardStyle(row, Theme.Colors.White, Theme.Colors.Confirm)
 			setFill(row, 1)
-			row.status.Text = Strings.SHIP_DONE
-			row.status.TextColor3 = Theme.Colors.Confirm
+			row.status.Text = if Flags.FieldHud then Strings.SHIP_STATE_INSTALLED else Strings.SHIP_DONE
+			row.status.TextColor3 = if Flags.FieldHud then Theme.Colors.Progress else Theme.Colors.Confirm
 		else
 			-- Active: both gates, the live bar, the time left and the crew speed. A module that can be ordered ahead is the same
 			-- card in blue: its gates take Scrap and parts now, its bar stays empty until the one above is done.
@@ -708,17 +769,38 @@ local function refresh()
 			row.pay.Visible = not scrapDone
 			if not scrapDone then
 				row.payFace.Text = Strings.SHIP_PAY:format(Builder.formatNumber(def.scrap))
-				recolorButton(row.pay, roleColor(payRole))
+				recolorButton(row.pay, if isPending("ModulePay", def.id) then Theme.Rarity.Common else roleColor(payRole))
 			end
 			local material = materialName(def.keyMaterial)
 			row.keyLabel.Text = Strings.SHIP_KEY_COUNT:format(keyPaid, def.keyCount, material)
 			row.addFace.Text = if plan.short then Strings.SHIP_ADD_SHORT else Strings.SHIP_ADD:format(material)
-			recolorButton(row.add, roleColor(addRole))
-			if ahead and ModuleQueue.IsQueued(profile, worldId, index) then
-				row.add.Visible = true
+			recolorButton(row.add, if isPending("ModuleInsertKey", def.id) then Theme.Rarity.Common else roleColor(addRole))
+			-- A part already paid for, assembling or finished offers no material action (Round 14): Add only while parts are missing
+			-- and the clock has not started.
+			local started = state ~= nil and state.started
+			row.add.Visible = partsMissing and not started
+			-- An order ahead (paid in any amount, not started) can be cancelled, whatever it has paid: the Cancel takes the Add
+			-- slot when Add has nothing to do, else the slot of the Paid chip.
+			local ordered = ahead and ModuleQueue.IsOrdered(profile, worldId, index)
+			local cancelSlot: string? = nil
+			if ordered then
+				if not row.add.Visible then
+					cancelSlot = "add"
+				elseif scrapDone then
+					cancelSlot = "pay"
+				end
+			end
+			if cancelSlot then
+				cancelSlots[index] = cancelSlot
 				local armed = armedCancel == def.id
-				row.addFace.Text = if armed then (if plan.short then Strings.SHIP_CANCEL_SURE_SHORT else Strings.SHIP_CANCEL_SURE) else (if plan.short then Strings.SHIP_CANCEL_SHORT else Strings.SHIP_CANCEL)
-				recolorButton(row.add, Theme.Colors.Close)
+				local slot = if cancelSlot == "add" then row.add else row.pay
+				local face = if cancelSlot == "add" then row.addFace else row.payFace
+				slot.Visible = true
+				if cancelSlot == "pay" then
+					row.paid.Visible = false
+				end
+				face.Text = if armed then (if plan.short then Strings.SHIP_CANCEL_SURE_SHORT else Strings.SHIP_CANCEL_SURE) else (if plan.short then Strings.SHIP_CANCEL_SHORT else Strings.SHIP_CANCEL)
+				recolorButton(slot, if isPending("ModuleCancel", def.id) then Theme.Rarity.Common else Theme.Colors.Close)
 			end
 
 			local progress = if state then Economy.progressAt(def, state, speed, now) else 0
@@ -738,14 +820,73 @@ local function refresh()
 				row.status.Text = Strings.SHIP_ASSEMBLING:format(formatTime(Economy.secondsLeft(def, state, speed, now)))
 			end
 			row.crew.Text = Strings.SHIP_CREW_SPEED:format(("%.1f"):format(speed))
+			if Flags.FieldHud then
+				-- Row status from the server-backed state (FieldPolicy.ModuleState); currency and parts stay separate above.
+				local label, _, canCancel = FieldPolicy.ModuleState({
+					done = false,
+					building = state ~= nil and state.started,
+					queued = ahead and ModuleQueue.IsQueued(profile, worldId, index),
+					paid = scrapDone,
+					canCancel = cancelSlot ~= nil,
+					materialsFull = not partsMissing,
+					locked = false,
+				})
+				local text: string
+				if label == "Assembling" then
+					text = row.status.Text -- keeps the live time left
+				elseif label == "Queued" then
+					text = Strings.SHIP_STATE_QUEUED .. (if plan.short then "" else ": " .. Strings.SHIP_QUEUED)
+				elseif label == "Ready" then
+					text = Strings.SHIP_STATE_READY
+				else
+					text = Strings.SHIP_STATE_COLLECT
+				end
+				if canCancel and armedCancel == def.id then
+					local refund = ModuleQueue.RefundPreview(profile, worldId, def.id)
+					if refund then
+						text = (if plan.short then Strings.SHIP_CANCEL_REFUND_SHORT else Strings.SHIP_CANCEL_REFUND):format(refundText(refund))
+						revealInList(row.status)
+					end
+				end
+				row.status.Text = text
+				row.status.TextColor3 = if label == "Assembling" or label == "Queued" then Theme.Colors.Progress else Theme.Colors.Action
+			elseif armedCancel == def.id then
+				local refund = ModuleQueue.RefundPreview(profile, worldId, def.id)
+				if refund then
+					row.status.Text = (if plan.short then Strings.SHIP_CANCEL_REFUND_SHORT else Strings.SHIP_CANCEL_REFUND):format(refundText(refund))
+					revealInList(row.status)
+				end
+			end
 		end
 	end
 
 	local help = helpLabel
 	if help then
 		help.Visible = helpShown
-		if activeDef then
+		if introShown and activeDef then
 			help.Text = (if plan.short then Strings.SHIP_HELP_SHORT else Strings.SHIP_HELP):format(Builder.text("JOB_" .. activeDef.job))
+			help.TextColor3 = helpColor or help.TextColor3
+		elseif helpShown then
+			local done = 0
+			for _, def in ipairs(defs) do
+				if Economy.isComplete(Economy.moduleState(profile, worldId, def.id)) then
+					done += 1
+				end
+			end
+			local fraction = FieldPolicy.ShipFraction(done, #defs, (ShipProgress.Weights :: { [number]: { number } })[worldId])
+			help.Text = Strings.SHIP_PROGRESS:format(math.floor(fraction * 100 + 0.5)) .. "  " .. Strings.SHIP_STEP_TODO:format(math.min(done + 1, #defs), #defs)
+			help.TextColor3 = Theme.Colors.Progress
+		end
+		-- Round 14, second Studio pass: the armed Cancel's amount on the row's own line still fell under the list's window on a short
+		-- list, so the fixed line above the list says it too ("Tap again to cancel. You get back 2,000 Scrap") while the button is armed.
+		local armedId = armedCancel
+		if armedId then
+			local refund = ModuleQueue.RefundPreview(profile, worldId, armedId)
+			if refund then
+				help.Visible = true
+				help.Text = (if plan.short then Strings.SHIP_CANCEL_REFUND_SHORT else Strings.SHIP_CANCEL_REFUND):format(refundText(refund))
+				help.TextColor3 = Theme.Colors.Action
+			end
 		end
 	end
 	scrollToActive(activeIndex)
@@ -837,6 +978,7 @@ local function build()
 		zIndex = Builder.blockTop(body),
 	})
 	if helpLabel then
+		helpColor = helpLabel.TextColor3
 		helpLabel.TextTruncate = Enum.TextTruncate.AtEnd -- never a sentence that just stops
 	end
 
