@@ -519,6 +519,9 @@ local function refreshShip()
 		Hud.SetShipWorld(profile.world.current) -- the Field objective card reads the Ship panel's module weights
 	end
 	Hud.SetShip(Economy.shipPercent(profile, profile.world.current, State.Now()))
+	if FieldState ~= nil then
+		TutorialHint.RefreshShipNeed() -- Field HUD: the card names what the next module still needs
+	end
 end
 
 -- Biome chip ----------------------------------------------------------------
@@ -2360,6 +2363,26 @@ local function start(profile: Types.Profile)
 		end
 		return Enum.ContextActionResult.Pass
 	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+
+	-- Round 15 (Flags.FieldHud), found by playing with controller buttons: A caught an alien but nothing pressed the green
+	-- action button when it said Collect, Build or Launch, and nothing closed a panel. E / gamepad X press the action button
+	-- (whatever it says); gamepad B closes the open panel. Both pass the input on when they have nothing to do.
+	if Flags.FieldHud then
+		ContextActionService:BindAction("FieldAction", function(_name: string, state: Enum.UserInputState, _input: InputObject)
+			if state == Enum.UserInputState.Begin and not modalOpen() and currentAction ~= nil then
+				performAction()
+				return Enum.ContextActionResult.Sink
+			end
+			return Enum.ContextActionResult.Pass
+		end, false, Enum.KeyCode.E, Enum.KeyCode.ButtonX)
+		ContextActionService:BindAction("FieldBack", function(_name: string, state: Enum.UserInputState, _input: InputObject)
+			if state == Enum.UserInputState.Begin and Screens.IsAnyOpen() then
+				Screens.CloseAll()
+				return Enum.ContextActionResult.Sink
+			end
+			return Enum.ContextActionResult.Pass
+		end, false, Enum.KeyCode.ButtonB)
+	end
 
 	-- While the Build tray is open a tap in the world goes to the plot instead of the capture flow. A click is the
 	-- press itself; a touch counts as a tap only when the engine says so (TouchTapInWorld fires on a lift without a

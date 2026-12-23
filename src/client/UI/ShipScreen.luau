@@ -840,6 +840,15 @@ local function refresh()
 					text = Strings.SHIP_STATE_READY
 				else
 					text = Strings.SHIP_STATE_COLLECT
+					local missingNow = def.keyCount - keyPaid
+					local held = ModuleQueue.HeldHint(owned, missingNow, scrapDone)
+					if held == "all_paid" then
+						text = Strings.SHIP_STATE_HELD_ALL:format(missingNow)
+					elseif held == "all_unpaid" then
+						text = Strings.SHIP_STATE_HELD_PAY:format(missingNow)
+					elseif held == "some" then
+						text = Strings.SHIP_STATE_HELD_SOME:format(owned, missingNow)
+					end
 				end
 				if canCancel and armedCancel == def.id then
 					local refund = ModuleQueue.RefundPreview(profile, worldId, def.id)

@@ -6,6 +6,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO"
 ./tools/analyze.sh
 python3 -I tools/lint_data.py
+python3 -I tools/lint_locals.py
 ./tools/test.sh
 ./tools/lint.sh
 echo "check: all of CI's steps pass"

@@ -66,6 +66,22 @@ local MusicDirector = require(script.Parent.Parent:WaitForChild("World"):WaitFor
 local SpeciesFx = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SpeciesFx"))
 
 local Reveal = {}
+(Reveal :: any)._keys = { -- Round 15: key and controller bindings for the card (filled in below)
+	bound = false,
+	bind = function() end,
+	footer = function(): string
+		return ""
+	end,
+	unbind = function()
+		local keys = (Reveal :: any)._keys
+		if keys.bound then
+			keys.bound = false
+			local cas = game:GetService("ContextActionService")
+			cas:UnbindAction("RevealContinue")
+			cas:UnbindAction("RevealPlace")
+		end
+	end,
+}
 
 export type RevealInfo = {
 	speciesName: string,
@@ -353,6 +369,7 @@ local function close()
 	if not open then
 		return
 	end
+	(Reveal :: any)._keys.unbind()
 	open = false
 	seq += 1
 	showGen += 1
@@ -433,6 +450,47 @@ end
 local onBackdropTap: () -> string -- assigned below: what a tap anywhere does in each phase; answers the cue for it ("" for none)
 local onKeepGoing: () -> ()
 local onPlaceIt: () -> ()
+
+-- Keys and controller buttons for the card (Round 15, behind Flags.FieldHud). Found in play: the card took taps only, so a
+-- controller player who had just caught with A could not leave it, and a keyboard player had to reach for the mouse. The
+-- continue keys do exactly what a tap on the backdrop does; the place keys press Place it once the card has settled.
+-- All of it hangs off the module table: this file is at Luau's limit of 200 locals in one scope (one more local stopped the
+-- whole client from loading, which strict analysis does not catch).
+do
+	local keys = (Reveal :: any)._keys
+	keys.bind = function()
+		if not Flags.FieldHud or keys.bound then
+			return
+		end
+		keys.bound = true
+		local cas = game:GetService("ContextActionService")
+		cas:BindActionAtPriority("RevealContinue", function(_, state: Enum.UserInputState)
+			if state == Enum.UserInputState.Begin and open then
+				Builder.playSound(onBackdropTap())
+			end
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.Space, Enum.KeyCode.Return, Enum.KeyCode.ButtonA, Enum.KeyCode.ButtonB)
+		cas:BindActionAtPriority("RevealPlace", function(_, state: Enum.UserInputState)
+			if state == Enum.UserInputState.Begin and open and phase == "Card" and settled then
+				Builder.playSound(Sounds.Click)
+				onPlaceIt()
+			end
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.E, Enum.KeyCode.ButtonX)
+	end
+	keys.footer = function(): string
+		if not Flags.FieldHud then
+			return Strings.REVEAL_TAP
+		end
+		local last = game:GetService("UserInputService"):GetLastInputType()
+		if string.find(last.Name, "Gamepad") then
+			return Strings.REVEAL_PAD
+		elseif last == Enum.UserInputType.Keyboard or string.find(last.Name, "Mouse") then
+			return Strings.REVEAL_KEY
+		end
+		return Strings.REVEAL_TAP
+	end
+end
 
 -- The stage: the egg, its glow, the shards, the word and the prompt, in one full-screen frame that pushes in as a whole.
 local function buildStage(root: ScreenGui)
@@ -2017,6 +2075,7 @@ local function finishCard()
 		stageFrame.Visible = false
 	end
 	if footerLabel then
+		footerLabel.Text = (Reveal :: any)._keys.footer()
 		footerLabel.Visible = true
 	end
 	if ownedLabel and ownedLabel.Text ~= "" then
@@ -2714,6 +2773,7 @@ function Reveal.Show(info: RevealInfo, onClosed: (() -> ())?)
 	-- toast queue's probe reads it, so the drain Hush starts finds the moment already quiet and draws nothing), then
 	-- whatever is on screen goes back in the queue and replays after the close.
 	open = true
+	(Reveal :: any)._keys.bind()
 	hideQuick(true) -- a quick card still up gives way to the full ceremony
 	Toast.Hush()
 	build()

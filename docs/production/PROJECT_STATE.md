@@ -1,5 +1,15 @@
 # Project state
 
+## Round 15, 2026-12-23 (R-ASK-024)
+
+- **The instructions file `~/Downloads/Catch-an-Alien-Round-15.md` was not there** (checked twice). The round ran from the owner's message alone. T-R15-FILE is BLOCKED on it.
+- Report: docs/production/reviews/2026-12-23_round15_report.md; media: reviews/r15_media/; ZIP ~/Downloads/Catch-an-Alien-Round-15-Review.zip. Persistent record: docs/vault/02-how-we-work/Round-Playbook.md (read it first next round).
+- Played a fresh save with no commands to the second area. Ten first-time faults found; fixes behind `Flags.FieldHud` (still OFF in the tree): tap tick and single miss message, ship row wording, toasts held under panels, named claim card, next ship need with a pointer, Boost chip name, controller and keyboard buttons (reveal, action, close).
+- New guard: tools/lint_locals.py (Reveal.luau is at Luau's local limit; one more top-level local stops the client loading). In check.sh and the CI workflow.
+- CI: check passes, 1662 headless tests.
+- Not done: real controller, held-toast replay check, flag-off look this round, 667x375 and tablet for the new lines, play past module 2 without shortcuts.
+- Next (T-R15-NEXT): first-alien staging, key hint on the action button, Ship panel first-open layout, Boost chip clipped at 568x320.
+
 ## Round 14, 2026-12-23 (R-ASK-023)
 
 - Report: docs/production/reviews/2026-12-23_round14_report.md; economy: 2026-12-23_economy_round14.md; media: reviews/r14_media/; ZIP ~/Downloads/Catch-an-Alien-Round-14-Review.zip.

@@ -6,6 +6,8 @@ return {
 	LabelPassSeconds = 0.1, -- the one loop that tests every world label against the reserved HUD rectangles
 	LabelMaxHeight = 0.16, -- a world label drawn taller than this share of the screen height is hidden (the camera is on top of it)
 	LabelPassMaxFov = 120, -- a camera field of view outside 1..this is ignored (no label is gated)
+	HeldToastMaxAgeSeconds = 20, -- a toast held behind an open panel is dropped when it is older than this once the panel closes
+	HeldToastCap = 3, -- toasts held behind an open panel at most; the newest are kept
 	DisplayOrder = 38, -- under the toasts and banners (40), over the HUD
 	Top = 0.17, -- the strip's top edge at the least, under the objective card
 	Gap = 0.012, -- between the objective plate's bottom and the strip (seen in Studio: a fixed top covered the quest line, which is taller on a phone)

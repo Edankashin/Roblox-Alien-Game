@@ -44,6 +44,10 @@ local Notify = require(Shared:WaitForChild("data"):WaitForChild("Notify"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local NotifyMath = require(Shared:WaitForChild("NotifyMath"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local NotifyHold = require(Shared:WaitForChild("NotifyHold"))
+local FieldNoticeData = require(Shared:WaitForChild("data"):WaitForChild("FieldNotice"))
+local FieldState = if Flags.FieldHud then require(script.Parent:WaitForChild("FieldState")) else nil
 local HudStages = require(Shared:WaitForChild("HudStages"))
 local Builder = require(script.Parent.Builder)
 
@@ -107,6 +111,7 @@ local lastCueAt = -math.huge -- os.clock() of the last banner sound or ding
 local panelOpen: (() -> boolean)? = nil -- the bootstrap's Screens.IsAnyOpen; a banner pushed while it answers true takes the bottom slot
 local quietProbe: (() -> boolean)? = nil -- the bootstrap's "Reveal open or catch running"; with quietUntil, the answer behind Toast.IsQuiet
 local quietUntil = 0 -- os.clock() until which a timed quiet moment (QuietFor) lasts
+local panelHeld: { NotifyHold.Held } = {} -- Field HUD (Flags.FieldHud): toasts parked while a panel or a full-screen moment is open
 local pumping = false -- the pump thread is running
 
 -- Lines `text` needs at the minimum size in a box `boxPx` wide, and one line's height in px (1 line of 17 px when it fits
@@ -545,10 +550,47 @@ function Toast.IsMerging(mergeKey: string): boolean
 	return false
 end
 
+-- Field HUD: true while a panel is open or the field mode is anything but exploring (catch, reveal, cinematic, travel).
+local function fieldBlocked(): boolean
+	if not Flags.FieldHud then
+		return false
+	end
+	if panelOpen ~= nil and panelOpen() then
+		return true
+	end
+	return FieldState ~= nil and FieldState.Mode() ~= "explore"
+end
+
+-- Parked toasts come out when nothing blocks any more: those still young enough go to the ordinary hold queue in order.
+local function releasePanelHeld()
+	if #panelHeld == 0 or fieldBlocked() then
+		return
+	end
+	local queue = panelHeld
+	panelHeld = {}
+	local now = os.clock()
+	for _, entry in ipairs(NotifyHold.Release(queue, now, FieldNoticeData.HeldToastMaxAgeSeconds)) do
+		table.insert(held, (entry :: any).item :: Item)
+	end
+	trimHeld()
+	pump()
+end
+
 -- A toast or quiet line: merges into a matching one, draws now, or waits (a toast) or is dropped (a quiet line).
 local function submit(item: Item)
 	if tryMerge(item) then
 		return
+	end
+	-- Field HUD: a toast never draws over an open panel. A pickup (it carries a merge key) and an action toast (the "need more Scrap"
+	-- failure with its Earn chip) pass through; a quiet line is dropped; the rest wait for the panel to close.
+	if fieldBlocked() and item.class ~= "Banner" then
+		if item.class == "Quiet" then
+			return
+		end
+		if NotifyHold.Decide(true, item.mergeKey ~= nil or item.action ~= nil) == "hold" then
+			NotifyHold.Push(panelHeld, { at = os.clock(), item = item }, FieldNoticeData.HeldToastCap)
+			return
+		end
 	end
 	if item.class == "Quiet" then
 		-- Never held through a quiet moment, and never waiting for a place.
@@ -672,6 +714,7 @@ end
 -- A banner already standing in the top slot when a panel opens would cover the panel's header and close button: it slides down to the
 -- bottom slot at once (the bootstrap calls this every poll). A banner that draws while a panel is open already takes the bottom slot.
 function Toast.SyncPanel()
+	releasePanelHeld()
 	local entry = bannerEntry
 	if entry == nil or entry.leaving or panelOpen == nil then
 		return

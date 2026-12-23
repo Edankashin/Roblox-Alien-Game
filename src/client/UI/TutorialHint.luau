@@ -30,6 +30,9 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local ShipNeed = require(Shared:WaitForChild("ShipNeed"))
+local Economy = require(Shared:WaitForChild("Economy"))
 local Tutorial = require(Shared:WaitForChild("data"):WaitForChild("Tutorial"))
 local Quests = require(Shared:WaitForChild("data"):WaitForChild("Quests"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
@@ -439,7 +442,9 @@ local function showStep(step: Tutorial.Step, index: number, counter: number)
 	if tapButton then
 		tapButton.Visible = false
 	end
-	text.Text = Builder.text(step.hint)
+	-- Round 15: with the Field UI on, a step may have a clearer line under "<key>_FIELD" (found by playing from a fresh save).
+	local fieldHint = if Flags.FieldHud then (Strings :: any)[step.hint .. "_FIELD"] else nil
+	text.Text = if typeof(fieldHint) == "string" then fieldHint else Builder.text(step.hint)
 	loud = HudStages.Loud(index, false)
 	setProgress(step, counter, false)
 	local stepChanged = shownStep ~= index
@@ -516,7 +521,8 @@ local function showNotes()
 	shownStep = NOTES
 	shownCounter = nil
 	doneGeneration += 1
-	text.Text = if ready then Strings.GOAL_CLAIM else Builder.text("FN_" .. step.id .. "_TITLE")
+	local claimText = if Flags.FieldHud then Strings.GOAL_CLAIM_NAMED:format(Builder.text("FN_" .. step.id .. "_TITLE")) else Strings.GOAL_CLAIM
+	text.Text = if ready then claimText else Builder.text("FN_" .. step.id .. "_TITLE")
 	if need > 1 and not ready then
 		label.Text = Strings.TUT_PROGRESS:format(have, need)
 		counterChip.Visible = true
@@ -622,6 +628,62 @@ end
 -- Public API -------------------------------------------------------------
 
 -- Builds the pill once, reads the current step, and follows the server's TutorialChanged pushes.
+-- Round 15 (Flags.FieldHud): once the tutorial is over and the ship is not complete, the Field objective card says what the next module
+-- still needs ("Thrusters: find 4 Glowroot"), and the pointer marks the nearest node of a missing material (Waypoint.FindNearestNode).
+-- Display and guidance only. Called from the bootstrap's refreshShip.
+local needMaterial: string? = nil -- the material the pointer currently marks for this line
+function TutorialHint.RefreshShipNeed()
+	if not Flags.FieldHud or not State.Has() then
+		return
+	end
+	local function clearPointer()
+		if needMaterial ~= nil then
+			needMaterial = nil
+			Waypoint.Clear()
+		end
+	end
+	if State.GetTutorial() <= #Tutorial.Steps then
+		Hud.SetShipNeed(nil)
+		clearPointer()
+		return
+	end
+	local profile = State.Get()
+	local worldId = profile.world.current
+	local index = Economy.activeModuleIndex(profile, worldId)
+	local def = if index then Economy.moduleDefs(worldId)[index] else nil
+	if def == nil then
+		Hud.SetShipNeed(nil)
+		clearPointer()
+		return
+	end
+	local owned = profile.inventory.keyMaterials[def.keyMaterial] or 0
+	local need = ShipNeed.Compute(def, Economy.moduleState(profile, worldId, def.id), owned, profile.scrap)
+	local moduleName = Builder.text("MODULE_" .. def.id)
+	local material = Builder.text("MATERIAL_" .. def.keyMaterial)
+	local text: string? = nil
+	if need.kind == "find" then
+		text = Strings.HUD_NEED_FIND:format(moduleName, need.missingParts, material)
+	elseif need.kind == "scrap" then
+		text = Strings.HUD_NEED_SCRAP:format(moduleName, Builder.formatNumber(need.missingScrap))
+	elseif need.kind == "both" then
+		text = Strings.HUD_NEED_BOTH:format(moduleName, need.missingParts, material, Builder.formatNumber(need.missingScrap))
+	elseif need.kind == "ready" then
+		text = Strings.HUD_NEED_READY:format(moduleName)
+	end
+	Hud.SetShipNeed(text)
+	if need.missingParts > 0 then
+		-- Point at the nearest node, unless something else (a tutorial replay) already owns the marker.
+		if needMaterial ~= def.keyMaterial and (needMaterial ~= nil or not Waypoint.IsShown()) then
+			needMaterial = def.keyMaterial
+			Waypoint.Show(function()
+				return nodePosition(def.keyMaterial)
+			end, Strings.WAYPOINT_node:format(material), false)
+		end
+	else
+		clearPointer()
+	end
+end
+
 function TutorialHint.Start()
 	if gui then
 		return

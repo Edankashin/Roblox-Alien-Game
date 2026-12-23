@@ -198,4 +198,16 @@ function ModuleQueue.Settle(profile: Types.Profile, worldId: number, now: number
 	return completed, started
 end
 
+-- Round 15 (Flags.FieldHud): what the row's status line says about parts the player already carries. `held` is the material in
+-- the inventory, `missing` the parts still to add, `scrapPaid` whether the Scrap gate is paid. Returns "none" (carries none),
+-- "some" (carries fewer than needed), "all_unpaid" (carries enough, Scrap not paid) or "all_paid" (carries enough, tap Add).
+function ModuleQueue.HeldHint(held: number, missing: number, scrapPaid: boolean): string
+	if missing <= 0 or held <= 0 then
+		return "none"
+	elseif held < missing then
+		return "some"
+	end
+	return if scrapPaid then "all_paid" else "all_unpaid"
+end
+
 return ModuleQueue

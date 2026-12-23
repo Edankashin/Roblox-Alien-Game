@@ -97,6 +97,7 @@ local onAction: (() -> ())? = nil
 local lastScrap = 0
 local shipValue: NumberValue? = nil -- the fill (0 to 1) the bar shows; tweened, and the block bar follows it
 local shipLabel: TextLabel? = nil
+local shipNeedText: string? = nil -- Field HUD: the ship's next need, shown on the objective card in place of the percent line (Hud.SetShipNeed)
 local shipTicks: Frame? = nil
 local shipTween: Tween? = nil
 local onShipTapped: (() -> ())? = nil
@@ -1450,6 +1451,9 @@ function Hud.SetShip(percent01: number)
 		-- Round 14 playthrough: at 5/5 the card still read as a progress count; a finished ship names the next action instead.
 		fieldText = if total > 0 and done >= total then Strings.HUD_FIELD_SHIP_READY else Strings.HUD_FIELD_SHIP:format(math.floor(p * 100), done, total)
 	end
+	if fieldText ~= nil and shipNeedText ~= nil then
+		fieldText = shipNeedText
+	end
 	if shipTween then
 		shipTween:Cancel()
 	end
@@ -1458,6 +1462,27 @@ function Hud.SetShip(percent01: number)
 	shipTween = tween
 	tween:Play()
 	label.Text = fieldText or Strings.HUD_SHIP:format(math.floor(p * 100))
+	-- Round 15, seen at 568x320: the need line is longer than the percent line and lost its last word ("Thrusters: find 4").
+	-- While it shows, the text may shrink under the usual floor instead of losing words (the same rule as the reward chip).
+	if fieldOn and shipNeedText ~= nil then
+		local sizes = label:FindFirstChildOfClass("UITextSizeConstraint")
+		if sizes then
+			sizes.MinTextSize = 1
+		end
+		label.TextScaled = true
+	end
+end
+
+-- Round 15 (Flags.FieldHud): the one line saying what the ship needs next ("Thrusters: find 4 Glowroot"); nil returns the card to its
+-- percent line. UI/TutorialHint.RefreshShipNeed decides it once the tutorial is over.
+function Hud.SetShipNeed(text: string?)
+	if shipNeedText == text then
+		return
+	end
+	shipNeedText = text
+	if fieldOn then
+		Hud.SetShip(shipPercentRaw)
+	end
 end
 
 -- The world whose module weights the Field objective card reads (data/ShipProgress); only the Field HUD uses it.
@@ -1567,7 +1592,7 @@ local function refreshBoost()
 	end
 	local left = ActiveBonusMath.Remaining(boostEnds, workspace:GetServerTimeNow())
 	local active = left > 0
-	label.Text = if active then Strings.HUD_CREW_BOOST:format(("%.2f"):format(ActiveBonusData.BoostMultiplier), formatCountdown(left)) else ""
+	label.Text = if active then (if fieldOn then Strings.HUD_FIELD_BOOST else Strings.HUD_CREW_BOOST):format(("%.2f"):format(ActiveBonusData.BoostMultiplier), formatCountdown(left)) else ""
 	if chip.Visible ~= active then
 		chip.Visible = active
 		layoutRight()

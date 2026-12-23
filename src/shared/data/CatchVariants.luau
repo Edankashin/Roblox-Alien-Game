@@ -100,6 +100,7 @@ return {
 		TrackStrokePx = 3, -- the dark outline round the whole track
 		MissFlashSeconds = 0.5, -- the track outline turns red, then back
 		CueSeconds = 0.9, -- how long the word and its shape stay by the marker
+		GhostTickWidth = 0.008, -- Round 15: the tick left where the tap landed, of the bar's width (it stays for CueSeconds)
 		CueY = -1.05, -- the cue's centre above the bar, in bar heights (negative is up)
 		InstructionY = 0.705, -- the one instruction line, of the screen height, directly above the bar
 		NameY = 0.6, -- the alien's name and rarity move up to make room, of the screen height

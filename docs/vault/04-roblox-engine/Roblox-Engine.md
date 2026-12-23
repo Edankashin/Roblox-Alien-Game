@@ -48,3 +48,10 @@ A local `.rbxl` has PlaceId 0 and DataStore calls fail ("You must publish this p
 
 - `GuiObject.AbsolutePosition` is measured from under the top bar (the GUI inset), also in a ScreenGui with `IgnoreGuiInset = true`. `Camera:WorldToScreenPoint` answers in that same space; `WorldToViewportPoint` and a Scale position in an inset-ignoring ScreenGui are of the whole screen (add `GuiService:GetGuiInset().Y`). Mixing them put rectangles 58 px apart.
 - Do not key a weak table (`__mode = "k"`) by Instances and expect entries to live as long as the Instance: they were collected while the Instance was in the world. Use a strong table and clear the entry on removal.
+
+## The 200 local registers limit (Round 15, 2026-12-23)
+
+- A Luau function, and a file's top level, may hold 200 local registers. Past it the script fails to load with "Out of local registers when trying to allocate X: exceeded limit 200", and a required module failing takes the whole client with it. Strict analysis and headless specs do not catch it.
+- Studio's compiler folds constant locals, so the count of `local` names is higher than 200 when the limit is hit (`UI/Reveal.luau` loads at 251 names). The pinned command-line Luau counts differently and rejects files Studio runs.
+- Guard: `tools/lint_locals.py`. To add state to a file at its ceiling, hang it off an existing table or move code into a module.
+- Synthetic gamepad key codes sent through the Studio tools reach ContextActionService, but `UserInputService:GetLastInputType()` reports Keyboard.

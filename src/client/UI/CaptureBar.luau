@@ -92,6 +92,7 @@ local cueFrame: Frame? = nil
 local cueWord: TextLabel? = nil
 local cueBars: { Frame } = {} -- the shape beside the word: an X or a tick
 local cueToken = 0
+local ghostTick: Frame? = nil -- Round 15 (Field UI): where the tap landed, left on the bar for the cue's life
 
 local active = false
 local awaiting = false -- a tap is in flight; ignore more until the server answers
@@ -169,6 +170,17 @@ local function buildField(root: ScreenGui, trough: Frame)
 	})
 	cue.Visible = false
 	cueFrame = cue
+	local tick = Builder.frame({
+		parent = trough,
+		name = "GhostTick",
+		color = Theme.Colors.Close,
+		position = UDim2.fromScale(0.5, 0.5),
+		size = UDim2.fromScale(Look.GhostTickWidth, 1),
+		anchor = Vector2.new(0.5, 0.5),
+		zIndex = trough.ZIndex + 19,
+	})
+	tick.Visible = false
+	ghostTick = tick
 	local icon = Builder.frame({
 		parent = cue,
 		name = "Shape",
@@ -615,14 +627,14 @@ local function flashAlien(hit: Types.HitOutcome?)
 end
 
 -- Field UI: the word and shape by the marker for the server's verdict, and the red track outline on a miss.
-local function showCue(hit: string?, pos: number?)
+local function showCue(hit: string?, pos: number?, near: boolean?)
 	local frame, word = cueFrame, cueWord
 	if not frame or not word then
 		return
 	end
 	local kind = CatchCue.CueFor(hit)
 	local color = if kind == "miss" then Theme.Colors.Close elseif kind == "perfect" then Theme.Colors.Featured else Theme.Colors.Confirm
-	word.Text = if kind == "miss" then Strings.CATCH_FIELD_MISS elseif kind == "perfect" then Strings.CATCH_FIELD_PERFECT else Strings.CATCH_FIELD_GOOD
+	word.Text = if kind == "miss" and near then Strings.CATCH_NEAR_MISS elseif kind == "miss" then Strings.CATCH_FIELD_MISS elseif kind == "perfect" then Strings.CATCH_FIELD_PERFECT else Strings.CATCH_FIELD_GOOD
 	word.TextColor3 = color
 	local a, b = cueBars[1], cueBars[2]
 	if a and b then
@@ -649,6 +661,17 @@ local function showCue(hit: string?, pos: number?)
 	local along = if grid and pos ~= nil and pos >= 0 then BlockMath.Along(grid, pos) else tickerPos
 	frame.Position = UDim2.fromScale(math.clamp(along, 0.12, 0.88), Look.CueY)
 	frame.Visible = true
+	-- Round 15: the marker keeps moving, so a tick stays where the tap landed (red for a miss, the hit colour for a hit), static.
+	local tick = ghostTick
+	if tick then
+		if grid and pos ~= nil and pos >= 0 then
+			tick.Position = UDim2.fromScale(along, 0.5)
+			tick.BackgroundColor3 = color
+			tick.Visible = true
+		else
+			tick.Visible = false
+		end
+	end
 	-- The cue and the instruction share the strip above the bar (seen in Studio: "Miss" drew under "Tap before it bolts!"), so the
 	-- instruction steps aside for the cue's short life.
 	local line = instruction
@@ -664,6 +687,9 @@ local function showCue(hit: string?, pos: number?)
 	task.delay(Look.CueSeconds, function()
 		if cueToken == token and frame then
 			frame.Visible = false
+			if ghostTick then
+				ghostTick.Visible = false
+			end
 			if line then
 				line.TextTransparency = 0
 				local lineStroke = line:FindFirstChildWhichIsA("UIStroke")
@@ -845,6 +871,9 @@ function CaptureBar.Begin(info: BeginInfo)
 		if cueFrame then
 			cueFrame.Visible = false
 		end
+		if ghostTick then
+			ghostTick.Visible = false
+		end
 		for _, frame in ipairs(tickerFill) do
 			frame.BackgroundColor3 = Theme.Colors.White -- light fill on every world and variant
 		end
@@ -917,7 +946,10 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 		flashAlien(hit)
 	end
 	if FIELD then
-		showCue(hit, result.pos)
+		local tapPos = result.pos
+		local nearCue = hit ~= "Perfect" and hit ~= "Good" and tapPos ~= nil and tapPos >= 0
+			and Capture.isNearMiss(tapPos, heldCenter or zoneCenter, goodWidth, Config.CaptureNearMissWidth)
+		showCue(hit, result.pos, nearCue)
 	end
 	-- Field UI (Round 14, seen in Studio): the cue by the marker already says Perfect, Good or Miss, so the big centre word is
 	-- kept only for what the cue does not say (a wiggle, a near miss, a flight). One verdict, said once.
@@ -942,7 +974,7 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 		if pos ~= nil and pos >= 0 then
 			near = Capture.isNearMiss(pos, heldCenter or zoneCenter, goodWidth, Config.CaptureNearMissWidth)
 		end
-		if near or not FIELD then
+		if not FIELD then -- Field UI: a near miss is said once, by the cue chip ("So close!")
 			showFeedback(if near then Strings.CATCH_NEAR_MISS else Strings.CATCH_MISS, Theme.Colors.Close)
 		end
 		Builder.playSound(Sounds.Miss)

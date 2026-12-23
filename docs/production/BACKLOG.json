@@ -3556,7 +3556,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round14_report.md"
    ],
-   "next_action": "Fresh save to launch played in Studio with disclosed shortcuts; 14 faults found, 10 seen fixed, 4 fixed in code and not re-seen. Gamepad, blocked travel message, real device and server not tested."
+   "next_action": "Fresh save to launch played in Studio with disclosed shortcuts; 14 faults found, 10 seen fixed, 4 fixed in code and not re-seen. Gamepad, blocked travel message, real device and server not tested. Round 15: gamepad tested by key events (see T-R15-CONTROLLER); a miss then retry on World 1 recorded."
   },
   {
    "id": "T-R14-REPORT",
@@ -3576,6 +3576,139 @@
     "docs/production/reviews/2026-12-23_round14_report.md"
    ],
    "next_action": "Report and review ZIP produced."
+  },
+  {
+   "id": "T-R15-FILE",
+   "title": "Read and execute ~/Downloads/Catch-an-Alien-Round-15.md",
+   "source": "Round 15 (owner message, 2026-12-23)",
+   "requirement_ids": [
+    "R-ASK-024"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "File read in full and its instructions executed or dispositioned.",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round15_report.md"
+   ],
+   "next_action": "The file was not in Downloads on 2026-12-23 (checked twice). Owner to supply it; then reconcile with what Round 15 did."
+  },
+  {
+   "id": "T-R15-PLAYTHROUGH",
+   "title": "Fresh-save playthrough with no shortcuts, first-time view",
+   "source": "Round 15 (owner message, 2026-12-23)",
+   "requirement_ids": [
+    "R-ASK-024"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Played from first screen without chat commands; findings recorded with frames.",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round15_report.md"
+   ],
+   "next_action": "Done twice (before and after fixes) to the second area. Extend past module 2 next round."
+  },
+  {
+   "id": "T-R15-ONBOARDING-FIXES",
+   "title": "Ten onboarding faults from the playthrough",
+   "source": "Round 15 (owner message, 2026-12-23)",
+   "requirement_ids": [
+    "R-ASK-024"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Each fault has a before frame, a change behind Flags.FieldHud, and an after observation.",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round15_report.md"
+   ],
+   "next_action": "Nine seen fixed in Studio; held-toast replay after panel close not confirmed; 667x375 and tablet not checked."
+  },
+  {
+   "id": "T-R15-CONTROLLER",
+   "title": "Controller: reveal, action button, close panel",
+   "source": "Round 15 (owner message, 2026-12-23)",
+   "requirement_ids": [
+    "R-ASK-024"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "A, B, X do continue, close and act; no dead end on the reveal.",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round15_report.md"
+   ],
+   "next_action": "Works by synthetic key events in Studio. Needs a real controller; add a key hint on the action button."
+  },
+  {
+   "id": "T-R15-LOCALS-LINT",
+   "title": "Guard against the 200-locals compiler limit",
+   "source": "Round 15 (owner message, 2026-12-23)",
+   "requirement_ids": [
+    "R-ASK-024"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Lint fails when a file passes its ceiling.",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round15_report.md"
+   ],
+   "next_action": "tools/lint_locals.py in check.sh and the workflow. Reveal.luau ceiling 251."
+  },
+  {
+   "id": "T-R15-PLAYBOOK",
+   "title": "Persistent record of techniques, failures and remaining work",
+   "source": "Round 15 (owner message, 2026-12-23)",
+   "requirement_ids": [
+    "R-ASK-024"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Note exists, linked from the log.",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round15_report.md"
+   ],
+   "next_action": "docs/vault/02-how-we-work/Round-Playbook.md; update every round."
+  },
+  {
+   "id": "T-R15-NEXT",
+   "title": "First-time criticisms not yet addressed",
+   "source": "Round 15 (owner message, 2026-12-23)",
+   "requirement_ids": [
+    "R-ASK-024"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Each item fixed or dispositioned with frames.",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round15_report.md"
+   ],
+   "next_action": "First-alien staging; action-button key hint; Ship panel first-open layout; Boost chip clipped at 568x320; module-complete moment after a held toast; landing-pad beam; flat hull block."
   }
  ]
 }

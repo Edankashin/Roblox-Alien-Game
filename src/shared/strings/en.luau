@@ -3,11 +3,16 @@
 return {
 	HUD_SCRAP_PER_MIN = "+%s/min",
 	HUD_LUCK = "Luck x%s",
+	HUD_FIELD_BOOST = "Boost x%s %s", -- Round 15 (Field UI): the same chip; "Crew x1.25" clashed with the Ship panel's "Crew x1.0" build speed
 	HUD_CREW_BOOST = "Crew x%s %s", -- the active-play bonus chip: the multiplier, then the m:ss left
 	HUD_FRIEND_BOOST = "Friend Boost +%d%%",
 	TOAST_FRIEND_JOINED = "%s is here! Friend Boost +%d%%",
 	TOAST_FRIEND_LEFT = "Friend Boost +%d%%",
 	HUD_SHIP = "Ship %d%%",
+	HUD_NEED_FIND = "%s: find %d %s", -- Round 15 Field objective card: the ship's next module, parts still to find (module, count, material)
+	HUD_NEED_SCRAP = "%s: need %s more Scrap",
+	HUD_NEED_BOTH = "%s: find %d %s, need %s Scrap",
+	HUD_NEED_READY = "%s ready! Go build",
 	HUD_FIELD_SHIP_READY = "Ship ready! Go launch", -- the same card once every module is installed
 	HUD_FIELD_SHIP = "Ship %d%%  %d/%d", -- the Field HUD objective card (data/Flags.FieldHud): percent, modules installed, modules in all
 	ACTION_CATCH = "Catch!",
@@ -45,6 +50,8 @@ return {
 	CATCH_FIELD_PERFECT = "Perfect!",
 	REVEAL_OWNED = "You have %d", -- Round 14 Field UI: the reveal card's owned count of the caught species
 	REVEAL_TAP = "Tap anywhere to continue",
+	REVEAL_KEY = "Space to continue, E to place it", -- Round 15: the same footer for a keyboard
+	REVEAL_PAD = "A to continue, X to place it", -- and for a controller
 	REVEAL_SCRAP = "+%s Scrap",
 	UNKNOWN_NAME = "???",
 	HUD_DAY = "Day",
@@ -141,6 +148,7 @@ return {
 	TUT_5 = "Catch 3 more aliens while they work.",
 	TUT_6 = "Your crew is building the Hull Frame. Watch the ship bar.",
 	TUT_7 = "Thrusters need Glowroot from Starhollow Forest. Follow the marker.",
+	TUT_3_FIELD = "Go to the landing pad and tap Build to start the Hull Frame.", -- Round 15 (Field UI): no ship stands there yet, and the panel itself says pay, then add
 	TUT_DONE = "You know the loop: catch, build, fly.",
 	TUT_PROGRESS = "%d/%d",
 	-- UI richness pass, package A (panel anatomy and the goal card): a panel's title, its status pills (one template each, so they
@@ -173,6 +181,7 @@ return {
 	ROLE_RIDING = "RIDING",
 	ROLE_PRICE_ROBUX = "%s", -- a Robux price: the number beside the pixel Robux mark (Builder.setButtonMark)
 	GOAL_CLAIM = "Claim",
+	GOAL_CLAIM_NAMED = "%s done! Tap to claim", -- Round 15, Flags.FieldHud: the gold plate names the finished Field Notes step
 	GOAL_REWARD = "+%s",
 	HUD_EVENT_LINE = "%s %s", -- the event chip's one line: the event's name, then the time left ("Meteor Shower 4m 12s")
 	HUD_EVENT_LEFT = " left", -- the ending the chip drops from a banner's "4m 12s left" (the chip has no room for the word)
@@ -328,6 +337,9 @@ return {
 	SHIP_STATE_READY = "Ready to start",
 	SHIP_STATE_LOCKED = "Locked",
 	SHIP_STATE_COLLECT = "Collect parts",
+	SHIP_STATE_HELD_ALL = "You have all %d. Tap Add!", -- Round 15: parts carried, Scrap paid
+	SHIP_STATE_HELD_PAY = "Pay, then add your %d", -- Round 15: parts carried, Scrap not yet paid
+	SHIP_STATE_HELD_SOME = "You have %d of %d", -- Round 15: some parts carried
 	SHIP_CANCEL_REFUND = "Tap again to cancel. You get back %s", -- the amounts that return, e.g. "300 Scrap and 2 Glowroot"
 	SHIP_CANCEL_REFUND_SHORT = "Confirm: back %s",
 	SHIP_REFUND_SCRAP = "%s Scrap",

@@ -333,6 +333,13 @@ describe("ModuleQueue cancel", function()
 		expect(index).toEqual(3)
 		expect(isActive).toEqual(false)
 	end)
+
+	it("HeldHint tells the held-parts state for the Ship row", function()
+		expect(ModuleQueue.HeldHint(0, 3, false)).toEqual("none")
+		expect(ModuleQueue.HeldHint(2, 3, true)).toEqual("some")
+		expect(ModuleQueue.HeldHint(3, 3, false)).toEqual("all_unpaid")
+		expect(ModuleQueue.HeldHint(3, 3, true)).toEqual("all_paid")
+	end)
 end)
 
 return true

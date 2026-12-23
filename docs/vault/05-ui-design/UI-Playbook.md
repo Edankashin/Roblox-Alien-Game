@@ -774,3 +774,15 @@ A panel that opens over an open screen (the detail view over the Index or the ga
 - **An armed destructive action states its amount on a fixed line**, not inside a scrolling list (the cancel refund).
 - **Counts and rewards in a chip may shrink below the text floor; they never lose digits.**
 - **Measure every rectangle in one pixel space** (AbsolutePosition and WorldToScreenPoint) before testing overlap.
+
+## First-time pass, 2026-12-23 (Round 15, fresh save, no commands) [[Round-Playbook]]
+
+- **Show where the tap landed.** A moving marker makes a late "Miss!" look wrong; a tick at the tap position stays for the cue's time.
+- **One message per outcome.** A near miss is "So close!" or "Miss!", never both.
+- **A row states what the player holds.** "0/3" with three in the bag reads as "you have none". Say "You have all 3. Tap Add!".
+- **A gold card names what it claims.** "First Friends done! Tap to claim", not "Claim".
+- **The objective card always names the next missing thing** ("Thrusters: find 4 Glowroot") and the marker points at it.
+- **One word, one meaning.** "Crew x1.25" (catch boost) beside "Crew x1.0" (build speed) reads as a bug; the chip is "Boost".
+- **Toasts never draw over an open panel.** They wait; pickups and failures for that panel show at once.
+- **Name the place the player can see.** "The landing pad", not "the ship", while no ship stands there.
+- **Every tap target has a key and a controller button**, and a dead end on any input is a blocker (the reveal was one).

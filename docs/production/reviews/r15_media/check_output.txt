@@ -1,0 +1,1881 @@
+[INFO] Loading definitions file: @roblox - .cache/globalTypes.d.luau
+[WARN] client does not allow didChangeWatchedFiles registration - automatic updating on sourcemap changes disabled
+[INFO] Loading Luau configuration from <repo>/.luaurc
+analyze: clean
+warning: ModelAssets.Atlas: no positive asset id (requested by Species.Atlas)
+warning: ModelAssets.Benny: no positive asset id (requested by Species.Benny)
+warning: ModelAssets.Dot: no positive asset id (requested by Species.Dot)
+warning: ModelAssets.Gryph: no positive asset id (requested by Species.Gryph)
+warning: ModelAssets.Hephaestron: no positive asset id (requested by Species.Hephaestron)
+warning: ModelAssets.Kenshi: no positive asset id (requested by Species.Kenshi)
+warning: ModelAssets.Kevin: no positive asset id (requested by Species.Kevin)
+warning: ModelAssets.Lou: no positive asset id (requested by Species.Lou)
+warning: ModelAssets.Mags: no positive asset id (requested by Species.Mags)
+warning: ModelAssets.Nori: no positive asset id (requested by Species.Nori)
+warning: ModelAssets.Otis: no positive asset id (requested by Species.Otis)
+warning: ModelAssets.Thothbyte: no positive asset id (requested by Species.Thothbyte)
+warning: ModelAssets.Voltwisp: no positive asset id (requested by Species.Voltwisp)
+data lint: clean
+locals: clean
+----------------------------------------------------------------------
+Ran 892 tests in 54.327s
+
+OK (skipped=31)
+pilots: up to date
+bar_w2: up to date
+kits: clean
+pilots: up to date
+PASS AlienDelta.Diff / is nil for two mirrors that agree, and for a copy
+PASS AlienDelta.Diff / reports a new record as added, sorted by uid, with its number and nothing else
+PASS AlienDelta.Diff / reports a changed field as changed with the whole new record
+PASS AlienDelta.Diff / reports a field that appeared or disappeared as changed
+PASS AlienDelta.Diff / reports a deleted record's uid as removed
+PASS AlienDelta.Diff / a seat move changes the two records and only the two stations
+PASS AlienDelta.Diff / a slot count or a bought bonus on a station is a stations-only delta
+PASS AlienDelta.Diff / one update that adds, changes, removes and reseats is one delta
+PASS AlienDelta.Apply / turns the old mirror into the new one for every kind of change
+PASS AlienDelta.Apply / copies what it is given: changing the delta afterwards leaves the mirror alone
+PASS AlienDelta.Apply / ignores a removed uid it never held and replaces a record added under a held uid
+PASS AlienDelta.Apply / an empty delta changes nothing and says so
+PASS AlienDelta.Apply / a chain of deltas keeps a mirror equal to the source after every step
+PASS AlienDelta.Classify / applies the next number, ignores the ones already held, and calls a skipped number a gap
+PASS AlienDelta.Classify / a snapshot at 0 takes delta 1 and calls delta 2 a gap
+PASS AlienDelta.Classify / a client that misses one delta pulls once, then takes the next ones in order
+alien list at ceiling today: 850 records, 12 seated, whole list 162017 bytes (what every change used to send)
+  catch, newcomer rests                   2359 bytes (1.46% of the whole list)
+  catch, newcomer takes a seat            2523 bytes (1.56% of the whole list)
+  fusion (4 consumed, 1 levelled)         2521 bytes (1.56% of the whole list)
+  release one                             2254 bytes (1.39% of the whole list)
+  release a full page                    10015 bytes (6.18% of the whole list)
+  optimize (two seats swap)               2517 bytes (1.55% of the whole list)
+  growth stage (seated records only)      2203 bytes (1.36% of the whole list)
+PASS AlienDelta payloads / each event is far smaller than the whole list at the ceiling today
+alien list at hard cap: 1500 records, 12 seated, whole list 285137 bytes (what every change used to send)
+  catch, newcomer rests                   2365 bytes (0.83% of the whole list)
+  catch, newcomer takes a seat            2529 bytes (0.89% of the whole list)
+  fusion (4 consumed, 1 levelled)         2521 bytes (0.88% of the whole list)
+  release one                             2254 bytes (0.79% of the whole list)
+  release a full page                    10015 bytes (3.51% of the whole list)
+  optimize (two seats swap)               2517 bytes (0.88% of the whole list)
+  growth stage (seated records only)      2203 bytes (0.77% of the whole list)
+PASS AlienDelta payloads / each event is far smaller than the whole list at the hard cap
+diff of 1500 unchanged records: 1.12 ms
+PASS AlienDelta payloads / a diff of the largest camp takes well under a second
+PASS AlienStateMath machine / starts in Idle
+PASS AlienStateMath machine / takes an equal or higher priority and refuses a lower one
+PASS AlienStateMath machine / refuses an unknown state
+PASS AlienStateMath machine / a one-shot returns to the loop it interrupted
+PASS AlienStateMath machine / a one-shot over Idle returns to Idle, Capture returns to Idle
+PASS AlienStateMath machine / a lower state is allowed once a one-shot has ended
+PASS AlienStateMath machine / Cancel always goes back to Idle
+PASS AlienStateMath machine / a loop's t01 wraps and a one-shot's reaches the end
+PASS AlienStateMath markers / fires a loop's markers once per cycle
+PASS AlienStateMath markers / a one-shot's markers fire once and CaptureEnd closes it
+PASS AlienStateMath markers / markers of a one-shot that ended between calls are not lost
+PASS AlienStateMath markers / a long gap does not flood
+PASS AlienStateMath overlay / is zero at both ends of every state for every family
+PASS AlienStateMath overlay / Idle never moves and an unknown family is still
+PASS AlienStateMath overlay / families differ in their Move
+PASS AlienStateMath overlay / a hop never goes below the ground
+PASS data/AlienStates / every live species has a known family
+PASS data/AlienStates / every family has every state, with whole cycles
+PASS data/AlienStates / every return state exists and markers sit inside the cycle
+PASS ArrivalTitleMath Lines / draws the configured number of lines, in start order
+PASS ArrivalTitleMath Lines / keeps every length, flight and start inside its range
+PASS ArrivalTitleMath Lines / finishes inside the card: the last line lands before the hold ends
+PASS ArrivalTitleMath Lines / sends two thirds to the outer thirds and the rest to the middle, far from the title's rows
+PASS ArrivalTitleMath Lines / alternates the edges and gives every row to one line
+PASS ArrivalTitleMath Lines / is the same every time
+PASS ArrivalTitleMath Timeline / is in, hold, out, and its total is the data's total (the quiet window)
+PASS ArrivalTitleMath Timeline / ends a first-visit card before the rise of the arrival moment
+PASS ArrivalTitleMath Timeline / fades under Reduced Motion: no lines, no scale, a 1.6 s card
+PASS ArrivalTitleMath NameSize / keeps the full size when the name fits
+PASS ArrivalTitleMath NameSize / shrinks a long name to the width limit, never under the floor
+PASS ArrivalTitleMath NameSize / fits the longest world name on one line at iPhone SE and iPad widths
+PASS ArrivalTitleMath PlaysOnLaterArrival / plays after a flight and never after a rejoin or a website join
+PASS BadgeFit / has a measured fixture for every overlay that shows a badge, matching the English strings
+PASS BadgeFit / Reveal badge (one line, grows left) / stays at its old width where the name already fits, and gives an unknown parent the minimum
+PASS BadgeFit / Reveal badge (one line, grows left) / holds Launch Gold at the iPhone SE card (168 px) where the old 0.42 cut it
+PASS BadgeFit / Reveal badge (one line, grows left) / holds every name at every card width from 120 px up, unless capped
+PASS BadgeFit / Aliens card badge / keeps a short name beside the speed chip, one line, on row 0
+PASS BadgeFit / Aliens card badge / takes the whole row for a name the speed chip leaves no room for, and moves the chips under it
+PASS BadgeFit / Aliens card badge / wraps Launch Gold to a pill per word at the phone card (82 px), the speed chip beside the last word
+PASS BadgeFit / Aliens card badge / shows Launch Gold whole on one line from about 105 px up, beside the speed chip from the iPad's 176 px
+PASS BadgeFit / Aliens card badge / never cuts a name and never lets a badge meet the speed chip, at any card width from 78 px up
+PASS data/BlinkCube / has rows only for species with a cube rig, each lid on the Body or on one of the rig's parts
+PASS data/BlinkCube / keeps every lid inside its part's box, no bigger than the part, with a real colour
+PASS data/BlinkCube / has a clock that leaves the eyes open nearly all the time
+PASS RigMath.LidShare / is half, shut, half over the blink and open for the rest of the period
+PASS RigMath.LidShare / moves with the offset, so a crowd does not blink together
+PASS RigMath.LidShare / never shuts with no clock
+PASS BlockMath grid / picks rows from the height so a cell is about Theme.Block.Cell of the screen, never under three
+PASS BlockMath grid / spans the plate exactly with whole cells and the ink both sides
+PASS BlockMath grid / keeps the cells within 6% of square on every HUD plate
+PASS BlockMath grid / never makes fewer than three columns
+PASS BlockMath shape / cuts one cell from each corner of the ink and keeps the ink one thickness round the step
+PASS BlockMath shape / fills a bar from nothing to the whole face, inside the stepped corners
+PASS BlockMath shape / lights the top row and shades the other border cells, without the cut corners, only from three cells
+PASS BlockMath shape / draws a grout line on each inner cell edge, the first ones clear of the cut corners
+PASS BlockMath jitter / is deterministic and only -1, 0 or 1
+PASS BlockMath jitter / keeps 1 : 6 : 1 over a large field (C2)
+PASS BlockMath jitter / skips the cut corner cells and a different seed gives a different plate
+PASS BlockMath button / puts a lip one cell deep under the face
+PASS BlockMath button / fits the box like UIAspectRatioConstraint FitWithinMaxSize
+PASS BlockMath HUD fit / 667x375: every plate has three rows or more, cells of 4.5 px or more and ink of 1.8 px or more
+PASS BlockMath HUD fit / 667x375: the grout is half a pixel or more, so it draws as a line
+PASS BlockMath HUD fit / 667x375: a line of text at the 14 px floor fits inside each plate's face
+PASS BlockMath HUD fit / 667x375: every button's face or hit area is 44 px or more both ways
+PASS BlockMath HUD fit / 1080x810: every plate has three rows or more, cells of 4.5 px or more and ink of 1.8 px or more
+PASS BlockMath HUD fit / 1080x810: the grout is half a pixel or more, so it draws as a line
+PASS BlockMath HUD fit / 1080x810: a line of text at the 14 px floor fits inside each plate's face
+PASS BlockMath HUD fit / 1080x810: every button's face or hit area is 44 px or more both ways
+PASS BlockMath HUD fit / iPhone SE: the cells are 4.7 to 8.4 px, near the board's 8 px at 390 tall
+PASS BlockMath HUD chips on a short screen / 667x375: every line the place chip shows is 14 px or more, and the event and Friend chips' one line too
+PASS BlockMath HUD chips on a short screen / 667x375: the chips' widths (their aspects) stay inside the screen and the size bound
+PASS BlockMath HUD chips on a short screen / 1080x810: every line the place chip shows is 14 px or more, and the event and Friend chips' one line too
+PASS BlockMath HUD chips on a short screen / 1080x810: the chips' widths (their aspects) stay inside the screen and the size bound
+PASS BlockMath HUD chips on a short screen / the three chips and the radar column's top (0.228) fit on a wide screen, and on an iPad
+PASS BlockMath HUD goal plate / 667x375: the ship bar holds a 14 px line inside its ink, with cells of 4.5 px or more
+PASS BlockMath HUD goal plate / 667x375: the objective line holds 14 px lines and its cells stay near square
+PASS BlockMath HUD goal plate / 1080x810: the ship bar holds a 14 px line inside its ink, with cells of 4.5 px or more
+PASS BlockMath HUD goal plate / 1080x810: the objective line holds 14 px lines and its cells stay near square
+PASS BlockMath frames / counts four frames for a flat block and adds the bands, grout and jitter for cells
+PASS BlockMath frames / a fitted plate's cells are within 6% of square once it is nine columns or more wide
+PASS Block screens: Compass / 667x375: the strip is three rows of whole cells, its ink a px and a half or more, flat (four frames)
+PASS Block screens: Compass / 667x375: the heading block keeps a px of ink and the letters' caps fit the strip's face
+PASS Block screens: Compass / 667x375: a diamond's pixel is a px or more
+PASS Block screens: Compass / 1080x810: the strip is three rows of whole cells, its ink a px and a half or more, flat (four frames)
+PASS Block screens: Compass / 1080x810: the heading block keeps a px of ink and the letters' caps fit the strip's face
+PASS Block screens: Compass / 1080x810: a diamond's pixel is a px or more
+PASS Block screens: Aliens / 667x375: the panel is 27 by 20 panel cells, square, under 200 frames, and its shell fits
+PASS Block screens: Aliens / 667x375: an alien card is ten rows of cells near the HUD's, eight frames, its chips a px of ink or more
+PASS Block screens: Aliens / 1080x810: the panel is 27 by 20 panel cells, square, under 200 frames, and its shell fits
+PASS Block screens: Aliens / 1080x810: an alien card is ten rows of cells near the HUD's, eight frames, its chips a px of ink or more
+PASS Aliens header and grid / the strip, the card, the grid, the buttons and the info line stand one under another inside the panel, in both modes
+PASS Aliens header and grid / iPhone SE (strip mode): the grid shows the tiles it promises and each is 70 px or more wide
+PASS Aliens header and grid / iPhone SE: the station strip holds its three lines, the info line a 14 px line, and the buttons their words
+PASS Aliens header and grid / iPhone SE: a footer button's 44 px hit area grows only up and down, never into its neighbour or far into the grid
+PASS Aliens header and grid / iPhone SE: the featured card's lines fit their boxes at the 14 px floor and its buttons are reachable
+PASS Aliens header and grid / iPad (side mode): the grid shows the tiles it promises and each is 70 px or more wide
+PASS Aliens header and grid / iPad: the station strip holds its three lines, the info line a 14 px line, and the buttons their words
+PASS Aliens header and grid / iPad: a footer button's 44 px hit area grows only up and down, never into its neighbour or far into the grid
+PASS Aliens header and grid / iPad: the featured card's lines fit their boxes at the 14 px floor and its buttons are reachable
+PASS Aliens header and grid / default window (side mode): the grid shows the tiles it promises and each is 70 px or more wide
+PASS Aliens header and grid / default window: the station strip holds its three lines, the info line a 14 px line, and the buttons their words
+PASS Aliens header and grid / default window: a footer button's 44 px hit area grows only up and down, never into its neighbour or far into the grid
+PASS Aliens header and grid / default window: the featured card's lines fit their boxes at the 14 px floor and its buttons are reachable
+PASS Aliens header and grid / 1280x720 (side mode): the grid shows the tiles it promises and each is 70 px or more wide
+PASS Aliens header and grid / 1280x720: the station strip holds its three lines, the info line a 14 px line, and the buttons their words
+PASS Aliens header and grid / 1280x720: a footer button's 44 px hit area grows only up and down, never into its neighbour or far into the grid
+PASS Aliens header and grid / 1280x720: the featured card's lines fit their boxes at the 14 px floor and its buttons are reachable
+PASS Aliens header and grid / 844x390 (strip mode): the grid shows the tiles it promises and each is 70 px or more wide
+PASS Aliens header and grid / 844x390: the station strip holds its three lines, the info line a 14 px line, and the buttons their words
+PASS Aliens header and grid / 844x390: a footer button's 44 px hit area grows only up and down, never into its neighbour or far into the grid
+PASS Aliens header and grid / 844x390: the featured card's lines fit their boxes at the 14 px floor and its buttons are reachable
+PASS Aliens header and grid / 1920x1080 (side mode): the grid shows the tiles it promises and each is 70 px or more wide
+PASS Aliens header and grid / 1920x1080: the station strip holds its three lines, the info line a 14 px line, and the buttons their words
+PASS Aliens header and grid / 1920x1080: a footer button's 44 px hit area grows only up and down, never into its neighbour or far into the grid
+PASS Aliens header and grid / 1920x1080: the featured card's lines fit their boxes at the 14 px floor and its buttons are reachable
+PASS Aliens slot names / iPhone SE, three stations of three slots: Open and Moop fit whole on one line at the floor
+PASS Aliens slot names / iPad: every species name fits whole, three slots or the bonus fourth
+PASS Aliens slot names / the label is as wide as the slot and keeps a gap to its neighbour
+PASS Block screens: Quests / 667x375: the What's on band is HUD cells, square, under 100 frames, and a 14 px line fits each half
+PASS Block screens: Quests / 667x375: a tab is three rows or more with a 14 px face
+PASS Block screens: Quests / 1080x810: the What's on band is HUD cells, square, under 100 frames, and a 14 px line fits each half
+PASS Block screens: Quests / 1080x810: a tab is three rows or more with a 14 px face
+PASS Block screens: Toast and NotifyCard / 667x375: a toast and a banner are the HUD's cell and eight frames
+PASS Block screens: Toast and NotifyCard / 667x375: the notify card is panel cells and its buttons carry a 24 px label line
+PASS Block screens: Toast and NotifyCard / 1080x810: a toast and a banner are the HUD's cell and eight frames
+PASS Block screens: Toast and NotifyCard / 1080x810: the notify card is panel cells and its buttons carry a 24 px label line
+PASS Block screens: modal panels / 667x375: every modal's panel is square panel cells under 260 frames, and its shell fits
+PASS Block screens: modal panels / 1080x810: every modal's panel is square panel cells under 260 frames, and its shell fits
+PASS Block screens: modal panels / a Star Chart planet's pixel and an orbit dot are two px or more at iPhone SE
+PASS Block screens: modal panels / a Codex card of 81 px (iPhone SE's narrowest) is ten rows of the HUD's cell
+PASS Block screens: Shop / 667x375: a card is the HUD's cell, eight frames, and its price and ribbon carry a 14 px line
+PASS Block screens: Shop / 667x375: the scrollbar is a thin flat band with a px of ink, the Scrap plate the HUD's
+PASS Block screens: Shop / 1080x810: a card is the HUD's cell, eight frames, and its price and ribbon carry a 14 px line
+PASS Block screens: Shop / 1080x810: the scrollbar is a thin flat band with a px of ink, the Scrap plate the HUD's
+PASS Block screens: Capture bar / measures the marker and the zones on one span, with exact edges
+PASS Block screens: Capture bar / steps the trail a whole cell at a time and never past the bar
+PASS Block screens: Capture bar / 667x375: the trough is three rows of square cells near the HUD's, under 160 frames
+PASS Block screens: Capture bar / 667x375: the narrowest Perfect zone is a cell wide or more, and the arrow's pixel 3 px or more
+PASS Block screens: Capture bar / 667x375: a chip's face holds a 14 px line
+PASS Block screens: Capture bar / 1080x810: the trough is three rows of square cells near the HUD's, under 160 frames
+PASS Block screens: Capture bar / 1080x810: the narrowest Perfect zone is a cell wide or more, and the arrow's pixel 3 px or more
+PASS Block screens: Capture bar / 1080x810: a chip's face holds a 14 px line
+PASS Block screens: Reveal / 667x375: the card is the panel cell, square, under 100 frames
+PASS Block screens: Reveal / 667x375: a button's padded text box holds the 24 px label, and its face clears the 44 px hit floor with the hit area
+PASS Block screens: Reveal / 667x375: the chance plate's face holds a 14 px line
+PASS Block screens: Reveal / 667x375: an egg pixel and a shard cell are 3 px or more
+PASS Block screens: Reveal / 1080x810: the card is the panel cell, square, under 100 frames
+PASS Block screens: Reveal / 1080x810: a button's padded text box holds the 24 px label, and its face clears the 44 px hit floor with the hit area
+PASS Block screens: Reveal / 1080x810: the chance plate's face holds a 14 px line
+PASS Block screens: Reveal / 1080x810: an egg pixel and a shard cell are 3 px or more
+PASS Block budget / a real measurement picks the rows as before; one no screen makes keeps the fallback
+PASS Block budget / every real grid is within the budget; the start-up one was not
+PASS Block budget / the cached grout and jitter are the uncached ones, worked out once per grid
+PASS Block budget / the caches stay bounded through a resize sweep
+PASS CandidateGlowMath / keeps the nearest lights within range and no more than the cap
+PASS CandidateGlowMath / lights everything in range when under the cap
+PASS CandidateGlowMath / scales offsets with the clone
+PASS Capture / triangle wave at full period
+PASS Capture / triangle wave at half period
+PASS Capture / triangle wave at zero period
+PASS Capture / triangle wave at quarter period
+PASS Capture / negative time and zero speed stay at zero
+PASS Capture / inclusive Perfect edge -1
+PASS Capture / inclusive Good edge -1
+PASS Capture / near miss and outside margin -1
+PASS Capture / inclusive Perfect edge 1
+PASS Capture / inclusive Good edge 1
+PASS Capture / near miss and outside margin 1
+PASS Capture / zero amplitude returns base
+PASS Capture / zero phase and elapsed return base
+PASS Capture / drift clamps at both limits
+PASS Capture / suspect: every tap Perfect over a full window
+PASS Capture / suspect: the rate edge is inclusive
+PASS Capture / suspect: no Perfects is never suspect
+PASS Capture / suspect: a short run is not judged however lucky
+PASS Capture / suspect: more taps than the window are judged by their share
+PASS Capture / suspect: no taps is not suspect
+PASS CatchCue / picks the instruction by input
+PASS CatchCue / maps the verdict to a cue
+PASS CatchCue / counts hatch lines
+PASS CinematicMath data / every moment has well-formed shots
+PASS CinematicMath data / a wild world's arrival runs the planned length and the home's is shorter
+PASS CinematicMath data / every built world has an arrival moment and a seen key, and every seen key is a moment
+PASS CinematicMath data / the Legendary push-in has no blur and no bars, and with the rumble stays under its budget
+PASS CinematicMath data / anchor names are unique across moments and start with their moment's id
+PASS CinematicMath data / every fallback rule resolves in its world's layout
+PASS CinematicMath data / the layouts keep the regions the arrival rules fly over
+PASS CinematicMath seen keys / names a world's arrival from the prefix and the id
+PASS CinematicMath seen keys / accepts exactly the listed keys
+PASS CinematicMath seen keys / knows its moments
+PASS CinematicMath easing and blur / reads a style and a direction
+PASS CinematicMath easing and blur / refuses anything else
+PASS CinematicMath easing and blur / scales the depth-of-field intensities by blur and clamps it
+PASS CinematicMath fallback views / orbits the camp: angle 0 on +X, a quarter turn on +Z, the camp's height and position added
+PASS CinematicMath fallback views / hangs over a biome's centre and looks at the camp
+PASS CinematicMath fallback views / stands behind the character
+PASS CinematicMath fallback views / pushes toward a target from the side the camera stands on
+PASS CinematicMath fallback views / keeps the camera where it is for 'current'
+PASS CinematicMath fallback views / answers nil when a rule lacks a field it needs
+PASS CinematicMath fallback views / gives a flat direction between two points, nil on one vertical line
+PASS CityAliveMath stages / a fresh arrival sees the dark city
+PASS CityAliveMath stages / the first repair with a crew lights the streets
+PASS CityAliveMath stages / one module alone lights the streets
+PASS CityAliveMath stages / never goes down as progress grows
+PASS CityAliveMath stages / the finished world is fully alive
+PASS CityAliveMath stages / Light Up Neon Nexus lights the whole city, and nothing else does
+PASS CityAliveMath stages / the grid module is a real World 3 module and the points fit the top stage
+PASS CityAliveMath stages / repairs are capped so they cannot reach the top alone
+PASS CityAliveMath stages / bad inputs count as zero
+PASS CityAliveMath stages / stage minimums rise
+PASS CityAliveMath notes and forcing / steps done from the saved index
+PASS CityAliveMath notes and forcing / a valid forced stage wins, an invalid one is ignored
+PASS CityAliveMath notes and forcing / an awake element stays awake in later stages
+PASS data/CityAlive / every element wakes at a real stage and ids are unique
+PASS data/CityAlive / stays lightweight
+PASS data/CityAlive / every stage wakes something
+PASS CityAliveMath blackout / the hash is stable and in range
+PASS CityAliveMath blackout / shares grow with modules and stay below 1 until the grid
+PASS CityAliveMath blackout / the grid module or a launch restores everything
+PASS CityAliveMath blackout / a fully restored share lights every rank, and share 0 lights none
+PASS CityAliveMath blackout / a part lit at one share stays lit at a larger share
+PASS CityAliveMath blackout / the emergency fraction is roughly the data's and independent of progress
+PASS CityAliveMath blackout / the sweep goes outward from the camp
+PASS CityAliveMath blackout / module shares name real World 3 modules and leave room for the grid
+PASS CityAliveMath route and steps (T-R14-NEON) / distance to a segment clamps at its ends
+PASS CityAliveMath route and steps (T-R14-NEON) / the route keeps the spawn, ship, stations and shrine bright and the far city out
+PASS CityAliveMath route and steps (T-R14-NEON) / a forced step finishes the first N modules and cues only the new ones
+PASS CityAliveMath route and steps (T-R14-NEON) / every World 3 module has a cue line
+PASS CodesMath / a code with no window works at any time
+PASS CodesMath / startsAt is the first good second, expiresAt the last
+PASS CodesMath / an expiry alone and a start alone each hold their side only
+PASS CodesMath / LAUNCHWEEK is live from 2026-10-16 00:00 UTC to the end of 2026-10-31 UTC
+PASS CodesMath / LAUNCHWEEK pays 300 Scrap and one Lucky Charm
+PASS CodesMath / every code's window is well formed: a start comes before a deadline
+PASS Welcome Week day 2 / pays one Speed Burst with one Lucky Charm alongside, both power-ups the data knows
+PASS Welcome Week day 2 / day 7's Epic Egg is still the last gift
+PASS ComfortMath / Full leaves counts and rates alone
+PASS ComfortMath / levels map to the data multipliers
+PASS ComfortMath / Minimal never returns 0 for a meaningful effect
+PASS ComfortMath / a decorative effect may scale to 0 and 0 stays 0
+PASS ComfortMath / the new settings exist with their defaults
+PASS Countdown.Short / reads the forms the What's on card shows
+PASS Countdown.Short / rounds down at every size, so a countdown never reads ahead of the clock
+PASS Countdown.Short / drops a unit that is zero
+PASS Countdown.Short / keeps the hours up to Config.CountdownDaysOnlyFrom days and drops them from there
+PASS Countdown.Short / reads a time already past, or no time at all, as zero
+PASS Countdown.Clock / reads minutes and seconds
+PASS Countdown.Clock / rounds up, so the last second reads 0:01 and only a time that is up reads 0:00
+PASS Countdown.Clock / adds the hours from an hour up
+PASS Countdown.Clock / reads a time already past, or no time at all, as zero
+PASS Economy / Common level one has base work speed
+PASS Economy / Grown speed includes the data bonus
+PASS Economy / offlineScrap beyond
+PASS Economy / offlineScrap zero
+PASS Economy / offlineScrap negative
+PASS Economy / offlineScrap cap
+PASS Economy / offlineScrap below
+PASS Economy / the first ship is whole exactly when the first world's last module finishes
+PASS the data / has a row for every species and no row for an unknown one
+PASS the data / gives every layer a known kind, a hex colour, a real region and a real sprite
+PASS the data / gives every firing a clock or the flourish, and a whole count
+PASS the data / hangs nothing but a small sparkle at the eyes
+PASS the data / names the five regions the brief asks for
+PASS the data / keeps the Thunderhog's lightning between two quill regions, striking every two seconds, and its spark burst
+PASS the data / gives a Flap species its wing part names, and nobody else
+PASS the data / has a Spin that turns whole circles, so its loop is seamless
+PASS signature pieces / defines every attach point of the creature notes' hooks, as a piece or a static point
+PASS signature pieces / gives every piece a part, a spot in its box and a real fallback region, never a region's own name
+PASS signature pieces / hangs a layer on the piece's part at its spot when the model has the part
+PASS signature pieces / falls back to the piece's nearest region on a model without the part (an old blockout), inside its bounds
+PASS signature pieces / resolves every piece a species names to a moving part of that species' rig
+PASS signature pieces / keeps a beam's or trail's two ends on two regions when they fall back
+PASS signature pieces / leads every Rare to Secret with its signature and fires it on the rig's flourish
+PASS signature pieces / fits every signature set at its own tier into the per-alien budget without scaling it down
+PASS the tier ladder / has a rule for every tier and none for a tier that does not exist
+PASS the tier ladder / never falls going up Tiers.Order: numbers, flags and kinds
+PASS the tier ladder / climbs steeply: 1, 2, 3, 5, 6, 8, 8 layers
+PASS the tier ladder / keeps Common and Uncommon on the body without light, Epic on the body, the ground from Legendary, the sky from Cosmic
+PASS the tier ladder / adds the ring, orbit and flourish from Legendary, the trail, aura, pillar and spawn moment from Cosmic, the dark at Secret
+PASS the tier ladder / defines at least as many layers for a species as its own tier draws, all of kinds its tier may draw
+PASS the tier ladder / shows each species' own rung: a second colour, a light and sparkle, a burst, a flourish, the ground and the sky
+PASS LayersFor / returns nothing for an unknown species or tier
+PASS LayersFor / takes the first layers a tier allows, in the data's order, skipping kinds the tier may not draw
+PASS LayersFor / never draws fewer layers going up the ladder, for any species
+PASS LayersFor / makes each step of the roster grander: more layers on average at each tier, steeply
+PASS LayersFor / holds every species at every tier to the beam, light and pillar caps
+PASS LayersFor / drops a fifth beam and a second light from a crowded species
+PASS LayersFor / adds the tier's extras when the species has none, in its accent
+PASS LayersFor / does not double an orbit, a trail, a timed ring, an aura or a pillar the species already has
+PASS LayersFor / sinks Secret colours toward the dark colour (a pillar and ring only a little) and leaves Cosmic alone
+PASS the spawn moment and the flourish / plays for Cosmic and Secret only, reaches the sky, and wears the accent
+PASS the spawn moment and the flourish / uses a row's flourishEvery, else the default
+PASS the spawn moment and the flourish / slides the first flourish by the alien's phase, within a period
+PASS the spawn moment and the flourish / stands its own timer down after a flourish from outside, for ExternalHold periods
+PASS the spawn moment and the flourish / fades a one-off in and out, and flares a light only during the flourish
+PASS the spawn moment and the flourish / fires a timed firing once per `every`
+PASS the caps / keeps the phone budgets under the desktop ones, with positive values
+PASS the caps / holds every resolved rate and firing under the device caps, for every species, tier and device
+PASS the caps / keeps every species at its own tier under the per-alien budget on a phone, after the fit
+PASS the caps / scales an over-budget set down by one factor, a count never below one
+PASS the caps / throws fewer at a distance, never none
+PASS the caps / clamps a rate or a burst that would pass the cap, and leaves the data row alone
+PASS the caps / scales rate, size and light by the tier
+PASS the caps / picks the nearest MaxActive and no farther than the distance limit
+PASS the caps / keeps at most MaxActive of twenty aliens, nearest first
+PASS sprites / falls back from a pixel sprite that is not uploaded to an uploaded one, and never to a sheet
+PASS sprites / dresses every species in the block-cell sprites
+PASS idle motion / never lifts below the ground, for any species at any time
+PASS idle motion / bobs between 0 and its amplitude, scaled by the alien's size
+PASS idle motion / hovers around its amplitude and sways by HoverSway of it
+PASS idle motion / breathes by rocking within its amplitude in degrees
+PASS idle motion / spins whole circles: a seamless loop, and a pure function of the clock
+PASS idle motion / poses nothing for Still and Flap (a Flap moves its wing parts instead)
+PASS idle motion / swings a Flap within its amplitude, and falls back to a bob when the model has no wing
+PASS beams, pulses and orbits / strikes for BeamFlashSeconds once every flicker seconds
+PASS beams, pulses and orbits / redraws the bend BeamSteps times a strike and a new one each strike, 0 while dark
+PASS beams, pulses and orbits / slides a beam against the others with its offset, and stays lit when it never rests
+PASS beams, pulses and orbits / keeps a pulse between 1 - PulseDepth and 1
+PASS beams, pulses and orbits / spaces orbit motes evenly round the circle
+PASS the sound clock / keeps the sound keys real and the spacing positive
+PASS the sound clock / rides the strike clock of a beam, and the idle cycle of one without
+PASS the sound clock / counts one beat per period, and none for a clock with no period
+PASS the sound clock / beats exactly when its beam strikes
+PASS the sound clock / spaces one alien's sounds by SoundEverySeconds
+PASS the sound clock / plays a fast beat no oftener than SoundEverySeconds
+PASS the sound clock / lets at most MaxSoundsPerSecond start in any second, and frees a slot after one second
+PASS the sound clock / holds the cap across a crowd of aliens asking all at once
+PASS placement / finds a region inside a box: the top at the top, the feet at the bottom, the eyes toward the front
+PASS placement / follows the box when it is off-centre, and falls back to the body for an unknown region
+PASS placement / mixes hex colours
+PASS data/EffectsCube / has rows only for species with a cube model, and entries only for points that species uses
+PASS data/EffectsCube / writes every entry as a fixed point inside the bounds or as a spot on a moving part of the cube rig row
+PASS data/EffectsCube / leaves no piece of a cube species to fall back: a piece whose part the cube model lacks has an entry
+PASS EffectsMath.PlaceOn / is Place for a model that is not a cube model, and for a point without an entry
+PASS EffectsMath.PlaceOn / hangs a part entry on the cube part along the model's axes, and falls back to the region without the part
+PASS EffectsMath.PlaceOn / hangs a point of the static body on the Body part, and places a fixed point of a box
+PASS EffectsMath.PlaceOn / can move a plain region for one species (Reindazzle's nose light rides the nose)
+PASS EggMath / an event species out of season is excluded
+PASS EggMath / in season it is included
+PASS EggMath / a season that does not list the species does not admit it
+PASS EggMath / a non-seasonal species is unaffected
+PASS EggMath / quest and Shower species never hatch, in season or not
+PASS EggMath / a missing tier or a tier with nothing in it is an empty pool
+PASS Featured mode / shows the strip at an iPhone SE panel and the side card at the default window and an iPad
+PASS Featured mode / switches exactly at the minimum width and height
+PASS Featured mode / gives the Aliens grid three columns in the side mode and four in the strip mode, filling the canvas
+PASS Featured mode / keeps the card and the grid side by side inside the panel
+PASS Aliens selection / opens on the mount you ride
+PASS Aliens selection / else on the first companion
+PASS Aliens selection / skips a ride or a companion that is no longer owned
+PASS Aliens selection / else on the newest alien, a tie going to the greater uid
+PASS Aliens selection / is nil when nothing is owned
+PASS Aliens order / ranks the tiers from Common up
+PASS Aliens order / puts the ridden one first, then the companions, then the rarer tier first
+PASS Aliens order / breaks a tie by speed, then name, then uid, the same every time
+PASS Featured buttons / Aliens, a free slot: Follow in the main colour
+PASS Featured buttons / Aliens, slots full or working at a station: Follow in grey, so the tap can say why
+PASS Featured buttons / Aliens, following: Stop following in grey, with Ride in blue for a species that has one
+PASS Featured buttons / Aliens, riding: Hop off in blue and nothing beside it
+PASS Featured buttons / Aliens, at home with a habitat: Display in blue beside Follow; Bring back in grey once on display
+PASS Featured buttons / Aliens, a guest at another home: no button at all
+PASS Featured buttons / Codex, caught: See in Aliens in green; not caught: none
+PASS Featured buttons / names a word that exists in the strings and a role that exists in data/Panels.Roles
+PASS Flavour lines / takes the species' own line when it has one
+PASS Flavour lines / falls back to its tier's line so a new species never prints a blank
+PASS Flavour lines / has a line for each of the 48 species, one line of at most 48 characters, and one for each tier
+PASS Flavour lines / says nothing fierce (B46: cuter, never fiercer)
+PASS Codex sections and counts / cuts the page into one section per tier, in order, with their counts
+PASS Codex sections and counts / agrees with the page pill: the sections sum to the page's found and total
+PASS Codex sections and counts / counts the found pill over the built worlds only
+PASS Codex sections and counts / leaves an uncaught Secret out of both pills, and counts it once caught
+PASS Codex sections and counts / picks the column count from the window's width within the limits
+PASS Codex sectioned grid / makes square tiles that fill the width
+PASS Codex sectioned grid / stacks the sections in order, each strip over its tiles, with nothing overlapping
+PASS Codex sectioned grid / wraps a section onto rows of the column count
+PASS Codex sectioned grid / without strips starts the first tile at the top
+PASS Codex sectioned grid / is empty for no sections
+PASS Side card layout / Aliens, Follow: stacks top to bottom inside the card with the view above the floor
+PASS Side card layout / Aliens, Stop following and Ride: stacks top to bottom inside the card with the view above the floor
+PASS Side card layout / Aliens, no button (a guest): stacks top to bottom inside the card with the view above the floor
+PASS Side card layout / Codex, caught, three facts: stacks top to bottom inside the card with the view above the floor
+PASS Side card layout / Codex, not caught, two facts: stacks top to bottom inside the card with the view above the floor
+PASS Side card layout / at the narrowest side card the flavour box holds two lines and a fact box one at the 14 px floor
+PASS Strip card layout / keeps the plinth square at the iPhone SE strip
+PASS Strip card layout / puts the plinth, the text column and the buttons side by side without overlap or leaving the strip
+PASS Strip card layout / has no buttons for a card with none, so the column takes the room
+PASS FieldHudMath.IsCompact / is compact under 800 wide or 425 tall
+PASS FieldHudMath.RailFits / fits three slots while they end above the limit on a tall enough screen
+PASS FieldHudMath.SegmentsDone / counts the installed modules from the percent
+PASS FieldHudMath.SegmentsDone / treats a list without its final mark as one module short
+PASS FieldHudMath.SegmentsDone / agrees at the last three marks with the real Neon Nexus module weights
+PASS FieldHudMath.FitScale / leaves a stack that fits alone and shrinks one that does not
+PASS FieldPolicy.Mode / travel and cinematic win, then reveal, catch, panel, explore
+PASS FieldPolicy.LabelAllowed / refuses a label over or within the gap of a reserved rectangle
+PASS FieldPolicy.LabelAllowed / shows nothing off the exploring screen but the catch target during a catch
+PASS FieldPolicy.ModuleState / assembling beats queued and offers nothing
+PASS FieldPolicy.ModuleState / a queued part offers Cancel only when the server says it can
+PASS FieldPolicy.ModuleState / a paid part never offers a material purchase
+PASS FieldPolicy.ModuleState / an open part short of materials offers them; a locked one does not
+PASS FieldPolicy.Inbox / one key refreshes, holds off the exploring screen, shows three seconds, then goes
+PASS FieldPolicy.Inbox / an offer that expires while held is never shown
+PASS FieldPolicy.Inbox / ignores an already expired or empty notice, keeps at most six, and clears
+PASS FieldPolicy.ShipFraction / Neon Nexus: four modules are 60%, City Grid 75%, the engine 100%
+PASS FieldPolicy.ShipFraction / a plain share without weights, clamped, and 0 for no modules
+PASS Finite / tells finite numbers from NaN and the infinities
+PASS Finite / replaces non-finite numbers at any depth with 0 and reports their paths
+PASS Finite / leaves a clean table alone and survives a table that contains itself
+PASS Finite / caps the report but still fixes every value
+PASS FusionMath / NotEnough precedes MaxLevel when total copies are short
+PASS FusionMath / MaxLevel when all copies are capped
+PASS FusionMath / capped copy above four plain copies refuses without mutation
+PASS FusionMath / five plain copies under a capped copy keep the first eligible
+PASS FusionMath / resting before seated, then second pass
+PASS FusionMath / resting before companion, then second pass
+PASS FusionMath / resting before habitat, then second pass
+PASS FusionMath / ConsumeRestingFirst false follows reverse rank without duplicates
+PASS collection flags / are on for the release (Decisions B83)
+PASS collection flags / the gallery's page fits its grid
+PASS GalleryMath.Eligible / lists owned favourites in registry order
+PASS GalleryMath.Eligible / drops unowned and zero-count favourites and stale ids
+PASS GalleryMath.Eligible / never lists an uncaught species even when favourited (a Secret stays hidden)
+PASS GalleryMath.Eligible / lists a duplicate registry id once
+PASS GalleryMath.Eligible / ignores a false favourite mark
+PASS GalleryMath.CanInspect / needs a known species caught at least once
+PASS GalleryMath paging / counts at least one page
+PASS GalleryMath paging / slices and clamps
+PASS GalleryMath paging / an empty list is one empty page
+PASS GalleryMath.Step / wraps both ways
+PASS GalleryMath.Step / an unlisted id steps from before the first; an empty list gives nil
+PASS Growth / StageAt initial
+PASS Growth / StageAt beforeGrown
+PASS Growth / StageAt beforeElder
+PASS Growth / StageAt atElder
+PASS Growth / StageAt atGrown
+PASS Growth / Next follows stage order and ends at nil
+PASS Growth / SecondsToNext follows thresholds and ends at nil
+PASS HomeGrid / RoomCabin corner and four edges at turn 0
+PASS HomeGrid / RoomCabin corner and four edges at turn 1
+PASS HomeGrid / RoomCabin corner and four edges at turn 2
+PASS HomeGrid / RoomCabin corner and four edges at turn 3
+PASS HomeGrid / RoomDome corner and four edges at turn 0
+PASS HomeGrid / RoomDome corner and four edges at turn 1
+PASS HomeGrid / RoomDome corner and four edges at turn 2
+PASS HomeGrid / RoomDome corner and four edges at turn 3
+PASS HomeGrid / RoomTower corner and four edges at turn 0
+PASS HomeGrid / RoomTower corner and four edges at turn 1
+PASS HomeGrid / RoomTower corner and four edges at turn 2
+PASS HomeGrid / RoomTower corner and four edges at turn 3
+PASS HomeGrid / Bench corner and four edges at turn 0
+PASS HomeGrid / Bench corner and four edges at turn 1
+PASS HomeGrid / Bench corner and four edges at turn 2
+PASS HomeGrid / Bench corner and four edges at turn 3
+PASS HomeGrid / Lamp corner and four edges at turn 0
+PASS HomeGrid / Lamp corner and four edges at turn 1
+PASS HomeGrid / Lamp corner and four edges at turn 2
+PASS HomeGrid / Lamp corner and four edges at turn 3
+PASS HomeGrid / Planter corner and four edges at turn 0
+PASS HomeGrid / Planter corner and four edges at turn 1
+PASS HomeGrid / Planter corner and four edges at turn 2
+PASS HomeGrid / Planter corner and four edges at turn 3
+PASS HomeGrid / Fountain corner and four edges at turn 0
+PASS HomeGrid / Fountain corner and four edges at turn 1
+PASS HomeGrid / Fountain corner and four edges at turn 2
+PASS HomeGrid / Fountain corner and four edges at turn 3
+PASS HomeGrid / Flag corner and four edges at turn 0
+PASS HomeGrid / Flag corner and four edges at turn 1
+PASS HomeGrid / Flag corner and four edges at turn 2
+PASS HomeGrid / Flag corner and four edges at turn 3
+PASS HomeGrid / HabitatVerdant corner and four edges at turn 0
+PASS HomeGrid / HabitatVerdant corner and four edges at turn 1
+PASS HomeGrid / HabitatVerdant corner and four edges at turn 2
+PASS HomeGrid / HabitatVerdant corner and four edges at turn 3
+PASS HomeGrid / HabitatVerdant every plot cell and rotation
+PASS HomeGrid / HabitatFrostbyte corner and four edges at turn 0
+PASS HomeGrid / HabitatFrostbyte corner and four edges at turn 1
+PASS HomeGrid / HabitatFrostbyte corner and four edges at turn 2
+PASS HomeGrid / HabitatFrostbyte corner and four edges at turn 3
+PASS HomeGrid / HabitatFrostbyte every plot cell and rotation
+PASS HomeGrid / room and thing overlap is symmetric, with adjacent cells free
+PASS HomeGrid / rectangular dimensions swap on odd turns
+PASS HomeGrid / cell borders include near edges and exclude far edges on both axes
+PASS HoverTrainMath.Build / measures the closed ring and finds the four stops in order along it
+PASS HoverTrainMath.At / repeats every period
+PASS HoverTrainMath.At / dwells at each stop for the dwell time and stands still there
+PASS HoverTrainMath.At / only ever moves forward, and no faster than the cruising speed
+PASS HoverTrainMath.At / goes round the whole loop once per lap and wraps the distance
+PASS HoverTrainMath.Pose / stays on the track and turns smoothly
+PASS HoverTrainMath.Pose / starts at the first corner heading along the first side
+PASS HudStages staged reveal / every staged element names a real step (or T0) and every element is staged
+PASS HudStages staged reveal / hides everything a fresh profile has not earned at step 1
+PASS HudStages staged reveal / shows an element exactly once its step is complete, never before
+PASS HudStages staged reveal / only ever adds elements as the steps go by
+PASS HudStages staged reveal / shows everything at once for a finished tutorial
+PASS HudStages staged reveal / the default has the Shop and the Menu appear after the first catch and the landmarks with the end of the tutorial
+PASS HudStages staged reveal / T0 shows an element from the first frame and nothing else changes
+PASS HudStages staged reveal / an element with no stage, or a step id that is not there, shows (a typo never hides the HUD)
+PASS HudStages staged reveal / knows when the tutorial is over
+PASS HudStages event chip / shows a running Rush or Shower first, then a countdown, then a standing event, then luck, else nothing
+PASS HudStages event chip / lets a countdown to a Rush take the chip from server luck, the season and the weekly event (job 65: /rush in 20 under server luck)
+PASS HudStages event chip / makes one line of the name and the time left
+PASS HudStages event chip / keeps what follows the last middle dot of a weekly line, and the name alone without a subtitle
+PASS HudStages event chip / a subtitle that is only the suffix leaves the name
+PASS HudStages layout / never makes a plate shorter than its pixel floor
+PASS HudStages layout / stacks the shown plates one under the other and lets a hidden one take no room
+PASS HudStages layout / keeps the wireframe's chips clear of the radar column on a wide screen (it starts at 0.228)
+PASS HudStages layout / keeps the goal plate under the compass strip and its line (to 0.068) and clear of the toasts and the banner slot
+PASS HudStages layout / makes the ship bar at least as wide as a chip of its height, and taller on a short screen
+PASS HudStages layout / starts the ship bar under the compass line's px floor on a short screen, and the objective under the bar
+PASS HudStages loud steps / the steps up to and including LoudUntilStep are loud, the rest and a finished tutorial are not
+PASS HudStages loud steps / an empty or unknown id is never loud (Decide-Now 55 c), the last id is loud throughout (55 b)
+PASS HudStages loud steps / the data names a real step, and the loud card is wider and taller than the quiet one at the same words
+PASS HudStages left column / with no inset the stack reads as the data says: the pill, the rate line under it, the column under that
+PASS HudStages left column / Roblox's 36 px bar pushes the pill under it on a phone and the rest of the stack follows, in the same order and gaps
+PASS HudStages left column / a tall screen keeps the data's top when the bar is above it, and a zero screen never divides
+PASS HudStages objective line / 667x375: every hint gets lines it fits in at the 14 px floor, within the width and line limits
+PASS HudStages objective line / 1024x768: every hint gets lines it fits in at the 14 px floor, within the width and line limits
+PASS HudStages objective line / 1600x900: every hint gets lines it fits in at the 14 px floor, within the width and line limits
+PASS HudStages objective line / a short hint is one line at the bar's width on a wide screen and the bar's own height
+PASS HudStages objective line / the longest hint wraps rather than running off the screen, and takes more room on a phone
+PASS HudStages objective line / never grows with a tiny or empty screen
+PASS HudStages goal card / fills a counted step by its counter over its count and leaves an uncounted one empty
+PASS HudStages goal card / sums a Field Notes step's objectives, each capped at its own count
+PASS HudStages goal card / takes the first reward with a picture and an amount for the chip, and none when a step pays only gear, an item or an alien
+PASS HudStages goal card / draws a pixel icon for every reward chip a Field Notes step can show
+PASS HudStages goal card / shares the plate's width so the text, the counter and the reward add up inside it
+PASS HudStages goal card / 667x375: every Field Notes title fits its plate beside the reward chip, within the line and width limits
+PASS HudStages goal card / 1024x768: every Field Notes title fits its plate beside the reward chip, within the line and width limits
+PASS HudStages goal card / 1600x900: every Field Notes title fits its plate beside the reward chip, within the line and width limits
+PASS HudStages goal card / a reward chip narrows the text: the same hint takes at least as many lines or as much width
+PASS HudStages goal card / keeps the goal card inside the Clean pass height: the plate grows in width first, and a one-line title is one bar high
+PASS Alien Index flag / is on for the release (Decisions B83)
+PASS IndexMath favourites scope / lists only caught favourites and keeps the world's denominator
+PASS IndexMath favourites scope / an uncaught favourite never shows, and an uncaught Secret stays hidden
+PASS IndexMath favourites scope / no favourites at all is an empty list
+PASS IndexMath counts / counts distinct species: a duplicate never raises the count
+PASS IndexMath counts / ignores ids no species has, and zero counts
+PASS IndexMath counts / never counts, lists or offers an uncaught Secret
+PASS IndexMath counts / shows an owned Secret and counts it in both numbers
+PASS IndexMath counts / never lists an uncaught species of a world not reached (Round 14: an owned one always shows)
+PASS IndexMath filters / filters by world and falls back to every world for one not reached
+PASS IndexMath filters / offers only reached worlds, ascending
+PASS IndexMath filters / scope Owned keeps owned species and keeps the world's denominator
+PASS IndexMath filters / filters by rarity, and drops a rarity that is not offered
+PASS IndexMath filters / offers rarities in tier order
+PASS IndexMath sorts / registry keeps the table's order
+PASS IndexMath sorts / name sorts without regard to case
+PASS IndexMath sorts / rarity sorts Common first, then by name
+PASS IndexMath empty results / returns an empty list, not an error, for Owned with nothing caught
+PASS IndexMath empty results / returns an empty list for no reached world
+PASS IndexMath cycling / cycles a world filter through each world, then every world
+PASS IndexMath cycling / cycles a rarity filter through any and each offered tier
+PASS IndexMath cycling / cycles scopes and sorts and wraps
+PASS IndexMath owned species and locked pages / an owned species shows and counts even in a world not reached
+PASS IndexMath owned species and locked pages / an uncaught Secret in an unreached world stays hidden
+PASS IndexMath owned species and locked pages / offers a built world that is not reached as a locked page with no tiles and no counts
+PASS IndexMath owned species and locked pages / without pages an unreached world still falls back to every world
+PASS IndexMath owned species and locked pages / a reached world with nothing caught lists its silhouettes and is not locked
+PASS LabelHideMath holds / hides once, restores once, and a second hide of the same reason changes nothing
+PASS LabelHideMath holds / nested reasons restore only when the last is released
+PASS LabelHideMath holds / a show with nothing held is harmless; Reset (an interruption) clears every hold
+PASS LabelHideMath labels / a label wanted on shows nothing while held and its wanted state after
+PASS LabelHideMath labels / a label already off before the cinematic stays off after
+PASS LabelHideMath labels / a label created during the hold stays hidden, then comes back
+PASS LabelHideMath labels / an owner changing its mind during the hold is remembered for the end
+PASS LabelHideMath labels / a destroyed label leaves nothing behind
+PASS LabelRectMath / shrinks with distance and centres on the projected point
+PASS LabelRectMath / a stud covers viewportHeight over the visible height at that depth
+PASS LabelRectMath / gives nothing behind the camera or for bad inputs
+PASS LabelRectMath / moves a GUI rectangle by the inset
+PASS LaunchCamera.Pose (the launch camera follows the rising ship) / starts exactly where the camera was, so there is no cut
+PASS LaunchCamera.Pose (the launch camera follows the rising ship) / aims at the ship where it is now, all the way up, not at the ground it left
+PASS LaunchCamera.Pose (the launch camera follows the rising ship) / stands on the side the camera already was, at the seat distance, climbing a fraction of the rise
+PASS LaunchCamera.Pose (the launch camera follows the rising ship) / glides in with the Quad InOut curve and does not overshoot after the glide
+PASS LaunchCamera.Pose (the launch camera follows the rising ship) / keeps the tilt up to the ship under 45 degrees at full lift with the game's numbers
+PASS LaunchCamera.Pose (the launch camera follows the rising ship) / with no glide time the camera is on its seat from the first frame
+PASS LaunchCamera.Pose (the launch camera follows the rising ship) / a ship that has not risen yet gives the resting seat, and one below its rest never pulls the eye down
+PASS LaunchCamera.SideOf and Ease / SideOf is the unit flat direction from the ship to the camera
+PASS LaunchCamera.SideOf and Ease / SideOf falls back to +Z when the camera is straight above the ship
+PASS LaunchCamera.SideOf and Ease / Ease runs 0 to 1, is symmetric about the middle and clamps outside
+PASS LaunchLatch (the camp stays put while the ship lifts off) / an open latch draws every state at once
+PASS LaunchLatch (the camp stays put while the ship lifts off) / states offered under the latch are not drawn
+PASS LaunchLatch (the camp stays put while the ship lifts off) / opening it draws the last pending state once, and only once
+PASS LaunchLatch (the camp stays put while the ship lifts off) / opening it with nothing held back draws nothing
+PASS LaunchLatch (the camp stays put while the ship lifts off) / an open latch draws again at once
+PASS LaunchLatch (the camp stays put while the ship lifts off) / closing a closed latch keeps what it already holds
+PASS LaunchLatch (the camp stays put while the ship lifts off) / the next launch starts with nothing pending
+PASS LaunchStats Summarise / copies the totals and marks a repeat launch skippable
+PASS LaunchStats Summarise / never lets a first launch skip
+PASS LaunchStats Clean / refuses anything that is not a table
+PASS LaunchStats Clean / zeroes bad numbers, caps found at total and needs a real true to skip
+PASS LaunchStats Lines / shows every line when there is something to say
+PASS LaunchStats Lines / drops the empty ones: no roster, no perfects, under a minute
+PASS LaunchStats Lines / says minutes alone under an hour
+PASS LaunchStats per-world scope / fresh save: the world's own complete figures
+PASS LaunchStats per-world scope / legacy save mid-world: the partial record counts only what was tracked, labelled since
+PASS LaunchStats per-world scope / legacy save with nothing tracked yet: lifetime totals labelled all worlds, never a zero
+PASS LaunchStats per-world scope / a world never tracked at all: lifetime totals labelled all worlds
+PASS LaunchStats per-world scope / a repeat launch of a world uses that world's record, not the last one's
+PASS LaunchStats per-world scope / the wire check keeps a known scope and falls back to all; Lines picks the labelled format and keeps the cap
+PASS LaunchStats SkipAllowed / allows a repeat launch after the guard time only
+PASS LaunchStats SkipAllowed / never allows a first launch or a missing summary
+PASS Layouts / keeps the regions of every layout apart, so a point has one biome
+PASS Layouts / gives every region room inside its edge margin and never names the base biome as a region
+PASS LeaderboardMath / period start and id previousDay
+PASS LeaderboardMath / period start and id atHour
+PASS LeaderboardMath / period start and id afterHour
+PASS LeaderboardMath / period start and id beforeHour
+PASS LeaderboardMath / period start and id nextWeek
+PASS LeaderboardMath / period start and id nextDay
+PASS LeaderboardMath / NextReset advances strictly across the reset
+PASS Moonlit Forest night looks / World 1 night (the Meadow) / keeps brightness and exposure at or above the plain Night
+PASS Moonlit Forest night looks / World 1 night (the Meadow) / keeps every channel of the ambient light at or above the plain Night
+PASS Moonlit Forest night looks / World 1 night (the Meadow) / reads cool, not navy: blue is the strongest channel of the fog and the ambient light, and no channel of the ambient is dark
+PASS Moonlit Forest night looks / World 1 night (the Meadow) / is more saturated than the plain Night, with a warmer tint and bloom on
+PASS Moonlit Forest night looks / Forest night / keeps brightness and exposure at or above the plain Night
+PASS Moonlit Forest night looks / Forest night / keeps every channel of the ambient light at or above the plain Night
+PASS Moonlit Forest night looks / Forest night / reads cool, not navy: blue is the strongest channel of the fog and the ambient light, and no channel of the ambient is dark
+PASS Moonlit Forest night looks / Forest night / is more saturated than the plain Night, with a warmer tint and bloom on
+PASS Moonlit Forest night looks / gives the Forest the stronger version of the Meadow's
+PASS Moonlit Forest night looks / night ground tint (the grass joins the teal) / is named by the two World 1 night rows and nowhere else, so day and World 2 keep their ground
+PASS Moonlit Forest night looks / night ground tint (the grass joins the teal) / is a whole tint: a triple of whole 0..255 channels and a strength above 0 and at most 1
+PASS Moonlit Forest night looks / night ground tint (the grass joins the teal) / is cool teal or violet (blue over red and over green) and stronger in the Forest than in the Meadow
+PASS Moonlit Forest night looks / night ground tint (the grass joins the teal) / keeps the Forest patch a colour with some light in it, never the old navy (job 53 step 5: 36486B)
+PASS Moonlit Forest night looks / night ground tint (the grass joins the teal) / turns the Meadow floor and the Forest patch less green, bluer and no lighter than by day
+PASS Moonlit Forest night looks / place-level engine settings (LightingStyle supersedes Technology) / names a real LightingStyle item, Realistic by default
+PASS Moonlit Forest night looks / place-level engine settings (LightingStyle supersedes Technology) / prioritizes lighting quality with a real boolean
+PASS Moonlit Forest night looks / place-level engine settings (LightingStyle supersedes Technology) / keeps Technology as the fallback for older clients, and keeps these out of the tweened looks
+PASS Moonlit Forest night looks / names only real conditions, worlds and biomes
+PASS Lamps / caps the lit lamps, fewer on a phone, inside the lights each world builds
+PASS Lamps / lifts a lamp at night and fades the pick over a moment
+PASS Lamps / lights the lanterns warm: the lamp cell and the light are yellow-orange, red over green over blue
+PASS Frostbyte aurora night / keeps every ambient channel at or above the plain Night and leaves brightness alone
+PASS Frostbyte aurora night / lights the tops green-teal, not white
+PASS World day hours / hold each day between morning and dusk, and only in worlds with a cycle
+PASS LuckMath / the page bonus is 0.05 of luck, a multiplier add and not a percentage-point add
+PASS LuckMath / Common absorbs exactly what the upper tiers gained, and the chances sum to 100
+PASS LuckMath / bonuses add into one multiplier, so the page is worth less on top of other luck
+PASS LuckMath / the cap stops the sum, and the factors multiply after it, clamped again
+PASS LuckMath / a shower's Cosmic share is multiplied by luck like the other upper shares
+PASS LuckMath / progression: the page makes the next Rare or Epic about 4.8 percent sooner
+PASS MasteryMath / asks for exactly the labelled size bands, never Normal or Small
+PASS MasteryMath / records only labelled bands and reports a change once
+PASS MasteryMath / Star 1 is caught; Star 2 needs every labelled band; Star 3 needs Elder or the fusion level
+PASS MasteryMath / what proves Star 3 on a record: worked time at Elder or the fusion level
+PASS MasteryMath / a page's Set leaves out Secret and limited species and other worlds
+PASS MasteryMath / the real roster has no Secret and no event species in it
+PASS MasteryMath / counts a Set per star and is whole only when every species has the star
+PASS MasteryMath / a Set star is earned once: claimed keys never come back
+PASS MasteryMath / rewards: Star 1 pays no item (the existing luck page); Stars 2 and 3 name setOnly Wardrobe items
+PASS MasteryMath / a Set-only item can never be bought, even with the Scrap and the unlock
+PASS MasteryMath / a page whole at Star 1 gives the permanent page luck, a page short of it gives none, and an empty page gives none
+PASS MasteryMath / an egg or gift in a labelled band counts like a catch, and Normal or Small do not
+PASS MasteryMath / packs card lines by rank, in reading order, and never drops the overlay line for the Set
+PASS MasteryMath / cleans a saved block to string keys with true
+PASS MasteryMath every Set requirement / Star 1 needs only the codex entry, nothing else
+PASS MasteryMath every Set requirement / Star 2 needs every labelled band: leaving out any one band keeps it off
+PASS MasteryMath every Set requirement / Star 3 needs Elder worked time or the fusion level, and one less of either is not enough
+PASS MasteryMath every Set requirement / a Set star needs EVERY species of the page: one species short at each star keeps the Set open
+PASS MasteryMath Set completion and payment / stars complete independently: Star 3 alone pays Star 3 (and the caught star) but not Star 2
+PASS MasteryMath Set completion and payment / completing all three together pays each star once, Star 1 with no item
+PASS MasteryMath Set completion and payment / a worlds' pages are separate: filling World 1 pays nothing for World 2
+PASS MasteryMath Set completion and payment / nothing is paid twice: a second pass, a reconnect (saved state cleaned and read back) and a reconcile on join pay nothing
+PASS MasteryMath Set completion and payment / a star whose reward row does not exist yet stays unclaimed, so the reward is not lost when the row is added
+PASS MasteryMath hatched and gifted aliens / a hatched or gifted alien proves a size star exactly as a caught one: a labelled band counts, Normal and Small do not
+PASS MasteryMath hatched and gifted aliens / holding one alien of every labelled band, whatever road they came by, gives Star 2; one band short does not
+PASS MasteryMath hatched and gifted aliens / a held Elder or fusion-level copy gives Star 3 on load, a young level-1 one does not
+PASS MasteryMath hatched and gifted aliens / the page luck follows only the caught star, however the aliens came
+PASS MenuMath.SlotHeight / is the full slot on a wide screen
+PASS MenuMath.SlotHeight / is shorter on a tall narrow one, where the slot's aspect keeps it narrow
+PASS MenuMath.SlotHeight / falls back to the slot with no screen yet
+PASS MenuMath.RowHeight / never goes under the tap floor in pixels
+PASS MenuMath.RowHeight / keeps the designed height where it already clears the floor
+PASS MenuMath.RowHeight / takes the floor on a short screen
+PASS MenuMath.RowHeight / falls back to the design height with no screen yet
+PASS MenuMath.Panel / stays above the bottom of the screen on every size
+PASS MenuMath.Panel / fits a few rows whole and scrolls the rest
+PASS MenuMath.Panel / shows at least three whole rows on every size even with a full menu
+PASS MenuMath.Panel / still shows three whole rows on every size with the stack under Roblox's top bar
+PASS MenuMath.Panel / under today's 58 px bar the panel's top rises just enough for three whole rows, and stays put where they already fit
+PASS MenuMath.Panel / a short menu only has to fit its own rows, and an empty one does not move
+PASS MenuMath.Panel / stands the panel right of the column, never over a slot
+PASS MenuMath.Panel / tiles its rows down the canvas without overlap
+PASS MenuMath.Panel / keeps each row at least the tap floor tall in pixels, canvas and all
+PASS MenuMath.Panel / is empty with no rows or no room
+PASS MenuMath.PanelWidth / is the row's aspect in pixels, capped
+PASS MenuMath.PanelWidth / leaves the right half of every landscape screen to the world
+PASS MenuMath badges / adds the rows' counts for the Menu button
+PASS MenuMath badges / leaves a hidden row out
+PASS MenuMath badges / is zero with no badges
+PASS MenuMath badges / writes the count, 99+ past two places, nothing at zero
+PASS MenuMath zero-value lines / hides the luck line at x1.0, however the float lands
+PASS MenuMath zero-value lines / shows the luck line once it reads x1.1 or more, or under x1.0
+PASS MenuMath zero-value lines / hides the Friend Boost chip at +0%
+PASS MenuMath zero-value lines / shows the Friend Boost chip from +1%
+PASS MenuMath.Columns and Lines (phone pass 2026-12-19) / tiles nine rows in two columns at an iPhone SE, where one column would scroll
+PASS MenuMath.Columns and Lines (phone pass 2026-12-19) / keeps one column where every row fits (the default window, an iPad)
+PASS MenuMath.Columns and Lines (phone pass 2026-12-19) / is one column for no rows or a single row
+PASS ModelInstall.SlotOf (the numeric suffix of a GLB part) / a part with no suffix is slot 1
+PASS ModelInstall.SlotOf (the numeric suffix of a GLB part) / a numeric suffix is the slot
+PASS ModelInstall.SlotOf (the numeric suffix of a GLB part) / a model name that ends in a letter strips cleanly
+PASS ModelInstall.SlotOf (the numeric suffix of a GLB part) / a model name that ends in a digit is stripped before the digits are read
+PASS ModelInstall.SlotOf (the numeric suffix of a GLB part) / a bare number is that slot
+PASS ModelInstall.SlotOf (the numeric suffix of a GLB part) / a name that does not start with the model name is read as it stands
+PASS ModelInstall.SlotOf (the numeric suffix of a GLB part) / only trailing digits count
+PASS ModelInstall.SlotOf (the numeric suffix of a GLB part) / every model's GLB part names read back as slots 1..N in order
+PASS ModelInstall.MaterialFor (Neon, Metal or SmoothPlastic) / emission above the neon threshold is Neon, whatever the metallic
+PASS ModelInstall.MaterialFor (Neon, Metal or SmoothPlastic) / emission exactly at the neon threshold is not Neon
+PASS ModelInstall.MaterialFor (Neon, Metal or SmoothPlastic) / emission below the neon threshold is not Neon
+PASS ModelInstall.MaterialFor (Neon, Metal or SmoothPlastic) / metallic at the metal threshold or above is Metal
+PASS ModelInstall.MaterialFor (Neon, Metal or SmoothPlastic) / metallic just under the metal threshold is SmoothPlastic
+PASS ModelInstall.MaterialFor (Neon, Metal or SmoothPlastic) / the thresholds are the arguments, not constants
+PASS ModelInstall.MaterialFor (Neon, Metal or SmoothPlastic) / the data rows use Neon and SmoothPlastic, and every row named Glow is Neon
+PASS ModelInstall.Order (slot, then original order) / an empty list gives an empty order
+PASS ModelInstall.Order (slot, then original order) / sorts by slot
+PASS ModelInstall.Order (slot, then original order) / ties on slot fall back to the original order
+PASS ModelInstall.Order (slot, then original order) / entries equal in both keep their list positions
+PASS ModelInstall.Order (slot, then original order) / returns every index once and leaves the input alone
+PASS ModelInstall.Order (slot, then original order) / a model's parts in slot order line up with its rows
+PASS ModelInstall.IsGlowName / matches glow in any case, anywhere in the name
+PASS ModelInstall.IsGlowName / does not match other names
+PASS ModelAssets (the generated loader inputs) / every Materials row has 5 fields with a 6-hex-digit colour second
+PASS ModelAssets (the generated loader inputs) / every PropNames key has an asset id
+PASS ModelAssets (the generated loader inputs) / every model with Materials rows has an asset id, and the other way round
+PASS ModelInstall.SurfacePlan / a slot with no row keeps its base material, no reflectance and no maps
+PASS ModelInstall.SurfacePlan / a row with no fields changes nothing either
+PASS ModelInstall.SurfacePlan / an explicit material wins over the base, so Grass beats the emission rule
+PASS ModelInstall.SurfacePlan / glossy asks for SmoothPlastic and the reflectance
+PASS ModelInstall.SurfacePlan / glossy with an explicit material keeps that material and still gets the reflectance
+PASS ModelInstall.SurfacePlan / glossy = false is the same as no field
+PASS ModelInstall.SurfacePlan / a material off the list is ignored: the base, or SmoothPlastic when glossy
+PASS ModelInstall.SurfacePlan / the maps are the texture's three ids once all of them are non-zero
+PASS ModelInstall.SurfacePlan / a half-uploaded set, an unknown key and a spec with no texture give no maps
+PASS ModelInstall.SurfacePlan / a texture alone leaves the material and the reflectance alone
+PASS ModelInstall.MapsOf / needs a row and every id above zero
+PASS ModelInstall.SurfaceMaterials / has no duplicates and holds the three names MaterialFor returns
+PASS ModelInstall.SurfaceMaterials / IsSurfaceMaterial agrees with the list
+PASS data/Textures / every row has three Image ids (whole numbers, zero until uploaded) and a positive { u, v } tiling
+PASS ModelAssets.Surfaces (the generated rows) / every row names a model with an asset id and a slot its Materials rows list, with known fields only
+PASS ModelAssets.Surfaces (the generated rows) / every material is on the list, every texture exists, and glossy is only ever true
+PASS ModelAssets.Surfaces (the generated rows) / a model with any surface row has both eye slots glossy
+PASS ModelAssets.Surfaces (the generated rows) / the planned material of every Surfaces row is a name the plan can return
+PASS data/Props collision rows / has a row for every imported prop
+PASS data/Props collision rows / gives every row a collision from the allowed list
+PASS data/Props collision rows / keeps the walk-through props precise and the stations visual-only
+PASS ModelInstall.CollisionPlan / collides with the row's own shape when the caller lets it
+PASS ModelInstall.CollisionPlan / never collides on a None row, whatever the caller asks, and takes the cheapest fidelity
+PASS ModelInstall.CollisionPlan / lets a caller that turns collision off win over any row
+PASS ModelInstall.CollisionPlan / leaves the fidelity alone and follows the caller for a prop with no row
+PASS ModelInstall.SlotCollision / takes a slot's own entry, else the row's collision, else nil
+PASS ModelInstall.SlotCollision / names only colour slots in the data rows
+PASS ModelInstall.SlotCollision / keeps the Starhollow glowcap caps and the bridge rails out of the way
+PASS ModelInstall.Assign (MeshParts to Materials rows: by name first, then slot order) / a block-cell model keeps its part names whatever order the importer gives
+PASS ModelInstall.Assign (MeshParts to Materials rows: by name first, then slot order) / an importer's model prefix or duplicate counter still matches by name
+PASS ModelInstall.Assign (MeshParts to Materials rows: by name first, then slot order) / an old blockout with slot-numbered parts falls back to slot order
+PASS ModelInstall.Assign (MeshParts to Materials rows: by name first, then slot order) / more rows than parts leaves the extra rows unassigned
+PASS ModuleQueue / the data allows one free order ahead (this spec's cases assume it)
+PASS ModuleQueue / only the active module takes payment until it is paid in full
+PASS ModuleQueue / while the active module assembles the next one opens, and only that one
+PASS ModuleQueue / a paid order is queued and opens nothing further (one slot)
+PASS ModuleQueue / the last module has nothing after it, and a whole ship takes nothing
+PASS ModuleQueue / Settle writes progress and finishes nothing before the time is up
+PASS ModuleQueue / without an order Settle finishes the active module and starts nothing (the old rule)
+PASS ModuleQueue / an order starts at the finish time of the module before it, not at the moment the server looks
+PASS ModuleQueue / a long absence finishes the module and its order, and stops at the first unpaid one
+PASS ModuleQueue / a paid module left active without a clock starts now (no order is ever stranded)
+PASS ModuleQueue / a crew that cannot work finishes nothing
+PASS ModuleQueue cancel / refunds the recorded Scrap and key parts and unpays the order
+PASS ModuleQueue cancel / refunds what was recorded as paid, not the current price (a Round 11 entry has only these fields)
+PASS ModuleQueue cancel / a double cancel refunds once
+PASS ModuleQueue cancel / cancel racing the automatic start: one tick before refunds, at the finish time and after start (never both, never neither)
+PASS ModuleQueue cancel / is refused for modules that are not queued: active, open, unpaid, unknown, finished
+PASS ModuleQueue cancel / an order with only its Scrap paid is cancellable and refunds exactly that
+PASS ModuleQueue cancel / Scrap plus some (not all) parts refunds both exactly, and parts alone refund the parts
+PASS ModuleQueue cancel / a Scrap-only order cancels once, and a cancel racing its start is refused (it only starts when fully paid)
+PASS ModuleQueue cancel / a Scrap-only order survives a rejoin and is still cancellable with the same refund
+PASS ModuleQueue cancel / disconnect while queued, rejoin later: the offline settle starts it and a cancel after that is refused
+PASS ModuleQueue cancel / disconnect right after a cancel: the refund is already in the profile when the call returns
+PASS ModuleQueue cancel / key parts have no inventory cap, so a refund is never clamped or lost
+PASS ModuleQueue cancel / the order can be paid again after a cancel
+PASS ModuleQueue cancel / HeldHint tells the held-parts state for the Ship row
+PASS MoveMath.MaxHorizontal / is the best walk (Cosmic mount x speed burst x train deck) with headroom, 16 x 2.24 x 1.5 + 24, x1.1
+PASS MoveMath.MaxHorizontal / is at least the glide speed
+PASS legitimate movement / plain walking never flags
+PASS legitimate movement / the fastest mount sprint with a speed burst never flags
+PASS legitimate movement / a glide at the glide speed never flags
+PASS legitimate movement / a fall at terminal speed never flags
+PASS legitimate movement / a jump launch never flags
+PASS legitimate movement / a 300 ms lag spike that delivers 300 ms of top-speed walking at once does not flag
+PASS legitimate movement / a server hitch (a 3 s gap between samples) allows 3 s of walking
+PASS legitimate movement / a respawn far from the death spot flags nothing inside the Allow window
+PASS exploits / a 300 stud teleport in one sample flags, once
+PASS exploits / a vertical teleport of 200 studs up flags
+PASS exploits / repeated 30 stud hops every sample (120 studs/s) flag within a few samples
+PASS exploits / a sustained speed hack of 1.5x top speed flags
+PASS exploits / the Allow window ends: a teleport after it flags again
+PASS legitimate server and physics pushes (R6) / a lift deck carrying a rider up at its 6 studs/s never flags
+PASS legitimate server and physics pushes (R6) / a geyser or vent launch of 90 studs/s up for one second never flags
+PASS legitimate server and physics pushes (R6) / a knockback shove of 60 studs/s sideways for half a second on top of a walk never flags
+PASS legitimate server and physics pushes (R6) / a launch pad that throws 250 studs/s up for a second DOES flag, so its server code must call MoveGuard.Allow first
+PASS legitimate server and physics pushes (R6) / an allowed launch (MoveGuard.Allow) of 250 studs/s for a second flags nothing
+PASS legitimate server and physics pushes (R6) / a 1.5 s phone stall at top walking speed, then its movement at once, does not flag
+PASS legitimate server and physics pushes (R6) / a 2.2 s stall at the same speed overshoots the bucket by a lag-burst sized amount (soft refusal)
+PASS MoveMath.RefuseSeconds / a small first flag is refused for the short time only
+PASS MoveMath.RefuseSeconds / a teleport (a big overshoot) is refused for the full time
+PASS MoveMath.RefuseSeconds / a small flag right after another is refused for the full time
+PASS MoveMath.RefuseSeconds / the short time never exceeds the full time
+PASS MusicMath rows / every row is well formed
+PASS MusicMath rows / the world map, the capture pair, the events and the menu layer all name rows of the right layer
+PASS MusicMath rows / the priorities run launch, intense capture, events, plain capture, resting, world beds
+PASS MusicMath state resolution / WorldBed is the day or night row of the world, Home on the home planet either way, nil for an unlisted world
+PASS MusicMath state resolution / with nothing else going on the world's bed plays, day and night
+PASS MusicMath state resolution / a plain capture beats resting and the world bed; the intense one replaces the plain one
+PASS MusicMath state resolution / an event beats a plain capture and resting, and the intense capture beats an event
+PASS MusicMath state resolution / a Shower beats a Rush, and a Rush beats the season, whichever is named as the event
+PASS MusicMath state resolution / the launch beats everything and the next bed returns when it ends
+PASS MusicMath state resolution / Candidates lists every bed once, strongest first; an unknown or layer row named as the event is skipped
+PASS MusicMath state resolution / Audible is nil while every id is 0, and a silent winner leaves the strongest row with an id playing
+PASS MusicMath state resolution / EventState picks the Shower, then the Rush, then a season that has a row, else nil
+PASS MusicMath state resolution / CaptureKind is intense from the data's tier up and base below it
+PASS MusicMath mixing / Step moves toward the target by dt over the seconds and never past it
+PASS MusicMath mixing / Curve runs 0 to 1 and a bed fading in against one fading out keeps constant power
+PASS MusicMath mixing / a crossfade over equal times keeps the summed power constant through the whole fade
+PASS MusicMath mixing / MenuGain falls to the layer row's volume and DuckGain to the ducking gain
+PASS MusicMath mixing / BedVolume multiplies the row's volume by the curve, the menu layer and the duck; the launch bed is not ducked
+PASS MusicMath stingers / every Reveal tier and the launch hit have a Sounds slot and a ducking length that rises with the tier
+PASS MusicMath stingers / an unlisted stinger ducks for the default length and an unknown path has no id
+PASS MusicMath stingers / IsRealId rejects the empty string and the zero placeholder
+PASS NeonTone.Hsv / deepens and dims a coloured light and keeps its hue
+PASS NeonTone.Hsv / turns a pale lamp toward amber
+PASS NeonTone.Hsv / only dims white
+PASS NotifyHold / shows now when nothing is open
+PASS NotifyHold / holds while a panel is open
+PASS NotifyHold / lets a failure or pickup through while blocked
+PASS NotifyHold / releases in arrival order
+PASS NotifyHold / drops expired entries
+PASS NotifyHold / keeps the newest when over the cap
+PASS the budget numbers / holds one banner and two toasts at most
+PASS the budget numbers / puts the banner's slot above the toast stack at its default
+PASS the budget numbers / gives every banner kind a priority and every banner message a kind
+PASS the budget numbers / orders the kinds as the spec does: Rush and Shower, Warden and sighting, Peddler, Server Luck, others' catches
+PASS message classes / sends the join-now events to the banner, results to toasts and the rest to quiet lines
+PASS message classes / makes an unnamed message a toast
+PASS message classes / never gives a message a class outside the four
+PASS someone else's catch / at Big only: a Rare in chat, an Epic as a toast, a Legendary and up as a banner
+PASS someone else's catch / at All: a Rare as a quiet line too
+PASS someone else's catch / at Off: nothing from any tier
+PASS someone else's catch / shows nothing for a tier below Rare, and reads a level outside the range as the default
+PASS someone else's catch / never shows a quieter class for a higher tier
+PASS someone else's catch / matches the Announcements row of the Settings: levels 0 to 2, default Big only, three level names, after Silhouettes
+PASS someone else's catch / has a row for each of the three Announcements levels, and a name for each
+PASS the banner queue / shows banners in priority order, first come first served within one
+PASS the banner queue / puts a banner that came down for a quiet moment ahead of the others of its priority
+PASS the banner queue / keeps one banner per kind: the latest wins
+PASS the banner queue / holds at most BannerQueueMax, dropping the lowest-priority newest
+PASS the banner queue / drops a banner queued longer than BannerStaleSeconds and keeps the fresh ones
+PASS the banner queue / waits for the slot: nothing before it frees, the first banner after, the stale ones never
+PASS the banner queue / lets a rush and a sighting share the slot one after the other, a gap apart
+PASS the banner queue / has no gap after a cinematic line, so the two crash lines follow each other
+PASS a banner and an open panel / drops a banner standing at the top when a panel opens, so it never covers the header or the close button
+PASS a banner and an open panel / leaves a top banner alone with no panel and a bottom banner alone always
+PASS the toast stack / shows a toast or a quiet line while there is room
+PASS the toast stack / makes a third toast wait
+PASS the toast stack / lets a toast push out the oldest quiet line when the stack is full
+PASS the toast stack / drops a quiet line when the stack is full, never holding it
+PASS merging / joins a message within MergeSeconds of the last update and not after
+PASS merging / counts three quick pickups up to +3 and starts again after a pause
+PASS merging / restarts the window with every update
+PASS the cue gap / allows a sound at once, then not again for CueGapSeconds
+PASS the offline welcome toast / is one greeting line when nothing happened but the Scrap
+PASS the offline welcome toast / falls back to the plain greeting without Scrap
+PASS the offline welcome toast / adds one line for the modules and one for the growth, three at most
+PASS the offline welcome toast / counts several modules in one line instead of naming each
+PASS the offline welcome toast / never has more lines than the budget allows, whatever the parts
+PASS Odds / spin segments sum to 100, each with a chance, a unique id and a reward worth something
+PASS Odds / every Peddler offer can be drawn, is named once, and a bundle gives something
+PASS OnceGate / lets a key through once and refuses it after
+PASS OnceGate / Taken asks without taking
+PASS OnceGate / keeps keys apart
+PASS OnceGate / Clear lets every key through again
+PASS OnceGate / two gates do not share keys
+PASS OnceGate (the launch return and its toast) / a lift that reports its end twice still returns and toasts once
+PASS OnceGate (the launch return and its toast) / a lift that reports once is unchanged
+PASS OnceGate (the launch return and its toast) / the next launch toasts again
+PASS OnceGate (the sighting line) / five restarts of one sighting print one line
+PASS OnceGate (the sighting line) / the next sighting, after the Warden has gone, prints again
+PASS OnceGate (the sighting line) / a restart that follows the end is a new sighting
+PASS OutpostMath / Yield includes exactly this world's non-excluded node materials
+PASS OutpostMath / levels clamp and terminal upgrade is nil
+PASS OutpostMath / Pending production before
+PASS OutpostMath / Pending production cap
+PASS OutpostMath / Pending production beyond
+PASS OutpostMath / Pending production hour
+PASS OutpostMath / Pending production at
+PASS OverlayMath launch window / opens at startsAt and closes at endsAt, both on UTC dates
+PASS OverlayMath launch window / rolls LaunchGold inside the window only, below the chance
+PASS OverlayMath launch window / is a visible but uncommon share, named in the data, and never part of the usual roll
+PASS OverlayMath launch window / ranks LaunchGold above every other overlay
+PASS OverlayMath usual roll / walks the Order chances end to end and never returns the launch overlay
+PASS OverlayMath usual roll / matches the shipped odds at the edges
+PASS PanelHeaderMath Fit / shows every pill when all fit, and none when the title alone fills the room
+PASS PanelHeaderMath Fit / drops the pills from the last, never the first before the second
+PASS PanelHeaderMath Fit / keeps the title whole whatever the pills need (the pills go, the title does not wrap)
+PASS PanelHeaderMath Fit / lets every pill show on a panel that has not been measured
+PASS PanelHeaderMath Fit / iPhone SE: the title keeps its room and the plain pill shows on every panel that has one
+PASS PanelHeaderMath Fit / iPad: the title keeps its room and the plain pill shows on every panel that has one
+PASS PanelHeaderMath Fit / default window: the title keeps its room and the plain pill shows on every panel that has one
+PASS PanelHeaderMath Fit / iPhone SE: the pills do drop on the two-pill panels before the title wraps
+PASS PanelHeaderMath Format / fills %d with whole numbers and thousands separators and %s as it is
+PASS PanelHeaderMath Format / never errors on a count that has not arrived
+PASS PanelHeaderMath Format / rounds a fraction to the whole number a %d shows
+PASS PanelHeaderMath ShellAspect / holds the panel's width in px at the shell's height
+PASS Panels Shell and Headers / puts the band under the Scrap pill: the panel starts at the pill's end and ends on screen
+PASS Panels Shell and Headers / starts a body under the band: the panel's ink plus the band's height is above BodyTop, and BodyTop leaves the panel its room
+PASS Panels Shell and Headers / gives every header a real title, real pill templates, a drawn icon and a colour with an accent
+PASS Panels Shell and Headers / keeps the thirteen panels of the spec
+PASS Panels Shell and Headers / names a colour and a word for every role and stamp, and studs only on the rarer tiers
+PASS Panels Shell and Headers / the band is three rows and light: a header costs under 200 frames on every panel
+PASS Panels Shell and Headers / the panel takes the shell's rows at the panel cell
+PASS PanelQuiet face / iPhone SE: a quiet panel face draws the jitter's frames fewer and keeps the bands and the grout
+PASS PanelQuiet face / iPad: a quiet panel face draws the jitter's frames fewer and keeps the bands and the grout
+PASS PanelQuiet face / default window: a quiet panel face draws the jitter's frames fewer and keeps the bands and the grout
+PASS PanelQuiet face / the quiet grout is fainter than the ordinary grout
+PASS Settings list / keeps a row at 48 px or more by scrolling on a short window, and does not scroll on a tall one
+PASS Settings list / stays whole on an iPad (a 437 px window, 41 px rows) and still scrolls on a phone
+PASS Settings list / puts every data/Settings key in exactly once, under a heading
+PASS Settings list / reads Sound and motion first and Home second, the lock under Home
+PASS Settings list / shows a new setting nobody mapped under the first heading, and skips a mapped key that does not exist
+PASS Settings list / drops a section with no rows, and with no sections lists the rows bare
+PASS Settings list / shares the rows frame: rows, headings and gaps add up to one
+PASS Settings list / iPhone SE, 12 rows: a control keeps the 14 px floor inside its card, and the headings hold a line
+PASS Settings list / iPhone SE, 12 rows: a control keeps the 14 px floor inside its card, and the headings hold a line
+PASS Settings list / iPad, 12 rows: a control keeps the 14 px floor inside its card, and the headings hold a line
+PASS Settings list / iPad, 12 rows: a control keeps the 14 px floor inside its card, and the headings hold a line
+PASS Ship panel rules / makes Pay the one green button until the Scrap is paid, with Add blue only when a part can go in
+PASS Ship panel rules / makes Add the one green button once the Scrap is paid and parts are missing, and none when nothing is left to do
+PASS Ship panel rules / never has two primary buttons
+PASS Ship panel rules / shows the intro line only on the first module until its Scrap is paid
+PASS Ship panel rules / prints the locked hint on the first locked row only
+PASS Codex default / opens on the most recently caught species of the page
+PASS Codex default / ignores species of other pages and breaks a tie toward the earlier entry
+PASS Codex default / opens on the first entry when nothing is caught, so the card is never empty
+PASS Codex default / is nil only for an empty page
+PASS Quests tab and summary / opens on the first tab with something to claim, Field Notes first, else Field Notes
+PASS Quests tab and summary / ignores the Event tab while no season shows it
+PASS Quests tab and summary / sums the What's on band as one line
+PASS Gift states / is claimed once taken, claimable when reached and not taken, future before that
+PASS Aliens footer / no token: the buttons stand left to right inside the panel with a gap between
+PASS Aliens footer / no token, iPhone SE: every button holds its word and is 44 px wide for a tap
+PASS Aliens footer / no token, iPad: every button holds its word and is 44 px wide for a tap
+PASS Aliens footer / no token, default window: every button holds its word and is 44 px wide for a tap
+PASS Aliens footer / token held: the buttons stand left to right inside the panel with a gap between
+PASS Aliens footer / token held, iPhone SE: every button holds its word and is 44 px wide for a tap
+PASS Aliens footer / token held, iPad: every button holds its word and is 44 px wide for a tap
+PASS Aliens footer / token held, default window: every button holds its word and is 44 px wide for a tap
+PASS Aliens footer / keeps Release at the left of the Bay button in both states
+PASS Aliens phone text fit / shows the whole name when it fits and the short word when it does not
+PASS Aliens phone text fit / falls back to the shortest wording when nothing fits, and to nil for no wording
+PASS Aliens phone text fit / keeps the job word beside the rate only while both fit
+PASS Aliens phone text fit / the compact station rows are each at least 14 px tall in a 55 px card and stand one under another
+PASS PartyMath (the co-play measurement) / counts only the true entries of a pair row
+PASS PartyMath (the co-play measurement) / a missing or empty row is no friends
+PASS PartyMath (the co-play measurement) / a row of known non-friends is no friends
+PASS PartyMath (the co-play measurement) / the first Party event is never held back
+PASS PartyMath (the co-play measurement) / the next one waits for PartyEventGapSeconds, then goes
+PASS PeddlerMath / DayKey is the UTC day number and turns over at midnight
+PASS PeddlerMath / the free gift is open on a new profile and after midnight, closed for the rest of the day it was taken
+PASS PeddlerMath / only a price of zero is a free claim
+PASS PeddlerMath / the intro offer is for profiles that have not met the Peddler
+PASS PeddlerMath / the intro offer is a known lure priced for a new player's first minutes, and the pool has one free gift
+PASS PerfMath / takes nearest-rank percentiles
+PASS PerfMath / summarises and counts slow frames
+PASS PerfMath / parses seconds with default and cap
+PASS PixelIcons / draws every icon as whole rectangles inside its grid in a known colour
+PASS PixelIcons / has an icon for every power-up, every lure and every egg tier
+PASS PixelIcons / keeps the icons small: 20 frames or fewer each on 8 by 8, 70 on 16 by 16
+PASS PixelIcons / names only real icons in Grids, and an icon with no entry is on the default grid
+PASS PixelIcons / has a 16 by 16 icon for every Menu screen, the Menu button itself and the Shop
+PASS PixelIcons / covers a good share of a Menu icon's grid, so it reads (no speck)
+PASS PixelIcons / has the padlock a locked Ship module row wears: 8 by 8, small, and a share of its grid covered so it reads
+PASS PixelIcons / has the three marks the richness pass adds (StarChart, Robux, Check): 8 by 8, small, and covering enough to read
+PASS PixelIcons / has an icon for every panel header (data/Panels Headers)
+PASS PlateMath / leaves a plate at range exactly as it was (readable as before)
+PASS PlateMath / holds a near plate at the share of the screen, whatever the distance inside the clamp
+PASS PlateMath / is continuous where the clamp starts and never grows as the camera comes closer
+PASS PlateMath / keeps both lines over the 14 px floor at the clamp on an iPhone SE (375 px tall)
+PASS PlateMath / never answers under the floor scale, nor for a camera inside the plate
+PASS PlateMath.StackLifts / leaves a lone alien and a far pair where they were
+PASS PlateMath.StackLifts / lifts the later of two side-by-side aliens one step, never the first
+PASS PlateMath.StackLifts / stacks three in a clump one step apart, and the step clears a plate's height
+PASS PlateMath.Stack (a crowd's plates never climb into the compass strip) / lifts like StackLifts below the depth limit
+PASS PlateMath.Stack (a crowd's plates never climb into the compass strip) / drops the plate of an alien that would stand past the depth limit, and the highest kept lift stays under it
+PASS PlateMath.Stack (a crowd's plates never climb into the compass strip) / does not count a dropped plate as a neighbour below a later one in another clump
+PASS PlateMath.Shown (the clean HUD's nameplate budget) / shows a lone alien in range and none out of range
+PASS PlateMath.Shown (the clean HUD's nameplate budget) / shows the nearest five and no more when they stand beyond 15 studs
+PASS PlateMath.Shown (the clean HUD's nameplate budget) / keeps the cap of five even when more aliens stand close (six at 8 to 9 studs draw five, job 65)
+PASS PlateMath.Shown (the clean HUD's nameplate budget) / lets a far alien in when fewer than five stand near
+PASS PlateMath.Shown (the clean HUD's nameplate budget) / keeps the order of two aliens at the same distance, so the choice never flickers
+PASS PlateMath.Shown (the clean HUD's nameplate budget) / a hidden alien takes no place
+PASS PlateMath.Shown (the clean HUD's nameplate budget) / shows the tier line only within its distance, and a node's plate by the marker rule
+PASS PlateMath.Shown (the clean HUD's nameplate budget) / keeps the budget inside the plate's own range
+PASS PlaytimeMath / DayOf holds each day as [reset hour, next reset hour) for the data's hour and another
+PASS PlaytimeMath / IsUnlocked opens each gift at its minutes and holds out-of-range indexes locked
+PASS PlaytimeMath / NextGift names the first locked gift and what it still needs, then nothing past the last
+PASS PlaytimeMath / ReadyCount counts unlocked gifts that are not claimed
+PASS PlaytimeMath / the data's gifts rise in minutes, land on a server tick and name rewards that exist
+PASS ProductPolicy.ReceiptMode / a once product already owned is a make-good; a repeatable one never is
+PASS ProductPolicy.ClaimMode (the race) / the first of two receipts for a once item is primary, the second the make-good
+PASS ProductPolicy.ClaimMode (the race) / a retry keeps its mode, before and after the other receipt finishes
+PASS ProductPolicy.ClaimMode (the race) / a saved purchase (another server finished first, then the save landed) makes a new receipt the make-good
+PASS ProductPolicy.ClaimMode (the race) / repeatable products take no claim and leave no marks
+PASS ProductPolicy.ClaimMode (the race) / Finish removes the mode mark so the receipt table stays small
+PASS ProductPolicy pending entitlements / round-trips a key and rejects look-alikes
+PASS ProductPolicy pending entitlements / counts owed copies, lists them in a fixed order and clears them one at a time
+PASS ProductPolicy pending entitlements / only a lost profile is transient; a full cap or unknown id is owed, never retried forever
+PASS ProductPolicy.PromptRefusal / refuses an owned once product from saved ownership
+PASS ProductPolicy.PromptRefusal / a repeatable product is never owned
+PASS ProductPolicy.PromptRefusal / refuses a pass owned live or recorded
+PASS ProductPolicy.PromptRefusal / waits while a receipt is being granted, and refuses off-sale or placeholder items
+PASS Shop data policy / every SELLABLE once product has a make-good row, and a make-good never sells or grants Scrap
+PASS Shop data policy / RadarMk1Unlock is a once product held off sale with no live id, a Radar1 gear grant and a gear make-good (no Scrap)
+PASS Shop data policy / Scrap is never sold or made good: no grant row, Grants or DuplicateGrants, carries a scrap kind
+PASS Shop data policy / make-goods exist only for once products, and a pass never carries once
+PASS Shop data policy / a permanent benefit is a pass or a once product; every repeatable product's grant is a consumable
+PASS ProductPolicy receipt simulator helpers / parses /receipt item and scenario
+PASS ProductPolicy receipt simulator helpers / injects the fault on the last real part: owed for partial, transient for leave
+PASS ProductPolicy receipt simulator helpers / diffs two snapshots and names purchase ids uniquely
+PASS ProductPolicy receipt simulator helpers / a retry of a finished receipt changes nothing in the marks (Finish then IsRecorded)
+PASS RadarMk1Unlock receipts / first purchase grants Mk1 and no gear, no Scrap
+PASS RadarMk1Unlock receipts / a duplicate payment (another PurchaseId) hands over 3 Steady Hands and 5 Speed Bursts once and never Scrap
+PASS RadarMk1Unlock receipts / a replay of the same PurchaseId never pays twice
+PASS RadarMk1Unlock receipts / two simultaneous sessions (both claim a receipt before either saved) make-good once per PurchaseId
+PASS RadarMk1Unlock receipts / leaving mid make-good (after either part) then a redelivery pays each part exactly once
+PASS RadarMk1Unlock receipts / a refused part (storage or save failure) is owed once and delivered once on the next load; rejoining pays nothing more
+PASS RadarMk1Unlock receipts / an owner of Mk2 or Mk3 who buys it keeps the higher tier and still gets the make-good on a duplicate
+PASS RadarMk1Unlock receipts / the make-good gear is sellable power-ups from data/PowerUps and is valued under the 149 Robux paid
+PASS RadarMk1Unlock receipts / the simulator knows the make-good scenarios and faults the last make-good part
+PASS ProfileSchema / minimal v1 fills every required Profile field with the right type
+PASS ProfileSchema / migrate(template()) preserves all fields and table identity
+PASS ProfileSchema / templates own independent nested tables
+PASS ProfileSchema / step v2 is idempotent on its migrated result
+PASS ProfileSchema / step v3 is idempotent on its migrated result
+PASS ProfileSchema / step v4 is idempotent on its migrated result
+PASS ProfileSchema / step v5 is idempotent on its migrated result
+PASS ProfileSchema / step v6 is idempotent on its migrated result
+PASS ProfileSchema / step v7 is idempotent on its migrated result
+PASS ProfileSchema / step v8 is idempotent on its migrated result
+PASS ProfileSchema / step v9 is idempotent on its migrated result
+PASS ProfileSchema / step v10 is idempotent on its migrated result
+PASS ProfileSchema / step v11 is idempotent on its migrated result
+PASS ProfileSchema / step v12 is idempotent on its migrated result
+PASS ProfileSchema / step v13 is idempotent on its migrated result
+PASS ProfileSchema / step v14 is idempotent on its migrated result
+PASS ProfileSchema / step v15 is idempotent on its migrated result
+PASS ProfileSchema / step v16 is idempotent on its migrated result
+PASS ProfileSchema / step v17 is idempotent on its migrated result
+PASS ProfileSchema / step v18 is idempotent on its migrated result
+PASS ProfileSchema / step v19 is idempotent on its migrated result
+PASS ProfileSchema / step v20 is idempotent on its migrated result
+PASS ProfileSchema / step v21 is idempotent on its migrated result
+PASS ProfileSchema / step v22 is idempotent on its migrated result
+PASS ProfileSchema / step v23 is idempotent on its migrated result
+PASS ProfileSchema / step v24 is idempotent on its migrated result
+PASS ProfileSchema / step v25 is idempotent on its migrated result
+PASS ProfileSchema / v3 drops unknown settings, keeps numeric known values, defaults missing/invalid ones
+PASS ProfileSchema / v10 unlocks a missing home only after a launch
+PASS ProfileSchema / v12 timestamps new habitats once and preserves an existing clock
+PASS ProfileSchema / v13 mail and visitors start empty and existing entries survive
+PASS ProfileSchema / v14 initializes the empty wave tally; v15 initializes seasons
+PASS ProfileSchema / v16 starts today's playtime empty and keeps a saved count and its claims
+PASS ProfileSchema / v17 starts with no Storage Bay level bought and keeps a saved level
+PASS ProfileSchema / a v16 save migrates to the current version with a Storage Bay level of 0
+PASS ProfileSchema / v18 starts with nothing watched, marks the arrival of every unlocked world and keeps known saved keys
+PASS ProfileSchema / a v17 save migrates to the current version with its unlocked worlds' arrivals watched
+PASS ProfileSchema / v19 gives the Starter mount to a profile whose Hull Frame is done, and only to it
+PASS ProfileSchema / v20 adds empty favorites and shipCelebrated, keeps true string flags and drops garbage
+PASS ProfileSchema / v21 adds the Peddler block: not met, no free day; a saved block keeps only its valid fields
+PASS ProfileSchema / v21 restarts a save inside the first two old tutorial steps at the first catch; later steps keep their index
+PASS ProfileSchema / v22 adds jetBoost to a saved gear table and keeps a saved true
+PASS ProfileSchema / v23 adds the Ship Wardrobe: nothing owned or worn; a saved block keeps only valid pairs
+PASS ProfileSchema / v24 adds species mastery: empty for a new save, Star 3 and held size bands back-filled from the records, a saved block cleaned
+PASS ProfileSchema / v25 adds per-world statistics: empty for a new save, a partial empty record for each world a legacy save has unlocked, nothing backfilled
+PASS ProfileSchema / favorites and shipCelebrated survive a round trip through migrate
+PASS ProfileSchema / a new profile has watched nothing
+PASS ProfileSchema / legacy alien size and worked time are added without losing saved values
+PASS ProfileSchema / future numeric and string versions return untouched, even with missing fields
+PASS Proximity.Within (PeddlerBuy's reach) / accepts a character at the ship and one exactly at the allowed distance
+PASS Proximity.Within (PeddlerBuy's reach) / refuses one stud past it, on any axis
+PASS Proximity.Within (PeddlerBuy's reach) / measures all three axes together
+PASS Proximity.Within (PeddlerBuy's reach) / refuses a position or target that is not a number
+PASS Proximity.Within (PeddlerBuy's reach) / refuses everything when the range itself is not a number
+PASS Proximity.FlatGapToSquare and WithinSquare (Wave's reach) / is zero anywhere on the plot, edges included
+PASS Proximity.FlatGapToSquare and WithinSquare (Wave's reach) / is the distance to the nearest edge, wherever the plot stands
+PASS Proximity.FlatGapToSquare and WithinSquare (Wave's reach) / uses the corner for a diagonal gap
+PASS Proximity.FlatGapToSquare and WithinSquare (Wave's reach) / accepts up to WaveDistance from the edge and refuses past it
+PASS Proximity.FlatGapToSquare and WithinSquare (Wave's reach) / accepts a visitor beside the plot's corner who is within reach on both sides
+PASS Proximity.FlatGapToSquare and WithinSquare (Wave's reach) / refuses a position that is not a number
+PASS QuestListMath.Steps / keeps a locked row at its pixel floor on a phone and scrolls
+PASS QuestListMath.Steps / is the old fractions on a big window
+PASS QuestListMath.Steps / never goes under the window
+PASS QuestListMath.Cards / fits a card for two 44 px buttons on a phone
+PASS QuestListMath.Cards / makes a section exactly one window on a big window
+PASS QuestListMath.Cards / adds the hint line for the event list
+PASS data/Radar / gives Mk1 5 slots, Mk2 7 and Mk3 9, nothing at tier 0
+PASS data/Radar / Radar Mk1 is the archived design: 120 studs, 5 slots, 1,500 Scrap, earned by Field Notes step 2
+PASS data/Radar / widens range and slots with every tier
+PASS data/Radar / keeps Mk1's price and unlock (1,500 Scrap after Field Notes 2)
+PASS data/Radar / lets a Scanner Pulse list at least as many aliens as the best tier
+PASS RadarMath.Offer / sorts nearest first
+PASS RadarMath.Offer / keeps only the nearest `limit` when more arrive
+PASS RadarMath.Offer / drops a farther alien once the list is full and lets a nearer one in
+PASS RadarMath.Offer / keeps the earlier of two equal distances first
+PASS RadarMath.Offer / lists nothing with no slots
+PASS RadarMath.Offer / ends with the same order whatever order the aliens arrive in
+PASS RadarMath.Reaches / lists an alien inside the range and not one outside
+PASS RadarMath.Reaches / lists nothing with no radar
+PASS RadarMath.Reaches / lets a Scanner Pulse list the whole biome and only the biome, even with no radar
+PASS RadarMath.Slots / is the tier's slot count
+PASS RadarMath.Slots / gives a Scanner Pulse its own slots with no radar and never fewer than the tier's
+PASS RadarMath.Slots / is never negative
+PASS RadarMath.Shadowed / is a shadow for a species the player has not caught
+PASS RadarMath.Shadowed / is the real model once one is caught
+PASS RadarMath.TierListed / never lists a Secret, however near
+PASS RadarMath.TierListed / lists every other tier
+PASS RadarMath.Flat / ignores height: it is the XZ distance of an offset
+PASS RadarMath: the scroll's layout (Decision B57, data/RadarScroll) / is as tall as its slots need: two rollers, two pads and a pitch per slot, nothing for none
+PASS RadarMath: the scroll's layout (Decision B57, data/RadarScroll) / stands under the chip stack and clear of the Catch button with the most slots a tier or the pulse can show
+PASS RadarMath: the scroll's layout (Decision B57, data/RadarScroll) / gives slots equal spacing, the first under the top roller and its pad, the last inside the bottom pad
+PASS RadarMath: the scroll's layout (Decision B57, data/RadarScroll) / keeps the picture inside its slot and the roll as wide as the sheet or wider
+PASS RadarMath: the scroll's layout (Decision B57, data/RadarScroll) / 667x375: a picture is 19 px or more and fits the sheet's width, and a slot has room for the picture
+PASS RadarMath: the scroll's layout (Decision B57, data/RadarScroll) / 1080x810: a picture is 19 px or more and fits the sheet's width, and a slot has room for the picture
+PASS RadarMath: the scroll's layout (Decision B57, data/RadarScroll) / has a short unroll and a short fade (the brief: 0.35 s and 0.2 s)
+PASS RadarMath.Reveal / uncovers a slot as the paper's lower edge passes it, top-down
+PASS RadarMath.Reveal / shows the lower slots later than the upper ones
+PASS RadarMath.Approach and FadeStep / moves toward the target by at most the step and never past it
+PASS RadarMath.Approach and FadeStep / takes the whole fade length to cross 0 to 1 and jumps when there is no time to spend
+PASS RadarMath.SlotPlan / fades a new alien in at once on an empty slot
+PASS RadarMath.SlotPlan / leaves a slot alone while it already shows what is wanted, fully visible
+PASS RadarMath.SlotPlan / fades the old picture out first when another alien takes the place, and swaps only once it is invisible
+PASS RadarMath.SlotPlan / treats the shadow turning into the face (the same species caught) as a change
+PASS RadarMath.SlotPlan / fades a picture out when nothing is wanted any more, and then rests empty
+PASS ReceiptMath.Decide / grants a fresh receipt for a present, loaded player
+PASS ReceiptMath.Decide / answers AlreadyGranted for a recorded id (Roblox's retry after a disconnect)
+PASS ReceiptMath.Decide / retries when the product is unknown, the buyer is elsewhere, leaving, not loaded, or the id is running
+PASS ReceiptMath.Decide / never grants a recorded receipt of a player who is leaving
+PASS ReceiptMath parts / counts finished parts from the first and stops at a gap
+PASS ReceiptMath parts / Finish records the id and drops the part marks
+PASS ReceiptMath parts / Prune keeps the newest entries and never the protected id, so history stays bounded
+PASS SaveRetry / doubles the pause and stops at the cap
+PASS SaveRetry / defers only a non-urgent save under the floor
+PASS RevealMath lengths / the Rare egg total is the five authored parts and lands in its band
+PASS RevealMath lengths / a wild catch skips the crack beat unless the data gives it a capsule
+PASS RevealMath lengths / a tier with neither rays nor an iris spends no ray spin
+PASS RevealMath lengths / the secret iris spends the ray spin like rays do
+PASS RevealMath lengths / no tier makes the player wait more than five seconds, and a bigger tier never plays shorter
+PASS RevealMath lengths / the quiet moment is the sequence plus the calm after it, and Reduced Motion is the still frame plus the calm
+PASS RevealMath lengths / the card's entrance fits inside the hold
+PASS RevealMath per-tier scaling / Legendary and above scale the shard beat by LegendaryShardScale, the rest by 1
+PASS RevealMath per-tier scaling / an unknown tier reads as Common
+PASS RevealMath per-tier scaling / confetti starts at Epic and is scaled with the beat
+PASS RevealMath per-tier scaling / every tier of the ladder has its flags, consistent with the ladder
+PASS RevealMath crack beat / the glow leaks more with every tap, from its start to its end
+PASS RevealMath crack beat / each tap wobbles harder than the last
+PASS RevealMath crack beat / a tap draws its own crack line, and a tap past the last row wraps
+PASS RevealMath crack beat / a size in px at the reference height is its share of that height
+PASS RevealMath chance line / prints 1 in N and the percent for a chance
+PASS RevealMath chance line / groups thousands
+PASS RevealMath chance line / keeps N at 2 or more for a likely chance
+PASS RevealMath chance line / hides the line where there is no honest number
+PASS RevealMath chance line / a wild catch reads the tier's spawn share; a tier with none shows nothing
+PASS RevealMath chance line / an egg's chance is 100 over its pool, and an empty pool has none
+PASS RevealMath ladder (B46: rarer is far more exclusive) / every tier has a rung, and no column ever drops from one tier to the next
+PASS RevealMath ladder (B46: rarer is far more exclusive) / climbs steeply: a Cosmic reveal draws five times a Common's effects or more, and every rung draws more than the last
+PASS RevealMath ladder (B46: rarer is far more exclusive) / keeps the Cosmic peak under 320 effect frames (the frame-rate check is Overnight job 38)
+PASS RevealMath ladder (B46: rarer is far more exclusive) / the hold grows by the tier's HoldExtra, and Total carries it
+PASS RevealMath ladder (B46: rarer is far more exclusive) / spells a name a letter a step, and the top tiers' names are in before the buttons
+PASS RevealMath ladder (B46: rarer is far more exclusive) / an unknown tier reads as Common
+PASS RevealMath pixel egg / rings the egg's colour with ink exactly one pixel thick, inside the grid
+PASS RevealMath pixel egg / lights its top rows and shades its bottom rows of colour
+PASS RevealMath pixel egg / draws each tap's crack as a few pixels inside the egg's colour
+PASS the quick card for a repeat catch / is the reveal of a wild catch of a known species at Common or Uncommon
+PASS the quick card for a repeat catch / keeps the full three beats for a new species at any tier
+PASS the quick card for a repeat catch / keeps the full three beats for Rare and up, known species or not
+PASS the quick card for a repeat catch / keeps the full three beats for every egg or grant, even a repeat Common
+PASS the quick card for a repeat catch / keeps the full three beats when something about the catch is special
+PASS the quick card for a repeat catch / only lists tiers below Rare, and the card costs about a second and a half
+PASS the quick card for a repeat catch / is shorter than the Rare reveal's authored band, and needs no tap to continue
+PASS RewardIcon / gives a free spin the wheel icon
+PASS RewardIcon / names the other kinds as before
+PASS RewardIcon / has a drawn icon for every Playtime gift
+PASS RewardIcon / has a drawn icon for every Welcome Week reward, the lead and the also list
+PASS RewardInboxMath.Deposit / stores once: the same key twice is a duplicate and changes nothing
+PASS RewardInboxMath.Deposit / at the cap the oldest goes
+PASS RewardInboxMath.Deposit / drops expired entries before a live one
+PASS RewardInboxMath.Due and Remove / lists live entries oldest first and the expired keys apart
+PASS RewardInboxMath.Normalize / drops damaged entries and keeps good ones
+PASS RewardInboxMath.Claim / applies an entry once however often it is read
+PASS RewardInboxMath.Claim / keeps the newest claims and never touches other receipt ids
+PASS RewardInboxMath.Claim / a refused credit can take its claim back and be tried again
+PASS drain simulation (server crash points) / a removal that never lands cannot pay twice
+PASS drain simulation (server crash points) / a crash before the profile save (claim lost with it) pays once from the inbox
+PASS drain simulation (server crash points) / a depositor that retried after a success stores one entry
+PASS RushMath.ShutdownRank / keeps the place once the round has run long enough
+PASS RushMath.ShutdownRank / pays participation to everyone ranked in a round shut down early
+PASS RushMath.ShutdownRank / an unranked player stays unranked
+PASS the data / has a row only for real species, with real kinds, axes and periods
+PASS the data / gives the Cosmic pilot far more motion than the Common one (B46)
+PASS the data / keeps the phone budget under the computer's
+PASS the clips / bob along the axis by its amplitude, a quarter period in
+PASS the clips / are periodic and absolute (the same time gives the same pose)
+PASS the clips / sway turns by its amplitude in degrees and flap stays on one side
+PASS the clips / spin goes once round a period, squash keeps a stretch against a squeeze, orbit keeps its radius
+PASS the flourish / runs only in its window, every `every` seconds
+PASS the flourish / hops up and back down, and ends a full turn where it began
+PASS the face plate / blinks half, closed, half at the top of its period
+PASS the face plate / glints small then big half a period after the blink, and cycles the iris otherwise
+PASS the face plate / lays the frames out left to right, four a row
+PASS the budget / picks the nearest within the distance, at most the cap
+PASS ModelInstall.ModelId (the cube switch) / flag off: every name keeps its old id
+PASS ModelInstall.ModelId (the cube switch) / flag on: the cube id where there is a positive one, else the old id
+PASS ModelInstall.ModelId (the cube switch) / a name the cube table lacks keeps the old id
+PASS ModelInstall.FlattenPlan / moves only the parts below a wrapper
+PASS ModelInstall.FlattenPlan / reports a repeated name once
+PASS RigSource.Pick / flag off: the old row for every species
+PASS RigSource.Pick / flag on: the cube row for a species with a cube id, the old one otherwise
+PASS RigSource.Pick / flag on but the model on screen is an old one: the old row
+PASS RigSource.Pick / a species with no row anywhere has none
+PASS the shipped data / the flag is on (B83), so Row is the cube row wherever there is one
+PASS the shipped data / every cube asset is a live species with a positive id and a cube rig row
+PASS the shipped data / the model Moop is keyed by its species id
+PASS RigSource.PickCandidate (Round 13 development candidates) / gives the candidate row for the current variant, only when enabled and in Studio
+PASS RigSource.PickCandidate (Round 13 development candidates) / gives nothing for a species without a positive id for that variant, an unknown species, or a model that is not a cube one
+PASS RigSource.PickCandidate (Round 13 development candidates) / outside Studio the live rows are untouched
+PASS RushMath.Rank / orders by catches, then the earlier count, then user id
+PASS RushMath.Rank / leaves out anyone without a qualifying catch, even when MinCatches is set to 0
+PASS RushMath.Rank / a leaver's tally ranks the same as anyone's
+PASS RushMath pending book / pays a result once: the second take finds nothing
+PASS RushMath pending book / an expired result is not paid
+PASS RushMath pending book / keeps at most `max` per player, dropping the oldest, and Prune clears expired ones
+PASS RushMath pending book / does not touch another player's entry
+PASS RushPayKey / claims a key once and refuses the repeat
+PASS RushPayKey / keeps only the newest rush keys and never touches other ids
+PASS SaveGate / treats a missing or malformed lock as free
+PASS SaveGate / never counts this server's own lock, however fresh
+PASS SaveGate / holds another server's lock until it is lockSeconds old, then lets it go
+PASS SaveGate / reads a lock with no usable time as long expired, and a numeric string as its number
+PASS SaveGate / holds a lock stamped in the future by another server's clock
+PASS SaveGate / lets a key that was never written be written
+PASS SaveGate / answers Locked before Newer, Newer for a free save from a newer version, Write otherwise
+PASS SeasonMath / Current holds the window as [startsAt, endsAt)
+PASS SeasonMath / an override forces the season on with its whole window left once the window is past
+PASS SeasonMath / event aliens are limited, returning and track-only ones are not
+PASS SeasonMath / IsCurrent and IsReturning follow the window
+PASS SeasonMath / NightScale is the season's inside the window and 1 outside
+PASS SeasonMath / TrackDone compares the saved count with the objective
+PASS ShelfMath / Place / puts the first card at the pad and every next one a gap past the last
+PASS ShelfMath / Place / is a row of length 0 with no cards
+PASS ShelfMath / scrolling / clamps a section's start into what the row can reach
+PASS ShelfMath / ActiveSection / follows the scroll position, a section turning current as its first card nears the left edge
+PASS ShelfMath / ActiveSection / lands exactly on a tab's section after that tab's scroll
+PASS ShelfMath / ActiveSection / calls the last section current at the far end, though a short one never reaches the left edge
+PASS ShelfMath / ActiveSection / answers 0 with no sections and the first with a row that does not scroll
+PASS ShelfMath / scrollbar / sizes the thumb by the window over the row and slides it along the free track
+PASS ShelfMath / scrollbar / never makes the thumb smaller than its minimum, and fills the track when nothing scrolls
+PASS ShelfMath / scrollbar / puts the thumb's middle under the pointer, clamped to the ends
+PASS ShelfMath / scrollbar / round-trips an offset through the thumb and back
+PASS ShelfMath / Arrows / shows the left arrow once the row has moved and the right until the end
+PASS ShelfMath / IsLive / reads passId for a pass and productId for a product, and treats a missing id or 0 as not live
+PASS ShelfMath / IsLive / IsSellable needs a live id and at least one grant row
+PASS ShelfMath / IsLive / OfferShows only once the purchases are known, while unbought, for a sellable item
+PASS ShelfMath / IsLive / names a HUD offer that is a one-time launch item on the Featured shelf, with a pixel icon and a menu name
+PASS ShelfMath / IsLive / sells one Scanner Pulse as the cheapest launch item, repeatable, first on the Boosts shelf (B51)
+PASS ShelfMath / IsLive / finds a grant row for every launch item, so nothing on the shelf can sell nothing
+PASS ShelfMath / IsLive / agrees with the server's rule on every launch item: live exactly when its dashboard id is set
+PASS Shop shelf data / has five categories with unique ids and six-digit hex colours, each named by a tab string
+PASS Shop shelf data / gives every Launch section a category, and every launch item exactly one card on the shelf
+PASS Shop shelf data / sells every lure for Scrap on the shelf
+PASS Shop shelf data / names only ribbons, seals and notes that exist, and every note has its string
+PASS Shop shelf data / makes a paid random item carry the odds link, so the odds are one tap from the card
+PASS Shop shelf data / keeps the featured card the only wide one and the card layout inside the card
+PASS ShelfMath.IsLive with offSale / an item held off sale is not live even with an id
+PASS ShelfMath.IsLive with offSale / the paid spins are held off sale at launch (Decide-Now 46)
+PASS ShelfMath.IsLive with offSale / nothing on sale hands over wheel spins unless it is marked a paid random item (AQ-19)
+PASS Shop arrows clear the cards / iPhone SE: neither arrow touches the window, the tab rail or the screen's edge
+PASS Shop arrows clear the cards / iPad: neither arrow touches the window, the tab rail or the screen's edge
+PASS Shop arrows clear the cards / default window: neither arrow touches the window, the tab rail or the screen's edge
+PASS Shop arrows clear the cards / default 16:9: neither arrow touches the window, the tab rail or the screen's edge
+PASS Shop arrows clear the cards / wide phone: neither arrow touches the window, the tab rail or the screen's edge
+PASS Shop arrows clear the cards / 1080p: neither arrow touches the window, the tab rail or the screen's edge
+PASS Shop arrows clear the cards / the window still holds the featured card and a plain one at iPhone SE (the shelf is not squeezed away)
+PASS Shop header clears the cards / iPhone SE: the X, the Scrap pill and the title end above every ribbon, lifted or not
+PASS Shop header clears the cards / iPad: the X, the Scrap pill and the title end above every ribbon, lifted or not
+PASS Shop header clears the cards / default 16:9: the X, the Scrap pill and the title end above every ribbon, lifted or not
+PASS Shop header clears the cards / wide phone: the X, the Scrap pill and the title end above every ribbon, lifted or not
+PASS Shop header clears the cards / 1080p: the X, the Scrap pill and the title end above every ribbon, lifted or not
+PASS Shop header clears the cards / the Scrap pill stands clear of the toast stack (0.42 wide, centred) and of the X, at every size
+PASS Shop header clears the cards / the cards still fit the window (the ribbons and the lift inside its clip) and keep the text floor at iPhone SE
+PASS Shop header clears the cards / the X keeps a face of at least 0.6 of the tap floor at iPhone SE (its hit area makes 44 px)
+PASS ShipArt flag / is off by default
+PASS ShipArt SproutHopper / passes every validation
+PASS ShipArt SproutHopper / shows more pieces with every module and all of them at the end
+PASS ShipArt SproutHopper / a step adds only its own pieces and removing it takes them back
+PASS ShipArt SproutHopper / keeps the pad on the ground and out of the step count
+PASS ShipArt Icebreaker / passes every validation
+PASS ShipArt Icebreaker / shows more pieces with every module and all of them at the end
+PASS ShipArt Icebreaker / a step adds only its own pieces and removing it takes them back
+PASS ShipArt Icebreaker / keeps the pad on the ground and out of the step count
+PASS ShipArt HaloSkiff / passes every validation
+PASS ShipArt HaloSkiff / shows more pieces with every module and all of them at the end
+PASS ShipArt HaloSkiff / a step adds only its own pieces and removing it takes them back
+PASS ShipArt HaloSkiff / keeps the pad on the ground and out of the step count
+PASS ShipArtMath / the world of each ship has the steps it names
+PASS ShipArtMath / rotates a box by 90 degrees about Z
+PASS ShipArtMath / catches a piece under the ground and a module that reveals nothing
+PASS ShipCelebrationMath / names a ship by its world
+PASS ShipCelebrationMath / ledger lets a player/ship pair through once
+PASS ShipCelebrationMath / ledger forgets a leaving player and can reset one ship
+PASS ShipCelebrationMath / phase follows the timeline
+PASS ShipCelebrationMath / reduced effects is one banner beat
+PASS ShipCelebrationMath / queue coalesces rapid repeats
+PASS ShipCelebrationMath / queue waits behind a blocker and never starts two
+PASS ShipCelebrationMath / queue plays an asked-for replay, never over itself
+PASS ShipCelebrationMath / a receipt is accepted only for this place's complete ship
+PASS ShipCelebrationMath / the join notice shows once for a complete ship without a receipt
+PASS ShipCelebrationMath / queue drop gives up the waiting ship
+PASS ShipMath.Plan / a phone is compact and scrolls; an iPad and the default window are not and do not
+PASS ShipMath.Plan / iPhone SE: rows keep their pixel floors, the list ends above the strip and the strip above the footer
+PASS ShipMath.Plan / iPhone SE: rows keep their pixel floors, the list ends above the strip and the strip above the footer
+PASS ShipMath.Plan / iPad: rows keep their pixel floors, the list ends above the strip and the strip above the footer
+PASS ShipMath.Plan / iPad: rows keep their pixel floors, the list ends above the strip and the strip above the footer
+PASS ShipMath.Plan / default window: rows keep their pixel floors, the list ends above the strip and the strip above the footer
+PASS ShipMath.Plan / default window: rows keep their pixel floors, the list ends above the strip and the strip above the footer
+PASS ShipMath.Plan / WithOpenRows: a second open card grows the canvas and keeps every row's pixel size; one open card changes nothing
+PASS ShipMath.Plan / ScrollTo brings a late active row into view and never past the end
+PASS ShipNeed.Compute / asks for the material when only it is missing
+PASS ShipNeed.Compute / asks for Scrap when only Scrap is missing
+PASS ShipNeed.Compute / asks for both
+PASS ShipNeed.Compute / is ready when everything is in hand
+PASS ShipNeed.Compute / counts what is already paid into the module
+PASS ShipNeed.Compute / says assembling once the module started
+PASS ShipNeed.Compute / says complete with no module left
+PASS ShipProgress / Neon Nexus has six steps and the weights match them
+PASS ShipProgress / reads 0, 60, 75 and 100 percent at the milestones, rising each step
+PASS ShipProgress / a world without weights shows a plain share, and the timeout is a short positive time
+PASS ShopMath / RealPrice writes every catalog price rounded half-up to two decimals
+PASS ShopMath / RealPrice rounds a value of exactly half a cent up, however its binary form falls
+PASS ShopMath / RealPrice scales with the number of Robux: one cent each reads that many cents
+PASS ShopMath / RealPrice clamps zero and negative amounts at 0.00
+PASS ShopMath / RealPrice never writes a thousands separator
+PASS ShopMath / AboutLine speaks the template with the currency's symbol and the RealPrice amount
+PASS ShopMath / AboutLine reads 'about ' then the symbol in the English strings
+PASS ShopMath / AboutLine uses the currency and template it is given, not the shop's
+PASS ShopMath / ScrapShort is the whole Scrap still needed, and 0 once the player can pay
+PASS ShopMath / ShortLine names the gap, and falls back to the plain line when the price is unknown or nothing is short
+PASS ShopMath / the Earn faster chip (B51, Decide-Now 48c) / offers the chip after a real gap while the boost is on sale and none is running or held
+PASS ShopMath / the Earn faster chip (B51, Decide-Now 48c) / never offers it without a gap: an unknown price or a price the player can pay
+PASS ShopMath / the Earn faster chip (B51, Decide-Now 48c) / never offers it while a Scrap Magnet runs, or while one waits unused in the bar
+PASS ShopMath / the Earn faster chip (B51, Decide-Now 48c) / never offers it when the boost cannot be sold here (no product id, off sale, no grant row)
+PASS ShopMath / the Earn faster chip (B51, Decide-Now 48c) / offers it at most perSession times a session
+PASS ShopMath / the Earn faster chip (B51, Decide-Now 48c) / points at a Boosts product that hands over a catch-Scrap power-up: never Scrap, never random, never a pass
+PASS ShortcutMath.CanOpen / accepts a request beside the node of a closed shortcut
+PASS ShortcutMath.CanOpen / refuses, in order: unknown, in flight, already open, no character, too far
+PASS ShortcutMath.IsOpen / is open for the player who switched it on, and for everyone in a Power Surge
+PASS ShortcutMath.LiftOffset / waits at the foot, rises, waits at the top, comes down, and repeats
+PASS data/Shortcuts / names every generated shortcut of world 3, each with a string and a node inside its reach rules
+PASS SkyMath.Night / is full at midnight, none at noon and half way through the dusk
+PASS data/Skies / gives each sky at least two colours, matching night lists, and colours for its stars
+PASS Species names / every species name is non-empty, under 11 characters and unique
+PASS the greeting bubble / stands wholly above the nameplate, at any alien height
+PASS the data / has one row of each table per tier, and nothing else
+PASS the data / keeps Commons and Uncommons quiet: no arrival, no presence, no flourish
+PASS the data / gives each rung its arrival: a portal pop, a burst, a falling star, a beam, a glitch-in
+PASS the data / stands a beacon from Epic: for a while on an Epic, while it stays from Legendary
+PASS the data / climbs the presence ladder: a pool from Rare, ornaments from Epic, footprints from Legendary, a trail and shimmer at the top
+PASS the data / leaves the Cosmic and Secret soft aura to data/Effects' aura shell (never two auras)
+PASS the data / never lets one rung be less grand than the one below
+PASS the data / adds a nudge and a shockwave from Legendary and a slow-mo at Cosmic and Secret; a Secret blinks out
+PASS the data / has an ambient note hook per tier with a presence, silent until the sound pass
+PASS the gates / answers Common's row for an unknown tier
+PASS the gates / plays the approach flourish from Rare, once, within the approach distance
+PASS the gates / notices within the tier's distance
+PASS the gates / sleeps only at night
+PASS the gates / picks the same idle for the same seed and cycle, and plays more as the tier rises
+PASS the gates / flashes the bar per tier, one more on a Perfect, none on a miss
+PASS the gates / never flashes or flickers more than three times a second
+PASS reduced motion / plays the still version of every arrival: nothing flies, falls, flickers or dims; the beacon stays
+PASS reduced motion / holds a beacon steady (no breathing) under the still flag
+PASS the budgets / holds every arrival under the device's arrival caps
+PASS the budgets / counts SpeciesFx's spawn moment in a Cosmic and Secret arrival, and only there
+PASS the budgets / keeps a Cosmic arrival with eight Cosmic aliens around under the phone's scene caps (the 30 fps budget)
+PASS the budgets / caps the scene by the nearest-first limits however many aliens stand around
+PASS the budgets / trims an arrival that would pass its caps (a tighter cap scales its cells and particles down)
+PASS the budgets / keeps the phone limits at or under the desktop ones
+PASS the clocks / hops a little lower each time and rests between notices
+PASS the clocks / faces a model (face down -z) along a direction, and turns the short way
+PASS the clocks / walks the leash: every point inside it, home on cycle 0, the walk eased and then resting
+PASS the clocks / starts and ends every idle at rest
+PASS the clocks / spirals from full size at the alien to a speck at the device
+PASS the clocks / slows the catch's clocks to the floor and back
+PASS the clocks / hops away and finishes, and blinks a Secret out
+PASS the clocks / dims the sky in and out, and is clear outside the arrival
+PASS the clocks / fades a timed beacon in and out and holds a staying one
+PASS the clocks / blooms flowers in World 1 and frost in World 2, and every footprint grows then fades
+PASS the glyphs / draws each glyph as a grid of cells, every row the same width
+PASS the Clean UI pass: fewer, calmer / dresses only the nearest six aliens (four on a phone) in their presence
+PASS the Clean UI pass: fewer, calmer / keeps the glyph orbit and the trail of cells to Rare and up, whatever a row says
+PASS the Clean UI pass: fewer, calmer / leaves every other presence field as the data has it
+PASS the Clean UI pass: fewer, calmer / fades a beacon out between 40 and 25 studs and shows it whole from afar
+PASS the Clean UI pass: fewer, calmer / fades by the nearer of the camera and the avatar, and shows whole when neither is known
+PASS the Clean UI pass: fewer, calmer / turns the near fade into the beam's transparency: the breathing alpha from afar, clear beside it
+PASS the Clean UI pass: fewer, calmer / only ever fades more as the camera comes closer
+PASS the Clean UI pass: fewer, calmer / never dims the screen over an open panel, nor within DimGapSeconds of the last dim
+PASS the Clean UI pass: fewer, calmer / spaces a Cosmic and then a Secret arrival at least DimGapSeconds apart
+PASS StateFxMath sockets / puts work at the front, capture at the centre, root at the feet
+PASS StateFxMath count / scales, keeps one when on, and honours the cap
+PASS StateFxMath gate / limits per frame and per second
+PASS data/StateFx / names real families, recipes and bounded counts
+PASS data/StateFx / plays nothing for flyers and anomalies on Footstep, and reuses the flourish for Signature
+PASS data/StateFx / keeps the phone budget under the desktop one
+PASS StationNames.Variant / keeps the job id in the worlds without skins and for jobs the skin does not list
+PASS StationNames.Variant / gives world 3 its own variants, each with a name, a short name and a hint
+PASS StorageMath / IsFull holds from the cap and not a record below it
+PASS StorageMath / IsWarning starts at WarnFraction of the cap and a full store is a warning too
+PASS StorageMath / a cap that grows moves the full and warning lines with it
+PASS StorageMath / ReleaseValue is the data row of every tier, rises with the tier and stays under the catch pay
+PASS StorageMath / the bulk tiers are real tiers and IsBulkTier answers for them alone
+PASS StorageMath / the data keeps the base under the hard cap, the warning line inside it and one call inside the hard cap
+PASS StorageMath / every ship module has a storage bonus and every bonus names a real module
+PASS StorageMath / the Storage Bay levels rise in price, name a real world and never go back a world
+PASS StorageMath / the pass is a pass row of the shop and sells space, not Scrap
+PASS StorageMath / Parts of nothing is the base cap alone
+PASS StorageMath / CapFor adds each finished module's bonus, once
+PASS StorageMath / CapFor adds the Storage Bay levels, and a level out of range counts as the nearest
+PASS StorageMath / CapFor adds the pass, and the three parts stack
+PASS StorageMath / CapFor never passes the hard cap, whatever the sum
+PASS StorageMath / CompletedIds lists the finished modules of every world in order and skips the unfinished
+PASS StorageMath / NextBayLevel offers the next row while its world is unlocked
+PASS StorageMath / NextBayLevel waits for the row's world, and names the row
+PASS StorageMath / NextBayLevel says Max once every level is bought
+PASS StorageMath / CountOf counts the records of a map
+PASS StorageMath / InUse names the seat, the follower and the display, and frees a resting record
+PASS StorageMath / Releasable lists the free records of one tier in uid order and sums their value
+PASS StreamingMath.Mismatch / is empty when the place matches
+PASS StreamingMath.Mismatch / names each property that differs
+PASS StreamingMath.Mismatch / reads only the switch when the world does not stream
+PASS StreamingMath.FarPoints / keeps only the points past the distance, in order
+PASS StreamingMath.FarPoints / treats the distance as strict and measures in three dimensions
+PASS StreamingMath.FarPoints / asks once for a repeated spot and stops at the limit
+PASS data/Streaming / covers the spawn ring with the minimum radius
+PASS data/Streaming / keeps the target between the minimum and the farthest corner of every streamed world
+PASS data/Streaming / names every built world, and not the home planet
+PASS data/Streaming / lists the containers once each
+PASS data/Streaming / asks for a bounded number of cinematic streams
+PASS StrokeMath.Scale / is 1 at the reference height, so the Playbook's pixels hold there
+PASS StrokeMath.Scale / follows the height between the clamps
+PASS StrokeMath.Scale / holds a phone and a tablet window at the smallest scale
+PASS StrokeMath.Scale / holds a big monitor and a 4K window at the largest scale
+PASS StrokeMath.Scale / keeps text outlines at 2 to 3 px from a phone to a 4K window (the Playbook's range)
+PASS StrokeMath.Scale / never shrinks as the window grows
+PASS StrokeMath.Scale / is the reference look while the height is unknown (no camera yet, or 0)
+PASS StrokeMath.Scale with the text ceiling's numbers / leaves every phone at its pixels
+PASS StrokeMath.Scale with the text ceiling's numbers / moves the default Studio window (547 px tall) by under half a pixel at Label size
+PASS StrokeMath.Scale with the text ceiling's numbers / grows on a tablet and stops at the largest scale
+PASS TinkerMath.Advance / banks work at the station's speed until a cycle is whole
+PASS TinkerMath.Advance / a faster crew finishes sooner
+PASS TinkerMath.Advance / nobody seated or a zero cycle banks and fires nothing
+PASS TinkerMath.Advance / a stalled step is clamped and the cycle count is capped, never a burst
+PASS TinkerMath.Advance / the rest always stays under one cycle
+PASS TinkerMath.ShouldHop / hops for a player near the light who has not met Dot
+PASS TinkerMath.ShouldHop / not once caught, while one is out, far away or without a character
+PASS TinkerMath.ShouldHop / waits after a Dot that left uncaught, then tries again
+PASS TinkerMath.SignsLit / lights one more sign each step, in order
+PASS TinkerMath.SignsLit / all go dark together after the lit time
+PASS TinkerMath.HopPoint and SlotPoint / starts and ends on the endpoints and peaks at the height
+PASS TinkerMath.HopPoint and SlotPoint / a slot sits along the station's slot direction
+PASS World 3 data / the Tinker job is in the order and unlocks with World 3
+PASS World 3 data / Dot is the Common Tinker worker, Mags an Uncommon, Kevin an Epic, all World 3, Dot and Mags marked DEV ART in data
+PASS World 3 data / a Dot can work the Tinker job only once the ship has reached World 3
+PASS World 3 data / the ship of World 3 is six parts (R12 added Light Up Neon Nexus), none needs an Epic, a Chase or a weather material but the Warden's Core
+PASS World 3 data / the signs and the light fit the plan: the row has a colour per sign
+PASS TokenBucket (Visiting's lookup budget) / a new bucket gives LookupBurst tokens at once and then refuses
+PASS TokenBucket (Visiting's lookup budget) / one token comes back each LookupRefillSeconds, not sooner
+PASS TokenBucket (Visiting's lookup budget) / a steady stream at the refill rate is never refused
+PASS TokenBucket (Visiting's lookup budget) / idle time banks no more than the burst
+PASS TokenBucket (Visiting's lookup budget) / a clock that goes backwards refills nothing
+PASS Tutorial FTUE / opens with the first catch, then the plates, then the Hull Frame
+PASS Tutorial FTUE / puts the trainee in the first view, inside the open camp circle
+PASS Tutorial FTUE / keeps every plate inside the open camp circle
+PASS Tutorial FTUE / has a point for every plate the step asks for, and the plates' tutorial Scrap covers the Hull Frame's 60
+PASS ViewFit.Distance / every corner of the box is inside the view, from the front, above and the front-left
+PASS ViewFit.Distance / is no farther than it needs: the bounding sphere touches the cone at margin 1
+PASS ViewFit.Distance / grows with the margin and shrinks with a wider field
+PASS ViewFit.Distance / never puts the camera on the target for an empty box or a silly field
+PASS ViewFit.BoxDistance / every corner is inside the view, from the front, above and the front-left, in a square or a wide picture
+PASS ViewFit.BoxDistance / is never farther than the bounding sphere's fit, and a long box seen side-on is nearer
+PASS ViewFit.BoxDistance / grows with the margin and never puts the camera on the target
+PASS ViewFit.Near / a card in the window, or within the margin above or below, is near; one past it is not
+PASS VisitRules / DayOf counts whole gift days from the epoch
+PASS VisitRules / CanVisit friendAtFriends
+PASS VisitRules / CanVisit strangerAtOwnerOnly
+PASS VisitRules / CanVisit unknownLock
+PASS VisitRules / CanVisit strangerAtAnyone
+PASS VisitRules / CanVisit ownerAtOwnerOnly
+PASS VisitRules / CanVisit strangerAtFriends
+PASS VisitRules / WavesLeft is the allowance on a new day and what is left on the same day
+PASS VisitRules / AfterWave starts a new day over and adds on the same day
+PASS VisitRules / OwnerRoom and AfterGot keep the daily cap
+PASS VisitRules / InboxRoom and AfterInboxWave keep the daily cap and count the waves
+PASS VisitRules.IsOwnerId (VisitHome's argument) / takes whole numbers from 1 to MaxUserId
+PASS VisitRules.IsOwnerId (VisitHome's argument) / refuses anything past MaxUserId
+PASS VisitRules.IsOwnerId (VisitHome's argument) / refuses zero, fractions, NaN and what is not a number
+PASS VisitRules.IsOwnerId (VisitHome's argument) / takes negative test-player ids only when Studio allows them
+PASS VisitRules visit requests (the friend check yields) / numbers each visitor's requests one after the other
+PASS VisitRules visit requests (the friend check yields) / only the newest request is still wanted when its check returns
+PASS VisitRules visit requests (the friend check yields) / requests that finish out of order leave the newest one in charge
+PASS VisitRules visit requests (the friend check yields) / a leave takes a number too, so a request waiting at the time ends without a view
+PASS VisitRules visit requests (the friend check yields) / one visitor's requests do not replace another's
+PASS VisitRules visit requests (the friend check yields) / a visitor who left (no number kept) has no request left to finish
+PASS VisitRules waved book (once per alien per owner per day) / nothing is waved at before the first wave
+PASS VisitRules waved book (once per alien per owner per day) / a wave marks that alien of that owner and no other
+PASS VisitRules waved book (once per alien per owner per day) / leaving and coming back the same day does not reset it (the book is kept, not cleared per visit)
+PASS VisitRules waved book (once per alien per owner per day) / the next gift day starts the book over
+PASS WardrobeMath / opens after the first ship is whole or the profile has launched
+PASS WardrobeMath / buys only what is known, unowned, affordable and unlocked
+PASS WardrobeMath / wears only owned items, one per slot, and takes a slot off
+PASS WardrobeMath / Clean drops unknown ids and an item worn in the wrong slot or not owned
+PASS WardrobeMath / the catalog is well formed: unique ids, known slots, a name and a price each (a Set reward has none), Scrap only
+PASS WardrobeMath / every drawn slot has what the Fx needs: a pattern for each Decal, a motion for each Pose, a colour for each WindowLight
+PASS every Wardrobe item draws something / sells exactly 36 items, and every item of the catalog has a drawing signature
+PASS every Wardrobe item draws something / no two items look the same: the signature (slot, style data, colours) is unique
+PASS every Wardrobe item draws something / a style differs from the others of its slot in more than colour (trail, fanfare, flag, decal, pose)
+PASS every Wardrobe item draws something / the drawing needs only what the data gives: paint and window colours, flag and emblem cells, pose motion
+PASS every Wardrobe item draws something / an item that draws nothing is never sold
+PASS ambient layers / exist for World 1's Forest at night
+PASS ambient layers / keeps the Forest's night motes small, slow, few and drifting, not falling streaks
+PASS ambient layers / name a real world and one of its biomes
+PASS ambient layers / keep each world's layers together under LayerParticleMax
+PASS ambient layers / leave room for the heaviest weather sheet of the world under WeatherParticleMax
+PASS ambient layers / are sheets the renderer can build: a real sprite id, a colour, a rising lifetime, a depth above zero
+PASS WeeklyMath / epoch starts rotation and full rotation wraps
+PASS WeeklyMath / Current flips at the configured Friday boundary
+PASS WeeklyMath / dated override wins only at zero or omitted offset
+PASS WeeklyMath / launch week carries a World 1 drop only for its own week
+PASS WeeklyMath / the launch drop is a reachable World 1 Rare or Uncommon, featured and not limited
+PASS WeeklyMath / IsLimited and IsCurrent cover every species
+PASS World 3 roster / is exactly the thirteen approved species, each at its approved tier, all in World 3
+PASS World 3 roster / keeps Vivi as the short name of Voltwisp and Hepha of Hephaestron, with the full name kept
+PASS World 3 roster / spawns every species but the Warden somewhere in World 3, and the Warden nowhere
+PASS World 3 roster / lists only World 3 species in World 3's biomes and keeps the home worlds' tables free of them
+PASS World 3 roster / rolls Cosmic only in a Shower, the weather Rare only in a Power Surge, and a Common in every live biome
+PASS World 3 roster / gives every worker a job World 3 knows, with Gather workers Common
+PASS World 3 roster / needs no Epic, Legendary, Cosmic, weather or Chase for the Field Notes chain, only Commons, Uncommons and the always-on night
+PASS World 3 roster / counts every World 3 species except an uncaught Secret in the Codex denominator
+PASS WorldCardMath Roster / puts the Warden first, the weather species second, then the rest by tier from the rarest and by name
+PASS WorldCardMath Roster / never lists a species of another world or the same species twice
+PASS WorldCardMath Roster / breaks a tie of tier and name by id
+PASS WorldCardMath Roster / skips a Warden or weather species the list does not hold, and answers empty for a world with none
+PASS WorldCardMath Roster / opens World 1 on Gaiabloom then Thunderhog and World 2 on Skaddle then Frostfang
+PASS WorldCardMath Roster / holds every species of each built world exactly once
+PASS WorldCardMath chips and counts / counts a species found when the codex has an entry for it
+PASS WorldCardMath chips and counts / leaves an uncaught Secret out of the total when asked, and counts it once it is caught
+PASS WorldCardMath chips and counts / agrees with the Alien Index on every built world
+PASS WorldCardMath chips and counts / shows a caught species by its colour, an uncaught one and any Secret as a question mark
+PASS WorldCardMath chips and counts / drops a chip under the narrow panel width (iPhone SE) and keeps five at the default window and the iPad
+PASS WorldCardMath diorama / keeps cells square: the rows are the columns over the aspect
+PASS WorldCardMath diorama / draws one to three towers, inside the box, never above the sky bands, the same every time
+PASS WorldCardMath diorama / never overlaps two towers of one world
+PASS WorldCardMath diorama / keeps the sun inside the box on every world and on the Ship's strip
+PASS WorldCardMath diorama / shares the card's height between four bands that sum to one
+PASS WorldCardMath order and next stop / orders the Home planet first and then the worlds
+PASS WorldCardMath order and next stop / names the next stop on the chart: the first locked world past the highest unlocked one
+PASS WorldCardMath order and next stop / names the Ship's strip: the first world past the current one, else the one before
+PASS WorldCardMath order and next stop / finds the grid row a card sits in and which cards are near the viewport
+PASS data/WorldCards / has a card for every world and the Home planet, in the world's own colours
+PASS data/WorldCards / never uses a rarity colour as a place colour
+PASS data/WorldCards / opens each world after the one before it
+PASS WorldFx / names a known kind at every place of both worlds
+PASS WorldFx / keeps every particle row under the per-place budget with a real sprite
+PASS WorldFx / leaves room for the world's layers and its heaviest unpaused weather
+PASS WorldFx / gives World 2 its aurora by night and World 1 its butterflies by day
+PASS WorldGrid world 1 / has whole rows
+PASS WorldGrid world 1 / counts what the generator recorded, under the budget
+PASS WorldGrid world 1 / names only known kinds, tiles and props
+PASS WorldGrid world 1 / keeps every rectangle on the grid
+PASS WorldGrid world 1 / stands the camp on the old floor top
+PASS WorldGrid world 1 / stands the shrine on flat dry ground
+PASS WorldGrid world 1 / has spawnable ground at the heart of every biome region
+PASS WorldGrid world 1 / never spawns in water
+PASS WorldGrid world 1 / gives every rare spot dry, spawnable ground and its surface height
+PASS WorldGrid world 1 / reads a deck over the ground where a bridge or a lookout stands
+PASS WorldGrid world 1 / lets every fall drop
+PASS WorldGrid world 2 / has whole rows
+PASS WorldGrid world 2 / counts what the generator recorded, under the budget
+PASS WorldGrid world 2 / names only known kinds, tiles and props
+PASS WorldGrid world 2 / keeps every rectangle on the grid
+PASS WorldGrid world 2 / stands the camp on the old floor top
+PASS WorldGrid world 2 / stands the shrine on flat dry ground
+PASS WorldGrid world 2 / has spawnable ground at the heart of every biome region
+PASS WorldGrid world 2 / never spawns in water
+PASS WorldGrid world 2 / gives every rare spot dry, spawnable ground and its surface height
+PASS WorldGrid world 2 / reads a deck over the ground where a bridge or a lookout stands
+PASS WorldGrid world 2 / lets every fall drop
+PASS the Starhollow Forest / names its four sights in strings, inside the Forest region
+PASS the Starhollow Forest / floats the island well above the canopy
+PASS the Starhollow Forest / puts its rare spots in the grove and at the pool, in the Forest biome
+PASS the Starhollow Forest / lights the pool with glowing water and walks a MoonPath to it
+PASS the Starhollow Forest / places every Starhollow prop the props worker names
+PASS WorldGrid world 3 preview / is a 200 stud district with whole rows under the budget
+PASS WorldGrid world 3 preview / keeps the camp at floor level and has its layout
+PASS WorldGrid world 5 preview / is a 240 stud district with whole rows under the budget
+PASS WorldGrid world 5 preview / keeps the camp at floor level, drops to the trench floor and has its layout
+PASS WorldGrid world 6 preview / is a 240 stud district with whole rows under the budget
+PASS WorldGrid world 6 preview / keeps the camp at floor level, reaches the candy summit and has its layout
+PASS WorldGrid world 4 preview / is a 240 stud district with whole rows under the budget
+PASS WorldGrid world 4 preview / keeps the camp at floor level, reaches the caldera rim and has its layout
+PASS WorldGrid world 7 preview / is a 240 stud district with whole rows under the budget
+PASS WorldGrid world 7 preview / keeps the camp at floor level, raises the gate dais and has its layout
+PASS WorldGrid without a generated world / has the home planet's grid (Starhaven, 2026-12-16) and none for an unbuilt world
+PASS every world with ship modules / there is more than one, so the checks below are not vacuous
+PASS every world with ship modules / world 1: has a Warden, and the Warden pays a Quest Core of this world
+PASS every world with ship modules / world 1: every Quest key material a module needs is the one the Warden pays
+PASS every world with ship modules / world 2: has a Warden, and the Warden pays a Quest Core of this world
+PASS every world with ship modules / world 2: every Quest key material a module needs is the one the Warden pays
+PASS every world with ship modules / world 3: has a Warden, and the Warden pays a Quest Core of this world
+PASS every world with ship modules / world 3: every Quest key material a module needs is the one the Warden pays
+PASS WardenCore / pays World 1's Core in a world with no Quest material written yet
+PASS world rule multipliers / is neutral by day with no surge, busy at night, strongest in the area during the surge
+PASS world rule multipliers / keeps the boosted luck under the cap with the Server Farm spot
+PASS world rule multipliers / finds the core room by point
+PASS world rule multipliers / names an area that exists
+PASS vents / every vent lands where it says within its flight time
+PASS vents / fires on the pad, not over it
+PASS vents / keeps the jet boost under the rise limit
+PASS zip lines / run downhill and under the length limit, and ride end to end
+PASS zip lines / answers requests in order
+PASS falls / recovers below the plane at the nearest pad
+PASS falls / has pads on every roof a vent or zip lands on
+PASS World 3 economy data / keeps the World 3 modules to the pacing target while the world stays unbuilt
+PASS World 3 economy data / gives Field Notes five steps with the Jet Boost at step 2
+PASS WorldStats Add / creates a complete record on first use and adds to the right world only
+PASS WorldStats Add / ignores bad amounts and keeps a partial flag
+PASS WorldStats Pick / no map or no record is the lifetime totals
+PASS WorldStats Pick / a complete record is the world's, even when it is all zero
+PASS WorldStats Pick / a partial record is since once it has counted something, all while empty
+headless: 1662 passed, 0 failed
+headless: runtime 0.371s (106 specs)
+warning: unused string candidate: CODEX_EVENT
+warning: unused string candidate: CONDITION_Ashfall
+warning: unused string candidate: CONDITION_Eclipse
+warning: unused string candidate: CONDITION_GravityFlip
+warning: unused string candidate: CONDITION_KingTide
+warning: unused string candidate: CONDITION_PowerSurge
+warning: unused string candidate: MENU_Codex
+warning: unused string candidate: MENU_Friends
+warning: unused string candidate: MENU_GLYPH_Codex
+warning: unused string candidate: MENU_GLYPH_Friends
+warning: unused string candidate: MENU_GLYPH_Gifts
+warning: unused string candidate: MENU_GLYPH_Mail
+warning: unused string candidate: MENU_GLYPH_Menu
+warning: unused string candidate: MENU_GLYPH_Playtime
+warning: unused string candidate: MENU_GLYPH_Quests
+warning: unused string candidate: MENU_GLYPH_Ranks
+warning: unused string candidate: MENU_GLYPH_Ride
+warning: unused string candidate: MENU_GLYPH_Settings
+warning: unused string candidate: MENU_GLYPH_Ship
+warning: unused string candidate: MENU_GLYPH_StarterPack
+warning: unused string candidate: MENU_Gifts
+warning: unused string candidate: MENU_Mail
+warning: unused string candidate: MENU_Menu
+warning: unused string candidate: MENU_Playtime
+warning: unused string candidate: MENU_Quests
+warning: unused string candidate: MENU_Ranks
+warning: unused string candidate: MENU_Settings
+warning: unused string candidate: MENU_Ship
+warning: unused string candidate: MENU_StarterPack
+warning: unused string candidate: MENU_Wardrobe
+warning: unused string candidate: OFFLINE_BODY
+warning: unused string candidate: OFFLINE_GREW
+warning: unused string candidate: OFFLINE_MODULES
+warning: unused string candidate: ROLE_HERE
+warning: unused string candidate: SHIP_STATE_ASSEMBLING
+warning: unused string candidate: SHIP_STATE_LOCKED
+warning: unused string candidate: SHIP_STEP_DONE
+warning: unused string candidate: SHOP_ITEM_HoverSkinStarter
+warning: unused string candidate: STARCHART_HOME
+warning: unused string candidate: STATION_EMPTY_SLOT
+warning: unused string candidate: STATION_HINT_W3_Build
+warning: unused string candidate: STATION_HINT_W3_Gather
+warning: unused string candidate: STATION_HINT_W3_Spark
+warning: unused string candidate: STATION_SHORT_Build
+warning: unused string candidate: STATION_SHORT_Gather
+warning: unused string candidate: STATION_SHORT_Spark
+warning: unused string candidate: STATION_SHORT_Tinker
+warning: unused string candidate: STATION_SHORT_W3_Build
+warning: unused string candidate: STATION_SHORT_W3_Gather
+warning: unused string candidate: STATION_SHORT_W3_Spark
+warning: unused string candidate: STATION_W3_Build
+warning: unused string candidate: STATION_W3_Gather
+warning: unused string candidate: STATION_W3_Spark
+warning: unused string candidate: TUT_3_FIELD
+warning: unused string candidate: WARDROBE_LOADING
+warning: unused string candidate: WORLDCARD_NEXT_STOP
+warning: unused string candidate: WORLD_3
+warning: unused string candidate: WORLD_4
+warning: unused string candidate: WORLD_5
+warning: unused string candidate: WORLD_6
+warning: unused string candidate: WORLD_7
+string lint: 47 dynamic families, 425 keys checked, 61 unused candidates
+string lint: clean
+warning: ShipCelebrated: shipId: REVIEW missing type guard (src/server/Services/ShipCelebration.luau)
+remote lint: 150 remotes, 80 handlers
+remote lint: clean
+warning: TESTING.md:8 [Playtest 1 answers: harder catch, harder find, the Aliens button (World 1 place; a fresh profile, then a finished one)] command: '/b59'
+warning: TESTING.md:16 [Playtest 1 fixes (World 1 place; a fresh profile, then a finished one)] command: '/tools'
+warning: TESTING.md:16 [Playtest 1 fixes (World 1 place; a fresh profile, then a finished one)] command: '/tools'
+warning: TESTING.md:16 [Playtest 1 fixes (World 1 place; a fresh profile, then a finished one)] command: '/pt1'
+warning: TESTING.md:16 [Playtest 1 fixes (World 1 place; a fresh profile, then a finished one)] wording: 'left column'
+warning: TESTING.md:28 [UI richness pass, package A: panel anatomy and the goal card (World 1 place)] command: '/rich'
+warning: TESTING.md:28 [UI richness pass, package A: panel anatomy and the goal card (World 1 place)] command: '/tools'
+warning: TESTING.md:28 [UI richness pass, package A: panel anatomy and the goal card (World 1 place)] command: '/tools'
+warning: TESTING.md:32 [UI richness pass, package A: panel anatomy and the goal card (World 1 place)] wording: '99'
+warning: TESTING.md:40 [UI richness pass, package B: world cards and the arrival (World 1 place, then a fresh profile)] command: '/rich'
+warning: TESTING.md:40 [UI richness pass, package B: world cards and the arrival (World 1 place, then a fresh profile)] command: '/tools'
+warning: TESTING.md:40 [UI richness pass, package B: world cards and the arrival (World 1 place, then a fresh profile)] command: '/tools'
+warning: TESTING.md:46 [UI richness pass, package B: world cards and the arrival (World 1 place, then a fresh profile)] wording: 'Finish the ship on Verdant Crash Site...' (nearest string: 'Finish the ship to reach %s')
+warning: TESTING.md:51 [UI richness pass, package C: featured plus grid (World 1 place)] command: '/rich'
+warning: TESTING.md:51 [UI richness pass, package C: featured plus grid (World 1 place)] command: '/tools'
+warning: TESTING.md:51 [UI richness pass, package C: featured plus grid (World 1 place)] command: '/tools'
+warning: TESTING.md:51 [UI richness pass, package C: featured plus grid (World 1 place)] command: '/tools'
+warning: TESTING.md:54 [UI richness pass, package C: featured plus grid (World 1 place)] wording: 'Riding' (nearest string: 'Riding %s!')
+warning: TESTING.md:56 [UI richness pass, package C: featured plus grid (World 1 place)] wording: 'RARE' (nearest string: 'RARE!')
+warning: TESTING.md:66 [Clean UI fixes (World 1 place)] command: '/tools'
+warning: TESTING.md:66 [Clean UI fixes (World 1 place)] command: '/tools'
+warning: TESTING.md:71 [Clean UI fixes (World 1 place)] wording: 'Catch Rush ...' (nearest string: 'Catch Rush!')
+warning: TESTING.md:73 [Clean UI fixes (World 1 place)] wording: 'Beacon' (nearest string: 'Beacon Array')
+warning: TESTING.md:78 [Clean UI pass, package A: the quiet HUD and the first five minutes (World 1 place)] command: '/tools'
+warning: TESTING.md:78 [Clean UI pass, package A: the quiet HUD and the first five minutes (World 1 place)] command: '/tools'
+warning: TESTING.md:82 [Clean UI pass, package A: the quiet HUD and the first five minutes (World 1 place)] wording: 'Catch Rush 0:19' (nearest string: 'Catch Rush!')
+warning: TESTING.md:92 [The radar scroll (World 1 place)] wording: 'Radar column'
+warning: TESTING.md:95 [The radar scroll (World 1 place)] wording: 'Radar' (nearest string: 'Radar Mk3')
+warning: TESTING.md:108 [Radar column (World 1 place)] wording: 'slot'
+warning: TESTING.md:112 [Radar column (World 1 place)] wording: 'Radar' (nearest string: 'Radar Mk3')
+warning: TESTING.md:113 [Radar column (World 1 place)] wording: 'Radar' (nearest string: 'Radar Mk3')
+warning: TESTING.md:118 [Radar column (World 1 place)] wording: 'Radar' (nearest string: 'Radar Mk3')
+warning: TESTING.md:118 [Radar column (World 1 place)] wording: 'Every alien in this area shows on your radar column for' (nearest string: 'Every alien in this area shows on your radar column for %s')
+warning: TESTING.md:175 [No block placeholders, crisp faces (World 1 place, then World 2)] wording: 'AURORA RIDGE'
+warning: TESTING.md:185 [Studio fixes after the block cells (World 1 place)] wording: 'Ope' (nearest string: 'Open')
+warning: TESTING.md:185 [Studio fixes after the block cells (World 1 place)] wording: '...'
+warning: TESTING.md:196 [Second-run UI fixes (World 1 place)] wording: 'Moop  Moop'
+warning: TESTING.md:196 [Second-run UI fixes (World 1 place)] wording: 'Moop'
+warning: TESTING.md:206 [Ethan's shop answers (Decision B51, World 1 place)] wording: 'R$ 9'
+warning: TESTING.md:208 [Ethan's shop answers (Decision B51, World 1 place)] wording: 'R$ 599'
+warning: TESTING.md:284 [Generated worlds in block cells (World 1 place, then World 2)] command: '/tools'
+warning: TESTING.md:381 [The character bar pilots (World 1 place, then World 2)] command: '/tools'
+warning: TESTING.md:381 [The character bar pilots (World 1 place, then World 2)] command: '/tools'
+warning: TESTING.md:398 [The character bar, World 1 (World 1 place)] command: '/tools'
+warning: TESTING.md:398 [The character bar, World 1 (World 1 place)] command: '/tools'
+warning: TESTING.md:415 [Signature VFX: each rare alien's piece leads its effects (World 1 place, then World 2)] command: '/tools'
+warning: TESTING.md:415 [Signature VFX: each rare alien's piece leads its effects (World 1 place, then World 2)] command: '/tools'
+warning: TESTING.md:452 [Clean UI pass, package C: calm panels (World 1 place)] wording: 'Reduced motion also follows your Roblox setting.'
+warning: TESTING.md:480 [The character bar, World 2 (World 2 place)] command: '/tools'
+warning: TESTING.md:480 [The character bar, World 2 (World 2 place)] command: '/tools'
+warning: TESTING.md:550 [Shop shelf (World 1 place)] wording: 'R$ 399'
+warning: TESTING.md:550 [Shop shelf (World 1 place)] wording: 'R$ 79'
+warning: TESTING.md:550 [Shop shelf (World 1 place)] wording: 'R$ 99'
+warning: TESTING.md:550 [Shop shelf (World 1 place)] wording: 'R$ 249'
+warning: TESTING.md:550 [Shop shelf (World 1 place)] wording: 'R$ 999'
+warning: TESTING.md:550 [Shop shelf (World 1 place)] wording: 'R$ 49'
+warning: TESTING.md:550 [Shop shelf (World 1 place)] wording: 'R$ 199'
+warning: TESTING.md:550 [Shop shelf (World 1 place)] wording: 'R$ 399'
+warning: TESTING.md:552 [Shop shelf (World 1 place)] wording: 'R$ 399'
+warning: TESTING.md:565 [Species effects (World 1 place, then World 2)] wording: 'Signature VFX' (nearest string: 'Signature')
+warning: TESTING.md:575 [Species effects (World 1 place, then World 2)] wording: 'visit' (nearest string: 'Visit')
+warning: TESTING.md:598 [Moonlit Forest night (data pass) (World 1 place)] command: '/tools'
+warning: TESTING.md:621 [Clean UI pass, package B (World 1 place)] wording: 'Reveal'
+warning: TESTING.md:621 [Clean UI pass, package B (World 1 place)] wording: 'Spectacle' (nearest string: 'Spectral')
+warning: TESTING.md:627 [Clean UI pass, package B (World 1 place)] wording: 'Moop'
+warning: TESTING.md:640 [Quiet moments: banners and toasts wait for the Reveal and the capture bar (World 1 place)] command: '/peddler'
+warning: TESTING.md:650 [Real-currency price lines (World 1 place)] command: '/tools'
+warning: TESTING.md:653 [Real-currency price lines (World 1 place)] wording: 'R$ 399'
+warning: TESTING.md:699 [Milestone 2: meadow, spawns, capture bar, reveal] wording: 'Night · ...'
+warning: TESTING.md:723 [Milestone 4: Forest and Cave, condition-gated materials, biome chip] wording: 'Forest'
+warning: TESTING.md:736 [Milestone 5: menu stack, Aliens screen, Codex screen, Nearby panel] wording: 'Found: Meadow, any time'
+warning: TESTING.md:779 [Milestone 7: Field Notes and the Warden] wording: 'Gaiabloom has come to the shrine!' (nearest string: 'Alora has come to the shrine!')
+warning: TESTING.md:807 [Milestone 9: Welcome Week gifts, the spin wheel, the Meteor Shower] wording: 'Odds: ...'
+warning: TESTING.md:820 [Milestone 10: Radar Mk1] wording: 'Radar' (nearest string: 'Radar Mk3')
+warning: TESTING.md:878 [Milestone 14: the Robux launch shop] wording: 'R$ N'
+warning: TESTING.md:879 [Milestone 14: the Robux launch shop] wording: 'R$ 199'
+warning: TESTING.md:918 [Milestone 16: the Heater rule (World 2)] wording: 'off' (nearest string: 'Off')
+warning: TESTING.md:979 [Milestone 21: daily and weekly quests, promo codes (World 1 place)] wording: 'welcome' (nearest string: 'Welcome!')
+warning: TESTING.md:1130 [Milestone 34: the Catch Rush (World 1 place, multi-client where noted)] wording: 'You 0 · Top 0'
+warning: TESTING.md:1131 [Milestone 34: the Catch Rush (World 1 place, multi-client where noted)] wording: 'You 3 · Top 3'
+warning: TESTING.md:1131 [Milestone 34: the Catch Rush (World 1 place, multi-client where noted)] wording: 'Catch Rush over!' (nearest string: 'Catch Rush!')
+warning: TESTING.md:1157 [Milestone 36: companions (World 1 place; step 5 multi-client)] wording: 'Tap to follow' (nearest string: 'Stop following')
+warning: TESTING.md:1157 [Milestone 36: companions (World 1 place; step 5 multi-client)] wording: 'Following' (nearest string: 'Follow')
+warning: TESTING.md:1170 [Milestone 37: mounts (World 1 place; step 5 multi-client)] wording: 'Tap to follow' (nearest string: 'Stop following')
+warning: TESTING.md:1170 [Milestone 37: mounts (World 1 place; step 5 multi-client)] wording: 'Riding' (nearest string: 'Riding %s!')
+warning: TESTING.md:1230 [Milestone 42a: the home place (home.project.json; World 1 place for the unlock)] wording: 'not published yet; your ship is logged there' (nearest string: '%s is not published yet; your ship is logged there')
+warning: TESTING.md:1256 [Milestone 42c: habitats (home place; the display from the Aliens screen)] wording: 'Tap to follow' (nearest string: 'Stop following')
+warning: TESTING.md:1264 [Milestone 42d: the hangar, the kiosk and the mailbox (home place)] wording: 'Verdant Crash Site' (nearest string: 'Crash Site')
+warning: TESTING.md:1266 [Milestone 42d: the hangar, the kiosk and the mailbox (home place)] wording: 'Welcome home' (nearest string: 'Welcome Week')
+warning: TESTING.md:1312 [Alien list deltas (World 1 place)] wording: 'had delta 2, got 4'
+warning: TESTING.md:1466 [What's on (World 1 place)] wording: 'Peddler leaves in 1:10' (nearest string: 'Peddler lands in %s')
+warning: TESTING.md:1468 [What's on (World 1 place)] wording: 'Peddler leaves in 1:10' (nearest string: 'Peddler lands in %s')
+warning: TESTING.md:1471 [What's on (World 1 place)] wording: 'Peddler leaves in 1:30' (nearest string: 'Peddler lands in %s')
+warning: TESTING.md:1471 [What's on (World 1 place)] wording: 'Peddler leaves in ...' (nearest string: 'Peddler lands in %s')
+warning: TESTING.md:1502 [Alien Index (World 1 place; behind `data/Flags.AlienIndex`, off by default)] wording: 'Nothing caught here yet...' (nearest string: 'Nothing here yet')
+warning: TESTING.md:1539 [Index detail view and collection gallery (flags `AlienDetail`, `CollectionGallery`)] wording: 'No signature move yet'
+warning: TESTING.md:1547 [Index detail view and collection gallery (flags `AlienDetail`, `CollectionGallery`)] wording: 'No favourites yet...' (nearest string: 'My favourites')
+testing lint: 50 command names, 870 quoted UI candidates, 97 warnings (advisory)
+allow UI: src/client/UI/AliensScreen.luau:853: CellSize marked grid pixel height
+allow UI: src/client/UI/AliensScreen.luau:854: CellPadding marked grid pixel height
+warning UI: src/client/UI/AlienDetail.luau:263: drag: no Activated/MouseButton1Click handler (advisory)
+warning UI: src/client/UI/CaptureBar.luau:224: backdrop: no Activated/MouseButton1Click handler (advisory)
+UI lint: 18 baseline colour calls, 2 grid exceptions, 41 raw buttons, 2 silent-tap candidates
+UI lint: clean
+studio queue: clean (29 milestones)
+vault: warnings: 9 orphan notes, 11 hub links missing, 9 notes missing frontmatter tags, 39 log headings with no link (run with -v to list)
+check: all of CI's steps pass
