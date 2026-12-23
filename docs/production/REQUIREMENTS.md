@@ -232,10 +232,11 @@ Generated 2026-12-07 by REQ-LEDGER-1 (inventory worker) from repository files on
 | R-ASK-021a | 2026-12-23 | Round 12 supplement: verify the Round 11 model package (58 checksums, both palette GLBs), run the outstanding Otis and Frostfang comparisons, keep working copies in a Git-ignored project reference directory, add the comparisons to the review package; no publish, upload or production replacement | owner round 12 | P0 | R-ASK-021 | see BACKLOG T-R12-MODELS |
 | R-ASK-022 | 2026-12-23 round 13 directive: adopt Round 11 Otis and Frostfang as leading dev candidates (original legs); private upload of those meshes only; Studio integration tests; articulated rig prototype beside the two-part rig; keep Neon Nexus milestone and active-play bonus in development; ledger audit; Round 13 review ZIP; no publish (docs/production/ROUND_13_DIRECTIVE.md) | owner round 13 | P0 | R-ASK-021 | see BACKLOG T-R13-* |
 | R-ASK-023 | 2026-12-23 round 14 directive: supplied Field UI prototype as the design direction (behind a reversible dev flag, default off), own Studio playthrough from six player perspectives, before and after captures, Codex World 3 fix, ship rows and ship art, catch bar, articulated animation and glow, Neon Nexus route and steps, economy simulations, review ZIP under 25 MB; see `ROUND_14_DIRECTIVE.md` | owner round 14 | P0 | R-ASK-022 | see BACKLOG T-R14-* |
+| R-ASK-024 | 2026-12-23 round 15 directive: read `~/Downloads/Catch-an-Alien-Round-15.md` in full and execute it; preserve outstanding work, do not repeat completed work; judge as a first-time player; play the actual game without development shortcuts before judging onboarding or progression; implement, test, review, correct; keep a persistent record of successful techniques, failed approaches and remaining work; reversible decisions made independently; no publish, uploads, spending or production changes; verified review package with before and after screenshots, footage, test results, criticisms and recommendations. **BLOCKED 2026-12-23: the instructions file is not in ~/Downloads (searched Downloads, Desktop, Documents and Spotlight).** | owner round 15 | P0 | R-ASK-023 | waiting on the file |
 
 ## Counts
 
-Total requirements: 157. BLOCKED 17; BUILT-UNVERIFIED 15; DONE-VERIFIED 13; NOT-STARTED 24; PARTIAL 57; UNKNOWN 31
+Total requirements: 158. BLOCKED 18; BUILT-UNVERIFIED 15; DONE-VERIFIED 13; NOT-STARTED 24; PARTIAL 57; UNKNOWN 31
 
 ## Contradictions between sources (for the coordinator)
 
