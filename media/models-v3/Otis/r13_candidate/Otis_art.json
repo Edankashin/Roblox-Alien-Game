@@ -1,0 +1,186 @@
+{
+ "species": "Otis",
+ "variant": "art",
+ "source": "reference/round11/Catch-an-Alien-Round-11/Otis/Otis_palette.glb",
+ "triangles_in": 3938,
+ "uniform_scale": 0.81782,
+ "half_turn_about_up": true,
+ "bounds_game_min": [
+  -1.6722,
+  0.0,
+  -1.4836
+ ],
+ "bounds_game_max": [
+  1.6722,
+  3.0,
+  1.4836
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 1812,
+   "pivot_game": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "arm1": {
+   "triangles": 140,
+   "pivot_game": [
+    -0.3314,
+    0.7442,
+    -0.6456
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "arm2": {
+   "triangles": 164,
+   "pivot_game": [
+    -0.7322,
+    0.7442,
+    -0.2553
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "arm3": {
+   "triangles": 140,
+   "pivot_game": [
+    -0.7322,
+    0.7442,
+    0.2553
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "arm4": {
+   "triangles": 164,
+   "pivot_game": [
+    -0.3314,
+    0.7442,
+    0.6456
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "arm5": {
+   "triangles": 164,
+   "pivot_game": [
+    0.3314,
+    0.7442,
+    0.6456
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "arm6": {
+   "triangles": 140,
+   "pivot_game": [
+    0.7322,
+    0.7442,
+    0.2553
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "arm7": {
+   "triangles": 164,
+   "pivot_game": [
+    0.7322,
+    0.7442,
+    -0.2553
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "arm8": {
+   "triangles": 140,
+   "pivot_game": [
+    0.3314,
+    0.7442,
+    -0.6456
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "dish": {
+   "triangles": 212,
+   "pivot_game": [
+    -0.7727,
+    2.5976,
+    0.5872
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "glass1": {
+   "triangles": 32,
+   "pivot_game": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "materials": [
+    "A3C0FF"
+   ]
+  },
+  "glass2": {
+   "triangles": 32,
+   "pivot_game": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "materials": [
+    "AAD8FF"
+   ]
+  },
+  "glass3": {
+   "triangles": 78,
+   "pivot_game": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "materials": [
+    "B8D6FF"
+   ]
+  },
+  "head": {
+   "triangles": 388,
+   "pivot_game": [
+    0.0,
+    1.1286,
+    -0.6561
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "lamp": {
+   "triangles": 168,
+   "pivot_game": [
+    0.0,
+    2.6815,
+    -0.1848
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  }
+ },
+ "triangles_out": 3938
+}

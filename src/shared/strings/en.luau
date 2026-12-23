@@ -3,6 +3,7 @@
 return {
 	HUD_SCRAP_PER_MIN = "+%s/min",
 	HUD_LUCK = "Luck x%s",
+	HUD_CREW_BOOST = "Crew x%s %s", -- the active-play bonus chip: the multiplier, then the m:ss left
 	HUD_FRIEND_BOOST = "Friend Boost +%d%%",
 	TOAST_FRIEND_JOINED = "%s is here! Friend Boost +%d%%",
 	TOAST_FRIEND_LEFT = "Friend Boost +%d%%",

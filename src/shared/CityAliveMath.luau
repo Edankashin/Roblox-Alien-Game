@@ -60,4 +60,58 @@ function CityAliveMath.Effective(progressStage: number, forced: number?, maxStag
 	return progressStage
 end
 
+-- R13 restoration blackout --------------------------------------------------------------------------
+
+-- A stable number in [0, 1) from a world position and a salt: integer hash of the position rounded to a quarter stud, so it is the same
+-- every session and on every machine.
+function CityAliveMath.Hash(x: number, y: number, z: number, salt: number): number
+	local h = (math.floor(x * 4 + 0.5) * 73856093 + math.floor(y * 4 + 0.5) * 19349663 + math.floor(z * 4 + 0.5) * 83492791 + salt * 2654435) % 4294967296
+	h = bit32.bxor(h, bit32.rshift(h, 15))
+	h = (h * 40503) % 4294967296
+	h = bit32.bxor(h, bit32.rshift(h, 13))
+	h = (h * 40503) % 4294967296
+	h = bit32.bxor(h, bit32.rshift(h, 16))
+	return h / 4294967296
+end
+
+-- The distance 0..1 of a point from the camp (the origin), saturating at maxDistance.
+function CityAliveMath.Distance01(x: number, z: number, maxDistance: number): number
+	return math.min(1, math.sqrt(x * x + z * z) / math.max(maxDistance, 1))
+end
+
+-- The order in which a part is restored: a blend of its hash and its distance from the camp (0 comes back first).
+function CityAliveMath.Rank(x: number, y: number, z: number, distanceWeight: number, maxDistance: number): number
+	return (1 - distanceWeight) * CityAliveMath.Hash(x, y, z, 1) + distanceWeight * CityAliveMath.Distance01(x, z, maxDistance)
+end
+
+-- Whether a part never dims (the emergency lighting): by position, independent of progress.
+function CityAliveMath.IsEmergency(x: number, y: number, z: number, emergency: number): boolean
+	return CityAliveMath.Hash(x, y, z, 2) < emergency
+end
+
+-- The share (0..1) of dimmable parts restored for the finished modules: the sum of their shares (capped below 1), or 1 when the grid module is done.
+-- `launched` (a player who has already launched from this world) is always fully lit.
+function CityAliveMath.RestoredShare(done: { [string]: boolean }, shares: { [string]: number }, gridModule: string, launched: boolean?): number
+	if launched == true or done[gridModule] == true then
+		return 1
+	end
+	local sum = 0
+	for id, share in pairs(shares) do
+		if done[id] == true then
+			sum += share
+		end
+	end
+	return math.clamp(sum, 0, 0.95)
+end
+
+-- Whether a part of the given rank is lit at that restored share.
+function CityAliveMath.IsLit(rank: number, share: number): boolean
+	return share >= 1 or rank < share
+end
+
+-- When (seconds after the sweep starts) a part of that rank's distance switches: nearest the camp first.
+function CityAliveMath.SweepDelay(distance01: number, seconds: number): number
+	return math.clamp(distance01, 0, 1) * seconds
+end
+
 return CityAliveMath

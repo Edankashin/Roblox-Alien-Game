@@ -1,0 +1,46 @@
+{
+ "Frostfang": {
+  "art": {
+   "assetId": 84887939224965,
+   "creator": {
+    "userId": "1492992374"
+   },
+   "file": "media/models-v3/Frostfang/r13_candidate/Frostfang_art.glb",
+   "moderation": "Approved",
+   "sha256": "348d0262614ce69864aed1850973b22cf43f05f0916b12d42c2a5da3da4d58c2",
+   "uploadedAt": "2026-12-23T14:14:21Z"
+  },
+  "two": {
+   "assetId": 70589382031793,
+   "creator": {
+    "userId": "1492992374"
+   },
+   "file": "media/models-v3/Frostfang/r13_candidate/Frostfang_two.glb",
+   "moderation": "Approved",
+   "sha256": "0d814786f621ca9f3a8879cab23ea750007357edad39bbde5a3a4b251248c2c3",
+   "uploadedAt": "2026-12-23T14:14:15Z"
+  }
+ },
+ "Otis": {
+  "art": {
+   "assetId": 101154926848954,
+   "creator": {
+    "userId": "1492992374"
+   },
+   "file": "media/models-v3/Otis/r13_candidate/Otis_art.glb",
+   "moderation": "Approved",
+   "sha256": "9a98ed2d492ec4aa705cf18f0c85827c91ece24e4f0c64fc37606bc9d7615958",
+   "uploadedAt": "2026-12-23T14:14:10Z"
+  },
+  "two": {
+   "assetId": 119099557051782,
+   "creator": {
+    "userId": "1492992374"
+   },
+   "file": "media/models-v3/Otis/r13_candidate/Otis_two.glb",
+   "moderation": "Approved",
+   "sha256": "e4dd11399ffd1769d55971832ac1c8c829b63d0137bca88897d35dd966bba1a8",
+   "uploadedAt": "2026-12-23T14:14:04Z"
+  }
+ }
+}

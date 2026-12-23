@@ -449,7 +449,7 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 			-- GrantAlien writes the record, codex, Scrap and stats, seats the alien, pushes ScrapChanged
 			-- and the camp, moves pity, counts the Field Notes and announces a rare enough tier. Nil only
 			-- if the profile is gone.
-			local grant = Economy.GrantAlien(player, species, overlay, perfect, size)
+			local grant = Economy.GrantAlien(player, species, overlay, perfect, size, true) -- a wild catch: the active-play bonus (data/ActiveBonus)
 			if not grant then
 				return nil
 			end

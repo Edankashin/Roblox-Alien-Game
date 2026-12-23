@@ -57,3 +57,10 @@ For a whole session as a non-paying player (slots and gear included), set `Flags
 ## Fact from 2026-12-15
 - `execute_luau` in the Client datamodel resets a Scriptable camera to Custom when it runs (Output: "The execute_luau changed camera type. Resetting from Scriptable back to Custom"). To measure a cinematic, start it and sample the camera inside one call; a second call during the flight ends it.
 - The rig animator skips aliens that are off screen. To measure a rig's motion from a script, point the camera at the models first (a RenderStepped camera inside the same call), or every part reads as still.
+
+## Imported palette meshes (2026-12-23)
+- A mesh uploaded through Open Cloud with a palette texture arrives as MeshParts with a `SurfaceAppearance` and an empty `TextureID`. A game script cannot read `SurfaceAppearance.ColorMap` ("lacking capability Plugin"); `execute_luau` can.
+- If the GLB had an emission texture, the import leaves an `EmissiveMaskContent` that points at nothing and the part often draws untextured grey. Setting `MeshPart.TextureID` to the palette image and destroying the `SurfaceAppearance` fixes it; keep the image id in a data table.
+- Glass materials arrive opaque grey with no colour; set Color, Transparency and Material per part name.
+- `settings().Rendering.QualityLevel` can be read and set from `execute_luau` for low and high graphics checks.
+- Each `execute_luau` call gets its own copy of a required module; keep one in `_G` to use the same copy across calls.

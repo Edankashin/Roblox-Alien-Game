@@ -94,4 +94,27 @@ describe("the shipped data", function()
 		expect(RigsCube.Species.Mossbop ~= nil).toEqual(true)
 	end)
 end)
+
+describe("RigSource.PickCandidate (Round 13 development candidates)", function()
+	local ids = { A = { two = 5, art = 6 }, B = { two = 0 } }
+	local rigs = { two = { A = { height = 7 }, B = { height = 8 } }, art = { A = { height = 9 } } } :: any
+	it("gives the candidate row for the current variant, only when enabled and in Studio", function()
+		expect((RigSource.PickCandidate(true, true, "A", "art", ids, rigs, true) :: any).height).toEqual(9)
+		expect((RigSource.PickCandidate(true, true, "A", "two", ids, rigs, nil) :: any).height).toEqual(7)
+		expect(RigSource.PickCandidate(false, true, "A", "art", ids, rigs, true)).toEqual(nil)
+		expect(RigSource.PickCandidate(true, false, "A", "art", ids, rigs, true)).toEqual(nil)
+	end)
+	it("gives nothing for a species without a positive id for that variant, an unknown species, or a model that is not a cube one", function()
+		expect(RigSource.PickCandidate(true, true, "B", "two", ids, rigs, true)).toEqual(nil)
+		expect(RigSource.PickCandidate(true, true, "B", "art", ids, rigs, true)).toEqual(nil)
+		expect(RigSource.PickCandidate(true, true, "C", "art", ids, rigs, true)).toEqual(nil)
+		expect(RigSource.PickCandidate(true, true, "A", "art", ids, rigs, false)).toEqual(nil)
+	end)
+	it("outside Studio the live rows are untouched", function()
+		-- the headless run is not Studio, so Row answers what Pick answers
+		local row = RigSource.Row("Frostfang", true)
+		expect(row).toEqual(RigSource.Pick(true, "Frostfang", CubeAssets.AssetIds :: any, Rigs.Species :: any, RigsCube.Species :: any, true))
+	end)
+end)
+
 return true

@@ -35,6 +35,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.data.Config)
 local ModelAssets = require(Shared.data.ModelAssets)
 local CubeAssets = require(Shared.data.CubeAssets)
+local CandidateModels = require(Shared.data.CandidateModels)
 local Flags = require(Shared.data.Flags)
 local ModelInstall = require(Shared.ModelInstall)
 local Textures = require(Shared.data.Textures)
@@ -52,6 +53,7 @@ export type Status = {
 
 local POLL_SECONDS = 0.1 -- how often Init checks whether the loads have finished
 local CUBE_MODEL = "CubeModel" -- the attribute an installed cube model carries (read by Shared/RigSource users)
+local CANDIDATE_MODEL = "CandidateModel" -- the attribute a Round 13 candidate carries: its variant ("two" or "art")
 local DEV_FOLDER = "DevModels" -- ReplicatedStorage.DevModels, present only in a dev.*.project.json build
 local FAILED_NAMES_SHOWN = 10 -- the boot warning names this many failed models
 
@@ -92,6 +94,17 @@ local function failedList(): { string }
 end
 
 -- Loading ----------------------------------------------------------------
+
+-- Round 13, development only: the private candidate asset of a species (data/CandidateModels), in Studio and with the table's
+-- switch on; nil everywhere else, so a published place never loads one.
+local function candidateId(name: string): number?
+	if not CandidateModels.Enabled or not RunService:IsStudio() then
+		return nil
+	end
+	local ids = CandidateModels.AssetIds[name]
+	local id = if ids then ids[CandidateModels.Variant] else nil
+	return if id ~= nil and id > 0 then id else nil
+end
 
 -- LoadAsset returns a container Model. The imported Model is normally its only child; when the parts sit directly
 -- in the container, the container is the model.
@@ -262,6 +275,10 @@ local function load(name: string): string?
 		return "the model folders are missing"
 	end
 	local id, isCube = ModelInstall.ModelId(Flags.CubeModels, name, assetIds, CubeAssets.AssetIds :: { [string]: number })
+	local candidate = candidateId(name)
+	if candidate then
+		id, isCube = candidate, true -- installed exactly as a cube model: flattened, scaled, marked
+	end
 	if not id then
 		return "no asset id"
 	end
@@ -288,6 +305,31 @@ local function load(name: string): string?
 	if isCube then
 		flattenCube(model, name)
 		local scale = (CubeAssets.Scale :: { [string]: number })[name]
+		if candidate then
+			scale = CandidateModels.Scale[name]
+			model:SetAttribute(CANDIDATE_MODEL, CandidateModels.Variant)
+			for _, descendant in ipairs(model:GetChildren()) do
+				if not descendant:IsA("MeshPart") then
+					continue
+				end
+				-- The import gives each palette part a SurfaceAppearance whose glow map names a texture the upload never carried
+				-- (rbxassetid://3), and with it the colour map never draws. The colour map goes on the mesh itself, as the cube models have it.
+				-- A game script cannot read the SurfaceAppearance's maps (plugin capability), so the image id comes from the data table.
+				local appearance = descendant:FindFirstChildOfClass("SurfaceAppearance")
+				local texture = CandidateModels.TextureIds[name]
+				if appearance and texture then
+					descendant.TextureID = "rbxassetid://" .. tostring(texture)
+					descendant.Color = Color3.new(1, 1, 1)
+					appearance:Destroy()
+				end
+				local glass = CandidateModels.Glass[descendant.Name]
+				if glass then
+					descendant.Color = Color3.fromHex(glass.color)
+					descendant.Transparency = glass.transparency
+					descendant.Material = Enum.Material.SmoothPlastic
+				end
+			end
+		end
 		if scale then
 			model:ScaleTo(scale) -- built at one height, shown at the species' own (data/CubeAssets.Scale)
 		end
@@ -487,6 +529,11 @@ function Models.Init()
 	for name in pairs(assetIds) do
 		table.insert(names, name)
 	end
+	for name in pairs(CandidateModels.AssetIds) do
+		if candidateId(name) and assetIds[name] == nil then
+			table.insert(names, name) -- a candidate of a species with no live model yet (Otis)
+		end
+	end
 	table.sort(names)
 
 	local devNames = installDev(models)
@@ -501,7 +548,7 @@ function Models.Init()
 	batchStartedAt = os.clock()
 	local toLoad: { string } = {}
 	for _, name in ipairs(names) do
-		if isDev[name] then
+		if isDev[name] and not candidateId(name) then -- a Round 13 candidate wins over the dev Part model
 			presentCount += 1
 			continue
 		end
@@ -509,7 +556,9 @@ function Models.Init()
 		local existing = target:FindFirstChild(name)
 		local _, wantsCube = ModelInstall.ModelId(Flags.CubeModels, name, assetIds, CubeAssets.AssetIds :: { [string]: number })
 		-- a model already in the folder stays, except an old one where the cube one is wanted (a hand-installed Studio model)
-		if existing and existing:IsA("Model") and (not wantsCube or existing:GetAttribute(CUBE_MODEL) == true) then
+		if candidateId(name) and not (existing and existing:GetAttribute(CANDIDATE_MODEL) == CandidateModels.Variant) then
+			table.insert(toLoad, name) -- the candidate replaces whatever is installed, in Studio only
+		elseif existing and existing:IsA("Model") and (not wantsCube or existing:GetAttribute(CUBE_MODEL) == true) then
 			presentCount += 1
 		else
 			table.insert(toLoad, name)

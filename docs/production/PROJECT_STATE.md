@@ -3,7 +3,7 @@
 ## Round 12, 2026-12-23 (R-ASK-021)
 
 - Report: docs/production/reviews/2026-12-23_round12_report.md; economy: 2026-12-23_economy_round12.md; ships: 2026-12-23_ship_proposals.md; ZIP ~/Downloads/Catch-an-Alien-Round-12-Review.zip.
-- Models: package verified (58 of 58), copies in reference/ (Git-ignored). Blind: Round 11 Otis 82 and 77 (R10 77, 74); Round 11 Frostfang 81 and 74 ((e) 41, 49). Neither at 95. Awaiting owner: adopt as leading candidates, and whether to allow a Studio import trial (an upload).
+- Models: package verified (58 of 58), copies in reference/ (Git-ignored). Blind: Round 11 Otis 82 and 77 (R10 77, 74); Round 11 Frostfang 81 and 74 ((e) 41, 49). Neither at 95. Adopted by the owner on 2026-12-23 (round 13), and whether to allow a Studio import trial (an upload).
 - Dev values (revert each with one number): World 3 Scrap x2 (Modules.DevScrapScale), offline cap 4 h at 50% (Config.OfflineCapSeconds 3600).
 - Built and seen in Studio: queue cancel with exact refund; per-world launch statistics (schema 25); world labels hidden in cinematics; fanfare follows the ship.
 - Built, weak in Studio: "Light Up Neon Nexus" (sixth World 3 part) completes but the city shows no change (it is lit from arrival). Owner decision.
@@ -208,3 +208,12 @@ Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then 
 
 - 2026-12-19 round 5 (R-ASK-014): receipts, saves, MoveGuard, Catch Rush leavers, Peddler intro, first five minutes and phone fixes in b4e01d0d; check.sh exit 0, headless 1355/0; Studio first catch 48 s. Not ready to publish: worlds 3 to 7 have no content (T-R5-W3, owner decision); owner checklist in reviews/2026-12-19_release_readiness.md.
 - 2026-12-19 round 6 (R-ASK-015): purchase policy, RewardInbox, World 3 systems (vents verified in Studio), streak cause found (sidefill tool); reviews: purchase_policy, round5_challenge, progression, models_rescore_7; WORLD_ROADMAP. Blocked on owner: World 3 roster (T-R6-W3ROSTER), StarterPack make-good content. check.sh exit 0 at 464fc40e.
+
+## Round 13 (R-ASK-022), 2026-12-23
+- Supplied Round 11 Otis and Frostfang adopted as leading development candidates; original Frostfang legs kept. Four private assets uploaded (ids in `media/models-v3/candidate_asset_ids.json`), shown in Studio only through `data/CandidateModels` (rollback: `Enabled = false`).
+- Integration seen in Studio (report `reviews/2026-12-23_round13_report.md`, media `reviews/r13_media/`). Not done: Codex entry capture, phone test, collision test.
+- Animation: two-part and articulated both at 60 frames a second with 80 animated. Awaiting owner: which variant.
+- Neon Nexus restoration and the active-play bonus are in development behind `CityAlive.Blackout` and `ActiveBonus.Enabled`. Economy not finalised; awaits the owner's review of the Round 12 evidence. Ship proposals preserved.
+- Ledger audited: 34 stale rows dispositioned, 12 gaps added (T-R13-GAP-01 to 12). Next ready without a decision: GAP-07, 08, 09, 06, 03.
+- Development values to revert before release: `CandidateModels.Enabled`, `ActiveBonus.Enabled`, `CityAlive.Blackout`, `Config.OfflineCapSeconds`, `Modules.DevScrapScale[3]`.
+- No further upload is authorised. Nothing was published.

@@ -34,6 +34,8 @@ local MenuData = require(Shared:WaitForChild("data"):WaitForChild("Menu"))
 local MenuMath = require(Shared:WaitForChild("MenuMath"))
 local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
 local HudStages = require(Shared:WaitForChild("HudStages"))
+local ActiveBonusData = require(Shared:WaitForChild("data"):WaitForChild("ActiveBonus"))
+local ActiveBonusMath = require(Shared:WaitForChild("ActiveBonusMath"))
 local Modules = require(Shared:WaitForChild("data"):WaitForChild("Modules"))
 local Builder = require(script.Parent.Builder)
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
@@ -107,6 +109,8 @@ local eventCountdown: string? = nil -- the chip's line while a Rush or a shower 
 local luckShown = false -- luck is not exactly x1.0 (MenuMath.LuckShown)
 local luckLine = "" -- "Luck x2.0"
 local friendChip: Frame? = nil
+local boostChip: Frame? = nil -- the active-play bonus chip (data/ActiveBonus): shows while the crew boost is on
+local boostLabel: TextLabel? = nil
 local friendLabel: TextLabel? = nil
 local friendCountShown = 0
 local onFriendChipTapped: (() -> ())? = nil
@@ -975,6 +979,35 @@ local function buildFriendChip(parent: Instance)
 	end)
 end
 
+-- The active-play bonus chip (data/ActiveBonus): "Crew x1.25 0:57" while the server's boost is on. Display only: the server sets the
+-- player attribute (the boost's end, server time) and this only counts down to it. Hidden otherwise.
+local function buildBoostChip(parent: Instance)
+	local chips = HudData.Chips
+	local chip = Builder.blockPlate({
+		parent = parent,
+		name = "BoostChip",
+		color = Theme.Colors.Confirm,
+		aspect = FRIEND_CHIP_ASPECT,
+		position = UDim2.fromScale(chips.Right, chips.Top),
+		size = UDim2.fromScale(chips.MaxWidth, chips.FriendHeight),
+		anchor = Vector2.new(1, 0),
+	})
+	chip.Visible = false
+	boostChip = chip
+	local top = Builder.blockTop(chip)
+	boostLabel = Builder.label({
+		parent = chip,
+		name = "Text",
+		text = "",
+		textSize = Theme.TextSize.Body,
+		position = UDim2.fromScale(0.5, 0.5),
+		size = UDim2.fromScale(0.9, 0.7),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Theme.Colors.White,
+		zIndex = top,
+	})
+end
+
 -- Layout: the goal plate and the right-hand stack from the screen's size -------------------
 
 -- The ship bar's size: data/Hud Goal.Width wide and ShipHeight tall, taller on a short screen so its 14 px line holds (HudStages).
@@ -996,8 +1029,8 @@ end
 -- (HudStages.Stack). Heights are the data's fractions, or the pixel floor on a short screen (HudStages.AtLeast): the chip keeps its
 -- aspect, so its width follows.
 local function layoutRight()
-	local root, place, event, friend = gui, clockChip, eventChip, friendChip
-	if not root or not place or not event or not friend then
+	local root, place, event, friend, boost = gui, clockChip, eventChip, friendChip, boostChip
+	if not root or not place or not event or not friend or not boost then
 		return
 	end
 	local screen = root.AbsoluteSize
@@ -1009,9 +1042,10 @@ local function layoutRight()
 		HudStages.AtLeast(chips.PlaceHeight, chips.PlaceMinPx, screen.Y),
 		HudStages.AtLeast(chips.EventHeight, chips.EventMinPx, screen.Y),
 		HudStages.AtLeast(chips.FriendHeight, chips.FriendMinPx, screen.Y),
+		HudStages.AtLeast(chips.FriendHeight, chips.FriendMinPx, screen.Y),
 	}
-	local tops = HudStages.Stack(chips.Top, chips.Gap, heights, { place.Visible, event.Visible, friend.Visible })
-	for index, chip in ipairs({ place, event, friend }) do
+	local tops = HudStages.Stack(chips.Top, chips.Gap, heights, { place.Visible, event.Visible, friend.Visible, boost.Visible })
+	for index, chip in ipairs({ place, event, friend, boost }) do
 		chip.Position = UDim2.fromScale(chips.Right, tops[index])
 		chip.Size = UDim2.fromScale(chips.MaxWidth, heights[index])
 	end
@@ -1189,6 +1223,7 @@ function Hud.Build()
 	buildShipBar(edge)
 	buildEventChip(edge)
 	buildFriendChip(edge)
+	buildBoostChip(edge)
 	buildRateLine(panel)
 	buildActionButton(panel)
 	task.spawn(function()
@@ -1214,6 +1249,14 @@ function Hud.Build()
 	layoutLeft()
 	layoutGoal()
 	layoutRight()
+	-- The crew boost chip follows the server's player attribute (data/ActiveBonus); the client only reads it.
+	local localPlayer = game:GetService("Players").LocalPlayer
+	if ActiveBonusData.Enabled and localPlayer then
+		localPlayer:GetAttributeChangedSignal(ActiveBonusData.AttributeName):Connect(function()
+			local value = localPlayer:GetAttribute(ActiveBonusData.AttributeName)
+			Hud.SetCrewBoost(if type(value) == "number" then value else nil)
+		end)
+	end
 	-- The profile is live when the HUD is built, so a new player never sees the whole HUD flash before UI/TutorialHint tells it the step.
 	if State.Has() then
 		local step = State.GetTutorial()
@@ -1342,6 +1385,44 @@ function Hud.SetFriendBoost(count: number, boost: number)
 		end
 	end
 	friendCountShown = count
+end
+
+-- The crew boost (data/ActiveBonus): `until_` is the server time it ends (the player attribute), nil or past = hide the chip. Called by the
+-- bootstrap on the attribute's change; a one-second loop counts the chip down while it is up.
+local boostEnds: number? = nil
+local boostLoop = false
+local function refreshBoost()
+	local chip, label = boostChip, boostLabel
+	if not chip or not label then
+		return
+	end
+	local left = ActiveBonusMath.Remaining(boostEnds, workspace:GetServerTimeNow())
+	local active = left > 0
+	label.Text = if active then Strings.HUD_CREW_BOOST:format(("%.2f"):format(ActiveBonusData.BoostMultiplier), formatCountdown(left)) else ""
+	if chip.Visible ~= active then
+		chip.Visible = active
+		layoutRight()
+	end
+end
+
+function Hud.SetCrewBoost(until_: number?)
+	local fresh = until_ ~= nil and (boostEnds == nil or until_ > boostEnds)
+	boostEnds = until_
+	refreshBoost()
+	if fresh and boostChip then
+		Builder.pop(boostChip, 1.1)
+	end
+	if not boostLoop and ActiveBonusMath.IsActive(until_, workspace:GetServerTimeNow()) then
+		boostLoop = true
+		task.spawn(function()
+			while ActiveBonusMath.IsActive(boostEnds, workspace:GetServerTimeNow()) do
+				refreshBoost()
+				task.wait(0.25)
+			end
+			boostLoop = false
+			refreshBoost()
+		end)
+	end
 end
 
 function Hud.OnFriendChipTapped(callback: () -> ())

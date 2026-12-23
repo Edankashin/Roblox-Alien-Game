@@ -192,7 +192,7 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DONE",
    "owner": "worker",
    "files": [
     "tools/voxel/hand/"
@@ -204,7 +204,9 @@
     "tools/studio/build_export_test.luau",
     "media/studio/2026-12-08_export_test_moop_pebblet.jpg"
    ],
-   "next_action": "Done 2026-12-08: export merges faces by shape and carries colour in a 256 atlas. Pebblet 3,886 triangles, Moop 2,268, Zapfinch about 4,100; seen in Studio as EditableMesh. Left: owner agrees a cap (old cap 2,500; proposal 4,000 near, Roblox automatic LOD far), and a phone frame-rate check with 30 on screen."
+   "next_action": "Done 2026-12-08: export merges faces by shape and carries colour in a 256 atlas. Pebblet 3,886 triangles, Moop 2,268, Zapfinch about 4,100; seen in Studio as EditableMesh. Left: owner agrees a cap (old cap 2,500; proposal 4,000 near, Roblox automatic LOD far), and a phone frame-rate check with 30 on screen.",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: triangle cap settled (AQ-2, B80: 4,000, and 5,500 for four)."
   },
   {
    "id": "T-MODEL-003",
@@ -293,7 +295,7 @@
     "T-MODEL-001",
     "T-MODEL-005"
    ],
-   "status": "BLOCKED",
+   "status": "DEFERRED",
    "owner": "coordinator",
    "files": [
     "tools/voxel/hand/"
@@ -301,7 +303,9 @@
    "acceptance": "Each batch alien has a recipe, a sheet and a review; manifest updated.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Waits on part volumes and the reviewer result."
+   "next_action": "Waits on part volumes and the reviewer result.",
+   "previous_status": "BLOCKED",
+   "disposition": "2026-12-23 round 13 audit: the nine weak models were accepted as they are (AQ-7, B78); reopen only if the owner asks."
   },
   {
    "id": "T-MODEL-007",
@@ -357,7 +361,7 @@
    "depends_on": [
     "T-MODEL-001"
    ],
-   "status": "BLOCKED",
+   "status": "DEFERRED",
    "owner": "worker",
    "files": [
     "tools/voxel/hand/zapfinch.py"
@@ -365,7 +369,9 @@
    "acceptance": "Zapfinch overlay on the approved original has IoU >= 0.90 and fan feathers visible as separate rings.",
    "attempts": 20,
    "artifacts": [],
-   "next_action": "Waits on part volumes."
+   "next_action": "Waits on part volumes.",
+   "previous_status": "BLOCKED",
+   "disposition": "2026-12-23 round 13 audit: the nine weak models were accepted as they are (AQ-7, B78); reopen only if the owner asks."
   },
   {
    "id": "T-MODEL-011",
@@ -594,7 +600,7 @@
    ],
    "priority": "P3",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DONE",
    "owner": "unassigned",
    "files": [
     "src/shared/data/Quests.luau"
@@ -602,7 +608,9 @@
    "acceptance": "A Field Notes step completes only when a friend catch is recorded.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-09: not added. The row's acceptance (a step that completes only on a friend catch) contradicts GAME_DESIGN section 13 (\"faster with a party\") and would gate solo players before the finale; it is a progression change, so the owner's call. Queued as AQ-13 with a recommendation (double-count friend catches in one catch-count step, behind a flag). 2026-12-15: closed without a build (B82): no friend step."
+   "next_action": "2026-12-09: not added. The row's acceptance (a step that completes only on a friend catch) contradicts GAME_DESIGN section 13 (\"faster with a party\") and would gate solo players before the finale; it is a progression change, so the owner's call. Queued as AQ-13 with a recommendation (double-count friend catches in one catch-count step, behind a flag). 2026-12-15: closed without a build (B82): no friend step.",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: settled in Decisions B82 (AQ-6, AQ-8 to AQ-14)."
   },
   {
    "id": "T-BOARD-003",
@@ -1129,7 +1137,7 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DONE",
    "owner": "worker",
    "files": [
     "src/client/Sounds.luau",
@@ -1141,7 +1149,9 @@
     "src/client/UI/Builder.luau (playSound limits)",
     "src/shared/data/Sounds.luau (Limits)"
    ],
-   "next_action": "Listen in Studio: rapid catches and scrap ticks no longer stack. Owner decision: a separate saved Alerts volume needs a new Settings key and a save-schema migration (not done). 2026-12-09: 3D one-shots now limited too (data/Sounds Limits.Positional, 4 copies of one cue and 0.08 s between starts, counted in Builder.playSoundAt, which Spectacle, SpeciesFx and the train chime all use). Counted in Play 2026-12-09: 10 starts at once give 1, 10 starts 0.1 s apart reach 4 and stop, another cue still plays, the count is given back when a sound ends or its host is destroyed. To hear: a crowd of one species no longer stacks its sound."
+   "next_action": "Listen in Studio: rapid catches and scrap ticks no longer stack. Owner decision: a separate saved Alerts volume needs a new Settings key and a save-schema migration (not done). 2026-12-09: 3D one-shots now limited too (data/Sounds Limits.Positional, 4 copies of one cue and 0.08 s between starts, counted in Builder.playSoundAt, which Spectacle, SpeciesFx and the train chime all use). Counted in Play 2026-12-09: 10 starts at once give 1, 10 starts 0.1 s apart reach 4 and stop, another cue still plays, the count is given back when a sound ends or its host is destroyed. To hear: a crowd of one species no longer stacks its sound.",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: settled in Decisions B82 (AQ-6, AQ-8 to AQ-14)."
   },
   {
    "id": "T-LAUNCH-001",
@@ -1316,7 +1326,7 @@
    ],
    "priority": "P3",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DONE",
    "owner": "owner",
    "files": [],
    "acceptance": "Each has an answer recorded in Decisions.md.",
@@ -1324,7 +1334,9 @@
    "artifacts": [
     "docs/production/APPROVAL_QUEUE.md"
    ],
-   "next_action": "Batched into APPROVAL_QUEUE.md as AQ-8 to AQ-11 (2026-12-09); hooks is AQ-3. Waits on the owner's answers, then record each in Decisions.md. 2026-12-15: AQ-8 to AQ-14 settled (B82). AQ-3 (hooks) is still the owner's to apply."
+   "next_action": "Batched into APPROVAL_QUEUE.md as AQ-8 to AQ-11 (2026-12-09); hooks is AQ-3. Waits on the owner's answers, then record each in Decisions.md. 2026-12-15: AQ-8 to AQ-14 settled (B82). AQ-3 (hooks) is still the owner's to apply.",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: settled in Decisions B82 (AQ-6, AQ-8 to AQ-14)."
   },
   {
    "id": "T-WORLD-001",
@@ -1356,7 +1368,7 @@
    ],
    "priority": "P2",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DONE",
    "owner": "worker",
    "files": [
     "src/shared/data/BlockTiles.luau"
@@ -1364,7 +1376,9 @@
    "acceptance": "Grass reads as the new palette in Play.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-09 ledger check: already built on 2026-12-03 (log lines 28 to 39 of docs/vault/08-log/2026-12-03.md): the seven Verdant tiles were redrawn from the reference picture, uploaded with the owner's approval and their ids are in data/BlockTiles (GrassTop, GrassSide, Path, Stone, VerdantRock, VerdantDirt, VerdantWater). Left: the owner's look at the grass in Play against the acceptance line."
+   "next_action": "2026-12-09 ledger check: already built on 2026-12-03 (log lines 28 to 39 of docs/vault/08-log/2026-12-03.md): the seven Verdant tiles were redrawn from the reference picture, uploaded with the owner's approval and their ids are in data/BlockTiles (GrassTop, GrassSide, Path, Stone, VerdantRock, VerdantDirt, VerdantWater). Left: the owner's look at the grass in Play against the acceptance line.",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: already built on 2026-12-03 (its own note)."
   },
   {
    "id": "T-WORLD-003",
@@ -1404,7 +1418,9 @@
    "acceptance": "Each world passes TESTING for its core verb.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Owner order. 2026-12-15: the row was wrong: walkable previews of 4 to 7 exist since 2026-12-03. Per-world gaps against the boards are T-WORLD-008 and T-WORLD-009."
+   "next_action": "Owner order. 2026-12-15: the row was wrong: walkable previews of 4 to 7 exist since 2026-12-03. Per-world gaps against the boards are T-WORLD-008 and T-WORLD-009.",
+   "previous_status": "DEFERRED",
+   "disposition": "2026-12-23 round 13 audit: the row was wrong (its own note); nothing to build."
   },
   {
    "id": "T-WORLD-005",
@@ -1454,7 +1470,7 @@
    "requirement_ids": [],
    "priority": "P2",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [
     "src/shared/data/Species.luau",
@@ -1464,7 +1480,9 @@
    "acceptance": "A client that has not caught a Secret cannot read its id, name, concept, condition or count from ReplicatedStorage or any remote; a client that has caught it sees it as before; all tests pass.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Owner decision AQ-6. Coordinator view 2026-12-08: the Secret row also appears in strings, icons, habitats and 25 other shared modules, so hiding it means a server-only data path for every one of them; the only harm is a spoiler found by a data miner, not cheating (catches stay server-decided). Recommended: accept, and keep secret names out of the shared tables only for future secrets if the owner wants surprises kept. 2026-12-15: accepted as it is (B82)."
+   "next_action": "Owner decision AQ-6. Coordinator view 2026-12-08: the Secret row also appears in strings, icons, habitats and 25 other shared modules, so hiding it means a server-only data path for every one of them; the only harm is a spoiler found by a data miner, not cheating (catches stay server-decided). Recommended: accept, and keep secret names out of the shared tables only for future secrets if the owner wants surprises kept. 2026-12-15: accepted as it is (B82).",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: settled in Decisions B82 (AQ-6, AQ-8 to AQ-14)."
   },
   {
    "id": "T-SAVE-001",
@@ -1541,7 +1559,7 @@
    "depends_on": [
     "T-MODEL-004"
    ],
-   "status": "REVIEW",
+   "status": "DONE",
    "owner": "worker",
    "files": [
     "src/shared/data/Flags.luau",
@@ -1553,7 +1571,9 @@
    "acceptance": "Flag off: nothing changes (lints and tests untouched). Flag on in Studio: the 35 live species spawn as cube models at the right height, facing and animating by their staged rows, no script error.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-14: built, check.sh passes; in Play 35 of 35 load at the right height and parts move. Owed: the look in play (QA round 2), effects re-hang (T-RIG-002), owner's decision to turn the flag on for release."
+   "next_action": "2026-12-14: built, check.sh passes; in Play 35 of 35 load at the right height and parts move. Owed: the look in play (QA round 2), effects re-hang (T-RIG-002), owner's decision to turn the flag on for release.",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: six features are on (AQ-18, B83)."
   },
   {
    "id": "T-SAVE-002",
@@ -1562,7 +1582,7 @@
    "requirement_ids": [],
    "priority": "P1",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [
     "docs/vault/04-roblox-engine/Roblox-Engine.md"
@@ -1570,7 +1590,9 @@
    "acceptance": "Leave and rejoin, a lost lock, a refused newer-schema save and offline pay once, each observed against the live store from Studio on the owner's profile only, profile intact afterwards.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-14: load and migration, offline pay once, leave save, rejoin, lost lock (autosave and leave save both refused), refused join under a foreign lock: all pass against the live store; profile restored and compared equal. Not run on the real store: the newer-schema refusal (setup write refused by the permission check); spec only. Log 2026-12-14."
+   "next_action": "2026-12-14: load and migration, offline pay once, leave save, rejoin, lost lock (autosave and leave save both refused), refused join under a foreign lock: all pass against the live store; profile restored and compared equal. Not run on the real store: the newer-schema refusal (setup write refused by the permission check); spec only. Log 2026-12-14.",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: all cases pass (AQ-15, B81)."
   },
   {
    "id": "T-QA-020",
@@ -1635,7 +1657,7 @@
    "requirement_ids": [],
    "priority": "P1",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "BLOCKED",
    "owner": "owner",
    "files": [
     "src/shared/data/Shop.luau",
@@ -1644,7 +1666,9 @@
    "acceptance": "The pack holds no paid random item, or shows odds and is blocked where restricted; no Robux product can pay Scrap.",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "AQ-19: the owner picks what replaces the spins; then change Grants, the description, the tests and the dashboard text. 2026-12-15: settled (B82): Grants and SHOP_DESC_StarterPack now say 5 Speed Bursts; a test stops any unmarked item from granting spins. Left for the owner: the dashboard description and the publish."
+   "next_action": "AQ-19: the owner picks what replaces the spins; then change Grants, the description, the tests and the dashboard text. 2026-12-15: settled (B82): Grants and SHOP_DESC_StarterPack now say 5 Speed Bursts; a test stops any unmarked item from granting spins. Left for the owner: the dashboard description and the publish.",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: spins swapped (AQ-19, B82); only the live product description is left, and that is the owner's to edit."
   },
   {
    "id": "T-SAVE-003",
@@ -1920,7 +1944,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "owner decision",
    "files": [
     "src/shared/data/Worlds.luau",
@@ -1932,7 +1956,9 @@
    "acceptance": "World 3 built=true with a place id; launch from World 2 works",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-19 owner: build World 3 (R-ASK-015); split into T-R6-W3*"
+   "next_action": "2026-12-19 owner: build World 3 (R-ASK-015); split into T-R6-W3*",
+   "previous_status": "IN_PROGRESS",
+   "disposition": "2026-12-23 round 13 audit: covered by T-R9-W3ROSTER (13 species) and T-R9-W3PATH, both DONE; Tinker repair seen working in the round 8 report."
   },
   {
    "id": "T-R6-PAY",
@@ -1988,7 +2014,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [
     "src/shared/data/Worlds.luau",
@@ -2002,7 +2028,9 @@
    "artifacts": [
     "464fc40e"
    ],
-   "next_action": "464fc40e: rules, traversal, materials, quests, planned modules; Studio: vent lands on pad, no false flag. Left: Tinker job, music, publish entry, place, roster"
+   "next_action": "464fc40e: rules, traversal, materials, quests, planned modules; Studio: vent lands on pad, no false flag. Left: Tinker job, music, publish entry, place, roster",
+   "previous_status": "IN_PROGRESS",
+   "disposition": "2026-12-23 round 13 audit: covered by T-R9-W3ROSTER (13 species) and T-R9-W3PATH, both DONE; Tinker repair seen working in the round 8 report."
   },
   {
    "id": "T-R6-W3ROSTER",
@@ -2013,7 +2041,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [
     "src/shared/data/Species.luau",
@@ -2022,7 +2050,9 @@
    "acceptance": "Owner-approved roster; V5 forbids inventing expansion worlds",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "2026-12-19: started"
+   "next_action": "2026-12-19: started",
+   "previous_status": "BLOCKED",
+   "disposition": "2026-12-23 round 13 audit: covered by T-R9-W3ROSTER (13 species) and T-R9-W3PATH, both DONE; Tinker repair seen working in the round 8 report."
   },
   {
    "id": "T-R6-ECON",
@@ -2054,7 +2084,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DEFERRED",
    "owner": "coordinator + worker",
    "files": [
     "docs/vault/07-alien-game/Alien-Tracker.md"
@@ -2064,7 +2094,9 @@
    "artifacts": [
     "docs/vault/07-alien-game/Alien-Tracker.md"
    ],
-   "next_action": "rescore the nine changed models (sheets in progress), then the work list in the tracker"
+   "next_action": "rescore the nine changed models (sheets in progress), then the work list in the tracker",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: no movement since 2026-12-19; the rescore is replaced by per-model blind comparisons (rounds 10 to 12)."
   },
   {
    "id": "T-R6-ROADMAP",
@@ -2075,7 +2107,7 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DEFERRED",
    "owner": "coordinator + worker",
    "files": [
     "docs/production/WORLD_ROADMAP.md"
@@ -2085,7 +2117,9 @@
    "artifacts": [
     "docs/production/WORLD_ROADMAP.md"
    ],
-   "next_action": "2026-12-19: started"
+   "next_action": "2026-12-19: started",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: never started; the round reports carry the plan. Reopen if the owner wants a roadmap document."
   },
   {
    "id": "T-R6-WARDROBE",
@@ -2166,13 +2200,15 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DEFERRED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see R-ASK-016",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "3,972 triangles (cap 4,000) with no visible loss (block-phase alignment, thinner rim); candidate in media/models-v3/Otis/r7_candidate. No exception needed. Fidelity faults (tentacles, helmet cracks, collar gems) untouched"
+   "next_action": "3,972 triangles (cap 4,000) with no visible loss (block-phase alignment, thinner rim); candidate in media/models-v3/Otis/r7_candidate. No exception needed. Fidelity faults (tentacles, helmet cracks, collar gems) untouched",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: superseded by the supplied Round 11 models, adopted as leading development candidates (R-ASK-022); candidates and files kept for rollback."
   },
   {
    "id": "T-R7-GEOM",
@@ -2183,13 +2219,15 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DEFERRED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see R-ASK-016",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Blind before/after: Radish 49 to 74, Atlas 45 to 69, Wisplet 59 to 70, Frostfang 56 to 64 (all preferred over the adopted model). Round 2 kept for Radish, Atlas, Frostfang; round 1 for Wisplet. None at 80. Candidates in media/models-v3/<Alien>/r7_candidate; adoption needs the four out of deepen.json and owner approval (no uploads)"
+   "next_action": "Blind before/after: Radish 49 to 74, Atlas 45 to 69, Wisplet 59 to 70, Frostfang 56 to 64 (all preferred over the adopted model). Round 2 kept for Radish, Atlas, Frostfang; round 1 for Wisplet. None at 80. Candidates in media/models-v3/<Alien>/r7_candidate; adoption needs the four out of deepen.json and owner approval (no uploads)",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: superseded by the supplied Round 11 models, adopted as leading development candidates (R-ASK-022); candidates and files kept for rollback."
   },
   {
    "id": "T-R7-RECEIPTS",
@@ -2200,13 +2238,15 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see R-ASK-016",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Studio 2026-12-20 via /receipt: first, dup (make-good), retry (no change), partial (pending key delivered on next load), leave (NotProcessedYet then granted) all correct. RadarMk1Unlock set once=true; it has no Grants or DuplicateGrants row, so before the product is created it needs both (owner decision on the make-good)"
+   "next_action": "Studio 2026-12-20 via /receipt: first, dup (make-good), retry (no change), partial (pending key delivered on next load), leave (NotProcessedYet then granted) all correct. RadarMk1Unlock set once=true; it has no Grants or DuplicateGrants row, so before the product is created it needs both (owner decision on the make-good)",
+   "previous_status": "REVIEW",
+   "disposition": "2026-12-23 round 13 audit: all eight receipt cases seen in the round 8 report."
   },
   {
    "id": "T-R7-WARDROBE",
@@ -2285,13 +2325,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Studio walk 2026-12-20 (memory-only profiles): Dot intro hop, Dot/Mags/Kevin real catches, Tinker repair lit the signs, Circuit Hull built from real nodes and paid (ship 10%, hull visible after B87), Codex Neon 1/4. Left: real-DataStore save/rejoin (needs a published test place), mobile pass."
+   "next_action": "Studio walk 2026-12-20 (memory-only profiles): Dot intro hop, Dot/Mags/Kevin real catches, Tinker repair lit the signs, Circuit Hull built from real nodes and paid (ship 10%, hull visible after B87), Codex Neon 1/4. Left: real-DataStore save/rejoin (needs a published test place), mobile pass.",
+   "previous_status": "IN_PROGRESS",
+   "disposition": "2026-12-23 round 13 audit: covered by T-R9-W3ROSTER (13 species) and T-R9-W3PATH, both DONE; Tinker repair seen working in the round 8 report."
   },
   {
    "id": "T-R8-W3-ROSTER",
@@ -2302,13 +2344,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Dot, Mags, Kevin, Hephaestron ('Hepha', DEV ART) rows in; Nori, Benny, Lou, Otis, Vivi, Kenshi, Atlas staging, Gryph, Thothbyte still to add."
+   "next_action": "Dot, Mags, Kevin, Hephaestron ('Hepha', DEV ART) rows in; Nori, Benny, Lou, Otis, Vivi, Kenshi, Atlas staging, Gryph, Thothbyte still to add.",
+   "previous_status": "IN_PROGRESS",
+   "disposition": "2026-12-23 round 13 audit: covered by T-R9-W3ROSTER (13 species) and T-R9-W3PATH, both DONE; Tinker repair seen working in the round 8 report."
   },
   {
    "id": "T-R8-MODELMETHOD",
@@ -2319,13 +2363,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DEFERRED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Method (e) hull + hand head: IoU 0.917, blind V5 74 (b 62). Next: long thin ivory sabre tusks, rounder 3/4 head; then apply to Otis."
+   "next_action": "Method (e) hull + hand head: IoU 0.917, blind V5 74 (b 62). Next: long thin ivory sabre tusks, rounder 3/4 head; then apply to Otis.",
+   "previous_status": "IN_PROGRESS",
+   "disposition": "2026-12-23 round 13 audit: superseded by the supplied Round 11 models, adopted as leading development candidates (R-ASK-022); candidates and files kept for rollback."
   },
   {
    "id": "T-R8-OTIS",
@@ -2336,13 +2382,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "DEFERRED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Not rebuilt this round; apply the hull + head-components method once Frostfang proves it."
+   "next_action": "Not rebuilt this round; apply the hull + head-components method once Frostfang proves it.",
+   "previous_status": "READY",
+   "disposition": "2026-12-23 round 13 audit: superseded by the supplied Round 11 models, adopted as leading development candidates (R-ASK-022); candidates and files kept for rollback."
   },
   {
    "id": "T-R8-RADAR",
@@ -2404,13 +2452,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_8_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "start"
+   "next_action": "start",
+   "previous_status": "READY",
+   "disposition": "2026-12-23 round 13 audit: round8_report.md exists and the round 9 ZIP shipped."
   },
   {
    "id": "T-R9-ZIP",
@@ -2559,13 +2609,15 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "DEFERRED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 4,
    "artifacts": [],
-   "next_action": "Stopped after 8 builds and 6 blind reviews: (e) best at 74-78; the budget is not the limit ((i) at 5.6k scored 66). Owner decision: better three-quarter references, an artist sculpt, or accept (e). Study Addendum 5."
+   "next_action": "Stopped after 8 builds and 6 blind reviews: (e) best at 74-78; the budget is not the limit ((i) at 5.6k scored 66). Owner decision: better three-quarter references, an artist sculpt, or accept (e). Study Addendum 5.",
+   "previous_status": "BLOCKED",
+   "disposition": "2026-12-23 round 13 audit: superseded by the supplied Round 11 models, adopted as leading development candidates (R-ASK-022); candidates and files kept for rollback."
   },
   {
    "id": "T-R9-OTIS",
@@ -2578,13 +2630,15 @@
    "depends_on": [
     "T-R9-FROSTFANG"
    ],
-   "status": "BLOCKED",
+   "status": "DEFERRED",
    "owner": "coordinator + worker",
    "files": [],
    "acceptance": "see docs/production/ROUND_9_DIRECTIVE.md",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Waiting for a Frostfang method validated by blind review; none has passed (best 76)."
+   "next_action": "Waiting for a Frostfang method validated by blind review; none has passed (best 76).",
+   "previous_status": "BLOCKED",
+   "disposition": "2026-12-23 round 13 audit: superseded by the supplied Round 11 models, adopted as leading development candidates (R-ASK-022); candidates and files kept for rollback."
   },
   {
    "id": "T-R9-IDLE",
@@ -2646,13 +2700,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "DEFERRED",
    "owner": "worker",
    "files": [],
    "acceptance": "CLAUDE_TASK.md step 1; plates per step 3; blind V5 review",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Supplied head on (e): blind 66 vs 62; the 3/4 box is the body/mane. Owner: request a whole-body 3D study. Keep (e)."
+   "next_action": "Supplied head on (e): blind 66 vs 62; the 3/4 box is the body/mane. Owner: request a whole-body 3D study. Keep (e).",
+   "previous_status": "BLOCKED",
+   "disposition": "2026-12-23 round 13 audit: superseded by the supplied Round 11 models, adopted as leading development candidates (R-ASK-022); candidates and files kept for rollback."
   },
   {
    "id": "T-R10-OTIS",
@@ -2663,13 +2719,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "DEFERRED",
    "owner": "worker",
    "files": [],
    "acceptance": "CLAUDE_TASK.md step 2; plates per step 3; blind V5 review",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Supplied model blind 80 vs r7 33; candidate media/models-v3/Otis/r10_eval/Otis.glb. Next: one Blender pass (eyes warm, glass pale, wider low body), then owner upload decision."
+   "next_action": "Supplied model blind 80 vs r7 33; candidate media/models-v3/Otis/r10_eval/Otis.glb. Next: one Blender pass (eyes warm, glass pale, wider low body), then owner upload decision.",
+   "previous_status": "IN_PROGRESS",
+   "disposition": "2026-12-23 round 13 audit: superseded by the supplied Round 11 models, adopted as leading development candidates (R-ASK-022); candidates and files kept for rollback."
   },
   {
    "id": "T-R10-OFFLINE",
@@ -2697,13 +2755,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "PARTIAL",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Studio evidence",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Camera-ready fanfare with fallback, crossed trail, glow and size scaling done; checked on rigs day/night. Not confirmed inside a real launch; no stats card; lift has no skip (proposed)."
+   "next_action": "Camera-ready fanfare with fallback, crossed trail, glow and size scaling done; checked on rigs day/night. Not confirmed inside a real launch; no stats card; lift has no skip (proposed).",
+   "previous_status": "PARTIAL",
+   "disposition": "2026-12-23 round 13 audit: statistics card and skip shipped in T-R11-LAUNCH-UI."
   },
   {
    "id": "T-R10-QA",
@@ -2731,13 +2791,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "DONE",
    "owner": "worker",
    "files": [],
    "acceptance": "package CLAUDE_TASK.md; identical plates; blind V5",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Round 11 ZIP not in ~/Downloads at the start or the end of the round (2026-12-22). Otis R10 is the leading candidate; Frostfang (e) the baseline."
+   "next_action": "Round 11 ZIP not in ~/Downloads at the start or the end of the round (2026-12-22). Otis R10 is the leading candidate; Frostfang (e) the baseline.",
+   "previous_status": "BLOCKED",
+   "disposition": "2026-12-23 round 13 audit: the package arrived and was verified in round 12 (58 of 58); the comparison ran (T-R12-MODELS) and the models are integrated in Studio (T-R13-INTEGRATION)."
   },
   {
    "id": "T-R11-FROSTFANG",
@@ -2748,13 +2810,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "DONE",
    "owner": "worker",
    "files": [],
    "acceptance": "package CLAUDE_TASK.md; identical plates; blind V5",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Round 11 ZIP not in ~/Downloads at the start or the end of the round (2026-12-22). Otis R10 is the leading candidate; Frostfang (e) the baseline."
+   "next_action": "Round 11 ZIP not in ~/Downloads at the start or the end of the round (2026-12-22). Otis R10 is the leading candidate; Frostfang (e) the baseline.",
+   "previous_status": "BLOCKED",
+   "disposition": "2026-12-23 round 13 audit: the package arrived and was verified in round 12 (58 of 58); the comparison ran (T-R12-MODELS) and the models are integrated in Studio (T-R13-INTEGRATION)."
   },
   {
    "id": "T-R11-OFFLINE-CAP",
@@ -2799,13 +2863,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "PARTIAL",
+   "status": "DONE",
    "owner": "worker",
    "files": [],
    "acceptance": "diagnosis with data; local fix behind data values; sim before/after",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "One free queued module built (Config.ModuleQueueSlots = 1), specs green. Ship panel second card and an offline chain NOT seen in Studio; no cancel for an order."
+   "next_action": "One free queued module built (Config.ModuleQueueSlots = 1), specs green. Ship panel second card and an offline chain NOT seen in Studio; no cancel for an order.",
+   "previous_status": "PARTIAL",
+   "disposition": "2026-12-23 round 13 audit: the queue card was seen in Studio in round 12 and cancel shipped (T-R12-QUEUE-CANCEL)."
   },
   {
    "id": "T-R11-LAUNCH-UI",
@@ -2833,13 +2899,15 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "PARTIAL",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Studio captures of trail and burst in a real launch",
    "attempts": 0,
    "artifacts": [],
-   "next_action": "Real launches found and fixed: fanfare never fired on camera, thin pale trail, small ship (camera 60 -> 40). Final BurstSizeScale 3 / BurstBrightness 1.3 / TrailLightScale 0.05 not re-captured; 2 trails, 2 fanfares and the set trails unseen in a real launch; sound not re-checked."
+   "next_action": "Real launches found and fixed: fanfare never fired on camera, thin pale trail, small ship (camera 60 -> 40). Final BurstSizeScale 3 / BurstBrightness 1.3 / TrailLightScale 0.05 not re-captured; 2 trails, 2 fanfares and the set trails unseen in a real launch; sound not re-checked.",
+   "previous_status": "PARTIAL",
+   "disposition": "2026-12-23 round 13 audit: real launches were re-captured in round 12; what is left (weak particle art) is T-R13-GAP-10."
   },
   {
    "id": "T-R12-MODELS",
@@ -2850,7 +2918,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "PARTIAL",
+   "status": "DONE",
    "owner": "worker",
    "files": [],
    "acceptance": "package CLAUDE_TASK.md Art decisions; SHA256SUMS verified; 95 target",
@@ -2858,7 +2926,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round12_report.md"
    ],
-   "next_action": "Comparisons done in Blender (R11 preferred for both, below 95). Owner: adopt as leading candidates; approve or decline a Studio import trial (upload). Then two-part rig copy and motion."
+   "next_action": "Owner adopted both Round 11 models (original Frostfang legs) on 2026-12-23; continues as T-R13-*."
   },
   {
    "id": "T-R12-ECONOMY",
@@ -2954,6 +3022,332 @@
     "docs/production/reviews/2026-12-23_round12_report.md"
    ],
    "next_action": "Proposals rendered; owner chooses direction and import route."
+  },
+  {
+   "id": "T-R13-UPLOAD",
+   "title": "Private upload of the Round 11 Otis and Frostfang candidate meshes",
+   "source": "owner round 13 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "account verified; new ids recorded with rollback; nothing overwritten",
+   "attempts": 0,
+   "artifacts": [
+    "media/models-v3/candidate_asset_ids.json",
+    "tools/voxel/hand/upload_candidates.py",
+    "docs/production/reviews/2026-12-23_round13_report.md"
+   ],
+   "next_action": "Four private assets uploaded to the verified account (userId 1492992374); ids in media/models-v3/candidate_asset_ids.json. No further upload is authorised."
+  },
+  {
+   "id": "T-R13-INTEGRATION",
+   "title": "Studio integration tests of both candidates (12 checks) with Blender versus Studio plates",
+   "source": "owner round 13 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "each check has Studio evidence or a stated blocker",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/r13_media",
+    "docs/production/reviews/2026-12-23_round13_report.md"
+   ],
+   "next_action": "Seen in Studio: distance, catch, reveal, collection, workers, day, night, low and high graphics, glass, neon lighting, 80 instances. Not captured: the Codex entry itself; collision by measurement only; no device."
+  },
+  {
+   "id": "T-R13-ANIMATION",
+   "title": "Articulated rig prototype beside the two-part rig, with performance comparison",
+   "source": "owner round 13 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "short visual evidence and measurements",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/r13_media/anim_articulated.mp4",
+    "docs/production/reviews/r13_media/anim_two_part.mp4",
+    "docs/production/reviews/2026-12-23_round13_report.md"
+   ],
+   "next_action": "Both variants run at 60 frames a second with 80 animated in Studio. Owner to pick two-part or articulated after watching the clips. Frostfang breathing and Otis lamp glow are approximations."
+  },
+  {
+   "id": "T-R13-ACTIVE-BONUS",
+   "title": "Active-play bonus under a reversible dev setting; economy not finalized",
+   "source": "owner round 13 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "tests and simulation; production values unchanged",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_active_bonus_round13.md",
+    "docs/production/reviews/2026-12-23_round13_report.md"
+   ],
+   "next_action": "Built behind ActiveBonus.Enabled; the Crew x1.25 chip was seen in Studio after a catch. Economy not finalised: waits on the owner's review of the round 12 evidence."
+  },
+  {
+   "id": "T-R13-NEON-MILESTONE",
+   "title": "Neon Nexus restoration milestone made visible, in development",
+   "source": "owner round 13 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "before and after seen in Studio",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_neon_restoration_round13.md",
+    "docs/production/reviews/2026-12-23_round13_report.md"
+   ],
+   "next_action": "Seen in Studio: 354 neon parts lit at zero modules, 2,220 after the ship completes. Per-module steps unit-tested, not seen one by one. No sound or toast yet."
+  },
+  {
+   "id": "T-R13-LEDGER-AUDIT",
+   "title": "Audit of unfinished work from all earlier rounds",
+   "source": "owner round 13 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "written list with a disposition per task",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round13_ledger_audit.md",
+    "docs/production/reviews/2026-12-23_round13_report.md"
+   ],
+   "next_action": "34 stale rows given written dispositions; 12 untracked requests now have rows T-R13-GAP-01 to 12."
+  },
+  {
+   "id": "T-R13-GAP-01",
+   "title": "Explain the 80 pass score and separate preliminary acceptance from production-quality review",
+   "source": "ROUND_8_DIRECTIVE section 4 (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P2",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "build and check in Studio"
+  },
+  {
+   "id": "T-R13-GAP-02",
+   "title": "Investigate supported Studio teleport testing and use it where it applies",
+   "source": "ROUND_9_DIRECTIVE section 4 (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P2",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "build and check in Studio"
+  },
+  {
+   "id": "T-R13-GAP-03",
+   "title": "Codex shows Neon 1/4: find why and make the World 3 denominator correct before World 3 opens",
+   "source": "ROUND_9_DIRECTIVE section 5 (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "build and check in Studio"
+  },
+  {
+   "id": "T-R13-GAP-04",
+   "title": "Hide most meta systems until World 2; more, smaller Field Notes steps",
+   "source": "round 9 report (proposed owner decisions) (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P2",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "owner",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "owner decision"
+  },
+  {
+   "id": "T-R13-GAP-05",
+   "title": "The rest screen adds up every Scrap gain, not only income",
+   "source": "round 8 report (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P3",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "build and check in Studio"
+  },
+  {
+   "id": "T-R13-GAP-06",
+   "title": "A part ordered ahead with only Scrap paid cannot be cancelled",
+   "source": "round 12 report (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "build and check in Studio"
+  },
+  {
+   "id": "T-R13-GAP-07",
+   "title": "A greyed Add button stays on a part that is already paid and assembling",
+   "source": "round 12 report, note 4 (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "build and check in Studio"
+  },
+  {
+   "id": "T-R13-GAP-08",
+   "title": "World labels (the Peddler plate) draw through the HUD buttons",
+   "source": "round 12 report, note 5; seen again in round 13 frames (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "build and check in Studio"
+  },
+  {
+   "id": "T-R13-GAP-09",
+   "title": "The Peddler banner shows over a launch and over open panels (seen over the Aliens panel in round 13)",
+   "source": "round 12 report (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "build and check in Studio"
+  },
+  {
+   "id": "T-R13-GAP-10",
+   "title": "Streamers, Golden Rain and the pale trails need their own particle art",
+   "source": "round 12 report, note 3 (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P2",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "unassigned",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "build and check in Studio"
+  },
+  {
+   "id": "T-R13-GAP-11",
+   "title": "Build the ships from the proposals (Part-built first)",
+   "source": "round 12 report; proposals preserved for owner review (R-ASK-022) (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "owner",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "owner decision"
+  },
+  {
+   "id": "T-R13-GAP-12",
+   "title": "The final assembly is still two hours after the lights-on step",
+   "source": "round 12 report, note 6 (found untracked by the round 13 audit)",
+   "requirement_ids": [
+    "R-ASK-022"
+   ],
+   "priority": "P2",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "owner",
+   "files": [],
+   "acceptance": "seen fixed in Studio, or a written owner decision",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "owner decision"
   }
  ]
 }

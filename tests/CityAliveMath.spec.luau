@@ -119,4 +119,74 @@ describe("data/CityAlive", function()
 	end)
 end)
 
+describe("CityAliveMath blackout", function()
+	local Look = Data.BlackoutLook
+	local function share(ids: { string }, launched: boolean?): number
+		local done: { [string]: boolean } = {}
+		for _, id in ipairs(ids) do
+			done[id] = true
+		end
+		return Math.RestoredShare(done, Look.Shares, Data.Score.GridModule, launched)
+	end
+	it("the hash is stable and in range", function()
+		expect(Math.Hash(12.5, 3, -40, 1)).toEqual(Math.Hash(12.5, 3, -40, 1))
+		for i = 1, 200 do
+			local h = Math.Hash(i * 3.3, i % 7, -i * 1.7, 1)
+			expect(h >= 0 and h < 1).toEqual(true)
+		end
+	end)
+	it("shares grow with modules and stay below 1 until the grid", function()
+		expect(share({})).toEqual(0)
+		expect(share({ "CircuitHull" }) > 0).toEqual(true)
+		expect(share({ "CircuitHull", "PlasmaThrusters" }) > share({ "CircuitHull" })).toEqual(true)
+		expect(share({ "CircuitHull", "PlasmaThrusters", "HoloPod", "LinkArray", "NexusEngine" }) < 1).toEqual(true)
+	end)
+	it("the grid module or a launch restores everything", function()
+		expect(share({ "CityGrid" })).toEqual(1)
+		expect(share({}, true)).toEqual(1)
+	end)
+	it("a fully restored share lights every rank, and share 0 lights none", function()
+		for i = 0, 20 do
+			expect(Math.IsLit(i / 20, 1)).toEqual(true)
+			expect(Math.IsLit(i / 20, 0)).toEqual(false)
+		end
+	end)
+	it("a part lit at one share stays lit at a larger share", function()
+		for i = 1, 100 do
+			local rank = Math.Rank(i * 2.1, 5, -i * 1.3, Look.DistanceWeight, Look.MaxDistance)
+			for _, a in ipairs({ 0.1, 0.3, 0.6 }) do
+				if Math.IsLit(rank, a) then
+					expect(Math.IsLit(rank, a + 0.2)).toEqual(true)
+				end
+			end
+		end
+	end)
+	it("the emergency fraction is roughly the data's and independent of progress", function()
+		local n, hit = 2000, 0
+		for i = 1, n do
+			if Math.IsEmergency(i * 1.7, i % 11, i * -2.3, Look.Emergency) then
+				hit += 1
+			end
+		end
+		expect(math.abs(hit / n - Look.Emergency) < 0.05).toEqual(true)
+	end)
+	it("the sweep goes outward from the camp", function()
+		expect(Math.SweepDelay(0, 3)).toEqual(0)
+		expect(Math.SweepDelay(1, 3)).toEqual(3)
+		expect(Math.SweepDelay(0.5, 3) < Math.SweepDelay(0.8, 3)).toEqual(true)
+	end)
+	it("module shares name real World 3 modules and leave room for the grid", function()
+		local total = 0
+		for id, value in pairs(Look.Shares) do
+			total += value
+			local found = false
+			for _, module in ipairs(require(Shared.data.Modules).Worlds[3]) do
+				found = found or module.id == id
+			end
+			expect(found).toEqual(true)
+		end
+		expect(total + Look.Emergency < 0.9).toEqual(true)
+	end)
+end)
+
 return {}

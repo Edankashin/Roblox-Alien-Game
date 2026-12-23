@@ -280,6 +280,7 @@ function CityAliveRenderer.Start()
 		return
 	end
 	started = true
+	require(script.Parent:WaitForChild("CityBlackout")).Start() -- R13: the restoration blackout of the city's own neon (data/CityAlive Blackout)
 	grid = WorldGrid.For(Place.WorldId())
 	floorTop = Place.Layout().FloorThickness / 2
 	local made = Workspace:FindFirstChild(FOLDER_NAME) or Instance.new("Folder")

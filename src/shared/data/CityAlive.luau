@@ -66,8 +66,34 @@ local Elements: { Element } = {
 	{ id = "Beacon1", kind = "Beacon", wake = 4, pos = { x = -60, z = -30 }, color = "FF2BD6" },
 }
 
+-- R13 restoration blackout (dev, owner wants the "Light Up Neon Nexus" milestone kept): the city's own neon (parts under Workspace.World Scatter and
+-- Landmarks) is dim on arrival and comes back as World 3 modules finish; shared/CityAliveMath picks which parts, World/CityBlackout dims and restores
+-- them. Client-only presentation read from the saved modules; no cost, save or server outcome changes.
+-- To revert: set Blackout = false (the city is always lit, as in R12). A player who has launched from World 3 always sees it lit.
+local BlackoutLook = {
+	Emergency = 0.12, -- the share of neon parts (and lights) that never dim: stable by position, so the dark city stays navigable and pretty
+	Shares = { -- the extra share of the dimmed neon each finished module restores; "CityGrid" restores everything left, so it is not listed
+		CircuitHull = 0.10,
+		PlasmaThrusters = 0.10,
+		HoloPod = 0.12,
+		LinkArray = 0.12,
+		NexusEngine = 0.12,
+	} :: { [string]: number },
+	DistanceWeight = 0.5, -- 0 = restored parts are scattered by hash alone, 1 = strictly nearest the camp first
+	MaxDistance = 140, -- studs from the camp (the origin) at which the distance rank saturates
+	DimTint = "1A1D3A", -- a dimmed part is its own colour blended this far toward this
+	DimBlend = 0.72,
+	ModuleSweepSeconds = 1.2, -- a normal module's restore wave, outward from the camp
+	GridSweepSeconds = 3.5, -- the Light Up Neon Nexus sweep
+	MaxPerFrame = 40, -- parts switched per frame during a sweep (low-graphics friendly); no per-frame work otherwise
+	Ambient = { Brightness = -0.07, Saturation = -0.2, Tint = "C8D0F0" }, -- a ColorCorrectionEffect at full blackout, eased to nothing as the city returns
+	AmbientSeconds = 2.5,
+}
+
 return {
 	WorldId = 3,
+	Blackout = true, -- dev switch: false = the neon city is always lit, as before R13
+	BlackoutLook = BlackoutLook,
 	Score = Score,
 	Stages = Stages,
 	Elements = Elements,

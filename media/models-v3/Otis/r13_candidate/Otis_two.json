@@ -1,0 +1,76 @@
+{
+ "species": "Otis",
+ "variant": "two",
+ "source": "reference/round11/Catch-an-Alien-Round-11/Otis/Otis_palette.glb",
+ "triangles_in": 3938,
+ "uniform_scale": 0.81782,
+ "half_turn_about_up": true,
+ "bounds_game_min": [
+  -1.6722,
+  0.0,
+  -1.4836
+ ],
+ "bounds_game_max": [
+  1.6722,
+  3.0,
+  1.4836
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 3536,
+   "pivot_game": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "antenna": {
+   "triangles": 260,
+   "pivot_game": [
+    -0.8767,
+    1.8187,
+    0.5357
+   ],
+   "materials": [
+    "Otis_palette"
+   ]
+  },
+  "glass1": {
+   "triangles": 32,
+   "pivot_game": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "materials": [
+    "A3C0FF"
+   ]
+  },
+  "glass2": {
+   "triangles": 32,
+   "pivot_game": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "materials": [
+    "AAD8FF"
+   ]
+  },
+  "glass3": {
+   "triangles": 78,
+   "pivot_game": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "materials": [
+    "B8D6FF"
+   ]
+  }
+ },
+ "triangles_out": 3938
+}

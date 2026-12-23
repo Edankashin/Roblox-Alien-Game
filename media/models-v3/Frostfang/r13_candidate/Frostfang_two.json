@@ -1,0 +1,43 @@
+{
+ "species": "Frostfang",
+ "variant": "two",
+ "source": "reference/round11/Catch-an-Alien-Round-11/Frostfang/Frostfang_palette.glb",
+ "triangles_in": 3970,
+ "uniform_scale": 0.66313,
+ "half_turn_about_up": true,
+ "bounds_game_min": [
+  -1.1771,
+  0.0,
+  -2.2913
+ ],
+ "bounds_game_max": [
+  1.1771,
+  3.0,
+  2.2913
+ ],
+ "parts": {
+  "Body": {
+   "triangles": 2364,
+   "pivot_game": [
+    0.0,
+    0.0,
+    -0.275
+   ],
+   "materials": [
+    "Frostfang_palette"
+   ]
+  },
+  "head": {
+   "triangles": 1606,
+   "pivot_game": [
+    0.0,
+    1.4841,
+    -1.2465
+   ],
+   "materials": [
+    "Frostfang_palette"
+   ]
+  }
+ },
+ "triangles_out": 3970
+}

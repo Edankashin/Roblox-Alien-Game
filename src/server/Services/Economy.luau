@@ -51,6 +51,8 @@ local Jobs = require(Shared.data.Jobs)
 local GrowthData = require(Shared.data.Growth)
 local FusionData = require(Shared.data.Fusion)
 local StorageData = require(Shared.data.Storage)
+local ActiveBonusData = require(Shared.data.ActiveBonus)
+local ActiveBonusMath = require(Shared.ActiveBonusMath)
 local AnalyticsData = require(Shared.data.Analytics)
 local Economy = require(Shared.Economy)
 local ModuleQueue = require(Shared.ModuleQueue)
@@ -86,6 +88,16 @@ local carries: { [number]: number } = {} -- fractional Scrap not yet paid out, b
 -- Settled on join and handed over when the client asks (ClaimOfflineSummary), because a push at load
 -- time can arrive before the client's scripts are listening.
 local pendingOffline: { [number]: Types.OfflineSummary } = {}
+
+-- Active-play bonus (data/ActiveBonus): the server time each player's crew boost ends. Session state only: never saved, never
+-- read from the client. The player attribute is a read-only mirror for the HUD chip (a client cannot write it to the server).
+local boostUntil: { [number]: number } = {}
+
+local function startBoost(player: Player)
+	local until_ = ActiveBonusMath.Refresh(workspace:GetServerTimeNow(), ActiveBonusData.BoostSeconds)
+	boostUntil[player.UserId] = until_
+	player:SetAttribute(ActiveBonusData.AttributeName, until_)
+end
 
 -- Pushes -----------------------------------------------------------------
 
@@ -695,6 +707,9 @@ local function tickIncome(dt: number)
 			local completed: { string } = {}
 			local grew: { { uid: string, stage: string } } = {}
 			local multiplier = Buffs.StationMultiplier(player)
+			if ActiveBonusData.Enabled then -- online crew income only; offline settlement (onLoaded) never reads this
+				multiplier *= ActiveBonusMath.TickFactor(boostUntil[player.UserId], workspace:GetServerTimeNow(), dt, ActiveBonusData.BoostMultiplier)
+			end
 			PlayerData.Update(player, function(p)
 				local carry = (carries[player.UserId] or 0) + Economy.totalRate(p) * multiplier * dt
 				local whole = math.floor(carry)
@@ -829,7 +844,7 @@ end
 -- scrapGained and reported as overflowScrap. The codex, the catch stats and every report below (pity, announcement,
 -- quests, tutorial, analytics) still happen, so a catch at the cap counts like any other. `capExempt` (a Robux purchase)
 -- always writes the record: a paid alien is never turned into Scrap.
-local function grantAlien(player: Player, species: string, overlay: Types.Overlay, perfect: boolean, size: string?, capExempt: boolean): Types.GrantResult?
+local function grantAlien(player: Player, species: string, overlay: Types.Overlay, perfect: boolean, size: string?, capExempt: boolean, isCatch: boolean): Types.GrantResult?
 	local def = Species.ById[species]
 	if not def then
 		return nil
@@ -884,6 +899,9 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 			scrapGained += tierDef.codexScrap
 		end
 		scrapGained += overflowScrap
+		if isCatch and ActiveBonusData.Enabled then -- active-play bonus: seconds of the crew's income, paid once per wild catch
+			scrapGained += ActiveBonusMath.CatchBonus(Economy.totalRate(profile), ActiveBonusData.CatchPaysCrewSeconds)
+		end
 		profile.scrap += scrapGained
 
 		profile.stats.catches += 1
@@ -899,6 +917,9 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 		return nil
 	end
 	pushScrap(player, profile)
+	if isCatch and ActiveBonusData.Enabled then
+		startBoost(player) -- a full window from now; a catch during a boost refreshes it
+	end
 	if not overflow then
 		seatAndPush(player, uid) -- AliensDelta, RateChanged, ModulesChanged
 		if Monetization.OwnsPass(player, "AutoOptimize") then
@@ -942,8 +963,8 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 	}
 end
 
-function EconomyService.GrantAlien(player: Player, species: string, overlay: Types.Overlay, perfect: boolean, size: string?): Types.GrantResult?
-	return grantAlien(player, species, overlay, perfect, size, false)
+function EconomyService.GrantAlien(player: Player, species: string, overlay: Types.Overlay, perfect: boolean, size: string?, isCatch: boolean?): Types.GrantResult?
+	return grantAlien(player, species, overlay, perfect, size, false, isCatch == true)
 end
 
 -- Re-sends the camp from the live profile: what changed in the records and stations since the client was told (AliensDelta),
@@ -1375,7 +1396,7 @@ function EconomyService.Init()
 		if grant.tier ~= nil and def.tier ~= grant.tier then
 			return false, "WrongTier"
 		end
-		local result = grantAlien(player, species, Spawner.RollOverlay(), false, nil, true) -- a paid alien is exempt from the storage cap
+		local result = grantAlien(player, species, Spawner.RollOverlay(), false, nil, true, false) -- a paid alien is exempt from the storage cap
 		if result then
 			Net.event("AlienGranted"):FireClient(player, result) -- the client plays the Reveal for it
 		end
@@ -1389,6 +1410,7 @@ end
 function EconomyService.Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		carries[player.UserId] = nil
+		boostUntil[player.UserId] = nil
 		pendingOffline[player.UserId] = nil
 	end)
 	task.spawn(function()

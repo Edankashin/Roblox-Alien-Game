@@ -9,6 +9,13 @@ local Flags = require(script.Parent.data.Flags)
 local Rigs = require(script.Parent.data.Rigs)
 local RigsCube = require(script.Parent.data.RigsCube)
 local CubeAssets = require(script.Parent.data.CubeAssets)
+local CandidateModels = require(script.Parent.data.CandidateModels)
+
+-- Studio only (the headless specs have no DataModel service to ask, so a failed ask is "not Studio").
+local okStudio, inStudio = pcall(function(): boolean
+	return game:GetService("RunService"):IsStudio()
+end)
+local IS_STUDIO = okStudio and inStudio == true
 
 local RigSource = {}
 
@@ -32,7 +39,42 @@ function RigSource.Pick(
 	return oldSpecies[speciesId]
 end
 
+-- The development candidate's row (data/CandidateModels, Round 13): only while candidates are on, in Studio, for a species that has
+-- an asset for the current variant, and never for a model known not to be a cube one. nil = no candidate, read the usual row.
+function RigSource.PickCandidate(
+	enabled: boolean,
+	studio: boolean,
+	speciesId: string,
+	variant: string,
+	ids: { [string]: { [string]: number } },
+	rigs: { [string]: { [string]: Types.RigRow } },
+	modelIsCube: boolean?
+): Types.RigRow?
+	if not enabled or not studio or modelIsCube == false then
+		return nil
+	end
+	local forSpecies = ids[speciesId]
+	local id = if forSpecies then forSpecies[variant] else nil
+	local rows = rigs[variant]
+	if id == nil or id <= 0 or rows == nil then
+		return nil
+	end
+	return rows[speciesId]
+end
+
 function RigSource.Row(speciesId: string, modelIsCube: boolean?): Types.RigRow?
+	local candidate = RigSource.PickCandidate(
+		CandidateModels.Enabled,
+		IS_STUDIO,
+		speciesId,
+		CandidateModels.Variant,
+		CandidateModels.AssetIds,
+		CandidateModels.Rigs,
+		modelIsCube
+	)
+	if candidate then
+		return candidate
+	end
 	return RigSource.Pick(
 		Flags.CubeModels,
 		speciesId,
