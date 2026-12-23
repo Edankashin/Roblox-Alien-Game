@@ -27,6 +27,7 @@ local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Waypoint = require(script.Parent:WaitForChild("Waypoint"))
+local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 
 local NodeRenderer = {}
 
@@ -175,7 +176,7 @@ local function refresh(record: Record)
 	local available = readAvailable(record.part)
 	local waitingFor = readWaitingFor(record.part)
 	record.available = available
-	record.plate.Enabled = available or waitingFor ~= ""
+	LabelGate.Set(record.plate, available or waitingFor ~= "")
 	record.hintLabel.Visible = not available and waitingFor ~= ""
 	if waitingFor ~= "" then
 		record.hintLabel.Text = Strings.NODE_HIDDEN_HINT:format(Builder.text("COND_PHRASE_" .. waitingFor))

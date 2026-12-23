@@ -1,0 +1,254 @@
+{
+ "Current1": {
+  "primitives": 6,
+  "primitives_by_module": {
+   "0": 1,
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 1
+  },
+  "triangles": 1184,
+  "triangles_by_module": {
+   "0": 12,
+   "1": 12,
+   "2": 12,
+   "3": 528,
+   "4": 92,
+   "5": 528
+  }
+ },
+ "Current2": {
+  "primitives": 6,
+  "primitives_by_module": {
+   "0": 1,
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 1
+  },
+  "triangles": 1184,
+  "triangles_by_module": {
+   "0": 12,
+   "1": 12,
+   "2": 12,
+   "3": 528,
+   "4": 92,
+   "5": 528
+  }
+ },
+ "Current3": {
+  "primitives": 6,
+  "primitives_by_module": {
+   "0": 1,
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 1
+  },
+  "triangles": 1184,
+  "triangles_by_module": {
+   "0": 12,
+   "1": 12,
+   "2": 12,
+   "3": 528,
+   "4": 92,
+   "5": 528
+  }
+ },
+ "Frostbyte": {
+  "contract": {
+   "emblem": [
+    1.14,
+    4.66,
+    -4.84,
+    -1.32
+   ],
+   "emblem_cell": 0.503,
+   "emblem_overhang": 0,
+   "hull_centre": [
+    0.0,
+    2.9,
+    0.0
+   ],
+   "hull_size": [
+    8.4,
+    4.4,
+    14.0
+   ],
+   "problems": [],
+   "ship_bounds": [
+    [
+     -4.2,
+     0.0,
+     -14.35
+    ],
+    [
+     4.2,
+     13.65,
+     9.85
+    ]
+   ],
+   "top": {
+    "part": "spike",
+    "x": 0,
+    "y": 13.65,
+    "z": 0.7
+   },
+   "windows": [
+    2.88,
+    3.98,
+    0.61,
+    6.11
+   ],
+   "windows_overhang": 0
+  },
+  "primitives": 38,
+  "primitives_by_module": {
+   "1": 11,
+   "2": 5,
+   "3": 6,
+   "4": 9,
+   "5": 7
+  },
+  "triangles": 872,
+  "triangles_by_module": {
+   "1": 196,
+   "2": 204,
+   "3": 184,
+   "4": 108,
+   "5": 180
+  }
+ },
+ "NeonNexus": {
+  "contract": {
+   "emblem": [
+    0.92,
+    3.48,
+    -5.46,
+    -2.9
+   ],
+   "emblem_cell": 0.366,
+   "emblem_overhang": 0,
+   "hull_centre": [
+    0.0,
+    2.2,
+    0.0
+   ],
+   "hull_size": [
+    9.6,
+    3.2,
+    19.0
+   ],
+   "problems": [],
+   "ship_bounds": [
+    [
+     -8.16,
+     0.19,
+     -9.55
+    ],
+    [
+     8.16,
+     10.85,
+     9.55
+    ]
+   ],
+   "top": {
+    "part": "halo_side0",
+    "x": 0,
+    "y": 10.85,
+    "z": 0.3
+   },
+   "windows": [
+    2.03,
+    3.13,
+    1.81,
+    7.31
+   ],
+   "windows_overhang": 0.31
+  },
+  "primitives": 67,
+  "primitives_by_module": {
+   "1": 20,
+   "2": 16,
+   "3": 5,
+   "4": 16,
+   "5": 10
+  },
+  "triangles": 1716,
+  "triangles_by_module": {
+   "1": 464,
+   "2": 640,
+   "3": 204,
+   "4": 192,
+   "5": 216
+  }
+ },
+ "Verdant": {
+  "contract": {
+   "emblem": [
+    0.95,
+    4.55,
+    -5.98,
+    -2.38
+   ],
+   "emblem_cell": 0.514,
+   "emblem_overhang": 0,
+   "hull_centre": [
+    0.0,
+    2.75,
+    0.0
+   ],
+   "hull_size": [
+    9.0,
+    4.5,
+    19.0
+   ],
+   "problems": [],
+   "ship_bounds": [
+    [
+     -9.05,
+     -0.01,
+     -9.57
+    ],
+    [
+     9.05,
+     12.17,
+     9.8
+    ]
+   ],
+   "top": {
+    "part": "leaf_f",
+    "x": 0,
+    "y": 12.17,
+    "z": -1.15
+   },
+   "windows": [
+    2.74,
+    3.84,
+    1.81,
+    7.31
+   ],
+   "windows_overhang": 0.31
+  },
+  "primitives": 43,
+  "primitives_by_module": {
+   "1": 14,
+   "2": 10,
+   "3": 5,
+   "4": 7,
+   "5": 7
+  },
+  "triangles": 1332,
+  "triangles_by_module": {
+   "1": 296,
+   "2": 440,
+   "3": 252,
+   "4": 100,
+   "5": 244
+  }
+ }
+}

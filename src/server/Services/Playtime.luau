@@ -30,6 +30,7 @@ local Config = require(Shared.data.Config)
 local PlaytimeData = require(Shared.data.Playtime)
 local AnalyticsData = require(Shared.data.Analytics)
 local PlaytimeMath = require(Shared.PlaytimeMath)
+local WorldStats = require(Shared.WorldStats)
 local Net = require(Shared.Net)
 local PlayerData = require(script.Parent.PlayerData)
 local Afk = require(script.Parent.Afk)
@@ -103,6 +104,7 @@ local function tick()
 				PlayerData.Update(player, function(p)
 					p.playtime.seconds += PlaytimeData.TickSeconds
 					p.stats.playSeconds += PlaytimeData.TickSeconds -- the lifetime total (the lift-off's statistics card, Shared/LaunchStats)
+					WorldStats.Add(p.worldStats, p.world.current, "playSeconds", PlaytimeData.TickSeconds) -- and the world the ship is on
 				end)
 			end
 			local progress = profile.playtime

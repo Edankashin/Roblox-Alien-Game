@@ -18,7 +18,9 @@ export type Element = {
 
 local Score = {
 	-- Points per unit of progress, each source capped so no single source reaches the top alone.
-	PerModule = 3, -- a World 3 ship module finished (5 exist)
+	PerModule = 2, -- a World 3 ship module finished (6 exist since the R12 "Light Up Neon Nexus" module, 12 points)
+	GridModule = "CityGrid", -- R12: finishing this module (data/Modules) lights the whole city at once
+	GridPoints = 8, -- the score it adds on top of its PerModule points: with the other four modules before it, 8 + 10 reaches the top stage (14)
 	PerNote = 1, -- a World 3 Field Notes step done (5 exist)
 	PerRepair = 1, -- a Tinker repair announced this session
 	MaxRepairs = 3,

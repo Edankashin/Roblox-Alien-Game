@@ -39,8 +39,9 @@ local Wardrobe = {
 	-- (two crossed ribbons add up), and the fanfare and spark particles, sized for close-up, were dots from the launch camera
 	-- (Config.LaunchCameraDistance 60 studs away). These scale the styles below for the launch shot.
 	TrailLightScale = 0.05, -- times each style's lightEmission (R11: one camera-facing ribbon; was 0.35 on two crossed ones; at 0.2 purple still washed to white at night)
-	BurstSizeScale = 3, -- times each fanfare style's size (R11: was 2.5 shrinking from birth; 4 made Star Burst one white blob at night. 3 is NOT yet re-captured in Studio)
-	BurstSpeedScale = 0.55, -- times each fanfare style's speeds: the cloud stays within about 25 studs of the ship
+	BurstSizeScale = 2.2, -- times each fanfare style's size (R11: 4 made Star Burst one white blob at night; R12: 3 still did, seen in Studio; 2.2 with the cloud locked to the ship)
+	BurstLockedToShip = true, -- the fanfare cloud rises with the ship, so it stays in the launch camera's frame
+	BurstSpeedScale = 0.7, -- times each fanfare style's speeds: the cloud stays within about 25 studs of the ship (R12: 0.55 packed Star Burst into a blob)
 	BurstBirthShare = 0.4, -- a particle is born at this share of its full size,
 	BurstGrowShare = 0.15, -- reaches full size this far into its life,
 	BurstHoldShare = 0.65, -- holds it until here, then shrinks to nothing

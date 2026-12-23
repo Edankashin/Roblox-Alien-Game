@@ -157,6 +157,28 @@ local function grantHorn(player: Player)
 	end
 end
 
+-- /mats [N]: N (default 30) of every key material the current world's modules take, so the ship queue can be reached
+-- quickly: /scrap N for the Scrap, /mats for the parts, pay the first module, then order the next one ahead.
+local function grantMats(player: Player, text: string)
+	local amount = math.floor(tonumber(string.match(text, "^/%S+%s+(%d+)") or "") or 30)
+	local given: { string } = {}
+	local inventory: any = nil
+	local ok = PlayerData.Update(player, function(profile)
+		local held = profile.inventory.keyMaterials
+		for _, def in ipairs(Economy.moduleDefs(profile.world.current)) do
+			if not table.find(given, def.keyMaterial) then
+				held[def.keyMaterial] = (held[def.keyMaterial] or 0) + amount
+				table.insert(given, def.keyMaterial)
+			end
+		end
+		inventory = profile.inventory
+	end)
+	if ok then
+		Net.event("InventoryChanged"):FireClient(player, inventory)
+		print(("[%s] dev: %s got %d each of %s"):format(Config.WorkingTitle, player.Name, amount, table.concat(given, ", ")))
+	end
+end
+
 -- /step N: jump the current world's Field Notes to step N with empty progress.
 local function setStep(player: Player, text: string)
 	local step = tonumber(string.match(text, "%d+") or "")
@@ -1206,6 +1228,7 @@ function Dev.Init()
 	enabled = true
 	Net.event("ScrapChanged")
 	command("scrap", grantScrap)
+	command("mats", grantMats)
 	command("night", function()
 		WorldClock.Force(true, nil)
 	end)
@@ -1307,7 +1330,7 @@ end
 
 function Dev.Start()
 	if enabled then
-		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /mastery <species> <1|2|3>|page <world> <star>, /tinker cycle|hop|mats|core, /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /celebrate, /perf [seconds], /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
+		print(("[%s] Dev: Studio chat commands on (/scrap N, /night, /day, /rain, /clear, /weather <id>, /horn, /step N, /shower [end | in N], /rush [end | in N], /sighting [end], /week <N|next|off>, /season <id|off|done>, /spawn <id> [tiny|small|normal|big|huge], /variant <id|off>, /grow [H], /mastery <species> <1|2|3>|page <world> <star>, /tinker cycle|hop|mats|core, /mats [N], /dupes <id> [N], /token [N], /follow <id>, /ride <id|off>, /days N, /spins N, /radar [N], /tutorial N, /buy <itemId>, /pass <itemId> [off], /world N, /complete, /celebrate, /perf [seconds], /outpost N [H], /social reset|credit N|ask, /lb N|flush, /dq reset|done, /homeclear, /habitat [H]|settle, /mail [N], /visit <name|id>|off, /afk [off|rejoin], /playtime <minutes>|reset, /storage fill|cap|bay, /cinematic <momentId>|reset|list, /models [retry], /deltas [gap])"):format(Config.WorkingTitle))
 	end
 end
 

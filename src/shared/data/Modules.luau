@@ -36,11 +36,25 @@ local Worlds: { [number]: { ModuleDef } } = {
 	-- Nook's crew speeds a ship part like the Build and Spark stations do. The last part still takes the Warden's Core (Field Notes finale).
 	[3] = {
 		{ id = "CircuitHull", name = "Circuit Hull", scrap = 200000, keyMaterial = "DataShard", keyCount = 5, assemblySeconds = 120, job = "Build", weight = 0.10 },
-		{ id = "PlasmaThrusters", name = "Plasma Thrusters", scrap = 400000, keyMaterial = "SurgeCell", keyCount = 4, assemblySeconds = 420, job = "Build", weight = 0.15 },
-		{ id = "HoloPod", name = "Holo Pod", scrap = 600000, keyMaterial = "SurgeCell", keyCount = 6, assemblySeconds = 2400, job = "Spark", weight = 0.20 },
-		{ id = "LinkArray", name = "Link Array", scrap = 800000, keyMaterial = "DataShard", keyCount = 8, assemblySeconds = 3600, job = "Tinker", weight = 0.25 },
-		{ id = "NexusEngine", name = "Nexus Engine", scrap = 1000000, keyMaterial = "HephaestronCore", keyCount = 1, assemblySeconds = 7200, job = "Build", weight = 0.30 },
+		{ id = "PlasmaThrusters", name = "Plasma Thrusters", scrap = 400000, keyMaterial = "SurgeCell", keyCount = 4, assemblySeconds = 420, job = "Build", weight = 0.12 },
+		{ id = "HoloPod", name = "Holo Pod", scrap = 600000, keyMaterial = "SurgeCell", keyCount = 6, assemblySeconds = 2400, job = "Spark", weight = 0.18 },
+		{ id = "LinkArray", name = "Link Array", scrap = 800000, keyMaterial = "DataShard", keyCount = 8, assemblySeconds = 3600, job = "Tinker", weight = 0.20 },
+		-- R12 prototype (owner, 2026-12-23): "Light Up Neon Nexus", a midpoint objective that splits the Nexus Engine's saving stretch (1,000,000 at
+		-- the live costs, 2,000,000 at the 2x dev scale) into two: this 500,000 plus an Engine of 500,000, the same 1,000,000 in all. Finishing it
+		-- lights the whole city (data/CityAlive GridPoints) and adds a deck-light ring to the ship (data/Camp). A short assembly, an 'Any' key node.
+		{ id = "CityGrid", name = "Light Up Neon Nexus", scrap = 500000, keyMaterial = "SurgeCell", keyCount = 5, assemblySeconds = 600, job = "Spark", weight = 0.15 },
+		{ id = "NexusEngine", name = "Nexus Engine", scrap = 500000, keyMaterial = "HephaestronCore", keyCount = 1, assemblySeconds = 7200, job = "Build", weight = 0.25 },
 	},
 }
 
-return { Worlds = Worlds }
+-- Dev testing, owner approved 2026-12-23: World 3 module Scrap costs at 2x. Revert by changing the 2 to 1 (or emptying the table). The tools
+-- (tools/economy_r12.py) read the rows above unscaled and apply their own scale, so a sim never double-counts this.
+local DevScrapScale: { [number]: number } = { [3] = 2 }
+for worldId, scale in pairs(DevScrapScale) do
+	local defs: { ModuleDef } = Worlds[worldId] or {}
+	for _, def in ipairs(defs) do
+		def.scrap = math.floor(def.scrap * scale + 0.5)
+	end
+end
+
+return { Worlds = Worlds, DevScrapScale = DevScrapScale }

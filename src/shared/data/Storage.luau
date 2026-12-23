@@ -47,6 +47,7 @@ local ModuleBonus: { [string]: number } = {
 	PlasmaThrusters = 30,
 	HoloPod = 35,
 	LinkArray = 45,
+	CityGrid = 20, -- R12 "Light Up Neon Nexus" (the sixth World 3 module): World 3 adds 210 in all, 550 with BaseCap
 	NexusEngine = 55,
 }
 

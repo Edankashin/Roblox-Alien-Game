@@ -191,7 +191,7 @@ local function onLaunch(player: Player): (boolean, string?)
 	-- The lift-off's statistics card (Shared/LaunchStats), read before the profile moves on: the totals so far and this
 	-- world's species in the Codex. A player who has launched before may skip the lift.
 	local found, total = WorldCardMath.Counts(here, Species.List, profile.codex, true)
-	local summary = LaunchStats.Summarise(profile.stats, found, total, profile.home.unlocked)
+	local summary = LaunchStats.Summarise(profile.stats, profile.worldStats, here, found, total, profile.home.unlocked)
 	local ok = PlayerData.Update(player, function(p: Types.Profile)
 		p.world.current = nextId
 		if not table.find(p.world.unlocked, nextId) then

@@ -3,10 +3,11 @@
 -- The server builds a Summary when it accepts a launch (Services/Launch) and sends it with Launched; the client checks
 -- it (Clean: a remote payload is never trusted to have its shape) and draws it on the black screen under "Next stop".
 -- Presentation only: nothing here grants or decides anything about the launch itself.
--- catches, perfects and playSeconds are the player's totals so far (profile.stats; playSeconds counts active play from
--- 2026-12-22, when Services/Playtime began adding to it, so an older profile shows less and a zero is left off the
--- card). found/total are this world's species in the Codex, counted as the world card counts them (WorldCardMath.Counts).
+-- catches, perfects and playSeconds are the world's own figures (profile.worldStats, WorldStats.Pick), or the lifetime
+-- totals (profile.stats) when that world has no usable record; a zero is left off the card. found/total are this world's species in the Codex, counted as the world card counts them (WorldCardMath.Counts).
 -- canSkip: this is not the player's first launch, so a tap may cut the lift short (SkipAllowed).
+
+local WorldStats = require(script.Parent.WorldStats)
 
 local LaunchStats = {}
 
@@ -17,6 +18,7 @@ export type Summary = {
 	total: number,
 	playSeconds: number,
 	canSkip: boolean,
+	scope: WorldStats.Scope, -- whose figures these are: this world's, this world's since tracking began, or all worlds (WorldStats.Pick)
 }
 
 local function whole(value: any): number
@@ -27,14 +29,19 @@ local function whole(value: any): number
 end
 
 -- The summary for a launch. `stats` is profile.stats; `repeatLaunch` is true when the player has launched before.
-function LaunchStats.Summarise(stats: { catches: number, perfects: number, playSeconds: number }, found: number, total: number, repeatLaunch: boolean): Summary
+-- `worldStats` is profile.worldStats and `worldId` the world being left: the card shows that world's own figures, or
+-- (an unrecorded world, or a legacy one with nothing counted yet) the lifetime totals labelled as such.
+function LaunchStats.Summarise(stats: { catches: number, perfects: number, playSeconds: number }, worldStats: WorldStats.Map?, worldId: number, found: number, total: number, repeatLaunch: boolean): Summary
+	local picked, figures = WorldStats.Pick(worldStats, worldId, stats)
+	local scope: WorldStats.Scope = if picked == "world" then "world" elseif picked == "since" then "since" else "all"
 	return {
-		catches = whole(stats.catches),
-		perfects = whole(stats.perfects),
+		catches = whole(figures.catches),
+		perfects = whole(figures.perfects),
 		found = whole(found),
 		total = whole(total),
-		playSeconds = whole(stats.playSeconds),
+		playSeconds = whole(figures.playSeconds),
 		canSkip = repeatLaunch,
+		scope = scope,
 	}
 end
 
@@ -51,6 +58,7 @@ function LaunchStats.Clean(payload: any): Summary?
 		total = total,
 		playSeconds = whole(payload.playSeconds),
 		canSkip = payload.canSkip == true,
+		scope = if payload.scope == "world" then "world" elseif payload.scope == "since" then "since" else "all",
 	}
 end
 
@@ -62,21 +70,27 @@ end
 
 -- The card's lines, top to bottom. `formats` are the strings (two %d for Found and TimeHours, one for the rest).
 -- A line with nothing to say is left off: no species row for a world with no roster, no time under a minute.
-export type Formats = { Caught: string, Perfect: string, Found: string, TimeHours: string, TimeMinutes: string }
+-- For the scopes "since" and "all" the keys CaughtSince, PerfectSince, TimeHoursSince, TimeMinutesSince (and the same with All)
+-- are used when given, so a figure never passes for more or less than it is.
+export type Formats = { Caught: string, Perfect: string, Found: string, TimeHours: string, TimeMinutes: string, [string]: string }
 LaunchStats.MaxLines = 4
 function LaunchStats.Lines(summary: Summary, formats: Formats): { string }
-	local lines = { formats.Caught:format(summary.catches) }
+	local suffix = if summary.scope == "since" then "Since" elseif summary.scope == "all" then "All" else ""
+	local function pick(key: string): string
+		return formats[key .. suffix] or formats[key]
+	end
+	local lines = { pick("Caught"):format(summary.catches) }
 	if summary.total > 0 then
 		table.insert(lines, formats.Found:format(summary.found, summary.total))
 	end
 	if summary.perfects > 0 then
-		table.insert(lines, formats.Perfect:format(summary.perfects))
+		table.insert(lines, pick("Perfect"):format(summary.perfects))
 	end
 	local hours, minutes = LaunchStats.Duration(summary.playSeconds)
 	if hours > 0 then
-		table.insert(lines, formats.TimeHours:format(hours, minutes))
+		table.insert(lines, pick("TimeHours"):format(hours, minutes))
 	elseif minutes > 0 then
-		table.insert(lines, formats.TimeMinutes:format(minutes))
+		table.insert(lines, pick("TimeMinutes"):format(minutes))
 	end
 	return lines
 end

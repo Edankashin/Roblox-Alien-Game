@@ -27,6 +27,7 @@ local State = require(script.Parent.Parent:WaitForChild("State"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Toast = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Toast"))
 local Vfx = require(script.Parent:WaitForChild("Vfx"))
+local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 
 local PeddlerRenderer = {}
 
@@ -115,7 +116,7 @@ end
 local function setHidden(built: Parts, hidden: boolean)
 	built.hull.Transparency = if hidden then 1 else 0
 	built.trim.Transparency = if hidden then 1 else 0
-	built.plate.Enabled = not hidden
+	LabelGate.Set(built.plate, not hidden)
 end
 
 local function refreshPlate()
@@ -176,7 +177,7 @@ local function takeOff()
 	end
 	built.hull.CanCollide = false
 	built.hull.CanQuery = false
-	built.plate.Enabled = false
+	LabelGate.Set(built.plate, false)
 	fly(built, 1, Enum.EasingDirection.In, function()
 		setHidden(built, true)
 	end)

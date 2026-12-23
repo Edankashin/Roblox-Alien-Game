@@ -121,9 +121,9 @@ describe("World 3 data", function()
 		expect(#Economy.jobsFor(dot, 2)).toEqual(0)
 		expect(Economy.jobsFor(dot, 3)[1]).toEqual("Tinker")
 	end)
-	it("the ship of World 3 is five parts, none needs an Epic, a Chase or a weather material but the Warden's Core", function()
+	it("the ship of World 3 is six parts (R12 added Light Up Neon Nexus), none needs an Epic, a Chase or a weather material but the Warden's Core", function()
 		local list = Modules.Worlds[3]
-		expect(#list).toEqual(5)
+		expect(#list).toEqual(6)
 		local KeyMaterials = require(Shared.data.KeyMaterials)
 		local quest = 0
 		for _, def in ipairs(list) do

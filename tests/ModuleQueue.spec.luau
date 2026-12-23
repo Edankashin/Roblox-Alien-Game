@@ -160,4 +160,120 @@ describe("ModuleQueue", function()
 	end)
 end)
 
+-- Cancelling a queued order (Round 12). `serverCancel` is what Economy's ModuleCancel does inside one profile update:
+-- settle the queue at `now`, then cancel. Returns what the remote would answer.
+local function serverCancel(profile: any, moduleId: string, now: number): (boolean, string?, any)
+	ModuleQueue.Settle(profile, WORLD, now, speedOf)
+	local refund, reason = ModuleQueue.Cancel(profile, WORLD, moduleId)
+	return refund ~= nil, reason, refund
+end
+
+local function withWallet(profile: any): any
+	profile.scrap = 100
+	profile.inventory = { keyMaterials = { [defs[3].keyMaterial] = 2 } }
+	return profile
+end
+
+describe("ModuleQueue cancel", function()
+	local finishAt = T0 + defs[2].assemblySeconds / SPEED -- the active module's finish time (progress 0 at T0)
+
+	it("refunds the recorded Scrap and key parts and unpays the order", function()
+		local profile = withWallet(profileWith(1, { "assembling", "paid" }))
+		local ok, _, refund = serverCancel(profile, defs[3].id, T0 + 1)
+		expect(ok).toEqual(true)
+		expect(refund.scrap).toEqual(defs[3].scrap)
+		expect(refund.keyCount).toEqual(defs[3].keyCount)
+		expect(profile.scrap).toEqual(100 + defs[3].scrap)
+		expect(profile.inventory.keyMaterials[defs[3].keyMaterial]).toEqual(2 + defs[3].keyCount)
+		expect(stateOf(profile, 3).scrapPaid).toEqual(0)
+		expect(stateOf(profile, 3).keyPaid).toEqual(0)
+		expect(ModuleQueue.IsQueued(profile, WORLD, 3)).toEqual(false)
+	end)
+
+	it("refunds what was recorded as paid, not the current price (a Round 11 entry has only these fields)", function()
+		local profile = withWallet(profileWith(1, { "assembling", "paid" }))
+		stateOf(profile, 3).scrapPaid = defs[3].scrap + 7 -- paid at a different price than the data says now
+		local _, _, refund = serverCancel(profile, defs[3].id, T0 + 1)
+		expect(refund.scrap).toEqual(defs[3].scrap + 7)
+	end)
+
+	it("a double cancel refunds once", function()
+		local profile = withWallet(profileWith(1, { "assembling", "paid" }))
+		expect((serverCancel(profile, defs[3].id, T0 + 1))).toEqual(true)
+		local scrapAfter = profile.scrap
+		local ok, reason = serverCancel(profile, defs[3].id, T0 + 1)
+		expect(ok).toEqual(false)
+		expect(reason).toEqual("NotQueued")
+		expect(profile.scrap).toEqual(scrapAfter)
+		expect(profile.inventory.keyMaterials[defs[3].keyMaterial]).toEqual(2 + defs[3].keyCount)
+	end)
+
+	it("cancel racing the automatic start: one tick before refunds, at the finish time and after start (never both, never neither)", function()
+		-- one tick before the finish: still queued, the cancel wins
+		local before = withWallet(profileWith(1, { "assembling", "paid" }))
+		expect((serverCancel(before, defs[3].id, finishAt - 1))).toEqual(true)
+		expect(stateOf(before, 3).started).toEqual(false)
+		expect(before.scrap).toEqual(100 + defs[3].scrap)
+		-- exactly the finish time and one tick after: the order has started, the cancel is refused, nothing is refunded
+		for _, now in ipairs({ finishAt, finishAt + 1 }) do
+			local profile = withWallet(profileWith(1, { "assembling", "paid" }))
+			local ok, reason = serverCancel(profile, defs[3].id, now)
+			expect(ok).toEqual(false)
+			expect(reason).toEqual("AlreadyStarted")
+			expect(stateOf(profile, 3).started).toEqual(true)
+			expect(profile.scrap).toEqual(100)
+			expect(stateOf(profile, 3).scrapPaid).toEqual(defs[3].scrap)
+		end
+	end)
+
+	it("is refused for modules that are not queued: active, open, unpaid, unknown, finished", function()
+		local profile = withWallet(profileWith(1, { "assembling", "scrap" }))
+		for _, id in ipairs({ defs[1].id, defs[2].id, defs[3].id, defs[4].id, "NoSuchModule" }) do
+			local ok = serverCancel(profile, id, T0 + 1)
+			expect(ok).toEqual(false)
+		end
+		expect(profile.scrap).toEqual(100)
+		expect(stateOf(profile, 3).scrapPaid).toEqual(defs[3].scrap) -- a half-paid open module is untouched
+	end)
+
+	it("disconnect while queued, rejoin later: the offline settle starts it and a cancel after that is refused", function()
+		local profile = withWallet(profileWith(1, { "assembling", "paid" }))
+		-- the player leaves at T0 + 1; the next session's first settle is a long time later
+		local completed, started = ModuleQueue.Settle(profile, WORLD, finishAt + 3600, speedOf)
+		expect(completed[1]).toEqual(defs[2].id)
+		expect(started[1]).toEqual(defs[3].id)
+		local ok, reason = serverCancel(profile, defs[3].id, finishAt + 3601)
+		expect(ok).toEqual(false)
+		expect(reason).toEqual("AlreadyStarted")
+		expect(profile.scrap).toEqual(100)
+	end)
+
+	it("disconnect right after a cancel: the refund is already in the profile when the call returns", function()
+		local profile = withWallet(profileWith(1, { "assembling", "paid" }))
+		serverCancel(profile, defs[3].id, T0 + 1)
+		-- the profile is what gets saved; nothing else holds the refund
+		expect(profile.scrap).toEqual(100 + defs[3].scrap)
+		expect(profile.inventory.keyMaterials[defs[3].keyMaterial]).toEqual(2 + defs[3].keyCount)
+		-- the rejoin settle does not start or re-pay the cancelled order
+		local _, started = ModuleQueue.Settle(profile, WORLD, finishAt + 100, speedOf)
+		expect(#started).toEqual(0)
+		expect(stateOf(profile, 3).started).toEqual(false)
+	end)
+
+	it("key parts have no inventory cap, so a refund is never clamped or lost", function()
+		local profile = withWallet(profileWith(1, { "assembling", "paid" }))
+		profile.inventory.keyMaterials[defs[3].keyMaterial] = 1000000 -- far past anything a player could hold
+		serverCancel(profile, defs[3].id, T0 + 1)
+		expect(profile.inventory.keyMaterials[defs[3].keyMaterial]).toEqual(1000000 + defs[3].keyCount)
+	end)
+
+	it("the order can be paid again after a cancel", function()
+		local profile = withWallet(profileWith(1, { "assembling", "paid" }))
+		serverCancel(profile, defs[3].id, T0 + 1)
+		local index, isActive = ModuleQueue.PayableIndex(profile, WORLD, defs[3].id)
+		expect(index).toEqual(3)
+		expect(isActive).toEqual(false)
+	end)
+end)
+
 return true

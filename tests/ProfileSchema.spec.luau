@@ -89,6 +89,7 @@ local peddlerVersion = savedFieldsVersion + F.one -- v21
 local jetBoostVersion = peddlerVersion + F.one -- v22
 local wardrobeVersion = jetBoostVersion + F.one -- v23
 local masteryVersion = wardrobeVersion + F.one -- v24
+local worldStatsVersion = masteryVersion + F.one -- v25
 
 -- The seen key of a world's first arrival, spelled the way data/Cinematics names it.
 local function arrivalKey(worldId)
@@ -388,6 +389,27 @@ describe("ProfileSchema", function()
 		local profile = Schema.migrate({ version = wardrobeVersion })
 		expect(profile.version).toEqual(Schema.SCHEMA_VERSION)
 		same(profile.mastery, { bands = {}, elder = {}, setsClaimed = {} })
+	end)
+	it("v25 adds per-world statistics: empty for a new save, a partial empty record for each world a legacy save has unlocked, nothing backfilled", function()
+		same(Schema.template().worldStats, {})
+		local old = { stats = { catches = 900, perfects = 100, playSeconds = 50000 }, world = { current = 2, unlocked = { 1, 2 } } }
+		Schema.migrations[worldStatsVersion](old)
+		same(old.worldStats, {
+			["1"] = { catches = 0, perfects = 0, playSeconds = 0, partial = true },
+			["2"] = { catches = 0, perfects = 0, playSeconds = 0, partial = true },
+		})
+		local saved = { world = { unlocked = { 1, 2 } }, worldStats = { ["1"] = { catches = 7.9, perfects = -1, playSeconds = "x" }, junk = { catches = 1 }, ["2"] = 5 } }
+		Schema.migrations[worldStatsVersion](saved)
+		same(saved.worldStats, {
+			["1"] = { catches = 7, perfects = 0, playSeconds = 0 },
+			["2"] = { catches = 0, perfects = 0, playSeconds = 0, partial = true },
+		})
+		local damaged = { world = F.one, worldStats = F.one }
+		Schema.migrations[worldStatsVersion](damaged)
+		same(damaged.worldStats, {})
+		local profile = Schema.migrate({ version = masteryVersion, world = { unlocked = { 1 } } })
+		expect(profile.version).toEqual(Schema.SCHEMA_VERSION)
+		expect(profile.worldStats["1"].partial).toEqual(true)
 	end)
 	it("favorites and shipCelebrated survive a round trip through migrate", function()
 		local saved = Schema.template()

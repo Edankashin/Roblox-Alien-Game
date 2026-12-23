@@ -338,6 +338,7 @@ export type Profile = {
 	buffs: { [string]: number }, -- active power-ups: id -> seconds remaining (ticks down only while online)
 	inventory: { keyMaterials: { [string]: number }, lures: { [string]: number }, powerUps: { [string]: number }, items: { [string]: number } },
 	stats: { catches: number, perfects: number, playSeconds: number },
+	worldStats: { [string]: { catches: number, perfects: number, playSeconds: number, partial: boolean? } }, -- per world id (as a string), since tracking began (Shared/WorldStats)
 	-- player preferences (data/Settings.luau names the keys and their allowed values); the client applies them
 	settings: { [string]: number },
 	tutorialStep: number, -- index into data/Tutorial.luau Steps; past the last step means done

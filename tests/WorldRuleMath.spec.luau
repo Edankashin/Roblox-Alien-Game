@@ -116,14 +116,17 @@ describe("World 3 economy data", function()
 		for _, m in ipairs(Modules.Worlds[3]) do
 			total += m.scrap
 			weight += m.weight
-			expect(m.scrap > last).toEqual(true)
+			-- R12: "Light Up Neon Nexus" splits the last stretch, so the costs rise to the Link Array and then ease for the two halves
+			expect(m.scrap >= last or m.id == "CityGrid").toEqual(true)
 			last = m.scrap
 			expect(Materials[m.keyMaterial] ~= nil).toEqual(true)
 			expect(Materials[m.keyMaterial].condition == "Any" or Materials[m.keyMaterial].condition == "Quest").toEqual(true)
 		end
 		expect(math.abs(weight - 1) < 1e-9).toEqual(true)
 		-- 6 to 7 h at about 7,000 Scrap/min: 2.5 M to 3.3 M
-		expect(total >= 2500000 and total <= 3300000).toEqual(true)
+		-- the owner-approved dev scale (data/Modules DevScrapScale, 2026-12-23) multiplies every World 3 cost; the table is judged unscaled
+		local scale = Modules.DevScrapScale[3] or 1
+		expect(total / scale >= 2500000 and total / scale <= 3300000).toEqual(true)
 		expect(Worlds[3].built).toEqual(false)
 		expect(Worlds[3].placeId).toEqual(0)
 	end)

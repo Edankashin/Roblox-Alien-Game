@@ -1,5 +1,15 @@
 # Project state
 
+## Round 12, 2026-12-23 (R-ASK-021)
+
+- Report: docs/production/reviews/2026-12-23_round12_report.md; economy: 2026-12-23_economy_round12.md; ships: 2026-12-23_ship_proposals.md; ZIP ~/Downloads/Catch-an-Alien-Round-12-Review.zip.
+- Models BLOCKED: the Round 11 model package is still not on the Mac.
+- Dev values (revert each with one number): World 3 Scrap x2 (Modules.DevScrapScale), offline cap 4 h at 50% (Config.OfflineCapSeconds 3600).
+- Built and seen in Studio: queue cancel with exact refund; per-world launch statistics (schema 25); world labels hidden in cinematics; fanfare follows the ship.
+- Built, weak in Studio: "Light Up Neon Nexus" (sixth World 3 part) completes but the city shows no change (it is lit from arrival). Owner decision.
+- Not built: the active-play bonus ("combo", simulated only); ship proposals are Blender renders only.
+- Still blocked on the owner: QA experience publish; Studio Clients and Servers.
+
 ## Round 11, 2026-12-22 (R-ASK-020)
 
 - Report: docs/production/reviews/2026-12-22_round11_report.md; economy: 2026-12-22_economy_round11.md; ZIP ~/Downloads/Catch-an-Alien-Round-11-Review.zip.

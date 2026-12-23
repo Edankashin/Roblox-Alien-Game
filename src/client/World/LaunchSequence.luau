@@ -39,6 +39,7 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local OnceGate = require(Shared:WaitForChild("OnceGate"))
 local LaunchStats = require(Shared:WaitForChild("LaunchStats"))
+local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 local Net = require(Shared:WaitForChild("Net"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
@@ -272,6 +273,7 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 		return
 	end
 	playing = true
+	LabelGate.Hide("launch") -- the Peddler's timer, node plates and name tags stay out of the lift-off
 	CampRenderer.BeginLaunch() -- before anything yields and before LiftShip: the reset pushes are on their way
 	Toast.Hush() -- what is on screen leaves and replays after the sequence
 	local holdSeconds = if summary then Config.LaunchStatsHoldSeconds else Config.LaunchHoldSeconds
@@ -290,6 +292,14 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 			Found = Strings.LAUNCH_STATS_FOUND,
 			TimeHours = Strings.LAUNCH_STATS_TIME_HOURS,
 			TimeMinutes = Strings.LAUNCH_STATS_TIME_MINUTES,
+			CaughtSince = Strings.LAUNCH_STATS_CAUGHT_SINCE,
+			PerfectSince = Strings.LAUNCH_STATS_PERFECT_SINCE,
+			TimeHoursSince = Strings.LAUNCH_STATS_TIME_HOURS_SINCE,
+			TimeMinutesSince = Strings.LAUNCH_STATS_TIME_MINUTES_SINCE,
+			CaughtAll = Strings.LAUNCH_STATS_CAUGHT_ALL,
+			PerfectAll = Strings.LAUNCH_STATS_PERFECT_ALL,
+			TimeHoursAll = Strings.LAUNCH_STATS_TIME_HOURS_ALL,
+			TimeMinutesAll = Strings.LAUNCH_STATS_TIME_MINUTES_ALL,
 		})
 		else {}
 	for index, stat in ipairs(statLabels) do
@@ -414,6 +424,7 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 				inputConnection:Disconnect()
 			end
 			playing = false
+			LabelGate.Show("launch")
 			MusicDirector.SetLaunch(false)
 			onDone()
 		end)

@@ -9,9 +9,10 @@ export type Progress = {
 	notes: number, -- World 3 Field Notes steps done
 	repairs: number, -- Tinker repairs announced this session
 	crew: boolean, -- the Gadget Nook has somebody seated
+	gridLit: boolean?, -- the "Light Up Neon Nexus" module (data/CityAlive Score.GridModule) is finished
 }
 
-export type ScoreRules = { PerModule: number, PerNote: number, PerRepair: number, MaxRepairs: number, CrewPoints: number }
+export type ScoreRules = { PerModule: number, PerNote: number, PerRepair: number, MaxRepairs: number, CrewPoints: number, GridPoints: number? }
 export type StageRow = { id: string, minScore: number, note: string }
 
 -- The progress score; negative or fractional inputs count as zero or round down.
@@ -20,12 +21,17 @@ function CityAliveMath.Score(progress: Progress, rules: ScoreRules): number
 	local notes = math.max(0, math.floor(progress.notes))
 	local repairs = math.clamp(math.floor(progress.repairs), 0, rules.MaxRepairs)
 	return modules * rules.PerModule + notes * rules.PerNote + repairs * rules.PerRepair + (if progress.crew then rules.CrewPoints else 0)
+		+ (if progress.gridLit == true then (rules.GridPoints or 0) else 0)
 end
 
 -- The stage a score reaches: the highest row whose minScore it meets (0 when none). Rows must be listed in rising minScore order.
-function CityAliveMath.StageFor(score: number, stages: { StageRow }): number
+-- `holdTop` (R12): the top stage (the whole city lit) needs the "Light Up Neon Nexus" module, so a score from Field Notes alone stops one short.
+function CityAliveMath.StageFor(score: number, stages: { StageRow }, holdTop: boolean?): number
 	local reached = 0
 	for index, row in ipairs(stages) do
+		if holdTop == true and index == #stages then
+			break
+		end
 		if score >= row.minScore then
 			reached = index
 		end

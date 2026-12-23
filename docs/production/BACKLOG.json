@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -2840,6 +2840,120 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "Real launches found and fixed: fanfare never fired on camera, thin pale trail, small ship (camera 60 -> 40). Final BurstSizeScale 3 / BurstBrightness 1.3 / TrailLightScale 0.05 not re-captured; 2 trails, 2 fanfares and the set trails unseen in a real launch; sound not re-checked."
+  },
+  {
+   "id": "T-R12-MODELS",
+   "title": "Round 11 Otis vs Round 10; Round 11 Frostfang vs (e): matched plates, two blind reviewers",
+   "source": "owner round 12 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-021"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "package CLAUDE_TASK.md Art decisions; SHA256SUMS verified; 95 target",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round12_report.md"
+   ],
+   "next_action": "Package still absent at the end of round 12."
+  },
+  {
+   "id": "T-R12-ECONOMY",
+   "title": "World 3 at 2x (dev), Light Up Neon Nexus midpoint, offline 25% vs 50%, active-play rewards",
+   "source": "owner round 12 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-021"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "PARTIAL",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "simulation report with the five measures; midpoint prototype; production balance unchanged",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round12_report.md"
+   ],
+   "next_action": "Sim done; W3 x2 and CityGrid applied for dev. City shows no visible change (owner decision); active bonus not built."
+  },
+  {
+   "id": "T-R12-QUEUE-CANCEL",
+   "title": "Queue: cancel before start, full refund exactly once; race, disconnect, reconnect, inventory tests; Studio check",
+   "source": "owner round 12 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-021"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "specs for each case; queue card seen in Studio",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round12_report.md"
+   ],
+   "next_action": "Seen in Studio. Gap noted: Scrap-only order ahead cannot be cancelled. Real disconnect untested (needs QA server)."
+  },
+  {
+   "id": "T-R12-WORLD-STATS",
+   "title": "Per-world statistics (backward compatible), world labels hidden in cinematics, restore after skip",
+   "source": "owner round 12 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-021"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "migration spec; legacy saves show no invented numbers; Studio check",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round12_report.md"
+   ],
+   "next_action": "Fresh-save card and label hiding seen in Studio; legacy wording spec-tested only."
+  },
+  {
+   "id": "T-R12-LAUNCH-VERIFY",
+   "title": "Every remaining trail, fanfare, night effect, low-graphics view and launch sound verified in real launches",
+   "source": "owner round 12 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-021"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "PARTIAL",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "one Studio frame per effect; sound ids checked",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round12_report.md"
+   ],
+   "next_action": "All shop trails and fanfares seen; set trails unseen; Streamers and Golden Rain weak; sound triggered but unheard."
+  },
+  {
+   "id": "T-R12-SHIP-ART",
+   "title": "Ship audit and proposals for Verdant, Frostbyte, Neon Nexus with construction stages",
+   "source": "owner round 12 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-021"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "comparison plates; no asset replaced",
+   "attempts": 0,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round12_report.md"
+   ],
+   "next_action": "Proposals rendered; owner chooses direction and import route."
   }
  ]
 }

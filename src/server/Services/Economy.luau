@@ -57,6 +57,7 @@ local ModuleQueue = require(Shared.ModuleQueue)
 local Growth = require(Shared.Growth)
 local StorageMath = require(Shared.StorageMath)
 local Net = require(Shared.Net)
+local WorldStats = require(Shared.WorldStats)
 local PlayerData = require(script.Parent.PlayerData)
 local ShipCelebration = require(script.Parent.ShipCelebration)
 local AlienSync = require(script.Parent.AlienSync)
@@ -517,6 +518,48 @@ local function onModulePay(player: Player, moduleId: any): (boolean, string?)
 	return true
 end
 
+-- ModuleCancel(moduleId) -> (ok, reason). Takes back an order that has not started and refunds what it recorded as paid
+-- (Shared/ModuleQueue.Cancel). Exactly once: the queue is settled first and the cancel runs in the same PlayerData.Update, a
+-- single-threaded step with no yield, so a module that has just started on its own is refused (AlreadyStarted) and a module
+-- that was cancelled is no longer queued (NotQueued) for any second call. The refund is in the profile before this returns.
+-- Reasons: BadArgs, RateLimited, InFlight, NoProfile, NotQueued, AlreadyStarted.
+local function onModuleCancel(player: Player, moduleId: any): (boolean, string?)
+	if type(moduleId) ~= "string" then
+		return false, "BadArgs"
+	end
+	if not Net.allow(player, "ModuleCancel", REMOTE_RATE_PER_SECOND) then
+		return false, "RateLimited"
+	end
+	if Flight.IsInFlight(player.UserId) then
+		return false, "InFlight"
+	end
+	local completed: { string } = {}
+	local refund: ModuleQueue.Refund? = nil
+	local ok, reason = mutate(player, function(profile)
+		completed = snapshotModules(profile) -- the clock first: an order whose turn has come has started and cannot be cancelled
+		local result, why = ModuleQueue.Cancel(profile, profile.world.current, moduleId)
+		refund = result
+		return why
+	end)
+	local profile = PlayerData.Get(player)
+	if profile then
+		if #completed > 0 or refund then
+			pushModules(player, profile)
+		end
+		if refund then
+			pushScrap(player, profile)
+			pushInventory(player, profile)
+		end
+		if #completed > 0 then
+			announceCompleted(player, profile.world.current, completed)
+		end
+	end
+	if not ok then
+		return false, reason
+	end
+	return true, nil
+end
+
 -- ModuleInsertKey(moduleId) -> (ok, reason). Reasons: BadArgs, RateLimited, InFlight (as ModulePay), NoProfile,
 -- NotActive (not the player's active module, nor one that can be ordered ahead), AlreadyFull, NoMaterial.
 local function onModuleInsertKey(player: Player, moduleId: any): (boolean, string?)
@@ -844,8 +887,10 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 		profile.scrap += scrapGained
 
 		profile.stats.catches += 1
+		WorldStats.Add(profile.worldStats, profile.world.current, "catches", 1) -- per-world figures (Shared/WorldStats)
 		if perfect then
 			profile.stats.perfects += 1
+			WorldStats.Add(profile.worldStats, profile.world.current, "perfects", 1)
 		end
 		scrapNow = profile.scrap
 	end)
@@ -1299,6 +1344,7 @@ function EconomyService.Init()
 	end
 	Net.func("ModulePay").OnServerInvoke = onModulePay
 	Net.func("ModuleInsertKey").OnServerInvoke = onModuleInsertKey
+	Net.func("ModuleCancel").OnServerInvoke = onModuleCancel
 	Net.func("StationOptimize").OnServerInvoke = onStationOptimize
 	Net.func("FuseSpecies").OnServerInvoke = onFuseSpecies
 	Net.func("ReleaseAliens").OnServerInvoke = onReleaseAliens

@@ -75,6 +75,54 @@ function ModuleQueue.IsQueued(profile: Types.Profile, worldId: number, index: nu
 	return state ~= nil and not state.started and state.completedAt == nil and Economy.gatesPaid(def, state)
 end
 
+-- Cancelling an order (Round 12). Only a module that is queued (paid, not started, behind the active one) can be cancelled;
+-- once its clock has started, or it is finished, or it was never paid, the answer is a refusal. The refund is what the
+-- entry itself records as paid: ModuleProgress.scrapPaid and keyPaid are written at payment time, so a price change in
+-- the data after the order (World 3 costs, a rebalance) cannot change what comes back, and no new save field or migration
+-- is needed. Saves written by Round 11 hold exactly these two fields, so they refund the same way.
+-- Reasons: NotQueued (not an order: unknown module, unpaid, active, or finished) and AlreadyStarted (its clock is running).
+export type Refund = { scrap: number, keyMaterial: string, keyCount: number }
+
+function ModuleQueue.CanCancel(profile: Types.Profile, worldId: number, moduleId: string): (boolean, string?)
+	local defs = Economy.moduleDefs(worldId)
+	for index, def in ipairs(defs) do
+		if def.id == moduleId then
+			local state = Economy.moduleState(profile, worldId, def.id)
+			if state and (state.started or state.completedAt ~= nil) then
+				return false, "AlreadyStarted"
+			end
+			if ModuleQueue.IsQueued(profile, worldId, index) then
+				return true, nil
+			end
+			return false, "NotQueued"
+		end
+	end
+	return false, "NotQueued"
+end
+
+-- Cancels the order for `moduleId` and gives back everything recorded as paid, into the profile, in one step: the module
+-- goes back to unpaid (so a second call finds nothing queued and refunds nothing) and the Scrap and key parts are added to
+-- the profile. Key parts have no cap in the inventory (Materials, Outposts and Catching only ever add), so nothing is
+-- clamped or lost. The caller settles first (Settle) inside the same profile update. Returns the refund, or nil and a reason.
+function ModuleQueue.Cancel(profile: Types.Profile, worldId: number, moduleId: string): (Refund?, string?)
+	local ok, reason = ModuleQueue.CanCancel(profile, worldId, moduleId)
+	if not ok then
+		return nil, reason
+	end
+	local def = Economy.moduleDef(worldId, moduleId) :: Modules.ModuleDef
+	local state = Economy.moduleState(profile, worldId, moduleId) :: Types.ModuleProgress
+	local refund: Refund = { scrap = math.max(0, state.scrapPaid), keyMaterial = def.keyMaterial, keyCount = math.max(0, state.keyPaid) }
+	state.scrapPaid = 0
+	state.keyPaid = 0
+	state.started = false
+	state.progress = 0
+	profile.scrap += refund.scrap
+	if refund.keyCount > 0 then
+		profile.inventory.keyMaterials[refund.keyMaterial] = (profile.inventory.keyMaterials[refund.keyMaterial] or 0) + refund.keyCount
+	end
+	return refund, nil
+end
+
 -- The clock time a started module finishes at `speed`, from its last progress write; math.huge when it cannot progress.
 function ModuleQueue.FinishTime(def: Modules.ModuleDef, state: Types.ModuleProgress, speed: number): number
 	if speed <= 0 then

@@ -81,6 +81,7 @@ local State = require(script.Parent.Parent:WaitForChild("State"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
 local RigAnimator = require(script.Parent:WaitForChild("RigAnimator"))
 local Spectacle = require(script.Parent:WaitForChild("Spectacle"))
+local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 
 local WildRenderer = {}
 
@@ -533,7 +534,7 @@ local function applyVisibility(record: Record)
 		end
 	end
 	if record.plate.Parent then
-		record.plate.Enabled = not hide and record.plateOn
+		LabelGate.Set(record.plate, not hide and record.plateOn)
 	end
 	local light, glow = record.light, record.glow
 	if light then

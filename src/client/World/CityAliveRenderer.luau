@@ -248,11 +248,16 @@ local function progressStage(): number
 	local done = 0
 	local notes = 0
 	local crew = false
+	local gridLit = false
 	if profile then
-		for _, module in ipairs(Modules[Data.WorldId] or {}) do
+		-- (R12: this read `Modules[Data.WorldId]`, a nil, so no module ever counted; the rows live under Modules.Worlds.)
+		for _, module in ipairs(Modules.Worlds[Data.WorldId] or {}) do
 			local row = profile.modules[WORLD_KEY] and profile.modules[WORLD_KEY][module.id]
 			if row and row.completedAt ~= nil then
 				done += 1
+				if module.id == Data.Score.GridModule then
+					gridLit = true
+				end
 			end
 		end
 		local chain = Quests.FieldNotes and Quests.FieldNotes[Data.WorldId]
@@ -260,8 +265,8 @@ local function progressStage(): number
 		local station = profile.stations.Tinker
 		crew = station ~= nil and #station.assigned > 0
 	end
-	local score = CityAliveMath.Score({ modules = done, notes = notes, repairs = sessionRepairs, crew = crew }, Data.Score)
-	return CityAliveMath.StageFor(score, Data.Stages)
+	local score = CityAliveMath.Score({ modules = done, notes = notes, repairs = sessionRepairs, crew = crew, gridLit = gridLit }, Data.Score)
+	return CityAliveMath.StageFor(score, Data.Stages, not gridLit)
 end
 
 local function refresh()

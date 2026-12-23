@@ -25,6 +25,7 @@ local Modules: { [string]: PlaceholderPart } = {
 	PlasmaThrusters = { offset = Vector3.new(0, 1.5, 9.5), size = Vector3.new(8, 3, 3), color = "FF4FD8", shape = "Block" },
 	HoloPod = { offset = Vector3.new(0, 6.5, -2), size = Vector3.new(6, 5, 6), color = "3FE6F5", shape = "Ball" },
 	LinkArray = { offset = Vector3.new(0, 10.5, -5), size = Vector3.new(3, 1, 1), color = "FFC83D", shape = "Cylinder" },
+	CityGrid = { offset = Vector3.new(0, 4.3, 0), size = Vector3.new(11, 0.6, 17), color = "00E5FF", shape = "Block" }, -- R12: the deck-light ring over the hull (World 3 only, the sixth module)
 	NexusEngine = { offset = Vector3.new(0, 2.5, 4.5), size = Vector3.new(4, 4, 4), color = "A855F7", shape = "Ball" },
 }
 

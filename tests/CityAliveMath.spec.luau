@@ -4,8 +4,9 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Math = require(Shared.CityAliveMath)
 local Data = require(Shared.data.CityAlive)
 
-local function stage(modules: number, notes: number, repairs: number, crew: boolean): number
-	return Math.StageFor(Math.Score({ modules = modules, notes = notes, repairs = repairs, crew = crew }, Data.Score), Data.Stages)
+local function stage(modules: number, notes: number, repairs: number, crew: boolean, gridLit: boolean?): number
+	local lit = gridLit == true
+	return Math.StageFor(Math.Score({ modules = modules, notes = notes, repairs = repairs, crew = crew, gridLit = lit }, Data.Score), Data.Stages, not lit)
 end
 
 describe("CityAliveMath stages", function()
@@ -20,7 +21,7 @@ describe("CityAliveMath stages", function()
 	end)
 	it("never goes down as progress grows", function()
 		local last = 0
-		for modules = 0, 5 do
+		for modules = 0, 6 do
 			for notes = 0, 5 do
 				local now = stage(modules, notes, 3, true)
 				expect(now >= last or notes == 0).toEqual(true)
@@ -34,7 +35,21 @@ describe("CityAliveMath stages", function()
 		expect(stage(2, 3, 3, true) >= stage(2, 2, 3, true)).toEqual(true)
 	end)
 	it("the finished world is fully alive", function()
-		expect(stage(5, 5, 3, true)).toEqual(#Data.Stages)
+		expect(stage(6, 5, 3, true, true)).toEqual(#Data.Stages)
+	end)
+	it("Light Up Neon Nexus lights the whole city, and nothing else does", function()
+		expect(stage(5, 0, 0, false, true)).toEqual(#Data.Stages)
+		expect(stage(4, 5, 3, true, false) < #Data.Stages).toEqual(true)
+		expect(stage(4, 5, 3, true, false)).toEqual(#Data.Stages - 1)
+	end)
+	it("the grid module is a real World 3 module and the points fit the top stage", function()
+		local Modules = require(Shared.data.Modules)
+		local found = false
+		for _, def in ipairs(Modules.Worlds[Data.WorldId]) do
+			found = found or def.id == Data.Score.GridModule
+		end
+		expect(found).toEqual(true)
+		expect(Data.Score.GridPoints + 5 * Data.Score.PerModule >= Data.Stages[#Data.Stages].minScore).toEqual(true)
 	end)
 	it("repairs are capped so they cannot reach the top alone", function()
 		expect(stage(0, 0, 1000, true) < #Data.Stages).toEqual(true)

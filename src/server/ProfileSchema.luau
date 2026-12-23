@@ -2,7 +2,7 @@
 -- ServerScriptService.Server.ProfileSchema: serialized save defaults and migrations.
 -- Dependencies are data tables supplied by PlayerData; no services, yields or persistence.
 local ProfileSchema = {}
-local SCHEMA_VERSION = 24
+local SCHEMA_VERSION = 25
 
 function ProfileSchema.new(
 	Config: { StationStartSlots: number },
@@ -49,6 +49,13 @@ function ProfileSchema.new(
 	end
 
 	-- A saved flag map (favorites, shipCelebrated): only string keys with the value true survive.
+	local function wholeCount(value: any): number
+		if type(value) ~= "number" or value ~= value or value < 0 then
+			return 0
+		end
+		return math.floor(math.min(value, 2 ^ 31))
+	end
+
 	local function trueFlags(saved: any): { [string]: boolean }
 		local out: { [string]: boolean } = {}
 		if type(saved) == "table" then
@@ -111,6 +118,7 @@ function ProfileSchema.new(
 			buffs = {},
 			inventory = { keyMaterials = {}, lures = {}, powerUps = {}, items = {} },
 			stats = { catches = 0, perfects = 0, playSeconds = 0 },
+			worldStats = {},
 			settings = defaultSettings(),
 			tutorialStep = 1,
 			social = defaultSocial(),
@@ -425,6 +433,33 @@ function ProfileSchema.new(
 				end
 			end
 			data.mastery = { bands = bands, elder = elder, setsClaimed = trueFlags(saved.setsClaimed) }
+			return data
+		end,
+		-- v25: per-world statistics (Shared/WorldStats). No history is invented: each world the save has unlocked gets an empty record
+		-- marked partial, which counts from now on and is shown as "since the update"; a world unlocked later starts complete.
+		[25] = function(data)
+			local world = if type(data.world) == "table" then data.world else {}
+			local out: { [string]: any } = {}
+			if type(data.worldStats) == "table" then
+				for key, record in pairs(data.worldStats) do
+					local id = tonumber(key)
+					if id ~= nil and type(record) == "table" then
+						local clean: { [string]: any } = { catches = wholeCount(record.catches), perfects = wholeCount(record.perfects), playSeconds = wholeCount(record.playSeconds) }
+						if record.partial == true then
+							clean.partial = true
+						end
+						out[tostring(math.floor(id))] = clean
+					end
+				end
+			end
+			if type(world.unlocked) == "table" then
+				for _, id in ipairs(world.unlocked) do
+					if type(id) == "number" and id == id and out[tostring(math.floor(id))] == nil then
+						out[tostring(math.floor(id))] = { catches = 0, perfects = 0, playSeconds = 0, partial = true }
+					end
+				end
+			end
+			data.worldStats = out
 			return data
 		end,
 	}

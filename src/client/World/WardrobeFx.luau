@@ -557,6 +557,9 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 			NumberSequenceKeypoint.new(Data.BurstHoldShare, full),
 			NumberSequenceKeypoint.new(1, 0),
 		})
+		-- R12 (real launches in Studio): the cloud was left at the pad while the launch camera followed the ship up, so Streamers,
+		-- Golden Rain and Star Burst were out of frame or a blob at the bottom edge. The particles now travel with the ship.
+		emitter.LockedToPart = Data.BurstLockedToShip
 		emitter.LightInfluence = 0
 		emitter.Brightness = Data.BurstBrightness
 		emitter.ZOffset = Data.BurstZOffset

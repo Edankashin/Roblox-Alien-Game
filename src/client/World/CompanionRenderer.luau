@@ -54,6 +54,7 @@ local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Bu
 local Models = require(script.Parent:WaitForChild("Models"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
 local RigAnimator = require(script.Parent:WaitForChild("RigAnimator"))
+local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 
 local CompanionRenderer = {}
 
@@ -638,7 +639,7 @@ local function onRender(dt: number)
 			if not follower.shown then
 				continue
 			end
-			follower.plate.Enabled = not ridden
+			LabelGate.Set(follower.plate, not ridden)
 			if ridden then
 				-- The mount moves with the character exactly: no lerp, no bob. It stays placed, so a dismount
 				-- lerps it back into the arc from here (or snaps it past CatchUpDistance).

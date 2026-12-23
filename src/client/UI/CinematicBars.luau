@@ -18,6 +18,7 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local Cinematics = require(Shared:WaitForChild("data"):WaitForChild("Cinematics"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
+local LabelGate = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("LabelGate"))
 
 local CinematicBars = {}
 
@@ -89,6 +90,7 @@ end
 -- Starts the bars sliding in (when `withBars`) and remembers `onSkip` for the button, which stays hidden until ShowSkip.
 function CinematicBars.Show(withBars: boolean, onSkip: (() -> ())?)
 	build()
+	LabelGate.Hide("moment") -- world labels (nameplates, node plates, the waypoint) stay out of the shot
 	token += 1
 	shown = true
 	barsOn = withBars
@@ -121,6 +123,7 @@ function CinematicBars.Hide()
 		return
 	end
 	shown = false
+	LabelGate.Show("moment")
 	onSkipTap = nil
 	token += 1
 	local mine = token

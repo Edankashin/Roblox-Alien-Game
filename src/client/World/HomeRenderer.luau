@@ -68,6 +68,7 @@ local Vfx = require(script.Parent:WaitForChild("Vfx"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
 
 local HomeGrid = require(Shared:WaitForChild("HomeGrid"))
+local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 
 local HomeRenderer = {}
 
@@ -566,7 +567,7 @@ local function declutterPlates()
 				table.insert(taken, rect)
 			end
 		end
-		display.plate.Enabled = show
+		LabelGate.Set(display.plate, show)
 	end
 end
 

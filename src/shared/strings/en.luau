@@ -301,10 +301,17 @@ return {
 	SHIP_ASSEMBLING = "Assembling, %s left",
 	SHIP_DONE = "Done!",
 	SHIP_CREW_SPEED = "Crew speed x%s",
-	SHIP_QUEUE_OPEN = "Order ahead: starts after the one above", -- the next module while the active one assembles (Config.ModuleQueueSlots)
+	SHIP_QUEUE_OPEN = "Order ahead: starts next", -- the next module while the active one assembles (Config.ModuleQueueSlots)
 	SHIP_QUEUE_OPEN_SHORT = "Order ahead",
-	SHIP_QUEUED = "Queued: starts after the one above", -- both gates of the next module are paid
+	SHIP_QUEUED = "Queued: starts next", -- both gates of the next module are paid
 	SHIP_QUEUED_SHORT = "Queued next",
+	SHIP_CANCEL = "Cancel order", -- the queued card's button: takes the order back before it starts (Shared/ModuleQueue.Cancel)
+	SHIP_CANCEL_SHORT = "Cancel",
+	SHIP_CANCEL_SURE = "Tap again: refund", -- the same button after one tap; it disarms by itself
+	SHIP_CANCEL_SURE_SHORT = "Tap to confirm",
+	TOAST_CANCEL_DONE = "Order cancelled. Scrap and parts refunded",
+	TOAST_CANCEL_STARTED = "Too late, this one has already started",
+	TOAST_CANCEL_REFUSED = "That order can't be cancelled",
 	SHIP_COMPLETE_SHORT = "Ship complete! Launch it.",
 	SHIP_HOME_SHORT = "Your ship rests at home.",
 	SHIP_COMPLETE = "Ship complete! Walk to the ship and launch.",
@@ -316,6 +323,15 @@ return {
 	LAUNCH_STATS_PERFECT = "Perfect catches: %d",
 	LAUNCH_STATS_TIME_HOURS = "Time played: %d h %d min",
 	LAUNCH_STATS_TIME_MINUTES = "Time played: %d min",
+	-- The same lines for a world counted only since per-world tracking began, and for a world with no record (all worlds).
+	LAUNCH_STATS_CAUGHT_SINCE = "Caught here since the update: %d",
+	LAUNCH_STATS_PERFECT_SINCE = "Perfect here since the update: %d",
+	LAUNCH_STATS_TIME_HOURS_SINCE = "Played here since the update: %d h %d min",
+	LAUNCH_STATS_TIME_MINUTES_SINCE = "Played here since the update: %d min",
+	LAUNCH_STATS_CAUGHT_ALL = "Aliens caught in all worlds: %d",
+	LAUNCH_STATS_PERFECT_ALL = "Perfect catches in all worlds: %d",
+	LAUNCH_STATS_TIME_HOURS_ALL = "Time played in all worlds: %d h %d min",
+	LAUNCH_STATS_TIME_MINUTES_ALL = "Time played in all worlds: %d min",
 	LAUNCH_SKIP_HINT = "Tap to skip",
 	LAUNCH_NO_PLACE = "%s opens when it is published. The ship is ready.",
 	TOAST_LAUNCH_NOT_READY = "Finish every module first",
@@ -422,6 +438,7 @@ return {
 	MODULE_PlasmaThrusters = "Plasma Thrusters",
 	MODULE_HoloPod = "Holo Pod",
 	MODULE_LinkArray = "Link Array",
+	MODULE_CityGrid = "Light Up Neon Nexus",
 	MODULE_NexusEngine = "Nexus Engine",
 	MODULE_HullFrame = "Hull Frame",
 	MODULE_Thrusters = "Thrusters",

@@ -183,6 +183,10 @@ local function handleRefusal(name: string, moduleId: string?, reason: any)
 		Toast.Show(Strings.TOAST_IN_FLIGHT, Theme.Colors.Select) -- a launch or flight is in progress (Exploit-Review D4)
 		return
 	end
+	if name == "ModuleCancel" then
+		Toast.Show(if reason == "AlreadyStarted" then Strings.TOAST_CANCEL_STARTED else Strings.TOAST_CANCEL_REFUSED, Theme.Colors.Select)
+		return
+	end
 	if reason == "NoMaterial" and moduleId and State.Has() then
 		local def = Economy.moduleDef(State.Get().world.current, moduleId)
 		if def then
@@ -211,6 +215,9 @@ local function ask(name: string, moduleId: string?)
 		pending = false
 		if ok ~= true then
 			handleRefusal(name, moduleId, reason)
+		elseif name == "ModuleCancel" then
+			Builder.playSound(Sounds.Click)
+			Toast.Show(Strings.TOAST_CANCEL_DONE, Theme.Colors.Confirm)
 		elseif name == "ModuleInsertKey" then
 			Builder.playSound(Sounds.PartSnap) -- the key part went in; the server's push redraws the row
 		end
@@ -223,6 +230,16 @@ local function moduleIdAt(index: number): string?
 	end
 	local def = Economy.moduleDefs(State.Get().world.current)[index]
 	return if def then def.id else nil
+end
+
+-- Cancelling a queued order: the id of the module whose Cancel button was tapped once (a second tap inside
+-- CANCEL_ARM_SECONDS confirms). Local only; the server decides.
+local armedCancel: string? = nil
+local refreshRows: () -> () = function() end -- set to refresh below (buildRow comes first)
+local CANCEL_ARM_SECONDS = 4
+
+local function queuedAt(index: number): boolean
+	return State.Has() and ModuleQueue.IsQueued(State.Get(), State.Get().world.current, index)
 end
 
 -- Rows ---------------------------------------------------------------------
@@ -353,9 +370,31 @@ local function buildRow(parent: GuiObject, index: number): Row
 		zIndex = Builder.blockTop(card),
 	}, function()
 		local moduleId = moduleIdAt(index)
-		if moduleId then
-			ask("ModuleInsertKey", moduleId)
+		if not moduleId then
+			return
 		end
+		if queuedAt(index) then
+			-- A queued card's button is Cancel: the first tap arms it ("Tap again": a mis-tap costs nothing and it disarms
+			-- by itself), the second inside the window asks the server, which refunds what the order recorded as paid.
+			if armedCancel == moduleId then
+				armedCancel = nil
+				ask("ModuleCancel", moduleId)
+			else
+				armedCancel = moduleId
+				local armedFor = moduleId
+				task.delay(CANCEL_ARM_SECONDS, function()
+					if armedCancel == armedFor then
+						armedCancel = nil
+						if open then
+							refreshRows()
+						end
+					end
+				end)
+				refreshRows()
+			end
+			return
+		end
+		ask("ModuleInsertKey", moduleId)
 	end)
 	local addFace = add:FindFirstChild("Face") :: TextButton
 
@@ -675,6 +714,12 @@ local function refresh()
 			row.keyLabel.Text = Strings.SHIP_KEY_COUNT:format(keyPaid, def.keyCount, material)
 			row.addFace.Text = if plan.short then Strings.SHIP_ADD_SHORT else Strings.SHIP_ADD:format(material)
 			recolorButton(row.add, roleColor(addRole))
+			if ahead and ModuleQueue.IsQueued(profile, worldId, index) then
+				row.add.Visible = true
+				local armed = armedCancel == def.id
+				row.addFace.Text = if armed then (if plan.short then Strings.SHIP_CANCEL_SURE_SHORT else Strings.SHIP_CANCEL_SURE) else (if plan.short then Strings.SHIP_CANCEL_SHORT else Strings.SHIP_CANCEL)
+				recolorButton(row.add, Theme.Colors.Close)
+			end
 
 			local progress = if state then Economy.progressAt(def, state, speed, now) else 0
 			setFill(row, progress)
@@ -715,6 +760,8 @@ local function refresh()
 		completeLabel.Visible = atHome or (activeIndex == nil and #defs > 0)
 	end
 end
+
+refreshRows = refresh
 
 -- Build ----------------------------------------------------------------------
 

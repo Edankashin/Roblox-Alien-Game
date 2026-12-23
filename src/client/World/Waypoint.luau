@@ -24,6 +24,7 @@ local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
 local HudStages = require(Shared:WaitForChild("HudStages"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
+local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 
 local Waypoint = {}
 
@@ -192,11 +193,11 @@ local function follow(getPosition: () -> Vector3?)
 	local target = getPosition()
 	followed = target
 	if not target then
-		gui.Enabled = false
+		LabelGate.Set(gui, false)
 		return
 	end
 	marker.CFrame = CFrame.new(target)
-	gui.Enabled = true
+	LabelGate.Set(gui, true)
 	local distance = distanceText
 	if distance then
 		local at = rootPosition()
@@ -329,7 +330,7 @@ function Waypoint.Clear()
 	shownLabel = nil
 	local gui = billboard
 	if gui then
-		gui.Enabled = false
+		LabelGate.Set(gui, false)
 	end
 	local screen = edgeGui
 	if screen then
