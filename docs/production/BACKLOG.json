@@ -3348,6 +3348,210 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "owner decision"
+  },
+  {
+   "id": "T-R14-BEFORE",
+   "title": "Before captures on fixed cameras in Verdant, Frostbyte and Neon Nexus; Codex World 3 failure reproduced before any fix",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-FIELDHUD",
+   "title": "Field HUD layout and FieldPolicy adapted to the game UI (Scale, theme, Fredoka) behind Flags, default off; old HUD kept on failure and teardown",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-NOTICES-LABELS",
+   "title": "One notice inbox held during catch, reveal, panel, launch, travel; world labels kept clear of HUD rectangles (closes T-R13-GAP-08, 09 when on)",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-CODEX",
+   "title": "World 3 Codex failure: trace input capture, menu wiring, world filter, species lookup, nil thumbnails; fix; Otis in World 3, Frostfang in World 2, empty and locked pages",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-SHIPROWS",
+   "title": "Ship rows from server-backed module state; paid material actions hidden; cancel confirmation with amounts; no duplicate submit; Scrap-only cancel; weighted progress 60/75/100",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-SHIPART",
+   "title": "Part-built ship prototypes, Icebreaker first, then Halo Skiff and Sprout Hopper silhouette; per-ship decal anchors; no uploads",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-CATCHBAR",
+   "title": "Catch bar: hatching, outline, high-contrast marker, one instruction, readable miss cue, reduced motion; zone and input mapping unchanged",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-ANIM-GLOW",
+   "title": "Articulated candidates: independent motion by transforms, collisions, canopy both sides, client-only lamp and screen glow from existing parts, 1/20/80 instance cost",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-NEON",
+   "title": "Neon Nexus blackout: bright walking route, matched city frames for all six upgrades",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-ECONOMY",
+   "title": "Simulate 4 s plus 1.2x for 60 s against 8 s plus 1.25x for 90 s and no bonus at four hours and 50%; session gaps and offline share; no live value changed",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-PLAYTHROUGH",
+   "title": "Own Studio playthrough from a fresh save; six player perspectives; 568x320, 667x375, tablet, desktop, gamepad; interruptions; fixes and retests",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
+  },
+  {
+   "id": "T-R14-REPORT",
+   "title": "Round 14 report, before and after comparisons, clips, full CI, review ZIP under 25 MB, rollback instructions",
+   "source": "owner round 14 directive 2026-12-23",
+   "requirement_ids": [
+    "R-ASK-023"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "seen in Studio and recorded in the round 14 report",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": ""
   }
  ]
 }
