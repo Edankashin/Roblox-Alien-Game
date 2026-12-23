@@ -457,7 +457,12 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 	if not slab or not slab.Parent then
 		return
 	end
+	-- StopLaunch clears a leftover trail and burst, and also forgets the camera wait: keep that across the call. LaunchSequence
+	-- has already said ExpectCamera for THIS launch (R11: without this the fanfare fired at lift-off, behind the player's
+	-- avatar, in every real launch; the R10 check on test rigs never went through LaunchSequence and missed it).
+	local waiting = not cameraReady
 	WardrobeFx.StopLaunch(slab)
+	cameraReady = not waiting
 	launching = true
 	stopPose() -- the hull rests at its base CFrames before the lift records them
 	local trailItem = itemFor("Trail")
@@ -496,22 +501,19 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 		else
 			trail.Color = ColorSequence.new(first, second)
 		end
-		trail.Transparency = NumberSequence.new(0, 1)
+		-- R11 (real launches in Studio): the ribbon faces the camera, so it never shows its edge and one ribbon is enough (R10's
+		-- second, crossed ribbon doubled the glow); it is drawn unlit at its own colours, day or night (LightInfluence 0), stays
+		-- solid for the first TrailSolidShare of its length, then fades, and narrows to TrailTailWidth of its width at the tail.
+		trail.FaceCamera = true
+		trail.LightInfluence = 0
+		trail.Brightness = Data.TrailBrightness
+		trail.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, Data.TrailHeadTransparency),
+			NumberSequenceKeypoint.new(Data.TrailSolidShare, Data.TrailHeadTransparency),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		trail.WidthScale = NumberSequence.new(1, Data.TrailTailWidth)
 		trail.Parent = holder
-		-- A trail is a flat ribbon: seen along its edge it vanishes, and the launch camera stands on whichever side the
-		-- player faced. A second ribbon at right angles (across the slab's depth) keeps it visible from every side (R10 Studio check).
-		local b0 = a0:Clone()
-		b0.Name = "TrailB0"
-		b0.Position = Vector3.new(0, -half, -Data.TrailWidth * widthScale / 2)
-		b0.Parent = slab
-		local b1 = a1:Clone()
-		b1.Name = "TrailB1"
-		b1.Position = Vector3.new(0, -half, Data.TrailWidth * widthScale / 2)
-		b1.Parent = slab
-		local cross = trail:Clone()
-		cross.Attachment0 = b0
-		cross.Attachment1 = b1
-		cross.Parent = holder
 		if style and style.rate > 0 then
 			-- the sparks the style sheds behind the ship (rising embers, falling frost, bubbles, glitter)
 			local sparks = Instance.new("ParticleEmitter")
@@ -539,13 +541,28 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 		emitter.Rate = 0
 		local life = if style then style.life else Data.BurstLifetime
 		emitter.Lifetime = NumberRange.new(life * Data.BurstShortShare, life)
-		emitter.Speed = if style then NumberRange.new(style.speedMin, style.speedMax) else NumberRange.new(Data.BurstSpeedMin, Data.BurstSpeedMax)
+		-- R11 (real launches in Studio): from the launch camera a single burst of small fast particles spread over 70 studs and
+		-- could not be seen. The cloud now stays near the ship (BurstSpeedScale), each particle swells to its full size and
+		-- holds it before shrinking (BurstGrowShare, BurstHoldShare), it is drawn unlit at its own colours, and the burst
+		-- repeats BurstWaves times, BurstWaveGapSeconds apart, following the rising ship.
+		local speedMin = (if style then style.speedMin else Data.BurstSpeedMin) * Data.BurstSpeedScale
+		local speedMax = (if style then style.speedMax else Data.BurstSpeedMax) * Data.BurstSpeedScale
+		emitter.Speed = NumberRange.new(speedMin, speedMax)
 		local spread = if style then style.spread else Data.BurstSpread
 		emitter.SpreadAngle = Vector2.new(spread, spread)
-		emitter.Size = NumberSequence.new((if style then style.size else Data.BurstSize) * Data.BurstSizeScale, 0)
+		local full = (if style then style.size else Data.BurstSize) * Data.BurstSizeScale
+		emitter.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, full * Data.BurstBirthShare),
+			NumberSequenceKeypoint.new(Data.BurstGrowShare, full),
+			NumberSequenceKeypoint.new(Data.BurstHoldShare, full),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		emitter.LightInfluence = 0
+		emitter.Brightness = Data.BurstBrightness
+		emitter.ZOffset = Data.BurstZOffset
 		emitter.Acceleration = Vector3.new(0, if style then style.accelY else 0, 0)
 		emitter.RotSpeed = NumberRange.new(0, if style then style.spin else 0)
-		emitter.LightEmission = 0.6
+		emitter.LightEmission = Data.BurstLightEmission
 		emitter.Color = ColorSequence.new(first, second)
 		local at = Instance.new("Attachment")
 		at.Name = "BurstAt"
@@ -558,8 +575,12 @@ function WardrobeFx.StartLaunch(slab: BasePart?)
 				return -- already fired, or a newer launch replaced it
 			end
 			pendingBurst = nil
-			if emitter.Parent and at.Parent then -- StopLaunch may have cleared it (a short or cancelled lift)
-				emitter:Emit(count)
+			for wave = 1, Data.BurstWaves do
+				task.delay((wave - 1) * Data.BurstWaveGapSeconds, function()
+					if emitter.Parent and at.Parent then -- StopLaunch may have cleared it (a short or cancelled lift)
+						emitter:Emit(count)
+					end
+				end)
 			end
 		end
 		pendingBurst = burst

@@ -53,6 +53,23 @@ function ShipMath.Plan(panelW: number, panelH: number, listTop: number, rowExpan
 	}
 end
 
+-- The plan with `open` of the `rows` rows drawn expanded (the active module and any that can be ordered ahead, Shared/ModuleQueue)
+-- instead of one. Two open rows need more than the canvas the plan was sized for, so the canvas grows to hold them and every row
+-- share shrinks by as much: each row keeps its pixel size and the list scrolls. With one open row, or when they fit, the plan is
+-- returned as it is.
+function ShipMath.WithOpenRows(plan: Plan, rows: number, open: number): Plan
+	local need = open * plan.expanded + math.max(0, rows - open) * plan.compactRow + math.max(0, rows - 1) * plan.gap
+	if open <= 1 or need <= 1 then
+		return plan
+	end
+	local out = table.clone(plan)
+	out.canvas = plan.canvas * need
+	out.expanded = plan.expanded / need
+	out.compactRow = plan.compactRow / need
+	out.gap = plan.gap / need
+	return out
+end
+
 -- Where row `index` (1 = first) starts, as a share of the canvas, with every row above it compact.
 function ShipMath.RowTop(plan: Plan, index: number): number
 	return (index - 1) * (plan.compactRow + plan.gap)

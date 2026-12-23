@@ -13,6 +13,9 @@
 -- and the first locked row alone says "Finish the module above first"; the intro line shows only until the first module's Scrap is
 -- paid; the active card has one green button, the next step (Pay, then Add while parts are missing), the other blue or grey
 -- (Shared/PanelQuiet decides each).
+-- The free queue (Round 11, Shared/ModuleQueue, Config.ModuleQueueSlots): while the active module assembles, the next one is open
+-- too, drawn as a second card in blue with the same Pay and Add, so the player sees what it needs and can order it ahead; its
+-- status says it starts after the one above. The list grows a little and scrolls (Shared/ShipMath.WithOpenRows).
 
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -22,6 +25,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local Net = require(Shared:WaitForChild("Net"))
 local Economy = require(Shared:WaitForChild("Economy"))
+local ModuleQueue = require(Shared:WaitForChild("ModuleQueue"))
 local Place = require(Shared:WaitForChild("Place"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Modules = require(Shared:WaitForChild("data"):WaitForChild("Modules"))
@@ -550,11 +554,12 @@ end
 
 -- The panel's px size from the viewport (the ScreenGui measures zero while disabled, and the open tween scales the panel, so neither
 -- is read), and the plan for it: where the list, the strip and the footer sit, and how tall the list's canvas is.
-local function layoutPlan(helpShown: boolean)
+local function layoutPlan(helpShown: boolean, rowCount: number, openRows: number)
 	local view = Workspace.CurrentCamera
 	local screen = if view then view.ViewportSize else Vector2.new(1920, 1080)
 	local panelW, panelH = ShipMath.PanelPx(PANEL_W, PANEL_H, PANEL_ASPECT, screen.X, screen.Y)
 	plan = ShipMath.Plan(panelW, panelH, if helpShown then LIST_Y_HELP else LIST_Y_BARE, ROW_EXPANDED, ROW_COMPACT, ROW_GAP)
+	plan = ShipMath.WithOpenRows(plan, rowCount, openRows) -- a module that can be ordered ahead is a second open card
 	local frame, layout = list, listLayout
 	if frame and layout then
 		frame.Position = UDim2.fromScale(Theme.Margin, plan.listY)
@@ -618,7 +623,9 @@ local function refresh()
 	local firstState = if firstDef then Economy.moduleState(profile, worldId, firstDef.id) else nil
 	local firstScrapPaid = firstDef ~= nil and firstState ~= nil and firstState.scrapPaid >= firstDef.scrap
 	local helpShown = activeDef ~= nil and PanelQuiet.ShipIntroShown(activeIndex, firstScrapPaid, Economy.isComplete(firstState))
-	layoutPlan(helpShown)
+	-- The last row that takes Scrap and parts: the active one, or the one after it while the active one assembles (Shared/ModuleQueue).
+	local lastOpen = ModuleQueue.LastOpenIndex(profile, worldId)
+	layoutPlan(helpShown, #defs, if activeIndex and lastOpen then lastOpen - activeIndex + 1 else 1)
 	ensureRows(#defs)
 	refreshHeader(profile, defs)
 
@@ -633,11 +640,12 @@ local function refresh()
 		local state = Economy.moduleState(profile, worldId, def.id)
 		local speed = speeds[def.job] or Config.AssemblyPlayerSpeed
 
-		if activeIndex ~= nil and index > activeIndex then
+		local ahead = activeIndex ~= nil and lastOpen ~= nil and index > activeIndex and index <= lastOpen -- can be ordered ahead
+		if activeIndex ~= nil and index > activeIndex and not ahead then
 			-- Locked: dimmed, waiting on the module above. Number, name, padlock; only the first locked row says why.
 			layoutRow(row, false, false, true)
 			setCardStyle(row, Builder.lighter(Theme.Rarity.Common, 0.6), Theme.Rarity.Common)
-			row.status.Text = if PanelQuiet.ShipLockedHint(index, activeIndex) then (if plan.short then Strings.SHIP_LOCKED_SHORT else Strings.SHIP_LOCKED) else ""
+			row.status.Text = if PanelQuiet.ShipLockedHint(index, lastOpen) then (if plan.short then Strings.SHIP_LOCKED_SHORT else Strings.SHIP_LOCKED) else ""
 			row.status.TextColor3 = Theme.Colors.White
 		elseif Economy.isComplete(state) then
 			layoutRow(row, false, true)
@@ -646,9 +654,10 @@ local function refresh()
 			row.status.Text = Strings.SHIP_DONE
 			row.status.TextColor3 = Theme.Colors.Confirm
 		else
-			-- Active: both gates, the live bar, the time left and the crew speed.
+			-- Active: both gates, the live bar, the time left and the crew speed. A module that can be ordered ahead is the same
+			-- card in blue: its gates take Scrap and parts now, its bar stays empty until the one above is done.
 			layoutRow(row, true, true)
-			setCardStyle(row, Theme.Colors.White, Theme.Colors.Featured)
+			setCardStyle(row, Theme.Colors.White, if ahead then Theme.Colors.Select else Theme.Colors.Featured)
 			local scrapPaid = if state then state.scrapPaid else 0
 			local keyPaid = if state then state.keyPaid else 0
 			local scrapDone = scrapPaid >= def.scrap
@@ -670,7 +679,13 @@ local function refresh()
 			local progress = if state then Economy.progressAt(def, state, speed, now) else 0
 			setFill(row, progress)
 			row.status.TextColor3 = Theme.Colors.White
-			if not state or not Economy.gatesPaid(def, state) then
+			if ahead then
+				if ModuleQueue.IsQueued(profile, worldId, index) then
+					row.status.Text = if plan.short then Strings.SHIP_QUEUED_SHORT else Strings.SHIP_QUEUED
+				else
+					row.status.Text = if plan.short then Strings.SHIP_QUEUE_OPEN_SHORT else Strings.SHIP_QUEUE_OPEN
+				end
+			elseif not state or not Economy.gatesPaid(def, state) then
 				row.status.Text = if plan.short then Strings.SHIP_WAITING_SHORT else Strings.SHIP_WAITING
 			elseif progress >= 1 then
 				row.status.Text = Strings.SHIP_DONE

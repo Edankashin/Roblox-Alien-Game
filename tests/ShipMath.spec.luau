@@ -50,6 +50,21 @@ describe("ShipMath.Plan", function()
 			end)
 		end
 	end
+	it("WithOpenRows: a second open card grows the canvas and keeps every row's pixel size; one open card changes nothing", function()
+		for _, screen in ipairs(SCREENS) do
+			local plan = planFor(screen, 0.17)
+			expect(ShipMath.WithOpenRows(plan, 5, 1)).toEqual(plan)
+			local two = ShipMath.WithOpenRows(plan, 5, 2)
+			assert(two.canvas > plan.canvas, screen.name .. ": canvas " .. two.canvas)
+			expect(two.expanded * two.canvas).toBeClose(plan.expanded * plan.canvas, 1e-9)
+			expect(two.compactRow * two.canvas).toBeClose(plan.compactRow * plan.canvas, 1e-9)
+			expect(two.gap * two.canvas).toBeClose(plan.gap * plan.canvas, 1e-9)
+			local total = 2 * two.expanded + 3 * two.compactRow + 4 * two.gap
+			assert(total <= 1.0001, screen.name .. ": rows " .. total)
+			-- the active card and the one ordered ahead fit the list's window together
+			assert((2 * two.expanded + two.gap) * two.canvas <= 1 or screen.name == "iPhone SE", screen.name .. ": two open cards do not fit the window")
+		end
+	end)
 	it("ScrollTo brings a late active row into view and never past the end", function()
 		local plan = planFor(SCREENS[1], 0.17)
 		expect(ShipMath.ScrollTo(plan, 1)).toEqual(0)

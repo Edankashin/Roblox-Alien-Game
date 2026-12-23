@@ -30,12 +30,25 @@ local Wardrobe = {
 	-- Hull paint tints the hull's own colours toward the paint by this much (0 keeps the model, 1 flat colour).
 	PaintStrength = 0.55,
 	TrailLifetime = 1.6, -- seconds a trail segment lasts behind the lifting ship
-	TrailWidth = 3, -- studs
+	TrailWidth = 6, -- studs (R11: was 3; under a 12-stud hull seen from the launch camera a 3 to 5 stud ribbon read as a thin pale column)
+	TrailBrightness = 1, -- the ribbon is unlit (LightInfluence 0) at this brightness, so its colours hold by day and by night
+	TrailHeadTransparency = 0.05, -- at the ship
+	TrailSolidShare = 0.5, -- the ribbon keeps that transparency for this share of its length, then fades to nothing
+	TrailTailWidth = 0.4, -- its width at the tail, as a share of its width at the ship
 	-- R10 Studio check (bright World 1 day and night, graphics high): at full glow every trail washed to white over a bright sky
 	-- (two crossed ribbons add up), and the fanfare and spark particles, sized for close-up, were dots from the launch camera
 	-- (Config.LaunchCameraDistance 60 studs away). These scale the styles below for the launch shot.
-	TrailLightScale = 0.35, -- times each style's lightEmission, on both ribbons
-	BurstSizeScale = 2.5, -- times each fanfare style's size
+	TrailLightScale = 0.05, -- times each style's lightEmission (R11: one camera-facing ribbon; was 0.35 on two crossed ones; at 0.2 purple still washed to white at night)
+	BurstSizeScale = 3, -- times each fanfare style's size (R11: was 2.5 shrinking from birth; 4 made Star Burst one white blob at night. 3 is NOT yet re-captured in Studio)
+	BurstSpeedScale = 0.55, -- times each fanfare style's speeds: the cloud stays within about 25 studs of the ship
+	BurstBirthShare = 0.4, -- a particle is born at this share of its full size,
+	BurstGrowShare = 0.15, -- reaches full size this far into its life,
+	BurstHoldShare = 0.65, -- holds it until here, then shrinks to nothing
+	BurstBrightness = 1.3, -- unlit (LightInfluence 0) at this brightness
+	BurstLightEmission = 0.15,
+	BurstZOffset = 2, -- studs toward the camera, so the hull does not hide the cloud's middle
+	BurstWaves = 3, -- the burst repeats this many times in all,
+	BurstWaveGapSeconds = 0.5, -- this far apart, from the rising ship
 	TrailSparkSizeScale = 2, -- times each trail style's spark size
 	BurstCount = 60, -- particles in a fanfare burst
 	BurstFallbackSeconds = 2.0, -- the fanfare fires when the launch camera settles (CameraDirector.FollowShip onSettled); if that never comes, after this long (above Config.LaunchCameraGlideSeconds 1.5). R10: fired at lift-off it went off behind the player's avatar

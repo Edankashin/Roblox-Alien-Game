@@ -67,7 +67,7 @@ Researched 2026-10-05. Every claim carries a source tag `[S#]` resolved in the S
 | Friend invites | PS99 clans; Grow a Garden gifting [S33] | Official referral system: `ReferredByPlayerId` in `Player:GetJoinData()`, inviter and invitee rewards, one banner at a time [S10] | **Add** on top of the Friend Boost already designed; co-play days are scored [S1] |
 | Daily and weekly quests | Fisch: daily challenges refresh 00:00 UTC, 2 rerolls [S33] | None | **Designed, not built** (P1). Add one reroll per day |
 | Limited events | Grow a Garden: Saturday patches, 3-week cycles, restock timers [S33]; PS99 and Fisch run timed event boards | Roblox Experience Events: up to 10 live or upcoming, notify opted-in players when one starts [S9]; a listed discovery surface [S1] | **Exists** (Meteor Shower, weekly, monthly). **Add**: list every weekly and monthly event in Creator Hub, zero code |
-| Offline earnings | Idle loops such as Grow a Garden crops growing offline (3rd) | None | **Exists** (50% for up to 60 min, assembly at full speed) |
+| Offline earnings | Idle loops such as Grow a Garden crops growing offline (3rd) | None | **Exists** (50% for up to 4 h in the Round 11 development test, was 60 min; assembly at full speed) |
 | Leaderboards | Event-scoped boards (section 4) | Display names only | **Add** (milestone 20) |
 | Codes | Every big simulator posts codes | Promo codes are fine if not traded for a like (forum, summary) [S28] | **Add, small**: one table, Scrap, lures and cosmetics; hand to the creators from `PRE_PRODUCTION.md` section 7 |
 | Season pass | BGSI Bubble Pass runs 3 to 4 weeks [S33] | Paid items follow the paid-random rules | **Skip** at launch; the free event quest track covers it |

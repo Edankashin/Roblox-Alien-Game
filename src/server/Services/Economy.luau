@@ -53,6 +53,7 @@ local FusionData = require(Shared.data.Fusion)
 local StorageData = require(Shared.data.Storage)
 local AnalyticsData = require(Shared.data.Analytics)
 local Economy = require(Shared.Economy)
+local ModuleQueue = require(Shared.ModuleQueue)
 local Growth = require(Shared.Growth)
 local StorageMath = require(Shared.StorageMath)
 local Net = require(Shared.Net)
@@ -127,15 +128,17 @@ local function completedModuleCount(profile: Types.Profile): number
 end
 
 -- Analytics only: a finished module, and for the first one this profile ever finished, the seconds since
--- firstSeen. Modules finish one at a time (snapshotModules completes the active one only).
-local function reportModuleComplete(player: Player, worldId: number, moduleId: string)
+-- firstSeen. Modules usually finish one at a time; with an order waiting (Shared/ModuleQueue) one settlement can finish
+-- several, all already written on the profile: `laterInBatch` is how many of them come after this one, so the first
+-- module is still counted once and the first ship is reported by the batch's last module only.
+local function reportModuleComplete(player: Player, worldId: number, moduleId: string, laterInBatch: number)
 	Analytics.Event(player, AnalyticsData.Events.ModuleComplete, 1, { moduleId = moduleId, worldId = tostring(worldId) })
 	local profile = PlayerData.Get(player)
-	if profile and completedModuleCount(profile) == 1 then
+	if profile and completedModuleCount(profile) - laterInBatch == 1 then
 		Analytics.Event(player, AnalyticsData.Events.FirstModuleSeconds, os.time() - profile.firstSeen)
 	end
 	-- The first ship (Shared Economy.isFirstShip, under tests/Economy.spec.luau): the first world's last module.
-	if profile and Economy.isFirstShip(profile, worldId) then
+	if profile and laterInBatch == 0 and Economy.isFirstShip(profile, worldId) then
 		Analytics.Event(player, AnalyticsData.Events.FirstShipSeconds, os.time() - profile.firstSeen)
 	end
 end
@@ -179,15 +182,33 @@ local function pushStorageAfterModules(player: Player, completed: { string })
 	pushStorage(player, profile, if nowCap > wasCap then nowCap - wasCap else nil)
 end
 
+-- The Tutorial hears a module whose clock started because the one before it finished (an order waiting in the queue,
+-- Shared/ModuleQueue), as it hears one started by a payment: for each finished module, the next one if it is running.
+local function reportQueueStarts(player: Player, worldId: number, completed: { string })
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return
+	end
+	local defs = Economy.moduleDefs(worldId)
+	for index, def in ipairs(defs) do
+		local nextDef = defs[index + 1]
+		local nextState = if nextDef then Economy.moduleState(profile, worldId, nextDef.id) else nil
+		if nextDef and nextState and nextState.started and table.find(completed, def.id) then
+			Tutorial.OnModuleStarted(player, nextDef.id)
+		end
+	end
+end
+
 -- Tells the client about each module that just finished, and the Tutorial (a moduleComplete step). A finished module
 -- can also raise the alien storage cap.
 local function announceCompleted(player: Player, worldId: number, completed: { string })
-	for _, moduleId in ipairs(completed) do
+	for index, moduleId in ipairs(completed) do
 		Net.event("ModuleCompleted"):FireClient(player, worldId, moduleId)
 		Tutorial.OnModuleComplete(player, moduleId)
 		Mounts.OnModuleComplete(player, moduleId) -- a module can grant a mount (data/Mounts Slot grantOnModule)
-		reportModuleComplete(player, worldId, moduleId)
+		reportModuleComplete(player, worldId, moduleId, #completed - index)
 	end
+	reportQueueStarts(player, worldId, completed)
 	pushStorageAfterModules(player, completed)
 	ShipCelebration.OnModulesCompleted(player, worldId, completed) -- after the commit; a no-op unless the ship is now complete and the flag is on
 end
@@ -235,17 +256,6 @@ local function ensureWorldModules(profile: Types.Profile)
 	end
 end
 
--- The module being built right now (modules complete in order), or nil once the ship is done.
-local function activeModule(profile: Types.Profile): (Modules.ModuleDef?, Types.ModuleProgress?)
-	local worldId = profile.world.current
-	local index = Economy.activeModuleIndex(profile, worldId)
-	if not index then
-		return nil, nil
-	end
-	local def = Economy.moduleDefs(worldId)[index]
-	return def, ensureModuleState(profile, worldId, def.id)
-end
-
 -- Once both gates are paid the clock starts; both sides extrapolate progress from updatedAt.
 local function maybeStart(def: Modules.ModuleDef, state: Types.ModuleProgress)
 	if state.started or not Economy.gatesPaid(def, state) then
@@ -256,32 +266,39 @@ local function maybeStart(def: Modules.ModuleDef, state: Types.ModuleProgress)
 	state.updatedAt = os.time()
 end
 
--- Writes the active module's extrapolated progress into the profile so later extrapolation (here and
--- on the client) starts from now. Returns the ids of modules that finished in this call.
-local function snapshotModules(profile: Types.Profile): { string }
-	local completed: { string } = {}
-	local def, state = activeModule(profile)
-	if not def or not state or not state.started then
-		return completed
+-- The module `moduleId` when it takes Scrap and key parts now, and whether it is the active one: the active module, or
+-- one ordered ahead while the modules before it are paid in full (Shared/ModuleQueue, Config.ModuleQueueSlots). Only
+-- the active module's clock may start with a payment; an order starts when the module before it finishes.
+local function payableModule(profile: Types.Profile, moduleId: string): (Modules.ModuleDef?, Types.ModuleProgress?, boolean)
+	local worldId = profile.world.current
+	local index, isActive = ModuleQueue.PayableIndex(profile, worldId, moduleId)
+	if not index then
+		return nil, nil, false
 	end
-	local now = os.time()
-	local progress = Economy.progressAt(def, state, Economy.assemblySpeed(profile, def.job), now)
-	state.updatedAt = now
-	if progress >= 1 then
-		state.progress = 1
-		state.completedAt = now
-		table.insert(completed, def.id)
+	local def = Economy.moduleDefs(worldId)[index]
+	return def, ensureModuleState(profile, worldId, def.id), isActive
+end
+
+-- Writes the active module's extrapolated progress into the profile so later extrapolation (here and
+-- on the client) starts from now. Returns the ids of modules that finished in this call: the active one, and after it
+-- each module that was ordered ahead and has also run its time (Shared/ModuleQueue.Settle: an order starts at the
+-- finish time of the module before it, so a long absence can finish more than one).
+local function snapshotModules(profile: Types.Profile): { string }
+	local worldId = profile.world.current
+	local completed = ModuleQueue.Settle(profile, worldId, os.time(), function(job: string): number
+		return Economy.assemblySpeed(profile, job)
+	end)
+	for _, moduleId in ipairs(completed) do
 		-- Free slot growth: a finished module can raise every station's slot count (never above the cap).
 		-- Bought slots (station.bonus, the +1 slot pass) ride on top of the unlock and lift the cap with them.
-		local unlocks = def.unlocksSlots
+		local def = Economy.moduleDef(worldId, moduleId)
+		local unlocks = if def then def.unlocksSlots else nil
 		if unlocks then
 			for _, station in pairs(profile.stations) do
 				local bonus = station.bonus or 0
 				station.slots = math.clamp(math.max(station.slots, unlocks + bonus), 1, Config.StationMaxSlots + bonus)
 			end
 		end
-	else
-		state.progress = progress
 	end
 	return completed
 end
@@ -448,7 +465,7 @@ end
 
 -- ModulePay(moduleId) -> (ok, reason). Reasons: BadArgs, RateLimited, InFlight (a launch or flight is in
 -- progress: the profile already names the next world, so a payment would land on the wrong ship), NoProfile,
--- NotActive (not the player's active module), AlreadyPaid, NotEnoughScrap.
+-- NotActive (not the player's active module, nor one that can be ordered ahead: Shared/ModuleQueue), AlreadyPaid, NotEnoughScrap.
 local function onModulePay(player: Player, moduleId: any): (boolean, string?)
 	if type(moduleId) ~= "string" then
 		return false, "BadArgs"
@@ -462,8 +479,8 @@ local function onModulePay(player: Player, moduleId: any): (boolean, string?)
 	local startedId: string? = nil -- the module whose clock started with this payment (the Tutorial hears it)
 	local paid = 0 -- the Scrap this call took (Analytics)
 	local ok, reason = mutate(player, function(profile)
-		local def, state = activeModule(profile)
-		if not def or not state or def.id ~= moduleId then
+		local def, state, isActive = payableModule(profile, moduleId)
+		if not def or not state then
 			return "NotActive"
 		end
 		local remaining = def.scrap - state.scrapPaid
@@ -477,7 +494,9 @@ local function onModulePay(player: Player, moduleId: any): (boolean, string?)
 		paid = remaining
 		state.scrapPaid = def.scrap
 		local wasStarted = state.started
-		maybeStart(def, state)
+		if isActive then
+			maybeStart(def, state) -- an order waits: its clock starts when the module before it finishes (snapshotModules)
+		end
 		if state.started and not wasStarted then
 			startedId = def.id
 		end
@@ -499,7 +518,7 @@ local function onModulePay(player: Player, moduleId: any): (boolean, string?)
 end
 
 -- ModuleInsertKey(moduleId) -> (ok, reason). Reasons: BadArgs, RateLimited, InFlight (as ModulePay), NoProfile,
--- NotActive (not the player's active module), AlreadyFull, NoMaterial.
+-- NotActive (not the player's active module, nor one that can be ordered ahead), AlreadyFull, NoMaterial.
 local function onModuleInsertKey(player: Player, moduleId: any): (boolean, string?)
 	if type(moduleId) ~= "string" then
 		return false, "BadArgs"
@@ -512,8 +531,8 @@ local function onModuleInsertKey(player: Player, moduleId: any): (boolean, strin
 	end
 	local startedId: string? = nil -- the module whose clock started with these keys (the Tutorial hears it)
 	local ok, reason = mutate(player, function(profile)
-		local def, state = activeModule(profile)
-		if not def or not state or def.id ~= moduleId then
+		local def, state, isActive = payableModule(profile, moduleId)
+		if not def or not state then
 			return "NotActive"
 		end
 		local missing = def.keyCount - state.keyPaid
@@ -528,7 +547,9 @@ local function onModuleInsertKey(player: Player, moduleId: any): (boolean, strin
 		profile.inventory.keyMaterials[def.keyMaterial] = held - move
 		state.keyPaid += move
 		local wasStarted = state.started
-		maybeStart(def, state)
+		if isActive then
+			maybeStart(def, state)
+		end
 		if state.started and not wasStarted then
 			startedId = def.id
 		end
@@ -715,11 +736,12 @@ local function onLoaded(player: Player, _profile: Types.Profile)
 		pushScrap(player, live)
 		Analytics.Economy(player, "Source", live.scrap - scrapBefore, live.scrap, "Gameplay", AnalyticsData.Economy.Sources.Offline)
 	end
-	for _, moduleId in ipairs(completedAway) do
+	for index, moduleId in ipairs(completedAway) do
 		Tutorial.OnModuleComplete(player, moduleId)
 		Mounts.OnModuleComplete(player, moduleId)
-		reportModuleComplete(player, live.world.current, moduleId)
+		reportModuleComplete(player, live.world.current, moduleId, #completedAway - index)
 	end
+	reportQueueStarts(player, live.world.current, completedAway)
 end
 
 -- Granting ---------------------------------------------------------------

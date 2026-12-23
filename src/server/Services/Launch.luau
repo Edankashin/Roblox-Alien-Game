@@ -50,6 +50,9 @@ local Outposts = require(script.Parent.Outposts)
 local Analytics = require(script.Parent.Analytics)
 local AnalyticsData = require(Shared.data.Analytics)
 local Home = require(Shared.data.Home)
+local Species = require(Shared.data.Species)
+local WorldCardMath = require(Shared.WorldCardMath)
+local LaunchStats = require(Shared.LaunchStats)
 local Flight = require(script.Parent.Parent.Flight)
 
 local Launch = {}
@@ -69,6 +72,10 @@ local hooks: VisitingHooks? = nil
 local HOME_WORLD = Home.WorldId -- the home planet's world id, from its layout row
 
 local REMOTE_RATE_PER_SECOND = 2 -- Launch calls per player per second
+
+-- A repeat launch (not the player's first) may be cut short: SkipLaunch runs the pending teleport step now instead of
+-- at the end of Config.LaunchTeleportDelaySeconds. By UserId; the step clears itself when it runs, and the leave hook clears it.
+local skippable: { [number]: () -> () } = {}
 -- The custom event name for a launch (value 1; fields from, to). It belongs in Shared/data/Analytics.Events
 -- beside the other chart names; it lives here until that table carries it.
 
@@ -86,8 +93,15 @@ end
 -- or Config.FlyTeleportDelaySeconds): the player is still here and the place is live, or nothing happens
 -- (the client has already shown the fade and the camp). `options` rides along to TeleportAsync (the reserved
 -- server access code and teleport data of a home or a visit); nil is the public place.
-local function teleportLater(player: Player, nextWorld: Worlds.WorldDef, placeLive: boolean, delay: number, options: TeleportOptions?)
-	task.delay(delay, function()
+-- Returns the step itself: calling it runs the move now, once (the delayed call then does nothing).
+local function teleportLater(player: Player, nextWorld: Worlds.WorldDef, placeLive: boolean, delay: number, options: TeleportOptions?): () -> ()
+	local ran = false
+	local function step()
+		if ran then
+			return
+		end
+		ran = true
+		skippable[player.UserId] = nil
 		if player.Parent ~= Players then
 			Flight.End(player.UserId)
 			return
@@ -116,7 +130,9 @@ local function teleportLater(player: Player, nextWorld: Worlds.WorldDef, placeLi
 		end
 		-- On success the player leaves this server; PlayerRemoving clears the flag. A failure Roblox reports
 		-- after the call returned reaches TeleportInitFailed below.
-	end)
+	end
+	task.delay(delay, step)
+	return step
 end
 
 -- The teleport to the home planet: the player's own reserved server when Visiting has one (hooks.HomeOptions looks
@@ -172,6 +188,10 @@ local function onLaunch(player: Player): (boolean, string?)
 	Flight.Begin(player.UserId)
 	local now = os.time()
 	local homeJustUnlocked = false
+	-- The lift-off's statistics card (Shared/LaunchStats), read before the profile moves on: the totals so far and this
+	-- world's species in the Codex. A player who has launched before may skip the lift.
+	local found, total = WorldCardMath.Counts(here, Species.List, profile.codex, true)
+	local summary = LaunchStats.Summarise(profile.stats, found, total, profile.home.unlocked)
 	local ok = PlayerData.Update(player, function(p: Types.Profile)
 		p.world.current = nextId
 		if not table.find(p.world.unlocked, nextId) then
@@ -202,7 +222,7 @@ local function onLaunch(player: Player): (boolean, string?)
 	end
 	local placeLive = placeIsLive(nextWorld)
 	Analytics.Event(player, AnalyticsData.Events.Launch, 1, { from = tostring(here), to = tostring(nextId) })
-	Net.event("Launched"):FireClient(player, nextId, placeLive)
+	Net.event("Launched"):FireClient(player, nextId, placeLive, summary)
 	-- The client mirrors keep the old world until told: the new current world, its (empty) modules and the
 	-- outpost just opened (the Star Chart shows it without a rejoin when no teleport follows).
 	local moved = PlayerData.Get(player)
@@ -216,8 +236,24 @@ local function onLaunch(player: Player): (boolean, string?)
 	end
 	Tutorial.OnWorldChanged(player) -- off World 1 the tutorial is over: its hint and trainee go
 	print(("[%s] Launch: %s lifts off from world %d to world %d (%s)"):format(Config.WorkingTitle, player.Name, here, nextId, if placeLive then "place " .. tostring(Place.PlaceIdFor(nextWorld.id)) else "no live place"))
-	teleportLater(player, nextWorld, placeLive, Config.LaunchTeleportDelaySeconds, nil)
+	local step = teleportLater(player, nextWorld, placeLive, Config.LaunchTeleportDelaySeconds, nil)
+	if summary.canSkip then
+		skippable[player.UserId] = step
+	end
 	return true, nil
+end
+
+-- SkipLaunch: the player tapped through a repeat launch's lift. The pending teleport step runs now (it saves first and
+-- teleports only to a live place, exactly as it would have at the end of the delay); with no skippable launch in
+-- flight nothing happens. Not before Config.LaunchSkipMinSeconds is the client's rule; the server only moves the step up.
+local function onSkipLaunch(player: Player)
+	if not Net.allow(player, "SkipLaunch", REMOTE_RATE_PER_SECOND) then
+		return
+	end
+	local step = skippable[player.UserId]
+	if step and Flight.IsInFlight(player.UserId) then
+		step()
+	end
 end
 
 -- A guest flying to the world the ship is on: the profile does not move, so nothing is banked, stamped, counted or
@@ -362,11 +398,13 @@ function Launch.Init()
 	Net.event("WorldChanged")
 	Net.event("ModulesChanged")
 	Net.func("Launch").OnServerInvoke = onLaunch
+	Net.event("SkipLaunch").OnServerEvent:Connect(onSkipLaunch)
 	Net.func("FlyTo").OnServerInvoke = onFlyTo
 end
 
 function Launch.Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
+		skippable[player.UserId] = nil
 		Flight.Clear(player.UserId)
 	end)
 	-- A teleport Roblox refuses after TeleportAsync returned: the player stays; say why and let them try again.

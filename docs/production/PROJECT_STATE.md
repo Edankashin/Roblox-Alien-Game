@@ -1,5 +1,14 @@
 # Project state
 
+## Round 11, 2026-12-22 (R-ASK-020)
+
+- Report: docs/production/reviews/2026-12-22_round11_report.md; economy: 2026-12-22_economy_round11.md; ZIP ~/Downloads/Catch-an-Alien-Round-11-Review.zip.
+- Models BLOCKED: Catch-an-Alien-Round-11.zip is not in ~/Downloads. Otis R10 is the leading candidate, Frostfang (e) the baseline.
+- Applied for dev testing: offline cap 4 h at 50% (revert Config.OfflineCapSeconds to 3600). World 3 costs NOT changed (2.0x recommended with a mid-world goal).
+- Built locally: free one-slot construction queue (Ship panel not yet seen in Studio); launch statistics card; repeat-launch skip.
+- Launch effects: three real-launch faults fixed (fanfare fired off camera, pale trail, small ship). Final size and glow values need one more Studio capture.
+- Still blocked on the owner: QA experience publish; Studio Clients and Servers.
+
 ## Round 10, 2026-12-21 (R-ASK-019)
 
 - Report: docs/production/reviews/2026-12-21_round10_report.md; ZIP ~/Downloads/Catch-an-Alien-Round-10-Review.zip.

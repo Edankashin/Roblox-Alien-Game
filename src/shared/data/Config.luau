@@ -32,6 +32,7 @@ return {
 	-- camp (stations and ship assembly)
 	IncomeTickSeconds = 1, -- the server accrues station Scrap this often
 	AssemblyPlayerSpeed = 1, -- the player's own crew assembles at this work speed even with no aliens at the station
+	ModuleQueueSlots = 1, -- R11: modules past the assembling one that can be paid ahead; each starts when the one before it finishes, also offline (Shared/ModuleQueue). Free for everyone, never sold. 0 = off (the old rule: only the active module takes payment)
 	CampInteractDistance = 14, -- studs from the ship to show the Build button
 	MaterialInteractDistance = 8, -- studs from a material node to show Collect
 	MaterialDistanceSlack = 3, -- extra studs the server allows for movement between the tap and the check
@@ -39,7 +40,7 @@ return {
 
 	-- offline
 	OfflineRate = 0.5,
-	OfflineCapSeconds = 3600, -- cap on accrued income time (about 60 min of income)
+	OfflineCapSeconds = 14400, -- cap on accrued income time (4 h of income at OfflineRate). R11: owner-approved for reversible dev testing, was 3600; revert by restoring 3600
 
 	-- companions and gear
 	CompanionSlots = 3,
@@ -164,7 +165,11 @@ return {
 	LaunchFadeSeconds = 1.2, -- the fade to black at the end of the lift
 	LaunchTeleportDelaySeconds = 5.5, -- the server teleports this long after Launch is accepted (lift + fade)
 	LaunchHoldSeconds = 2, -- without a live place id the fade holds this long, then the camp returns
-	LaunchCameraDistance = 60, -- the launch camera stands this far from the ship, on the side it already stands
+	LaunchStatsHoldSeconds = 4, -- with the statistics card on the black screen it holds this long instead (a tap ends it sooner)
+	LaunchStatsStaggerSeconds = 0.25, -- each line of the card fades in this long after the one above
+	LaunchSkipMinSeconds = 0.8, -- a repeat launch's lift can be skipped by a tap, but not this soon (the confirming tap is still up, and the ship should leave the ground)
+	LaunchSkipHintSeconds = 1.2, -- the "Tap to skip" hint fades in this long into a repeat launch's lift
+	LaunchCameraDistance = 40, -- the launch camera stands this far from the ship, on the side it already stands (R11: was 60; in a real launch the ship filled about a tenth of the frame and the trail and fanfare were specks)
 	LaunchCameraHeight = 16, -- and this high above the landing slab before the ship rises
 	LaunchCameraFollow = 0.4, -- it climbs this fraction of the ship's rise, so the tilt up to the ship stays gentle
 	LaunchCameraFocusStuds = 8, -- it aims this far above the landing slab (the hull's middle), riding up with it

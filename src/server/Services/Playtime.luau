@@ -102,6 +102,7 @@ local function tick()
 			if not resting then
 				PlayerData.Update(player, function(p)
 					p.playtime.seconds += PlaytimeData.TickSeconds
+					p.stats.playSeconds += PlaytimeData.TickSeconds -- the lifetime total (the lift-off's statistics card, Shared/LaunchStats)
 				end)
 			end
 			local progress = profile.playtime

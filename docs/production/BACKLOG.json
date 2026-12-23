@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-22",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -2721,6 +2721,125 @@
    "attempts": 0,
    "artifacts": [],
    "next_action": "Owner has not published the QA experience."
+  },
+  {
+   "id": "T-R11-OTIS",
+   "title": "Otis: Round 10 candidate vs Round 11 improved geometry, blind review",
+   "source": "owner round 11 directive 2026-12-22",
+   "requirement_ids": [
+    "R-ASK-020"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "package CLAUDE_TASK.md; identical plates; blind V5",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Round 11 ZIP not in ~/Downloads at the start or the end of the round (2026-12-22). Otis R10 is the leading candidate; Frostfang (e) the baseline."
+  },
+  {
+   "id": "T-R11-FROSTFANG",
+   "title": "Frostfang: (e) vs Round 11 full-body model, blind review",
+   "source": "owner round 11 directive 2026-12-22",
+   "requirement_ids": [
+    "R-ASK-020"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "package CLAUDE_TASK.md; identical plates; blind V5",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Round 11 ZIP not in ~/Downloads at the start or the end of the round (2026-12-22). Otis R10 is the leading candidate; Frostfang (e) the baseline."
+  },
+  {
+   "id": "T-R11-OFFLINE-CAP",
+   "title": "Offline cap 4 h at 50% applied for reversible dev testing",
+   "source": "owner round 11 directive 2026-12-22",
+   "requirement_ids": [
+    "R-ASK-020"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "Config value + specs; check.sh green; one-line revert noted",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Applied: Config.OfflineCapSeconds = 14400 (revert: 3600). Owner to decide before anything live."
+  },
+  {
+   "id": "T-R11-W3-COSTS",
+   "title": "World 3 costs 1.5x vs 2x compared in simulation",
+   "source": "owner round 11 directive 2026-12-22",
+   "requirement_ids": [
+    "R-ASK-020"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "tables per player type; recommendation; no data change",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "2.0x meets targets (4.0 days, 6.6 h); 1.5x misses (3.1, 5.0). Longest save-up 29 -> 46 min: pair with a mid-world goal. Owner decision. docs/production/reviews/2026-12-22_economy_round11.md"
+  },
+  {
+   "id": "T-R11-QUEUE",
+   "title": "Free construction queue: find and remove needless idle gaps",
+   "source": "owner round 11 directive 2026-12-22",
+   "requirement_ids": [
+    "R-ASK-020"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "PARTIAL",
+   "owner": "worker",
+   "files": [],
+   "acceptance": "diagnosis with data; local fix behind data values; sim before/after",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "One free queued module built (Config.ModuleQueueSlots = 1), specs green. Ship panel second card and an offline chain NOT seen in Studio; no cancel for an order."
+  },
+  {
+   "id": "T-R11-LAUNCH-UI",
+   "title": "Ship completion statistics card and repeat-launch skip",
+   "source": "owner round 11 directive 2026-12-22",
+   "requirement_ids": [
+    "R-ASK-020"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "built locally, strings keyed, Studio screenshots",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Statistics card and repeat-launch skip built and Studio-checked. Totals are lifetime, not per world (needs save fields: owner decision)."
+  },
+  {
+   "id": "T-R11-LAUNCH-FX",
+   "title": "Ship effects verified inside real launches",
+   "source": "owner round 11 directive 2026-12-22",
+   "requirement_ids": [
+    "R-ASK-020"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "PARTIAL",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Studio captures of trail and burst in a real launch",
+   "attempts": 0,
+   "artifacts": [],
+   "next_action": "Real launches found and fixed: fanfare never fired on camera, thin pale trail, small ship (camera 60 -> 40). Final BurstSizeScale 3 / BurstBrightness 1.3 / TrailLightScale 0.05 not re-captured; 2 trails, 2 fanfares and the set trails unseen in a real launch; sound not re-checked."
   }
  ]
 }

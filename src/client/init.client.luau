@@ -98,6 +98,7 @@ local ShortcutRenderer = require(script:WaitForChild("World"):WaitForChild("Shor
 local HoverTrainRenderer = require(script:WaitForChild("World"):WaitForChild("HoverTrainRenderer"))
 local CameraDirector = require(script:WaitForChild("World"):WaitForChild("CameraDirector"))
 local LaunchSequence = require(script:WaitForChild("World"):WaitForChild("LaunchSequence"))
+local LaunchStats = require(Shared:WaitForChild("LaunchStats"))
 local Prefs = require(script:WaitForChild("Prefs"))
 local SettingsScreen = require(script:WaitForChild("UI"):WaitForChild("SettingsScreen"))
 local StarChartScreen = require(script:WaitForChild("UI"):WaitForChild("StarChartScreen"))
@@ -937,7 +938,7 @@ local function connectToasts()
 	-- The server accepted a launch: the lift-off plays with the HUD hidden, like the crash opener. With
 	-- a live place the server teleports the player before the sequence ends; otherwise the camp returns.
 	task.spawn(function()
-		Net.event("Launched").OnClientEvent:Connect(function(nextWorldId: number, placeLive: boolean)
+		Net.event("Launched").OnClientEvent:Connect(function(nextWorldId: number, placeLive: boolean, summary: any)
 			if LaunchSequence.IsPlaying() then
 				return
 			end
@@ -946,7 +947,7 @@ local function connectToasts()
 			LaunchSequence.Play(nextWorldId, placeLive, function()
 				cinematic = false
 				Hud.SetVisible(true)
-			end)
+			end, LaunchStats.Clean(summary))
 		end)
 	end)
 	-- The first launch opened the home planet (the server fires this once, right after Launched and the

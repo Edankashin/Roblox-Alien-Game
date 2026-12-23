@@ -9,13 +9,15 @@
 -- time), and a diagnostic that reports a start repeats itself when the start is repeated (a restarted sighting reported
 -- the same 74 s each time). The gate answers "has this already happened for this key?" in one place.
 --
--- Take(key) answers true the first time a key is offered and false for every later offer of it. Clear() forgets every key,
+-- Take(key) answers true the first time a key is offered and false for every later offer of it. Taken(key) only asks
+-- (true once the key has passed) and changes nothing. Clear() forgets every key,
 -- so the same keys pass again (a new launch, the next sighting).
 
 local OnceGate = {}
 
 export type Gate = {
 	Take: (key: string) -> boolean,
+	Taken: (key: string) -> boolean,
 	Clear: () -> (),
 }
 
@@ -28,6 +30,9 @@ function OnceGate.new(): Gate
 			end
 			taken[key] = true
 			return true
+		end,
+		Taken = function(key: string): boolean
+			return taken[key] == true
 		end,
 		Clear = function()
 			taken = {}

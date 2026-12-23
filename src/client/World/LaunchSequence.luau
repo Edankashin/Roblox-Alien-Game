@@ -10,8 +10,16 @@
 --             Config.LaunchCameraGlideSeconds and keeps aiming at the ship as it rises (CameraDirector.FollowShip with
 --             CampRenderer.ShipFocus, the ship's position now: the director owns the camera) and the ship starts rising
 --             (CampRenderer.LiftShip: Config.LaunchLiftStuds over Config.LaunchLiftSeconds, Quad In).
+--   skip      a repeat launch (the server's summary says canSkip: not the player's first) shows "Tap to skip" from
+--             Config.LaunchSkipHintSeconds, and a tap, click or key from Config.LaunchSkipMinSeconds ends the lift at once:
+--             the fade starts, the server is told (SkipLaunch: it moves its teleport up) and the ship keeps rising behind
+--             the fade. With Skip cinematics on (Prefs) a repeat launch skips by itself at that moment. A first launch
+--             always plays in full.
 --   lift end  the LaunchFade ScreenGui (DisplayOrder 50, over the toasts) fades a black frame in over
 --             Config.LaunchFadeSeconds with "Next stop: <world>" centred in white outlined Title text.
+--   stats     once black, the statistics card (Shared/LaunchStats: aliens caught, this world's species found, perfect
+--             catches, time played) fades in line by line under the name, Config.LaunchStatsStaggerSeconds apart; the
+--             hold is then Config.LaunchStatsHoldSeconds and a tap ends it sooner.
 --   black     placeLive: stay black, the server's teleport takes over. Should nothing happen for
 --             Config.LaunchHoldSeconds + Config.TeleportGraceSeconds, the camp comes back as a safety net.
 --             not placeLive (Studio, or an unpublished place): hold Config.LaunchHoldSeconds, the
@@ -23,12 +31,16 @@
 -- Nothing here decides anything: the server moves the player, this only draws the departure.
 
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local OnceGate = require(Shared:WaitForChild("OnceGate"))
+local LaunchStats = require(Shared:WaitForChild("LaunchStats"))
+local Net = require(Shared:WaitForChild("Net"))
+local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
@@ -44,12 +56,26 @@ local LaunchSequence = {}
 local DISPLAY_ORDER = 50 -- above the toasts (40) and every panel
 local LINE_WIDTH = 0.8 -- the "Next stop" line, in screen Scale
 local LINE_HEIGHT = 0.14
+local LINE_Y = 0.5 -- the line's centre with no statistics card
+local HEADING_Y = 0.2 -- "<world> complete!", over the card
+local LINE_Y_WITH_STATS = 0.84 -- "Next stop" moves under the card
+local STATS_TOP = 0.36 -- the card's first line, centre, in screen Scale
+local STATS_STEP = 0.1 -- from one line's centre to the next
+local STATS_WIDTH = 0.8
+local STATS_HEIGHT = 0.075
+local STATS_MAX = LaunchStats.MaxLines
+local HINT_Y = 0.9 -- "Tap to skip", above the bottom edge
+local HINT_HEIGHT = 0.06
+local HINT_FADE_SECONDS = 0.3
 
 local playing = false
 local gui: ScreenGui? = nil
 local black: Frame? = nil
 local line: TextLabel? = nil
 local lineStroke: UIStroke? = nil
+local statLabels: { TextLabel } = {}
+local heading: TextLabel? = nil -- "<world> complete!"
+local hint: TextLabel? = nil -- outside the black frame: it shows over the world during the lift
 
 -- Lookups ------------------------------------------------------------------
 
@@ -105,7 +131,63 @@ local function build()
 	if stroke then
 		stroke.Transparency = 1
 	end
-	gui, black, line, lineStroke = root, frame, label, stroke
+	for index = 1, STATS_MAX do
+		local stat = Builder.label({
+			parent = frame,
+			name = "Stat" .. tostring(index),
+			text = "",
+			textSize = Theme.TextSize.Label,
+			color = Theme.Colors.White,
+			position = UDim2.fromScale(0.5, STATS_TOP + (index - 1) * STATS_STEP),
+			size = UDim2.fromScale(STATS_WIDTH, STATS_HEIGHT),
+			anchor = Vector2.new(0.5, 0.5),
+		})
+		table.insert(statLabels, stat)
+	end
+	local head = Builder.label({
+		parent = frame,
+		name = "Heading",
+		text = "",
+		textSize = Theme.TextSize.Title,
+		color = Theme.Colors.Featured,
+		position = UDim2.fromScale(0.5, HEADING_Y),
+		size = UDim2.fromScale(LINE_WIDTH, LINE_HEIGHT),
+		anchor = Vector2.new(0.5, 0.5),
+	})
+	heading = head
+	local skip = Builder.label({
+		parent = root,
+		name = "SkipHint",
+		text = Strings.LAUNCH_SKIP_HINT,
+		textSize = Theme.TextSize.Body,
+		color = Theme.Colors.White,
+		position = UDim2.fromScale(0.5, HINT_Y),
+		size = UDim2.fromScale(LINE_WIDTH, HINT_HEIGHT),
+		anchor = Vector2.new(0.5, 0.5),
+	})
+	gui, black, line, lineStroke, hint = root, frame, label, stroke, skip
+end
+
+-- A label's text and its outline to `transparency`, at once (seconds 0) or tweened.
+local function showLabel(label: TextLabel, transparency: number, seconds: number)
+	local stroke = label:FindFirstChildOfClass("UIStroke")
+	if seconds <= 0 then
+		label.TextTransparency = transparency
+		if stroke then
+			stroke.Transparency = transparency
+		end
+		return
+	end
+	local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(label, info, { TextTransparency = transparency }):Play()
+	if stroke then
+		TweenService:Create(stroke, info, { Transparency = transparency }):Play()
+	end
+end
+
+local function isTap(input: InputObject): boolean
+	local kind = input.UserInputType
+	return kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.Keyboard or kind == Enum.UserInputType.Gamepad1
 end
 
 -- Steps ----------------------------------------------------------------------
@@ -123,6 +205,14 @@ local function fade(transparency: number, direction: Enum.EasingDirection)
 	end
 	if stroke then
 		TweenService:Create(stroke, info, { Transparency = transparency }):Play()
+	end
+	if transparency >= 1 then
+		for _, stat in ipairs(statLabels) do
+			showLabel(stat, 1, Config.LaunchFadeSeconds) -- the card leaves with the black
+		end
+		if heading then
+			showLabel(heading, 1, Config.LaunchFadeSeconds)
+		end
 	end
 	local tween = TweenService:Create(frame, info, { BackgroundTransparency = transparency })
 	tween:Play()
@@ -175,20 +265,45 @@ function LaunchSequence.Fade(seconds: number, toBlack: boolean, onDone: (() -> (
 end
 
 -- Plays the departure for `nextWorldId`. With placeLive the screen stays black for the server's
--- teleport; without it the camp returns after the hold. onDone runs once the fade has lifted.
-function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: () -> ())
+-- teleport; without it the camp returns after the hold. onDone runs once the fade has lifted. `summary` (the server's,
+-- checked by LaunchStats.Clean) adds the statistics card on the black screen and, on a repeat launch, the skip.
+function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: () -> (), summary: LaunchStats.Summary?)
 	if playing then
 		return
 	end
 	playing = true
 	CampRenderer.BeginLaunch() -- before anything yields and before LiftShip: the reset pushes are on their way
 	Toast.Hush() -- what is on screen leaves and replays after the sequence
-	Toast.QuietFor(quietSeconds())
+	local holdSeconds = if summary then Config.LaunchStatsHoldSeconds else Config.LaunchHoldSeconds
+	Toast.QuietFor(quietSeconds() - Config.LaunchHoldSeconds + holdSeconds)
 	build()
 	local name = worldName(nextWorldId)
 	local label = line
 	if label then
 		label.Text = Strings.LAUNCH_NEXT_STOP:format(name)
+		label.Position = UDim2.fromScale(0.5, if summary then LINE_Y_WITH_STATS else LINE_Y)
+	end
+	local statLines: { string } = if summary
+		then LaunchStats.Lines(summary, {
+			Caught = Strings.LAUNCH_STATS_CAUGHT,
+			Perfect = Strings.LAUNCH_STATS_PERFECT,
+			Found = Strings.LAUNCH_STATS_FOUND,
+			TimeHours = Strings.LAUNCH_STATS_TIME_HOURS,
+			TimeMinutes = Strings.LAUNCH_STATS_TIME_MINUTES,
+		})
+		else {}
+	for index, stat in ipairs(statLabels) do
+		stat.Text = statLines[index] or ""
+		showLabel(stat, 1, 0)
+	end
+	local head = heading
+	if head then
+		head.Text = if summary then Strings.LAUNCH_STATS_TITLE:format(worldName(nextWorldId - 1)) else ""
+		showLabel(head, 1, 0)
+	end
+	local skipHint = hint
+	if skipHint then
+		showLabel(skipHint, 1, 0)
 	end
 
 	local shipAt = CampRenderer.ShipPosition()
@@ -209,23 +324,82 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 	-- One gate per launch: the lift reports its end once, and the return (the hold, the toast, the fade back) runs once,
 	-- however many times the engine raises the event the report rides on.
 	local once = OnceGate.new()
-	CampRenderer.LiftShip(Config.LaunchLiftStuds, Config.LaunchLiftSeconds, function()
+	local started = os.clock()
+	local tapped = false -- a tap on the black screen: the statistics hold ends
+	local inputConnection: RBXScriptConnection? = nil
+	local liftEnded: () -> ()
+
+	-- The skip (a repeat launch only): the hint, then a tap, or at once with Skip cinematics on. The same connection then
+	-- listens for the tap that ends the statistics hold.
+	local root = gui
+	if root and LaunchStats.SkipAllowed(summary, math.huge, 0) then
+		root.Enabled = true -- the black frame is still clear; only the hint shows
+		task.delay(Config.LaunchSkipHintSeconds, function()
+			if skipHint and playing and not once.Taken("lift") then
+				showLabel(skipHint, 0, HINT_FADE_SECONDS)
+			end
+		end)
+		if Prefs.SkipCinematics() then
+			task.delay(Config.LaunchSkipMinSeconds, function()
+				liftEnded()
+			end)
+		end
+	end
+	inputConnection = UserInputService.InputBegan:Connect(function(input: InputObject)
+		if not isTap(input) then
+			return
+		end
+		if once.Taken("lift") then
+			tapped = true
+		elseif LaunchStats.SkipAllowed(summary, os.clock() - started, Config.LaunchSkipMinSeconds) then
+			liftEnded()
+		end
+	end)
+
+	liftEnded = function()
+		local early = os.clock() - started < Config.LaunchLiftSeconds - 0.05
 		if not once.Take("lift") then
 			return
 		end
+		if early then
+			Net.event("SkipLaunch"):FireServer() -- the server moves its teleport up; the ship keeps rising behind the fade
+		end
+		if skipHint then
+			showLabel(skipHint, 1, HINT_FADE_SECONDS)
+		end
 		task.spawn(function()
-			local root = gui
 			if root then
 				root.Enabled = true
 			end
 			fade(0, Enum.EasingDirection.In)
+			tapped = false
+			if head and summary then
+				showLabel(head, 0, Config.LaunchStatsStaggerSeconds)
+			end
+			for index, stat in ipairs(statLabels) do
+				if statLines[index] then
+					task.delay(index * Config.LaunchStatsStaggerSeconds, showLabel, stat, 0, Config.LaunchStatsStaggerSeconds)
+				end
+			end
+			-- Waits `seconds`, or less when a tap comes after every line is up.
+			local function hold(seconds: number)
+				local shown = (#statLines + 1) * Config.LaunchStatsStaggerSeconds
+				local from = os.clock()
+				while os.clock() - from < seconds do
+					if tapped and #statLines > 0 and os.clock() - from >= shown then
+						break
+					end
+					tapped = false
+					task.wait(0.05)
+				end
+			end
 			if placeLive then
 				-- The teleport takes over from here; this thread dies with the place. Should the
 				-- teleport never come, bring the camp back rather than leave the player in the dark.
-				task.wait(Config.LaunchHoldSeconds + Config.TeleportGraceSeconds)
+				task.wait(holdSeconds + Config.TeleportGraceSeconds)
 				print(("[%s] launch: no teleport after %d s, returning to the camp"):format(Config.WorkingTitle, Config.LaunchHoldSeconds + Config.TeleportGraceSeconds))
 			else
-				task.wait(Config.LaunchHoldSeconds)
+				hold(holdSeconds)
 				if once.Take("noPlaceToast") then
 					Toast.Show(Strings.LAUNCH_NO_PLACE:format(name), Theme.Colors.Featured)
 				end
@@ -236,11 +410,15 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 			if root then
 				root.Enabled = false
 			end
+			if inputConnection then
+				inputConnection:Disconnect()
+			end
 			playing = false
 			MusicDirector.SetLaunch(false)
 			onDone()
 		end)
-	end)
+	end
+	CampRenderer.LiftShip(Config.LaunchLiftStuds, Config.LaunchLiftSeconds, liftEnded)
 end
 
 return LaunchSequence
