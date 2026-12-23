@@ -3,7 +3,7 @@
 ## Round 12, 2026-12-23 (R-ASK-021)
 
 - Report: docs/production/reviews/2026-12-23_round12_report.md; economy: 2026-12-23_economy_round12.md; ships: 2026-12-23_ship_proposals.md; ZIP ~/Downloads/Catch-an-Alien-Round-12-Review.zip.
-- Models BLOCKED: the Round 11 model package is still not on the Mac.
+- Models: package verified (58 of 58), copies in reference/ (Git-ignored). Blind: Round 11 Otis 82 and 77 (R10 77, 74); Round 11 Frostfang 81 and 74 ((e) 41, 49). Neither at 95. Awaiting owner: adopt as leading candidates, and whether to allow a Studio import trial (an upload).
 - Dev values (revert each with one number): World 3 Scrap x2 (Modules.DevScrapScale), offline cap 4 h at 50% (Config.OfflineCapSeconds 3600).
 - Built and seen in Studio: queue cancel with exact refund; per-world launch statistics (schema 25); world labels hidden in cinematics; fanfare follows the ship.
 - Built, weak in Studio: "Light Up Neon Nexus" (sixth World 3 part) completes but the city shows no change (it is lit from arrival). Owner decision.

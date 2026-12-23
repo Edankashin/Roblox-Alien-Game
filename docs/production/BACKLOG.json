@@ -2850,7 +2850,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "PARTIAL",
    "owner": "worker",
    "files": [],
    "acceptance": "package CLAUDE_TASK.md Art decisions; SHA256SUMS verified; 95 target",
@@ -2858,7 +2858,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round12_report.md"
    ],
-   "next_action": "Package still absent at the end of round 12."
+   "next_action": "Comparisons done in Blender (R11 preferred for both, below 95). Owner: adopt as leading candidates; approve or decline a Studio import trial (upload). Then two-part rig copy and motion."
   },
   {
    "id": "T-R12-ECONOMY",

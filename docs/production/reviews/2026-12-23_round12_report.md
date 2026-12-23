@@ -4,11 +4,45 @@ Directive: `docs/production/ROUND_12_DIRECTIVE.md`. Evidence labels used below: 
 
 Nothing was uploaded, published, bought or replaced. Production balance is unchanged; the two economy changes are development values that revert with one number each.
 
-## Priority 1: model comparisons. BLOCKED
+## Priority 1: model comparisons (added later the same day, once the package arrived)
 
-The Round 11 model package is not on this Mac. `~/Downloads` holds only `Catch-an-Alien-Round-11-Review.zip` (our own output from yesterday); there is no `Catch-an-Alien-Round-11.zip`, no extracted folder, no numbered duplicate, and Spotlight finds no other file named "Round-11" or "Round 11". The five `.crdownload` files in Downloads date from 2026-12-18. Nothing could be verified against a `SHA256SUMS` manifest and the Art decisions section could not be read.
+Package: `~/Downloads/Catch-an-Alien-Round-11.zip` opens cleanly, 58 of 58 checksums match, and `Otis_palette.glb` and `Frostfang_palette.glb` are present. Working copies are in `reference/round11/` and `reference/round10/` inside the project (Git-ignored), so later rounds do not need Downloads. The package's own scripts were not run.
 
-Otis Round 10 stays the leading candidate and Frostfang (e) the baseline. The comparison is ready to run the moment the archive is present.
+Everything here is a **RENDER** (Blender EEVEE, flat light, effects off, each model scaled uniformly to height 3.0, identical cameras). Nothing was imported into Studio. Plates: `r12_media/models/`; key and statistics: `r12_media/models/blind_key_and_stats.json`; scripts: `tools/voxel/method/r12_compare_render.py`, `r12_compare_plates.py`, `r12_correct.py`.
+
+Two fresh blind reviewers each scored all candidates from the same plates and the original target art, with neutral letters and no earlier scores.
+
+| Otis | Reviewer 1 | Reviewer 2 | Hard failures | Triangles |
+|---|---:|---:|---|---:|
+| Round 11 supplied (X) | **82** | **77** | none | 3,938 |
+| Round 10 supplied (Y) | 77 | 74 | none; fails the glass check (opaque navy dome) | 3,938 |
+
+| Frostfang | Reviewer 1 | Reviewer 2 | Hard failures | Triangles |
+|---|---:|---:|---|---:|
+| Round 11 full body (Q) | **81** | **74** | none | 3,970 |
+| Round 10 hybrid (P) | 59 | 62 | box in 3/4 view, slab on the head, two styles | 3,539 |
+| (e) baseline (R) | 41 | 49 | box in 3/4 view, smeared face, unreadable at 72 px | 3,550 |
+
+Both reviewers ranked the Round 11 model first for both species. Neither reaches 95.
+
+What the reviewers said:
+- **Otis Round 11:** the glass is now pale and translucent on bright and dark backgrounds and the pilot is not washed out; the stance is close to the target. Gaps: the mouth is a dark block that reads as a moustache and nearly joins the eyes at 96 px; cream eye frames read as goggles; the dome is a shallow porthole, not a bulging sphere; the crack fades on pale glass at small size; the lamp reads white, not glowing yellow.
+- **Frostfang Round 11:** the only candidate that reads as an animal from every angle and at gameplay distance. Eyes, ears, tusk roots, emblems and the mane at the neck are clear. Gaps: thin, stilted legs with small paws; a slim body against the stocky target; a thin stick tail; faceted low-poly surfaces, not voxel; the back view runs dark.
+
+The one permitted correction per candidate (derived copies in `media/models-v3/<species>/r12_fix/`; the supplied files are untouched), retested by a third fresh blind reviewer on the affected checks only:
+- **Otis, mouth lowered below the eye line: rejected.** Face 9 of 15 against 11 for the original. The lowered mouth lands on the chin and reads as part of the collar. Keep the supplied Round 11 model as is.
+- **Frostfang, legs shorter and thicker (1.3 wide, 0.78 tall, about each hip): small gain, hold both.** Proportions 12 against 9, silhouette 21 against 18. New defects: the upper leg nearly disappears, the front paws crowd each other and the tusk tips reach paw level.
+
+No further variants were made.
+
+Fit and rig facts (from the files, not from Studio):
+- Uniform scale to height 3.0: Otis 0.8178 (footprint 3.34 by 2.97), Frostfang 0.6631 (2.35 by 4.58). Frostfang's height is set by its mane spikes, so at equal height its body is smaller than (e)'s.
+- All 26 Otis parts and 23 Frostfang parts import at scale 1. The eight arm origins, four leg origins, ears, sabres, tail and dish are present. The jaw shares the head origin, so it has no hinge of its own.
+- Materials: Otis 4 (palette plus three glass at alpha 0.07, 0.13 and 0.32); Frostfang 1.
+- The game's rigs are two parts (Body plus `antenna` for Otis, Body plus `head` for Frostfang). On a two-part copy the arms, legs, ears, tail and dish would not move by themselves. No two-part copy was built this round.
+- Not tested: Studio import, glass sorting in the engine, collisions, effect attachments and motion. A Studio import of a new mesh is an upload, which needs your approval.
+
+Recommendation: adopt Round 11 Otis as the leading candidate (Round 10 kept as rollback), and adopt Round 11 Frostfang in place of (e) as the leading candidate, with (e) kept as rollback. Ask the modeler for the remaining gaps in the source file, since my mechanical fixes did not close them.
 
 ## Priority 2: economy
 
@@ -123,7 +157,7 @@ Routes into the game: (A) uploaded meshes keep the bevels but need your upload a
 
 ## Decisions for the owner
 
-1. The Round 11 model package: it is not on this Mac. Where is it?
+1. Models: adopt Round 11 Otis and Round 11 Frostfang as the leading local candidates? If yes, do you approve a Studio import trial (it uploads the two meshes to your account as private assets)?
 2. "Light Up Neon Nexus": dim the city at arrival so the milestone visibly lights it (world-art work), or keep the city as is and rename the milestone?
 3. Active-play bonus ("combo"): build it for development testing, accepting that World 3 costs need another pass afterwards?
 4. Ship art: which proposals go forward, and as uploaded meshes (needs your upload approval later) or Part-built with no upload?

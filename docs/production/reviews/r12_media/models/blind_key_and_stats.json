@@ -1,0 +1,104 @@
+{
+ "note": "Blind key. Reviewers saw only the letters. All renders: Blender EEVEE, flat light, effects off, each model scaled uniformly to height 3.0.",
+ "package_zip_sha256": "28aa6d4837ccb387b750331df1a1c3b046f431901fff04ff5fa31163b0b35348",
+ "checksums_verified": "58 of 58",
+ "Otis": {
+  "X": {
+   "what": "Round 11 supplied",
+   "file": "reference/round11/Catch-an-Alien-Round-11/Otis/Otis_palette.glb",
+   "sha256": "628e02c7ea781003dd4d8666a6b8385b80a1c858d13747f882dd6dc35c97ada0",
+   "triangles": 3938,
+   "objects": 26,
+   "materials": 4,
+   "uniform_scale_to_height_3": 0.8178,
+   "bounds_min": [
+    -1.672,
+    -1.484,
+    0.0
+   ],
+   "bounds_max": [
+    1.672,
+    1.484,
+    3.0
+   ]
+  },
+  "Y": {
+   "what": "Round 10 supplied",
+   "file": "reference/round10/Otis/Otis_palette.glb",
+   "sha256": "537ffb693fa18eb43ce5d9c397bf165099150be7ea600a2fac5bd981c919ca1f",
+   "triangles": 3938,
+   "objects": 26,
+   "materials": 4,
+   "uniform_scale_to_height_3": 0.7748,
+   "bounds_min": [
+    -1.439,
+    -1.406,
+    0.0
+   ],
+   "bounds_max": [
+    1.439,
+    1.406,
+    3.0
+   ]
+  }
+ },
+ "Frostfang": {
+  "P": {
+   "what": "Round 10 hybrid: (e) body + supplied head",
+   "file": "media/models-v3/Frostfang/r10_head/Frostfang.glb",
+   "sha256": "64b296d8cebd32ab8bacd1bab51de6cd76be5e8be2183d13a805b9ac69e29a8b",
+   "triangles": 3539,
+   "objects": 2,
+   "materials": 2,
+   "uniform_scale_to_height_3": 1.0,
+   "bounds_min": [
+    -1.25,
+    -2.17,
+    0.0
+   ],
+   "bounds_max": [
+    1.25,
+    2.17,
+    3.0
+   ]
+  },
+  "Q": {
+   "what": "Round 11 supplied full body",
+   "file": "reference/round11/Catch-an-Alien-Round-11/Frostfang/Frostfang_palette.glb",
+   "sha256": "62cbdaec6cfd6280ddf1fdee250f204f5f1640cc7609cccc211a6a73172a1fab",
+   "triangles": 3970,
+   "objects": 23,
+   "materials": 1,
+   "uniform_scale_to_height_3": 0.6631,
+   "bounds_min": [
+    -1.177,
+    -2.291,
+    0.0
+   ],
+   "bounds_max": [
+    1.177,
+    2.291,
+    3.0
+   ]
+  },
+  "R": {
+   "what": "(e) baseline",
+   "file": "media/models-v3/Frostfang/r8_method/e_hull_head/Frostfang.glb",
+   "sha256": "b80e6d08bf53c92938c4a3bbb4be565e52bd74b3a4e0f942622b191f64e484a9",
+   "triangles": 3550,
+   "objects": 2,
+   "materials": 1,
+   "uniform_scale_to_height_3": 1.0,
+   "bounds_min": [
+    -1.25,
+    -2.156,
+    0.0
+   ],
+   "bounds_max": [
+    1.25,
+    2.156,
+    3.0
+   ]
+  }
+ }
+}

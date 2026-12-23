@@ -244,3 +244,4 @@ Total requirements: 157. BLOCKED 17; BUILT-UNVERIFIED 15; DONE-VERIFIED 13; NOT-
 - Redesign brief says no paid luck/speed/traversal; B61 keeps ServerLuck, SpeedBurst and the Explorer Pack (owner decision stands).
 - tools/save_budget.py models schema v15; the live schema is v20 (B76).
 - V5 s2 asks for DECISIONS.md and PLAYTEST_REPORT.md under docs/production; the repo already has docs/vault/07-alien-game/Decisions.md and docs/playtests/ (V5 says deduplicate).
+| R-ASK-021a | 2026-12-23 | Round 12 supplement: verify the Round 11 model package (58 checksums, both palette GLBs), run the outstanding Otis and Frostfang comparisons, keep working copies in a Git-ignored project reference directory, add the comparisons to the review package; no publish, upload or production replacement | owner round 12 | P0 | R-ASK-021 | see BACKLOG T-R12-MODELS |
