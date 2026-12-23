@@ -36,7 +36,7 @@ Not changed, by choice: the claim still needs a second tap inside Quests; Pay an
 
 ## The failure I caused
 
-Adding key bindings to the reveal put eight new local variables into a file that was already at Luau's limit of 200 in one scope. Analysis and all tests passed; in Studio the client loaded with no interface at all (`after/00_FOUND...`). Fixed by hanging the new state off the existing module table. `tools/lint_locals.py` now runs in `check.sh` and in the CI workflow and fails when a file passes its recorded ceiling. It is a blunt count, not a compiler: the off-line Luau rejects files Studio runs, so it could not be used as the judge.
+Adding key bindings to the reveal put eight new local variables into a file that was already at Luau's limit of 200 in one scope. Analysis and all tests passed; in Studio the client loaded with no interface at all (`after/00_FOUND...`). Fixed by hanging the new state off the existing module table. `tools/lint_locals.py` now runs in the local `check.sh` and fails when a file passes its recorded ceiling. It is not yet in the GitHub workflow: the push was refused because this login may not edit workflow files, so I left that file alone (one line for the owner to add: `python3 tools/lint_locals.py`). It is a blunt count, not a compiler: the off-line Luau rejects files Studio runs, so it could not be used as the judge.
 
 ## Tested, and how
 

@@ -3670,7 +3670,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round15_report.md"
    ],
-   "next_action": "tools/lint_locals.py in check.sh and the workflow. Reveal.luau ceiling 251."
+   "next_action": "tools/lint_locals.py in the local check.sh; not in the GitHub workflow (push refused, login lacks the workflow scope; owner to add the step). Reveal.luau ceiling 251."
   },
   {
    "id": "T-R15-PLAYBOOK",
