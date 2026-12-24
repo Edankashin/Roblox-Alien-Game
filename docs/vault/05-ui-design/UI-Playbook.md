@@ -798,3 +798,10 @@ A panel that opens over an open screen (the detail view over the Index or the ga
 - When a goal line says "go build", the marker points at the ship. A line that names a place always has a pointer to it.
 - A score chip hides "0 / 0". A result is announced once, and one catch is "1 catch".
 - Still open: the Gifts panel at 568x320 loses its spin counts; a notice banner covers the goal plate at that size.
+
+
+### Second pass, 2026-12-23 (Round 16) [[Round-Playbook]]
+
+- Nothing else is drawn in the action button's slot. When the button stands at bottom centre the power-up slots stand to its left.
+- Banners and the first notice hang under whatever the objective column shows now; a fixed top covers the second plate. Measure against the ScreenGui's own AbsolutePosition so the top bar and a device's safe inset cancel out.
+- When two counts cannot fit side by side at 568x320 without shrinking, shorten the words, not the type ("Free: 0", "Banked: 0"; "Done" on a 43 px tile).

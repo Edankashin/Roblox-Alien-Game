@@ -21,6 +21,7 @@ local ArrivalTitleMath = require(Shared:WaitForChild("ArrivalTitleMath"))
 local Cinematics = require(Shared:WaitForChild("data"):WaitForChild("Cinematics"))
 local WorldCards = require(Shared:WaitForChild("data"):WaitForChild("WorldCards"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Builder = require(script.Parent.Builder)
 local Toast = require(script.Parent.Toast)
 local WorldCard = require(script.Parent.WorldCard)
@@ -204,6 +205,11 @@ function ArrivalTitle.Play(worldId: number, delaySeconds: number?, onDone: (() -
 	playing = true
 	token += 1
 	local mine = token
+	if Flags.FieldHud then
+		-- Round 16: landing on a world has a cue of its own (data/SoundCues WorldArrival). Required here, not at the top: World/SoundCues
+		-- requires UI/Builder, and this keeps the UI folder free of a load-order tie.
+		require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SoundCues")).Play("WorldArrival")
+	end
 	cancelTweens()
 	local reduced = Prefs.ReducedMotion()
 	local timeline = ArrivalTitleMath.Timeline(reduced)

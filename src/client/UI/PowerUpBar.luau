@@ -16,6 +16,7 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local Net = require(Shared:WaitForChild("Net"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local PowerUps = require(Shared:WaitForChild("data"):WaitForChild("PowerUps"))
+local FieldData = require(Shared:WaitForChild("data"):WaitForChild("FieldHud"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent.Builder)
 local Toast = require(script.Parent.Toast)
@@ -243,6 +244,34 @@ end
 
 -- Public API -------------------------------------------------------------
 
+local barFrame: Frame? = nil
+local rowLayout: UIListLayout? = nil
+local aside = false
+
+-- Field HUD: with the action button at bottom centre the slots stand to its left (data/FieldHud PowerUps); otherwise bottom centre.
+local function applyAside()
+	local bar, layout = barFrame, rowLayout
+	if not bar or not layout then
+		return
+	end
+	if aside then
+		bar.AnchorPoint = Vector2.new(1, 1)
+		bar.Position = UDim2.fromScale(FieldData.PowerUps.AsideRight, BOTTOM)
+		bar.Size = UDim2.fromScale(FieldData.PowerUps.AsideRight, HEIGHT)
+		layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	else
+		bar.AnchorPoint = Vector2.new(0.5, 1)
+		bar.Position = UDim2.fromScale(CENTRE, BOTTOM)
+		bar.Size = UDim2.fromScale(WIDTH, HEIGHT)
+		layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	end
+end
+
+function PowerUpBar.SetAside(on: boolean)
+	aside = on
+	applyAside()
+end
+
 -- Creates the ScreenGui once and connects the pushes. Refreshes itself each second while any
 -- power-up is running so the timers count down between the server's pushes.
 function PowerUpBar.Build()
@@ -260,6 +289,7 @@ function PowerUpBar.Build()
 		size = UDim2.fromScale(WIDTH, HEIGHT),
 		anchor = Vector2.new(0.5, 1),
 	})
+	barFrame = bar
 	local row = Builder.frame({
 		parent = bar,
 		name = "Slots",
@@ -273,6 +303,8 @@ function PowerUpBar.Build()
 	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	layout.Padding = UDim.new(SLOT_GAP, 0)
 	layout.Parent = row
+	rowLayout = layout
+	applyAside()
 
 	slots = {}
 	for order, id in ipairs(ORDER) do

@@ -1141,6 +1141,9 @@ end
 
 -- On a touch screen Roblox draws its jump button bottom right, where the action button stands: keep the action button's
 -- right edge left of it. Without touch controls (or before they exist) the button stands at its data position.
+local actionCentred = false
+local actionCentredListener: ((boolean) -> ())? = nil
+
 local function layoutAction()
 	local button = actionButton
 	if not button then
@@ -1171,6 +1174,13 @@ local function layoutAction()
 		x = 0.5
 	else
 		button.AnchorPoint = Vector2.new(1, 1)
+	end
+	local centred = fieldOn and not jumpUp
+	if centred ~= actionCentred then
+		actionCentred = centred
+		if actionCentredListener then
+			task.spawn(actionCentredListener, centred)
+		end
 	end
 	local target = UDim2.fromScale(x, data.Y)
 	if button.Position ~= target then
@@ -1996,6 +2006,13 @@ end
 
 function Hud.OnAction(callback: () -> ())
 	onAction = callback
+end
+
+-- Round 16: tells one listener (the power-up slots, wired in the bootstrap) whether the action button stands at bottom centre, now and
+-- on every change, so nothing else is drawn under it.
+function Hud.OnActionCentred(listener: (boolean) -> ())
+	actionCentredListener = listener
+	task.spawn(listener, actionCentred)
 end
 
 function Hud.SetVisible(visible: boolean)

@@ -196,3 +196,67 @@ Checklist: `docs/production/PRIVATE_ALPHA_CHECKLIST.md`. Scripts: `docs/producti
 `./tools/check.sh` ends "check: all of CI's steps pass": analysis clean, data lint, locals lint, 1,773 headless specs passed and 0
 failed, string lint, remote lint (151 remotes), UI lint. Production build with flags off loads with 0 client errors and the classic
 HUD (Studio, `after/00`). Dev build loads with 0 client errors.
+
+
+## 16. Addendum: second pass the same day (correction to sections 2 and 6, and the leftovers)
+
+### Correction: the first "fresh save" was not a non-paying player
+
+**Observed in Studio.** The first playthrough ran with the creator account, which owns every live game pass, so the session had pass
+perks: walk speed 25.6 instead of 16 and a higher Scrap rate. The existing switch `Flags.StudioNoPasses` removes them (walk speed
+measured 16 with it on). Every `dev.*.project.json` now sets `StudioNoPasses` in the `DevFlags` folder, so a dev build plays as a
+player who owns nothing; production project files are unchanged and the switch has no effect outside Studio.
+
+**Replay without passes** (build `r16_g`, fresh save, no chat commands, synthetic keys and clicks, the Studio navigation tool for walking):
+
+| Moment | With pass perks (section 2) | Without passes |
+|---|---|---|
+| First catch | about 0:20 | about 1:10 (my bar timing was poor; the bar opened from the spawn point) |
+| Hull Frame paid and started | not timed | 2:54, done by 3:20 |
+| Tutorial complete | 6:05 with 2,222 Scrap | about 6:10 with 1,880 Scrap after the day-one gift and two spins |
+| Income after the tutorial | later +360 a minute | +156 a minute |
+| Thrusters paid | about 9:20 | 8:21 (2,050 Scrap on arrival; no waiting) |
+| Thrusters complete | about 10:30 | about 11:50 (3 m 25 s of assembly) |
+| Next goal | Life Pod, 42,813 Scrap short | Life Pod, 44,256 Scrap short |
+
+**What it means.** The first twelve minutes hold up without passes. The wall after them is worse than section 6 said: at +156 a minute
+the Life Pod is about 4.7 hours of waiting; while catching I measured about 280 a minute over one short stretch (two catches, the rate
+rising to +216), which is still roughly 2.5 to 3.5 hours. The earlier "about two hours" figure was a pass owner's. The recommendation
+to lower the Life Pod price is stronger, not weaker; the value was not changed.
+
+**Also seen in the replay.** One practice alien stood on a cliff top the navigation tool could not reach while the tutorial arrow
+pointed at it (hypothesis: a new player gets the same dead end; not confirmed by hand). A Rare got away after six presses. The
+"Go build" state shows both the compass line "Your ship" and, on a staged save, the screen arrow with a distance.
+
+### Leftovers closed
+
+| Item | State | Evidence |
+|---|---|---|
+| Moop's greeting | Seen by measurement | Body height sampled for 16 s near the tutorial Moop: the steady bob, a look-about (yaw 49 to 64 degrees), a hop to 3.17 studs |
+| "+N Scrap" pops from the worker | Seen | "+11 Scrap" and "+12 Scrap" labels over the worker, matching the +60 a minute rate |
+| Marker back to the ship | Seen | Compass "Your ship 232m"; arrow "13m" on a staged save |
+| Rare encounter, crew assignment, world arrival sounds | Wired behind `Flags.FieldHud`; ran with no errors for the first two | Rare bar opened and a crew seat was taken with zero client errors; world arrival not exercised (needs a flight); none listened to |
+| Gifts panel at 568x320 | Fixed, seen | `after2/02` before, `after2/11` after: "Free: 0", "Banked: 6", "Done" |
+| Notice over the goal plate | Fixed, measured | Notices start at 102 px, the plate ends at 95 px (568x320); before, a notice covered the second plate (`after2/05`) |
+| Power-up icon over the action button | New bug found and fixed, seen | `after2/04` ("B d") before, `after2/12` after |
+| Articulated Otis and Frostfang | Checked | Both load as the articulated variant (15 and 9 parts), no part collides, glass at 0.68, 0.87 and 0.93; measured motion: Otis dish 53 degrees, head 6.5, arms 4.6 to 6.3; Frostfang tail 25, head 12.5, legs 2.9, ears 2.5, blink lid moving (`after2/07`) |
+| Two-part fallback | Now automatic | If the articulated asset fails to load the two-part one loads and gets its own rig row; the failure path itself was not forced |
+| Otis at 40 studs | Tried, small gain | The lamp is now drawn Neon in its warm colour (dev preview only). At 40 studs in daylight Otis is still a small purple shape (`after2/08`, `after2/09`); what limits it is size and a dark helmet ring on busy scenery, which a glow does not fix |
+| Catch targeting on the articulated models | Not done | Needs a world 2 or 3 session with a wild Otis or Frostfang |
+
+### Still open after this pass
+
+Catch targeting on the articulated models; the world arrival sound in a real flight; the wheel result line; a creature's name shown
+twice in a catch; the "Resting" overlay cost; Reduced Motion and Sounds 0; Star Chart blocked messages; a celebration with a panel
+opened mid-way; the tutorial arrow pointing at an alien on a cliff; all ship follow-ups; everything that needs a phone, a controller,
+ears or a published QA place.
+
+### Changes in this pass that are not behind a switch
+
+The Gifts strings ("Free: N", "Banked: N", "Done"). Everything else is behind `Flags.FieldHud` or runs in Studio only.
+
+### Verification
+
+`./tools/check.sh` ends "check: all of CI's steps pass" on the final tree. Studio, dev configuration, build `r16_i`: zero client
+errors in a staged session at 568x320. The production configuration was built again (`r16_j_prod`) but not run again in Studio after
+this pass; its last run was before these changes.

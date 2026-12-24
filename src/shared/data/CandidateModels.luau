@@ -125,6 +125,7 @@ return {
 				ScreenColor = "3FE6F5",
 				ScreenTransparency = 0.4, -- seen in Studio: at 0.1 the plate hid the screen's own drawn lines
 				LampPart = "lamp", -- the articulated variant lights from this part
+				LampNeon = true, -- Round 16: that part is drawn Neon in LampColor, a warm point on the helmet (seen at 40 studs in daylight: a small gain; Otis still reads mainly by colour)
 				LampOffset = { -0.77, 2.6, 0.59 }, -- the two-part variant (no lamp part): the antenna's tip
 				LampColor = "FFC878",
 				LampBrightness = 0.8,

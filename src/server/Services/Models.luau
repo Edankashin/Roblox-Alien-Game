@@ -53,6 +53,7 @@ export type Status = {
 
 local POLL_SECONDS = 0.1 -- how often Init checks whether the loads have finished
 local CUBE_MODEL = "CubeModel" -- the attribute an installed cube model carries (read by Shared/RigSource users)
+local CANDIDATE_FALLBACK = "two" -- the variant that stands in when the preferred one does not load
 local CANDIDATE_MODEL = "CandidateModel" -- the attribute a Round 13 candidate carries: its variant ("two" or "art")
 local DEV_FOLDER = "DevModels" -- ReplicatedStorage.DevModels, present only in a dev.*.project.json build
 local FAILED_NAMES_SHOWN = 10 -- the boot warning names this many failed models
@@ -285,6 +286,19 @@ local function load(name: string): string?
 	local ok, loaded = pcall(function(): Instance
 		return InsertService:LoadAsset(id)
 	end)
+	local candidateVariant: string = CandidateModels.Variant
+	if not ok and candidate and candidateVariant ~= CANDIDATE_FALLBACK then
+		-- Round 16: the articulated candidate is preferred; when it does not load, the two-part one stands in (Studio only, as above).
+		local ids = CandidateModels.AssetIds[name]
+		local fallback = if ids then ids[CANDIDATE_FALLBACK] else nil
+		if fallback ~= nil and fallback > 0 then
+			warn(("[%s] Models: %s candidate '%s' did not load (%s); using the '%s' one"):format(Config.WorkingTitle, name, candidateVariant, tostring(loaded), CANDIDATE_FALLBACK))
+			candidateVariant = CANDIDATE_FALLBACK
+			ok, loaded = pcall(function(): Instance
+				return InsertService:LoadAsset(fallback)
+			end)
+		end
+	end
 	if not ok then
 		return tostring(loaded)
 	end
@@ -307,7 +321,7 @@ local function load(name: string): string?
 		local scale = (CubeAssets.Scale :: { [string]: number })[name]
 		if candidate then
 			scale = CandidateModels.Scale[name]
-			model:SetAttribute(CANDIDATE_MODEL, CandidateModels.Variant)
+			model:SetAttribute(CANDIDATE_MODEL, candidateVariant)
 			for _, descendant in ipairs(model:GetChildren()) do
 				if not descendant:IsA("MeshPart") then
 					continue

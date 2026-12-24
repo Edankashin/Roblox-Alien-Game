@@ -37,6 +37,7 @@ local Builder = require(script.Parent.Builder)
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local CatchCue = require(Shared:WaitForChild("CatchCue"))
 local SoundCues = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SoundCues"))
+local SoundCuesData = require(Shared:WaitForChild("data"):WaitForChild("SoundCues"))
 
 -- Round 16 (the eyes-closed rule): with the Field UI each catch outcome has a cue of its own (data/SoundCues: spacing, pitch, ceiling);
 -- with the flag off the sound is the one it always was.
@@ -913,6 +914,9 @@ function CaptureBar.Begin(info: BeginInfo)
 		Builder.open(bar)
 	end
 	Builder.playSound(Sounds.BarOpen) -- once per catch: the bar's later rounds re-arm through ApplyResult, not Begin
+	if Flags.FieldHud and info.tier ~= nil and SoundCuesData.RareEncounterTiers[info.tier] then
+		SoundCues.Play("RareEncounter") -- Round 16: a Rare or better alien is heard before it is read
+	end
 	-- The variant's name lands as the bar opens ("Cast!", "Chase!").
 	local nameKey = row.nameKey
 	if nameKey ~= nil then

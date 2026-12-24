@@ -121,7 +121,8 @@ local TILE_LABEL_FILL = 0.92 -- a label's box inside its chip or button face
 local WHEEL_Y = 0.235
 local WHEEL_H = 0.5
 -- The two spin counts sit side by side under the wheel, one 14 px line (17 px at iPhone SE height); the column is 205 px wide
--- there, so "Free spins: 0" (85 px) and "Banked spins: 0" (102 px) each have room. Then the odds button and the social button, each
+-- there, so the two counts each have room. Round 16: at 568x320 the column is 163 px, where "Free spins: 0" and "Banked spins: 0"
+-- (187 px together) wrapped their numbers out of sight; the lines now read "Free: 0" and "Banked: 0" under the Spin Wheel heading. Then the odds button and the social button, each
 -- 23 px tall, a gap between, the last one ending at the panel's margin.
 local LINES_H = 0.06
 local FREE_Y = 0.745
@@ -754,7 +755,7 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 		text = Strings.GIFTS_CLAIMED,
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(0.5, 0.5),
-		size = UDim2.fromScale(TILE_LABEL_FILL, TILE_LABEL_FILL),
+		size = UDim2.fromScale(1, TILE_LABEL_FILL),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(claimed),
 	})

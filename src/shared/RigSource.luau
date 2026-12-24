@@ -62,12 +62,14 @@ function RigSource.PickCandidate(
 	return rows[speciesId]
 end
 
-function RigSource.Row(speciesId: string, modelIsCube: boolean?): Types.RigRow?
+-- `modelVariant` is the variant the model on screen says it is (its CandidateModel attribute, set by Services/Models): Round 16, the
+-- articulated candidate falls back to the two-part one when its asset fails to load, and that model must get the two-part row.
+function RigSource.Row(speciesId: string, modelIsCube: boolean?, modelVariant: string?): Types.RigRow?
 	local candidate = RigSource.PickCandidate(
 		CandidateModels.Enabled,
 		IS_STUDIO,
 		speciesId,
-		CandidateModels.Variant,
+		if modelVariant ~= nil and CandidateModels.Rigs[modelVariant] ~= nil then modelVariant else CandidateModels.Variant,
 		CandidateModels.AssetIds,
 		CandidateModels.Rigs,
 		modelIsCube

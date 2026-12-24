@@ -142,6 +142,10 @@ function CandidateGlow.Attach(model: Model)
 	local lamp = if variant == "art" then model:FindFirstChild(lampName, true) else nil
 	if lamp and lamp:IsA("BasePart") then
 		host = lamp
+		if row.LampNeon == true then
+			lamp.Material = Enum.Material.Neon
+			lamp.Color = Theme.Hex(row.LampColor)
+		end
 	else
 		local anchor = accentPart("CandidateGlowLamp", Vector3.new(0.05, 0.05, 0.05))
 		anchor.Transparency = 1

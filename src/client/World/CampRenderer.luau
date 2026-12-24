@@ -668,6 +668,9 @@ local function addWorker(parent: Folder, uid: string, record: Types.AlienRecord,
 		wantState = nil,
 		arrival = layout.slotDirection * CrewWorkData.Intro.ArrivalStuds,
 	}
+	if Flags.FieldHud and fresh then
+		require(script.Parent:WaitForChild("SoundCues")).Play("CrewAssign") -- Round 16: an alien taking a seat is heard (spaced by the policy)
+	end
 	local intro = Flags.FieldHud and Flags.AlienStates and fresh and model ~= nil and not Prefs.ReducedMotion()
 	if intro then
 		-- Round 16: a just-assigned alien plays its first sequence (cheer, walk to the slot, nod at the station) before it works; the states

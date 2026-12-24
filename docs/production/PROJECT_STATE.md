@@ -2,6 +2,13 @@
 
 ## Round 16, 2026-12-23 (R-ASK-025)
 
+**Second pass, same day.** The first fresh-save play ran with pass perks (the creator account owns every pass in Studio). Dev builds
+now set `StudioNoPasses`; the replay without passes reached Thrusters complete at about 11:50 and then needs 44,256 Scrap at +156 a
+minute (about 4.7 hours idle, 2.5 to 3.5 while catching). Fixed and seen: Gifts panel at 568x320, notices below the goal plate, the
+power-up icon off the action button. Wired: rare encounter, crew assignment and world arrival sounds. Checked: articulated Otis and
+Frostfang animation, collisions and glass; automatic two-part fallback added. Report section 16 has the detail. Final builds:
+`build/r16_i_default.rbxl` (dev), `build/r16_j_prod.rbxl` (production configuration, built, not run after this pass).
+
 - Report: `docs/production/reviews/2026-12-23_round16_report.md`. Media: `docs/production/reviews/r16_media/`. Not awarded a pass.
 - Dev builds turn the Field HUD on through `ReplicatedStorage.DevFlags` (dev project files only). Production defaults unchanged: `Flags.FieldHud = false`, `Flags.ShipArt = false`. Build with `tools/dev_build.sh <tag> [world]`, or `--prod` for the production configuration.
 - Done and seen in Studio: first screen (Moop on the plaza, one objective), panel-closing bug fixed for all panels, Ship panel whole rows at three sizes, Catch Rush fixes, first crew glance, Sprout Hopper on the live pad behind `Flags.ShipArt`, launch recap card, both flag configurations.

@@ -25,6 +25,9 @@
           "Attributes": {
             "FieldHud": {
               "Bool": true
+            },
+            "StudioNoPasses": {
+              "Bool": true
             }
           }
         }

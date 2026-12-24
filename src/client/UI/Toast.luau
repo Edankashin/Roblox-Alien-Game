@@ -145,9 +145,35 @@ end
 
 -- The banner's top slot: Notify.BannerTop, pushed down on a short screen so it clears the goal plate and the event chip, and by
 -- as much again as the goal plate itself starts lower there (HudStages.BannerTop).
+-- Field HUD (Round 16): the objective plates stack two deep there (the ship line, then the tutorial or quest plate), and the fixed
+-- slots put a banner or the first toast over the second one ("Thrusters complete!" over the next goal; seen at 568x320 and on
+-- desktop). Returns the bottom edge of whatever PlayerGui.Tutorial shows now plus a gap, in this gui's Scale, or 0. Measured against
+-- this gui's own AbsolutePosition, so the top bar and a device's safe inset cancel out.
+local function underObjective(): number
+	local screen = gui
+	if not Flags.FieldHud or screen == nil then
+		return 0
+	end
+	local holder = screen.Parent
+	local objective = if holder then holder:FindFirstChild("Tutorial") else nil
+	local screenH = screen.AbsoluteSize.Y
+	local low = 0
+	if objective and objective:IsA("ScreenGui") and objective.Enabled and screenH > 0 then
+		for _, child in ipairs(objective:GetChildren()) do
+			if child:IsA("GuiObject") and child.Visible and child.AbsoluteSize.Y > 0 then
+				local bottom = (child.AbsolutePosition.Y + child.AbsoluteSize.Y - screen.AbsolutePosition.Y) / screenH
+				if bottom < FieldNoticeData.MaxTop then
+					low = math.max(low, bottom + FieldNoticeData.Gap)
+				end
+			end
+		end
+	end
+	return low
+end
+
 local function bannerTop(): number
 	local screen = gui
-	return HudStages.BannerTop(if screen then screen.AbsoluteSize.Y else 0)
+	return math.max(HudStages.BannerTop(if screen then screen.AbsoluteSize.Y else 0), underObjective())
 end
 
 -- Height of one toast in screen Scale, from the width-bound aspect fit (so slots stack tightly). `minPx` is the
@@ -164,7 +190,7 @@ end
 -- Where the stack starts: `top`, or under the banner while one stands in the top slot (the banner is wider than a toast and sits
 -- in the toasts' column, so the stack gives way to it).
 local function stackBase(): number
-	local base = top
+	local base = math.max(top, underObjective())
 	local banner = bannerEntry
 	if banner and banner.top and not banner.leaving then
 		base = math.max(base, bannerTop() + banner.height + GAP)

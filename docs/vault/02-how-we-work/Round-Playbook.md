@@ -45,6 +45,14 @@ The running record of what works, what failed and what is still open across revi
 - Name a capture for what it shows, including when it shows a fault (`FOUND`), and keep the intermediate frames.
 - A tap on plain content inside a panel reaches the backdrop button even when the panel is `Active`. The rule lives in `Builder.strayTap`.
 
+### Playing as a player who owns nothing
+
+- In Studio the creator account owns every live game pass, so a "fresh save" still has pass perks (walk speed 25.6, a higher Scrap rate). Round 16's first pace numbers were wrong for this reason. Dev builds now set `StudioNoPasses` in `DevFlags`; check `Humanoid.WalkSpeed` is 16 at the start of every genuine playthrough.
+- The catch bar sweeps end to end in half a second. Synthetic presses cannot be timed from a script result; send several presses at uneven spacing (1.37 s, 1.63 s, 1.45 s) and read the result.
+- The first click after switching the device simulator is swallowed. Click the Menu button twice.
+- `require` from a Studio command gets a fresh copy of a module, so game state held in module tables (the profile, HUD state) is not visible; read the screen or instance attributes instead. A fresh copy is fine for exercising a module on a test model (RigAnimator on a clone, which only animates models that are on screen).
+- An idle session opens the "Resting" card after a while; press a movement key before a capture.
+
 ## Approaches that failed
 
 - Pixel clicks from capture coordinates (see above).
@@ -64,11 +72,16 @@ The running record of what works, what failed and what is still open across revi
 
 ## Hypotheses to test
 
+- The tutorial arrow can point at a wild alien on a cliff top that has no walkable route (seen once in Round 16; confirm by hand, then make the tutorial prefer reachable ground).
+
 - The player leaves at "need 42,813 Scrap" after the second ship part. Test: private QA funnel, share of players who pay Life Pod in the first session.
 - Showing income rise with each catch makes the wall feel shorter. Test: a "+N/min" pop on assignment.
 - A cream or orange Sprout Hopper reads from the spawn where the green one does not. Test: one frame each from the spawn pad.
 
 ## Regression checks to run every round
+
+- Walk speed 16 on a fresh dev save (no pass perks).
+- 568x320: Gifts panel shows both spin counts; an owned power-up stands beside the action button, not on it; the first notice starts below the goal plate.
 
 - Fresh save, no commands, to the second ship part: time each step and compare with the Round 16 table.
 - Tap row text inside the Ship panel: it must stay open.

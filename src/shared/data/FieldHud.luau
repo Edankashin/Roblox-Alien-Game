@@ -22,6 +22,9 @@ return {
 		CentreRight = 0.645, -- the right edge of the centre goal plates at their widest (the compact layout, measured at 568x320); chips stay right of it
 		LaneGap = 0.008, -- clear air between the chips' right edge and the tracker column's left edge when they stand side by side
 	},
+	-- Power-up slots (UI/PowerUpBar): with the action button at bottom centre (no touch controls) the slots stand to its left, their right
+	-- edge here, so an owned power-up never covers the button's word (found at 568x320: "Build" read "B d").
+	PowerUps = { AsideRight = 0.4 },
 	-- The key or pad button shown on the green action button, by input kind (Hud's hint badge; touch has none). Keyboard E and ButtonX press it.
 	ActionHint = { KeyboardAndMouse = "E", Gamepad = "X" },
 	ActionHintSize = 0.5, -- the badge's height, of the action button

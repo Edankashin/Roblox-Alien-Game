@@ -3874,7 +3874,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round16_report.md"
    ],
-   "next_action": "Owner decides Life Pod price and the three-catch reward size."
+   "next_action": "Corrected in report section 16: without passes the Life Pod wall is about 4.7 hours idle. Owner decides the price."
   },
   {
    "id": "T-R16-ALPHA",
@@ -3912,11 +3912,11 @@
    "owner": "coordinator",
    "files": [],
    "acceptance": "Each item done or given a disposition",
-   "attempts": 1,
+   "attempts": 2,
    "artifacts": [
     "docs/production/reviews/2026-12-23_round16_report.md"
    ],
-   "next_action": "Articulated Otis and Frostfang checks; Otis at 40 studs; Gifts panel at 568x320; wheel result line; notice banner over the goal plate at 568x320; name shown twice in a catch; Resting overlay cost; Reduced Motion and Sounds 0; Star Chart blocked messages in Studio; celebration with a panel opened mid-way; verify the marker back to the ship."
+   "next_action": "Done in the second pass: Otis and Frostfang articulated checks, Otis at 40 studs (small gain), Gifts panel at 568x320, notice over the goal plate, marker back to the ship, three sound cues wired. Left: catch targeting on the articulated models in world 2 or 3; world arrival cue in a real flight; wheel result line; name shown twice in a catch; Resting overlay cost; Reduced Motion and Sounds 0; Star Chart blocked messages; celebration with a panel opened mid-way; tutorial arrow pointing at an alien on a cliff top."
   }
  ]
 }

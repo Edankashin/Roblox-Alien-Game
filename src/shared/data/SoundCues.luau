@@ -65,4 +65,8 @@ local Cues: { [string]: Cue } = {
 	},
 }
 
-return { Policy = Policy, Cues = Cues }
+-- The tiers whose catch bar opens with the RareEncounter cue (UI/CaptureBar): Common and Uncommon keep the plain bar sound, so the
+-- cue stays an event. Bob (Secret) is left out on purpose: the collector's alien stays plain.
+local RareEncounterTiers: { [string]: boolean } = { Rare = true, Epic = true, Legendary = true, Cosmic = true }
+
+return { Policy = Policy, Cues = Cues, RareEncounterTiers = RareEncounterTiers }

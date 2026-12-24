@@ -1648,6 +1648,7 @@ local function start(profile: Types.Profile)
 	end
 	TraversalFx.Start() -- applies the server's vent and Jet Boost launches to this character (World 3 traversal)
 	PowerUpBar.Build()
+	Hud.OnActionCentred(PowerUpBar.SetAside) -- Round 16: the slots step aside when the action button stands at bottom centre
 	State.OnChanged("luck", function()
 		Hud.SetLuck(State.GetLuck())
 	end)

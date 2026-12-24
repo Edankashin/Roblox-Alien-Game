@@ -521,7 +521,8 @@ end
 -- cleanup is called. A species with no row, or a model in which no moving part and no face plate is found (an old blockout), gets a
 -- no-op. Attaching the same model again replaces the first.
 function RigAnimator.Attach(model: Model, speciesId: string, opts: Options?): () -> ()
-	local row: Types.RigRow? = RigSource.Row(speciesId, model:GetAttribute(CUBE_MODEL) == true) -- the cube row only for a model the server marked as a cube one
+	local candidateVariant = model:GetAttribute("CandidateModel")
+	local row: Types.RigRow? = RigSource.Row(speciesId, model:GetAttribute(CUBE_MODEL) == true, if typeof(candidateVariant) == "string" then candidateVariant else nil) -- the cube row only for a model the server marked as a cube one
 	if not row then
 		return noop
 	end
