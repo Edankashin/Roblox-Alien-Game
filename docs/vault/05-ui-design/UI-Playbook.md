@@ -805,3 +805,15 @@ A panel that opens over an open screen (the detail view over the Index or the ga
 - Nothing else is drawn in the action button's slot. When the button stands at bottom centre the power-up slots stand to its left.
 - Banners and the first notice hang under whatever the objective column shows now; a fixed top covers the second plate. Measure against the ScreenGui's own AbsolutePosition so the top bar and a device's safe inset cancel out.
 - When two counts cannot fit side by side at 568x320 without shrinking, shorten the words, not the type ("Free: 0", "Banked: 0"; "Done" on a 43 px tile).
+
+## Progression pass, 2026-12-24 (Round 17, two fresh-save runs, no commands) [[Round-Playbook]]
+
+- **The goal card looks one part ahead.** While a part assembles the card names the next part's needs ("Life Pod: find 9 Cave Crystal at night, need 9,929 Scrap"). "Building" alone leaves the player with nothing to do.
+- **Say the condition with the material.** "at night", "in the rain", "in a blizzard" follow the material name. A material that only exists some of the time must say when.
+- **Say why something is slow.** A part assembling with nobody at its station reads "Life Pod builds slowly: catch a Spark alien (Starhollow Forest)".
+- **The HUD percent and the panel percent are the same number.** They disagreed (11% against 20%) until both used the same weights.
+- **New seats fill themselves and a toast says so.** Never leave a reward (more seats) that needs a panel the player has not been shown.
+- **One outline, on the nearest alien.** A thin white outline within 45 studs, green inside catch range. Matched screenshots at 40 studs: making Otis 25% bigger did not help; the outline did. Do not add glow.
+- **A ship must not match its ground.** The Sprout Hopper's green hull vanished against the meadow; cream with green trim reads.
+- A bonus line (Crew Combo) comes two seconds after the catch card as a toast. No permanent HUD element.
+

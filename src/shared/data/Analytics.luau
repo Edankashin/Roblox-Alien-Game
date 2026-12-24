@@ -70,7 +70,7 @@ return {
 	},
 	Economy = {
 		Currency = "Scrap",
-		Sources = { Catch = "Catch", Codex = "Codex", Income = "Income", Gift = "Gift", Playtime = "Playtime", Spin = "Spin", Offline = "Offline", Outpost = "Outpost", Social = "Social", Rush = "Rush", Habitat = "Habitat", Mail = "Mail", Wave = "Wave", Release = "Release", Overflow = "Overflow" }, -- Release: aliens released for Scrap; Overflow: a catch past the storage cap (data/Storage) turned into Scrap
+		Sources = { Catch = "Catch", Codex = "Codex", Income = "Income", Gift = "Gift", Playtime = "Playtime", Spin = "Spin", Offline = "Offline", Outpost = "Outpost", Social = "Social", Rush = "Rush", Habitat = "Habitat", Mail = "Mail", Wave = "Wave", Release = "Release", Overflow = "Overflow", Combo = "Combo" }, -- Release: aliens released for Scrap; Overflow: a catch past the storage cap (data/Storage) turned into Scrap
 		Sinks = { Module = "Module", Shop = "Shop", Peddler = "Peddler", Heater = "Heater", Outpost = "Outpost", Home = "Home", StorageBay = "StorageBay", Wardrobe = "Wardrobe" }, -- Wardrobe: a Ship Wardrobe item bought (data/Wardrobe); StorageBay: a Storage Bay level bought (data/Storage)
 	},
 	-- Screen opens the client may report (the UiOpened event). Only these names are accepted, each at most MaxPerSession times

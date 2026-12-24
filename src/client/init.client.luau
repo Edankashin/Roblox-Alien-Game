@@ -280,6 +280,14 @@ local function onCaught(result: Types.CaptureHitResult)
 	if (result.scrapGained or 0) > 0 then
 		Hud.FlyGain(result.scrapGained or 0)
 	end
+	local comboScrap = result.comboScrap or 0
+	if comboScrap > 0 then
+		-- Crew Combo (data/CrewCombo): the server already paid; this is the one notice, shown once the catch card has had its moment.
+		task.delay(Config.CrewComboToastDelaySeconds, function()
+			Toast.Show(string.format(Strings.TOAST_CREW_COMBO, Builder.formatNumber(comboScrap)), Theme.Colors.Confirm, nil, nil, "crewCombo")
+			Hud.FlyGain(comboScrap)
+		end)
+	end
 	task.delay(0.6, function()
 		finishCapture()
 		Reveal.Present({ -- the quick card for a repeat of a known species below Rare, else the three beats
@@ -918,7 +926,7 @@ local function connectToasts()
 			Toast.Show(Strings.TOAST_MODULE_DONE:format(Builder.text("MODULE_" .. moduleId)), Theme.Colors.Confirm)
 			local def = Economy.moduleDef(worldId, moduleId)
 			if def and def.unlocksSlots then
-				Toast.Show(Strings.TOAST_SLOT_UNLOCKED:format(def.unlocksSlots), Theme.Colors.Featured)
+				Toast.Show((if Flags.EconTrial then Strings.TOAST_SLOT_FILLED else Strings.TOAST_SLOT_UNLOCKED):format(def.unlocksSlots), Theme.Colors.Featured)
 			end
 		end)
 	end)
@@ -951,6 +959,7 @@ local function connectToasts()
 		StateFx.Start() -- the marker effects (data/StateFx)
 	end
 	PerfProbe.Start() -- the Studio /perf command's listener (does nothing outside Studio)
+	require(script:WaitForChild("QaDiagnostics")).Start() -- Round 17: frame time and error summaries for the private QA alpha; inert in production
 	-- A finished ship module raised the alien storage cap (StorageChanged carries `gained` only for that): say by how much.
 	-- Joining, the Storage Bay and the pass change the cap without it; the Aliens screen shows those.
 	task.spawn(function()

@@ -48,8 +48,16 @@ local Hud = {
 	},
 	-- The world marker (World/Waypoint): the floating glyph over the tutorial's or a quest's target, in studs, and the screen-edge arrow
 	-- that points at the target while it is off screen (playtest 1, 2026-11-05: "put arrows pointing where to go").
+	-- Round 17 (Flags.FieldHud): the one thin outline World/WildRenderer draws round the wild alien nearest the player, so a small alien reads
+	-- against a busy street at 40 studs (matched screenshots: Otis at 1.25 size was no easier to find, the outline was). No glow, no fill.
+	WildFocus = {
+		Studs = 45, -- only an alien within this range is outlined
+		FarTransparency = 0.3, -- the white outline out of catch range
+		NearTransparency = 0, -- and in catch range, where it turns the Confirm green: "E catches this one"
+	},
 	Waypoint = {
 		LiftStuds = 4, -- the billboard floats this far above the target
+		WildClimbPenalty = 4, -- Round 17 (Flags.FieldHud): choosing the "nearest" wild alien, each stud it stands above the player counts as this many more studs away, so the arrow prefers level ground to a cliff top
 		WidthStuds = 8,
 		HeightStuds = 3,
 		LoudScale = 1.6, -- the billboard is this much bigger through the loud steps (HudStages.Loud)

@@ -25,6 +25,7 @@ local AnalyticsData = require(Shared.data.Analytics)
 local Net = require(Shared.Net)
 local AnalyticsMath = require(Shared.AnalyticsMath)
 local QaPlaces = require(Shared.data.QaPlaces)
+local QaDiag = require(script.Parent.QaDiagnostics) -- Round 17: private QA diagnostics, a no-op outside Studio and QA builds
 
 local Analytics = {}
 
@@ -157,6 +158,7 @@ function Analytics.Milestone(player: Player, step: string)
 	if not AnalyticsMath.Once(seen, step) then
 		return
 	end
+	QaDiag.OnMilestone(player, step)
 	local joined = joinedAt[userId] or os.time()
 	local sessionId = AnalyticsMath.SessionId(userId, joined)
 	send(("funnel %s step=%d %s session=%s (%s)"):format(AnalyticsData.SessionFunnel.Name, index, step, sessionId, player.Name), function()

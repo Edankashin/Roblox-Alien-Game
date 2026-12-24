@@ -48,6 +48,7 @@ local PlayerData = require(script.Parent.PlayerData)
 local Tutorial = require(script.Parent.Tutorial)
 local Outposts = require(script.Parent.Outposts)
 local Analytics = require(script.Parent.Analytics)
+local QaDiag = require(script.Parent.QaDiagnostics) -- Round 17: private QA diagnostics, a no-op outside Studio and QA builds
 local AnalyticsData = require(Shared.data.Analytics)
 local Home = require(Shared.data.Home)
 local Species = require(Shared.data.Species)
@@ -223,6 +224,7 @@ local function onLaunch(player: Player): (boolean, string?)
 	end
 	local placeLive = placeIsLive(nextWorld)
 	Analytics.Event(player, AnalyticsData.Events.Launch, 1, { from = tostring(here), to = tostring(nextId) })
+	QaDiag.OnTravel(player, here, nextId, "start")
 	Net.event("Launched"):FireClient(player, nextId, placeLive, summary)
 	-- The client mirrors keep the old world until told: the new current world, its (empty) modules and the
 	-- outpost just opened (the Star Chart shows it without a rejoin when no teleport follows).
@@ -353,6 +355,7 @@ local function onFlyTo(player: Player, worldArg: any): (boolean, string?)
 		visiting.LeaveView(player) -- no teleport follows: the player stays here and looks at their own home again
 	end
 	Analytics.Event(player, AnalyticsData.Events.Fly, 1, { from = tostring(origin), to = tostring(worldId) })
+	QaDiag.OnTravel(player, origin, worldId, "start")
 	Net.event("Flew"):FireClient(player, worldId, placeLive)
 	-- The client mirrors keep the old world until told, exactly as after a launch.
 	local moved = PlayerData.Get(player)

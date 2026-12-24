@@ -19,6 +19,9 @@
           "Attributes": {
             "FieldHud": {
               "Bool": true
+            },
+            "EconTrial": {
+              "Bool": true
             }
           }
         }

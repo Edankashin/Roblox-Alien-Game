@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -3851,7 +3851,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round16_report.md"
    ],
-   "next_action": "Cosmetics on the new ship, active pulse, snap effect position, collider after a Studio flight, film the lift, look at Icebreaker, recolour Sprout Hopper."
+   "next_action": "Round 17: Sprout Hopper hull recoloured cream (seen in Studio). Still to do: cosmetics on the new ship, active pulse, snap effect position, collider after a flight, film the lift, look at Icebreaker. New ships stay off in QA until then."
   },
   {
    "id": "T-R16-ECON-MEASURE",
@@ -3908,7 +3908,7 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Each item done or given a disposition",
@@ -3916,7 +3916,142 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round16_report.md"
    ],
-   "next_action": "Done in the second pass: Otis and Frostfang articulated checks, Otis at 40 studs (small gain), Gifts panel at 568x320, notice over the goal plate, marker back to the ship, three sound cues wired. Left: catch targeting on the articulated models in world 2 or 3; world arrival cue in a real flight; wheel result line; name shown twice in a catch; Resting overlay cost; Reduced Motion and Sounds 0; Star Chart blocked messages; celebration with a panel opened mid-way; tutorial arrow pointing at an alien on a cliff top."
+   "next_action": "Closed in Round 17: articulated catch targeting, Sounds 0 and the forced fallback were checked; the rest moved to T-R17-NEXT."
+  },
+  {
+   "id": "T-R17-ECON",
+   "title": "Trial economy behind EconTrial: Life Pod 10,000, later parts, seats fill themselves, look-ahead goal card",
+   "source": "Round 17 directive",
+   "requirement_ids": [
+    "R-ASK-026"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "src/shared/data/EconomyTrial.luau",
+    "src/shared/data/Modules.luau",
+    "src/server/Services/Economy.luau",
+    "src/client/UI/TutorialHint.luau"
+   ],
+   "acceptance": "Two genuine runs reach the Life Pod inside 20 to 30 minutes",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-24_round17_report.md"
+   ],
+   "next_action": "Owner decides whether it goes on for players. Play Worlds 2 and 3 with the trial values (unplayed)."
+  },
+  {
+   "id": "T-R17-COMBO",
+   "title": "Crew Combo: every third genuine catch pays 30 s of baseline crew income, capped per world",
+   "source": "Round 17 directive",
+   "requirement_ids": [
+    "R-ASK-026"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "src/shared/data/CrewCombo.luau",
+    "src/shared/CrewComboMath.luau",
+    "src/server/Services/Economy.luau"
+   ],
+   "acceptance": "Pays once per three catches, never expires, no HUD element",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-24_round17_report.md"
+   ],
+   "next_action": "See the count survive a rejoin on a QA server. Owner picks 15, 30 or 60 s."
+  },
+  {
+   "id": "T-R17-DIAG",
+   "title": "QA diagnostics: frame times, saves, travel, milestones, catches, UI errors",
+   "source": "Round 17 directive",
+   "requirement_ids": [
+    "R-ASK-026"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "src/server/Services/QaDiagnostics.luau",
+    "src/client/QaDiagnostics.luau",
+    "docs/production/QA_DIAGNOSTICS.md"
+   ],
+   "acceptance": "Lines seen in Studio; silent in production",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-24_round17_report.md"
+   ],
+   "next_action": "Read the lines from the first QA server session (save and travel lines are unseen in Studio)."
+  },
+  {
+   "id": "T-R17-ALPHA",
+   "title": "Private alpha package: four QA places, isolation audit, phone, controller and two-player checklists, release readiness",
+   "source": "Round 17 directive",
+   "requirement_ids": [
+    "R-ASK-026"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "owner",
+   "files": [
+    "docs/production/PRIVATE_ALPHA_CHECKLIST.md",
+    "docs/production/RELEASE_READINESS.md",
+    "docs/production/ALPHA_TEST_SCRIPTS.md",
+    "tools/qa_projects.py"
+   ],
+   "acceptance": "QA experience published private and ids recorded",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-24_round17_report.md"
+   ],
+   "next_action": "Owner publishes build/qa_world0..3.rbxl (owner action 1)."
+  },
+  {
+   "id": "T-R17-FOCUS",
+   "title": "Contextual outline on the nearest wild alien; Otis at 40 studs",
+   "source": "Round 17 directive",
+   "requirement_ids": [
+    "R-ASK-026"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "src/client/World/WildRenderer.luau",
+    "src/shared/data/Hud.luau"
+   ],
+   "acceptance": "Matched screenshots at 40 studs",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-24_round17_report.md"
+   ],
+   "next_action": "Otis rim needs a new texture upload (not authorised). Motion needs film or a person."
+  },
+  {
+   "id": "T-R17-NEXT",
+   "title": "Round 17 leftovers",
+   "source": "Round 17 directive",
+   "requirement_ids": [
+    "R-ASK-026"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Each item done or given a disposition",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-24_round17_report.md"
+   ],
+   "next_action": "Empty-station rule (a part assembling with no crew at its job); weather pity for rain materials; aliens spawning on unreachable cliff tops; see the climb-penalty arrow in play; World 2 chip overlap; Cave Crystal glare; avatar in front of the alien during a catch; station signs over aliens; Resting after two minutes; wheel result line; name shown twice in a catch; Star Chart blocked messages; celebration with a panel opened mid-way; world arrival cue in a real flight (needs QA places); controller (needs a real controller)."
   }
  ]
 }

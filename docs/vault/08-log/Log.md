@@ -43,3 +43,4 @@ One note per day. Each session appends a heading and short bullets; anything las
 - [[2026-12-08]]: the hand recipe route across the roster; blind A/B judging begins.
 - [[2026-12-09]]: 46 models pass the geometry check; independent reviews 5 and 6 (flat at about 68); eye rebuilds by blind vote; rig staging; the security, save-layer and client audits with their fixes.
 - [[2026-12-19]]: the piece method for worlds, single-piece builders and three checkers per piece; neutral-light piece renders with a player figure for scale ([[World-Gen]]).
+- [[2026-12-24]]: Round 17: the Life Pod wall traced to empty crew seats and fixed behind `EconTrial` (two genuine runs, 18 and 22 minutes); Crew Combo; private alpha package and QA diagnostics.

@@ -452,6 +452,12 @@ local function checkPasses(player: Player)
 		print(("[%s] Monetization: Flags.StudioNoPasses is on, %s starts with no pass"):format(Config.WorkingTitle, player.Name))
 		return
 	end
+	if Place.IsQaUniverse() then
+		-- Round 17 isolation audit: pass ownership follows the account across experiences, so the production pass ids would give
+		-- the owner's account its pass perks in the private QA experience and spoil every no-pass test. QA never asks.
+		print(("[%s] Monetization: QA build, %s starts with no pass"):format(Config.WorkingTitle, player.Name))
+		return
+	end
 	local userId = player.UserId
 	local owned = ownedPasses(userId)
 	local pending = 0

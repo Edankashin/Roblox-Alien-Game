@@ -439,6 +439,10 @@ function Waypoint.FindNearestNode(materialId: string): Part?
 			return child
 		end
 		local distance = (child.Position - at).Magnitude
+		if Flags.FieldHud then
+			-- A node up a cliff is the worse choice when another stands on level ground: a climb counts as extra distance.
+			distance += math.max(0, child.Position.Y - at.Y) * HudData.Waypoint.WildClimbPenalty
+		end
 		if distance < bestDistance then
 			best = child
 			bestDistance = distance
@@ -471,6 +475,10 @@ function Waypoint.FindNearestWild(): Part?
 			return child
 		end
 		local distance = (child.Position - at).Magnitude
+		if Flags.FieldHud then
+			-- Round 17 run 2: the "catch 3 more" arrow chose a Puffpuff on a cliff top with no route. A climb counts as extra distance.
+			distance += math.max(0, child.Position.Y - at.Y) * HudData.Waypoint.WildClimbPenalty
+		end
 		if distance < bestDistance then
 			best = child
 			bestDistance = distance

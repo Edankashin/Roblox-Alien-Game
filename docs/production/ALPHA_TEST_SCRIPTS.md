@@ -6,7 +6,7 @@ Common setup: owner account in QA has dev commands (`/scrap`, `/world`, `/receip
 
 ## 1. Real mobile performance (QA, phone required)
 
-Why QA: `/perf` is Studio only (PerfProbe returns outside Studio; see checklist R4), so on a phone use Roblox's built-in stats.
+Update Round 17: `/perf` now also starts in a QA build (`PerfProbe.luau:53`) and answers developer ids only; the Roblox built-in stats work for any tester.
 
 Device classes: (A) low-end: 3 GB RAM or less, an older iPhone SE / budget Android; (B) mid: iPhone 11 to 13 class or mid Android; (C) tablet: any iPad.
 Targets: median frame under 33 ms (30 fps) on A, under 22 ms on B and C; 95th percentile under 50 ms; no frame over 100 ms while catching; the game does not crash or reload in 15 minutes; memory stays under the device's limit (no "out of memory" kick).
@@ -116,3 +116,68 @@ Pass if every flow is completed without keyboard or mouse.
 
 | Flow | Button | Expected | Actual | Pass/Fail |
 |---|---|---|---|---|
+
+
+---
+
+# Round 17 short checklists (2026-12-24)
+
+Each item: action, expected result, pass/fail box. Run in the published private QA experience unless marked Studio. Write notes in the margin of your copy, or send them in chat. Never buy anything. Sections 1 to 8 above stay as the long scripts.
+
+## 9. Ten-minute phone test
+
+Use a phone with Roblox installed and the QA experience open. Turn on the Roblox Performance Stats overlay first (menu, Settings). Time with a clock.
+
+| Min | Action | Expected | Pass | Fail |
+|---|---|---|---|---|
+| 0:00 | Join QA World 1. Do not touch anything for 20 s | A guide alien is on screen; one clear goal line; the game does not freeze. Write down the first FPS | [ ] | [ ] |
+| 0:30 | Walk with the thumb stick, turn the camera | Movement smooth; stick does not drift; no button is under your thumb by accident | [ ] | [ ] |
+| 1:30 | Catch your first alien (tap, timing bar) | Bar readable; one tap = one result; hit, miss and perfect each give a clear cue | [ ] | [ ] |
+| 3:00 | Finish the first crew step | You can tell what changed and what to do next | [ ] | [ ] |
+| 4:00 | Open Ship, Shop, Aliens, close each | Text not cut off or touching edges; every button thumb-sized; close works by the X and by tapping outside | [ ] | [ ] |
+| 5:00 | Open Gifts (spin wheel) | Numbers and labels visible; odds readable | [ ] | [ ] |
+| 6:00 | Walk to another area. Note lowest FPS and where | Over 20 FPS on a low-end phone, over 30 on a mid phone | [ ] | [ ] |
+| 7:00 | Rotate the phone, lock the screen 10 s, unlock | The game returns; no crash; HUD fits | [ ] | [ ] |
+| 8:00 | Catch 2 more. Watch for heat, stutter, battery drop | No freeze over 1 s | [ ] | [ ] |
+| 9:00 | Leave through the menu, rejoin | Scrap and aliens as you left them | [ ] | [ ] |
+| 10:00 | Stop. Write down | Device and OS; lowest and typical FPS; any stutter spot; any button that missed your thumb; any unreadable text; any moment you did not know what to do; did sound work | [ ] | [ ] |
+
+## 10. Controller checklist
+
+Plug in or pair a controller, then press any button so Roblox switches to gamepad mode. Studio or QA.
+
+| Action | Expected | Pass | Fail |
+|---|---|---|---|
+| Move with the left stick, look with the right | Both work; no drift | [ ] | [ ] |
+| Walk to a Scrap node or station, press X | The action runs; the prompt shows the controller glyph, not a key letter | [ ] | [ ] |
+| Start a catch, press A when the marker is in the zone | Same result as Space or a tap | [ ] | [ ] |
+| Catch bar: press A with no target, then at the wrong moment | Clear miss cue; no crash | [ ] | [ ] |
+| Reveal card: A confirms; trigger another, B dismisses | Both work; focus not lost | [ ] | [ ] |
+| Press X to open the Ship panel | Panel opens; one control is highlighted | [ ] | [ ] |
+| Move the highlight with the D-pad and stick | It moves to each row and button; no dead end | [ ] | [ ] |
+| Press B to close the Ship panel | Panel closes; **focus returns** to where it was (not empty) | [ ] | [ ] |
+| Repeat open and close for Shop, Aliens, Gifts, Settings | Each opens, navigates, closes with B | [ ] | [ ] |
+| With a panel open, press X | The world action behind the panel does not fire | [ ] | [ ] |
+| Look for a button you cannot reach or a silent button | None | [ ] | [ ] |
+
+Write down: controller model, any screen where focus was lost, any prompt that showed a key letter.
+
+## 11. Two-player checklist
+
+Two accounts on two devices (or Studio Test, Clients and Servers, 2 players). Account B owns no passes. Owner account types `/rush` commands.
+
+| Action | Expected | Pass | Fail |
+|---|---|---|---|
+| A and B join QA World 1 | Each sees the other; separate profiles | [ ] | [ ] |
+| Both go near one wild alien; A catches it | Only A gets it; B sees it gone or "already being caught"; no duplicate, no double Scrap | [ ] | [ ] |
+| Both reach one Scrap node together | One wins; Scrap totals match | [ ] | [ ] |
+| Owner types `/rush in 20`; both see the chip | Countdown on both screens | [ ] | [ ] |
+| Catch Rush: A catches 3, B catches 1 | Rank 1 = A, rank 2 = B; rewards as `data/CatchRush.luau` | [ ] | [ ] |
+| Second round: B leaves mid-rush | A's rush ends normally; B's reward waits in the inbox and arrives once on rejoin | [ ] | [ ] |
+| A visits B's home (`/visit` or friend list) | A arrives; B sees A; no trade or gift is possible (no trading in the game) | [ ] | [ ] |
+| A leaves, rejoins after 1 minute | Scrap and aliens match; no "data locked" wait over a few seconds | [ ] | [ ] |
+| A completes a ship part and flies to the next world | A lands in a QA place (not production); profile intact; B is not moved | [ ] | [ ] |
+| Both fly, then try a world with no QA place | A toast, players stay, no lost progress | [ ] | [ ] |
+| Owner shuts the server down while both play (Creator Dashboard, Servers) | Both rejoin with last Scrap and aliens; a rush reward is paid once | [ ] | [ ] |
+
+Write down: any desync (one player sees what the other does not), any error text, any wait over 10 s.

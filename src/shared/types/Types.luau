@@ -337,7 +337,7 @@ export type Profile = {
 	shop: { starterSpecies: string?, receipts: { [string]: number } }, -- the Starter Pack's chosen Rare; receipt ids already granted -> os.time()
 	buffs: { [string]: number }, -- active power-ups: id -> seconds remaining (ticks down only while online)
 	inventory: { keyMaterials: { [string]: number }, lures: { [string]: number }, powerUps: { [string]: number }, items: { [string]: number } },
-	stats: { catches: number, perfects: number, playSeconds: number },
+	stats: { catches: number, perfects: number, playSeconds: number, combo: number? }, -- combo: genuine catches toward the next Crew Combo (data/CrewCombo), 0 to Every - 1
 	worldStats: { [string]: { catches: number, perfects: number, playSeconds: number, partial: boolean? } }, -- per world id (as a string), since tracking began (Shared/WorldStats)
 	-- player preferences (data/Settings.luau names the keys and their allowed values); the client applies them
 	settings: { [string]: number },
@@ -424,6 +424,7 @@ export type CaptureHitResult = {
 	scrapGained: number?,
 	scrap: number?,
 	overflowScrap: number?, -- the storage cap was full: the alien turned into this much Scrap (part of scrapGained), no record added
+	comboScrap: number?, -- the Crew Combo paid this much with this catch (data/CrewCombo): already in scrap, not part of scrapGained
 }
 
 -- Peddler visit (PeddlerChanged event to all clients, GetPeddler for late joiners); nil between visits.
@@ -444,7 +445,7 @@ export type StorageState = { cap: number, bayLevel: number, gained: number? }
 -- oddsPercent is set by the egg grants only (Peddler, Welcome Week and playtime eggs): the percent chance this species had among
 -- the species the egg could hatch (Shared/EggMath.Percent over the pool the server drew from). The Reveal prints it as "1 in N";
 -- a grant without it (a fixed reward, the Starter Pack) shows no chance line.
-export type GrantResult = { species: string, tier: Tier, overlay: Overlay, size: string, isNew: boolean, scrapGained: number, scrap: number, overflowScrap: number?, oddsPercent: number? }
+export type GrantResult = { species: string, tier: Tier, overlay: Overlay, size: string, isNew: boolean, scrapGained: number, scrap: number, overflowScrap: number?, oddsPercent: number?, comboScrap: number?, comboCount: number? } -- comboScrap: the Crew Combo paid this much on top (already in scrap, not in scrapGained); comboCount: catches toward the next one
 
 -- Gifts -> client (GiftsChanged): Welcome Week progress and the spin balance.
 export type GiftState = { daysPlayed: number, claimed: { [string]: boolean }, freeSpins: number, bankedSpins: number }

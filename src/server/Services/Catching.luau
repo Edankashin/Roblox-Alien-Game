@@ -32,6 +32,7 @@ local Capture = require(Shared.Capture)
 local Net = require(Shared.Net)
 local PlayerData = require(script.Parent.PlayerData)
 local Analytics = require(script.Parent.Analytics)
+local QaDiag = require(script.Parent.QaDiagnostics) -- Round 17: private QA diagnostics, a no-op outside Studio and QA builds
 local Leaderboard = require(script.Parent.Leaderboard)
 local CatchRush = require(script.Parent.CatchRush)
 local DailyQuests = require(script.Parent.DailyQuests)
@@ -356,6 +357,7 @@ local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStart
 	encounter.deadline = if row.timeLimitSeconds > 0 then encounter.startClock + row.timeLimitSeconds else nil
 	encounters[player.UserId] = encounter
 	Analytics.Milestone(player, AnalyticsData.Milestones.CatchAttempt) -- Round 16 funnel (MEASUREMENT_PLAN.md)
+	QaDiag.OnCatchAttempt(player, encounter.tier)
 	claimedSpawns[spawnId] = player.UserId
 
 	return {
@@ -416,6 +418,8 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 			endEncounter(player.UserId)
 			reportLoss(player, encounter)
 			Analytics.Event(player, AnalyticsData.Events.Flee, 1, { tier = encounter.tier :: string })
+		QaDiag.OnCatchResult(player, "fled")
+			QaDiag.OnCatchResult(player, "fled")
 			return { outcome = "Fled", hit = "Miss", pos = pos }
 		end
 	end
@@ -454,6 +458,7 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 			if not grant then
 				return nil
 			end
+			QaDiag.OnCatchResult(player, "caught")
 			-- Only a wild catch counts on the weekly board, the Catch Rush, the daily quests and the season's track: eggs and shop aliens go
 			-- through GrantAlien too (the Field Notes keep counting those, as before).
 			Leaderboard.OnCatch(player)
@@ -480,6 +485,7 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 				scrapGained = grant.scrapGained,
 				scrap = grant.scrap,
 				overflowScrap = grant.overflowScrap, -- the storage cap was full: the Reveal says the alien turned into Scrap
+				comboScrap = grant.comboScrap, -- the Crew Combo paid on this catch (data/CrewCombo)
 				zoneAt = zoneAt,
 			}
 		end
@@ -497,12 +503,14 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 			encounter.kindnessApplied = true
 		end
 		Analytics.Event(player, AnalyticsData.Events.CatchMiss, 1, { tier = encounter.tier :: string })
+		QaDiag.OnCatchResult(player, "missed")
 	end
 	if encounter.sweepsLeft <= 0 then
 		Spawner.RemoveSpawn(encounter.spawnId, "fled")
 		endEncounter(player.UserId)
 		reportLoss(player, encounter)
 		Analytics.Event(player, AnalyticsData.Events.Flee, 1, { tier = encounter.tier :: string })
+		QaDiag.OnCatchResult(player, "fled")
 		return { outcome = "Fled", hit = hit, pos = pos, zoneAt = zoneAt }
 	end
 	startSweep(encounter, false)

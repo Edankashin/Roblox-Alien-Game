@@ -23,6 +23,7 @@ local Net = require(Shared.Net)
 local AnalyticsData = require(Shared.data.Analytics)
 local SaveRetry = require(Shared.SaveRetry)
 local Analytics = require(script.Parent.Analytics)
+local QaDiag = require(script.Parent.QaDiagnostics) -- Round 17: private QA diagnostics, a no-op outside Studio and QA builds
 local AlienSync = require(script.Parent.AlienSync)
 local ProfileSchema = require(script.Parent.Parent.ProfileSchema)
 local SaveGate = require(script.Parent.Parent.SaveGate)
@@ -145,6 +146,7 @@ local function write(player: Player, releaseLock: boolean): boolean
 	local ds = store :: DataStore
 	local snapshot = profile
 	local written = false
+	local saveStart = os.clock()
 	local ok, err = pcall(function()
 		ds:UpdateAsync(keyFor(player), function(old)
 			-- "Locked": never overwrite a profile another server now owns. "Newer": a newer game version has written this
@@ -160,6 +162,7 @@ local function write(player: Player, releaseLock: boolean): boolean
 			return data
 		end)
 	end)
+	QaDiag.OnSave(player, ok and written, os.clock() - saveStart)
 	if not ok then
 		warn(("[%s] save failed for %s: %s"):format(Config.WorkingTitle, player.Name, tostring(err)))
 		noteFailure(player, if releaseLock or releasing[player.UserId] then "release" else "autosave")
@@ -362,6 +365,7 @@ local function onPlayerAdded(player: Player)
 		profile.firstSeen = now
 	end
 	profiles[player.UserId] = profile
+	QaDiag.OnLoad(player, true, 1, 0) -- the arrival half of a cross-world trip; attempts and seconds are not tracked here
 	-- The player left while the load was running: PlayerRemoving found no profile then, so this releases the lock the
 	-- load just took (otherwise a quick rejoin would wait out SessionLockSeconds and be kicked as locked).
 	if player.Parent ~= Players or shuttingDown then

@@ -1,36 +1,37 @@
-# Private QA experience (Round 9, R-ASK-018 section 3)
+# Private QA experience (Round 9 constraints, rewritten Round 17, 2026-12-24)
 
-Status: **not created yet**. It waits for the owner's on-screen step below. No tool here can create it: Open Cloud has no "create experience" call, and the Studio MCP cannot upload a place file. The documented route is Studio's File → Publish to Roblox.
+Status: **not created yet.** Only the owner can create it. No tool here can: Open Cloud has no "create experience" call, and the Studio tools cannot upload a place file. The documented route is Studio's File, Publish to Roblox As.
+
+The owner's numbered steps are in `docs/production/PRIVATE_ALPHA_CHECKLIST.md` (section "Owner steps"). This note says what the experience is and records the result.
+
+## Constraints (unchanged since Round 9)
+
+- Do not overwrite production. Never pick the production experience in a publish dialog.
+- Not public. Playability must be Private.
+- Verify the access settings after publishing, with a screenshot.
+- No external testers without the owner's approval.
+- No paid products, passes or subscriptions in it. No real purchases.
+- Record ids, access settings, build revision and rollback below.
 
 ## What makes it separate
 
-- It is a **new experience**, so it gets its own Universe ID. DataStores, MemoryStores, MessagingService topics, analytics and badges are all per universe. Test saves cannot touch production saves, and production servers cannot hear QA messages.
-- QA builds (`build/qa_world0..3.rbxl`, from `qa.world*.project.json`) are the production code and approved models plus the Workspace attribute `QaBuild`. A server is in QA mode only when that attribute is set **and** its universe is neither 0 nor production (10769415131). In QA mode:
-  - Teleports go only to this universe's own places named `QA World 0` … `QA World 3`. Production place ids are never read.
-  - Robux purchase prompts are refused. Receipts are tested with `/receipt`, a simulation.
-  - The dev chat commands (`/scrap`, `/world`, `/receipt`, …) answer the team's developer ids only.
-- Nothing in the game sends HTTP to any outside service (no webhooks).
-- No paid products, game passes or badges are created in it.
+- A new experience has its own Universe ID. DataStores, MemoryStores, MessagingService topics, developer products and passes are per universe (a Roblox platform fact). Test saves cannot touch production saves, and production servers cannot hear QA messages.
+- The four builds are the production code plus the Workspace attribute `QaBuild`, written by `tools/qa_projects.py` into `qa.world0..3.project.json`. A server is in QA mode only when that attribute is set and `game.GameId` is neither 0 nor 10769415131 (`src/shared/Place.luau:40`). In QA mode:
+  - Teleports go only to this universe's own places named `QA World 0` to `QA World 3`. Production place ids are never read.
+  - Robux prompts are refused (`Monetization.luau:700`). Receipts are tested with `/receipt`, a simulation.
+  - Analytics events print and are not sent (`Analytics.luau:46`).
+  - Dev chat commands answer the developer id list only.
+- Nothing in the game calls an outside web service.
+- The QA builds carry `FieldHud = true` and `EconTrial = true` (the development economy, not production values).
+- Full audit with file and line evidence and the one item that was not isolated (pass ownership read; closed in code the same day, see the audit's addendum): `docs/production/reviews/2026-12-24_round17_isolation_audit.md`.
 
-## Owner steps (Roblox Studio only, about 5 minutes)
+## IDs: nothing to paste into code
 
-1. In Roblox Studio, open `build/qa_world1.rbxl` from the repo folder.
-2. File → **Publish to Roblox As…** → **Create new experience**.
-   - Name: `Catch an Alien - Private QA`.
-   - Creator: your own account, the one that owns the production experience.
-   - Leave genre and devices at their defaults. Do not tick anything that makes it public.
-3. When the dialog asks for the place name, use `QA World 1`.
-4. Open `build/qa_world0.rbxl`. File → Publish to Roblox As… → pick **Catch an Alien - Private QA** → **Add a new place** (or "Create new place") named `QA World 0`. Repeat for `qa_world2.rbxl` (`QA World 2`) and `qa_world3.rbxl` (`QA World 3`).
-5. In Studio: File → Game Settings → Permissions. Check that Playability is **Private** (only you), and that no collaborators or groups are added. Under Security, turn on **Enable Studio Access to API Services**, so Studio play tests in these files use the QA DataStores.
-6. Tell Claude "QA published". Claude then reads the ids from the open file (`game.GameId`, `game.PlaceId`), checks the universe's visibility through Open Cloud, records everything below, and starts the tests.
+`src/shared/data/QaPlaces.luau` holds only the guard (production universe id), the attribute name and the place-name prefix `"QA World "`. The game finds the four QA place ids by name at run time. So the owner only has to **name the four places exactly** `QA World 0`, `QA World 1`, `QA World 2`, `QA World 3`.
 
-Do not use File → Publish to Roblox (without "As") on these builds, and never pick the production experience in the dialog.
+The ids are still recorded here (for checks and rollback). The owner sends them in chat; the team fills the table.
 
-## Multiplayer in Studio (owner click, any time)
-
-Studio's Test tab → Clients and Servers → 2 players → Start. Claude drives both clients from there with the Studio tools (catches near each other, the same catch from two players, simultaneous collection, receipts).
-
-## Record (filled in after publishing)
+## Record (fill in after publishing)
 
 | Field | Value |
 |---|---|
@@ -39,19 +40,19 @@ Studio's Test tab → Clients and Servers → 2 players → Start. Claude drives
 | QA World 1 place id | |
 | QA World 2 place id | |
 | QA World 3 place id | |
-| Playability / audience | |
-| Build revision (git) | |
+| Playability / audience (screenshot saved at) | |
+| Collaborators / groups | |
+| Products, passes, subscriptions (must be none) | |
+| Build revision (git commit of the four built files) | |
+| Date and who published | |
 | Private link | |
 
-## Round 16 audit and update (2026-12-23)
+## Multiplayer in Studio (any time)
 
-- The QA projects now also carry the `ReplicatedStorage.DevFlags` folder with `FieldHud = true` (`QA_FIELD_HUD` in `tools/qa_projects.py`; set it False and rerun `python3 -I tools/qa_projects.py` to test the shipped interface). `qa.world1.project.json` builds with Rojo to `build/qa_world1.rbxl` (checked, not opened or published).
-- Isolation verdict and the risk list: `docs/production/PRIVATE_ALPHA_CHECKLIST.md` (section Isolation). Test scripts: `docs/production/ALPHA_TEST_SCRIPTS.md`.
-- Correction to the text above: `/perf` is Studio only (`PerfProbe.Start` returns outside Studio), so it does not run in the published QA experience. Phones use Roblox's own performance stats instead (see the scripts).
-- Correction: dev chat commands in QA answer `Admin.DeveloperUserIds` only (one id), so other testers cannot type them.
-- Still not published. Publishing needs the owner's own action and separate permission.
+Studio Test tab, Clients and Servers, 2 players, Start. The team drives both clients with the Studio tools (see two-player checklist in `ALPHA_TEST_SCRIPTS.md`).
 
 ## Rollback
 
-- Code: everything is behind the `QaBuild` attribute, which only `qa.*.project.json` sets. Deleting those four files and `tools/qa_projects.py` removes QA mode. Production builds are unchanged.
-- Experience: Creator Dashboard → the QA experience → make it Private or archive it. Its DataStores die with it, and production is untouched.
+- Experience: Creator Dashboard, the QA experience, set Private or Archive. Its stores go with it. Production is untouched.
+- Code: delete `qa.*.project.json` and `tools/qa_projects.py`, or set `QA_FIELD_HUD = False` / `QA_ECON_TRIAL = False` and rerun `python3 -I tools/qa_projects.py` to drop only those switches.
+- If a QA file was ever published over production by mistake: the guard acts as production (no prompts refused, no dev commands). Republish the production build with the release tooling (owner action).

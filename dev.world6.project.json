@@ -28,6 +28,9 @@
             },
             "StudioNoPasses": {
               "Bool": true
+            },
+            "EconTrial": {
+              "Bool": true
             }
           }
         }

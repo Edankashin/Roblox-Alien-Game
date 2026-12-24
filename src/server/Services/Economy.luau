@@ -53,6 +53,9 @@ local FusionData = require(Shared.data.Fusion)
 local StorageData = require(Shared.data.Storage)
 local ActiveBonusData = require(Shared.data.ActiveBonus)
 local ActiveBonusMath = require(Shared.ActiveBonusMath)
+local CrewComboData = require(Shared.data.CrewCombo)
+local CrewComboMath = require(Shared.CrewComboMath)
+local Flags = require(Shared.data.Flags)
 local AnalyticsData = require(Shared.data.Analytics)
 local Economy = require(Shared.Economy)
 local ModuleQueue = require(Shared.ModuleQueue)
@@ -222,6 +225,14 @@ local function announceCompleted(player: Player, worldId: number, completed: { s
 		reportModuleComplete(player, worldId, moduleId, #completed - index)
 	end
 	reportQueueStarts(player, worldId, completed)
+	if Flags.EconTrial and #completed > 0 then
+		-- A finished module may have opened slots and seated waiting aliens (fillOpenSlots): the client hears the seats and the rate.
+		local profile = PlayerData.Get(player)
+		if profile then
+			pushStations(player, profile)
+			pushRate(player, profile)
+		end
+	end
 	pushStorageAfterModules(player, completed)
 	ShipCelebration.OnModulesCompleted(player, worldId, completed) -- after the commit; a no-op unless the ship is now complete and the flag is on
 end
@@ -292,6 +303,9 @@ local function payableModule(profile: Types.Profile, moduleId: string): (Modules
 	return def, ensureModuleState(profile, worldId, def.id), isActive
 end
 
+-- Defined with the seating functions below; snapshotModules calls it when a finished module opens slots.
+local fillOpenSlots: (profile: Types.Profile) -> number
+
 -- Writes the active module's extrapolated progress into the profile so later extrapolation (here and
 -- on the client) starts from now. Returns the ids of modules that finished in this call: the active one, and after it
 -- each module that was ordered ahead and has also run its time (Shared/ModuleQueue.Settle: an order starts at the
@@ -310,6 +324,11 @@ local function snapshotModules(profile: Types.Profile): { string }
 			for _, station in pairs(profile.stations) do
 				local bonus = station.bonus or 0
 				station.slots = math.clamp(math.max(station.slots, unlocks + bonus), 1, Config.StationMaxSlots + bonus)
+			end
+			if Flags.EconTrial then
+				-- Round 17: the new slots are filled at once by the fastest aliens that were waiting, so the unlock is felt
+				-- (a fresh-save run sat at +780/min with eight aliens idle until the player found Optimize). Nobody seated moves.
+				fillOpenSlots(profile)
 			end
 		end
 	end
@@ -431,6 +450,31 @@ local function seatNewcomer(profile: Types.Profile, record: Types.AlienRecord)
 	unassign(profile, slow)
 	placeInOpenSlot(profile, record, jobs)
 	placeInOpenSlot(profile, slow, jobsOf(profile, slow))
+end
+
+-- Seats waiting aliens (no station, not a companion, not on display) in open slots, fastest first, each at its best job
+-- with room. Nobody already seated moves. Returns how many were seated.
+function fillOpenSlots(profile: Types.Profile): number
+	local waiting: { Types.AlienRecord } = {}
+	for _, record in pairs(profile.aliens) do
+		if record.station == nil and not isOffCrew(profile, record) then
+			table.insert(waiting, record)
+		end
+	end
+	table.sort(waiting, function(a, b)
+		local speedA, speedB = Economy.workSpeed(a), Economy.workSpeed(b)
+		if speedA ~= speedB then
+			return speedA > speedB
+		end
+		return a.uid < b.uid
+	end)
+	local seated = 0
+	for _, record in ipairs(waiting) do
+		if placeInOpenSlot(profile, record, jobsOf(profile, record)) then
+			seated += 1
+		end
+	end
+	return seated
 end
 
 -- Clears every station and reseats all aliens fastest first, each at its best job with room. Companions and
@@ -868,6 +912,8 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 	local scrapNow = 0
 	local overflow = false -- the storage cap was full: no record was written
 	local overflowScrap = 0
+	local comboScrap = 0 -- the Crew Combo's payout on this catch (data/CrewCombo), 0 on every other one
+	local comboCount = 0
 	local ok = PlayerData.Update(player, function(profile)
 		overflow = not capExempt and StorageMath.IsFull(StorageMath.CountOf(profile.aliens), storageCap(player, profile))
 		if overflow then
@@ -910,6 +956,19 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 			scrapGained += ActiveBonusMath.CatchBonus(Economy.totalRate(profile), ActiveBonusData.CatchPaysCrewSeconds)
 		end
 		profile.scrap += scrapGained
+		if isCatch and CrewComboData.Enabled then
+			-- Crew Combo: the count and the payout are written with the catch itself, so one catch can never pay twice and the
+			-- count survives leaving. The rate is the crew's baseline (no multiplier), read after the new alien's record exists
+			-- but before it is seated, so a catch does not pay for the worker it is about to become.
+			local paid: boolean
+			comboCount, paid = CrewComboMath.Step(profile.stats.combo, CrewComboData.Every)
+			profile.stats.combo = comboCount
+			if paid then
+				local cap = CrewComboData.MaxScrap[profile.world.current] or CrewComboData.DefaultMaxScrap
+				comboScrap = CrewComboMath.Payout(Economy.totalRate(profile), CrewComboData.CrewSeconds, CrewComboData.MinScrap, cap)
+				profile.scrap += comboScrap
+			end
+		end
 
 		profile.stats.catches += 1
 		WorldStats.Add(profile.worldStats, profile.world.current, "catches", 1) -- per-world figures (Shared/WorldStats)
@@ -956,6 +1015,9 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 	Analytics.Economy(player, "Source", scrapGained - codexScrap - overflowScrap, scrapNow - codexScrap - overflowScrap, "Gameplay", AnalyticsData.Economy.Sources.Catch)
 	Analytics.Economy(player, "Source", codexScrap, scrapNow - overflowScrap, "Gameplay", AnalyticsData.Economy.Sources.Codex)
 	Analytics.Economy(player, "Source", overflowScrap, scrapNow, "Gameplay", AnalyticsData.Economy.Sources.Overflow)
+	if comboScrap > 0 then
+		Analytics.Economy(player, "Source", comboScrap, scrapNow, "Gameplay", AnalyticsData.Economy.Sources.Combo)
+	end
 	if profile.stats.catches == 1 then
 		Analytics.Event(player, AnalyticsData.Events.FirstCatchSeconds, os.time() - profile.firstSeen)
 	end
@@ -968,6 +1030,8 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 		scrapGained = scrapGained,
 		scrap = scrapNow,
 		overflowScrap = if overflow then overflowScrap else nil,
+		comboScrap = if comboScrap > 0 then comboScrap else nil,
+		comboCount = if isCatch and CrewComboData.Enabled then comboCount else nil,
 	}
 end
 

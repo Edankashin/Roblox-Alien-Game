@@ -14,6 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Round 16: the QA places carry ReplicatedStorage.DevFlags with FieldHud = true (src/shared/data/Flags.luau reads it), so the alpha
 # tests the Field HUD now being polished. Set False and rerun the generator to test the shipped interface instead.
 QA_FIELD_HUD = True
+# Round 17: the QA places also run the development economy (data/EconomyTrial, data/CrewCombo). Needs QA_FIELD_HUD (the folder).
+QA_ECON_TRIAL = True
 SOURCES = {0: "home.project.json", 1: "default.project.json", 2: "world2.project.json", 3: "world3.project.json"}
 
 
@@ -26,7 +28,7 @@ def qa_project(world: int) -> str:
     if QA_FIELD_HUD:
         project["tree"].setdefault("ReplicatedStorage", {})["DevFlags"] = {
             "$className": "Folder",
-            "$properties": {"Attributes": {"FieldHud": {"Bool": True}}},
+            "$properties": {"Attributes": {"FieldHud": {"Bool": True}, "EconTrial": {"Bool": QA_ECON_TRIAL}}},
         }
     return json.dumps(project, indent=2) + "\n"
 

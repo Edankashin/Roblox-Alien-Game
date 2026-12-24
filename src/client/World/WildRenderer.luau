@@ -989,12 +989,59 @@ local function greetStep(record: Record, at: Vector3, now: number)
 	end
 end
 
+-- Round 17 (Flags.FieldHud): contextual interaction highlight. One Highlight, moved to the wild alien nearest the player inside
+-- data/Hud WildFocus.Studs: white out of catch range, Confirm green inside it (the alien the Catch! button will take). The
+-- tutorial alien keeps its own outline. Presentation only.
+local focusHighlight: Highlight? = nil
+
+local function focusNearest(at: Vector3?)
+	local best: Record? = nil
+	local bestDistance = HudData.WildFocus.Studs
+	if at then
+		for part, record in pairs(records) do
+			if part.Parent and not record.hidden and not traineeHighlights[part] then
+				local distance = (record.base.Position - at).Magnitude
+				if distance <= bestDistance then
+					best = record
+					bestDistance = distance
+				end
+			end
+		end
+	end
+	if not best then
+		if focusHighlight then
+			focusHighlight.Enabled = false
+			focusHighlight.Adornee = nil
+		end
+		return
+	end
+	local highlight: Highlight
+	if focusHighlight then
+		highlight = focusHighlight
+	else
+		highlight = Instance.new("Highlight")
+		highlight.Name = "FocusOutline"
+		highlight.FillTransparency = 1
+		highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+		highlight.Parent = Workspace
+		focusHighlight = highlight
+	end
+	local near = bestDistance <= Config.CaptureInteractDistance
+	highlight.Adornee = best.model or best.part
+	highlight.OutlineColor = if near then Theme.Colors.Confirm else Theme.Colors.White
+	highlight.OutlineTransparency = if near then HudData.WildFocus.NearTransparency else HudData.WildFocus.FarTransparency
+	highlight.Enabled = true
+end
+
 local function onRender()
 	local now = os.clock()
 	local at = rootPosition()
 	local omega = math.pi * 2 * Config.WildBobHz
 	if now - lastEvaluate >= EVALUATE_SECONDS then
 		evaluate()
+		if Flags.FieldHud then
+			focusNearest(at)
+		end
 	end
 	local camera = Workspace.CurrentCamera
 	local cameraPosition = if camera then camera.CFrame.Position else nil

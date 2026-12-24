@@ -1,5 +1,20 @@
 # Project state
 
+## Round 17, 2026-12-24 (R-ASK-026)
+
+- Report: `docs/production/reviews/2026-12-24_round17_report.md`. Media and run logs: `docs/production/reviews/r17_media/`. Economy model: `reviews/2026-12-24_economy_round17.md`. Nothing published, uploaded or changed live.
+- **The wall.** Two genuine Studio runs (fresh save, no commands, no passes) with the trial economy paid the Life Pod at 18:09 and 22:16 (Round 16: about 4.7 hours idle). Causes found: crew seats left empty after Thrusters, the old active bonus contaminating Round 16, the 45,000 price, and no hint about night-only crystals. Fixes: new dev flag `EconTrial` (trial prices in `src/shared/data/EconomyTrial.luau`, Crew Combo 30 s, seats fill themselves) and Field HUD goal card changes.
+- `EconTrial` is on in every `dev.*.project.json` and the four `qa.world*.project.json`; off in production (`Flags.EconTrial = false`). `ActiveBonus` is off only where `EconTrial` is on.
+- World 2 and 3 trial prices are unplayed guesses. Nothing past the World 1 Life Pod has been played.
+- Private alpha: `build/qa_world0..3.rbxl` built; isolation audit, checklists (phone, controller, two-player), diagnostics (`[QA]` log lines) and `RELEASE_READINESS.md` written. QA places no longer read production pass ownership (code).
+- Checked in staged Studio sessions: production configuration starts clean with all flags off; articulated Otis and Frostfang can be caught; forced articulated failure falls back to the two-part model (`FailArtModels`); Sounds at zero is silent; nearest-alien outline; Sprout Hopper recoloured cream.
+- Not done: Icebreaker and the other ship follow-ups; Otis helmet rim (needs an upload) and motion; controller (Studio refuses synthetic gamepads); world arrival in a real flight (needs QA places); climb-penalty arrow unseen in play; all sound listening.
+- CI: check passes, 1,782 headless tests.
+- Blocked on the owner: QA publish; phone, controller and two-player checklists; sound listening; GitHub workflow step; decisions on the trial economy, combo length, Field HUD, new ships and the empty-station rule (report section 5.1).
+- Next session: `BACKLOG.json` T-R17-NEXT, then T-R16-SHIPS.
+- Final builds: `build/r17_final_default.rbxl`, `_world2`, `_world3` (dev), `build/r17_final_prod.rbxl` (production configuration; the identical configuration was run as `r17_c_prod`).
+- Dev values to revert before any production publish: unchanged from Round 16's list; `EconTrial` needs no revert (flag off without the `DevFlags` folder).
+
 ## Round 16, 2026-12-23 (R-ASK-025)
 
 **Second pass, same day.** The first fresh-save play ran with pass perks (the creator account owns every pass in Studio). Dev builds

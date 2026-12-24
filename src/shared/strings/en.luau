@@ -13,6 +13,11 @@ return {
 	HUD_NEED_SCRAP = "%s: need %s more Scrap",
 	HUD_NEED_BOTH = "%s: find %d %s, need %s Scrap",
 	HUD_NEED_READY = "%s ready! Go build",
+	HUD_NEED_NO_CREW = "%s builds slowly: no %s crew yet", -- Round 17: the assembling part's station is empty (module, job)
+	HUD_NEED_NO_CREW_AT = "%s builds slowly: catch a %s alien (%s)", -- the same with the biome where that job's common alien lives
+	HUD_NEED_WHEN_Night = " at night", -- Round 17: added after the material on the objective card when its nodes only appear then (data/KeyMaterials condition)
+	HUD_NEED_WHEN_Rain = " in the rain",
+	HUD_NEED_WHEN_Blizzard = " in a blizzard",
 	HUD_FIELD_SHIP_READY = "Ship ready! Go launch", -- the same card once every module is installed
 	HUD_FIELD_SHIP = "Ship %d%%  %d/%d", -- the Field HUD objective card (data/Flags.FieldHud): percent, modules installed, modules in all
 	ACTION_CATCH = "Catch!",
@@ -191,6 +196,7 @@ return {
 	WAYPOINT_ship = "Your ship",
 	WAYPOINT_wild = "Wild alien",
 	TOAST_FIRST_CREW = "Your Moop got to work! Your crew earns Scrap for the ship.", -- Round 16: the first alien's first moment at its station
+	TOAST_CREW_COMBO = "Crew Combo! 3 catches: your crew made +%s Scrap", -- Round 17: every third genuine catch (data/CrewCombo)
 	CREW_SCRAP_POP = "+%d Scrap", -- the pop over a crew member when the server pays the camp's income (World/CampRenderer, Round 16)
 	WAYPOINT_biome = "The %s",
 	UI_WAYPOINT_GLYPH = "v",
@@ -392,6 +398,7 @@ return {
 	TOAST_MATERIAL = "+%d %s",
 	TOAST_MODULE_DONE = "%s complete!",
 	TOAST_SLOT_UNLOCKED = "Every station now has %d slots!",
+	TOAST_SLOT_FILLED = "Each station now holds %d aliens. Your waiting crew got to work!", -- Round 17 (Flags.EconTrial): the new slots fill themselves
 	TOAST_NOT_ENOUGH_SCRAP = "Not enough Scrap",
 	TOAST_SCRAP_SHORT = "Need %s more Scrap", -- a Scrap price the player cannot pay: the gap (Shared/ShopMath.ShortLine), never a bare refusal
 	TOAST_EARN_FASTER = "Earn faster", -- the chip on that toast (data/Shop EarnFaster): opens the Shop's Boosts shelf at Scrap Magnet

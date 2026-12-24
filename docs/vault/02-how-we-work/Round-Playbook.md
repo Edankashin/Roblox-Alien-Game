@@ -53,6 +53,18 @@ The running record of what works, what failed and what is still open across revi
 - `require` from a Studio command gets a fresh copy of a module, so game state held in module tables (the profile, HUD state) is not visible; read the screen or instance attributes instead. A fresh copy is fine for exercising a module on a test model (RigAnimator on a clone, which only animates models that are on screen).
 - An idle session opens the "Resting" card after a while; press a movement key before a capture.
 
+### Measuring the economy by playing (Round 17)
+
+- Check for contamination before trusting any pace: passes (`StudioNoPasses`), `ActiveBonus.Enabled`, walk speed (16 with no boots), and whether the crew seats are full. Round 16's "4.7 hours" came mostly from seats left empty after Thrusters, not from the price.
+- Studio's game clock mostly advances while a tool call is running. To let game time pass, call `execute_luau` with a `task.wait` loop (a call over 120 s goes to the background and reports back). Standing still for two minutes opens "Resting" and halves crew income, so press a key every 10 s while waiting.
+- Log the Scrap pill every 15 s from the client and mark each purchase. Any price can then be read off the same curve without replaying. Say which rows were played and which were read off.
+- Play at least two runs. One Epic caught early is worth about +300 Scrap a minute and moved the Life Pod by four minutes.
+- World 1 Cave: walk in through (-125, 1, -128) then (-141, 2, -143). A path straight to a crystal from outside ends on the cave roof.
+- A dev flag can be flipped for one session without a rebuild: set the Bool attribute on `ReplicatedStorage.DevFlags` in the Edit datamodel, then press Play.
+- Studio refuses synthetic gamepad presses as a gamepad (`GamepadEnabled` stays false). Controller prompts need a real controller.
+- `save_place` before `close_place`, always; otherwise the close waits on a save prompt and times out.
+- `tools/lint_data.py` cannot parse `not` in a data table. Build the table, then change the field in an `if` below it.
+
 ## Approaches that failed
 
 - Pixel clicks from capture coordinates (see above).
@@ -93,6 +105,7 @@ The running record of what works, what failed and what is still open across revi
 
 Kept current in `docs/production/BACKLOG.json`; this is the human summary.
 
+- Round 17 (T-R17-NEXT, T-R17-ALPHA): QA publish (owner); play Worlds 2 and 3 with the trial prices; the empty-station rule; weather pity for rain materials; cliff-top spawns; controller, sound and device checks; Icebreaker and the other ship follow-ups.
 - Round 16 (T-R16-NEXT, T-R16-SHIPS, T-R16-ALPHA): the Life Pod wall (owner decision); QA publish (owner); articulated Otis and Frostfang checks; Otis at 40 studs; Gifts panel at 568x320; cosmetics on the new ships; unwired sounds; a real controller and a real phone. Rows below from Round 15 that Round 16 closed: the instructions file, the key hint, the Ship panel layout, play past part 2, the recap card, wiring a prototype to the live ship.
 
 - Round 15 instructions file was not in Downloads on 2026-12-23. The round ran from the owner's message alone. If the file appears, read it and reconcile.

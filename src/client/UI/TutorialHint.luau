@@ -34,6 +34,8 @@ local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local ShipNeed = require(Shared:WaitForChild("ShipNeed"))
 local Economy = require(Shared:WaitForChild("Economy"))
 local Tutorial = require(Shared:WaitForChild("data"):WaitForChild("Tutorial"))
+local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
+local KeyMaterials = require(Shared:WaitForChild("data"):WaitForChild("KeyMaterials"))
 local Quests = require(Shared:WaitForChild("data"):WaitForChild("Quests"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
@@ -662,15 +664,44 @@ function TutorialHint.RefreshShipNeed()
 	end
 	local owned = profile.inventory.keyMaterials[def.keyMaterial] or 0
 	local need = ShipNeed.Compute(def, Economy.moduleState(profile, worldId, def.id), owned, profile.scrap)
+	if need.kind == "assembling" and Economy.stationSpeed(profile, def.job) <= 0 then
+		-- Round 17 run 2: the Life Pod was paid with nobody at the Glow Flower, so it assembled at x1.0 (ten minutes in the
+		-- trial, an hour at the live time) and nothing said why. The card names the job and where its common alien lives.
+		local home: string? = nil
+		for _, species in ipairs(Species.List) do
+			if species.world == worldId and species.tier == "Common" and species.jobs[1] ~= nil and species.jobs[1].job == def.job then
+				home = (Strings :: { [string]: string })["BIOME_" .. species.biome]
+				break
+			end
+		end
+		local jobName = Builder.text("JOB_" .. def.job)
+		Hud.SetShipNeed(if home then Strings.HUD_NEED_NO_CREW_AT:format(Builder.text("MODULE_" .. def.id), jobName, home) else Strings.HUD_NEED_NO_CREW:format(Builder.text("MODULE_" .. def.id), jobName))
+		clearPointer()
+		return
+	end
+	if need.kind == "assembling" and index ~= nil and Config.ModuleQueueSlots >= 1 then
+		-- Round 17 playthrough: while a part assembled the card fell back to "Ship 15%" and said nothing for minutes, although the
+		-- next part can already be paid ahead (Config.ModuleQueueSlots) and its night-only crystals were out. Look one part ahead.
+		local nextDef = Economy.moduleDefs(worldId)[index + 1]
+		if nextDef ~= nil then
+			def = nextDef
+			owned = profile.inventory.keyMaterials[def.keyMaterial] or 0
+			need = ShipNeed.Compute(def, Economy.moduleState(profile, worldId, def.id), owned, profile.scrap)
+		end
+	end
 	local moduleName = Builder.text("MODULE_" .. def.id)
 	local material = Builder.text("MATERIAL_" .. def.keyMaterial)
+	-- A night-only or rain-only part says so on the card ("find 6 Cave Crystal at night"): the wait is then a plan, not a puzzle.
+	local materialDef = KeyMaterials[def.keyMaterial]
+	local when = if materialDef then (Strings :: { [string]: string })["HUD_NEED_WHEN_" .. materialDef.condition] else nil
+	local materialLine = if when then material .. when else material
 	local text: string? = nil
 	if need.kind == "find" then
-		text = Strings.HUD_NEED_FIND:format(moduleName, need.missingParts, material)
+		text = Strings.HUD_NEED_FIND:format(moduleName, need.missingParts, materialLine)
 	elseif need.kind == "scrap" then
 		text = Strings.HUD_NEED_SCRAP:format(moduleName, Builder.formatNumber(need.missingScrap))
 	elseif need.kind == "both" then
-		text = Strings.HUD_NEED_BOTH:format(moduleName, need.missingParts, material, Builder.formatNumber(need.missingScrap))
+		text = Strings.HUD_NEED_BOTH:format(moduleName, need.missingParts, materialLine, Builder.formatNumber(need.missingScrap))
 	elseif need.kind == "ready" then
 		text = Strings.HUD_NEED_READY:format(moduleName)
 	end

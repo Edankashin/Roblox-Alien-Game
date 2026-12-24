@@ -284,6 +284,9 @@ local function load(name: string): string?
 		return "no asset id"
 	end
 	local ok, loaded = pcall(function(): Instance
+		if candidate and Flags.FailArtModels and CandidateModels.Variant ~= CANDIDATE_FALLBACK then
+			error("forced failure (Flags.FailArtModels)") -- Round 17: the controlled failure that proves the fallback below
+		end
 		return InsertService:LoadAsset(id)
 	end)
 	local candidateVariant: string = CandidateModels.Variant

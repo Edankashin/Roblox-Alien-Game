@@ -1,6 +1,9 @@
 --!strict
 -- Ship modules per world. Each has three gates: Scrap, a key material, and assembly time at summed work speed 1x.
 -- unlocksSlots: completing the module raises every station to this many slots (free slot growth, decision 16).
+local Flags = require(script.Parent.Flags)
+local EconomyTrial = require(script.Parent.EconomyTrial)
+
 export type ModuleDef = { id: string, name: string, scrap: number, keyMaterial: string, keyCount: number, assemblySeconds: number, job: string, weight: number, unlocksSlots: number? }
 
 local Worlds: { [number]: { ModuleDef } } = {
@@ -54,6 +57,21 @@ for worldId, scale in pairs(DevScrapScale) do
 	local defs: { ModuleDef } = Worlds[worldId] or {}
 	for _, def in ipairs(defs) do
 		def.scrap = math.floor(def.scrap * scale + 0.5)
+	end
+end
+
+-- Round 17 development economy (data/EconomyTrial), applied after the scale above so a trial price is the price paid. Off unless
+-- data/Flags.EconTrial is on (dev and private QA places only); a production place never runs this loop's body.
+if Flags.EconTrial then
+	for worldId, rows in pairs(EconomyTrial.Modules) do
+		for _, def in ipairs(Worlds[worldId] or {}) do
+			local row = rows[def.id]
+			if row ~= nil then
+				def.scrap = row.scrap or def.scrap
+				def.assemblySeconds = row.assemblySeconds or def.assemblySeconds
+				def.keyCount = row.keyCount or def.keyCount
+			end
+		end
 	end
 end
 

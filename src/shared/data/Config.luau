@@ -30,6 +30,7 @@ return {
 	StationStartSlots = 1,
 
 	-- camp (stations and ship assembly)
+	CrewComboToastDelaySeconds = 2.2, -- the Crew Combo notice (data/CrewCombo) waits this long after the catch so the catch card reads first
 	IncomeTickSeconds = 1, -- the server accrues station Scrap this often
 	AssemblyPlayerSpeed = 1, -- the player's own crew assembles at this work speed even with no aliens at the station
 	ModuleQueueSlots = 1, -- R11: modules past the assembling one that can be paid ahead; each starts when the one before it finishes, also offline (Shared/ModuleQueue). Free for everyone, never sold. 0 = off (the old rule: only the active module takes payment)

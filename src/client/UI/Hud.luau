@@ -1534,8 +1534,10 @@ function Hud.SetShip(percent01: number)
 	if fieldOn then
 		-- The objective card: modules installed over modules in all, and the percent the Ship panel shows (FieldPolicy.ShipFraction)
 		local done, total = FieldHudMath.SegmentsDone(p, shipMarks)
-		if shipWeights ~= nil and #shipWeights == total then
-			p = FieldPolicy.ShipFraction(done, total, shipWeights)
+		if total > 0 then
+			-- Round 17 playthrough: World 1 has no weights row, so the card kept the raw figure ("Ship 11%") while the Ship panel
+			-- said "Ship 20%". Both now come from FieldPolicy.ShipFraction (a plain share when the world has no weights).
+			p = FieldPolicy.ShipFraction(done, total, if shipWeights ~= nil and #shipWeights == total then shipWeights else nil)
 		end
 		-- Round 14 playthrough: at 5/5 the card still read as a progress count; a finished ship names the next action instead.
 		fieldText = if total > 0 and done >= total then Strings.HUD_FIELD_SHIP_READY else Strings.HUD_FIELD_SHIP:format(math.floor(p * 100), done, total)
