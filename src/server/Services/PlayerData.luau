@@ -368,6 +368,7 @@ local function onPlayerAdded(player: Player)
 		release(player) -- also a load that finished after BindToClose began: save and unlock it now, inside the shutdown wait
 		return
 	end
+	Analytics.SessionStart(player, profile.firstSeen, profile.lastSeen) -- Round 16: before the callbacks, so lastSeen is still the previous visit
 	-- Other services settle the profile first (module states, offline income), so the one payload the
 	-- client boots from is already current. A failing callback must not keep the player from loading.
 	settling[player.UserId] = true

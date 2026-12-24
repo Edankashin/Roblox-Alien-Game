@@ -33,6 +33,7 @@ local HomeData = require(Shared:WaitForChild("data"):WaitForChild("Home"))
 local VisitingData = require(Shared:WaitForChild("data"):WaitForChild("Visiting"))
 local AfkData = require(Shared:WaitForChild("data"):WaitForChild("Afk"))
 local CatchRush = require(Shared:WaitForChild("data"):WaitForChild("CatchRush"))
+local rushGuard = require(Shared:WaitForChild("RushMath")).Guard(CatchRush.IntervalSeconds / 2) -- one result line and one winner line a round
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
@@ -271,6 +272,10 @@ local function onCaught(result: Types.CaptureHitResult)
 	local at = if target and target.Parent then target.Position else capturePosition
 	if at then
 		Vfx.CatchBurst(at, tierColor)
+		if Flags.FieldHud then
+			-- Round 16: the tinted effect layers on top, growing with the tier (data/FxLayers); Bob keeps his plain recipe.
+			Vfx.Fx.Play(if result.species == "Bob" then "Bob" else (result.tier or "Common"), CFrame.new(at), tierColor)
+		end
 	end
 	if (result.scrapGained or 0) > 0 then
 		Hud.FlyGain(result.scrapGained or 0)
@@ -900,7 +905,11 @@ local function connectToasts()
 	end)
 	task.spawn(function()
 		Net.event("ModuleCompleted").OnClientEvent:Connect(function(worldId: number, moduleId: string)
-			Builder.playSound(Sounds.ModuleComplete)
+			if Flags.FieldHud then
+				Vfx.Cues.Play(if shipComplete() then "ShipComplete" else "PartComplete") -- Round 16: a part and the whole ship sound different
+			else
+				Builder.playSound(Sounds.ModuleComplete)
+			end
 			Vfx.ModuleBurst(CampRenderer.ShipPosition(), Theme.Colors.Confirm)
 			Toast.QuietFor(Config.VfxModuleBurstSeconds) -- the toasts below (and the storage one that follows) wait until the burst has played
 			if not modalOpen() and not cinematic then
@@ -1048,6 +1057,12 @@ local function connectToasts()
 	-- then; without one the fade lifts again, the mirror already moved to the new world by the WorldChanged
 	-- and ModulesChanged pushes, exactly as after a non-live Launch.
 	task.spawn(function()
+		-- Round 16 (blocked travel): Roblox refused the teleport after the flight began; say so and what to do, once.
+		Net.event("FlyFailed").OnClientEvent:Connect(function()
+			Toast.Show(Strings.TOAST_FLY_ERROR, Theme.Colors.Close)
+		end)
+	end)
+	task.spawn(function()
 		Net.event("Flew").OnClientEvent:Connect(function(worldId: number, placeLive: boolean)
 			if flying or LaunchSequence.IsPlaying() then
 				return
@@ -1105,7 +1120,14 @@ local function connectToasts()
 				if note.playerName ~= localPlayer.Name and note.playerName ~= localPlayer.DisplayName then
 					local catches = note.catches or 0
 					local line = if catches == 1 then Strings.ANNOUNCE_RUSH_ONE:format(note.playerName) else Strings.ANNOUNCE_RUSH:format(note.playerName, catches)
-					notify("rushWinner", line, Theme.Colors.Featured)
+					-- Round 16: one line per rush. A player with a result of their own has just been told how the round went, so the
+					-- winner's line is for those without one; it waits a moment for that result to land, and a repeated send is ignored.
+					task.delay(CatchRush.AnnounceDelaySeconds, function()
+						if rushGuard.Seen("result", os.clock()) or not rushGuard.Claim("winner", os.clock()) then
+							return
+						end
+						notify("rushWinner", line, Theme.Colors.Featured)
+					end)
 				end
 				return
 			elseif note.kind == "notice" then
@@ -1138,6 +1160,9 @@ local function connectToasts()
 	-- it) or nothing to show (rank 0, which the tutorial hold also keeps quiet).
 	task.spawn(function()
 		Net.event("CatchRushResult").OnClientEvent:Connect(function(result: Types.CatchRushResult)
+			if not rushGuard.Claim("result", os.clock()) then
+				return -- Round 16: a repeated send for the same round shows nothing
+			end
 			local rewardText = GiftsScreen.RewardText(result.rewards)
 			if result.rank >= 1 and result.rank <= CatchRush.TopCount then
 				local text = if result.catches == 1
@@ -2382,6 +2407,26 @@ local function start(profile: Types.Profile)
 			end
 			return Enum.ContextActionResult.Pass
 		end, false, Enum.KeyCode.ButtonB)
+		-- Round 16 (aliens feel alive): the first alien is seated at a station behind the spawn view, so its first moment of work went
+		-- unseen. Once the first tutorial step is done and the reveal and any panel are closed, the camera glances at that station
+		-- (the "module complete" pan, skipped under Reduced Motion by CameraDirector) and one line says what the alien is doing.
+		-- Presentation only: the seat, the rate and every "+N Scrap" pop come from the server (World/CampRenderer).
+		if Place.WorldId() == TutorialData.World and State.GetTutorial() <= 1 then
+			task.spawn(function()
+				while State.GetTutorial() <= 1 do
+					task.wait(0.25)
+				end
+				local waited = 0
+				while (Reveal.IsOpen() or modalOpen() or cinematic) and waited < Config.FirstCrewMomentWaitSeconds do
+					waited += task.wait(0.25)
+				end
+				local station = CampRenderer.StationPosition("Gather")
+				if station ~= nil and waited < Config.FirstCrewMomentWaitSeconds then
+					CameraDirector.PanTo(station)
+					Toast.Show(Strings.TOAST_FIRST_CREW, Theme.Colors.Confirm)
+				end
+			end)
+		end
 	end
 
 	-- While the Build tray is open a tap in the world goes to the plot instead of the capture flow. A click is the

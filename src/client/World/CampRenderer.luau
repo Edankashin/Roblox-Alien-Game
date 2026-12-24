@@ -43,6 +43,9 @@ local Props = require(Shared:WaitForChild("Props"))
 local Place = require(Shared:WaitForChild("Place"))
 local StationNames = require(Shared:WaitForChild("StationNames"))
 local LaunchLatch = require(Shared:WaitForChild("LaunchLatch"))
+local Net = require(Shared:WaitForChild("Net"))
+local CrewWorkMath = require(Shared:WaitForChild("CrewWorkMath"))
+local CrewWorkData = require(Shared:WaitForChild("data"):WaitForChild("CrewWork"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Camp = require(Shared:WaitForChild("data"):WaitForChild("Camp"))
@@ -115,6 +118,10 @@ type WorkerRecord = {
 	popValue: NumberValue?, -- the pop's factor, tweened from Camp.SnapPopScale to 1
 	fxTarget: BasePart | Model, -- what SpeciesFx is attached to: the mesh clone, else the part
 	fxCleanup: () -> (), -- releases the species effects
+	introAt: number?, -- Round 16 (Flags.FieldHud): when the newly seated alien started its first sequence (cheer, walk, nod); nil once done or never
+	introPhase: string?, -- the phase the sequence is in (Shared/CrewWorkMath)
+	wantState: string?, -- the presentation state still to be taken (a request a higher priority refused is retried)
+	arrival: Vector3, -- from the slot to the arrival point (the walk-in's start)
 }
 
 local localPlayer = Players.LocalPlayer
@@ -135,6 +142,10 @@ local connections: { RBXScriptConnection } = {}
 local latch = LaunchLatch.new() :: LaunchLatch.Latch<string> -- closed while the ship lifts off; holds the camp pushes (the topic that carried the last)
 local snapListeners: { (moduleId: string, part: BasePart) -> () } = {} -- see OnModuleSnapped
 local running = false
+local primed = false -- Round 16: the camp has drawn its seated aliens once, so a worker that appears later was just assigned (not a join)
+local pops = CrewWorkMath.NewPops() -- the Scrap pops over the crew (a real income amount each; Shared/CrewWorkMath)
+local popRotation = 0 -- which worker the next pop rises from
+local incomeConn: RBXScriptConnection? = nil
 
 -- Parts -------------------------------------------------------------------
 
@@ -228,6 +239,18 @@ local function applyVisual(record: ModuleRecord, visual: ModuleVisual)
 	record.visual = visual
 	stopPulse(record)
 	local part = record.part
+	if ShipArtBuilder.LiveActive() then
+		-- Flags.ShipArt: the Part-built ship shows the stages; this record only keeps the module's place for the snap listeners
+		part.Transparency = 1
+		part.CanCollide = false
+		part.CanQuery = false
+		if visual == "Complete" and previous ~= nil then
+			for _, listener in ipairs(snapListeners) do
+				task.spawn(listener, record.id, part)
+			end
+		end
+		return
+	end
 	if visual == "Complete" then
 		part.Transparency = 0
 		part.CanCollide = true
@@ -299,6 +322,15 @@ local function refreshModules()
 			applyVisual(record, "Ghost")
 		end
 	end
+	if ShipArtBuilder.LiveActive() then
+		local installed = 0
+		for _, record in ipairs(modules) do
+			if record.visual == "Complete" then
+				installed += 1
+			end
+		end
+		ShipArtBuilder.LiveSet(installed)
+	end
 	local beacon = shipBeacon
 	if beacon and anyComplete then
 		shipBeacon = nil
@@ -341,6 +373,21 @@ local function buildBeacon(parent: Folder, baseTop: Vector3)
 	})
 	plate.Parent = column
 	shipBeacon = column
+	-- Round 16 (first impressions): one marker at a time. Until the first tutorial step (the first catch) is done the column and its
+	-- plate stay dark, so the first screen points at the alien only; they light for the plates and the Build step as before.
+	if Flags.FieldHud and State.GetTutorial() <= 1 then
+		column.Transparency = 1
+		plate.Enabled = false
+		task.spawn(function()
+			while column.Parent ~= nil and State.GetTutorial() <= 1 do
+				task.wait(0.5)
+			end
+			if column.Parent ~= nil then
+				column.Transparency = BEACON_TRANSPARENCY
+				plate.Enabled = true
+			end
+		end)
+	end
 end
 
 local function buildShip(parent: Folder, world: number)
@@ -349,9 +396,22 @@ local function buildShip(parent: Folder, world: number)
 	shipCentre = baseCentre
 	local slab = newPart("ShipBase", Enum.PartType.Block, base, CFrame.new(baseCentre), Camp.ShipBaseColor, parent)
 	shipBase = slab
+	-- Flags.ShipArt: the Part-built ship of this world (built with the stage the real installed modules give), standing where the hull would
+	local installedNow = 0
+	if Flags.ShipArt and State.Has() then
+		local profile = State.Get()
+		for _, def in ipairs(Economy.moduleDefs(world)) do
+			if visuallyComplete(profile, world, def) then
+				installedNow += 1
+			end
+		end
+	end
+	local artShip = Flags.ShipArt and ShipArtBuilder.LiveBuild(world, Vector3.new(baseCentre.X, baseCentre.Y - base.Y / 2, baseCentre.Z), installedNow, parent)
 	-- The imported hull stands on the ground under the slab's centre; the slab stays as its invisible anchor.
 	-- Modules stay placeholder parts below (their ghost and snap visuals are part-based).
-	if Props.Place(Camp.Props.ship, CFrame.new(baseCentre.X, baseCentre.Y - base.Y / 2, baseCentre.Z), 1, slab, true) then
+	if artShip then
+		slab.Transparency = 1
+	elseif Props.Place(Camp.Props.ship, CFrame.new(baseCentre.X, baseCentre.Y - base.Y / 2, baseCentre.Z), 1, slab, true) then
 		slab.Transparency = 1
 	end
 	local baseTop = baseCentre + Vector3.new(0, base.Y / 2, 0)
@@ -369,7 +429,9 @@ local function buildShip(parent: Folder, world: number)
 		part.CanQuery = false
 		table.insert(modules, { id = def.id, part = part, targetSize = size, visual = nil, pulse = nil })
 	end
-	WardrobeFx.ApplyShip(slab) -- the equipped hull paint and flag
+	if not artShip then
+		WardrobeFx.ApplyShip(slab) -- the equipped hull paint and flag
+	end
 end
 
 -- Lift-off ----------------------------------------------------------------------
@@ -542,7 +604,7 @@ local function removeWorker(uid: string)
 	end
 end
 
-local function addWorker(parent: Folder, uid: string, record: Types.AlienRecord, job: string, slot: number)
+local function addWorker(parent: Folder, uid: string, record: Types.AlienRecord, job: string, slot: number, fresh: boolean)
 	local layout = Camp.Stations[job]
 	local def = Species.ById[record.species]
 	if not layout or not def then
@@ -601,8 +663,21 @@ local function addWorker(parent: Folder, uid: string, record: Types.AlienRecord,
 		popValue = nil,
 		fxTarget = fxTarget,
 		fxCleanup = SpeciesFx.Attach(fxTarget, record.species, def.tier, { scale = band.scale * grown, keepFacing = true }),
+		introAt = nil,
+		introPhase = nil,
+		wantState = nil,
+		arrival = layout.slotDirection * CrewWorkData.Intro.ArrivalStuds,
 	}
-	if Flags.AlienStates and model then
+	local intro = Flags.FieldHud and Flags.AlienStates and fresh and model ~= nil and not Prefs.ReducedMotion()
+	if intro then
+		-- Round 16: a just-assigned alien plays its first sequence (cheer, walk to the slot, nod at the station) before it works; the states
+		-- are asked for from onRender as the phases change. The rig is attached and left Idle until then.
+		local worker = workers[uid]
+		if worker then
+			worker.introAt = os.clock()
+		end
+		RigAnimator.Attach(model :: Model, record.species)
+	elseif Flags.AlienStates and model then
 		-- Alien states (data/AlienStates): the worker gets its rig (released when the model is destroyed with the worker) and stands in
 		-- Work while it holds its slot. A worker only exists while assigned; a resting alien has no model here and stays Idle by default.
 		RigAnimator.Attach(model, record.species)
@@ -634,18 +709,20 @@ local function refreshWorkers()
 			local existing: WorkerRecord? = workers[uid]
 			local stageId = Growth.StageOf(record).id
 			local grew = false
+			local seated = existing == nil -- Round 16: not drawn before, or moved to another seat: it was just assigned
 			if existing then
 				local sameSpot = existing.job == job and existing.slot == slot and existing.species == record.species and existing.size == record.size
 				if not sameSpot or existing.stage ~= stageId then
 					grew = sameSpot -- only the stage moved: the same alien grew where it stands
+					seated = not sameSpot
 					removeWorker(uid)
 					existing = nil
 				end
 			end
 			if not existing then
-				addWorker(parent, uid, record, job, slot)
+				addWorker(parent, uid, record, job, slot, primed and seated and not grew)
 				local rebuilt = workers[uid]
-				if grew and rebuilt then
+				if rebuilt and ((grew) or (primed and seated and rebuilt.introAt ~= nil)) then
 					popWorker(rebuilt)
 				end
 			end
@@ -656,6 +733,32 @@ local function refreshWorkers()
 			removeWorker(uid)
 		end
 	end
+	primed = true
+end
+
+-- Round 16: asks the rig for the state the sequence's phase calls for (Shared/CrewWorkMath); a refusal (a higher priority still plays) is retried
+-- on the next frames until it is taken or the phase moves on.
+local PHASE_STATE: { [string]: string } = { Cheer = "Celebrate", Walk = "Move", Nod = "Inspect", Done = "Work" }
+
+local function introStep(record: WorkerRecord, now: number): Vector3
+	local startedAt = record.introAt
+	if not startedAt then
+		return Vector3.zero
+	end
+	local phase, share = CrewWorkMath.Phase(now - startedAt)
+	if phase ~= record.introPhase then
+		record.introPhase = phase
+		record.wantState = PHASE_STATE[phase]
+	end
+	local want, model = record.wantState, record.model
+	if want and model and RigAnimator.SetState(model, want) then
+		record.wantState = nil
+	end
+	if phase == "Done" and (record.wantState == nil or now - startedAt > CrewWorkMath.IntroSeconds() + 3) then
+		record.introAt = nil
+		record.introPhase = nil
+	end
+	return record.arrival * share
 end
 
 local function onRender()
@@ -664,6 +767,9 @@ local function onRender()
 	local bobStuds = if Prefs.ReducedMotion() then 0 else Camp.WorkerBobStuds -- AQ-17: the comfort switch stills the bob too
 	for _, record in pairs(workers) do
 		local lift = Vector3.new(0, math.sin(now * omega + record.phase) * bobStuds, 0)
+		if record.introAt then
+			lift += introStep(record, now)
+		end
 		local model, modelBase = record.model, record.modelBase
 		if model and modelBase then
 			record.part.CFrame = record.base + lift
@@ -674,9 +780,49 @@ local function onRender()
 	end
 end
 
+-- Scrap pops (Round 16) --------------------------------------------------------------
+
+-- A "+N Scrap" that rises from one crew member and fades. N is the Scrap the server paid for crew work, never a made-up number.
+local function popScrap(record: WorkerRecord, amount: number)
+	local cfg = CrewWorkData.Pop
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "CrewScrapPop"
+	gui.Adornee = record.part
+	gui.Size = UDim2.fromScale(cfg.WidthStuds, cfg.HeightStuds) -- studs
+	local start = record.part.Size.Y / 2 + Camp.WorkerBobStuds + PLATE_LIFT + 2.2 + cfg.LiftStuds -- above the nameplate
+	gui.StudsOffsetWorldSpace = Vector3.new(0, start, 0)
+	gui.AlwaysOnTop = false
+	gui.LightInfluence = 0
+	gui.MaxDistance = cfg.MaxDistance
+	gui.ResetOnSpawn = false
+	local label = Builder.label({
+		parent = gui,
+		name = "Amount",
+		text = Strings.CREW_SCRAP_POP:format(amount),
+		textSize = Theme.TextSize.Label,
+		color = Theme.Colors.Featured,
+	})
+	gui.Parent = record.part
+	if Prefs.ReducedMotion() then
+		task.delay(cfg.Seconds, function()
+			gui:Destroy()
+		end)
+		return
+	end
+	local info = TweenInfo.new(cfg.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(gui, info, { StudsOffsetWorldSpace = Vector3.new(0, start + cfg.RiseStuds, 0) }):Play()
+	local fade = TweenService:Create(label, TweenInfo.new(cfg.Seconds * 0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, cfg.Seconds * 0.6), { TextTransparency = 1 })
+	fade:Play()
+	task.delay(cfg.Seconds + 0.1, function()
+		gui:Destroy()
+	end)
+end
+
 -- Lifecycle --------------------------------------------------------------------
 
 local function teardownCamp()
+	ShipArtBuilder.LiveClear()
+	primed = false -- the redraw (a new world) is not an assignment
 	cancelLift()
 	liftRest = nil
 	shipBase = nil
@@ -743,6 +889,39 @@ end
 
 -- Public API -------------------------------------------------------------
 
+-- The server paid `amount` Scrap for crew work (Economy's income tick; the third argument of ScrapChanged, tagged "Crew"). Folds it into
+-- the pop schedule (data/CrewWork Pop: the first at once, then a summed pop every EverySeconds) and, when one is due and the camp is within
+-- MaxDistance of the camera, shows "+N Scrap" rising from a crew member (each pop from the next one in turn). Presentation only: the Scrap
+-- is already in the profile. Needs Flags.FieldHud. Connected in Start; also callable by a caller that learns of crew income another way.
+function CampRenderer.OnCrewIncome(amount: number)
+	if not Flags.FieldHud or not running then
+		return
+	end
+	local show = CrewWorkMath.Add(pops, amount, os.clock())
+	if not show then
+		return
+	end
+	local list: { WorkerRecord } = {}
+	for _, record in pairs(workers) do
+		if record.part.Parent then
+			table.insert(list, record)
+		end
+	end
+	if #list == 0 then
+		return
+	end
+	table.sort(list, function(a: WorkerRecord, b: WorkerRecord): boolean
+		return a.uid < b.uid
+	end)
+	popRotation = popRotation % #list + 1
+	local record = list[popRotation]
+	local camera = Workspace.CurrentCamera
+	if camera and (record.part.Position - camera.CFrame.Position).Magnitude > CrewWorkData.Pop.MaxDistance then
+		return
+	end
+	popScrap(record, math.floor(show + 0.5))
+end
+
 -- Creates Workspace.ClientCamp and draws the camp once the floor and the profile are both known.
 -- Returns at once; the floor wait runs in its own thread.
 function CampRenderer.Start()
@@ -760,6 +939,21 @@ function CampRenderer.Start()
 	table.insert(connections, State.OnChanged("stations", onStationsChanged))
 	table.insert(connections, State.OnChanged("rate", refreshModules))
 	table.insert(connections, RunService.RenderStepped:Connect(onRender))
+	if Flags.FieldHud then
+		-- The server tags the Scrap its income tick pays for crew work: ScrapChanged(scrap, "Crew", paid). Any other push carries no tag and
+		-- makes no pop. (State.luau reads only the first argument, so the extra two change nothing there.)
+		task.spawn(function()
+			local remote = Net.event("ScrapChanged")
+			if not running then
+				return
+			end
+			incomeConn = remote.OnClientEvent:Connect(function(_scrap: any, tag: any, paid: any)
+				if tag == CrewWorkData.ProducerTag and type(paid) == "number" then
+					CampRenderer.OnCrewIncome(paid)
+				end
+			end)
+		end)
+	end
 
 	task.spawn(function()
 		local world = Workspace:WaitForChild("World")
@@ -770,7 +964,7 @@ function CampRenderer.Start()
 		floorTop = floor.Position.Y + floor.Size.Y / 2
 		ensureBuilt()
 		local floorY = floorTop
-		if Flags.ShipArt and floorY then
+		if Flags.ShipArt and floorY then -- only draws while Workspace attribute DevShipArt names a ship
 			ShipArtBuilder.StartPreview(floorY, Camp.ShipOffset)
 		end
 		-- Assembly keeps running between pushes, so poll the clock for modules that finish quietly.
@@ -860,6 +1054,10 @@ function CampRenderer.LiftShip(studs: number, seconds: number, onDone: (() -> ()
 	liftRest = rest
 	WardrobeFx.StartLaunch(shipBase) -- the equipped trail and fanfare
 	local parts = shipParts()
+	local artTween = ShipArtBuilder.LiveLift(studs, seconds)
+	if artTween then
+		table.insert(liftTweens, artTween)
+	end
 	if #parts == 0 then
 		if onDone then
 			task.spawn(onDone)
@@ -910,6 +1108,7 @@ end
 function CampRenderer.ResetShip()
 	cancelLift()
 	WardrobeFx.StopLaunch(shipBase)
+	ShipArtBuilder.LiveReset()
 	local rest = liftRest
 	liftRest = nil
 	if rest then
@@ -942,6 +1141,11 @@ function CampRenderer.Stop()
 		connection:Disconnect()
 	end
 	connections = {}
+	local income = incomeConn
+	if income then
+		income:Disconnect()
+		incomeConn = nil
+	end
 	teardownCamp()
 	floorTop = nil
 	local existing = folder

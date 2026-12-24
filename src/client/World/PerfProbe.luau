@@ -50,7 +50,9 @@ local function run(seconds: number)
 end
 
 function PerfProbe.Start()
-	if started or not RunService:IsStudio() then
+	-- Round 16: also in a private QA build (Workspace attribute QaBuild), so /perf can be read on a real phone (developer console, /console).
+	-- The server only answers /perf for the developer ids there; a production place never starts the listener.
+	if started or not (RunService:IsStudio() or game:GetService("Workspace"):GetAttribute("QaBuild") == true) then
 		return
 	end
 	started = true

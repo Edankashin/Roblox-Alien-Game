@@ -89,6 +89,34 @@ local function freeSlot(now: number): Slot?
 	return nil
 end
 
+-- Plays one burst of `recipe` on `model` through the pool and the gate; dropped when none is free, the gate says no or the comfort scale is 0.
+local function playRecipe(model: Model, speciesId: string, recipe: Data.Recipe, reduced: boolean, now: number): boolean
+	local g = gate
+	local slot = freeSlot(now)
+	if not g or not slot or not g.Try(now, frame) then
+		return false
+	end
+	local count = if reduced then Data.ReducedCount else Math.Count(recipe.count, Prefs.ParticleScale(), recipe.cap)
+	if count <= 0 then
+		return false
+	end
+	local unlit = reduced or (recipe.flash and not Prefs.Flashes())
+	local e = slot.emitter
+	e.Lifetime = NumberRange.new(recipe.lifetime[1], recipe.lifetime[2])
+	e.Speed = NumberRange.new(recipe.speed[1], recipe.speed[2])
+	e.SpreadAngle = Vector2.new(recipe.spread, recipe.spread)
+	e.Size = NumberSequence.new(recipe.size[1], recipe.size[2])
+	e.Transparency = NumberSequence.new(recipe.alpha[1], recipe.alpha[2])
+	e.Acceleration = Vector3.new(0, recipe.accel, 0)
+	e.Color = ColorSequence.new(colourOf(recipe, speciesId))
+	e.LightEmission = if unlit then 0 else recipe.light
+	slot.part.CFrame = resolve(model, recipe.socket)
+	slot.busyUntil = now + recipe.lifetime[2] + Data.Slack
+	slot.pending = count
+	slot.emitFrame = frame + EMIT_AFTER_FRAMES
+	return true
+end
+
 local function onMarker(model: Model, speciesId: string, marker: string)
 	local row = Data.Markers[marker]
 	local g = gate
@@ -112,28 +140,9 @@ local function onMarker(model: Model, speciesId: string, marker: string)
 	end
 	local name = row.families[StatesData.Family[speciesId] or StatesData.DefaultFamily]
 	local recipe = if name then Data.Recipes[name] else nil
-	local slot = if recipe then freeSlot(now) else nil
-	if not recipe or not slot or not g.Try(now, frame) then
-		return
+	if recipe then
+		playRecipe(model, speciesId, recipe, reduced, now)
 	end
-	local count = if reduced then Data.ReducedCount else Math.Count(recipe.count, Prefs.ParticleScale(), recipe.cap)
-	if count <= 0 then
-		return
-	end
-	local unlit = reduced or (recipe.flash and not Prefs.Flashes())
-	local e = slot.emitter
-	e.Lifetime = NumberRange.new(recipe.lifetime[1], recipe.lifetime[2])
-	e.Speed = NumberRange.new(recipe.speed[1], recipe.speed[2])
-	e.SpreadAngle = Vector2.new(recipe.spread, recipe.spread)
-	e.Size = NumberSequence.new(recipe.size[1], recipe.size[2])
-	e.Transparency = NumberSequence.new(recipe.alpha[1], recipe.alpha[2])
-	e.Acceleration = Vector3.new(0, recipe.accel, 0)
-	e.Color = ColorSequence.new(colourOf(recipe, speciesId))
-	e.LightEmission = if unlit then 0 else recipe.light
-	slot.part.CFrame = resolve(model, recipe.socket)
-	slot.busyUntil = now + recipe.lifetime[2] + Data.Slack
-	slot.pending = count
-	slot.emitFrame = frame + EMIT_AFTER_FRAMES
 end
 
 -- Builds the pool and subscribes to the markers. Nothing runs with the flag off.
@@ -181,6 +190,20 @@ function StateFx.Start()
 		end
 	end)
 	markerOff = RigAnimator.OnMarker(onMarker)
+end
+
+-- Plays the named recipe (data/StateFx Recipes) once on `model` outside any marker: the first Moop's perk-up puff (Round 16). Nothing under
+-- Reduced Motion, nothing past the budget distance, nothing before Start or with the flag off; returns whether a burst was queued.
+function StateFx.Burst(model: Model, speciesId: string, recipeName: string): boolean
+	local recipe = Data.Recipes[recipeName]
+	if not recipe or not gate or not model.Parent or Prefs.ReducedMotion() then
+		return false
+	end
+	local camera = Workspace.CurrentCamera
+	if camera and (model:GetPivot().Position - camera.CFrame.Position).Magnitude > budgetRow().Distance then
+		return false
+	end
+	return playRecipe(model, speciesId, recipe, false, os.clock())
 end
 
 -- Unsubscribes and destroys the pool.

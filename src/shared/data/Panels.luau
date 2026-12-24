@@ -280,4 +280,34 @@ Panels.Ship = {
 	CompactRow = { PayW = 0.26, KeyX = 0.36, KeyW = 0.39, AddX = 0.75, AddW = 0.24 },
 }
 
+-- Ship under Flags.FieldHud (Round 16; Shared/ShipListMath, tests/ShipListMath.spec.luau). Rows are sized in px from the panel's height
+-- (share, floor, ceiling) and the list's window is cut on a row boundary, so only whole rows show: four of them on a phone in
+-- landscape where the height allows, three at 568 by 320. The footer is one row: the next-world strip (a one-line block until the ship
+-- is complete, then the full strip above the footer), the Star Chart button and, only when it can change something, Optimize.
+-- RowsAbove: how many finished rows stay in view above the active one. FooterShare (floored at FooterMinPx, capped at FooterMaxShare)
+-- is the footer row's height; CtaShare the full next-world strip's, shown above the footer once the ship is complete.
+-- GapAbove: the air between the list and the footer, of the panel. OptimizeMinAliens: fewer aliens leave nothing to reseat.
+Panels.ShipField = {
+	ExpandedShare = 0.17, ExpandedMinPx = 78, ExpandedMaxPx = 150,
+	CompactShare = 0.065, CompactMinPx = 26, CompactMaxPx = 46,
+	GapShare = 0.012, GapMinPx = 3, GapMaxPx = 10,
+	RowsAbove = 1,
+	FooterShare = 0.1, FooterMinPx = 32, FooterMaxShare = 0.13, GapAbove = 0.012, FooterGap = 0.015, CtaShare = 0.15,
+	StarChartW = 0.3, OptimizeW = 0.24, NarrowAddW = 0.28, OptimizeMinAliens = 2,
+	DimQuietSeconds = 0.8, -- the dim ignores a tap this soon after a Pay, Add, Cancel or Optimize tap or its answer
+	PadX = 0.025, -- text never nearer a card's side than this, of the card's width
+}
+
+-- Controller focus (Round 16; Shared/FocusMath, UI/Screens): a panel that opens with a gamepad selects the first of Prefer (reading
+-- order, lines RowPx apart), else Fallback (the close button). Buttons named in Ignore are never selected (the backdrop, the invisible
+-- tap areas that sit over a face). Nothing is selected for touch or keyboard.
+Panels.Focus = {
+	RowPx = 12,
+	Prefer = { "Pay", "Add", "Claim", "Collect", "Buy", "Action", "Start", "Confirm" },
+	Fallback = "Close",
+	Ignore = { "Dim", "Hit", "Select", "Tap" },
+	PollSeconds = 0.1,
+	SettleSeconds = 0.15, -- after a panel opens: its layout and open tween run before the first control is picked
+}
+
 return Panels

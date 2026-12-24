@@ -71,6 +71,50 @@ local OthersCatch: { { [string]: Class } } = {
 	{ Rare = "Quiet", Epic = "Toast", Legendary = "Banner", Cosmic = "Banner", Secret = "Banner" }, -- level 2, All
 }
 
+-- Round 16 (behind Flags.FieldHud): how a toast waits while a panel is open or the player is in a catch, reveal or launch. Keys of
+-- shared/strings/en; a toast whose text matches the template of a listed key has that kind (NotifyHold.Classify). A toast that matches
+-- neither is the answer to something the player just did in the open panel and shows at once.
+--   Milestone: the player must hear it. It waits for the field and replays then; never dropped by age or by the cap.
+--   Ambient: arrives on its own; it waits too, but is dropped when older than FieldNotice HeldToastMaxAgeSeconds or over the cap.
+local Milestones: { string } = {
+	"TOAST_MODULE_DONE", -- a ship part is installed
+	"TOAST_SLOT_UNLOCKED", -- a part raised the stations' slots
+	"TOAST_STORAGE_GAINED", -- a part raised the alien storage
+	"SHIP_COMPLETE_HEADLINE", -- the whole ship is finished (also the celebration's fallback and the join-time notice)
+	"TOAST_QUEST_STEP_DONE", -- a Field Notes step is complete
+	"TOAST_HOME_UNLOCKED",
+	"TOAST_MOUNT_GRANTED",
+	"MASTERY_TOAST_SET", -- a page set reached a star
+	"MASTERY_TOAST_REWARD",
+	"RUSH_RESULT", -- the player's own Catch Rush place and prize
+	"RUSH_RESULT_ONE",
+	"RUSH_PART",
+	"RUSH_PART_ONE",
+}
+local Ambient: { string } = {
+	"RUSH_NONE",
+	"TOAST_MAIL_NEW",
+	"TOAST_AFK_BACK",
+	"SEASON_NOW",
+	"SEASON_OVER",
+	"TOAST_REFERRAL_INVITEE",
+	"TOAST_REFERRAL_INVITER",
+	"TOAST_FRIEND_JOINED",
+	"TOAST_WAVE_GOT",
+	"TOAST_WAVE_SENT",
+	"TOAST_HABITAT_INCOME",
+	"TOAST_VISITOR_ARRIVED",
+	"ANNOUNCE_CATCH",
+	"ANNOUNCE_CATCH_OVERLAY",
+	"ANNOUNCE_RUSH",
+	"ANNOUNCE_RUSH_ONE",
+	"WEEKLY_NOW",
+	"WEEKLY_NOW_WEATHER",
+	"BLIZZARD_HINT",
+	"TOAST_SHORTCUT_OPENED",
+	"TOAST_TINKER_REPAIR",
+}
+
 return {
 	-- Budget
 	ToastMax = 2, -- toasts and quiet lines on the stack at once; a third toast waits
@@ -96,5 +140,7 @@ return {
 
 	BannerKinds = BannerKinds,
 	Messages = Messages,
+	Milestones = Milestones,
+	Ambient = Ambient,
 	OthersCatch = OthersCatch,
 }

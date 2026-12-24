@@ -1,0 +1,46 @@
+--!strict
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Math = require(Shared.CrewWorkMath)
+local Data = require(Shared.data.CrewWork)
+
+describe("CrewWorkMath phases", function()
+	it("runs cheer, walk, nod, done in order", function()
+		local i = Data.Intro
+		expect((Math.Phase(0))).toEqual("Cheer")
+		expect((Math.Phase(i.CheerSeconds + 0.1))).toEqual("Walk")
+		expect((Math.Phase(i.CheerSeconds + i.WalkSeconds + 0.1))).toEqual("Nod")
+		expect((Math.Phase(Math.IntroSeconds() + 0.1))).toEqual("Done")
+	end)
+	it("walks from the arrival point (1) to the slot (0) without going back", function()
+		local i = Data.Intro
+		local _, start = Math.Phase(i.CheerSeconds)
+		local _, mid = Math.Phase(i.CheerSeconds + i.WalkSeconds / 2)
+		local _, stop = Math.Phase(i.CheerSeconds + i.WalkSeconds + 0.01)
+		expect(start).toEqual(1)
+		expect(mid > 0 and mid < 1).toEqual(true)
+		expect(stop).toEqual(0)
+	end)
+end)
+
+describe("CrewWorkMath pops", function()
+	it("shows the first real amount at once", function()
+		local s = Math.NewPops()
+		expect(Math.Add(s, 3, 100)).toEqual(3)
+	end)
+	it("sums what arrives between pops", function()
+		local s = Math.NewPops()
+		Math.Add(s, 3, 100)
+		expect(Math.Add(s, 2, 101)).toEqual(nil)
+		expect(Math.Add(s, 4, 102)).toEqual(nil)
+		expect(Math.Add(s, 1, 100 + Data.Pop.EverySeconds)).toEqual(7)
+	end)
+	it("ignores zero, negative and non-finite amounts", function()
+		local s = Math.NewPops()
+		expect(Math.Add(s, 0, 0)).toEqual(nil)
+		expect(Math.Add(s, -5, 0)).toEqual(nil)
+		expect(Math.Add(s, 0 / 0, 0)).toEqual(nil)
+		expect(Math.Add(s, math.huge, 0)).toEqual(nil)
+	end)
+end)
+
+return true

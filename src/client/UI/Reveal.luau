@@ -2285,6 +2285,10 @@ local function beginShards()
 	tintGlow(accentColor(info))
 	-- The tier's stinger plays through the music director, which ducks the bed for its length (data/Music Ducking).
 	MusicDirector.Stinger(if Sounds.Reveal[info.tier] ~= nil then "Reveal." .. info.tier else "Reveal.Common")
+	if Flags.FieldHud and info.isNew then
+		-- Round 16: a species caught for the first time has a cue of its own over the tier stinger (no new local: this file is at the limit)
+		require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SoundCues")).Play("NewSpecies")
+	end
 	-- The tier word: in the tier colour (or the tier's accent), dropping in big where the egg was.
 	local word = wordLabel
 	if word and flags.Word then

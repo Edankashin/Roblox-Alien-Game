@@ -92,6 +92,7 @@ local MENU_LABEL_RIGHT = 0.2 -- the row's right edge kept clear for its count
 local MENU_BADGE_FIT = 0.3 -- a row's count block, as a fraction of the row's width at most (its aspect keeps it square)
 local actionButton: Frame? = nil
 local actionFace: TextButton? = nil
+local actionHint: { plate: Frame, label: TextLabel }? = nil -- Field HUD: the key or pad button badge on the action button (buildActionButton)
 local breathe: Tween? = nil
 local onAction: (() -> ())? = nil
 local lastScrap = 0
@@ -138,6 +139,7 @@ local shipMarks: { number } = {}
 local shipWeights: { number }? = nil -- data/ShipProgress Weights for the current world (the Ship panel's progress), nil: a plain share
 local shipPercentRaw = 0
 local refreshFieldRows: () -> () -- defined with the rows
+local refreshActionHint: () -> () -- defined with the action button
 local fieldRelayout: (() -> ())? = nil
 local function fieldTouch()
 	if fieldState then
@@ -573,6 +575,10 @@ local function layoutMenu()
 		row.frame.Size = UDim2.fromScale(cellW, window.rowH)
 		row.tile.Position = UDim2.fromScale(MENU_ROW_GAP_X, 0.5)
 		row.tile.Size = UDim2.fromScale(tileW, MenuData.IconShare)
+		local short = (Strings :: any)["MENU_SHORT_" .. row.id]
+		if type(short) == "string" and row.id ~= "Ride" then
+			row.label.Text = if cols > 1 then short else Builder.text("MENU_" .. row.id) -- a shorter word where the two columns are narrow
+		end
 		row.label.Position = UDim2.fromScale(labelX, 0.5)
 		row.label.Size = UDim2.fromScale(math.max(0.1, 1 - labelX - MENU_LABEL_RIGHT), 0.7)
 	end
@@ -1096,6 +1102,7 @@ local function layoutRight()
 		return
 	end
 	local chips = HudData.Chips
+	local right = chips.Right
 	local placeHeight = chips.PlaceHeight
 	if fieldOn then
 		placeHeight = FieldData.Chips.PlaceHeight
@@ -1112,15 +1119,22 @@ local function layoutRight()
 	local shown = { place.Visible, event.Visible, friend.Visible, boost.Visible }
 	if fieldOn then
 		-- under the radar column: the stack shrinks together rather than reach it
-		local scale = FieldHudMath.FitScale(heights, shown, chips.Top, chips.Gap, FieldData.Chips.RadarTop, FieldData.Chips.MinScale)
+		-- the tracker column's left edge, rollers included (data/RadarScroll; UI/RadarColumn centres the sheet on X - Width / 2)
+		local radar = require(Shared:WaitForChild("data"):WaitForChild("RadarScroll"))
+		local radarLeft = radar.X - radar.Width * (0.5 + radar.RollerOverhang / 2)
+		local scale
+		scale, right = FieldHudMath.ChipLayout(heights, shown, chips.Top, chips.Gap, FieldData.Chips.RadarTop, FieldData.Chips.MinScale, chips.Right, radarLeft, FieldData.Chips.LaneGap)
 		for index, height in ipairs(heights) do
 			heights[index] = height * scale
 		end
 	end
 	local tops = HudStages.Stack(chips.Top, chips.Gap, heights, shown)
 	for index, chip in ipairs({ place, event, friend, boost }) do
-		chip.Position = UDim2.fromScale(chips.Right, tops[index])
-		chip.Size = UDim2.fromScale(chips.MaxWidth, heights[index])
+		chip.Position = UDim2.fromScale(right, tops[index])
+		-- Round 16, seen at 568x320: the event chip ("Catch Rush 1m 15s") reached left under the centre goal plates. In the field
+		-- layout a chip is never wider than the lane between those plates and its own right edge.
+		local width = if fieldOn then math.min(chips.MaxWidth, right - FieldData.Chips.CentreRight - FieldData.Chips.LaneGap) else chips.MaxWidth
+		chip.Size = UDim2.fromScale(width, heights[index])
 	end
 	fieldTouch()
 end
@@ -1185,6 +1199,63 @@ local function buildActionButton(parent: Instance)
 	button.Visible = false
 	actionButton = button
 	actionFace = button:FindFirstChild("Face") :: TextButton
+	-- The hint badge: a small keycap on the button's top-right corner (outside the label's box, so the label keeps its size). Shown only
+	-- under the Field HUD and only for keyboard or gamepad (refreshActionHint).
+	local height = FieldData.ActionHintSize
+	local plate = Builder.blockPlate({
+		parent = button,
+		name = "KeyHint",
+		color = Theme.Colors.Panel,
+		aspect = 1,
+		rows = BADGE_ROWS,
+		cells = false,
+		position = UDim2.fromScale(0.96, 0.04),
+		size = UDim2.fromScale(height / ACTION_ASPECT, height),
+		anchor = Vector2.new(0.5, 0.5),
+		zIndex = 20,
+	})
+	plate.Visible = false
+	local label = Builder.label({
+		parent = plate,
+		name = "Text",
+		text = "",
+		textSize = Theme.TextSize.Label,
+		position = UDim2.fromScale(0.5, 0.5),
+		size = UDim2.fromScale(0.9, 0.9),
+		anchor = Vector2.new(0.5, 0.5),
+		zIndex = 22,
+	})
+	actionHint = { plate = plate, label = label }
+	UserInputService.LastInputTypeChanged:Connect(function()
+		refreshActionHint()
+	end)
+	pcall(function()
+		(UserInputService :: any).PreferredInputChanged:Connect(function()
+			refreshActionHint()
+		end)
+	end)
+end
+
+-- Which input the player is using now: UserInputService.PreferredInput where the engine has it, else the last input type.
+local function inputKind(): string
+	local ok, preferred = pcall(function()
+		return (UserInputService :: any).PreferredInput
+	end)
+	if ok and preferred ~= nil then
+		return FieldHudMath.InputKind((preferred :: any).Name)
+	end
+	return FieldHudMath.InputKind(UserInputService:GetLastInputType().Name)
+end
+
+-- Shows "E" (keyboard and mouse) or "X" (gamepad) on the action button, nothing for touch or while the Field HUD is off.
+refreshActionHint = function()
+	local hint = actionHint
+	if not hint then
+		return
+	end
+	local text = if fieldOn then FieldHudMath.ActionHint(inputKind(), FieldData.ActionHint) else nil
+	hint.label.Text = text or ""
+	hint.plate.Visible = text ~= nil
 end
 
 -- Visibility and the staged reveal ---------------------------------------------------------
@@ -1241,8 +1312,16 @@ local function refreshEvent()
 	local hasBlock = false
 	if slot == "banner" and banner then
 		label.Text = HudStages.EventLine(banner.text, banner.subtitle, Strings.HUD_EVENT_LEFT, Strings.HUD_EVENT_LINE)
-		blockLabel.Text = banner.chip or ""
-		hasBlock = banner.chip ~= nil
+		local chipText = banner.chip
+		if fieldOn and chipText then
+			-- Field HUD: a score block shows only once someone has one ("0 / 0" says nothing)
+			local own, top = FieldHudMath.ScoreFromChip(chipText)
+			if own and top and not FieldHudMath.ScoreVisible(own, top) then
+				chipText = nil
+			end
+		end
+		blockLabel.Text = chipText or ""
+		hasBlock = chipText ~= nil
 	elseif slot == "countdown" then
 		label.Text = eventCountdown or ""
 	elseif slot == "luck" then
@@ -1645,7 +1724,11 @@ function Hud.SetScrap(amount: number)
 		setScrapValue(amount)
 	end
 	if amount > lastScrap then
-		Builder.playSound(Sounds.ScrapTick)
+		if fieldOn then
+			require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SoundCues")).Play("ScrapCollect") -- Round 16: spaced, pitch-varied
+		else
+			Builder.playSound(Sounds.ScrapTick)
+		end
 	end
 	lastScrap = amount
 end
@@ -1990,6 +2073,7 @@ end
 
 local function teardownField()
 	fieldOn = false
+	refreshActionHint()
 	fieldMode = "explore"
 	if fieldUnlisten then
 		fieldUnlisten()
@@ -2112,6 +2196,7 @@ function Hud.EnableField(): boolean
 		layoutLeft()
 		layoutRight()
 		layoutAction()
+		refreshActionHint()
 		applyStage(false)
 		applyVisibility()
 	end)

@@ -43,6 +43,14 @@ Studio's Test tab → Clients and Servers → 2 players → Start. Claude drives
 | Build revision (git) | |
 | Private link | |
 
+## Round 16 audit and update (2026-12-23)
+
+- The QA projects now also carry the `ReplicatedStorage.DevFlags` folder with `FieldHud = true` (`QA_FIELD_HUD` in `tools/qa_projects.py`; set it False and rerun `python3 -I tools/qa_projects.py` to test the shipped interface). `qa.world1.project.json` builds with Rojo to `build/qa_world1.rbxl` (checked, not opened or published).
+- Isolation verdict and the risk list: `docs/production/PRIVATE_ALPHA_CHECKLIST.md` (section Isolation). Test scripts: `docs/production/ALPHA_TEST_SCRIPTS.md`.
+- Correction to the text above: `/perf` is Studio only (`PerfProbe.Start` returns outside Studio), so it does not run in the published QA experience. Phones use Roblox's own performance stats instead (see the scripts).
+- Correction: dev chat commands in QA answer `Admin.DeveloperUserIds` only (one id), so other testers cannot type them.
+- Still not published. Publishing needs the owner's own action and separate permission.
+
 ## Rollback
 
 - Code: everything is behind the `QaBuild` attribute, which only `qa.*.project.json` sets. Deleting those four files and `tools/qa_projects.py` removes QA mode. Production builds are unchanged.

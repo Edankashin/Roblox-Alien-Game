@@ -6,6 +6,31 @@
 
 ---
 
+## 0. Current direction and standing rules (kept current; last updated Round 16, 2026-12-23)
+
+This document is the one central design reference. Round reports record what happened; lasting design decisions are copied here. The working method (how rounds are run, what failed, open bugs, regression checks) is `docs/vault/02-how-we-work/Round-Playbook.md`.
+
+**The loop in one sentence:** catch an alien, the crew earns Scrap, Scrap builds the ship, the ship flies to the next world.
+
+**First impressions (Round 16).** Within seconds of gaining control the player sees one creature, one sentence and one button.
+- The first Moop waits on open, contrasting ground beside the avatar (never behind it), with the wrecked ship in the same view. Position: `data/Tutorial.TraineeOffset`.
+- One marker for the tutorial target, one objective sentence, no popups before the first catch.
+- The creature has a visible idle and notices the player's approach.
+
+**Aliens feel alive.** Every Scrap or progress effect is driven by a real server event; no decorative fake income. The first assigned alien reacts, goes to its station, works, and its first real earnings pop from it.
+
+**Feedback.** Each outcome has one message and one sound of its own (the "eyes-closed" rule). Rarity is shown by more than colour: effect layers, length and sound grow with tier. Bob stays deliberately plain.
+
+**Gentle by design.** No streaks, no punishment for missing or leaving, no restock timers, Scrap is never sold. An active-play multiplier is not the baseline (Round 16 simulations); any reward for active catches is small, immediate and never resets.
+
+**Interface.** The Field HUD (`Flags.FieldHud`) is the development default through the dev places' `DevFlags` folder; production project files keep the flag off until the owner releases it. Every tap target has a key and a controller button with an on-screen hint for the input in use.
+
+**Standing process rules.**
+1. Every major round starts with a fresh-save playthrough with no chat commands, and ends with another on the changed build.
+2. Staged saves and commands are for targeted tests only and are disclosed.
+3. A change to the look is checked at 568x320, 667x375, a modern phone, tablet and desktop; text is not shrunk to fit.
+4. Reports separate Studio observation, automated tests, simulation, synthetic input and assumption.
+
 ## 1. Design pillars
 
 1. **One bar.** The ship progress bar is the heartbeat of the game. Everything the player does moves it, and the player can always see it move.

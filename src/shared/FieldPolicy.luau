@@ -86,12 +86,12 @@ function FieldPolicy.ModuleState(row: ModuleRow): (ModuleLabel, boolean, boolean
 end
 
 export type Inbox = {
-	Push: (key: string, message: string, expires: number, now: number) -> (),
+	Push: (key: string, message: string, expires: number, now: number, sticky: boolean?) -> (), -- sticky (a milestone): never dropped unseen, by age or by the cap
 	Read: (state: State, now: number) -> string?,
 	Clear: () -> (),
 	Count: () -> number,
 }
-type Entry = { key: string, message: string, expires: number, untilTime: number? }
+type Entry = { key: string, message: string, expires: number, untilTime: number?, sticky: boolean? }
 
 local MAX_QUEUED = 6
 local SHOW_SECONDS = 3
@@ -100,25 +100,30 @@ local SHOW_SECONDS = 3
 -- and no show time is used up, while the screen is not exploring. The clock is passed in.
 function FieldPolicy.Inbox(): Inbox
 	local queue: { Entry } = {}
-	local function push(key: string, message: string, expires: number, now: number)
-		if key == "" or message == "" or expires <= now then
+	local function push(key: string, message: string, expires: number, now: number, sticky: boolean?)
+		if key == "" or message == "" or (expires <= now and sticky ~= true) then
 			return
 		end
 		for i = #queue, 1, -1 do
-			if queue[i].key == key or queue[i].expires <= now then
+			if queue[i].key == key or (queue[i].expires <= now and queue[i].sticky ~= true) then
 				table.remove(queue, i)
 			end
 		end
 		if #queue >= MAX_QUEUED then
-			table.remove(queue, 1)
+			for i, e in ipairs(queue) do
+				if e.sticky ~= true then
+					table.remove(queue, i)
+					break
+				end
+			end
 		end
-		table.insert(queue, { key = key, message = message, expires = expires })
+		table.insert(queue, { key = key, message = message, expires = expires, sticky = sticky == true })
 	end
 	local function read(state: State, now: number): string?
 		for i = #queue, 1, -1 do
 			local e = queue[i]
 			local shownOut = e.untilTime ~= nil and now >= e.untilTime
-			if e.expires <= now or shownOut then
+			if (e.expires <= now and e.sticky ~= true) or shownOut then
 				table.remove(queue, i)
 			end
 		end
@@ -132,7 +137,7 @@ function FieldPolicy.Inbox(): Inbox
 		if not first then
 			return nil
 		end
-		first.untilTime = first.untilTime or math.min(now + SHOW_SECONDS, first.expires)
+		first.untilTime = first.untilTime or (if first.sticky == true then now + SHOW_SECONDS else math.min(now + SHOW_SECONDS, first.expires))
 		return first.message
 	end
 	return {

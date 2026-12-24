@@ -190,6 +190,8 @@ return {
 	WAYPOINT_spawn = "%s", -- species name
 	WAYPOINT_ship = "Your ship",
 	WAYPOINT_wild = "Wild alien",
+	TOAST_FIRST_CREW = "Your Moop got to work! Your crew earns Scrap for the ship.", -- Round 16: the first alien's first moment at its station
+	CREW_SCRAP_POP = "+%d Scrap", -- the pop over a crew member when the server pays the camp's income (World/CampRenderer, Round 16)
 	WAYPOINT_biome = "The %s",
 	UI_WAYPOINT_GLYPH = "v",
 	ERR_LOCKED = "Your progress is still saving from another server. Please rejoin in a minute.",
@@ -357,6 +359,9 @@ return {
 	LAUNCH_STATS_CAUGHT = "Aliens caught: %d",
 	LAUNCH_STATS_FOUND = "Species found here: %d of %d",
 	LAUNCH_STATS_PERFECT = "Perfect catches: %d",
+	LAUNCH_STATS_BEST = "Best catch: %s (%s)", -- Round 16: the rarest species found in the world left, and its tier
+	LAUNCH_STATS_TEASE = "Up next: meet %s!", -- Round 16: the next world's warden
+	LAUNCH_STATS_CONTINUE = "Tap to continue", -- Round 16: hint while the card holds and a tap can end it
 	LAUNCH_STATS_TIME_HOURS = "Time played: %d h %d min",
 	LAUNCH_STATS_TIME_MINUTES = "Time played: %d min",
 	-- The same lines for a world counted only since per-world tracking began, and for a world with no record (all worlds).
@@ -542,6 +547,7 @@ return {
 	MENU_Gifts = "Gifts",
 	MENU_Ranks = "Leaderboard", -- the Menu row that opens the Ranks screen
 	MENU_GLYPH_Ranks = "#",
+	MENU_SHORT_Ranks = "Ranks", -- the same row in the two-column phone Menu, where "Leaderboard" wrapped (Hud layoutMenu)
 	MENU_Playtime = "Playtime",
 	MENU_StarterPack = "Starter", -- the HUD offer button (data/Shop HudOffer); its face is the pixel present
 	MENU_GLYPH_StarterPack = "+",
@@ -688,6 +694,15 @@ return {
 	TOAST_FLY_LOCKED = "Finish the ship to reach %s",
 	TOAST_FLY_NOT_LIVE = "%s is not published yet; your ship is logged there",
 	TOAST_FLY_BUSY = "Already flying",
+	TOAST_FLY_LOCKED_SHIP = "Finish the ship to fly to %s", -- Round 16: why a flight is blocked and what to do (Shared/TravelMath)
+	TOAST_FLY_LOCKED_CHAIN = "Finish the ship on %s first to unlock %s",
+	TOAST_FLY_LOCKED_HOME = "Launch once to unlock your home",
+	TOAST_FLY_NOT_OPEN = "%s is not open yet. Try again after the next update",
+	TOAST_FLY_SAME = "Your ship is already on %s",
+	TOAST_FLY_ERROR = "Could not start the flight. Try again in a moment",
+	SHIP_STRIP_NEXT = "Next", -- Round 16: the Ship panel's one-line next-world strip
+	SHIP_STRIP_BACK = "Back",
+	SHIP_STRIP_LAUNCH = "Launch to %s",
 	MENU_GLYPH_Gifts = "+",
 	-- Welcome Week and the spin wheel
 	GIFTS_TITLE = "Gifts & Spin",

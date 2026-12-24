@@ -4,7 +4,18 @@
 -- Steps, in order) plus the final "Done" step; custom events carry a value and a few fields.
 return {
 	OnboardingFunnel = "Onboarding", -- LogOnboardingFunnelStepEvent (Roblox's own onboarding funnel, counted once per user, so a returning player re-sending the steps it passed adds nothing); this name labels the Output line; step N = tutorial step N reached, step #Steps + 1 = done
+	-- The per-session funnel (Roblox's recurring funnel, LogFunnelStepEvent): one step each time a player first does the thing in a
+	-- session, in this order. It answers "of the players who joined, how many touched the game, tried a catch, caught, seated an
+	-- alien and paid a ship part", per session, with the time between steps. Step 1 is sent on join.
+	SessionFunnel = {
+		Name = "Session",
+		Steps = { "Join", "Interact", "CatchAttempt", "Catch", "Assign", "ModulePaid" } :: { string },
+	},
+	Milestones = { Interact = "Interact", CatchAttempt = "CatchAttempt", Catch = "Catch", Assign = "Assign", ModulePaid = "ModulePaid" }, -- the funnel steps a service reports (Analytics.Milestone)
+	Interact = { MoveStuds = 6, PollSeconds = 2 }, -- first interaction = the character moved this far from where it first stood (the service watches, no hook), polled this often
 	Events = {
+		Milestone = "Milestone", -- value: seconds since the player joined this session; field step (a SessionFunnel step). Once per player per session
+		SessionStart = "SessionStart", -- value: whole days since the profile was last saved (0 for a new profile); fields kind (new, return), cohort (D0, D1, D2_6, D7_13, D14: days since firstSeen). Once per join
 		Catch = "Catch", -- value 1; fields friends (the player's Roblox friends in this server at the catch, 0 when none; split Catch rows by it for co-play), perfect, species. Roblox keeps three custom fields per event, so tier is not sent: it is the species' tier (data/Species)
 		CatchMiss = "CatchMiss", -- value 1; fields tier (a sweep missed)
 		Flee = "Flee", -- value 1; fields tier

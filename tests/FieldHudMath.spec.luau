@@ -60,4 +60,53 @@ describe("FieldHudMath.FitScale", function()
 	end)
 end)
 
+
+describe("FieldHudMath.ChipLayout", function()
+	local radarLeft = 0.985 - 0.055 * 1.05
+	-- the stack in pixel-floored heights at the given screen, as fractions of its height
+	local function stack(h: number): { number }
+		return { 40 / h, 34 / h, 28 / h, 28 / h }
+	end
+	it("keeps the right edge where the stack ends above the tracker", function()
+		local heights = { 0.06, 0.048 }
+		local scale, right = FieldHudMath.ChipLayout(heights, { true, true }, 0.025, 0.008, 0.228, 0.85, 0.985, radarLeft, 0.008)
+		expect(scale).toEqual(1)
+		expect(right).toEqual(0.985)
+	end)
+	it("moves left of the tracker at phone sizes so the rectangles never overlap", function()
+		for _, size in ipairs({ { 568, 320 }, { 667, 375 }, { 844, 390 }, { 1024, 768 } }) do
+			local h = size[2]
+			local heights = stack(h)
+			local shown = { true, true, true, true }
+			local scale, right = FieldHudMath.ChipLayout(heights, shown, 0.025, 0.008, 0.228, 0.85, 0.985, radarLeft, 0.008)
+			local sum = 0
+			for _, v in ipairs(heights) do
+				sum += v * scale
+			end
+			local bottom = 0.025 + sum + 0.008 * 3
+			expect(bottom <= 0.228 + 1e-6 or right <= radarLeft - 0.008 + 1e-9).toEqual(true)
+		end
+	end)
+end)
+
+describe("FieldHudMath score and hint rules", function()
+	it("shows a score only once someone has one", function()
+		expect(FieldHudMath.ScoreVisible(0, 0)).toEqual(false)
+		expect(FieldHudMath.ScoreVisible(1, 0)).toEqual(true)
+		expect(FieldHudMath.ScoreVisible(0, 4)).toEqual(true)
+	end)
+	it("reads the chip's score text", function()
+		local a, b = FieldHudMath.ScoreFromChip("0 / 0")
+		expect(a).toEqual(0)
+		expect(b).toEqual(0)
+		expect(FieldHudMath.ScoreFromChip("x2.0")).toEqual(nil)
+	end)
+	it("maps input to the action hint", function()
+		local hints = { KeyboardAndMouse = "E", Gamepad = "X" }
+		expect(FieldHudMath.ActionHint(FieldHudMath.InputKind("Keyboard"), hints)).toEqual("E")
+		expect(FieldHudMath.ActionHint(FieldHudMath.InputKind("Gamepad1"), hints)).toEqual("X")
+		expect(FieldHudMath.ActionHint(FieldHudMath.InputKind("Touch"), hints)).toEqual(nil)
+	end)
+end)
+
 return true

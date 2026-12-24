@@ -49,6 +49,7 @@ local NotifyHold = require(Shared:WaitForChild("NotifyHold"))
 local FieldNoticeData = require(Shared:WaitForChild("data"):WaitForChild("FieldNotice"))
 local FieldState = if Flags.FieldHud then require(script.Parent:WaitForChild("FieldState")) else nil
 local HudStages = require(Shared:WaitForChild("HudStages"))
+local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent.Builder)
 
 local Toast = {}
@@ -93,6 +94,7 @@ type Item = {
 	action: Action?,
 	mergeKey: string?,
 	cued: boolean,
+	milestone: boolean?, -- Field HUD: never dropped by age or by the hold cap (data/Notify Milestones)
 }
 -- A message on screen, with the item it was drawn from so Hush can put it back in its queue. `token` changes whenever its time is
 -- restarted (a merge); `top` is true for a banner standing in the top slot.
@@ -112,6 +114,19 @@ local panelOpen: (() -> boolean)? = nil -- the bootstrap's Screens.IsAnyOpen; a 
 local quietProbe: (() -> boolean)? = nil -- the bootstrap's "Reveal open or catch running"; with quietUntil, the answer behind Toast.IsQuiet
 local quietUntil = 0 -- os.clock() until which a timed quiet moment (QuietFor) lasts
 local panelHeld: { NotifyHold.Held } = {} -- Field HUD (Flags.FieldHud): toasts parked while a panel or a full-screen moment is open
+-- The patterns of the milestone and the ambient toasts (data/Notify Milestones, Ambient), built once from the string table.
+local function templatesOf(keys: { string }): { string }
+	local templates: { string } = {}
+	for _, key in ipairs(keys) do
+		local template = (Strings :: any)[key]
+		if type(template) == "string" then
+			table.insert(templates, template)
+		end
+	end
+	return templates
+end
+local milestonePatterns: { string } = NotifyHold.Compile(templatesOf(Notify.Milestones))
+local ambientPatterns: { string } = NotifyHold.Compile(templatesOf(Notify.Ambient))
 local pumping = false -- the pump thread is running
 
 -- Lines `text` needs at the minimum size in a box `boxPx` wide, and one line's height in px (1 line of 17 px when it fits
@@ -149,11 +164,21 @@ end
 -- Where the stack starts: `top`, or under the banner while one stands in the top slot (the banner is wider than a toast and sits
 -- in the toasts' column, so the stack gives way to it).
 local function stackBase(): number
+	local base = top
 	local banner = bannerEntry
 	if banner and banner.top and not banner.leaving then
-		return math.max(top, bannerTop() + banner.height + GAP)
+		base = math.max(base, bannerTop() + banner.height + GAP)
 	end
-	return top
+	-- Field HUD: the notice strip (UI/FieldNotice) hangs under the objective card; the stack starts below it while it shows, never over it.
+	if Flags.FieldHud and gui ~= nil then
+		local holder = gui.Parent
+		local noticeGui = if holder then holder:FindFirstChild("FieldNotice") else nil
+		local strip = if noticeGui then noticeGui:FindFirstChild("Strip") else nil
+		if strip and strip:IsA("GuiObject") and strip.Visible then
+			base = math.max(base, strip.Position.Y.Scale + strip.Size.Y.Scale + GAP)
+		end
+	end
+	return base
 end
 
 -- The slot a given entry occupies: the heights of everything above it, plus gaps.
@@ -501,7 +526,17 @@ end
 -- Keeps at most Config.ToastHoldMax waiting toasts: the oldest go first.
 local function trimHeld()
 	while #held > Config.ToastHoldMax do
-		table.remove(held, 1)
+		local victim: number? = nil
+		for index, item in ipairs(held) do
+			if not item.milestone then
+				victim = index
+				break
+			end
+		end
+		if victim == nil then
+			return -- only milestones wait: none of them is ever dropped
+		end
+		table.remove(held, victim)
 	end
 end
 
@@ -583,12 +618,17 @@ local function submit(item: Item)
 	end
 	-- Field HUD: a toast never draws over an open panel. A pickup (it carries a merge key) and an action toast (the "need more Scrap"
 	-- failure with its Earn chip) pass through; a quiet line is dropped; the rest wait for the panel to close.
+	local kind = NotifyHold.Classify(item.text, milestonePatterns, ambientPatterns)
+	item.milestone = kind == "milestone"
 	if fieldBlocked() and item.class ~= "Banner" then
 		if item.class == "Quiet" then
 			return
 		end
-		if NotifyHold.Decide(true, item.mergeKey ~= nil or item.action ~= nil) == "hold" then
-			NotifyHold.Push(panelHeld, { at = os.clock(), item = item }, FieldNoticeData.HeldToastCap)
+		-- Round 16: only what arrives on its own waits (a milestone is kept for good); the answer to a tap in the open panel shows at once.
+		if NotifyHold.Decide(true, NotifyHold.PassThrough(kind, item.mergeKey ~= nil, item.action ~= nil)) == "hold" then
+			if not NotifyHold.HasText(panelHeld, item.text) then
+				NotifyHold.Push(panelHeld, { at = os.clock(), item = item, milestone = item.milestone }, FieldNoticeData.HeldToastCap)
+			end
 			return
 		end
 	end
@@ -725,6 +765,11 @@ function Toast.SyncPanel()
 		TweenService:Create(entry.group, info, { Position = UDim2.fromScale(0.5, 1 - BANNER_BOTTOM_MARGIN - entry.height) }):Play()
 		reflow() -- the stack no longer gives way to a banner in the top slot
 	end
+end
+
+-- True while a panel is open and the Field HUD is on: what the ship celebration waits for (UI/ShipCelebration).
+function Toast.PanelOpen(): boolean
+	return Flags.FieldHud and panelOpen ~= nil and panelOpen()
 end
 
 -- The bootstrap hands in Screens.IsAnyOpen so banners know when a panel owns the top of the screen.

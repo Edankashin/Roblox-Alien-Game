@@ -12,6 +12,16 @@
     "ReplicatedStorage": {
       "Shared": {
         "$path": "src/shared"
+      },
+      "DevFlags": {
+        "$className": "Folder",
+        "$properties": {
+          "Attributes": {
+            "FieldHud": {
+              "Bool": true
+            }
+          }
+        }
       }
     },
     "ServerScriptService": {

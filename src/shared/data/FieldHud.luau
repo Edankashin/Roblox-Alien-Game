@@ -18,8 +18,13 @@ return {
 		Gap = 0.008,
 		PlaceHeight = 0.062, -- the place card kept short (the standard HUD uses data/Hud Chips.PlaceHeight)
 		CompactScale = 0.85, -- the place card's height share on a compact safe area
-		MinScale = 0.6, -- the stack never shrinks below this share of its heights
+		MinScale = 0.85, -- the stack never shrinks below this share of its heights; past it the stack moves left of the tracker column instead (FieldHudMath.ChipLayout)
+		CentreRight = 0.645, -- the right edge of the centre goal plates at their widest (the compact layout, measured at 568x320); chips stay right of it
+		LaneGap = 0.008, -- clear air between the chips' right edge and the tracker column's left edge when they stand side by side
 	},
+	-- The key or pad button shown on the green action button, by input kind (Hud's hint badge; touch has none). Keyboard E and ButtonX press it.
+	ActionHint = { KeyboardAndMouse = "E", Gamepad = "X" },
+	ActionHintSize = 0.5, -- the badge's height, of the action button
 	-- The objective card's segments (the ship bar's milestone marks, one per module).
 	Segments = {
 		TickWidth = 0.012, -- of the bar's width: a bolder divider than the standard 0.004

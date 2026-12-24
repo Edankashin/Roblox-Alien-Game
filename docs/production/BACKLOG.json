@@ -3586,7 +3586,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "File read in full and its instructions executed or dispositioned.",
@@ -3594,7 +3594,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round15_report.md"
    ],
-   "next_action": "The file was not in Downloads on 2026-12-23 (checked twice). Owner to supply it; then reconcile with what Round 15 did."
+   "next_action": "Closed by R-ASK-025: the Round 16 message states it is the complete directive and no file is to be waited for."
   },
   {
    "id": "T-R15-PLAYTHROUGH",
@@ -3643,7 +3643,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "REVIEW",
+   "status": "BLOCKED",
    "owner": "coordinator",
    "files": [],
    "acceptance": "A, B, X do continue, close and act; no dead end on the reveal.",
@@ -3651,7 +3651,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round15_report.md"
    ],
-   "next_action": "Works by synthetic key events in Studio. Needs a real controller; add a key hint on the action button."
+   "next_action": "Needs a real controller (synthetic pad keys do not switch Roblox to pad mode). Owner action 3 in the Round 16 report."
   },
   {
    "id": "T-R15-LOCALS-LINT",
@@ -3700,7 +3700,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "READY",
+   "status": "DONE",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Each item fixed or dispositioned with frames.",
@@ -3708,7 +3708,215 @@
    "artifacts": [
     "docs/production/reviews/2026-12-23_round15_report.md"
    ],
-   "next_action": "First-alien staging; action-button key hint; Ship panel first-open layout; Boost chip clipped at 568x320; module-complete moment after a held toast; landing-pad beam; flat hull block."
+   "next_action": "Carried into Round 16 and worked there; what is left is in T-R16-NEXT."
+  },
+  {
+   "id": "T-R16-WORKFLOW",
+   "title": "Dev default for FieldHud, dev_build.sh, design section, playbook, pending CI change",
+   "source": "Round 16 directive",
+   "requirement_ids": [
+    "R-ASK-025"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "coordinator",
+   "files": [
+    "src/shared/data/Flags.luau",
+    "tools/dev_build.sh",
+    "docs/GAME_DESIGN.md",
+    "docs/production/WORKFLOW_CHANGE_PENDING.md"
+   ],
+   "acceptance": "Both configurations seen in Studio",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round16_report.md"
+   ],
+   "next_action": "Owner adds the lint step to the GitHub workflow."
+  },
+  {
+   "id": "T-R16-FIRST",
+   "title": "First screen: Moop on the plaza, one objective, greet, markers held back",
+   "source": "Round 16 directive",
+   "requirement_ids": [
+    "R-ASK-025"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "src/shared/data/Tutorial.luau",
+    "src/shared/data/Compass.luau",
+    "src/client/World/Waypoint.luau",
+    "src/client/World/WildRenderer.luau"
+   ],
+   "acceptance": "Matched before and after frames",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round16_report.md"
+   ],
+   "next_action": "Confirm the greet hop by eye or on film."
+  },
+  {
+   "id": "T-R16-PANELS",
+   "title": "Panel closes by a tap inside it (all panels); Ship panel whole rows; chips; rush; notices",
+   "source": "Round 16 directive",
+   "requirement_ids": [
+    "R-ASK-025"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "src/client/UI/Builder.luau",
+    "src/client/UI/ShipScreen.luau",
+    "src/client/UI/Hud.luau",
+    "src/shared/ShipListMath.luau"
+   ],
+   "acceptance": "Seen at 568x320, 667x375 and desktop",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round16_report.md"
+   ],
+   "next_action": "Capture 1024x768 and a modern phone size; try the other 16 panels."
+  },
+  {
+   "id": "T-R16-ALIVE",
+   "title": "First crew moment and worker Scrap pops from real income",
+   "source": "Round 16 directive",
+   "requirement_ids": [
+    "R-ASK-025"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "src/client/World/CampRenderer.luau",
+    "src/client/init.client.luau",
+    "src/server/Services/Economy.luau"
+   ],
+   "acceptance": "Glance and line seen in Studio",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round16_report.md"
+   ],
+   "next_action": "Confirm the +N pop on film."
+  },
+  {
+   "id": "T-R16-SOUND-FX",
+   "title": "Sound cues with policy; reusable tinted effect layers",
+   "source": "Round 16 directive",
+   "requirement_ids": [
+    "R-ASK-025"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "src/client/World/SoundCues.luau",
+    "src/client/World/FxLayers.luau",
+    "src/shared/data/SoundCues.luau",
+    "src/shared/data/FxLayers.luau"
+   ],
+   "acceptance": "No errors; Legendary layer seen",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round16_report.md"
+   ],
+   "next_action": "Owner listens; wire RareEncounter, CrewAssign, WorldArrival; look at every tier and Bob."
+  },
+  {
+   "id": "T-R16-SHIPS",
+   "title": "Sprout Hopper on the live pad behind Flags.ShipArt; Icebreaker mapped; recap card",
+   "source": "Round 16 directive",
+   "requirement_ids": [
+    "R-ASK-025"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "src/client/World/ShipArtBuilder.luau",
+    "src/client/World/CampRenderer.luau",
+    "src/shared/data/ShipArt.luau",
+    "src/client/World/LaunchSequence.luau"
+   ],
+   "acceptance": "Complete ship and recap seen in Studio",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round16_report.md"
+   ],
+   "next_action": "Cosmetics on the new ship, active pulse, snap effect position, collider after a Studio flight, film the lift, look at Icebreaker, recolour Sprout Hopper."
+  },
+  {
+   "id": "T-R16-ECON-MEASURE",
+   "title": "Economy study and measurement plan, funnel milestones",
+   "source": "Round 16 directive",
+   "requirement_ids": [
+    "R-ASK-025"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "coordinator",
+   "files": [
+    "tools/economy_r16.py",
+    "docs/production/MEASUREMENT_PLAN.md",
+    "src/server/Services/Analytics.luau"
+   ],
+   "acceptance": "Study and plan written; no live value changed",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round16_report.md"
+   ],
+   "next_action": "Owner decides Life Pod price and the three-catch reward size."
+  },
+  {
+   "id": "T-R16-ALPHA",
+   "title": "Private alpha audit, checklist and scripts",
+   "source": "Round 16 directive",
+   "requirement_ids": [
+    "R-ASK-025"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "owner",
+   "files": [
+    "docs/production/PRIVATE_ALPHA_CHECKLIST.md",
+    "docs/production/ALPHA_TEST_SCRIPTS.md",
+    "tools/qa_projects.py"
+   ],
+   "acceptance": "QA experience published private and IDs recorded",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round16_report.md"
+   ],
+   "next_action": "Owner publishes the four QA places (owner action 1)."
+  },
+  {
+   "id": "T-R16-NEXT",
+   "title": "Round 16 leftovers",
+   "source": "Round 16 directive",
+   "requirement_ids": [
+    "R-ASK-025"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Each item done or given a disposition",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-23_round16_report.md"
+   ],
+   "next_action": "Articulated Otis and Frostfang checks; Otis at 40 studs; Gifts panel at 568x320; wheel result line; notice banner over the goal plate at 568x320; name shown twice in a catch; Resting overlay cost; Reduced Motion and Sounds 0; Star Chart blocked messages in Studio; celebration with a panel opened mid-way; verify the marker back to the ship."
   }
  ]
 }

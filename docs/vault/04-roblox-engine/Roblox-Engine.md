@@ -55,3 +55,9 @@ A local `.rbxl` has PlaceId 0 and DataStore calls fail ("You must publish this p
 - Studio's compiler folds constant locals, so the count of `local` names is higher than 200 when the limit is hit (`UI/Reveal.luau` loads at 251 names). The pinned command-line Luau counts differently and rejects files Studio runs.
 - Guard: `tools/lint_locals.py`. To add state to a file at its ceiling, hang it off an existing table or move code into a module.
 - Synthetic gamepad key codes sent through the Studio tools reach ContextActionService, but `UserInputService:GetLastInputType()` reports Keyboard.
+
+## Taps fall through an Active frame to a button behind it (Round 16, 2026-12-23)
+
+- A full-screen `TextButton` backdrop (ZIndex 1) fired `Activated` for a tap on a `TextLabel` inside the panel `Frame` above it (ZIndex 2, `Active = true`). Seen in Studio with the tap position logged.
+- Do not rely on `Active` to protect a backdrop. In the backdrop's handler, compare the tap position with the panel's `AbsolutePosition` and `AbsoluteSize` (subtract the gui inset unless the ScreenGui ignores it). Ours is `Builder.strayTap`.
+- `DevFlags`: a Folder in ReplicatedStorage whose Bool attributes override `data/Flags` at require time. Only dev and QA project files create it. See [[Round-Playbook]].

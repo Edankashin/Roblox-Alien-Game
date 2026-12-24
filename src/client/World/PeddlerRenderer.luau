@@ -118,7 +118,10 @@ end
 local function setHidden(built: Parts, hidden: boolean)
 	built.hull.Transparency = if hidden then 1 else 0
 	built.trim.Transparency = if hidden then 1 else 0
-	LabelGate.Set(built.plate, not hidden)
+	-- Round 16 (first impressions): during the tutorial the Peddler's big plate ("Here for 13s") competed with the first alien from the
+	-- first frame. The ship still lands; its label waits until the tutorial is over (the banner already waits, data/Tutorial Script).
+	local quiet = Flags.FieldHud and TutorialData.Script.HoldEventBannersWhileActive and tutorialActive()
+	LabelGate.Set(built.plate, not hidden and not quiet)
 end
 
 local function refreshPlate()

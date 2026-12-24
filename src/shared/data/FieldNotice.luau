@@ -12,8 +12,8 @@ return {
 	Top = 0.17, -- the strip's top edge at the least, under the objective card
 	Gap = 0.012, -- between the objective plate's bottom and the strip (seen in Studio: a fixed top covered the quest line, which is taller on a phone)
 	MaxTop = 0.5, -- an objective plate reaching lower than this is not followed
-	Height = 0.06,
-	Width = 0.36,
+	Height = 0.09, -- 29 px at 568x320 (0.06 was 19 px: under the 14 px text floor plus its outline)
+	Width = 0.42, -- the toasts' width, so the strip and the stack share one column
 	TextSize = 22,
 	StripAlpha = 0, -- background transparency of the strip: solid, the house style has no see-through panels
 	FadeSeconds = 0.15,

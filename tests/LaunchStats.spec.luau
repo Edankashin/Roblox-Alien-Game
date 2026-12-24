@@ -117,4 +117,51 @@ describe("LaunchStats SkipAllowed", function()
 	end)
 end)
 
+describe("LaunchStats Rarest, Best line and tease (Round 16)", function()
+	local order = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Cosmic", "Secret" }
+	local species = {
+		{ id = "A", name = "Moop", tier = "Common", world = 1 },
+		{ id = "B", name = "Gus", tier = "Rare", world = 1 },
+		{ id = "C", name = "Zed", tier = "Rare", world = 1 },
+		{ id = "D", name = "Boo", tier = "Secret", world = 1 },
+		{ id = "E", name = "Far", tier = "Legendary", world = 2 },
+	}
+	it("names the rarest caught species of the world, first in the list on a tie, never a Secret", function()
+		local codex = { A = {}, B = {}, C = {}, D = {}, E = {} }
+		local r = LaunchStats.Rarest(1, species, codex, order)
+		assert(r)
+		expect(r.name).toEqual("Gus")
+		expect(r.tier).toEqual("Rare")
+		expect(LaunchStats.Rarest(1, species, { A = {} }, order).name).toEqual("Moop")
+	end)
+	it("is nil when nothing of that world is caught", function()
+		expect(LaunchStats.Rarest(1, species, { E = {} }, order)).toEqual(nil)
+		expect(LaunchStats.Rarest(1, species, {}, order)).toEqual(nil)
+	end)
+	it("travels through Summarise and Clean, and a bad payload drops it", function()
+		local s = LaunchStats.Summarise(LIFETIME, nil, 1, 2, 5, true, { name = "Gus", tier = "Rare" })
+		expect((s.rarest :: any).name).toEqual("Gus")
+		local c = LaunchStats.Clean({ rarest = { name = "Gus", tier = "Rare" }, found = 1, total = 2 })
+		expect((c :: any).rarest.tier).toEqual("Rare")
+		expect((LaunchStats.Clean({ rarest = { name = 5, tier = "Rare" } }) :: any).rarest).toEqual(nil)
+		expect((LaunchStats.Clean({ rarest = "x" }) :: any).rarest).toEqual(nil)
+	end)
+	it("adds the Best line after Found only when asked, and never past MaxLinesField", function()
+		local s = LaunchStats.Summarise({ catches = 9, perfects = 3, playSeconds = 4000 }, nil, 1, 2, 5, true, { name = "Gus", tier = "Rare" })
+		local base = { Caught = "C %d", Perfect = "P %d", Found = "F %d/%d", TimeHours = "T %dh %dm", TimeMinutes = "T %dm", CaughtAll = "CA %d" }
+		expect(#LaunchStats.Lines(s, base) <= LaunchStats.MaxLines).toEqual(true)
+		local withBest = { Caught = "C %d", Perfect = "P %d", Found = "F %d/%d", TimeHours = "T %dh %dm", TimeMinutes = "T %dm", CaughtAll = "CA %d", Best = "B %s %s" }
+		local lines = LaunchStats.Lines(s, withBest, function(t)
+			return t .. "!"
+		end)
+		expect(lines[3]).toEqual("B Gus Rare!")
+		expect(#lines <= LaunchStats.MaxLinesField).toEqual(true)
+	end)
+	it("teases the warden of the next world, nothing for a world without one", function()
+		expect(LaunchStats.TeaseWarden({ warden = "Skaddle" })).toEqual("Skaddle")
+		expect(LaunchStats.TeaseWarden({ warden = "" })).toEqual(nil)
+		expect(LaunchStats.TeaseWarden(nil)).toEqual(nil)
+	end)
+end)
+
 return true

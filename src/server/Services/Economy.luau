@@ -523,6 +523,7 @@ local function onModulePay(player: Player, moduleId: any): (boolean, string?)
 		pushScrap(player, profile)
 		pushModules(player, profile)
 		Analytics.Economy(player, "Sink", paid, profile.scrap, "ModulePay", AnalyticsData.Economy.Sinks.Module)
+		Analytics.Milestone(player, AnalyticsData.Milestones.ModulePaid)
 	end
 	if startedId then
 		Tutorial.OnModuleStarted(player, startedId)
@@ -719,7 +720,9 @@ local function tickIncome(dt: number)
 				grew = addWorkedTime(p, dt) -- after the snapshot, so assembly progress is banked at the speed before any growth
 			end)
 			if profile.scrap ~= before then
-				pushScrap(player, profile)
+				-- Round 16: the crew tick says so, with the amount it paid, so the client can show "+N Scrap" rising from a worker
+				-- (World/CampRenderer). The total is still the first argument and the only one State reads; the tag grants nothing.
+				Net.event("ScrapChanged"):FireClient(player, profile.scrap, "Crew", profile.scrap - before)
 				Analytics.Income(player, profile.scrap - before, profile.scrap)
 			end
 			announceGrew(player, grew)
@@ -825,6 +828,10 @@ local function seatAndPush(player: Player, uid: string)
 		return
 	end
 	pushCamp(player, profile)
+	local seated = profile.aliens[uid]
+	if seated and seated.station ~= nil then
+		Analytics.Milestone(player, AnalyticsData.Milestones.Assign)
+	end
 	announceCompleted(player, profile.world.current, completed)
 end
 
@@ -944,6 +951,7 @@ local function grantAlien(player: Player, species: string, overlay: Types.Overla
 	local codexScrap = if isNew then tierDef.codexScrap else 0
 	-- Three fields is Roblox's limit per event; friends (the co-play split) took the place of tier, which is the species' tier.
 	Analytics.Event(player, AnalyticsData.Events.Catch, 1, { friends = tostring(Friends.CountInServer(player)), species = species, perfect = tostring(perfect) })
+	Analytics.Milestone(player, AnalyticsData.Milestones.Catch)
 	-- The three Scrap sources in the order they landed, each with the balance after it.
 	Analytics.Economy(player, "Source", scrapGained - codexScrap - overflowScrap, scrapNow - codexScrap - overflowScrap, "Gameplay", AnalyticsData.Economy.Sources.Catch)
 	Analytics.Economy(player, "Source", codexScrap, scrapNow - overflowScrap, "Gameplay", AnalyticsData.Economy.Sources.Codex)

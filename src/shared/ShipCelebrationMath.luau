@@ -81,6 +81,26 @@ function ShipCelebrationMath.Phase(t: number, timeline: Timeline, reduced: boole
 	return "done"
 end
 
+-- One step of the wait behind a capture, a reveal or a panel (Round 16). Returns the time waited and whether to give up for the plain
+-- toast. While a panel is open the wait does not run and never ends (the panel is the player's own choice: the celebration plays when it
+-- closes, at any length); a capture or reveal gives up after `limit` seconds as before.
+function ShipCelebrationMath.WaitStep(waited: number, step: number, limit: number, panelOpen: boolean): (number, boolean)
+	if panelOpen then
+		return 0, false
+	end
+	local now = waited + step
+	return now, now >= limit
+end
+
+-- The playing time after a frame of `dt` seconds: it does not advance while a panel is open (the headline is hidden then), so a panel
+-- opened mid-celebration pauses it and the rest plays when the panel closes.
+function ShipCelebrationMath.Advance(t: number, dt: number, paused: boolean): number
+	if paused then
+		return t
+	end
+	return t + dt
+end
+
 export type Queue = {
 	Offer: (shipId: string, replay: boolean?) -> boolean, -- true when accepted (waiting or about to play); false for a duplicate. A replay (asked for on purpose) passes the seen-before test, never the one-at-a-time test
 	Take: (blocked: boolean) -> string?, -- the ship to start now, if idle, not blocked and one waits

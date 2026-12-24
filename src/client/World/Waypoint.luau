@@ -23,6 +23,9 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
 local HudStages = require(Shared:WaitForChild("HudStages"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local GreetData = require(Shared:WaitForChild("data"):WaitForChild("Greet"))
+local GreetMath = require(Shared:WaitForChild("GreetMath"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 
@@ -53,6 +56,7 @@ local followed: Vector3? = nil -- where the marker last stood (nil while the tar
 local shownLabel: string? = nil -- the label of the current Show
 local generation = 0 -- each Show starts a new follow loop; Clear and a later Show retire the old one
 local loudNow = false -- the current Show is a loud step's
+local handedOff = false -- Round 16 (Flags.FieldHud): the billboard is hidden because the player is close to the alien it points at (its nameplate takes over)
 
 local edgeGui: ScreenGui? = nil
 local DISTANCE_WIDTH = 1.6 -- the edge arrow's distance line, as a multiple of the arrow box's width
@@ -184,6 +188,23 @@ local function ensureBuilt(): (Part, BillboardGui)
 	return marker, gui
 end
 
+-- Round 16 (Flags.FieldHud): one marker for the tutorial alien. Whether `target` is where a wild part reserved for the local player stands
+-- (the tutorial's trainee), so the billboard can give way to that alien's nameplate once the player is close (data/Greet Markers).
+local function targetsTrainee(target: Vector3): boolean
+	local world = Workspace:FindFirstChild("World")
+	local wild = if world then world:FindFirstChild("Wild") else nil
+	if not wild then
+		return false
+	end
+	local tolerance = GreetData.Markers.TargetTolerance
+	for _, child in ipairs(wild:GetChildren()) do
+		if child:IsA("BasePart") and child:GetAttribute("ReservedFor") == localPlayer.UserId and (child.Position - target).Magnitude <= tolerance then
+			return true
+		end
+	end
+	return false
+end
+
 -- Moves the marker to the target (or hides it while there is none) and refreshes the distance line.
 local function follow(getPosition: () -> Vector3?)
 	local marker, gui = part, billboard
@@ -197,10 +218,24 @@ local function follow(getPosition: () -> Vector3?)
 		return
 	end
 	marker.CFrame = CFrame.new(target)
-	LabelGate.Set(gui, true)
+	local at = rootPosition()
+	local near = false
+	if Flags.FieldHud and at then
+		local dx, dz = target.X - at.X, target.Z - at.Z
+		local flat = math.sqrt(dx * dx + dz * dz)
+		local markers = GreetData.Markers
+		if flat > markers.ReturnStuds then
+			handedOff = false -- far: no scan at all
+		else
+			handedOff = GreetMath.Within(handedOff, flat, markers.HandoffStuds, markers.ReturnStuds) and targetsTrainee(target)
+		end
+		near = handedOff
+	else
+		handedOff = false
+	end
+	LabelGate.Set(gui, not near)
 	local distance = distanceText
 	if distance then
-		local at = rootPosition()
 		if at then
 			distance.Text = Strings.WAYPOINT_DISTANCE:format(math.floor((target - at).Magnitude))
 			distance.Visible = true
@@ -239,6 +274,13 @@ local function placeEdge()
 	local boxW = boxH * size.Y / size.X
 	local left, right = edge.InsetLeft + boxW * DISTANCE_WIDTH / 2, 1 - edge.Inset - boxW / 2
 	if inFront and px >= left and px <= right and py >= edge.Top and py <= edge.Bottom then
+		screen.Enabled = false
+		return
+	end
+	-- Round 16, seen in Studio: with the tutorial alien 10 studs away and low on the screen (outside the Edge rectangle, but in view)
+	-- the arrow stood on top of the alien it pointed at. While the billboard has handed off to the alien's own nameplate and the
+	-- alien is anywhere in view, the arrow has nothing to add.
+	if handedOff and inFront and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
 		screen.Enabled = false
 		return
 	end
@@ -328,6 +370,7 @@ function Waypoint.Clear()
 	shown = false
 	followed = nil
 	shownLabel = nil
+	handedOff = false
 	local gui = billboard
 	if gui then
 		LabelGate.Set(gui, false)

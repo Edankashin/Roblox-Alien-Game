@@ -36,6 +36,17 @@ local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Builder = require(script.Parent.Builder)
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local CatchCue = require(Shared:WaitForChild("CatchCue"))
+local SoundCues = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SoundCues"))
+
+-- Round 16 (the eyes-closed rule): with the Field UI each catch outcome has a cue of its own (data/SoundCues: spacing, pitch, ceiling);
+-- with the flag off the sound is the one it always was.
+local function outcomeSound(cue: string, legacyId: string)
+	if Flags.FieldHud then
+		SoundCues.Play(cue)
+	else
+		Builder.playSound(legacyId)
+	end
+end
 
 local FIELD = Flags.FieldHud -- Round 14 Field UI: the readable bar (hatching, outlines, one instruction line, hit and miss cues)
 local Look = CatchVariants.FieldBar
@@ -939,7 +950,7 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 		if FIELD then
 			showCue("Miss", result.pos)
 		end
-		Builder.playSound(Sounds.Fled)
+		outcomeSound("Fled", Sounds.Fled)
 		return
 	end
 	if hit == "Perfect" or hit == "Good" then
@@ -957,16 +968,16 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 		if not FIELD then
 			showFeedback(Strings.CATCH_PERFECT, Theme.Colors.Featured)
 		end
-		Builder.playSound(Sounds.Perfect)
+		outcomeSound("Perfect", Sounds.Perfect)
 	elseif hit == "Good" then
 		if result.outcome == "Wiggle" then
 			showFeedback(Strings.CATCH_WIGGLE, Theme.Colors.Select)
-			Builder.playSound(Sounds.Wiggle)
+			outcomeSound("Wiggle", Sounds.Wiggle)
 		else
 			if not FIELD then
 				showFeedback(Strings.CATCH_GOOD, Theme.Colors.Confirm)
 			end
-			Builder.playSound(Sounds.CatchHit)
+			outcomeSound("Catch", Sounds.CatchHit)
 		end
 	else
 		local pos = result.pos
@@ -977,7 +988,7 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 		if not FIELD then -- Field UI: a near miss is said once, by the cue chip ("So close!")
 			showFeedback(if near then Strings.CATCH_NEAR_MISS else Strings.CATCH_MISS, Theme.Colors.Close)
 		end
-		Builder.playSound(Sounds.Miss)
+		outcomeSound("Miss", Sounds.Miss)
 		if near then
 			flashZone()
 		end

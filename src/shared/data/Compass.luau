@@ -24,9 +24,9 @@ export type Marker = {
 }
 
 local Markers: { Marker } = {
-	{ id = "waypoint", kind = "waypoint", labelKey = "COMPASS_WAYPOINT", color = "Featured", minDistance = 6, maxDistance = 0, priority = 1, goal = true },
-	{ id = "target", kind = "target", labelKey = "COMPASS_TARGET", color = "Select", minDistance = 6, maxDistance = 0, priority = 2, goal = true },
-	{ id = "peddler", kind = "peddler", labelKey = "COMPASS_PEDDLER", color = "Featured", minDistance = 14, maxDistance = 0, priority = 3, goal = true },
+	{ id = "waypoint", kind = "waypoint", labelKey = "COMPASS_WAYPOINT", color = "Featured", minDistance = 16, maxDistance = 0, priority = 1, goal = true },
+	{ id = "target", kind = "target", labelKey = "COMPASS_TARGET", color = "Select", minDistance = 16, maxDistance = 0, priority = 2, goal = true },
+	{ id = "peddler", kind = "peddler", labelKey = "COMPASS_PEDDLER", color = "Featured", minDistance = 14, maxDistance = 0, priority = 3, goal = true, afterTutorial = true },
 	{ id = "camp", kind = "camp", labelKey = "COMPASS_CAMP", color = "Confirm", minDistance = 30, maxDistance = 0, priority = 4, goal = false },
 	{ id = "shrine", kind = "landmark", landmarkId = "Shrine", labelKey = "COMPASS_SHRINE", color = "Legendary", minDistance = 20, maxDistance = 0, priority = 5, goal = false, afterTutorial = true },
 	{ id = "cave", kind = "landmark", landmarkId = "CaveMouth", labelKey = "COMPASS_CAVE", color = "Codex", minDistance = 20, maxDistance = 0, priority = 6, goal = false, afterTutorial = true },

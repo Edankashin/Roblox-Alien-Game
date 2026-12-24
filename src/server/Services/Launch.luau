@@ -191,7 +191,8 @@ local function onLaunch(player: Player): (boolean, string?)
 	-- The lift-off's statistics card (Shared/LaunchStats), read before the profile moves on: the totals so far and this
 	-- world's species in the Codex. A player who has launched before may skip the lift.
 	local found, total = WorldCardMath.Counts(here, Species.List, profile.codex, true)
-	local summary = LaunchStats.Summarise(profile.stats, profile.worldStats, here, found, total, profile.home.unlocked)
+	local rarest = LaunchStats.Rarest(here, Species.List :: any, profile.codex, require(Shared.data.Tiers).Order) -- Round 16: the recap's "Best catch" line
+	local summary = LaunchStats.Summarise(profile.stats, profile.worldStats, here, found, total, profile.home.unlocked, rarest)
 	local ok = PlayerData.Update(player, function(p: Types.Profile)
 		p.world.current = nextId
 		if not table.find(p.world.unlocked, nextId) then
@@ -399,6 +400,7 @@ function Launch.Init()
 	Net.event("ModulesChanged")
 	Net.func("Launch").OnServerInvoke = onLaunch
 	Net.event("SkipLaunch").OnServerEvent:Connect(onSkipLaunch)
+	Net.event("FlyFailed") -- created up front so the client can listen
 	Net.func("FlyTo").OnServerInvoke = onFlyTo
 end
 
@@ -412,6 +414,7 @@ function Launch.Start()
 		if Flight.IsInFlight(player.UserId) then
 			Flight.End(player.UserId)
 			warn(("[%s] Launch: teleport of %s failed (%s): %s"):format(Config.WorkingTitle, player.Name, result.Name, message))
+			Net.event("FlyFailed"):FireClient(player) -- Round 16: the player is told the flight did not start (a line of text; nothing is decided here)
 		end
 	end)
 

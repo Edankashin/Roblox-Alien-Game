@@ -355,6 +355,7 @@ local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStart
 	-- the clock covers every round, counted from the first sweep's start
 	encounter.deadline = if row.timeLimitSeconds > 0 then encounter.startClock + row.timeLimitSeconds else nil
 	encounters[player.UserId] = encounter
+	Analytics.Milestone(player, AnalyticsData.Milestones.CatchAttempt) -- Round 16 funnel (MEASUREMENT_PLAN.md)
 	claimedSpawns[spawnId] = player.UserId
 
 	return {

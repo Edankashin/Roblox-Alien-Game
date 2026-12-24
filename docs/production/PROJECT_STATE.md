@@ -1,5 +1,16 @@
 # Project state
 
+## Round 16, 2026-12-23 (R-ASK-025)
+
+- Report: `docs/production/reviews/2026-12-23_round16_report.md`. Media: `docs/production/reviews/r16_media/`. Not awarded a pass.
+- Dev builds turn the Field HUD on through `ReplicatedStorage.DevFlags` (dev project files only). Production defaults unchanged: `Flags.FieldHud = false`, `Flags.ShipArt = false`. Build with `tools/dev_build.sh <tag> [world]`, or `--prod` for the production configuration.
+- Done and seen in Studio: first screen (Moop on the plaza, one objective), panel-closing bug fixed for all panels, Ship panel whole rows at three sizes, Catch Rush fixes, first crew glance, Sprout Hopper on the live pad behind `Flags.ShipArt`, launch recap card, both flag configurations.
+- Real play, no commands: second ship part complete at about 10.5 minutes; then "need 42,813 Scrap" at +360 a minute. That wall is the main finding.
+- Not behind a switch (applies at the next publish): Moop start position, compass lines, panel fix, income source tag, fly-failed message, recap best catch, analytics milestones.
+- Blocked on the owner: QA publish; phone; controller; listening to sound; GitHub workflow step (`docs/production/WORKFLOW_CHANGE_PENDING.md`); decisions on Life Pod price, Field HUD for players, new ships, three-catch reward.
+- Next session: `BACKLOG.json` T-R16-NEXT, then T-R16-SHIPS follow-ups.
+- Dev values to revert before any production publish: unchanged from Round 15's list, plus make sure no `DevFlags` folder is in the published place.
+
 ## Round 15, 2026-12-23 (R-ASK-024)
 
 - **The instructions file `~/Downloads/Catch-an-Alien-Round-15.md` was not there** (checked twice). The round ran from the owner's message alone. T-R15-FILE is BLOCKED on it.

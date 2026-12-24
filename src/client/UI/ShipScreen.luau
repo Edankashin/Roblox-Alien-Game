@@ -40,6 +40,8 @@ local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local WorldCardMath = require(Shared:WaitForChild("WorldCardMath"))
 local ShipMath = require(Shared:WaitForChild("ShipMath"))
+local ShipListMath = require(Shared:WaitForChild("ShipListMath"))
+local TravelMath = require(Shared:WaitForChild("TravelMath"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local WorldCards = require(Shared:WaitForChild("data"):WaitForChild("WorldCards"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
@@ -150,6 +152,21 @@ local accumulator = 0
 -- (the answer clears it sooner; data/ShipProgress.RequestTimeoutSeconds). A pressed control ignores further presses and draws grey.
 local pendingUntil: { [string]: number } = {}
 local helpColor: Color3? = nil -- the intro line's own text colour (the progress readout borrows the line while FieldHud is on)
+-- Round 16 (Flags.FieldHud): the one-line next-world strip, the list's whole-row window and the moment of the last tap on a control.
+type Field = {
+	line: Frame,
+	thumb: ImageLabel,
+	name: TextLabel,
+	chip: Frame,
+	chipLabel: TextLabel,
+	window: ShipListMath.Window?,
+	target: number?, -- the world the strip names
+	openTarget: boolean, -- the ship can fly there now (its world is unlocked)
+	cta: boolean, -- the ship is complete and the strip is the launch call to action
+	key: string, -- what the strip shows now, so a refresh that changes nothing sets nothing
+}
+local field: Field? = nil
+local lastActionAt = -math.huge -- os.clock() of the last Pay, Add, Cancel or Optimize tap or answer (the dim ignores a tap soon after)
 
 -- Helpers ----------------------------------------------------------------
 
@@ -239,6 +256,7 @@ local function ask(name: string, moduleId: string?)
 	end
 	local key = pendingKey(name, moduleId)
 	pendingUntil[key] = os.clock() + ShipProgress.RequestTimeoutSeconds
+	lastActionAt = os.clock()
 	if open then
 		refreshRows() -- the pressed state
 	end
@@ -250,6 +268,7 @@ local function ask(name: string, moduleId: string?)
 			ok, reason = Net.func(name):InvokeServer()
 		end
 		pendingUntil[key] = nil
+		lastActionAt = os.clock()
 		if open then
 			refreshRows()
 		end
@@ -259,7 +278,11 @@ local function ask(name: string, moduleId: string?)
 			Builder.playSound(Sounds.Click)
 			Toast.Show(Strings.TOAST_CANCEL_DONE, Theme.Colors.Confirm)
 		elseif name == "ModuleInsertKey" then
-			Builder.playSound(Sounds.PartSnap) -- the key part went in; the server's push redraws the row
+			if Flags.FieldHud then
+				require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SoundCues")).Play("PartStart") -- Round 16: its own cue
+			else
+				Builder.playSound(Sounds.PartSnap) -- the key part went in; the server's push redraws the row
+			end
 		end
 	end)
 end
@@ -406,7 +429,7 @@ local function buildRow(parent: GuiObject, index: number): Row
 		name = "Paid",
 		position = UDim2.fromScale(0.09, 0.31),
 		size = UDim2.fromScale(0.23, 0.36),
-		color = Theme.Colors.Confirm,
+		color = if Flags.FieldHud then Theme.Colors.Progress else Theme.Colors.Confirm, -- FieldHud: one green button a row, so the done chip is mint
 		rows = Theme.Block.MinRows,
 		cells = false,
 		zIndex = Builder.blockTop(card),
@@ -523,6 +546,7 @@ end
 
 -- Positions the shared children for the expanded (active) or compact (done, locked) shape.
 local function layoutRow(row: Row, expanded: boolean, showBar: boolean, locked: boolean?)
+	local edge = if Flags.FieldHud then 1 - Panels.ShipField.PadX else 0.99 -- text never nearer the card's side than this (0.99 touched it)
 	row.card.Size = UDim2.fromScale(1, if expanded then plan.expanded else plan.compactRow) -- shares of the canvas (taller than the list on a phone)
 	if row.lock then
 		row.lock.Visible = locked == true
@@ -544,7 +568,15 @@ local function layoutRow(row: Row, expanded: boolean, showBar: boolean, locked: 
 		row.keyLabel.Position = UDim2.fromScale(keyX, 0.31)
 		row.keyLabel.Size = UDim2.fromScale(keyW, 0.4)
 		row.add.Position = UDim2.fromScale(addX, 0.31)
-		row.add.Size = UDim2.fromScale(addW, 0.4)
+		if Flags.FieldHud and plan.short then
+			-- Round 16: Add keeps a fixed share (its word and the box's edges fit) and the material text takes what is left
+			addW = Panels.ShipField.NarrowAddW
+			addX = edge - addW
+			keyW = addX - keyX - 0.01
+			row.keyLabel.Size = UDim2.fromScale(keyW, 0.4)
+			row.add.Position = UDim2.fromScale(addX, 0.31)
+		end
+		row.add.Size = UDim2.fromScale(math.min(addW, edge - addX), 0.4) 
 		row.badge.Position = UDim2.fromScale(0.012, 0.15)
 		row.badge.AnchorPoint = Vector2.new(0, 0.5)
 		row.badge.Size = UDim2.fromScale(0.08, 0.24)
@@ -554,7 +586,7 @@ local function layoutRow(row: Row, expanded: boolean, showBar: boolean, locked: 
 		row.bar.AnchorPoint = Vector2.new(0, 0.5)
 		row.bar.Size = UDim2.fromScale(0.36, 0.2)
 		row.status.Position = UDim2.fromScale(0.47, 0.75)
-		row.status.Size = UDim2.fromScale(0.52, 0.22)
+		row.status.Size = UDim2.fromScale(edge - 0.47, 0.22)
 	else
 		row.pay.Visible = false
 		row.paid.Visible = false
@@ -565,16 +597,16 @@ local function layoutRow(row: Row, expanded: boolean, showBar: boolean, locked: 
 		row.name.Size = UDim2.fromScale(if locked == true then LOCKED_NAME_W else 0.38, 0.8)
 		if locked == true then
 			row.status.Position = UDim2.fromScale(LOCKED_STATUS_X, 0.1)
-			row.status.Size = UDim2.fromScale(LOCKED_STATUS_W, 0.8)
+			row.status.Size = UDim2.fromScale(if Flags.FieldHud then edge - LOCKED_STATUS_X else LOCKED_STATUS_W, 0.8)
 		elseif showBar then
 			row.bar.Position = UDim2.fromScale(0.47, 0.5)
 			row.bar.AnchorPoint = Vector2.new(0, 0.5)
 			row.bar.Size = UDim2.fromScale(0.28, 0.72)
 			row.status.Position = UDim2.fromScale(0.77, 0.1)
-			row.status.Size = UDim2.fromScale(0.22, 0.8)
+			row.status.Size = UDim2.fromScale(edge - 0.77, 0.8)
 		else
 			row.status.Position = UDim2.fromScale(0.47, 0.1)
-			row.status.Size = UDim2.fromScale(0.52, 0.8)
+			row.status.Size = UDim2.fromScale(edge - 0.47, 0.8)
 		end
 	end
 end
@@ -609,7 +641,7 @@ end
 -- once per world it names, and it redraws from the mirror when the world, the codex or an outpost changes.
 local function refreshStrip()
 	local slot = stripSlot
-	if not slot or not State.Has() then
+	if Flags.FieldHud or not slot or not State.Has() then -- (FieldHud: the one-line strip, setLine, replaces this card)
 		return
 	end
 	local profile = State.Get()
@@ -704,6 +736,176 @@ local function scrollToActive(activeIndex: number?)
 	frame.CanvasPosition = Vector2.new(0, share * frame.AbsoluteSize.Y * plan.canvas)
 end
 
+-- Round 16 (Flags.FieldHud) ---------------------------------------------------------------------------------------------------------
+-- The next-world strip as one line (world name, "Next", the world's picture when it has one) in the footer row beside the Star Chart
+-- button, until the ship is complete; then it grows into the launch call to action above the footer. A tap on it flies nowhere:
+-- it opens the chart where the world is open, else says in one sentence what to do (Shared/TravelMath).
+
+local function openChartFor(worldId: number)
+	StarChartScreen.Preselect(worldId)
+	Screens.Open("StarChart")
+end
+
+local function onLineTap()
+	local parts = field
+	local target = parts and parts.target
+	if not parts or not target then
+		return
+	end
+	if parts.openTarget then
+		openChartFor(target)
+	elseif parts.cta then
+		Toast.Show(if plan.short then Strings.SHIP_COMPLETE_SHORT else Strings.SHIP_COMPLETE, Theme.Colors.Featured)
+	else
+		local message = TravelMath.StripBlocked(false, target)
+		if message then
+			Toast.Show(((Strings :: any)[message.key] :: string):format(WorldCard.WorldName(target)), Theme.Colors.Close)
+		end
+	end
+end
+
+-- Sets what the strip says and shows (not where it sits: layoutField). Answers whether it is the call to action.
+local function setLine(profile: Types.Profile, complete: boolean, atHome: boolean): boolean
+	local parts = field
+	if not parts then
+		return false
+	end
+	local target = WorldCardMath.NextStop(WorldCardMath.Order(#Worlds), profile.world.current)
+	parts.target = target
+	if not target or atHome then
+		parts.line.Visible = false
+		parts.cta = false
+		return false
+	end
+	parts.line.Visible = true
+	local unlocked = WorldCard.OpenWorlds(profile)
+	local isOpen = unlocked[target] == true
+	local ahead = target > profile.world.current
+	local cta = complete and ahead and not isOpen
+	parts.openTarget = isOpen
+	parts.cta = cta
+	local key = ("%d|%s|%s"):format(target, tostring(cta), tostring(ahead))
+	if key == parts.key then
+		return cta
+	end
+	parts.key = key
+	local card = WorldCards.Cards[target]
+	local worldName = WorldCard.WorldName(target)
+	parts.name.Text = if cta then Strings.SHIP_STRIP_LAUNCH:format(worldName) else worldName
+	parts.chipLabel.Text = if ahead then Strings.SHIP_STRIP_NEXT else Strings.SHIP_STRIP_BACK
+	parts.chip.Visible = not cta
+	Builder.setBlockColor(parts.line, if cta then Theme.Colors.Confirm else Theme.Block.Trough)
+	Builder.setBlockInk(parts.line, if cta then Theme.Colors.Featured elseif card then Theme.Hex(card.color) else Theme.Rarity.Common)
+	local image = if card then card.image else 0
+	parts.thumb.Visible = image ~= 0
+	if image ~= 0 then
+		parts.thumb.Image = "rbxassetid://" .. tostring(image)
+	end
+	return cta
+end
+
+-- The plan under FieldHud: rows sized in px, the list cut on a row boundary, the footer row and the strip placed. Sets `plan` (the
+-- row shares layoutRow reads) and the window the scroll follows.
+local function layoutField(helpShown: boolean, rowCount: number, activeIndex: number?, lastOpen: number?, cta: boolean, showOptimize: boolean)
+	-- The screen the panel really lives in (the device simulator's ScreenGui is smaller than the camera's viewport: seen 298 px tall
+	-- at 568x320, so a plan from the viewport left a gap); the viewport only while the gui has not been measured.
+	local view = Workspace.CurrentCamera
+	local measured = if gui then gui.AbsoluteSize else Vector2.zero
+	local screen = if measured.X > 0 and measured.Y > 0 then measured elseif view then view.ViewportSize else Vector2.new(1920, 1080)
+	local panelW, panelH = ShipMath.PanelPx(PANEL_W, PANEL_H, PANEL_ASPECT, screen.X, screen.Y)
+	panelH = math.max(1, panelH)
+	local data = Panels.ShipField
+	local base = ShipMath.Plan(panelW, panelH, LIST_Y_HELP, ROW_EXPANDED, ROW_COMPACT, ROW_GAP)
+	local listTop = if helpShown then LIST_Y_HELP else LIST_Y_BARE
+	local footerH = math.min(data.FooterMaxShare, math.max(data.FooterShare, data.FooterMinPx / panelH))
+	local footerTop = 1 - base.footerBottom - footerH
+	local ctaTop = footerTop - data.GapAbove - data.CtaShare
+	local bottom = (if cta then ctaTop else footerTop) - data.GapAbove
+	local open: { boolean } = {}
+	for index = 1, rowCount do
+		open[index] = activeIndex ~= nil and lastOpen ~= nil and index >= activeIndex and index <= lastOpen
+	end
+	local rowsPx = ShipListMath.RowHeights(panelH, open)
+	local window = ShipListMath.Window(rowsPx, ShipListMath.StartRow(activeIndex), math.max(0, (bottom - listTop) * panelH))
+	local canvasPx = math.max(1, window.canvasPx)
+	local out = table.clone(base)
+	out.listY = listTop
+	out.listBottom = listTop + window.windowPx / panelH
+	out.canvas = canvasPx / math.max(1, window.windowPx)
+	out.expanded = rowsPx.expanded / canvasPx
+	out.compactRow = rowsPx.compact / canvasPx
+	out.gap = rowsPx.gap / canvasPx
+	out.stripY = if cta then ctaTop else footerTop
+	plan = out
+	local parts = field
+	if parts then
+		parts.window = window
+	end
+	local frame, layout = list, listLayout
+	if frame and layout then
+		frame.Position = UDim2.fromScale(Theme.Margin, listTop)
+		frame.Size = UDim2.fromScale(1 - Theme.Margin * 2, window.windowPx / panelH)
+		frame.CanvasSize = UDim2.fromScale(0, canvasPx / panelH) -- scales against the panel body (see layoutPlan)
+		frame.ScrollBarThickness = if window.scrolls then SCROLLBAR_PX else 0
+		layout.Padding = UDim.new(out.gap, 0)
+	end
+	-- the footer row: the strip, Star Chart (smaller, blue) and Optimize (only when it can change something)
+	local footer = ShipListMath.Footer(Theme.Margin, showOptimize)
+	local footerY = 1 - base.footerBottom
+	local star, optimize, complete = starChartButton, optimizeButton, completeLabel
+	if star then
+		star.Position = UDim2.fromScale(footer.starX, footerY)
+		star.Size = UDim2.fromScale(footer.starW, footerH)
+	end
+	if optimize then
+		optimize.Visible = showOptimize
+		optimize.Position = UDim2.fromScale(footer.optX + footer.optW, footerY)
+		optimize.Size = UDim2.fromScale(math.max(0.01, footer.optW), footerH)
+	end
+	if complete then
+		complete.Position = UDim2.fromScale(footer.stripX, footerY)
+		complete.Size = UDim2.fromScale(footer.stripW, footerH)
+	end
+	if parts then
+		local width = if cta then 1 - 2 * Theme.Margin else footer.stripW
+		local height = if cta then data.CtaShare else footerH
+		parts.line.Position = UDim2.fromScale(if cta then Theme.Margin else footer.stripX, if cta then ctaTop else footerTop)
+		parts.line.Size = UDim2.fromScale(width, height)
+		local aspect = math.max(1, width * panelW / math.max(1, height * panelH))
+		local nameX = 0.03
+		if parts.thumb.Visible then
+			local side = 0.78
+			parts.thumb.AnchorPoint = Vector2.new(0, 0.5)
+			parts.thumb.Position = UDim2.fromScale(0.02, 0.5)
+			parts.thumb.Size = UDim2.fromScale(side / aspect, side)
+			nameX = 0.04 + side / aspect
+		end
+		local right = if parts.chip.Visible then 0.74 else 1 - data.PadX - 0.01
+		parts.name.Position = UDim2.fromScale(nameX, 0.12)
+		parts.name.Size = UDim2.fromScale(math.max(0.1, right - nameX), 0.76)
+	end
+	local help = helpLabel
+	if help then
+		help.Size = UDim2.fromScale(if plan.short then HELP_W_SHORT else HELP_W, HELP_H)
+	end
+end
+
+-- Shows the window's first row inside the list when the window or the canvas changes (not on every refresh: the player may scroll).
+local function scrollField()
+	local frame, parts = list, field
+	local window = if parts then parts.window else nil
+	if not frame or not window or frame.AbsoluteSize.Y <= 0 then
+		return
+	end
+	local key = ("%d|%.0f|%.0f|%.0f"):format(window.firstRow, window.canvasPx, window.windowPx, frame.AbsoluteCanvasSize.Y / 2)
+	if key == scrolledFor then
+		return
+	end
+	scrolledFor = key
+	local share = if window.canvasPx > 0 then window.scrollPx / window.canvasPx else 0
+	frame.CanvasPosition = Vector2.new(0, share * frame.AbsoluteCanvasSize.Y) -- px, whatever size the open tween has the panel at
+end
+
 local function refresh()
 	if not open or not State.Has() then
 		return
@@ -724,7 +926,18 @@ local function refresh()
 	local helpShown = introShown or (Flags.FieldHud and #defs > 0)
 	-- The last row that takes Scrap and parts: the active one, or the one after it while the active one assembles (Shared/ModuleQueue).
 	local lastOpen = ModuleQueue.LastOpenIndex(profile, worldId)
-	layoutPlan(helpShown, #defs, if activeIndex and lastOpen then lastOpen - activeIndex + 1 else 1)
+	if Flags.FieldHud then
+		local atHome = Place.IsHome()
+		local complete = activeIndex == nil and #defs > 0
+		local aliens = 0
+		for _ in pairs(profile.aliens) do
+			aliens += 1
+		end
+		local cta = setLine(profile, complete, atHome)
+		layoutField(helpShown, #defs, activeIndex, lastOpen, cta, ShipListMath.OptimizeUseful(aliens))
+	else
+		layoutPlan(helpShown, #defs, if activeIndex and lastOpen then lastOpen - activeIndex + 1 else 1)
+	end
 	ensureRows(#defs)
 	refreshHeader(profile, defs)
 
@@ -898,7 +1111,11 @@ local function refresh()
 			end
 		end
 	end
-	scrollToActive(activeIndex)
+	if Flags.FieldHud then
+		scrollField()
+	else
+		scrollToActive(activeIndex)
+	end
 	if stripSlot and stripShort ~= plan.short then
 		refreshStrip() -- the strip's unlock line follows the panel's width
 	end
@@ -907,7 +1124,7 @@ local function refresh()
 		-- so its empty panel says where building happens instead
 		local atHome = Place.IsHome()
 		completeLabel.Text = if atHome then (if plan.short then Strings.SHIP_HOME_SHORT else Strings.SHIP_HOME) else (if plan.short then Strings.SHIP_COMPLETE_SHORT else Strings.SHIP_COMPLETE)
-		completeLabel.Visible = atHome or (activeIndex == nil and #defs > 0)
+		completeLabel.Visible = atHome or (activeIndex == nil and #defs > 0 and not Flags.FieldHud) -- FieldHud: the strip is the complete-ship call
 	end
 end
 
@@ -945,10 +1162,14 @@ local function build()
 	backdrop.BackgroundColor3 = Theme.Colors.Black
 	backdrop.BackgroundTransparency = 1 - Theme.Backdrop
 	backdrop.ZIndex = 1
+	backdrop.Selectable = not Flags.FieldHud -- a gamepad's selection never lands on the whole-screen dim
 	backdrop.Parent = root
 	backdrop.Activated:Connect(function()
 		if Builder.strayTap() then
 			return -- the tail of a mash on a button that just moved or vanished, not a tap on the dim
+		end
+		if Flags.FieldHud and os.clock() - lastActionAt < Panels.ShipField.DimQuietSeconds then
+			return -- Round 16: a tap this soon after Pay, Add or their answer is a second tap on a control that changed, not a wish to leave
 		end
 		Builder.playSound(Sounds.Click)
 		ShipScreen.Close()
@@ -967,6 +1188,11 @@ local function build()
 		zIndex = 2,
 	})
 	panel = body
+	if Flags.FieldHud then
+		-- Round 16: the plate is a plain Frame and a Frame that is not Active lets a tap fall through to the dim behind it, which closes
+		-- the panel. A tap on a row's text, a Paid chip or the gap a Pay button left must stay on the panel.
+		body.Active = true
+	end
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		clearMenu(root, body)
 	end)
@@ -999,6 +1225,9 @@ local function build()
 		size = UDim2.fromScale(1 - Theme.Margin * 2, STRIP_H),
 		zIndex = Builder.blockTop(body),
 	})
+	if Flags.FieldHud and stripSlot then
+		stripSlot.Visible = false -- the one-line strip below takes its place
+	end
 
 	-- The module list: a ScrollingFrame whose canvas is as tall as the rows' pixel floors need (layoutPlan; one frame tall at any size
 	-- that fits them). Rows scale against the canvas.
@@ -1045,7 +1274,7 @@ local function build()
 		parent = body,
 		name = "StarChart",
 		text = Strings.STARCHART_OPEN,
-		color = Theme.Colors.Featured,
+		color = if Flags.FieldHud then Theme.Colors.Select else Theme.Colors.Featured, -- FieldHud: a secondary button, blue
 		position = UDim2.fromScale(Theme.Margin, 1 - Theme.Margin),
 		size = UDim2.fromScale(FOOTER_W, 0.1),
 		anchor = Vector2.new(0, 1),
@@ -1073,10 +1302,94 @@ local function build()
 		ask("StationOptimize", nil)
 	end)
 
+	if Flags.FieldHud then
+		-- The next-world strip (setLine and layoutField fill and place it): a dark block inked in the world's colour.
+		local line = Builder.blockPlate({
+			parent = body,
+			name = "NextLine",
+			color = Theme.Block.Trough,
+			ink = Theme.Rarity.Common,
+			cells = false,
+			edges = true,
+			position = UDim2.fromScale(Theme.Margin, 0.85),
+			size = UDim2.fromScale(0.5, Panels.ShipField.FooterShare),
+			zIndex = Builder.blockTop(body),
+		})
+		local top = Builder.blockTop(line)
+		local thumb = Instance.new("ImageLabel")
+		thumb.Name = "Thumb"
+		thumb.BackgroundTransparency = 1
+		thumb.BorderSizePixel = 0
+		thumb.ScaleType = Enum.ScaleType.Crop
+		thumb.ZIndex = top
+		thumb.Visible = false
+		thumb.Parent = line
+		local nameLabel = Builder.label({
+			parent = line,
+			name = "Name",
+			text = "",
+			textSize = Theme.TextSize.Label,
+			position = UDim2.fromScale(0.03, 0.12),
+			size = UDim2.fromScale(0.7, 0.76),
+			xAlign = Enum.TextXAlignment.Left,
+			zIndex = top,
+		})
+		local chip = Builder.blockPlate({
+			parent = line,
+			name = "Chip",
+			color = Theme.Colors.Featured,
+			cells = false,
+			rows = Theme.Block.MinRows,
+			position = UDim2.fromScale(0.98, 0.5),
+			size = UDim2.fromScale(0.22, 0.62),
+			anchor = Vector2.new(1, 0.5),
+			zIndex = top,
+		})
+		local chipLabel = Builder.label({
+			parent = chip,
+			name = "Text",
+			text = Strings.SHIP_STRIP_NEXT,
+			textSize = Theme.TextSize.Body,
+			position = UDim2.fromScale(0.5, 0.5),
+			size = UDim2.fromScale(0.86, 0.8),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = Builder.blockTop(chip),
+		})
+		local tap = Instance.new("TextButton")
+		tap.Name = "Action"
+		tap.AutoButtonColor = false
+		tap.Text = ""
+		tap.BackgroundTransparency = 1
+		tap.BorderSizePixel = 0
+		tap.Size = UDim2.fromScale(1, 1)
+		tap.ZIndex = top + 4
+		tap.Parent = line
+		tap.Activated:Connect(function()
+			Builder.playSound(Sounds.Click)
+			onLineTap()
+		end)
+		line.Visible = false
+		field = {
+			line = line,
+			thumb = thumb,
+			name = nameLabel,
+			chip = chip,
+			chipLabel = chipLabel,
+			window = nil,
+			target = nil,
+			openTarget = false,
+			cta = false,
+			key = "",
+		}
+	end
+
 	-- A rotation or a resized window changes the panel's pixels: lay it out again while open.
 	local camera = Workspace.CurrentCamera
 	if camera then
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(refresh)
+	end
+	if Flags.FieldHud then
+		root:GetPropertyChangedSignal("AbsoluteSize"):Connect(refresh)
 	end
 	-- Server pushes: redraw whenever the mirror changes (cheap while closed: refresh returns early).
 	for _, topic in ipairs({ "modules", "inventory", "scrap", "rate" }) do
@@ -1105,6 +1418,9 @@ function ShipScreen.Open()
 		return
 	end
 	open = true
+	if Flags.FieldHud then
+		root.Enabled = true -- measured first, so the plan reads the gui's real size
+	end
 	refresh()
 	refreshStrip()
 	root.Enabled = true

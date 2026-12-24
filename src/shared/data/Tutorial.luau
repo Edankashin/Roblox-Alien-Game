@@ -42,7 +42,10 @@ local World = 1
 -- circle (world1.json keepClear 0,0,38) so no flora hides them. The spawn faces -Z with the ship pad straight ahead (z -10 to -30):
 -- the trainee stands ahead-left about 21 studs off, in the first view; the plates ring the pad's far side, 34 to 36 studs out.
 -- Materials places the world's first WreckPlate nodes at PlatePoints, in order, before it scatters the rest (see the round 5 report).
-local TraineeOffset: Point = { x = -13, z = -17 } -- plain numbers, so the headless runner can load this table
+-- Round 16 (first impressions): it stood at (-13, -17) on green grass between a lantern, a banner and the camp flag, and a small green
+-- Moop was lost there. It now waits on the open tan plaza 11 studs ahead-right of the spawn, clear of every prop, with the wrecked
+-- ship behind it: green on tan, beside the avatar (never behind it), and the ship it "wants to help" with in the same view.
+local TraineeOffset: Point = { x = 8, z = -8 } -- plain numbers, so the headless runner can load this table
 local PlatePoints: { Point } = { { x = -24, z = -26 }, { x = -8, z = -35 }, { x = 12, z = -34 } }
 
 -- The five-minute script (docs/vault/01-game-design/Growth-Playbook.md section 6, decision 18): the first

@@ -2,7 +2,7 @@
 -- ReplicatedStorage.Shared.data.Flags: development switches for features that are built but not yet released. Every flag
 -- is false until the owner turns it on; with a flag off the feature's remotes are never created, its listeners never
 -- connect and nothing it adds runs. The owner turned on all six features on 2026-12-16 (Decisions B83). Read on both sides (server and client share this table).
-return {
+local flags = {
 	AlienIndex = true, -- the unified Alien Index: the Codex with a filter row, no tiles for uncaught Secrets and distinct-species progress (shared/IndexMath, UI/CodexScreen)
 	ShipCelebration = true, -- the "SHIP COMPLETE!" presentation (data/ShipCelebration, Services/ShipCelebration, UI/ShipCelebration)
 	CubeModels = true, -- the 35 live species use the cube models (data/CubeAssets, data/RigsCube) in place of the B46 ones: Services/Models loads them, Shared/RigSource picks their rig rows
@@ -15,3 +15,21 @@ return {
 	ShipArt = false, -- DEV (Round 14): the Part-built ship prototypes (data/ShipArt, shared/ShipArtMath, World/ShipArtBuilder); false = the camp ship exactly as before and nothing is built. Studio preview only (Workspace attributes DevShipArt, DevShipArtStep), the live ship is not replaced
 	StudioNoPasses = false, -- QA switch, Studio only: a session does not ask Roblox which passes the player owns, so the creator's account can play as a non-paying player (Services/Monetization checkPasses). No effect outside Studio.
 }
+
+-- Round 16: local development turns flags on without changing the defaults above. The dev.*.project.json places (and the
+-- private QA places) carry a ReplicatedStorage.DevFlags folder whose Bool attributes override the table; the production
+-- project files have no such folder, so a published production place always runs the defaults. Rollback for a dev place:
+-- set the attribute to false in the project file (or delete the folder in Studio before Play). Headless specs have no
+-- `game`, so they see the defaults.
+local ok, folder = pcall(function(): Instance?
+	return game:GetService("ReplicatedStorage"):FindFirstChild("DevFlags")
+end)
+if ok and folder ~= nil then
+	for name, value in (folder :: Instance):GetAttributes() do
+		if typeof(value) == "boolean" and (flags :: { [string]: boolean })[name] ~= nil then
+			(flags :: { [string]: boolean })[name] = value
+		end
+	end
+end
+
+return flags

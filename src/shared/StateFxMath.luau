@@ -6,12 +6,14 @@
 local StateFxMath = {}
 
 -- The offset of `socket` from the centre of a box of size (sx, sy, sz): FX_Work front-centre (a little below the middle, where hands
--- and mouths are), FX_Capture the centre, FX_Root bottom-centre (the feet). An unknown name is the centre.
+-- and mouths are), FX_Capture the centre, FX_Root bottom-centre (the feet), FX_Head just over the top. An unknown name is the centre.
 function StateFxMath.Offset(socket: string, sx: number, sy: number, sz: number): (number, number, number)
 	if socket == "FX_Work" then
 		return 0, -0.1 * sy, -0.5 * sz
 	elseif socket == "FX_Root" then
 		return 0, -0.5 * sy, 0
+	elseif socket == "FX_Head" then
+		return 0, 0.6 * sy, 0 -- a little over the top (the notice puff)
 	end
 	return 0, 0, 0
 end

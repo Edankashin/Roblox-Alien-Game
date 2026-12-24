@@ -2207,7 +2207,9 @@ end
 
 -- Plays a UI sound by asset id. Placeholder ids (rbxassetid://0) are skipped silently. A repeat that breaks the id's
 -- limit (too many copies still sounding, or too soon after the last start) is dropped, so a cue never stacks.
-function Builder.playSound(id: string)
+-- playSoundShaped is the same with a PlaybackSpeed and a volume factor (1 = the default level) for the sound cues
+-- (World/SoundCues, data/SoundCues): the copy still plays through the UI group, so the player's Sounds level and mute apply.
+function Builder.playSoundShaped(id: string, speed: number, volume: number)
 	if id == "" or id == EMPTY_SOUND then
 		return
 	end
@@ -2226,6 +2228,12 @@ function Builder.playSound(id: string)
 		template = created
 	end
 	local copy = template:Clone()
+	if speed ~= 1 then
+		copy.PlaybackSpeed = math.clamp(speed, 0.25, 4)
+	end
+	if volume ~= 1 then
+		copy.Volume = copy.Volume * math.clamp(volume, 0, 2)
+	end
 	copy.Parent = SoundService
 	soundLastStart[id] = now
 	soundActive[id] = (soundActive[id] or 0) + 1
@@ -2238,6 +2246,10 @@ function Builder.playSound(id: string)
 	copy.Ended:Once(done)
 	task.delay(30, done) -- a sound that never loads
 	SoundService:PlayLocalSound(copy)
+end
+
+function Builder.playSound(id: string)
+	Builder.playSoundShaped(id, 1, 1)
 end
 
 -- Whether `id` is an empty placeholder (nothing plays, playSound skips it).
@@ -2484,14 +2496,42 @@ end
 -- closes: the second tap of a mash on Claim or Pay lands on the dim once the button has moved or gone, and the panel vanished
 -- under a child's finger (the live kid, 2026-12-02). A lone, deliberate tap outside the panel still closes it.
 local lastTapAt, previousTapAt = -math.huge, -math.huge
+local lastTapPlace: { at: Vector2? } = { at = nil }
 UserInputService.InputBegan:Connect(function(input: InputObject)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 		previousTapAt = lastTapAt
 		lastTapAt = os.clock()
+		lastTapPlace.at = Vector2.new(input.Position.X, input.Position.Y)
 	end
 end)
+-- Round 16, seen in Studio: a tap on plain text inside a panel (a row's status line, a "Paid" chip) reached the dim behind the panel
+-- and closed it, although the panel body is Active ("the Ship panel closed by itself", Round 14). The engine hands the dim its
+-- Activated anyway, so the dim's own rule also asks where the tap landed: inside the body of an open panel (a ScreenGui with a
+-- "Dim" and a "Panel") it is not a tap on the dim. Input positions include the top inset; AbsolutePosition does not unless the
+-- ScreenGui ignores the inset.
+local function tapInsidePanel(): boolean
+	local at = lastTapPlace.at
+	local playerGui = Players.LocalPlayer and Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	if at == nil or playerGui == nil then
+		return false
+	end
+	local inset = game:GetService("GuiService"):GetGuiInset()
+	for _, screen in ipairs(playerGui:GetChildren()) do
+		if screen:IsA("ScreenGui") and screen.Enabled and screen:FindFirstChild("Dim") then
+			local body = screen:FindFirstChild("Panel")
+			if body and body:IsA("GuiObject") and body.Visible then
+				local point = if screen.IgnoreGuiInset then at else at - inset
+				local from, size = body.AbsolutePosition, body.AbsoluteSize
+				if point.X >= from.X and point.X <= from.X + size.X and point.Y >= from.Y and point.Y <= from.Y + size.Y then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
 function Builder.strayTap(): boolean
-	return lastTapAt - previousTapAt < Panels.StrayTapSeconds
+	return lastTapAt - previousTapAt < Panels.StrayTapSeconds or tapInsidePanel()
 end
 
 function Builder.growTap(tap: GuiObject, anchorY: number)

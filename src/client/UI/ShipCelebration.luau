@@ -118,15 +118,26 @@ local function run(shipId: string, replay: boolean, onDone: () -> ())
 	end
 	local skipConnection = UserInputService.InputBegan:Connect(function(input: InputObject)
 		local kind = input.UserInputType
-		if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.Keyboard then
+		if (kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.Keyboard) and not Toast.PanelOpen() then
 			skipRequested = true -- never sunk: the same tap still reaches the game
 		end
 	end)
 	task.spawn(function()
-		local started = os.clock()
+		local t = 0
+		local last = os.clock()
 		local shown: { [string]: boolean } = {}
 		while not skipRequested do
-			local t = os.clock() - started
+			local nowClock = os.clock()
+			-- Field HUD: a panel opened during the celebration hides it and pauses its clock (it never draws over a panel); it resumes on close.
+			local paused = Toast.PanelOpen()
+			t = Math.Advance(t, nowClock - last, paused)
+			last = nowClock
+			root.Enabled = not paused
+			if paused then
+				skipRequested = false -- the tap that opened or used the panel is not a skip
+				task.wait()
+				continue
+			end
 			local phase = Math.Phase(t, Data.Timeline, reduced, Data.ReducedSeconds)
 			if phase == "done" then
 				break
@@ -187,7 +198,9 @@ function ShipCelebration.Offer(shipId: string, replay: boolean, blocked: () -> b
 				run(id, replay, function() end)
 				return
 			end
-			if waited >= Data.QueueWaitSeconds then
+			local nextWaited, giveUp = Math.WaitStep(waited, Data.QueuePollSeconds, Data.QueueWaitSeconds, Toast.PanelOpen())
+			waited = nextWaited
+			if giveUp then
 				if queue.Drop() then
 					Toast.Show(Strings.SHIP_COMPLETE_HEADLINE, color(Data.HeadlineColor)) -- the non-blocking fallback
 					acknowledge(shipId, replay)
@@ -195,7 +208,6 @@ function ShipCelebration.Offer(shipId: string, replay: boolean, blocked: () -> b
 				return
 			end
 			task.wait(Data.QueuePollSeconds)
-			waited += Data.QueuePollSeconds
 		end
 	end)
 end

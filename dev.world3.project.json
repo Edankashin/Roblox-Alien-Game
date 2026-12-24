@@ -18,6 +18,16 @@
       },
       "DevTools": {
         "$path": "tools/studio"
+      },
+      "DevFlags": {
+        "$className": "Folder",
+        "$properties": {
+          "Attributes": {
+            "FieldHud": {
+              "Bool": true
+            }
+          }
+        }
       }
     },
     "ServerScriptService": {

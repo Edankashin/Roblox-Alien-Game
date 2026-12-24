@@ -4,6 +4,8 @@
 -- alone decides whether anything leaves the server: nothing when Config.AnalyticsEnabled is off; one
 -- printed line per event in Studio unless Config.AnalyticsInStudio is on, so a Studio test shows what
 -- would be sent; otherwise the AnalyticsService call, inside a pcall, so a bad field never breaks play.
+-- A QA build (Workspace attribute QaBuild, data/QaPlaces) never sends: its events print with a "[QA, not sent]" tag, so test
+-- activity can not reach the production charts. Nothing here talks to any service but AnalyticsService (no HttpService).
 -- Every name comes from Shared/data/Analytics (they are the Creator Hub chart names). Passive income is
 -- accumulated per player and flushed as one Source event every AnalyticsData.IncomeFlushSeconds (and
 -- on leave), so the income tick does not spam. Funnel steps go out once per player per session, through Roblox's onboarding
@@ -15,11 +17,14 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local AnalyticsService = game:GetService("AnalyticsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.data.Config)
 local AnalyticsData = require(Shared.data.Analytics)
 local Net = require(Shared.Net)
+local AnalyticsMath = require(Shared.AnalyticsMath)
+local QaPlaces = require(Shared.data.QaPlaces)
 
 local Analytics = {}
 
@@ -36,21 +41,32 @@ local FIELD_KEYS: { EnumItem } = {
 }
 local DEFAULT_TRANSACTION = Enum.AnalyticsEconomyTransactionType.Gameplay
 
-local enabled: boolean = Config.AnalyticsEnabled
-local printOnly: boolean = RunService:IsStudio() and not Config.AnalyticsInStudio
+-- A QA build: the attribute is set and this is not the production universe (the same rule as Place.IsQaUniverse, but an
+-- unpublished file counts too). A QA build published over production by mistake still counts as production.
+local function isQaBuild(): boolean
+	return Workspace:GetAttribute(QaPlaces.BuildAttribute) == true and game.GameId ~= QaPlaces.ProductionUniverseId
+end
+
+local mode: AnalyticsMath.Mode = AnalyticsMath.Mode(Config.AnalyticsEnabled, RunService:IsStudio(), Config.AnalyticsInStudio, isQaBuild())
 
 local joinedAt: { [number]: number } = {} -- os.time() the player joined, by UserId (SessionSeconds)
 local funnelSent: { [number]: { [number]: boolean } } = {} -- funnel steps already reported this session, by UserId
 local income: { [number]: IncomeBucket } = {} -- passive Scrap not yet reported, by UserId
+local milestoneSent: { [number]: { [string]: boolean } } = {} -- SessionFunnel steps already reported this session, by UserId
+local interactOrigin: { [number]: Vector3 } = {} -- where a player first stood, until their first interaction is seen
 
 -- Sending ----------------------------------------------------------------
 
 -- The one gate every event passes: dropped when off, printed in Studio, otherwise sent inside a pcall.
 local function send(line: string, fn: () -> ())
-	if not enabled then
+	if mode == "off" then
 		return
 	end
-	if printOnly then
+	if mode == "qa" then
+		print(("[%s] analytics [QA, not sent]: %s"):format(Config.WorkingTitle, line))
+		return
+	end
+	if mode == "print" then
 		print(("[%s] analytics: %s"):format(Config.WorkingTitle, line))
 		return
 	end
@@ -123,6 +139,39 @@ function Analytics.Funnel(player: Player, step: number, stepName: string)
 	end)
 end
 
+-- A per-session funnel step (AnalyticsData.SessionFunnel): the first time in a session this player reaches `step`. It goes out as
+-- one recurring-funnel step (session id = user and join time) and one Milestone event carrying the seconds since the join. Once per
+-- player per session (nothing is saved: a returning player reaches the steps again in their new session). Unknown steps are dropped.
+function Analytics.Milestone(player: Player, step: string)
+	local steps = AnalyticsData.SessionFunnel.Steps
+	local index = AnalyticsMath.StepIndex(steps, step)
+	if not index then
+		return
+	end
+	local userId = player.UserId
+	local seen = milestoneSent[userId]
+	if not seen then
+		seen = {}
+		milestoneSent[userId] = seen
+	end
+	if not AnalyticsMath.Once(seen, step) then
+		return
+	end
+	local joined = joinedAt[userId] or os.time()
+	local sessionId = AnalyticsMath.SessionId(userId, joined)
+	send(("funnel %s step=%d %s session=%s (%s)"):format(AnalyticsData.SessionFunnel.Name, index, step, sessionId, player.Name), function()
+		AnalyticsService:LogFunnelStepEvent(player, AnalyticsData.SessionFunnel.Name, sessionId, index, step)
+	end)
+	Analytics.Event(player, AnalyticsData.Events.Milestone, math.max(0, os.time() - joined), { step = step })
+end
+
+-- A join, once the profile is loaded: new or returning, and how many days since the first session (firstSeen) and the last
+-- save (lastSeen), both as loaded. The Day 1 / Day 7 charts in Creator Hub are Roblox's own; this is the in-game cross-check.
+function Analytics.SessionStart(player: Player, firstSeen: number, lastSeen: number)
+	local visit = AnalyticsMath.Visit(firstSeen, lastSeen, os.time())
+	Analytics.Event(player, AnalyticsData.Events.SessionStart, visit.daysSinceLast, { kind = visit.kind, cohort = visit.cohort })
+end
+
 -- A custom event (AnalyticsData.Events) with a value (1 when nil) and up to three string fields.
 function Analytics.Event(player: Player, name: string, value: number?, fields: Fields?)
 	local v = value or 1
@@ -188,6 +237,31 @@ end
 
 local function onPlayerAdded(player: Player)
 	joinedAt[player.UserId] = os.time()
+	Analytics.Milestone(player, AnalyticsData.SessionFunnel.Steps[1])
+end
+
+-- First interaction: the character walked away from where it first stood. Server-side and read-only; no other service calls it.
+local function watchInteraction()
+	local studs = AnalyticsData.Interact.MoveStuds
+	for _, player in ipairs(Players:GetPlayers()) do
+		local userId = player.UserId
+		local seen = milestoneSent[userId]
+		if seen and seen[AnalyticsData.Milestones.Interact] then
+			interactOrigin[userId] = nil
+			continue
+		end
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			local origin = interactOrigin[userId]
+			if not origin then
+				interactOrigin[userId] = root.Position
+			elseif AnalyticsMath.Moved((root.Position - origin).Magnitude, studs) then
+				interactOrigin[userId] = nil
+				Analytics.Milestone(player, AnalyticsData.Milestones.Interact)
+			end
+		end
+	end
 end
 
 -- Screen opens reported this session, per player and screen (onUiOpened below caps them).
@@ -203,6 +277,8 @@ local function onPlayerRemoving(player: Player)
 	end
 	joinedAt[userId] = nil
 	funnelSent[userId] = nil
+	milestoneSent[userId] = nil
+	interactOrigin[userId] = nil
 	income[userId] = nil
 	uiOpens[userId] = nil
 end
@@ -250,8 +326,15 @@ function Analytics.Start()
 		end
 	end)
 
-	local mode = if not enabled then "off" elseif printOnly then "Studio print mode" else "on"
-	print(("[%s] Analytics: %s"):format(Config.WorkingTitle, mode))
+	task.spawn(function()
+		while true do
+			task.wait(AnalyticsData.Interact.PollSeconds)
+			watchInteraction()
+		end
+	end)
+
+	local label = if mode == "off" then "off" elseif mode == "qa" then "QA build (print only, nothing sent)" elseif mode == "print" then "Studio print mode" else "on"
+	print(("[%s] Analytics: %s"):format(Config.WorkingTitle, label))
 end
 
 return Analytics

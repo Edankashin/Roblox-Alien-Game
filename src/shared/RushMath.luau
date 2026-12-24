@@ -87,4 +87,48 @@ function RushMath.ShutdownRank(rank: number, elapsedSeconds: number, minSeconds:
 	return math.max(rank, topCount + 1)
 end
 
+-- The client's announcement of a finished round (Round 16) --------------------------------------------------------------
+-- One line per rush for the player. Their own result (`CatchRushResult`) is the one that shows; the winner's server-wide line is only
+-- for a player with no result of their own. The string key follows the count, so one catch reads "1 catch", never "1 catches".
+
+-- The string key of the player's own result line, and whether it is a plain "nothing to show" (rank 0).
+function RushMath.ResultKey(rank: number, catches: number, topCount: number): string
+	if rank >= 1 and rank <= topCount then
+		return if catches == 1 then "RUSH_RESULT_ONE" else "RUSH_RESULT"
+	elseif rank > topCount then
+		return if catches == 1 then "RUSH_PART_ONE" else "RUSH_PART"
+	end
+	return "RUSH_NONE"
+end
+
+-- The string key of the winner's line for everyone else.
+function RushMath.AnnounceKey(catches: number): string
+	return if catches == 1 then "ANNOUNCE_RUSH_ONE" else "ANNOUNCE_RUSH"
+end
+
+export type Guard = {
+	Claim: (kind: string, now: number) -> boolean, -- true once per `kind` per window; the repeat inside the window answers false
+	Seen: (kind: string, now: number) -> boolean, -- whether `kind` was claimed inside the window
+}
+
+-- Remembers which lines this client already showed for the round running now. A round is `windowSeconds` wide (rounds start at least
+-- IntervalSeconds apart, so half of that keeps two rounds apart and still catches a repeated send). Time is passed in.
+function RushMath.Guard(windowSeconds: number): Guard
+	local at: { [string]: number } = {}
+	local function seen(kind: string, now: number): boolean
+		local last = at[kind]
+		return last ~= nil and now - last >= 0 and now - last < windowSeconds
+	end
+	return {
+		Claim = function(kind: string, now: number): boolean
+			if seen(kind, now) then
+				return false
+			end
+			at[kind] = now
+			return true
+		end,
+		Seen = seen,
+	}
+end
+
 return RushMath

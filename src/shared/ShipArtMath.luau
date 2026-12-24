@@ -13,16 +13,32 @@ export type Piece = {
 	color: string,
 	material: string,
 	transparency: number?,
+	name: string?, -- the part's name in the model; nil = "Piece<n>"
+	role: string?, -- "engine" or "thruster" (audited), nil otherwise
 }
+export type Collider = { size: { number }, offset: { number } }
 export type Anchor = { name: string, offset: { number }, facing: { number } }
 export type Step = { module: number, moduleId: string, group: string }
-export type ShipData = { name: string, display: string, world: number, pad: { Piece }, pieces: { Piece }, decalAnchors: { Anchor }, steps: { Step } }
+export type ShipData = {
+	name: string,
+	display: string,
+	world: number,
+	budget: number,
+	experimental: boolean?,
+	frameFirst: boolean?,
+	collider: Collider,
+	pad: { Piece },
+	pieces: { Piece },
+	decalAnchors: { Anchor },
+	steps: { Step },
+}
 export type Box = { min: { number }, max: { number } }
 
 ShipArtMath.GroundTolerance = 0.05 -- studs a piece may sit below y = 0 (pad pieces may also float this far above it)
 ShipArtMath.AnchorTolerance = 0.6 -- studs a decal anchor may lie outside the hull's bounding box
 ShipArtMath.MinParts = 80
-ShipArtMath.MaxParts = 160
+ShipArtMath.MaxParts = 400 -- the ceiling for any ship's own budget (data/ShipArt budget)
+ShipArtMath.ExtraParts = 2 -- the invisible root and the hull collider the builder adds to the pad and the pieces
 ShipArtMath.MinLength = 14 -- the ship's longest bounding-box side, studs
 ShipArtMath.MaxLength = 22
 
@@ -69,6 +85,26 @@ function ShipArtMath.VisibleIndices(ship: ShipData, modules: number): { number }
 		end
 	end
 	return out
+end
+
+-- The name of the ship that stands on the live landing pad of `world`: the first name in `names` whose ship belongs to that world and is not
+-- experimental, or nil (the camp keeps its plain stages). `ships` is data/ShipArt.Ships, `names` data/ShipArt.Names (a stable order).
+function ShipArtMath.ShipForWorld(ships: { [string]: ShipData }, names: { string }, world: number): string?
+	for _, name in ipairs(names) do
+		local ship = ships[name]
+		if ship and ship.world == world and not ship.experimental then
+			return name
+		end
+	end
+	return nil
+end
+
+-- The build stage for `installed` modules: whole, clamped to 0..#steps (a bad count never builds past the last stage).
+function ShipArtMath.Stage(ship: ShipData, installed: number): number
+	if installed ~= installed then
+		return 0
+	end
+	return math.clamp(math.floor(installed), 0, #ship.steps)
 end
 
 -- What a change from `from` to `to` installed modules adds and removes: piece indices only, so the builder touches nothing else.
@@ -201,9 +237,12 @@ function ShipArtMath.Validate(ship: ShipData, moduleIds: { string }): { string }
 			table.insert(errors, name .. ": module " .. index .. " (" .. id .. ") reveals no piece")
 		end
 	end
-	local count = ShipArtMath.PartCount(ship, nil)
-	if count < ShipArtMath.MinParts or count > ShipArtMath.MaxParts then
-		table.insert(errors, name .. ": " .. count .. " parts, outside " .. ShipArtMath.MinParts .. " to " .. ShipArtMath.MaxParts)
+	local count = ShipArtMath.PartTotal(ship, nil)
+	if ship.budget > ShipArtMath.MaxParts or ship.budget < ShipArtMath.MinParts then
+		table.insert(errors, name .. ": budget " .. ship.budget .. " outside " .. ShipArtMath.MinParts .. " to " .. ShipArtMath.MaxParts)
+	end
+	if count < ShipArtMath.MinParts or count > ship.budget then
+		table.insert(errors, name .. ": " .. count .. " parts, outside " .. ShipArtMath.MinParts .. " to its budget " .. ship.budget)
 	end
 	local length = ShipArtMath.Length(ship)
 	if length < ShipArtMath.MinLength or length > ShipArtMath.MaxLength then
@@ -229,6 +268,290 @@ function ShipArtMath.Validate(ship: ShipData, moduleIds: { string }): { string }
 		end
 	end
 	return errors
+end
+
+-- Round 16 audit ---------------------------------------------------------------------------------------------------------------------------
+-- The checks the art cannot be eyeballed for (no Studio here): budget, proportions, ground, underside, engine, construction stages and the
+-- collider. Thresholds live in ShipArtMath.Limits (art-direction numbers, not gameplay); tests/ShipArtMath.spec runs Audit on every ship.
+ShipArtMath.Limits = {
+	MinStageParts = 3, -- every module must add at least this many pieces
+	ShadowSide = 2.5, -- studs: only a piece with a side this long casts a shadow (World/ShipArtBuilder reads this too)
+	MaxShadowCasters = 70,
+	MinHeightToLength = 0.3,
+	MaxHeightToLength = 0.9,
+	MaxWidthToLength = 1.0,
+	HullPieceSide = 5, -- a non-engine piece with a horizontal side this long belongs to the hull band (sets the mid-plane and footprint)
+	UnderMinPieces = 10, -- pieces whose centre lies below the hull mid-plane
+	UnderMinColors = 3,
+	UnderMinCoverage = 0.45, -- share of the hull footprint those pieces cover (0.5 stud cells)
+	UnderMaxSingleShare = 0.45, -- no one piece may cover more than this share (that would be a slab)
+	EngineMinParts = 6,
+	EngineMinDepth = 2.5, -- studs along Z from the housing to the last nozzle ring
+	EngineMinRings = 2, -- cylinders (nozzle rings)
+	EngineMinGlow = 1, -- Neon pieces
+	FrameMaxFill = 0.35, -- stage 1 of a frameFirst ship: pieces' volume over the bounding box
+	FrameMinPieces = 12,
+	FrameMinColors = 2,
+	FrameMaxSingleShare = 0.3,
+	FirstStageMinFootprint = 0.4, -- stage 1's footprint over the finished ship's
+}
+
+local function visiblePieces(ship: ShipData, modules: number?): { Piece }
+	local list: { Piece } = {}
+	for _, piece in ipairs(ship.pieces) do
+		if modules == nil or ShipArtMath.Visible(piece, modules) then
+			table.insert(list, piece)
+		end
+	end
+	return list
+end
+
+-- Parts a ship builds at `modules` installed: pad + pieces + the root and the collider.
+function ShipArtMath.PartTotal(ship: ShipData, modules: number?): number
+	return ShipArtMath.PartCount(ship, modules) + ShipArtMath.ExtraParts
+end
+
+-- Does a piece cast a shadow? Only a big, solid one (the builder uses this too).
+function ShipArtMath.CastsShadow(piece: Piece): boolean
+	if piece.material == "Neon" or piece.material == "Glass" then
+		return false
+	end
+	return math.max(piece.size[1], piece.size[2], piece.size[3]) >= ShipArtMath.Limits.ShadowSide
+end
+
+function ShipArtMath.ShadowCasters(ship: ShipData): number
+	local count = 0
+	for _, piece in ipairs(ship.pad) do
+		if ShipArtMath.CastsShadow(piece) then
+			count += 1
+		end
+	end
+	for _, piece in ipairs(ship.pieces) do
+		if ShipArtMath.CastsShadow(piece) then
+			count += 1
+		end
+	end
+	return count
+end
+
+export type Dimensions = { width: number, height: number, length: number }
+function ShipArtMath.Dimensions(ship: ShipData, modules: number?): Dimensions
+	local box = ShipArtMath.Bounds(ship, modules)
+	if box == nil then
+		return { width = 0, height = 0, length = 0 }
+	end
+	return { width = box.max[1] - box.min[1], height = box.max[2] - box.min[2], length = box.max[3] - box.min[3] }
+end
+
+export type Underside = { pieces: number, colors: number, coverage: number, largestShare: number, midY: number, footprint: number }
+-- The hull band is the non-engine pieces with a horizontal side of Limits.HullPieceSide or more; its footprint is their XZ bounding box and
+-- the mid-plane the middle of their height. The underside is every shown piece whose centre lies below that plane: how many, in how many
+-- colours, what share of the footprint they cover (union of boxes on a 0.5 stud grid) and the biggest one's share (a slab shows up here).
+function ShipArtMath.Underside(ship: ShipData, modules: number?): Underside
+	local hullMinX, hullMaxX, hullMinZ, hullMaxZ, hullMinY, hullMaxY = math.huge, -math.huge, math.huge, -math.huge, math.huge, -math.huge
+	local found = false
+	for _, piece in ipairs(visiblePieces(ship, modules)) do
+		local box = ShipArtMath.PieceBox(piece)
+		local dx, dz = box.max[1] - box.min[1], box.max[3] - box.min[3]
+		if piece.role == nil and math.max(dx, dz) >= ShipArtMath.Limits.HullPieceSide then
+			found = true
+			hullMinX, hullMaxX = math.min(hullMinX, box.min[1]), math.max(hullMaxX, box.max[1])
+			hullMinZ, hullMaxZ = math.min(hullMinZ, box.min[3]), math.max(hullMaxZ, box.max[3])
+			hullMinY, hullMaxY = math.min(hullMinY, box.min[2]), math.max(hullMaxY, box.max[2])
+		end
+	end
+	if not found then
+		return { pieces = 0, colors = 0, coverage = 0, largestShare = 0, midY = 0, footprint = 0 }
+	end
+	local midY = (hullMinY + hullMaxY) / 2
+	local footprint = (hullMaxX - hullMinX) * (hullMaxZ - hullMinZ)
+	local cell = 0.5
+	local cols, rows = math.max(1, math.ceil((hullMaxX - hullMinX) / cell)), math.max(1, math.ceil((hullMaxZ - hullMinZ) / cell))
+	local covered: { [number]: boolean } = {}
+	local count, colorSet, largest = 0, {} :: { [string]: boolean }, 0
+	local colorCount = 0
+	for _, piece in ipairs(visiblePieces(ship, modules)) do
+		if piece.offset[2] < midY then
+			count += 1
+			if not colorSet[piece.color] then
+				colorSet[piece.color] = true
+				colorCount += 1
+			end
+			local box = ShipArtMath.PieceBox(piece)
+			local x0, x1 = math.max(box.min[1], hullMinX), math.min(box.max[1], hullMaxX)
+			local z0, z1 = math.max(box.min[3], hullMinZ), math.min(box.max[3], hullMaxZ)
+			if x1 > x0 and z1 > z0 then
+				largest = math.max(largest, (x1 - x0) * (z1 - z0) / footprint)
+				for i = math.floor((x0 - hullMinX) / cell), math.ceil((x1 - hullMinX) / cell) - 1 do
+					for j = math.floor((z0 - hullMinZ) / cell), math.ceil((z1 - hullMinZ) / cell) - 1 do
+						if i >= 0 and i < cols and j >= 0 and j < rows then
+							covered[i * rows + j] = true
+						end
+					end
+				end
+			end
+		end
+	end
+	local filled = 0
+	for _ in pairs(covered) do
+		filled += 1
+	end
+	return { pieces = count, colors = colorCount, coverage = filled / (cols * rows), largestShare = largest, midY = midY, footprint = footprint }
+end
+
+export type Engine = { parts: number, depth: number, rings: number, glow: number }
+-- The pieces with role "engine": how many, how deep along Z (housing to last ring), how many cylinders (rings) and Neon pieces (glow).
+function ShipArtMath.Engine(ship: ShipData): Engine
+	local parts, rings, glow = 0, 0, 0
+	local minZ, maxZ = math.huge, -math.huge
+	for _, piece in ipairs(ship.pieces) do
+		if piece.role == "engine" then
+			parts += 1
+			if piece.shape == "Cylinder" then
+				rings += 1
+			end
+			if piece.material == "Neon" then
+				glow += 1
+			end
+			local box = ShipArtMath.PieceBox(piece)
+			minZ, maxZ = math.min(minZ, box.min[3]), math.max(maxZ, box.max[3])
+		end
+	end
+	return { parts = parts, depth = if parts > 0 then maxZ - minZ else 0, rings = rings, glow = glow }
+end
+
+export type Frame = { pieces: number, colors: number, fill: number, largestShare: number }
+-- How "built" a stage looks: piece count, colours, the pieces' summed volume over the bounding box (a block is near 1, a rib cage is low)
+-- and the biggest piece's share of that volume.
+function ShipArtMath.Frame(ship: ShipData, modules: number): Frame
+	local box = ShipArtMath.Bounds(ship, modules)
+	if box == nil then
+		return { pieces = 0, colors = 0, fill = 0, largestShare = 0 }
+	end
+	local total, largest, colorCount = 0, 0, 0
+	local colorSet: { [string]: boolean } = {}
+	local pieces = visiblePieces(ship, modules)
+	for _, piece in ipairs(pieces) do
+		local volume = piece.size[1] * piece.size[2] * piece.size[3]
+		total += volume
+		largest = math.max(largest, volume)
+		if not colorSet[piece.color] then
+			colorSet[piece.color] = true
+			colorCount += 1
+		end
+	end
+	local boxVolume = (box.max[1] - box.min[1]) * (box.max[2] - box.min[2]) * (box.max[3] - box.min[3])
+	return { pieces = #pieces, colors = colorCount, fill = total / math.max(boxVolume, 0.001), largestShare = largest / math.max(total, 0.001) }
+end
+
+function ShipArtMath.Footprint(ship: ShipData, modules: number?): number
+	local d = ShipArtMath.Dimensions(ship, modules)
+	return d.width * d.length
+end
+
+-- Every audit problem of one ship (empty = passes): see Limits. Stage checks run for 0..N (N = modules).
+function ShipArtMath.Audit(ship: ShipData): { string }
+	local L = ShipArtMath.Limits
+	local problems: { string } = {}
+	local name = ship.name
+	local total = ShipArtMath.PartTotal(ship, nil)
+	if total > ship.budget then
+		table.insert(problems, name .. ": " .. total .. " parts over its budget " .. ship.budget)
+	end
+	if ShipArtMath.ShadowCasters(ship) > L.MaxShadowCasters then
+		table.insert(problems, name .. ": " .. ShipArtMath.ShadowCasters(ship) .. " shadow casters, over " .. L.MaxShadowCasters)
+	end
+	-- proportions of the finished ship
+	local d = ShipArtMath.Dimensions(ship, nil)
+	local ratioH, ratioW = d.height / math.max(d.length, 0.001), d.width / math.max(d.length, 0.001)
+	if ratioH < L.MinHeightToLength or ratioH > L.MaxHeightToLength then
+		table.insert(problems, string.format("%s: height/length %.2f outside %.2f to %.2f", name, ratioH, L.MinHeightToLength, L.MaxHeightToLength))
+	end
+	if ratioW > L.MaxWidthToLength then
+		table.insert(problems, string.format("%s: width/length %.2f over %.2f", name, ratioW, L.MaxWidthToLength))
+	end
+	-- the landing plane
+	local box = ShipArtMath.Bounds(ship, nil)
+	if box and box.min[2] < -ShipArtMath.GroundTolerance then
+		table.insert(problems, string.format("%s: lowest piece %.2f is under the landing plane", name, box.min[2]))
+	end
+	-- underside
+	local under = ShipArtMath.Underside(ship, nil)
+	if under.pieces < L.UnderMinPieces then
+		table.insert(problems, name .. ": only " .. under.pieces .. " underside pieces (need " .. L.UnderMinPieces .. ")")
+	end
+	if under.colors < L.UnderMinColors then
+		table.insert(problems, name .. ": underside has " .. under.colors .. " colours (need " .. L.UnderMinColors .. ")")
+	end
+	if under.coverage < L.UnderMinCoverage then
+		table.insert(problems, string.format("%s: underside covers %.2f of the footprint (need %.2f)", name, under.coverage, L.UnderMinCoverage))
+	end
+	if under.largestShare > L.UnderMaxSingleShare then
+		table.insert(problems, string.format("%s: one underside piece covers %.2f of the footprint (a slab)", name, under.largestShare))
+	end
+	-- engine
+	local engine = ShipArtMath.Engine(ship)
+	if engine.parts < L.EngineMinParts or engine.depth < L.EngineMinDepth or engine.rings < L.EngineMinRings or engine.glow < L.EngineMinGlow then
+		table.insert(problems, string.format("%s: engine has %d parts, depth %.2f, %d rings, %d glow (need %d, %.1f, %d, %d)", name, engine.parts, engine.depth, engine.rings, engine.glow, L.EngineMinParts, L.EngineMinDepth, L.EngineMinRings, L.EngineMinGlow))
+	end
+	-- construction stages
+	local finalFootprint = ShipArtMath.Footprint(ship, nil)
+	local lastParts = -1
+	local lastBox: Box? = nil
+	for n = 0, #ship.steps do
+		local parts = ShipArtMath.PartTotal(ship, n)
+		if n > 0 and parts - lastParts < L.MinStageParts then
+			table.insert(problems, name .. ": stage " .. n .. " adds only " .. (parts - lastParts) .. " parts")
+		end
+		lastParts = parts
+		local now = ShipArtMath.Bounds(ship, n)
+		if now and lastBox then
+			for axis = 1, 3 do
+				if now.min[axis] > lastBox.min[axis] + 0.001 or now.max[axis] < lastBox.max[axis] - 0.001 then
+					table.insert(problems, name .. ": stage " .. n .. " does not contain stage " .. (n - 1))
+					break
+				end
+			end
+		end
+		lastBox = now
+	end
+	if ShipArtMath.Footprint(ship, 1) < finalFootprint * L.FirstStageMinFootprint then
+		table.insert(problems, name .. ": stage 1 covers under " .. L.FirstStageMinFootprint .. " of the finished footprint")
+	end
+	local one = ShipArtMath.Frame(ship, 1)
+	if ship.frameFirst then
+		if one.pieces < L.FrameMinPieces or one.colors < L.FrameMinColors or one.fill > L.FrameMaxFill or one.largestShare > L.FrameMaxSingleShare then
+			table.insert(problems, string.format("%s: stage 1 is not an open frame (%d pieces, %d colours, fill %.2f, biggest %.2f)", name, one.pieces, one.colors, one.fill, one.largestShare))
+		end
+	elseif one.pieces < L.FrameMinPieces or one.colors < L.FrameMinColors then
+		table.insert(problems, name .. ": stage 1 has " .. one.pieces .. " pieces in " .. one.colors .. " colours")
+	end
+	-- the collider: a simple box standing on or above the ground, inside the ship
+	local c = ship.collider
+	if #c.size ~= 3 or #c.offset ~= 3 or c.size[1] <= 0 or c.size[2] < 1 or c.size[3] <= 0 then
+		table.insert(problems, name .. ": collider needs a positive size, at least 1 stud tall")
+	elseif box then
+		if c.offset[2] - c.size[2] / 2 < -ShipArtMath.GroundTolerance then
+			table.insert(problems, name .. ": collider is under the landing plane")
+		end
+		for axis = 1, 3 do
+			if c.offset[axis] - c.size[axis] / 2 < box.min[axis] - 0.5 or c.offset[axis] + c.size[axis] / 2 > box.max[axis] + 0.5 then
+				table.insert(problems, name .. ": collider leaves the ship's bounding box")
+				break
+			end
+		end
+	end
+	return problems
+end
+
+-- One line per stage for the report: modules, pieces shown, total parts built, bounding box.
+function ShipArtMath.StageTable(ship: ShipData): { string }
+	local lines: { string } = {}
+	for n = 0, #ship.steps do
+		local d = ShipArtMath.Dimensions(ship, n)
+		table.insert(lines, string.format("stage %d: %d pieces, %d parts, %.1f x %.1f x %.1f", n, #ShipArtMath.VisibleIndices(ship, n), ShipArtMath.PartTotal(ship, n), d.width, d.height, d.length))
+	end
+	return lines
 end
 
 return ShipArtMath

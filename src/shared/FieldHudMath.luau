@@ -58,4 +58,52 @@ function FieldHudMath.FitScale(heights: { number }, visible: { boolean }, top: n
 	return math.clamp(room / sum, minScale, 1)
 end
 
+-- Where the top-right chip stack stands so it never meets the tracker column. The stack first shrinks (at most to minScale) to end above
+-- `radarTop`; if it still reaches past that, the whole stack moves left so its right edge stands `laneGap` clear of the column's left edge
+-- (`radarLeft`). Returns the height factor and the chips' right edge (fractions of the screen).
+function FieldHudMath.ChipLayout(heights: { number }, visible: { boolean }, top: number, gap: number, radarTop: number, minScale: number, right: number, radarLeft: number, laneGap: number): (number, number)
+	local scale = FieldHudMath.FitScale(heights, visible, top, gap, radarTop, minScale)
+	local sum, count = 0, 0
+	for i, h in ipairs(heights) do
+		if visible[i] then
+			sum += h * scale
+			count += 1
+		end
+	end
+	local bottom = top + sum + gap * math.max(0, count - 1)
+	if count > 0 and bottom > radarTop + 1e-9 then
+		return scale, math.min(right, radarLeft - laneGap)
+	end
+	return scale, right
+end
+
+-- A score shows only once someone has one: either the player's or the shared top score above zero ("0 / 0" says nothing).
+function FieldHudMath.ScoreVisible(own: number, top: number): boolean
+	return own > 0 or top > 0
+end
+
+-- Reads "own / top" from the event chip's score text (RUSH_SCORE); nil when the text is not that shape (a luck multiplier, say).
+function FieldHudMath.ScoreFromChip(text: string): (number?, number?)
+	local a, b = string.match(text, "^%s*(%d+)%s*/%s*(%d+)%s*$")
+	if a and b then
+		return tonumber(a), tonumber(b)
+	end
+	return nil, nil
+end
+
+-- The kind of input a UserInputType name means: "Gamepad", "Touch" or "KeyboardAndMouse".
+function FieldHudMath.InputKind(typeName: string): string
+	if string.sub(typeName, 1, 7) == "Gamepad" then
+		return "Gamepad"
+	elseif typeName == "Touch" then
+		return "Touch"
+	end
+	return "KeyboardAndMouse"
+end
+
+-- The key or button shown on the action button for an input kind; nil (no badge) where the table has none, as on touch.
+function FieldHudMath.ActionHint(kind: string, hints: { [string]: string }): string?
+	return hints[kind]
+end
+
 return FieldHudMath

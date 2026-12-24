@@ -26,8 +26,14 @@ local Icons = require(Shared:WaitForChild("data"):WaitForChild("Icons"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local CampRenderer = require(script.Parent:WaitForChild("CampRenderer"))
 local SpriteGuard = require(script.Parent:WaitForChild("SpriteGuard"))
+local FxLayers = require(script.Parent:WaitForChild("FxLayers"))
+local SoundCues = require(script.Parent:WaitForChild("SoundCues"))
 
 local Vfx = {}
+
+-- The Round 16 libraries, loaded here so their Studio preview attributes (DevFxPreview, DevCuePreview) are live from the first frame.
+Vfx.Fx = FxLayers
+Vfx.Cues = SoundCues
 
 local FOLDER_NAME = "ClientVfx"
 local DESTROY_SLACK = 0.25 -- seconds past the longest particle lifetime before a one-shot part is removed

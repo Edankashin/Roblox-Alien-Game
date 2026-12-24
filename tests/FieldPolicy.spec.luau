@@ -103,4 +103,21 @@ describe("FieldPolicy.ShipFraction", function()
 	end)
 end)
 
+describe("FieldPolicy.Inbox sticky notices", function()
+	it("keeps a sticky notice past its expiry until it has been shown", function()
+		local q = FieldPolicy.Inbox()
+		q.Push("ship", "Hull Frame complete!", 0, 10, true)
+		expect(q.Read({ panel = true }, 100)).toEqual(nil)
+		expect(q.Read({}, 120)).toEqual("Hull Frame complete!")
+	end)
+	it("never evicts a sticky notice when the queue is full", function()
+		local q = FieldPolicy.Inbox()
+		q.Push("m", "milestone", 1000, 0, true)
+		for i = 1, 8 do
+			q.Push("k" .. i, "line " .. i, 1000, 0)
+		end
+		expect(q.Read({}, 1)).toEqual("milestone")
+	end)
+end)
+
 return true

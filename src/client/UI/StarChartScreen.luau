@@ -29,8 +29,10 @@ local Net = require(Shared:WaitForChild("Net"))
 local OutpostMath = require(Shared:WaitForChild("OutpostMath"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local WorldCardMath = require(Shared:WaitForChild("WorldCardMath"))
+local TravelMath = require(Shared:WaitForChild("TravelMath"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
@@ -203,8 +205,33 @@ local function refresh()
 	placeGrid(refreshTray(profile, unlocked, now))
 end
 
+-- Round 16 (Flags.FieldHud): the one sentence that says why a flight is blocked and what to do next (Shared/TravelMath).
+local function blockedToast(reason: string, worldId: number)
+	local profile = if State.Has() then State.Get() else nil
+	local card = WorldCards.Cards[worldId]
+	local def = Worlds[worldId]
+	local after = if card and (def == nil or def.built or worldId == 0) then card.unlockAfter else 0 -- an unbuilt world is "not open yet", whatever opens it
+	local message = TravelMath.Blocked(reason, worldId, if profile then profile.world.current else 0, after)
+	if not message then
+		return
+	end
+	local names: { any } = {}
+	for _, id in ipairs(message.worlds) do
+		table.insert(names, worldName(id))
+	end
+	local color = if reason == "Busy" or reason == "SameWorld" then Theme.Colors.Select else Theme.Colors.Close
+	Toast.Show(string.format((Strings :: any)[message.key] or message.key, table.unpack(names)), color)
+end
+
 -- Selects `worldId`: its ink turns gold and the tray follows it.
 local function selectWorld(worldId: number)
+	if Flags.FieldHud and State.Has() then
+		-- a tap on a card that is not open says why, whether or not it was already selected
+		local unlocked = WorldCard.OpenWorlds(State.Get())
+		if not unlocked[worldId] then
+			blockedToast("Locked", worldId)
+		end
+	end
 	if worldId == selected then
 		return
 	end
@@ -339,6 +366,8 @@ local function onFly(worldId: number)
 		local ok, reason = invoke("FlyTo", worldId)
 		if ok then
 			return
+		elseif Flags.FieldHud then
+			blockedToast(reason or "Error", worldId) -- Round 16: one sentence for every refusal
 		elseif reason == "Locked" then
 			Toast.Show(Strings.TOAST_FLY_LOCKED:format(worldName(worldId)), Theme.Colors.Close)
 		elseif reason == "Busy" then
@@ -523,6 +552,9 @@ local function build()
 		zIndex = 2,
 	})
 	panel = body
+	if Flags.FieldHud then
+		body.Active = true -- Round 16: a tap on the panel's own text or chips must not fall through to the dim behind and close the chart
+	end
 
 	-- The header band: blue, the Star Chart icon, "Worlds n / m" and "Ready n Scrap" pills (refresh), the red X.
 	header = Builder.panelHeader(body, { panelId = "StarChart", panelAspect = PANEL_ASPECT, panelHeight = PANEL_H }, function()

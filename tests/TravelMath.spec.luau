@@ -1,0 +1,43 @@
+--!strict
+local Shared = game:GetService("ReplicatedStorage").Shared
+local TravelMath = require(Shared.TravelMath)
+local Strings = require(Shared.strings.en)
+
+describe("TravelMath.Blocked", function()
+	it("the next world locked: finish the ship", function()
+		local m = TravelMath.Blocked("Locked", 2, 1, 1)
+		assert(m ~= nil)
+		expect(m.key).toEqual("TOAST_FLY_LOCKED_SHIP")
+		expect(m.worlds[1]).toEqual(2)
+	end)
+	it("a world further on names the one to finish first", function()
+		local m = TravelMath.Blocked("Locked", 3, 1, 2)
+		assert(m ~= nil)
+		expect(m.key).toEqual("TOAST_FLY_LOCKED_CHAIN")
+		expect(m.worlds[1]).toEqual(2)
+		expect(m.worlds[2]).toEqual(3)
+	end)
+	it("home, busy, same world, unknown world and errors each have their own line", function()
+		expect((TravelMath.Blocked("Locked", 0, 1, 0) :: any).key).toEqual("TOAST_FLY_LOCKED_HOME")
+		expect((TravelMath.Blocked("Busy", 2, 1, 1) :: any).key).toEqual("TOAST_FLY_BUSY")
+		expect((TravelMath.Blocked("SameWorld", 1, 1, 0) :: any).key).toEqual("TOAST_FLY_SAME")
+		expect((TravelMath.Blocked("NoWorld", 9, 1, 0) :: any).key).toEqual("TOAST_FLY_NOT_OPEN")
+		expect((TravelMath.Blocked("Locked", 5, 1, 0) :: any).key).toEqual("TOAST_FLY_NOT_OPEN")
+		expect((TravelMath.Blocked("Error", 2, 1, 1) :: any).key).toEqual("TOAST_FLY_ERROR")
+		expect((TravelMath.Blocked("NoProfile", 2, 1, 1) :: any).key).toEqual("TOAST_FLY_ERROR")
+	end)
+	it("a mash says nothing", function()
+		expect(TravelMath.Blocked("RateLimited", 2, 1, 1)).toEqual(nil)
+	end)
+	it("every key is a string in the strings table", function()
+		for _, key in ipairs({ "TOAST_FLY_LOCKED_SHIP", "TOAST_FLY_LOCKED_CHAIN", "TOAST_FLY_LOCKED_HOME", "TOAST_FLY_NOT_OPEN", "TOAST_FLY_SAME", "TOAST_FLY_ERROR", "TOAST_FLY_BUSY" }) do
+			expect(type((Strings :: any)[key])).toEqual("string")
+		end
+	end)
+	it("the strip says the same while its world is closed and nothing while open", function()
+		expect((TravelMath.StripBlocked(false, 2) :: any).key).toEqual("TOAST_FLY_LOCKED_SHIP")
+		expect(TravelMath.StripBlocked(true, 2)).toEqual(nil)
+	end)
+end)
+
+return true

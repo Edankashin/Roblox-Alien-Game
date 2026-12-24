@@ -36,6 +36,15 @@ The running record of what works, what failed and what is still open across revi
 - Downscale captures to 1280 px, quality 72, before zipping. 72 frames and two clips came to 14 MB.
 - `tools/review_zip.py` refuses files that contain the Mac account name. Scrub absolute paths from logs first.
 
+- Dev builds: `tools/dev_build.sh <tag> [world]` runs analysis and the locals lint, then builds. Dev project files carry a `DevFlags` folder whose Bool attributes override `data/Flags` (Field HUD on). `--prod` builds the production configuration. A switch can also be set for one session in the Edit datamodel before Play (`DevFlags:SetAttribute("ShipArt", true)`).
+- Build only after every worker has finished; a build made mid-edit can hold half a change.
+- If captures time out and nothing animates, count `RenderStepped` for a second. Zero frames means the Mac display is asleep: `caffeinate -u -t 3` wakes it.
+- `require` from the Studio tool returns a separate copy of a module, so its counters read zero. Watch instances and signals instead.
+- Chat commands from the tool: wrap `SendAsync` in `task.spawn`; called directly it can hang the script until it times out.
+- A recording stops at 30 seconds. Start it just before the moment that matters.
+- Name a capture for what it shows, including when it shows a fault (`FOUND`), and keep the intermediate frames.
+- A tap on plain content inside a panel reaches the backdrop button even when the panel is `Active`. The rule lives in `Builder.strayTap`.
+
 ## Approaches that failed
 
 - Pixel clicks from capture coordinates (see above).
@@ -49,9 +58,29 @@ The running record of what works, what failed and what is still open across revi
 - A scripted walker in a straight line, and even path-finding, can strand itself in a hollow by the cliff on the way to Starhollow. Route via the spawn pad, then (60, 5, 50), then the marker.
 - Long standalone `sleep` in the shell is blocked; `/bin/sleep` up to about 25 s works.
 
+- Proving an effect by counting emitters: the layers are not emitters. Loop the preview and take a frame.
+- Synthetic gamepad keys to test focus: Roblox stays in keyboard mode, so nothing is selected. Needs a real controller.
+- `sips --out` into a folder that does not exist writes a file with the folder's name. Make the folder first.
+
+## Hypotheses to test
+
+- The player leaves at "need 42,813 Scrap" after the second ship part. Test: private QA funnel, share of players who pay Life Pod in the first session.
+- Showing income rise with each catch makes the wall feel shorter. Test: a "+N/min" pop on assignment.
+- A cream or orange Sprout Hopper reads from the spawn where the green one does not. Test: one frame each from the spawn pad.
+
+## Regression checks to run every round
+
+- Fresh save, no commands, to the second ship part: time each step and compare with the Round 16 table.
+- Tap row text inside the Ship panel: it must stay open.
+- Ship panel at 568x320 shows three whole rows; at 667x375 four.
+- Production configuration: no `DevFlags`, classic HUD, 0 client errors.
+- `./tools/check.sh` ends "check: all of CI's steps pass".
+
 ## Remaining work (carry forward, newest first)
 
 Kept current in `docs/production/BACKLOG.json`; this is the human summary.
+
+- Round 16 (T-R16-NEXT, T-R16-SHIPS, T-R16-ALPHA): the Life Pod wall (owner decision); QA publish (owner); articulated Otis and Frostfang checks; Otis at 40 studs; Gifts panel at 568x320; cosmetics on the new ships; unwired sounds; a real controller and a real phone. Rows below from Round 15 that Round 16 closed: the instructions file, the key hint, the Ship panel layout, play past part 2, the recap card, wiring a prototype to the live ship.
 
 - Round 15 instructions file was not in Downloads on 2026-12-23. The round ran from the owner's message alone. If the file appears, read it and reconcile.
 - From Round 15 (T-R15-NEXT): first-alien staging; a key hint on the action button; Ship panel first-open layout; Boost chip clipped at 568x320; the module-complete moment after a held toast; landing-pad beam; flat hull block.

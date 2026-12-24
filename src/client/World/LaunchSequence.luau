@@ -37,6 +37,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local OnceGate = require(Shared:WaitForChild("OnceGate"))
 local LaunchStats = require(Shared:WaitForChild("LaunchStats"))
 local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
@@ -64,7 +65,15 @@ local STATS_TOP = 0.36 -- the card's first line, centre, in screen Scale
 local STATS_STEP = 0.1 -- from one line's centre to the next
 local STATS_WIDTH = 0.8
 local STATS_HEIGHT = 0.075
-local STATS_MAX = LaunchStats.MaxLines
+-- Flags.FieldHud (Round 16): five card lines (the best catch joins) and a tease line, so the rows tighten to fit 568 x 320.
+local FIELD = Flags.FieldHud
+local STATS_MAX = if FIELD then LaunchStats.MaxLinesField else LaunchStats.MaxLines
+local FIELD_STATS_TOP = 0.31
+local FIELD_STATS_STEP = 0.085
+local FIELD_STATS_HEIGHT = 0.07
+local FIELD_LINE_Y = 0.79 -- "Next stop" under the card
+local FIELD_TEASE_Y = 0.885 -- "Up next: meet <warden>!"
+local FIELD_HINT_Y = 0.955
 local HINT_Y = 0.9 -- "Tap to skip", above the bottom edge
 local HINT_HEIGHT = 0.06
 local HINT_FADE_SECONDS = 0.3
@@ -76,6 +85,7 @@ local line: TextLabel? = nil
 local lineStroke: UIStroke? = nil
 local statLabels: { TextLabel } = {}
 local heading: TextLabel? = nil -- "<world> complete!"
+local tease: TextLabel? = nil -- Round 16 (FieldHud): the next world's warden
 local hint: TextLabel? = nil -- outside the black frame: it shows over the world during the lift
 
 -- Lookups ------------------------------------------------------------------
@@ -139,8 +149,10 @@ local function build()
 			text = "",
 			textSize = Theme.TextSize.Label,
 			color = Theme.Colors.White,
-			position = UDim2.fromScale(0.5, STATS_TOP + (index - 1) * STATS_STEP),
-			size = UDim2.fromScale(STATS_WIDTH, STATS_HEIGHT),
+			position = if FIELD
+				then UDim2.fromScale(0.5, FIELD_STATS_TOP + (index - 1) * FIELD_STATS_STEP)
+				else UDim2.fromScale(0.5, STATS_TOP + (index - 1) * STATS_STEP),
+			size = UDim2.fromScale(STATS_WIDTH, if FIELD then FIELD_STATS_HEIGHT else STATS_HEIGHT),
 			anchor = Vector2.new(0.5, 0.5),
 		})
 		table.insert(statLabels, stat)
@@ -156,13 +168,25 @@ local function build()
 		anchor = Vector2.new(0.5, 0.5),
 	})
 	heading = head
+	if FIELD then
+		tease = Builder.label({
+			parent = frame,
+			name = "Tease",
+			text = "",
+			textSize = Theme.TextSize.Body,
+			color = Theme.Colors.Featured,
+			position = UDim2.fromScale(0.5, FIELD_TEASE_Y),
+			size = UDim2.fromScale(LINE_WIDTH, FIELD_STATS_HEIGHT),
+			anchor = Vector2.new(0.5, 0.5),
+		})
+	end
 	local skip = Builder.label({
 		parent = root,
 		name = "SkipHint",
 		text = Strings.LAUNCH_SKIP_HINT,
 		textSize = Theme.TextSize.Body,
 		color = Theme.Colors.White,
-		position = UDim2.fromScale(0.5, HINT_Y),
+		position = UDim2.fromScale(0.5, if FIELD then FIELD_HINT_Y else HINT_Y),
 		size = UDim2.fromScale(LINE_WIDTH, HINT_HEIGHT),
 		anchor = Vector2.new(0.5, 0.5),
 	})
@@ -213,6 +237,9 @@ local function fade(transparency: number, direction: Enum.EasingDirection)
 		end
 		if heading then
 			showLabel(heading, 1, Config.LaunchFadeSeconds)
+		end
+		if tease then
+			showLabel(tease, 1, Config.LaunchFadeSeconds)
 		end
 	end
 	local tween = TweenService:Create(frame, info, { BackgroundTransparency = transparency })
@@ -283,7 +310,7 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 	local label = line
 	if label then
 		label.Text = Strings.LAUNCH_NEXT_STOP:format(name)
-		label.Position = UDim2.fromScale(0.5, if summary then LINE_Y_WITH_STATS else LINE_Y)
+		label.Position = UDim2.fromScale(0.5, if summary then (if FIELD then FIELD_LINE_Y else LINE_Y_WITH_STATS) else LINE_Y)
 	end
 	local statLines: { string } = if summary
 		then LaunchStats.Lines(summary, {
@@ -300,7 +327,10 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 			PerfectAll = Strings.LAUNCH_STATS_PERFECT_ALL,
 			TimeHoursAll = Strings.LAUNCH_STATS_TIME_HOURS_ALL,
 			TimeMinutesAll = Strings.LAUNCH_STATS_TIME_MINUTES_ALL,
-		})
+			Best = if FIELD then Strings.LAUNCH_STATS_BEST else nil :: any,
+		}, function(tier: string): string
+			return (Strings :: any)["TIER_" .. tier] or tier
+		end)
 		else {}
 	for index, stat in ipairs(statLabels) do
 		stat.Text = statLines[index] or ""
@@ -311,8 +341,15 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 		head.Text = if summary then Strings.LAUNCH_STATS_TITLE:format(worldName(nextWorldId - 1)) else ""
 		showLabel(head, 1, 0)
 	end
+	local teaseLabel = tease
+	if teaseLabel then
+		local warden = if summary then LaunchStats.TeaseWarden(Worlds[nextWorldId]) else nil
+		teaseLabel.Text = if warden then Strings.LAUNCH_STATS_TEASE:format(warden) else ""
+		showLabel(teaseLabel, 1, 0)
+	end
 	local skipHint = hint
 	if skipHint then
+		skipHint.Text = Strings.LAUNCH_SKIP_HINT -- the card's "Tap to continue" of the last launch is gone
 		showLabel(skipHint, 1, 0)
 	end
 
@@ -390,6 +427,18 @@ function LaunchSequence.Play(nextWorldId: number, placeLive: boolean, onDone: ()
 				if statLines[index] then
 					task.delay(index * Config.LaunchStatsStaggerSeconds, showLabel, stat, 0, Config.LaunchStatsStaggerSeconds)
 				end
+			end
+			if teaseLabel and teaseLabel.Text ~= "" then
+				task.delay((#statLines + 1) * Config.LaunchStatsStaggerSeconds, showLabel, teaseLabel, 0, Config.LaunchStatsStaggerSeconds)
+			end
+			-- FieldHud: with no teleport to wait for, a tap ends the card; say so once every line is up.
+			if FIELD and skipHint and not placeLive and #statLines > 0 then
+				task.delay((#statLines + 2) * Config.LaunchStatsStaggerSeconds, function()
+					if playing then
+						skipHint.Text = Strings.LAUNCH_STATS_CONTINUE
+						showLabel(skipHint, 0, HINT_FADE_SECONDS)
+					end
+				end)
 			end
 			-- Waits `seconds`, or less when a tap comes after every line is up.
 			local function hold(seconds: number)

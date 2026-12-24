@@ -786,3 +786,15 @@ A panel that opens over an open screen (the detail view over the Index or the ga
 - **Toasts never draw over an open panel.** They wait; pickups and failures for that panel show at once.
 - **Name the place the player can see.** "The landing pad", not "the ship", while no ship stands there.
 - **Every tap target has a key and a controller button**, and a dead end on any input is a blocker (the reveal was one).
+
+## First-impression and panel pass, 2026-12-23 (Round 16, fresh save, no commands) [[Round-Playbook]]
+
+- The first alien gets one marker. Far away the arrow carries it; once it is close and in view, only its own nameplate shows. Never draw the pointer on top of the thing it points at.
+- Before the first catch nothing else may name itself: no compass line, no Peddler label, no ship beacon.
+- Stand the first alien on ground of a different colour from itself (a green Moop on tan paving, not on grass), ahead of the spawn and beside the landmark the story is about.
+- A list in a panel shows whole rows only. Count rows from their real heights (the active row is tall, locked rows short) and from the gui's real size, not the camera's. At 568x320 the Ship panel shows three, at 667x375 four, on desktop five.
+- A tap on plain content inside a panel must never close it. The backdrop's rule checks where the tap landed (`Builder.strayTap`).
+- Top-right chips never reach under the centre goal plates; cap their width to the lane between (`data/FieldHud` Chips.CentreRight).
+- When a goal line says "go build", the marker points at the ship. A line that names a place always has a pointer to it.
+- A score chip hides "0 / 0". A result is announced once, and one catch is "1 catch".
+- Still open: the Gifts panel at 568x320 loses its spin counts; a notice banner covers the goal plate at that size.

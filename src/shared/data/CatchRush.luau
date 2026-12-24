@@ -21,6 +21,7 @@ return {
 	WarnSeconds = 30, -- the countdown chip appears this long before a round
 	PushSeconds = 10, -- how often the server refreshes the round state on clients while it runs or is near
 	MinCatches = 1, -- catches needed to be ranked or paid
+	AnnounceDelaySeconds = 2, -- the winner line waits this long for the player's own result, which replaces it (Round 16)
 	TopCount = 3, -- ranks shown and paid from Rewards
 	Rewards = Rewards,
 	Participation = { { kind = "scrap", amount = 50 } }, -- any ranked player past TopCount with at least MinCatches

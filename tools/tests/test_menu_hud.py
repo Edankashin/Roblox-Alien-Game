@@ -160,7 +160,8 @@ class QuietHud(unittest.TestCase):
         self.assertGreaterEqual(len(rows), 8)
         for ident, kind, goal, after in rows:
             self.assertEqual(goal == "true", kind in ("waypoint", "target", "peddler"), ident)
-            self.assertEqual(bool(after), kind == "landmark", ident)
+            # Round 16: the Peddler waits for the tutorial too (its line competed with the first objective on the first screen)
+            self.assertEqual(bool(after), kind in ("landmark", "peddler"), ident)
         self.assertIn("marker.goal", self.compass)
         self.assertIn("marker.afterTutorial", self.compass)
 

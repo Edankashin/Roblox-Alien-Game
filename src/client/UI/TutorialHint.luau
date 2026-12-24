@@ -323,6 +323,9 @@ local function build()
 	tap.Parent = frame
 	Builder.growTap(tap, 0)
 	tap.Activated:Connect(function()
+		if Flags.FieldHud and Screens.IsAnyOpen() then
+			return -- Round 16: a tap on the plate behind an open panel closed that panel (the Ship panel "closing by itself")
+		end
 		Builder.playSound(Sounds.Click)
 		Screens.Open("Quests")
 	end)
@@ -632,6 +635,7 @@ end
 -- still needs ("Thrusters: find 4 Glowroot"), and the pointer marks the nearest node of a missing material (Waypoint.FindNearestNode).
 -- Display and guidance only. Called from the bootstrap's refreshShip.
 local needMaterial: string? = nil -- the material the pointer currently marks for this line
+local SHIP_POINTER = "@ship" -- the pointer marks the ship itself (a part is ready to build), not a material
 function TutorialHint.RefreshShipNeed()
 	if not Flags.FieldHud or not State.Has() then
 		return
@@ -678,6 +682,15 @@ function TutorialHint.RefreshShipNeed()
 			Waypoint.Show(function()
 				return nodePosition(def.keyMaterial)
 			end, Strings.WAYPOINT_node:format(material), false)
+		end
+	elseif Flags.FieldHud and need.kind == "ready" then
+		-- Round 16 playthrough: "Thrusters ready! Go build" came up 150 studs from the ship with the arrow gone, so the line named a
+		-- place and nothing pointed at it. The same marker now leads back to the ship until the part is started.
+		if needMaterial ~= SHIP_POINTER and (needMaterial ~= nil or not Waypoint.IsShown()) then
+			needMaterial = SHIP_POINTER
+			Waypoint.Show(function()
+				return CampRenderer.ShipPosition()
+			end, Strings.WAYPOINT_ship, false)
 		end
 	else
 		clearPointer()

@@ -6,6 +6,9 @@
 -- (degrees, default 0) build that ship on a pad beside the live camp ship, so every step can be captured from one camera. The live camp
 -- ship is NOT replaced: World/LaunchSequence and CampRenderer lift and snap the existing ShipBase and module parts by instance and by
 -- name (shipParts, WardrobeFx.ApplyShip), so a swap needs its own pass.
+-- Round 16: the model holds a Pad folder (never moves) and a Hull model whose PrimaryPart is the invisible ShipRoot; every ship part is
+-- positioned from the root's CFrame, so Lift/SetRoot (or Hull:PivotTo) moves the whole ship, pieces added later included. All parts are
+-- Anchored (no welds needed); only the HullCollider collides. A piece's `name` (data) names its Part ("Window" takes the Wardrobe tint).
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
@@ -22,10 +25,12 @@ local ShipArtBuilder = {}
 
 local FOLDER_NAME = "ShipArtPreview"
 local POP_SECONDS = 0.22
-local SHADOW_MIN = 2.5 -- studs: only pieces with a side this long cast a shadow
 
 export type Handle = {
 	model: Model,
+	hull: Model, -- every ship part (not the pad); PrimaryPart = root
+	root: BasePart, -- invisible anchored part at the ship's origin: the one CFrame every piece is placed from
+	collider: BasePart,
 	ship: ShipArtMath.ShipData,
 	cframe: CFrame,
 	modules: number,
@@ -68,10 +73,14 @@ local function makePart(piece: ShipArtMath.Piece, cframe: CFrame): BasePart
 	part.CanCollide = false
 	part.CanQuery = false
 	part.CanTouch = false
-	part.CastShadow = piece.material ~= "Neon" and piece.material ~= "Glass" and math.max(size.X, size.Y, size.Z) >= SHADOW_MIN
+	part.CastShadow = ShipArtMath.CastsShadow(piece)
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	return part
+end
+
+local function pieceName(piece: ShipArtMath.Piece, index: number): string
+	return piece.name or ("Piece" .. index)
 end
 
 local function popIn(part: BasePart)
@@ -104,21 +113,61 @@ function ShipArtBuilder.Build(shipName: string, cframe: CFrame, modules: number,
 	end
 	local model = Instance.new("Model")
 	model.Name = ship.name
-	local handle: Handle = { model = model, ship = ship, cframe = cframe, modules = modules, parts = {}, pad = {} }
+	local padFolder = Instance.new("Folder")
+	padFolder.Name = "Pad"
+	padFolder.Parent = model
+	local hull = Instance.new("Model")
+	hull.Name = "Hull"
+	local root = Instance.new("Part")
+	root.Name = "ShipRoot"
+	root.Size = Vector3.new(0.2, 0.2, 0.2)
+	root.CFrame = cframe
+	root.Transparency = 1
+	root.Anchored = true
+	root.CanCollide = false
+	root.CanQuery = false
+	root.CanTouch = false
+	root.CastShadow = false
+	root.Parent = hull
+	hull.PrimaryPart = root
+	local box = Instance.new("Part")
+	box.Name = "HullCollider"
+	box.Size = Vector3.new(ship.collider.size[1], ship.collider.size[2], ship.collider.size[3])
+	box.CFrame = cframe * CFrame.new(ship.collider.offset[1], ship.collider.offset[2], ship.collider.offset[3])
+	box.Transparency = 1
+	box.Anchored = true
+	box.CanCollide = true
+	box.CanQuery = false
+	box.CanTouch = false
+	box.CastShadow = false
+	box.Parent = hull
+	local handle: Handle = { model = model, hull = hull, root = root, collider = box, ship = ship, cframe = cframe, modules = modules, parts = {}, pad = {} }
 	for index, piece in ipairs(ship.pad) do
 		local part = makePart(piece, cframe)
 		part.Name = "Pad" .. index
-		part.Parent = model
+		part.Parent = padFolder
 		table.insert(handle.pad, part)
 	end
 	for _, index in ipairs(ShipArtMath.VisibleIndices(ship, modules)) do
 		local part = makePart(ship.pieces[index], cframe)
-		part.Name = "Piece" .. index
-		part.Parent = model
+		part.Name = pieceName(ship.pieces[index], index)
+		part.Parent = hull
 		handle.parts[index] = part
 	end
+	hull.Parent = model
 	model.Parent = parent
 	return handle
+end
+
+-- Moves the whole ship (not the pad) to a new root CFrame: for the launch sequence and the Pose sway. Anchored parts move together with the
+-- hull model's pivot, and SetModules places later pieces from the root's CFrame, so a ship that is mid-lift still grows correctly.
+function ShipArtBuilder.SetRoot(handle: Handle, cframe: CFrame)
+	handle.hull:PivotTo(cframe)
+end
+
+-- The ship's root is `studs` above where it was built: the lift-off pose the launch sequence tweens through (the pad stays).
+function ShipArtBuilder.Lift(handle: Handle, studs: number)
+	handle.hull:PivotTo(handle.cframe + Vector3.new(0, studs, 0))
 end
 
 -- Changes the installed module count: only the changed pieces are added (popping in) or removed.
@@ -137,9 +186,9 @@ function ShipArtBuilder.SetModules(handle: Handle, modules: number)
 		end
 	end
 	for _, index in ipairs(added) do
-		local part = makePart(handle.ship.pieces[index], handle.cframe)
-		part.Name = "Piece" .. index
-		part.Parent = handle.model
+		local part = makePart(handle.ship.pieces[index], handle.root.CFrame)
+		part.Name = pieceName(handle.ship.pieces[index], index)
+		part.Parent = handle.hull
 		handle.parts[index] = part
 		popIn(part)
 	end
@@ -159,6 +208,75 @@ end
 
 function ShipArtBuilder.Destroy(handle: Handle)
 	handle.model:Destroy()
+end
+
+-- Live ship (Flags.ShipArt): the Part-built ship that replaces the camp's plain ship stages on the landing pad. The module keeps the one
+-- live handle, so CampRenderer holds no state for it. `ground` is the pad centre on the ground (the slab's bottom centre).
+local live: Handle? = nil
+
+function ShipArtBuilder.LiveActive(): boolean
+	return live ~= nil
+end
+
+-- Builds the world's ship (data ShipArt.world, not experimental) on `ground` with `installed` modules. False (nothing built) with the flag
+-- off or for a world without a ship.
+function ShipArtBuilder.LiveBuild(world: number, ground: Vector3, installed: number, parent: Instance): boolean
+	ShipArtBuilder.LiveClear()
+	if not Flags.ShipArt then
+		return false
+	end
+	local name = ShipArtMath.ShipForWorld(Data.Ships :: any, Data.Names, world)
+	if name == nil then
+		return false
+	end
+	local ship = (Data.Ships :: any)[name] :: ShipArtMath.ShipData
+	live = ShipArtBuilder.Build(name, CFrame.new(ground), ShipArtMath.Stage(ship, installed), parent)
+	return live ~= nil
+end
+
+-- Moves the live ship to the stage of `installed` modules (pieces pop in or out).
+function ShipArtBuilder.LiveSet(installed: number)
+	local handle = live
+	if handle and handle.model.Parent then
+		ShipArtBuilder.SetModules(handle, ShipArtMath.Stage(handle.ship, installed))
+	end
+end
+
+-- Raises the live ship `studs` over `seconds` (Quad In, as the camp's lift); the tween, or nil without a live ship.
+function ShipArtBuilder.LiveLift(studs: number, seconds: number): Tween?
+	local handle = live
+	if handle == nil or not handle.model.Parent then
+		return nil
+	end
+	local value = Instance.new("NumberValue")
+	value.Value = 0
+	value.Changed:Connect(function(height: number)
+		if handle.model.Parent then
+			ShipArtBuilder.Lift(handle, height)
+		end
+	end)
+	local tween = TweenService:Create(value, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Value = studs })
+	tween.Completed:Once(function()
+		value:Destroy()
+	end)
+	tween:Play()
+	return tween
+end
+
+-- Back on the pad (after a launch).
+function ShipArtBuilder.LiveReset()
+	local handle = live
+	if handle and handle.model.Parent then
+		ShipArtBuilder.Lift(handle, 0)
+	end
+end
+
+function ShipArtBuilder.LiveClear()
+	local handle = live
+	live = nil
+	if handle then
+		ShipArtBuilder.Destroy(handle)
+	end
 end
 
 -- Studio-only preview, started by CampRenderer once the floor is known (only when Flags.ShipArt). `groundY` is the floor top and

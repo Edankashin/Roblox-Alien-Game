@@ -72,6 +72,9 @@ local Tiers = require(Shared:WaitForChild("data"):WaitForChild("Tiers"))
 local Icons = require(Shared:WaitForChild("data"):WaitForChild("Icons"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local GreetData = require(Shared:WaitForChild("data"):WaitForChild("Greet"))
+local GreetMath = require(Shared:WaitForChild("GreetMath"))
 local PlateMath = require(Shared:WaitForChild("PlateMath"))
 local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
@@ -81,6 +84,7 @@ local State = require(script.Parent.Parent:WaitForChild("State"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
 local RigAnimator = require(script.Parent:WaitForChild("RigAnimator"))
 local Spectacle = require(script.Parent:WaitForChild("Spectacle"))
+local StateFx = require(script.Parent:WaitForChild("StateFx"))
 local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 
 local WildRenderer = {}
@@ -126,6 +130,9 @@ type Record = {
 	glowTween: Tween?, -- the breathing loop; nil while still (Reduced Motion) or without a glow
 	fxTarget: BasePart | Model, -- what SpeciesFx is attached to: the mesh clone, else the part
 	fxCleanup: () -> (), -- releases the species effects
+	greet: GreetMath.State?, -- Round 16 (Flags.FieldHud): the tutorial alien's notice and idle decisions; nil for every other alien
+	plateNear: boolean, -- Round 16: false while the tutorial alien is past data/Greet Markers.PlateStuds (the waypoint arrow carries the far view)
+	bubbleConn: RBXScriptConnection?, -- Round 16: keeps Spectacle's "!" bubble off the tutorial alien (one marker only)
 }
 
 local records: { [Part]: Record } = {}
@@ -626,7 +633,7 @@ function judgePlates(at: Vector3?)
 		keptSet[record] = keeps[index]
 	end
 	for index, record in ipairs(live) do
-		local on = capped[index] and keptSet[record] == true
+		local on = capped[index] and keptSet[record] == true and record.plateNear
 		local lift = liftOf[record] or 0
 		local tierOn = on and PlateMath.TierShown(distances[index], plates.TierStuds)
 		if tierOn ~= record.tierLabel.Visible then
@@ -752,6 +759,9 @@ local function track(instance: Instance)
 		glowTween = nil,
 		fxTarget = fxTarget,
 		fxCleanup = SpeciesFx.Attach(fxTarget, species, tier, { scale = factor, arrival = instance :: Instance }), -- a Cosmic or Secret arrival plays its spawn moment once
+		greet = nil,
+		plateNear = true,
+		bubbleConn = nil,
 	}
 	records[instance] = record
 	instance.CFrame = base -- a record the render loop skips (hidden or far) still stands on its band's base
@@ -772,6 +782,17 @@ local function track(instance: Instance)
 	local trainee = isTrainee(instance)
 	if trainee then
 		dressTrainee(instance, model or instance)
+		if Flags.FieldHud then
+			-- One marker for the tutorial alien (Round 16): Spectacle's "!" or heart bubble is switched off as it is made (it is parented
+			-- last, so Enabled is false before it draws), the nameplate shows only close and the waypoint hands over to it (World/Waypoint).
+			record.greet = GreetMath.New(rng:NextNumber())
+			record.plateNear = false
+			record.bubbleConn = instance.ChildAdded:Connect(function(child: Instance)
+				if child:IsA("BillboardGui") and (child.Name == "SpectacleAlert" or child.Name == "SpectacleHeart") then
+					child.Enabled = false
+				end
+			end)
+		end
 	end
 	if not trainee and not known[species] and Prefs.Silhouettes() then
 		if pulseCovers(record, pulseRunning()) then
@@ -808,6 +829,10 @@ local function untrack(instance: Instance)
 		if outline then
 			traineeHighlights[instance] = nil
 			outline:Destroy()
+		end
+		local bubbleConn = record.bubbleConn
+		if bubbleConn then
+			bubbleConn:Disconnect()
 		end
 		if record.plate.Parent then
 			record.plate:Destroy()
@@ -925,6 +950,45 @@ local function clampPlate(record: Record, cameraPosition: Vector3, fov: number)
 	plate.Size = UDim2.fromScale(PLATE_STUDS_W * scale, PLATE_STUDS_H * scale)
 end
 
+-- The tutorial alien's charm (Round 16, Flags.FieldHud; decisions in Shared/GreetMath, numbers in data/Greet). Called from the render loop
+-- only for a record already inside SpawnCullDistance, and only the one alien that has a `greet` state, so far aliens cost nothing. A notice
+-- is a hop and a small puff; an idle beat is a hop, a look about or a wiggle; both ask the rig for a presentation state (AlienStates).
+-- Reduced Motion: no hop, no puff, no beat. The plate hand-over runs regardless (it is not motion).
+local function greetStep(record: Record, at: Vector3, now: number)
+	local greet = record.greet
+	if not greet then
+		return
+	end
+	if not isTrainee(record.part) then
+		record.greet = nil -- the tutorial is over (or the alien is not the player's): back to the ordinary plate
+		record.plateNear = true
+		local conn = record.bubbleConn
+		if conn then
+			conn:Disconnect()
+			record.bubbleConn = nil
+		end
+		return
+	end
+	local dx, dz = record.base.Position.X - at.X, record.base.Position.Z - at.Z
+	local distance = math.sqrt(dx * dx + dz * dz)
+	local markers = GreetData.Markers
+	record.plateNear = GreetMath.Within(record.plateNear, distance, markers.PlateStuds, markers.PlateExitStuds)
+	local model = record.model
+	if not model or Prefs.ReducedMotion() then
+		return
+	end
+	if GreetMath.Step(greet, distance, now) == "Notice" then
+		if RigAnimator.SetState(model, GreetData.Notice.State) then
+			StateFx.Burst(model, record.species, GreetData.Notice.Recipe)
+		end
+		return
+	end
+	local beat = GreetMath.IdleDue(greet, distance, now)
+	if beat then
+		RigAnimator.SetState(model, beat)
+	end
+end
+
 local function onRender()
 	local now = os.clock()
 	local at = rootPosition()
@@ -957,6 +1021,9 @@ local function onRender()
 			SpeciesFx.Place(model, (modelBase + lift + offset) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll))
 		else
 			SpeciesFx.Place(part, record.base + lift + offset)
+		end
+		if at and record.greet then
+			greetStep(record, at, now)
 		end
 		if at and record.shadowed and (position - at).Magnitude <= Config.ShadowRevealDistance then
 			reveal(record)
