@@ -1,5 +1,12 @@
 # Project state
 
+## Owner playtest, 2026-12-24 (R-ASK-027): HOLD
+
+- **The owner is playing in Studio. Do not call any Studio tool (no Play, no stop, no input, no close) and do not start a development round until the owner gives their first feedback.**
+- Open in Studio: `build/owner_default.rbxl` (World 1, `dev.default.project.json`). Checked in a short Play that was then stopped: `DevFlags` FieldHud, EconTrial, StudioNoPasses on; Life Pod 10,000; Crew Combo on at 30 s every 3 catches; ActiveBonus off; candidate models "art"; profile in memory with 0 Scrap and no pass; 106 models loaded, 0 failed.
+- Ship comparison: `build/owner_ships.rbxl` (same plus `ShipArt`, from the new `dev.ships.project.json`). Also `build/owner_world2.rbxl`, `owner_world3.rbxl`.
+- Feedback goes into `docs/production/OWNER_FEEDBACK.md` (IDs `OF-<category>-<n>`), each item the same turn it is given.
+
 ## Round 17, 2026-12-24 (R-ASK-026)
 
 - Report: `docs/production/reviews/2026-12-24_round17_report.md`. Media and run logs: `docs/production/reviews/r17_media/`. Economy model: `reviews/2026-12-24_economy_round17.md`. Nothing published, uploaded or changed live.

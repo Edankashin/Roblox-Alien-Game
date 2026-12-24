@@ -4043,7 +4043,7 @@
    ],
    "priority": "P1",
    "depends_on": [],
-   "status": "READY",
+   "status": "BLOCKED",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Each item done or given a disposition",
@@ -4051,7 +4051,32 @@
    "artifacts": [
     "docs/production/reviews/2026-12-24_round17_report.md"
    ],
-   "next_action": "Empty-station rule (a part assembling with no crew at its job); weather pity for rain materials; aliens spawning on unreachable cliff tops; see the climb-penalty arrow in play; World 2 chip overlap; Cave Crystal glare; avatar in front of the alien during a catch; station signs over aliens; Resting after two minutes; wheel result line; name shown twice in a catch; Star Chart blocked messages; celebration with a panel opened mid-way; world arrival cue in a real flight (needs QA places); controller (needs a real controller)."
+   "next_action": "ON HOLD by owner order 2026-12-24 (R-ASK-027): no new development round until the owner gives initial playtest feedback. Then: Empty-station rule (a part assembling with no crew at its job); weather pity for rain materials; aliens spawning on unreachable cliff tops; see the climb-penalty arrow in play; World 2 chip overlap; Cave Crystal glare; avatar in front of the alien during a catch; station signs over aliens; Resting after two minutes; wheel result line; name shown twice in a catch; Star Chart blocked messages; celebration with a panel opened mid-way; world arrival cue in a real flight (needs QA places); controller (needs a real controller)."
+  },
+  {
+   "id": "T-OWNER-PLAYTEST",
+   "title": "Owner playtest S1 and the feedback record",
+   "source": "Owner request 2026-12-24",
+   "requirement_ids": [
+    "R-ASK-027"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "owner",
+   "files": [
+    "docs/production/OWNER_FEEDBACK.md",
+    "dev.ships.project.json"
+   ],
+   "acceptance": "Owner's first feedback filed in OWNER_FEEDBACK.md with IDs, priorities and statuses",
+   "attempts": 1,
+   "artifacts": [
+    "build/owner_default.rbxl",
+    "build/owner_ships.rbxl",
+    "build/owner_world2.rbxl",
+    "build/owner_world3.rbxl"
+   ],
+   "next_action": "Wait for the owner's feedback. Do not start a development round, and do not touch Studio while the owner plays."
   }
  ]
 }
