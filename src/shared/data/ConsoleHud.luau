@@ -47,9 +47,10 @@ return {
 		MinHeightPx = 46,
 		MinWidthPx = 190,
 	},
-	Menu = { -- the secondary pill: bottom right on keyboard and gamepad, in the Field rail on touch
+	Menu = { -- the secondary pill: bottom right on keyboard and gamepad, mid right on touch
 		Right = 0.985,
 		Bottom = 0.955,
+		TouchBottom = 0.5, -- on a touch screen: clear of the jump button below and the objective plate above
 		Width = 0.15,
 		Height = 0.095,
 		MinHeightPx = 44,

@@ -1668,7 +1668,16 @@ local function start(profile: Types.Profile)
 	started = true
 
 	State.Set(profile)
-	localPlayer:SetAttribute("ClientStarted", true) -- ReplicatedFirst.LoadingScreen watches this and fades itself out
+	-- Round 18 (O01): on the very first arrival the loading screen stays up until the crash is ready to play (World/CrashArrival
+	-- sets the attribute when the character and the crash site are in), so nobody watches an empty sky fill in first.
+	local holdForCrash = CrashArrival ~= nil
+		and profile.tutorialStep == 1
+		and profile.tutorialCounter == 0
+		and Place.WorldId() == TutorialData.World
+		and not State.HasSeen(CinematicMath.ArrivalMoment(Place.WorldId()))
+	if not holdForCrash then
+		localPlayer:SetAttribute("ClientStarted", true) -- ReplicatedFirst.LoadingScreen watches this and fades itself out
+	end
 	State.Start()
 	Prefs.Start() -- applies volumes, motion and silhouette preferences before anything plays or renders
 
@@ -2419,6 +2428,7 @@ local function start(profile: Types.Profile)
 		if CrashArrival ~= nil and not State.HasSeen(arrival) and CrashArrival.Play(crashDone) then
 			-- playing
 		else
+			localPlayer:SetAttribute("ClientStarted", true)
 			CameraDirector.CrashLanding(crashDone)
 		end
 	elseif CinematicMath.IsSeenKey(arrival) and CinematicMath.HasMoment(arrival) and not State.HasSeen(arrival) then

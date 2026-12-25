@@ -817,3 +817,12 @@ A panel that opens over an open screen (the detail view over the Index or the ga
 - **A ship must not match its ground.** The Sprout Hopper's green hull vanished against the meadow; cream with green trim reads.
 - A bonus line (Crew Combo) comes two seconds after the catch card as a toast. No permanent HUD element.
 
+## Round 18 console kit (2026-12-25)
+
+- Under `Flags.Round18` the HUD uses the console kit (`UI/ConsoleKit`, colours `Theme.Console`): cream faces, plum edges and text, mint for the one primary action, amber lamps. No text outline on a cream plate.
+- A console edge is a `UIStroke` with a round join (a mitred join squares off the corner). `Builder.stroke` does this for the plum colour.
+- One objective at a time on the plate, one primary pill, and an exit on every modal (Leave on the catch, Continue on the card).
+- A key hint is a keycap inside the pill, hidden on touch. No focus ring unless a gamepad is the preferred input.
+- On touch the Menu pill stands mid right: the bottom right belongs to Roblox's jump button.
+- A full-screen card hides the objective plate and the notice strip while it is up.
+- Still on the old block kit: the capture bar, Leave button and every panel (Round 19).

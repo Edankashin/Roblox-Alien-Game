@@ -16,22 +16,25 @@ local CrashArrival = {
 	DipSeconds = 0.4, -- the screen goes to white; the cut to the behind-the-player seat is at its end
 	OutSeconds = 0.45, -- the white clears
 	ReducedOutSeconds = 0.5, -- Reduced Motion: no flight at all, a calm fade from white into the behind-the-player seat
-	WaitForLoadingSeconds = 8, -- at most this long for the loading screen to leave before the moment starts
+	WaitForLoadingSeconds = 3, -- at most this long for the loading screen to leave before the moment starts
 	WaitForCharacterSeconds = 10,
+	WaitForSiteSeconds = 6, -- at most this long for the crash site to stream in before the loading screen is let go
+	SiteFolder = "CrashSite", -- Workspace.World.<this>
+	SiteMinParts = 200,
 	StartDelaySeconds = 0.35, -- a breath after the loading screen is gone
 
 	-- The shuttle's path: a quadratic Bezier from Start through Control to the rest point, so it comes in on a shallow dive.
-	Start = { x = 70, y = 92, z = -48 },
-	Control = { x = 30, y = 24, z = -4 },
+	Start = { x = 96, y = 78, z = -70 },
+	Control = { x = 44, y = 30, z = -22 },
 	Rest = { x = 0, y = 3.2, z = 0 },
 	FallPower = 1.35, -- progress = t ^ this: it speeds up as it falls
 	RollDegrees = 9, -- the lean it holds along the path
-	LengthStuds = 30,
+	LengthStuds = 34,
 
 	-- The D1 camera: high over the meadow, off the player's left shoulder, drifting toward the wreck.
-	CameraOffset = { x = -34, y = 28, z = 32 }, -- from the player's root part
+	CameraOffset = { x = 14, y = 17, z = 30 }, -- from the player's root part
 	CameraDollyStuds = 9, -- it creeps this far toward the wreck during the flight
-	CameraFov = 72,
+	CameraFov = 64,
 	LookAtWreckLift = 14, -- the camera looks at the wreck this high up, pulled toward the shuttle by LookFollowShuttle
 	LookFollowShuttle = 0.3, -- 0 never follows the shuttle, 1 locks onto it
 	ShakeStuds = 0.9, -- the impact shake's first amplitude (skipped under Reduced Motion or with Screen Shake off)

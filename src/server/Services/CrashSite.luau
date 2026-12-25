@@ -156,12 +156,12 @@ local function bellflower(parent: Instance, anchor: Vector3, stem: number, scale
 	local bottom = anchor - Vector3.new(0, stem, 0)
 	link(parent, "Stem", anchor, mid, 0.3, stemColor, Enum.Material.Wood, false)
 	link(parent, "Stem", mid, bottom, 0.3, stemColor, Enum.Material.Wood, false)
-	local widths = { 1.3, 1.9, 2.7, 3.5 }
+	local widths = { 1.2, 2.0, 3.0, 4.2 }
 	local y = bottom.Y
 	for i, w in ipairs(widths) do
 		local h = 0.9 * scale
 		y -= h / 2
-		block(parent, "Bell", Vector3.new(w * scale, h, w * scale), CFrame.new(bottom.X, y, bottom.Z) * CFrame.Angles(0, math.rad(45 * (i % 2)), 0), colors[(i % 2) + 1], Enum.Material.SmoothPlastic, false, false)
+		block(parent, "Bell", Vector3.new(w * scale, h, w * scale), CFrame.new(bottom.X, y, bottom.Z), colors[(i % 2) + 1], Enum.Material.SmoothPlastic, false, false)
 		y -= h / 2
 	end
 	-- the flared rim: four tilted petal tips
@@ -220,7 +220,7 @@ local function buildTree(folder: Instance)
 end
 
 local function ropeBetween(parent: Instance, a: Vector3, b: Vector3, detail: boolean?)
-	link(parent, "Rope", a, b, 0.14, Data.RopeColor, Enum.Material.Fabric, false, detail)
+	link(parent, "Rope", a, b, 0.14, Data.RopeColor, Enum.Material.SmoothPlastic, false, detail)
 end
 
 local function buildTent(folder: Instance, index: number, def: { x: number, z: number, faceX: number, faceZ: number }): (Vector3, Vector3)
@@ -240,11 +240,11 @@ local function buildTent(folder: Instance, index: number, def: { x: number, z: n
 	local slabLength = math.sqrt((w / 2) ^ 2 + h * h)
 	local fabric = Data.TentFabric
 	-- floor and roof slabs
-	block(model, "Floor", Vector3.new(w - 1, 0.2, d - 1), at(0, 0.1, 0), Data.TentInner, Enum.Material.Fabric, false, false)
+	block(model, "Floor", Vector3.new(w - 1, 0.2, d - 1), at(0, 0.1, 0), Data.TentInner, Enum.Material.SmoothPlastic, false, false)
 	local leftSlab = at(-w / 4, h / 2, 0) * CFrame.Angles(0, 0, theta)
 	local rightSlab = at(w / 4, h / 2, 0) * CFrame.Angles(0, 0, -theta)
-	block(model, "RoofL", Vector3.new(slabLength, 0.3, d), leftSlab, fabric[1], Enum.Material.Fabric, false, true)
-	block(model, "RoofR", Vector3.new(slabLength, 0.3, d), rightSlab, fabric[2], Enum.Material.Fabric, false, true)
+	block(model, "RoofL", Vector3.new(slabLength, 0.3, d), leftSlab, fabric[1], Enum.Material.SmoothPlastic, false, true)
+	block(model, "RoofR", Vector3.new(slabLength, 0.3, d), rightSlab, fabric[2], Enum.Material.SmoothPlastic, false, true)
 	-- ridge pole
 	mk(model, "Ridge", Enum.PartType.Cylinder, Vector3.new(d + 0.8, 0.5, 0.5), at(0, h + 0.1, 0) * CFrame.Angles(0, math.pi / 2, 0), Data.TentFrame, Enum.Material.Wood, false, false)
 	-- gables of nine stair steps, the front one cut for the doorway
@@ -256,19 +256,19 @@ local function buildTent(folder: Instance, index: number, def: { x: number, z: n
 		local width = w * (1 - top / h)
 		if width > 0.2 then
 			local cy = k * stepH + stepH / 2
-			block(model, "GableBack", Vector3.new(width, stepH, 0.3), at(0, cy, -d / 2 + 0.15), fabric[1], Enum.Material.Fabric, false, false)
+			block(model, "GableBack", Vector3.new(width, stepH, 0.3), at(0, cy, -d / 2 + 0.15), fabric[1], Enum.Material.SmoothPlastic, false, false)
 			if k * stepH >= doorH then
-				block(model, "GableFront", Vector3.new(width, stepH, 0.3), at(0, cy, d / 2 - 0.15), fabric[1], Enum.Material.Fabric, false, false)
+				block(model, "GableFront", Vector3.new(width, stepH, 0.3), at(0, cy, d / 2 - 0.15), fabric[1], Enum.Material.SmoothPlastic, false, false)
 			elseif width > doorW then
 				local sideW = (width - doorW) / 2
 				for _, sign in ipairs({ -1, 1 }) do
-					block(model, "GableFront", Vector3.new(sideW, stepH, 0.3), at(sign * (doorW / 2 + sideW / 2), cy, d / 2 - 0.15), fabric[1], Enum.Material.Fabric, false, false)
+					block(model, "GableFront", Vector3.new(sideW, stepH, 0.3), at(sign * (doorW / 2 + sideW / 2), cy, d / 2 - 0.15), fabric[1], Enum.Material.SmoothPlastic, false, false)
 				end
 			end
 		end
 	end
 	-- the dark doorway: back panel, frame posts and lintel
-	block(model, "DoorDark", Vector3.new(doorW + 0.4, doorH, 0.2), at(0, doorH / 2, d / 2 - 3.2), Data.TentInner, Enum.Material.Fabric, false, false)
+	block(model, "DoorDark", Vector3.new(doorW + 0.4, doorH, 0.2), at(0, doorH / 2, d / 2 - 3.2), Data.TentInner, Enum.Material.SmoothPlastic, false, false)
 	for _, sign in ipairs({ -1, 1 }) do
 		block(model, "DoorPost", Vector3.new(0.4, doorH, 0.4), at(sign * (doorW / 2 + 0.1), doorH / 2, d / 2), Data.TentFrame, Enum.Material.Wood, true, false)
 	end
@@ -412,13 +412,13 @@ local function flatStrip(parent: Instance, a: Vector3, b: Vector3, width: number
 	local gy = math.max(ground(a.X, a.Z), ground(b.X, b.Z), ground(mid.X, mid.Z))
 	local thick = Data.Ground.Thickness
 	local cf = CFrame.lookAt(Vector3.new(mid.X, gy + lift + thick / 2, mid.Z), Vector3.new(b.X, gy + lift + thick / 2, b.Z))
-	block(parent, "Ground", Vector3.new(width, thick, length), cf, color, Enum.Material.Ground, false, false)
+	block(parent, "Ground", Vector3.new(width, thick, length), cf, color, Enum.Material.Sand, false, false)
 end
 
 local function flatDisc(parent: Instance, x: number, z: number, radius: number, color: string, lift: number)
 	local gy = ground(x, z)
 	local thick = Data.Ground.Thickness
-	mk(parent, "Ground", Enum.PartType.Cylinder, Vector3.new(thick, radius * 2, radius * 2), CFrame.new(x, gy + lift + thick / 2, z) * CFrame.Angles(0, 0, math.pi / 2), color, Enum.Material.Ground, false, false)
+	mk(parent, "Ground", Enum.PartType.Cylinder, Vector3.new(thick, radius * 2, radius * 2), CFrame.new(x, gy + lift + thick / 2, z) * CFrame.Angles(0, 0, math.pi / 2), color, Enum.Material.Sand, false, false)
 end
 
 local function paintPolyline(parent: Instance, rows: { { number } }, width: number, color: string, edgeColor: string)

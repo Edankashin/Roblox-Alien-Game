@@ -465,13 +465,13 @@ function ConsoleKit.sproutIcon(parent: Instance): Frame
 	local holder = Builder.frame({ parent = parent, name = "Sprout", size = UDim2.fromScale(1, 1), zIndex = 4 })
 	local soil = Builder.darker(C.StampShade) -- a brown from the console palette
 	local leaf = Theme.Rarity.Uncommon
-	child(holder, { name = "Soil", position = UDim2.fromScale(0.5, 0.82), size = UDim2.fromScale(0.74, 0.28), anchor = Vector2.new(0.5, 0.5), color = soil, corner = Theme.Corner.Pill, stroke = 2, strokeColor = C.Plum, zIndex = 5 })
-	child(holder, { name = "Stem", position = UDim2.fromScale(0.5, 0.58), size = UDim2.fromScale(0.07, 0.3), anchor = Vector2.new(0.5, 0.5), color = Theme.Colors.Confirm, zIndex = 5 })
+	child(holder, { name = "Soil", position = UDim2.fromScale(0.5, 0.86), size = UDim2.fromScale(0.8, 0.24), anchor = Vector2.new(0.5, 0.5), color = soil, corner = Theme.Corner.Pill, stroke = 2, strokeColor = C.Plum, zIndex = 5 })
+	child(holder, { name = "Stem", position = UDim2.fromScale(0.5, 0.56), size = UDim2.fromScale(0.09, 0.42), anchor = Vector2.new(0.5, 0.5), color = Theme.Colors.Confirm, zIndex = 5 })
 	for index, side in ipairs({ -1, 1 }) do
 		local piece = child(holder, {
 			name = "Leaf" .. index,
-			position = UDim2.fromScale(0.5 + side * 0.2, 0.36),
-			size = UDim2.fromScale(0.38, 0.22),
+			position = UDim2.fromScale(0.5 + side * 0.2, 0.27),
+			size = UDim2.fromScale(0.46, 0.2),
 			anchor = Vector2.new(0.5, 0.5),
 			color = leaf,
 			corner = Theme.Corner.Pill,
@@ -479,7 +479,7 @@ function ConsoleKit.sproutIcon(parent: Instance): Frame
 			strokeColor = C.Plum,
 			zIndex = 6,
 		})
-		piece.Rotation = -side * 28
+		piece.Rotation = -side * 42
 	end
 	return holder
 end

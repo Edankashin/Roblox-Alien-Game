@@ -8,6 +8,7 @@
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Props = require(Shared:WaitForChild("Props"))
@@ -429,7 +430,15 @@ function WreckShip.Build(parent: Instance, ground: Vector3, stage: number, assem
 	else
 		pulse.Value = (Data.ScaffoldPulse.low + Data.ScaffoldPulse.high) / 2
 	end
-	model.Parent = parent
+	-- The crash arrival (World/CrashArrival) sets Workspace.ArrivalWreckHidden while its shuttle is still in the air: the wreck
+	-- waits out of the world until the impact, so the cut lands on a ship that was not there a moment before.
+	local function place()
+		if handle.alive then
+			model.Parent = if Workspace:GetAttribute("ArrivalWreckHidden") == true then nil else parent
+		end
+	end
+	place()
+	Workspace:GetAttributeChangedSignal("ArrivalWreckHidden"):Connect(place)
 	sync(handle, stage, assembling)
 	handle.built = true
 	sparkLoop(handle)

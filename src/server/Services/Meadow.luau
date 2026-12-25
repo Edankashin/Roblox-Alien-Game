@@ -88,6 +88,9 @@ local function siteDistance(x: number, z: number): number
 end
 -- True when the generated prop `name` at (x, z) is not wanted in the crash site set.
 local function siteSkipsProp(name: string, x: number, z: number): boolean
+	if name == SiteData.OldWreckProp then
+		return true -- the Part-built shuttle on the pad is the only crashed ship (owner feedback O13)
+	end
 	local d = siteDistance(x, z)
 	if d <= SiteData.Site.radius and siteSkip[name] then
 		return true
@@ -516,6 +519,9 @@ local function placeLandmarks(floorTop: number, parent: Instance)
 	local placed = 0
 	local missing: { string } = {}
 	for _, landmark in ipairs(landmarkList) do
+		if siteOn and landmark.name == SiteData.OldWreckLandmark then
+			continue -- Round 18: the old wreck landmark would be a second, unrelated ship beside the pad
+		end
 		local flat = Vector3.new(landmark.x, 0, landmark.z)
 		local ground = floorTop + surfaceLift(flat)
 		local frame = CFrame.new(landmark.x, ground, landmark.z) * CFrame.Angles(0, math.rad(landmark.yaw), 0)

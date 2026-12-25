@@ -28,6 +28,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local LightingData = require(Shared:WaitForChild("data"):WaitForChild("Lighting"))
 local Place = require(Shared:WaitForChild("Place"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local TutorialData = require(Shared:WaitForChild("data"):WaitForChild("Tutorial"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
 local State = require(script.Parent.Parent:WaitForChild("State"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
@@ -150,11 +152,14 @@ local function activeConditions(): { string }
 	if clock.isNight then
 		set["Night"] = true
 	end
-	if LightingData.Conditions[clock.weather] ~= nil then
+	-- Round 18: the first sequence in the tutorial world is seen in the world's own light: a weekly weather tint or a shower's
+	-- look waits until the tutorial is done (the Aurora week turned the whole first view acid green, seen 2026-12-25).
+	local firstSequence = Flags.Round18 and Place.WorldId() == TutorialData.World and State.GetTutorial() <= #TutorialData.Steps
+	if not firstSequence and LightingData.Conditions[clock.weather] ~= nil then
 		set[clock.weather] = true
 	end
 	local shower = State.GetShower()
-	if shower.active then
+	if shower.active and not firstSequence then
 		set["Shower"] = true
 	end
 	-- a biome that is night at any hour (data/Lighting BiomeAlways: the Starhollow Forest) counts its condition as active
@@ -196,6 +201,10 @@ local function buildTarget(names: { string }, biome: string): LightingData.Look
 	local world = LightingData.Worlds[worldId]
 	if world then
 		mergeInto(target, world :: any)
+	end
+	local round18 = if Flags.Round18 then LightingData.Round18Worlds[worldId] else nil
+	if round18 then
+		mergeInto(target, round18 :: any) -- Round 18: the softer, warmer day of the concept boards, over the world's own row
 	end
 	local worldRows = LightingData.WorldConditions[worldId]
 	local biomeRows = LightingData.BiomeConditions[biome]

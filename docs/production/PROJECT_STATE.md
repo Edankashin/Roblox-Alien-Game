@@ -1,11 +1,16 @@
 # Project state
 
-## Owner playtest, 2026-12-24 (R-ASK-027): HOLD
+## Round 18, 2026-12-25 (R-ASK-028): waiting for the owner's play
 
-- **The owner is playing in Studio. Do not call any Studio tool (no Play, no stop, no input, no close) and do not start a development round until the owner gives their first feedback.**
-- Open in Studio: `build/owner_default.rbxl` (World 1, `dev.default.project.json`). Checked in a short Play that was then stopped: `DevFlags` FieldHud, EconTrial, StudioNoPasses on; Life Pod 10,000; Crew Combo on at 30 s every 3 catches; ActiveBonus off; candidate models "art"; profile in memory with 0 Scrap and no pass; 106 models loaded, 0 failed.
-- Ship comparison: `build/owner_ships.rbxl` (same plus `ShipArt`, from the new `dev.ships.project.json`). Also `build/owner_world2.rbxl`, `owner_world3.rbxl`.
-- Feedback goes into `docs/production/OWNER_FEEDBACK.md` (IDs `OF-<category>-<n>`), each item the same turn it is given.
+- **The owner build `build/owner_r18_default.rbxl` is open in Studio in Edit mode. Do not call any Studio tool until the owner reports back.** Ships comparison: `build/owner_r18_ships.rbxl`.
+- Report: `docs/production/reviews/2026-12-25_round18_report.md`. Media: `docs/production/reviews/r18_media/` (before, after, concept, compare). Review ZIP in Downloads: `Catch-an-Alien-Round-18-Review.zip`.
+- Everything is behind `Flags.Round18` (off in production; on in every `dev.*` and `qa.*` project): deliberate catch with Leave, trial catch zones (`data/CatchTrial`), first-discovery card, console HUD kit, crash arrival with the loading screen held, crash site set, wrecked shuttle with five repair stages, stations and first payout, behaviour layer, panel copy, warmer Verdant light with weather tints held during the tutorial.
+- Seen in play: arrival and skip, 30 s in range with no start, Space only jumps, start, Leave by Q / Backspace / B, lock and resume, success, card, crew moment, 568x320 and 667x375. Performance unchanged (60 fps both ways on the Mac).
+- Not seen in play: Auto-assign, Fuse text, station lines, Bob's card, repeat toast, Reduced Motion, miss and fail, overlapping targets, cliff route, a production-configuration start. No physical input device was used.
+- Open: `OWNER_FEEDBACK.md` statuses (O06, O15, O20 only triaged); shuttle and tree need meshes (specifications in the report); capture bar and panels still old kit.
+- **Do not redesign other worlds or start Round 19 until the owner has judged this sequence.** Plan: `ROUND_19_21_PLAN.md`.
+- The four `build/qa_world*.rbxl` places are still Round 17 code; rebuild before any QA publish (owner permission needed).
+- CI: check passes, 1,832 headless tests.
 
 ## Round 17, 2026-12-24 (R-ASK-026)
 

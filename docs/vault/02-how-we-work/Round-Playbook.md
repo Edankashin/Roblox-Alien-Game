@@ -118,3 +118,10 @@ Kept current in `docs/production/BACKLOG.json`; this is the human summary.
 - Live ship still looks like a flat slab from below; prototypes are not wired in.
 - Real phone and real server tests; QA experience publish (needs the owner).
 - Owner decisions: `FieldHud` default, two-part or articulated rig, active bonus variant, ship direction.
+
+## Round 18 lessons (2026-12-25)
+
+- Before judging a world's colour, check which weather look is active (`[AlienGame] weather:` in the log). A weekly look can tint everything.
+- Record the arrival from the moment Play starts; a gap between the loading screen and the first shot only shows in a video sheet.
+- Video capture needs free disk space; check `df -h /` before a round that needs recordings.
+- The emulator device persists across Play in the same place and decides touch layouts at start: restart Play after setting it.

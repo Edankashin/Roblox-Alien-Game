@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -4051,7 +4051,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-24_round17_report.md"
    ],
-   "next_action": "ON HOLD by owner order 2026-12-24 (R-ASK-027): no new development round until the owner gives initial playtest feedback. Then: Empty-station rule (a part assembling with no crew at its job); weather pity for rain materials; aliens spawning on unreachable cliff tops; see the climb-penalty arrow in play; World 2 chip overlap; Cave Crystal glare; avatar in front of the alien during a catch; station signs over aliens; Resting after two minutes; wheel result line; name shown twice in a catch; Star Chart blocked messages; celebration with a panel opened mid-way; world arrival cue in a real flight (needs QA places); controller (needs a real controller)."
+   "next_action": "Still on hold: Round 18 took priority and now waits for the owner (T-R18-REVIEW). Empty-station rule (a part assembling with no crew at its job); weather pity for rain materials; aliens spawning on unreachable cliff tops; see the climb-penalty arrow in play; World 2 chip overlap; Cave Crystal glare; avatar in front of the alien during a catch; station signs over aliens; Resting after two minutes; wheel result line; name shown twice in a catch; Star Chart blocked messages; celebration with a panel opened mid-way; world arrival cue in a real flight (needs QA places); controller (needs a real controller)."
   },
   {
    "id": "T-OWNER-PLAYTEST",
@@ -4062,7 +4062,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "DONE",
    "owner": "owner",
    "files": [
     "docs/production/OWNER_FEEDBACK.md",
@@ -4076,7 +4076,108 @@
     "build/owner_world2.rbxl",
     "build/owner_world3.rbxl"
    ],
-   "next_action": "Wait for the owner's feedback. Do not start a development round, and do not touch Studio while the owner plays."
+   "next_action": "Done 2026-12-25: the owner's first feedback arrived as the Round 18 package (O01-O22), filed in OWNER_FEEDBACK.md."
+  },
+  {
+   "id": "T-R18",
+   "title": "Round 18: Verdant first-play pass behind Flags.Round18",
+   "source": "Round 18 directive",
+   "requirement_ids": [
+    "R-ASK-028"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "DONE",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Owner build ready, report and review ZIP written",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-25_round18_report.md"
+   ],
+   "next_action": "Done 2026-12-25; see the report. Leftovers in T-R18-NEXT."
+  },
+  {
+   "id": "T-R18-REVIEW",
+   "title": "Owner judges the Round 18 first-play sequence",
+   "source": "Round 18 directive",
+   "requirement_ids": [
+    "R-ASK-028"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "owner",
+   "files": [],
+   "acceptance": "Owner feedback filed in OWNER_FEEDBACK.md",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-25_round18_report.md"
+   ],
+   "next_action": "Wait for the owner to play build/owner_r18_default.rbxl. Do not touch Studio, do not start Round 19, do not redesign other worlds."
+  },
+  {
+   "id": "T-R18-NEXT",
+   "title": "Round 18 leftovers",
+   "source": "Round 18 directive",
+   "requirement_ids": [
+    "R-ASK-028"
+   ],
+   "priority": "P1",
+   "depends_on": [
+    "T-R18-REVIEW"
+   ],
+   "status": "READY",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Each item done or given a disposition",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-25_round18_report.md"
+   ],
+   "next_action": "After the owner's verdict: check in play Auto-assign, Fuse text, station lines, Bob card, repeat toast, Reduced Motion, miss and fail, two overlapping targets; production-configuration Play; skip video (free disk space first); spawn reachability flood-fill (O15); rain numbers (O20); music blip on a refused restart; leaf shapes on the Moop card; HUD under a previewed card; rebuild the four QA places."
+  },
+  {
+   "id": "T-R18-ASSETS",
+   "title": "Meshes for the shuttle and the twisted tree",
+   "source": "Round 18 directive",
+   "requirement_ids": [
+    "R-ASK-028"
+   ],
+   "priority": "P1",
+   "depends_on": [
+    "T-R18-REVIEW"
+   ],
+   "status": "BLOCKED",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Shuttle and tree match boards B and E in silhouette",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-25_round18_report.md"
+   ],
+   "next_action": "Needs an upload (owner permission) or an owner-supplied asset; specifications are in the Round 18 report."
+  },
+  {
+   "id": "T-R19",
+   "title": "Round 19: menus, currency art, collection, inventory, shop, ship, fusion in the console kit",
+   "source": "Round 18 directive",
+   "requirement_ids": [
+    "R-ASK-028"
+   ],
+   "priority": "P1",
+   "depends_on": [
+    "T-R18-REVIEW"
+   ],
+   "status": "BLOCKED",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "See plan",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/reviews/2026-12-25_round18_report.md"
+   ],
+   "next_action": "Plan in ROUND_19_21_PLAN.md; starts only on the owner's word."
   }
  ]
 }

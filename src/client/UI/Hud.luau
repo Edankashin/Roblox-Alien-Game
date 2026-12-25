@@ -453,9 +453,15 @@ end
 -- With Aliens in the column the Menu is the third slot, and a panel under it would show two rows on an iPhone SE under Roblox's bar;
 -- beside it, three whole rows fit there (tests/MenuMath.spec.luau). The slot is Theme.Menu.SlotH tall on a wide screen and shorter on
 -- a tall one, and its aspect sets its width, so the left edge reads the screen.
+-- Round 18: the Menu pill's bottom edge. Bottom right for keyboard and gamepad; on a touch screen Roblox's jump button owns that
+-- corner (owner note on board E), so the pill stands on the right edge between the objective plate and the jump button.
+local function consoleMenuBottom(): number
+	return if UserInputService.TouchEnabled then ConsoleData.Menu.TouchBottom else ConsoleData.Menu.Bottom
+end
+
 local function dropTop(_screen: Vector2): number
 	if console.menu then
-		return ConsoleData.Menu.Bottom - ConsoleData.Menu.Height -- Round 18: the drop-down rises from the Menu pill, bottom right
+		return consoleMenuBottom() - ConsoleData.Menu.Height -- Round 18: the drop-down rises from the Menu pill, bottom right
 	end
 	if fieldOn and not railFull then
 		return leftColumn.columnTop -- the Field HUD's Menu alone stands in the first slot
@@ -2355,15 +2361,14 @@ function Hud.EnableField(): boolean
 		if ship then
 			Hud.SetBadge("Ship", ship.count)
 		end
-		if console.on and console.catch ~= nil and not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled) then
-			-- Round 18: the Menu pill, bottom right, for keyboard and gamepad. On a touch device the Field rail's Menu button stays where
-			-- it is (clear of Roblox's jump button, which owns the bottom right there).
+		if console.on and console.catch ~= nil then
+			-- Round 18: the Menu pill: bottom right for keyboard and gamepad, mid right on a touch screen (consoleMenuBottom).
 			local menuPill = ConsoleKit.secondaryPill({
 				parent = root,
 				name = "ConsoleMenu",
 				text = Strings.CONSOLE_MENU,
 				glyph = "menu",
-				position = UDim2.fromScale(ConsoleData.Menu.Right, ConsoleData.Menu.Bottom),
+				position = UDim2.fromScale(ConsoleData.Menu.Right, consoleMenuBottom()),
 				size = UDim2.fromScale(ConsoleData.Menu.Width, ConsoleData.Menu.Height),
 				anchor = Vector2.new(1, 1),
 				zIndex = 3,

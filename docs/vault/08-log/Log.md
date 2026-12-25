@@ -44,3 +44,4 @@ One note per day. Each session appends a heading and short bullets; anything las
 - [[2026-12-09]]: 46 models pass the geometry check; independent reviews 5 and 6 (flat at about 68); eye rebuilds by blind vote; rig staging; the security, save-layer and client audits with their fixes.
 - [[2026-12-19]]: the piece method for worlds, single-piece builders and three checkers per piece; neutral-light piece renders with a player figure for scale ([[World-Gen]]).
 - [[2026-12-24]]: Round 17: the Life Pod wall traced to empty crew seats and fixed behind `EconTrial` (two genuine runs, 18 and 22 minutes); Crew Combo; private alpha package and QA diagnostics.
+- [[2026-12-25]]: Round 18: the owner's visual direction; Verdant first-play pass behind `Round18` (deliberate catch, discovery card, console HUD, crash arrival, crash site, repairable shuttle); Aurora tint and loading gap found and fixed.

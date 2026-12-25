@@ -384,6 +384,20 @@ local Lamps = {
 	NightBrightnessByWorld = { [0] = 1.2, [1] = 0.9, [2] = 1, [3] = 0.5, [5] = 0.8, [6] = 0.7, [7] = 0.45 } :: { [number]: number },
 }
 
+-- Round 18 (Flags.Round18): merged over a world's own row. Verdant, board B3: a warm afternoon, the sun's top light eased so a
+-- cream hull keeps its panel lines (at 1.7 with the old bloom it clipped to white), the greens pulled back from neon, a pale warm
+-- haze toward the horizon so the far terraces sit behind the crash site instead of competing with it.
+local Round18Worlds: { [number]: Look } = {
+	[1] = {
+		Brightness = 1.25,
+		OutdoorAmbient = { 138, 140, 120 },
+		ColorShift_Top = { 50, 30, 6 },
+		Atmosphere = { Density = 0.3, Offset = 0.2, Color = { 208, 224, 196 }, Decay = { 120, 170, 200 }, Glare = 0.25, Haze = 1.9 },
+		Bloom = { Intensity = 0.3, Size = 22, Threshold = 1.3 },
+		ColorCorrection = { Contrast = 0.08, Saturation = -0.06, TintColor = { 255, 243, 220 } },
+	},
+}
+
 return {
 	-- Place-level engine settings, applied once by the director (not tweened, not per look).
 	Style = "Realistic", -- Enum.LightingStyle item name: "Realistic" or "Soft". Players on graphics quality below 4 are forced to Soft by the engine.
@@ -392,6 +406,7 @@ return {
 	GroundTag = "GroundTint", -- the CollectionService tag the server puts on every ground part (a hand-built ground part needs it by hand)
 	Base = Base,
 	Worlds = Worlds,
+	Round18Worlds = Round18Worlds,
 	Conditions = Conditions,
 	WorldConditions = WorldConditions,
 	BiomeConditions = BiomeConditions,

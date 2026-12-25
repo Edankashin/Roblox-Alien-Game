@@ -196,7 +196,7 @@ local function buildPlate(part: Part, lift: number, line1: string, line2: string
 	plate.Adornee = part
 	plate.Size = UDim2.fromScale(7, 2) -- studs
 	plate.StudsOffsetWorldSpace = Vector3.new(0, part.Size.Y / 2 + lift + PLATE_LIFT, 0)
-	plate.MaxDistance = Config.NameplateDistance
+	plate.MaxDistance = if Flags.Round18 then Camp.ConsolePlateDistance else Config.NameplateDistance
 	plate.AlwaysOnTop = false
 	plate.LightInfluence = 0
 	plate.ResetOnSpawn = false

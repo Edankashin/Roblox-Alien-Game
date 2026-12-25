@@ -17,6 +17,8 @@ local CrashSite = {
 	GroundRadius = 46, -- ground recolour radius (around Site x, z)
 	GroundMaxTop = 1.5, -- only caps this low (never cliffs) are recoloured
 	-- Meadow's generated props removed anywhere in the site circle.
+	OldWreckProp = "CrashShip", -- the generated scenery ship: removed everywhere in World 1 under the flag
+	OldWreckLandmark = "CrashWreck", -- the landmark model beside the pad: not placed under the flag
 	SkipProps = { "Fence", "Lantern", "CampBanner", "CampCrate", "CampFlag", "CampAwning", "Campfire", "Bush", "Signpost", "SightPost", "SignArmHigh", "SignArmMid", "SignArmLow", "Log" },
 	-- ... and these only inside CoreRadius.
 	CoreSkipProps = { "FlowerPatch", "Undergrowth", "UndergrowthGlow", "GlowFlower", "GlowFlowerViolet", "BroadLeaf", "JungleFern", "SpiralFern", "SpiralFernBig", "GiantClover", "GlowFern", "GlowBulb", "GlowcapSmall", "CyanCrystals", "MeadowRockB", "WildTree", "WildTreeB", "BloomBedViolet", "VineArch", "RuinArch" },
@@ -39,7 +41,7 @@ local CrashSite = {
 	Spawn = { x = -12, z = 16 },
 	SpawnPadSize = 4,
 	SpawnPadThickness = 0.2,
-	MoopPoint = { x = -4, z = -3 },
+	MoopPoint = { x = -6, z = 3 },
 
 	-- Flat painted ground (thin blocks and discs laid on the real surface; they never change heights).
 	Ground = {
@@ -50,16 +52,16 @@ local CrashSite = {
 		PathMaterial = "Ground",
 		-- polyline control points of the winding dirt path, from the spawn to the wreck ramp; the branch leads to the tents
 		PathWidth = 4.6,
-		PathPoints = { { -12, 22 }, { -12.5, 15 }, { -10, 9 }, { -6.5, 4 }, { -4.5, -0.5 }, { -2, -6 }, { 1, -10 }, { 2.5, -14 } },
+		PathPoints = { { -12, 22 }, { -12.5, 15 }, { -11.5, 9 }, { -10.5, 3 }, { -7.5, -3 }, { -3, -8 }, { 1, -11 }, { 2.5, -14 } },
 		BranchWidth = 3.2,
-		BranchPoints = { { -10, 9 }, { -16, 6 }, { -22, 0 }, { -25, -4 }, { -26, -8 } },
+		BranchPoints = { { -11.5, 9 }, { -16, 6 }, { -22, 0 }, { -25, -4 }, { -26, -8 } },
 		-- the round patch of warm earth under Moop
 		MoopPatchRadius = 3.6,
 		MoopPatchColor = "A5703F",
 		MoopPatchRingRadius = 4.9,
 		MoopPatchRingColor = "B98552",
 		-- the gouged scar the shuttle dug, trailing toward +X and -Z
-		ScarColor = "5C3C28",
+		ScarColor = "6B452C",
 		ScarEdgeColor = "7A5238",
 		ScarWidth = 6.2,
 		ScarPoints = { { 18, -22 }, { 23, -24 }, { 28, -26 }, { 33, -28 } },
@@ -82,10 +84,10 @@ local CrashSite = {
 
 	-- The Wreck Plate prop (a tilted cream slab with a broad green stripe propped on a grey rock) beside Moop.
 	Plate = {
-		x = -0.5, z = -4,
+		x = -2.5, z = 2,
 		size = { 6, 0.4, 4.5 }, tilt = 35, yaw = 0,
 		color = "F3E9D2", stripeColor = "5DAA3C", stripeSize = { 5.4, 0.08, 1.4 }, boltColor = "3A3A40", boltSize = 0.5,
-		rockColor = "8D949C", rockColor2 = "737A83", rockSize = { 5, 2.5, 2.4 }, rockZ = -6.0,
+		rockColor = "A6A19A", rockColor2 = "8C8780", rockSize = { 5, 2.5, 2.4 }, rockZ = 0.0,
 	},
 
 	-- The great arching tree on the left. Control points are relative to the base (x, y, z); the base sits TreeSink below the ground.
@@ -94,13 +96,13 @@ local CrashSite = {
 		sink = 1.2,
 		baseWidth = 7, tipWidth = 2.4,
 		segments = 12,
-		trunkColors = { "7A4B2A", "8A5A34" },
+		trunkColors = { "65432C", "755036" },
 		points = { { 0, -1, 0 }, { -1, 7, 1.5 }, { 1, 14, 0 }, { 6, 20, -2 }, { 12, 24, -3 }, { 18, 24, -3.5 }, { 22, 21, -3 } },
 		limbPoints = { { 1, 13, 0 }, { 2, 17, -6 }, { 5, 20, -11 }, { 8, 21, -15 } },
 		limbSegments = 6,
 		limbBaseWidth = 3, limbTipWidth = 1.6,
 		rootCount = 7, rootLength = 7, rootWidth = 2.6,
-		leafColors = { "5FB236", "7BD04A", "2FA58A" },
+		leafColors = { "4E9E3C", "5FB04A", "2F9A84" },
 		-- relative to the base: x, y, z, size
 		leaves = {
 			{ -1, 22, 2, 9 }, { 4, 25, 0, 10 }, { 10, 27, -2, 11 }, { 16, 27, -3, 10 }, { 21, 24, -3, 9 }, { 23, 20, -4, 7 },
@@ -116,19 +118,19 @@ local CrashSite = {
 		leafBit = "6FCB3F",
 		-- bellflowers: hang point (relative to the base), stem length, scale
 		bells = {
-			{ 11, 22.8, -2.5, 7, 1.0 },
-			{ 13.5, 22.8, -3, 5, 0.85 },
-			{ 16, 22.8, -3.5, 8.5, 1.1 },
+			{ 9, 22.8, -3.5, 9, 0.8 },
+			{ 12.5, 22.8, -4.5, 6.5, 0.65 },
+			{ 15.5, 22.8, -4, 10.5, 0.9 },
 		},
-		bellColors = { "F4785A", "FF9C7A" },
+		bellColors = { "EE5A44", "FF8466" },
 		bellStemColor = "5A7A30",
 		bulbColor = "FFD84A",
-		bulbLight = { color = "FFC25A", range = 15, brightness = 1.6 },
+		bulbLight = { color = "FFC25A", range = 12, brightness = 0.7 },
 	},
 
 	-- Ridge tents: centre, door faces the (faceX, faceZ) point. 10 wide, 12 deep, 9 to the ridge.
 	TentSize = { 10, 12, 9 },
-	TentFabric = { "E8782A", "D9661C" },
+	TentFabric = { "F58A32", "EE7A24" },
 	TentInner = "2A1D16",
 	TentFrame = "6B4A2E",
 	TentDoor = { 3.6, 5.6 },
@@ -158,7 +160,7 @@ local CrashSite = {
 	Table = { x = -24.8, z = -8.2, yaw = 35, size = { 5, 0.4, 2.4 }, height = 3, color = "8A6238", legColor = "6B4A2E", monitorColor = "2B2F38", screenColor = "3AB5FF", keyboardColor = "4A4F58" },
 
 	-- Boulders: x, z, size, yaw. Two intersecting-block greys.
-	BoulderColors = { "8D949C", "737A83" },
+	BoulderColors = { "A6A19A", "8C8780" },
 	Boulders = {
 		{ -17.5, -4, 2.6, 20 }, { 3.5, 7.5, 3.0, 50 }, { 7, 2.5, 2.2, 10 }, { -25, 23, 3.4, 75 }, { -31, 16, 2.8, 35 },
 		{ 13, -37, 3.2, 60 }, { 28, 3, 3.2, 5 },

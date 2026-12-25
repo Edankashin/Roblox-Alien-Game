@@ -49,6 +49,8 @@ local gui: ScreenGui? = nil
 local token = 0 -- bumped per show and close: a delayed step drops out when it is stale
 local openedAt = 0
 local onClosed: (() -> ())? = nil
+local HELD_GUIS = { "ConsoleObjective", "FieldNotice" } -- ScreenGuis hidden while the card is open
+local heldGuis: { ScreenGui } = {}
 local viewCrewHandler: (() -> ())? = nil
 local previousSelection: GuiObject? = nil
 local connections: { RBXScriptConnection } = {}
@@ -193,10 +195,10 @@ end
 -- Motifs and motions ---------------------------------------------------------------
 
 local function leaf(parent: Instance, side: number, z: number): Frame
-	local piece = box(parent, "Leaf", C.Mint, UDim2.fromScale(0.5 + side * 0.17, 0.2), UDim2.fromScale(0.15, 0.07), z, Vector2.new(0.5, 0.5))
+	local piece = box(parent, "Leaf", C.Mint, UDim2.fromScale(0.5 + side * 0.3, 0.36), UDim2.fromScale(0.16, 0.075), z, Vector2.new(0.5, 0.5))
 	scaleCorner(piece, 0.5)
 	Builder.stroke(piece, 2.5, C.Plum)
-	piece.Rotation = side * 28
+	piece.Rotation = side * -32 -- tips up and outward, either side of the head
 	local scale = Instance.new("UIScale")
 	scale.Scale = 0
 	scale.Parent = piece
@@ -332,6 +334,12 @@ local function finish(then_: (() -> ())?)
 	token += 1
 	unbindInput()
 	disconnectAll()
+	for _, other in ipairs(heldGuis) do
+		if other.Parent then
+			other.Enabled = true
+		end
+	end
+	heldGuis = {}
 	local root = gui
 	gui = nil
 	local selection = previousSelection
@@ -394,6 +402,18 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 
 	local root = Builder.screen("Discovery", 31)
 	gui = root
+	-- The objective plate and the field notices wait under the card (the stamp sits where the plate does); finish() puts them back.
+	heldGuis = {}
+	local playerGui = root.Parent
+	if playerGui then
+		for _, name in ipairs(HELD_GUIS) do
+			local other = playerGui:FindFirstChild(name)
+			if other and other:IsA("ScreenGui") and other.Enabled then
+				other.Enabled = false
+				table.insert(heldGuis, other)
+			end
+		end
+	end
 	previousSelection = GuiService.SelectedObject
 
 	-- Plum-tinted dim over the world; it also swallows taps (a tap there does nothing: Continue is the way out).
@@ -482,7 +502,9 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 	local continueButton = consoleButton(tray, "Continue", Strings.DISCOVERY_CONTINUE, C.Mint, C.MintShade, C.MintLight, UDim2.fromScale(0.47, 0.54), UDim2.fromScale(0.36, 0.36), 9, dismiss)
 	viewButton.NextSelectionRight = continueButton
 	continueButton.NextSelectionLeft = viewButton
-	GuiService.SelectedObject = continueButton -- fixed focus: Continue
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = continueButton -- fixed focus: Continue (a controller needs a start point; keys and touch do not)
+	end
 
 	-- The name plate, tilted, with the stamp and the star badge overlapping its top edge.
 	local plateGroup = box(everything, "PlateGroup", C.Cream, UDim2.fromScale(L.PlateX, L.PlateY), UDim2.fromScale(L.PlateWidth, L.PlateHeight), 6, Vector2.new(0.5, 0.5))

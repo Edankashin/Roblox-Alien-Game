@@ -311,6 +311,8 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 		end
 		ended = true
 		activeFinish = nil
+		localPlayer:SetAttribute("ClientStarted", true) -- never leave the loading screen up (a skip or a cancel before the start)
+		Workspace:SetAttribute("ArrivalWreckHidden", false) -- the real wreck is in the world from here on (WreckShip.Build listens)
 		for _, connection in ipairs(connections) do
 			connection:Disconnect()
 		end
@@ -386,13 +388,25 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 
 	task.spawn(function()
 		-- Wait for the loading screen and the character.
-		local waited = 0
-		while not ended and loadingUp() and waited < Data.WaitForLoadingSeconds do
-			waited += task.wait(0.1)
-		end
 		local deadline = os.clock() + Data.WaitForCharacterSeconds
 		while not ended and not root() and os.clock() < deadline do
 			task.wait(0.1)
+		end
+		-- The crash site streams in around the character: wait for it (bounded), so the shot opens on a built world.
+		local siteDeadline = os.clock() + Data.WaitForSiteSeconds
+		while not ended and os.clock() < siteDeadline do
+			local world = Workspace:FindFirstChild("World")
+			local site = if world then world:FindFirstChild(Data.SiteFolder) else nil
+			if site and #site:GetDescendants() >= Data.SiteMinParts then
+				break
+			end
+			task.wait(0.1)
+		end
+		-- Now let the loading screen go (init.client held ClientStarted for this), and wait for it to leave.
+		localPlayer:SetAttribute("ClientStarted", true)
+		local waited = 0
+		while not ended and loadingUp() and waited < Data.WaitForLoadingSeconds do
+			waited += task.wait(0.1)
 		end
 		if ended then
 			return
@@ -482,6 +496,7 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			return
 		end
 
+		Workspace:SetAttribute("ArrivalWreckHidden", true) -- until the impact
 		local timeline = { flight = Data.FlightSeconds, impact = Data.ImpactSeconds, dip = Data.DipSeconds }
 		local p0, p1, p2 = toTable(wreck + vec(Data.Start)), toTable(wreck + vec(Data.Control)), toTable(wreck + vec(Data.Rest))
 		local cameraBase = rootStart + vec(Data.CameraOffset)
@@ -521,6 +536,7 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			else
 				if not impactFired then
 					impactFired = true
+					Workspace:SetAttribute("ArrivalWreckHidden", false)
 					shuttleAlive = false
 					shuttle:Destroy()
 					for _, made in ipairs(impactEffects(wreck + vec(Data.Rest))) do

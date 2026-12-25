@@ -40,358 +40,381 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 | Session | Date | Build | Configuration | Notes |
 |---|---|---|---|---|
+| S2 (ready) | 2026-12-25 | `build/owner_r18_default.rbxl` | World 1, fresh in-memory save, no passes; FieldHud, EconTrial, StudioNoPasses, Round18 on | The Round 18 first-play pass, waiting for the owner |
 | S1 | 2026-12-24 | `build/owner_default.rbxl` (commit `51156a5f` plus `dev.ships.project.json`) | World 1, fresh in-memory save, no passes; FieldHud, EconTrial (Life Pod 10,000, Crew Combo 30 s), StudioNoPasses on; articulated models ("art"); ShipArt off | Prepared and verified; awaiting the owner's first feedback |
 
 ## Summary
 
 | ID | Title | Category | Priority | Status |
 |---|---|---|---|---|
-| OF-UI-001 | O01: Unexplained Play underfoot, landing pad and Go message | UI and controls | P1 | NEW |
-| OF-GAME-001 | O02: No sense of location or purpose | Gameplay | P1 | NEW |
-| OF-VIS-001 | O03: Blue-gray UI lacks appeal | Visual design | P1 | NEW |
-| OF-VIS-002 | O04: Yellow square currency | Visual design | P1 | NEW |
-| OF-UI-002 | O05: Coordinates and plus/line unclear | UI and controls | P1 | NEW |
-| OF-UI-003 | O06: Collection looks plain | UI and controls | P1 | NEW |
-| OF-GAME-002 | O07: First reveal lacks excitement | Gameplay | P1 | NEW |
-| OF-UI-004 | O08: Optimize unclear | UI and controls | P1 | NEW |
-| OF-UI-005 | O09: Fuse empty state unhelpful | UI and controls | P1 | NEW |
-| OF-WORLD-001 | O10: Picnic Table, Triage Bench and Glow Flower unclear | World design | P2 | NEW |
-| OF-WORLD-002 | O11: Tents smaller than player and props crowd each other | World design | P1 | NEW |
-| OF-WORLD-003 | O12: Rectangular trees, blank cliffs, flat lawn | World design | P1 | NEW |
-| OF-WORLD-004 | O13: Wreck and large structure unrecognizable | World design | P1 | NEW |
-| OF-WORLD-005 | O14: Confirm Wreck Plate label | World design | P2 | NEW |
-| OF-ALIEN-001 | O15: Arbitrary spawns | Alien designs | P1 | NEW |
-| OF-SND-001 | O16: Inappropriate floating | Sound and animation | P1 | NEW |
-| OF-GAME-003 | O17: Common catch timing too hard, especially Pip | Gameplay | P1 | NEW |
-| OF-BUG-001 | O18: Proximity seems to force catch | Bugs | P0 | NEW |
-| OF-BUG-002 | O19: No catch exit | Bugs | P0 | NEW |
-| OF-SND-002 | O20: Possible rain travels sideways too fast and only appears on surfaces | Sound and animation | P2 | NEW |
-| OF-PROG-001 | O21: Storm Shard unclear | Progression | P2 | NEW |
-| OF-PROG-002 | O22: Weak early motivation | Progression | P1 | NEW |
+| OF-UI-001 | O01: Unexplained Play underfoot, landing pad and Go message | UI and controls | P1 | VERIFIED |
+| OF-GAME-001 | O02: No sense of location or purpose | Gameplay | P1 | VERIFIED |
+| OF-VIS-001 | O03: Blue-gray UI lacks appeal | Visual design | P1 | IN PROGRESS |
+| OF-VIS-002 | O04: Yellow square currency | Visual design | P1 | VERIFIED |
+| OF-UI-002 | O05: Coordinates and plus/line unclear | UI and controls | P1 | VERIFIED |
+| OF-UI-003 | O06: Collection looks plain | UI and controls | P1 | TRIAGED |
+| OF-GAME-002 | O07: First reveal lacks excitement | Gameplay | P1 | VERIFIED |
+| OF-UI-004 | O08: Optimize unclear | UI and controls | P1 | FIXED, NOT VERIFIED |
+| OF-UI-005 | O09: Fuse empty state unhelpful | UI and controls | P1 | FIXED, NOT VERIFIED |
+| OF-WORLD-001 | O10: Picnic Table, Triage Bench and Glow Flower unclear | World design | P2 | FIXED, NOT VERIFIED |
+| OF-WORLD-002 | O11: Tents smaller than player and props crowd each other | World design | P1 | VERIFIED |
+| OF-WORLD-003 | O12: Rectangular trees, blank cliffs, flat lawn | World design | P1 | IN PROGRESS |
+| OF-WORLD-004 | O13: Wreck and large structure unrecognizable | World design | P1 | IN PROGRESS |
+| OF-WORLD-005 | O14: Confirm Wreck Plate label | World design | P2 | FIXED, NOT VERIFIED |
+| OF-ALIEN-001 | O15: Arbitrary spawns | Alien designs | P1 | TRIAGED |
+| OF-SND-001 | O16: Inappropriate floating | Sound and animation | P1 | IN PROGRESS |
+| OF-GAME-003 | O17: Common catch timing too hard, especially Pip | Gameplay | P1 | FIXED, NOT VERIFIED |
+| OF-BUG-001 | O18: Proximity seems to force catch | Bugs | P0 | VERIFIED |
+| OF-BUG-002 | O19: No catch exit | Bugs | P0 | VERIFIED |
+| OF-SND-002 | O20: Possible rain travels sideways too fast and only appears on surfaces | Sound and animation | P2 | TRIAGED |
+| OF-PROG-001 | O21: Storm Shard unclear | Progression | P2 | FIXED, NOT VERIFIED |
+| OF-PROG-002 | O22: Weak early motivation | Progression | P1 | IN PROGRESS |
 
 ## Bugs (`OF-BUG`)
 
 ### OF-BUG-001 (O18): Proximity seems to force catch
 - Priority: P0 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O18; the owner's original words were not supplied): "Proximity seems to force catch. Reproduce with inputs logged and require an intentional press."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Space and controller A (jump) were bound to start a catch; a touch-down on an alien started one; the target was re-picked at press time; nothing re-armed after a panel closed.
+- Fix made (behind `Flags.Round18`): Only a fresh E / X / tap on the Catch pill starts a catch, on the alien the prompt named (`CatchGate`, `init.client`).
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: Play log 2026-12-25: 32 s in range with no start, Space only jumped, E started (`after/catch_input_log.txt`).
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-BUG-002 (O19): No catch exit
 - Priority: P0 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O19; the owner's original words were not supplied): "No catch exit. Add a reachable, penalty-free cancel with immediate control recovery."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: No exit existed in the capture bar.
+- Fix made (behind `Flags.Round18`): Leave button plus Q, Backspace and controller B; the server cancels with no reward, no penalty and no re-roll; a 0.75 s lock stops an accidental restart; re-entering within 120 s resumes the same catch.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/02_capture_bar_with_leave.jpg`; log shows cancel, `start_refused reason_locked`, then `resumed_true`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ## Visual design (`OF-VIS`)
 
 ### OF-VIS-001 (O03): Blue-gray UI lacks appeal
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O03; the owner's original words were not supplied): "Blue-gray UI lacks appeal. Use the chosen cream, plum and mint console with consistent visual hierarchy."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: The HUD used the blue-grey block kit.
+- Fix made (behind `Flags.Round18`): Cream and plum console kit (`UI/ConsoleKit`, `Theme.Console`) on the objective plate, Scrap counter, Catch pill, Menu pill, Skip and the discovery card. The capture bar, Leave button and every panel still use the old kit (Round 19).
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/01_first_view.jpg`, `docs/production/reviews/r18_media/compare/first_view__before_after_concept.jpg`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status IN PROGRESS (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-VIS-002 (O04): Yellow square currency
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O04; the owner's original words were not supplied): "Yellow square currency. Identify it first. For Scrap prototype a beveled gold mechanical token with bolt cutout, orange edge and plum silhouette, legible at actual HUD size."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: The Scrap icon was a placeholder square (`iconSquare` in `buildScrapPill`).
+- Fix made (behind `Flags.Round18`): A drawn Scrap token (orange coin with a hex hole).
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/01_first_view.jpg`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ## UI and controls (`OF-UI`)
 
 ### OF-UI-001 (O01): Unexplained Play underfoot, landing pad and Go message
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O01; the owner's original words were not supplied): "Unexplained Play underfoot, landing pad and Go message. Record initial route and starting place. One understandable next action."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: The yellow-green square was the `CampSpawn` SpawnLocation; "Go" was tutorial string TUT_3_FIELD; no "Play" text exists in the repo (it was Studio's own). The world also streamed in under the player for about six seconds.
+- Fix made (behind `Flags.Round18`): Spawn pad hidden on the client; the loading screen now stays until the crash arrival is ready; the objective plate replaces the "Go" banner.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/arrival_normal.mp4`, `docs/production/reviews/r18_media/after/arrival_sheet.jpg`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-UI-002 (O05): Coordinates and plus/line unclear
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O05; the owner's original words were not supplied): "Coordinates and plus/line unclear. Trace intent, move diagnostics out of player view, explain actionable controls."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: The heading strip showed degrees; the plus badge was the key-hint plate.
+- Fix made (behind `Flags.Round18`): Compass hidden under the flag; a keycap ("E") sits inside the Catch pill and is hidden on touch.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/01_first_view.jpg`, `docs/production/reviews/r18_media/after/13_667x375_first_view_touch_menu.jpg`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-UI-003 (O06): Collection looks plain
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: TRIAGED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O06; the owner's original words were not supplied): "Collection looks plain. Larger portraits, selected 3D preview, working state and mastery, protect secret identities."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Not changed this round.
+- Fix made (behind `Flags.Round18`): Planned for Round 19 (`ROUND_19_21_PLAN.md`).
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: none
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status TRIAGED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-UI-004 (O08): Optimize unclear
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: FIXED, NOT VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O08; the owner's original words were not supplied): "Optimize unclear. Show actual changes before committing. Use Best Crew only if accurate."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: "Optimize" reseated the whole crew with no explanation.
+- Fix made (behind `Flags.Round18`): Renamed "Auto-assign", with a preview of every move and Apply / Cancel (`CrewPlanMath`).
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: Unit tests only; not opened in play this round.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status FIXED, NOT VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-UI-005 (O09): Fuse empty state unhelpful
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: FIXED, NOT VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O09; the owner's original words were not supplied): "Fuse empty state unhelpful. Explain requirements, outcome, missing count and consumption."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: The Fuse tab said nothing when empty.
+- Fix made (behind `Flags.Round18`): An explanation of what fusing needs and gives; a protected alien asks for confirmation.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: Unit tests only; not opened in play this round.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status FIXED, NOT VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ## Gameplay (`OF-GAME`)
 
 ### OF-GAME-001 (O02): No sense of location or purpose
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O02; the owner's original words were not supplied): "No sense of location or purpose. Establish crash, planet, crew and repair goal in the opening."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Nothing named the place or the goal.
+- Fix made (behind `Flags.Round18`): Crash arrival (4.6 s, skippable), then the plate: "Verdant / Your ship needs repairs." then "Catch your first alien."
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/arrival_normal.mp4`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-GAME-002 (O07): First reveal lacks excitement
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O07; the owner's original words were not supplied): "First reveal lacks excitement. Apply F to first discoveries and a quick repeat treatment."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: The first catch ended on the generic reveal.
+- Fix made (behind `Flags.Round18`): First-discovery card: NEW DISCOVERY stamp, name plate, rarity, reward, Continue and View crew; per-species motion (Moop leaves, Otis scan). Repeats get a small toast.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/03_discovery_card_moop.jpg`, `docs/production/reviews/r18_media/after/11_568x320_discovery_moop.jpg`, `docs/production/reviews/r18_media/after/12_568x320_discovery_otis_preview.jpg`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-GAME-003 (O17): Common catch timing too hard, especially Pip
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: FIXED, NOT VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O17; the owner's original words were not supplied): "Common catch timing too hard, especially Pip. Demonstrate easier timing at actual input speed and ask owner to judge feel."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Common window was about 150 ms a pass (tutorial 240 ms).
+- Fix made (behind `Flags.Round18`): Trial table `data/CatchTrial`: tutorial about 636 ms, Common about 460 ms, harder by rarity. Proposals only.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: Log shows `window_636ms` for the first Moop. Scripted taps prove nothing about human ease: needs the owner's hands.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status FIXED, NOT VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ## Progression (`OF-PROG`)
 
 ### OF-PROG-001 (O21): Storm Shard unclear
 - Priority: P2 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: FIXED, NOT VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O21; the owner's original words were not supplied): "Storm Shard unclear. Explain its next verified use, or give an intentional mystery clue without invented mechanics."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Materials had no stated purpose.
+- Fix made (behind `Flags.Round18`): Each node plate says what the material is for and when it appears (`MaterialInfo`).
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: Wreck Plate plate seen in `after/06_shuttle_wreck_stage0.jpg`; Storm Shard itself not seen in play.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status FIXED, NOT VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-PROG-002 (O22): Weak early motivation
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O22; the owner's original words were not supplied): "Weak early motivation. Verify whole chain from spotting Moop to seeing the first real contribution. Preserve a chance for the owner to judge fun."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Nothing showed what the first alien does for the ship.
+- Fix made (behind `Flags.Round18`): Moop walks to a station, the plate says "Moop is earning Scrap for repairs.", Scrap starts counting, and the wreck repairs in five visible stages.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/04_first_crew_moment.jpg`, `docs/production/reviews/r18_media/after/07_shuttle_stage3_old_lighting.jpg`. Stages were seen through the Studio knob, not earned in play.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status IN PROGRESS (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ## Alien designs (`OF-ALIEN`)
 
 ### OF-ALIEN-001 (O15): Arbitrary spawns
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: TRIAGED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O15; the owner's original words were not supplied): "Arbitrary spawns. Give every species habitat and rarity clues. Prevent unreachable guided targets."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: `WorldGrid.IsSpawnable` checks neither slope nor reachability; `SpawnAt` and the trainee skip it.
+- Fix made (behind `Flags.Round18`): A reachability flood-fill is proposed; not built. Habitat rules are Round 21.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: Audit only.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status TRIAGED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ## World design (`OF-WORLD`)
 
 ### OF-WORLD-001 (O10): Picnic Table, Triage Bench and Glow Flower unclear
 - Priority: P2 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: FIXED, NOT VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O10; the owner's original words were not supplied): "Picnic Table, Triage Bench and Glow Flower unclear. Inspect each. Remove labels on scenery, explain real interactions in range."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Station names said nothing about their job.
+- Fix made (behind `Flags.Round18`): Plain names and one-line purposes on the plates under the flag; plates only show within 7 studs.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: Not read in play this round.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status FIXED, NOT VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-WORLD-002 (O11): Tents smaller than player and props crowd each other
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O11; the owner's original words were not supplied): "Tents smaller than player and props crowd each other. Review tents, fences, benches, table and banners against an avatar and check path clearance."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Tents were prop-scale and crowded.
+- Fix made (behind `Flags.Round18`): Two orange ridge tents 10 wide, 12 deep, 9 tall with a lantern line, on a cleared patch.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/01_first_view.jpg`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-WORLD-003 (O12): Rectangular trees, blank cliffs, flat lawn
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O12; the owner's original words were not supplied): "Rectangular trees, blank cliffs, flat lawn. Layer roots, canopy, terraces, erosion and localized ground textures without obstructing navigation."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Generated props around the camp.
+- Fix made (behind `Flags.Round18`): Crash site only: one large twisted tree with bellflowers, boulders, a sand path, flower clumps. Cliffs, far trees and the rest of the world are Round 20.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/01_first_view.jpg`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status IN PROGRESS (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-WORLD-004 (O13): Wreck and large structure unrecognizable
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O13; the owner's original words were not supplied): "Wreck and large structure unrecognizable. Identify both in actual scene. Give each a distinct silhouette, apparent function and destination."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: The old wreck was a dark low block and the build pad looked like a second ship.
+- Fix made (behind `Flags.Round18`): One cream shuttle with green stripes stands on the pad and is the ship being repaired. It still reads boxy: rounded hull and canopy need a mesh (specification in the report).
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/06_shuttle_wreck_stage0.jpg`.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status IN PROGRESS (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-WORLD-005 (O14): Confirm Wreck Plate label
 - Priority: P2 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: FIXED, NOT VERIFIED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O14; the owner's original words were not supplied): "Confirm Wreck Plate label. Integrate loose panels into crash debris, readable and accessible."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Label kept as "Wreck Plate".
+- Fix made (behind `Flags.Round18`): The plates carry the hull's cream and green stripe so they read as pieces of the ship.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: `docs/production/reviews/r18_media/after/06_shuttle_wreck_stage0.jpg` (label visible; the plate itself was not inspected up close).
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status FIXED, NOT VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ## Sound and animation (`OF-SND`)
 
 ### OF-SND-001 (O16): Inappropriate floating
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O16; the owner's original words were not supplied): "Inappropriate floating. Ground feet and match movement to anatomy including crab scuttle, fox trot and intentional hover."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Wild aliens stood 0.3 studs above the floor with a sine bob.
+- Fix made (behind `Flags.Round18`): Grounded locomotion table for World 1 (hop, walk, scuttle, trot; only fliers hover), Moop peek, tilt and joy hop.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: Moop stands on the ground in `after/01_first_view.jpg`; the other species were not watched.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status IN PROGRESS (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ### OF-SND-002 (O20): Possible rain travels sideways too fast and only appears on surfaces
 - Priority: P2 (coordinator's reading; the owner has not ranked it)
-- Status: NEW
+- Status: TRIAGED
 - Session: S1 (owner's own play, 2026-12-24/25); reported through the Round 18 package digest
 - Owner said (digest, `OWNER-NOTES.md` O20; the owner's original words were not supplied): "Possible rain travels sideways too fast and only appears on surfaces. Identify effect, test moving camera against sky and ground, use mostly vertical drops, roof shelter, selective splashes and low quality option."
-- Verified cause: not yet established
-- Proposed fix: see `ROUND_18_DIRECTIVE.md`
-- Build with the change: none yet
-- Evidence: none yet
+- Verified cause: Rain numbers audited.
+- Fix made (behind `Flags.Round18`): New direction and speed proposed; not applied.
+- Build with the change: `build/owner_r18_default.rbxl`
+- Evidence: Audit only.
 - Owner retest: not yet
 - Backlog: T-R18
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
+  - 2026-12-25 Round 18: status TRIAGED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
 ## New ideas (`OF-IDEA`)
 

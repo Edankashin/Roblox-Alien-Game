@@ -379,6 +379,9 @@ function Builder.stroke(parent: GuiObject, thickness: number, color: Color3?, mo
 	stroke.Color = color or Theme.Colors.Outline
 	stroke.ApplyStrokeMode = applied
 	stroke.LineJoinMode = if isText and applied == Enum.ApplyStrokeMode.Contextual then Theme.Stroke.TextJoin else Theme.Stroke.ShapeJoin
+	if color == Theme.Console.Plum and not (isText and applied == Enum.ApplyStrokeMode.Contextual) then
+		stroke.LineJoinMode = Enum.LineJoinMode.Round -- Round 18: a console edge follows its rounded corner (a mitred join squares it off)
+	end
 	Builder.setStrokePx(stroke, thickness)
 	watchViewport()
 	stroke.Parent = parent

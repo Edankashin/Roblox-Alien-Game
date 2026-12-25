@@ -1,0 +1,25 @@
+Studio playtest, build r18f_default (Round18 on), 2026-12-25. Lines copied from the output log; the account name is removed.
+Inputs were sent by the coordinator through Studio's input tool (keyboard keys and the ButtonB key code). No physical keyboard,
+touch screen or controller was used.
+
+t=49s  catch_input event=client_prompt_eligible species_Mossbop        (walked into range; pill shows "Catch Moop")
+        ... 30 s standing in range, no input: no start ...
+t=79s  Space pressed: the avatar jumped; no catch_input line (Space no longer starts a catch)
+t=81s  catch_input event=client_press_accepted E_target_Mossbop
+t=81s  catch_input event=start spawn_018a21e9_species_Mossbop_tier_Common_round_1_resumed_false_window_636ms
+t=83s  catch_input event=client_press_accepted leave_via_button           (ButtonB)
+t=83s  catch_input event=cancel spawn_018a21e9_taps_0
+t=83s  catch_input event=client_press_accepted E_target_Mossbop           (pressed 0.3 s after leaving)
+t=83s  catch_input event=start_refused reason_locked_spawn_018a21e9       (0.75 s lock; "capture refused: Cooling")
+t=85s  catch_input event=client_press_accepted E_target_Mossbop
+t=85s  catch_input event=start spawn_018a21e9_species_Mossbop_tier_Common_round_1_resumed_true_window_636ms   (same catch resumed: no re-roll)
+t=86s  catch_input event=client_press_accepted leave_via_button           (Backspace)
+t=86s  catch_input event=cancel spawn_018a21e9_taps_0
+
+Arrival skip (same session, replayed through CrashArrival.Play): ButtonB at 1.5 s ended it at 1.71 s, skipped=true, camera back to
+Custom, field of view 70, the wreck in place.
+
+Performance, same camera (-9.2, 9.1, 20.6) looking at the crash site, 10 s of RenderStepped, Studio on the development Mac, 667x375 emulator:
+Round18 off: 14,018 parts in Workspace, mean 16.67 ms, p95 17.41 ms, p99 17.84 ms, worst 42.3 ms, memory 4,637 MB
+Round18 on:  14,176 parts in Workspace, mean 16.69 ms, p95 18.00 ms, p99 18.72 ms, worst 37.3 ms, memory 4,742 MB
+Both are capped at 60 frames a second on this machine, so this shows no regression here; it says nothing about a phone.
