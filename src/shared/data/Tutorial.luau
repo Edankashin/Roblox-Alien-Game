@@ -18,6 +18,8 @@ export type Step = {
 	waypoint: "node" | "spawn" | "wild" | "ship" | "biome" | "none", -- what the marker points at
 	waypointTarget: string?, -- material id for node, biome name for biome
 	spawn: { species: string }?,
+	line19: string?, -- Round 19A: the console plate's instruction (strings key); with `why`, the cause-and-effect line under it
+	why: string?,
 }
 
 export type Point = { x: number, z: number }
@@ -25,13 +27,13 @@ export type Point = { x: number, z: number }
 local Steps: { Step } = {
 	-- Round 5 FTUE order: the catch first (the game's promise inside the first minute), then the plates, then the Hull Frame. The
 	-- ids keep their meaning (T2 is still "Catch a Moop", which HudStages names); the order is the array's.
-	{ id = "T2", hint = "TUT_2", trigger = { kind = "catchSpecies", species = "Mossbop" }, waypoint = "spawn", spawn = { species = "Mossbop" } },
-	{ id = "T1", hint = "TUT_1", trigger = { kind = "collect", material = "WreckPlate", count = 3 }, waypoint = "node", waypointTarget = "WreckPlate" },
-	{ id = "T3", hint = "TUT_3", trigger = { kind = "moduleStarted", moduleId = "HullFrame" }, waypoint = "ship" },
-	{ id = "T4", hint = "TUT_4", trigger = { kind = "catchSpecies", species = "Puffpuff" }, waypoint = "spawn", spawn = { species = "Puffpuff" } },
-	{ id = "T5", hint = "TUT_5", trigger = { kind = "catchCount", count = 3 }, waypoint = "wild" },
-	{ id = "T6", hint = "TUT_6", trigger = { kind = "moduleComplete", moduleId = "HullFrame" }, waypoint = "ship" },
-	{ id = "T7", hint = "TUT_7", trigger = { kind = "biome", biome = "Forest" }, waypoint = "biome", waypointTarget = "Forest" },
+	{ id = "T2", hint = "TUT_2", line19 = "TUT_2_R19", why = "TUT_2_WHY", trigger = { kind = "catchSpecies", species = "Mossbop" }, waypoint = "spawn", spawn = { species = "Mossbop" } },
+	{ id = "T1", hint = "TUT_1", line19 = "TUT_1_R19", why = "TUT_1_WHY", trigger = { kind = "collect", material = "WreckPlate", count = 3 }, waypoint = "node", waypointTarget = "WreckPlate" },
+	{ id = "T3", hint = "TUT_3", line19 = "TUT_3_R19", why = "TUT_3_WHY", trigger = { kind = "moduleStarted", moduleId = "HullFrame" }, waypoint = "ship" },
+	{ id = "T4", hint = "TUT_4", line19 = "TUT_4_R19", why = "TUT_4_WHY", trigger = { kind = "catchSpecies", species = "Puffpuff" }, waypoint = "spawn", spawn = { species = "Puffpuff" } },
+	{ id = "T5", hint = "TUT_5", line19 = "TUT_5_R19", why = "TUT_5_WHY", trigger = { kind = "catchCount", count = 3 }, waypoint = "wild" },
+	{ id = "T6", hint = "TUT_6", line19 = "TUT_6_R19", why = "TUT_6_WHY", trigger = { kind = "moduleComplete", moduleId = "HullFrame" }, waypoint = "ship" },
+	{ id = "T7", hint = "TUT_7", line19 = "TUT_7_R19", why = "TUT_7_WHY", trigger = { kind = "biome", biome = "Forest" }, waypoint = "biome", waypointTarget = "Forest" },
 }
 
 -- The tutorial is this world's script (its nodes, trainees and biomes are World 1's); a profile whose

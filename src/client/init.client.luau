@@ -113,6 +113,7 @@ local SettingsScreen = require(script:WaitForChild("UI"):WaitForChild("SettingsS
 local StarChartScreen = require(script:WaitForChild("UI"):WaitForChild("StarChartScreen"))
 local ArrivalTitle = require(script:WaitForChild("UI"):WaitForChild("ArrivalTitle"))
 local CrashArrival = if Flags.Round18 then require(script:WaitForChild("World"):WaitForChild("CrashArrival")) else nil -- Round 18: the D1-into-D2 first arrival
+local MissionBriefing = if Flags.Round19A then require(script:WaitForChild("UI"):WaitForChild("MissionBriefing")) else nil -- Round 19A: the four-beat mission briefing after the arrival
 local ShipCelebration = require(script:WaitForChild("UI"):WaitForChild("ShipCelebration"))
 local LeaderboardScreen = require(script:WaitForChild("UI"):WaitForChild("LeaderboardScreen"))
 local LandmarkRenderer = require(script:WaitForChild("World"):WaitForChild("LandmarkRenderer"))
@@ -2422,6 +2423,9 @@ local function start(profile: Types.Profile)
 			Hud.SetVisible(true)
 			if CinematicMath.IsSeenKey(arrival) then
 				markSeenKey(arrival)
+			end
+			if MissionBriefing ~= nil then
+				MissionBriefing.ShowFirst() -- Round 19A: why we are here, once per profile (arrival ended, skipped or fell back)
 			end
 		end
 		-- Round 18: the shuttle-falls-then-wreck arrival replaces the old dive; it ends (Skip, death, cancel included) through crashDone.

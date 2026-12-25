@@ -48,7 +48,7 @@ end
 
 -- Whether `key` is one of the keys profile.seen may hold: the only ones the MarkSeen remote accepts, whatever the client sends.
 function CinematicMath.IsSeenKey(key: any): boolean
-	return type(key) == "string" and Cinematics.SeenKeys[key] == true
+	return type(key) == "string" and (Cinematics.SeenKeys[key] == true or (Cinematics :: any).ExtraSeenKeys[key] == true)
 end
 
 -- The seconds a moment's shots add up to (the first shot's rest included); 0 for an unknown moment.

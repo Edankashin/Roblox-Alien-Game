@@ -188,6 +188,7 @@ class World:
         self.water_bottom: list = [None] * n2   # set where the water runs over a room carved under it (the nook): its bed stays up
         self.nospawn = [False] * n2
         self.path_cells: set[int] = set()
+        self.path_sets: dict[str, set[int]] = {}   # a path's own columns by its `name` (the outer loop and its spokes are checked as a set)
         self.solids: list[tuple] = []    # (x0, y0, z0, x1, y1, z1, kind, walk) studs, relative to the camp ground; walk: a deck you stand on
         self.falls: list[tuple] = []     # (x, z, width, y0, y1, yaw, kind): a vertical sheet of water
         self.carve_under: list[tuple] = []
@@ -257,6 +258,43 @@ class World:
                     self.H[idx] = (math.floor(self.H[idx] + 0.5) if step else self.H[idx]) + lift
                     if t > f.get("kindFrom", 0.5):
                         self.K[idx] = f["kind"]
+
+    def f_rim(self, f):
+        """A boundary that differs by side (Round 19A: one grey wall on every side read as a bowl). `sides` (n, s, e, w; +Z is n) each get
+        the lift `profile` [[studs in from the edge, lift], ...] (linear between the rows, 0 past the last), broken by `amp` of lump noise
+        and `wobble` studs of ragged inset, rounded to `terrace`. `kinds` [[from inset, kind], ...] re-skins the ground (the entry with the
+        largest inset at or under the cell's, so the edge itself wears the first). Where two sides meet the higher lift wins."""
+        half, prof = self.size / 2, f["profile"]
+        lump, step = f.get("lump", 26.0), f.get("terrace")
+        if not hasattr(self, "rim_lift"):
+            self.rim_lift = [0.0] * (self.n * self.n)
+        for j in range(self.n):
+            for i in range(self.n):
+                x, z = self.centre(i, j)
+                idx = j * self.n + i
+                for side in f.get("sides", ["n", "s", "e", "w"]):
+                    inset = {"n": half - z, "s": half + z, "e": half - x, "w": half + x}[side]
+                    inset += f.get("wobble", 0.0) * (vnoise(x / 17.0, z / 17.0, self.seed + 3) - 0.5) * 2
+                    if inset >= prof[-1][0]:
+                        continue
+                    lift = prof[0][1]
+                    for (a0, l0), (a1, l1) in zip(prof, prof[1:]):
+                        if inset <= a1:
+                            lift = l0 + (l1 - l0) * (max(inset, a0) - a0) / (a1 - a0)
+                            break
+                    lift *= 1.0 + f.get("amp", 0.2) * (vnoise(x / lump, z / lump, self.seed + 5) - 0.5) * 2
+                    if step:
+                        lift = math.floor(lift / step + 0.5) * step
+                    if lift <= self.rim_lift[idx]:
+                        continue
+                    self.H[idx] += lift - self.rim_lift[idx]
+                    self.rim_lift[idx] = lift
+                    kind = None
+                    for a0, k in f.get("kinds", []):
+                        if inset >= a0:
+                            kind = k
+                    if kind:
+                        self.K[idx] = kind
 
     def f_paint(self, f):
         only = f.get("on")
@@ -507,6 +545,8 @@ class World:
             self.lock[idx] = True
             self.path_cells.add(idx)
             mine.append(idx)
+        if f.get("name"):
+            self.path_sets[f["name"]] = set(mine)
         self._relax(set(mine))
 
     def _relax(self, cells: set[int]):
@@ -1175,6 +1215,232 @@ def undercity_problems(world: World) -> list[str]:
     return problems
 
 
+# --- the R19 variant's own checks: reachable area, habitats, empty expanses ------------------------------------------------------------------
+
+LOOP_SPOKES = 4
+LOOP_GAP = 3                 # cells of water a bridge may span inside the loop ribbon
+EMPTY_RADIUS = 22.0          # studs: no walkable circle this wide may hold nothing at all (Round 19A: "the outer map is excessively open")
+EMPTY_CAMP_CLEAR = 38.0      # studs from the camp: the camp's own keep-clear lawn is not held to it
+HEADROOM = 3.0               # studs of air a habitat point needs above its ground
+POINT_SEPARATION = 5.0       # studs between two points of a habitat
+POINT_PATH_GAP = 4.0         # studs a habitat point keeps from a path column (a lane stays clear)
+HABITAT_KINDS = ("clover", "dandelion", "bloom", "den", "ridge", "stream", "grove", "cave", "glade", "viewpoint")
+HABITAT_MIN = {"clover": 3, "dandelion": 2, "bloom": 2, "den": 2, "ridge": 1, "stream": 2, "grove": 3, "cave": 2, "glade": 1, "viewpoint": 2}
+MEADOW_KINDS = ("clover", "dandelion", "bloom", "den", "ridge", "stream", "viewpoint")
+
+
+def reach_area(world: World) -> float:
+    """Studs squared of ground reachable on foot from the camp (the generator's own flood, climb WALK)."""
+    return sum(reach(world, (0.0, 0.0), WALK)) * world.cell * world.cell
+
+
+def region_of(world: World, x: float, z: float) -> str:
+    """The biome a point is in by the description's `regions` circles (name: [x, z, radius]); Meadow outside them all."""
+    for name, (rx, rz, rr) in world.desc.get("regions", {}).items():
+        if math.hypot(x - rx, z - rz) <= rr:
+            return name
+    return "Meadow"
+
+
+def interest_cells(world: World) -> list[bool]:
+    """Cells that hold something to look at: a prop's footprint, a path, water, a height change of 2 or more to a neighbour, a landmark."""
+    n, h = world.n, world.h
+    seen = [False] * (n * n)
+    for p in world.props:
+        seen[world.index_at(p[1], p[3])] = True
+    for idx in world.path_cells:
+        seen[idx] = True
+    for idx in range(n * n):
+        if world.water[idx] is not None:
+            seen[idx] = True
+        i, j = idx % n, idx // n
+        for ii, jj in ((i + 1, j), (i, j + 1)):
+            if ii < n and jj < n and abs(h[jj * n + ii] - h[idx]) >= 2:
+                seen[idx] = seen[jj * n + ii] = True
+    marks = [tuple(world.desc["shrine"] + [12])] + [(x, z, 8) for _, x, z in world.desc.get("landmarks", [])] + [tuple(k) for k in world.desc.get("keepClear", [])[1:]]
+    for mx, mz, mr in marks:
+        for idx, x, z in world.cells_in(mx - mr, mz - mr, mx + mr, mz + mr):
+            if math.hypot(x - mx, z - mz) <= mr:
+                seen[idx] = True
+    return seen
+
+
+def empty_expanses(world: World, radius: float = EMPTY_RADIUS, clear: float = EMPTY_CAMP_CLEAR) -> list[tuple[float, float]]:
+    """Centres of walkable circles of `radius` studs that hold nothing (no prop, path, water or 2-stud height change, nothing lying in the
+    camp's keep-clear): the open lawns the owner named. A circle counts only if every cell in it is reachable ground."""
+    n, cell = world.n, world.cell
+    walk = reach(world, (0.0, 0.0), WALK)
+    interest = interest_cells(world)
+    ok = [[(walk[j * n + i] and not interest[j * n + i] and math.hypot(*world.centre(i, j)) >= clear) for i in range(n)] for j in range(n)]
+    pre = [[0] * (n + 1) for _ in range(n)]   # row prefix sums of the blocked cells
+    for j in range(n):
+        for i in range(n):
+            pre[j][i + 1] = pre[j][i] + (0 if ok[j][i] else 1)
+    r = int(radius // cell)
+    rows = [(dj, int(math.sqrt(max(0.0, (radius / cell) ** 2 - dj * dj)))) for dj in range(-r, r + 1)]
+    found = []
+    for j in range(r, n - r):
+        for i in range(r, n - r):
+            if not ok[j][i] or math.hypot(*world.centre(i, j)) < clear + radius:
+                continue
+            if all(pre[j + dj][i + hw + 1] - pre[j + dj][i - hw] == 0 for dj, hw in rows):
+                found.append(world.centre(i, j))
+    return found
+
+
+def point_ok(world: World, walk: list[bool], x: float, z: float) -> bool:
+    """A habitat point: walkable reachable ground, dry, flat (no neighbour more than a stud off), off every path lane, under open sky, on no deck."""
+    n = world.n
+    if abs(x) > world.size / 2 - 6 or abs(z) > world.size / 2 - 6:
+        return False
+    idx = world.index_at(x, z)
+    if not walk[idx] or world.water[idx] is not None or world.nospawn[idx] or not world.kit["kinds"][world.K[idx]].get("spawn", True):
+        return False
+    i, j = idx % n, idx // n
+    g = world.h[idx]
+    for dj in range(-2, 3):
+        for di in range(-2, 3):
+            ii, jj = i + di, j + dj
+            if 0 <= ii < n and 0 <= jj < n:
+                nb = jj * n + ii
+                if abs(world.h[nb] - g) > 1 and abs(di) + abs(dj) <= 2:
+                    return False
+                if nb in world.path_cells and math.hypot(di, dj) * world.cell <= POINT_PATH_GAP:
+                    return False
+                if world.water[nb] is not None and abs(di) + abs(dj) <= 1:
+                    return False
+    for s in world.solids:
+        if s[0] - 0.5 <= x <= s[3] + 0.5 and s[2] - 0.5 <= z <= s[5] + 0.5 and s[4] > g - 0.01 and s[1] < g + HEADROOM:
+            return False
+    for p in world.props:
+        if math.hypot(p[1] - x, p[3] - z) < 1.6:
+            return False
+    return True
+
+
+def habitat_points(world: World, hab: dict, walk: list[bool]) -> list[tuple[float, float]]:
+    """6 to 12 spawn points for a habitat: first beside its anchor props (a burrow, a hive, a den: four spots round each, 3 studs out), then
+    spaced samples of its circle, every one passing point_ok and at least POINT_SEPARATION studs from the others."""
+    want = hab.get("count", 8)
+    cx, cz, r = hab["x"], hab["z"], hab["r"]
+    names = set(hab.get("anchors", []))
+    cand: list[tuple[float, float]] = []
+    anchors = [p for p in world.props if p[0] in names and math.hypot(p[1] - cx, p[3] - cz) <= r + 4]
+    for p in sorted(anchors, key=lambda q: (round(math.atan2(q[3] - cz, q[1] - cx), 1), q[1])):
+        for k in range(4):
+            a = math.radians(p[4] + 90 * k + 45)
+            cand.append((round(p[1] + math.cos(a) * 3.2, 2), round(p[3] + math.sin(a) * 3.2, 2)))
+    rng = Rng(world.seed + 7000 + sum(map(ord, hab["id"])))
+    for _ in range(400):
+        a, d = rng.uniform(0, math.tau), r * math.sqrt(rng.uniform(0.04, 1.0))
+        cand.append((round(cx + math.cos(a) * d, 2), round(cz + math.sin(a) * d, 2)))
+    out: list[tuple[float, float]] = []
+    for x, z in cand:
+        if len(out) >= want:
+            break
+        if math.hypot(x - cx, z - cz) > r + 3 or region_of(world, x, z) != hab.get("region", region_of(world, cx, cz)):
+            continue
+        if all(math.hypot(x - a, z - b) >= POINT_SEPARATION for a, b in out) and point_ok(world, walk, x, z):
+            out.append((x, z))
+    return out
+
+
+def habitats(world: World) -> list[dict]:
+    """The habitat rows (`habitats` in the description) with their verified points."""
+    walk = reach(world, (0.0, 0.0), WALK)
+    rows = []
+    for hab in world.desc.get("habitats", []):
+        rows.append({"id": hab["id"], "kind": hab["kind"], "ring": hab["ring"], "x": hab["x"], "z": hab["z"], "radius": hab["r"],
+                     "points": habitat_points(world, hab, walk), "name": hab.get("name", "")})
+    return rows
+
+
+def habitat_problems(world: World) -> list[str]:
+    out = []
+    rows = habitats(world)
+    if not rows:
+        return out
+    kinds: dict[str, int] = {}
+    seen = set()
+    walk = reach(world, (0.0, 0.0), WALK)
+    for h in rows:
+        kinds[h["kind"]] = kinds.get(h["kind"], 0) + 1
+        if h["id"] in seen:
+            out.append(f"habitat {h['id']} is listed twice")
+        seen.add(h["id"])
+        if h["kind"] not in HABITAT_KINDS:
+            out.append(f"habitat {h['id']} has the unknown kind {h['kind']}")
+        if h["ring"] not in (1, 2, 3, 4):
+            out.append(f"habitat {h['id']} has ring {h['ring']}")
+        biome = region_of(world, h["x"], h["z"])
+        want = {"grove": "Forest", "cave": "Cave"}.get(h["kind"])
+        if (want and biome != want) or (h["kind"] in MEADOW_KINDS and biome != "Meadow"):
+            out.append(f"habitat {h['id']} ({h['kind']}) centre is in the {biome} biome")
+        if not 6 <= len(h["points"]) <= 12:
+            out.append(f"habitat {h['id']} has {len(h['points'])} verified points (6 to 12 wanted)")
+        for k in range(0, len(h["points"])):
+            x, z = h["points"][k]
+            if not point_ok(world, walk, x, z):
+                out.append(f"habitat {h['id']} point ({x}, {z}) is not walkable reachable open ground")
+    for kind, least in HABITAT_MIN.items():
+        if kinds.get(kind, 0) < least:
+            out.append(f"habitats: {kinds.get(kind, 0)} of kind {kind} (at least {least})")
+    return out
+
+
+def loop_problems(world: World) -> list[str]:
+    """The outer loop trail (paths named loop*): one connected ribbon of path cells, reachable on foot, going round the camp at 130 to 200 studs
+    (every octant has a stretch of it), with at least LOOP_SPOKES spokes (paths named spoke*) touching it."""
+    sets = world.path_sets
+    loop = set().union(*[v for k, v in sets.items() if k.startswith("loop")]) if any(k.startswith("loop") for k in sets) else set()
+    if not loop:
+        return []
+    n = world.n
+    out: list[str] = []
+    walk = reach(world, (0.0, 0.0), WALK)
+    seen = {next(iter(loop))}
+    q = deque(seen)
+    while q:
+        idx = q.popleft()
+        i, j = idx % n, idx // n
+        for di in range(-LOOP_GAP, LOOP_GAP + 1):   # a river cuts the lane: its bridge spans the few cells of water
+            for dj in range(-LOOP_GAP, LOOP_GAP + 1):
+                nb = (j + dj) * n + i + di
+                if nb in loop and nb not in seen and 0 <= i + di < n:
+                    seen.add(nb)
+                    q.append(nb)
+    if len(seen) != len(loop):
+        out.append(f"the outer loop is broken into pieces ({len(loop) - len(seen)} cells apart from the main ribbon)")
+    if not all(walk[i] for i in loop):
+        out.append("part of the outer loop cannot be walked from the camp")
+    octants = set()
+    for idx in loop:
+        x, z = (idx % n + 0.5) * world.cell - world.size / 2, (idx // n + 0.5) * world.cell - world.size / 2
+        if 120 <= math.hypot(x, z) <= 210:
+            octants.add(int((math.atan2(z, x) + math.pi) / (math.pi / 4)) % 8)
+    if len(octants) < 8:
+        out.append(f"the outer loop only covers {len(octants)} of 8 directions round the camp")
+    touching = 0
+    for name, cells in sets.items():
+        if name.startswith("spoke") and any((c + d) in loop for c in cells for d in (-1, 1, -n, n, -n - 1, -n + 1, n - 1, n + 1)):
+            touching += 1
+    if touching < LOOP_SPOKES:
+        out.append(f"only {touching} spokes touch the outer loop ({LOOP_SPOKES} wanted)")
+    return out
+
+
+def variant_problems(world: World, base_area: float) -> list[str]:
+    """What only a variant is held to: the reachable area against the world it grows (`areaRatio`), its habitats, and no empty expanse."""
+    out = habitat_problems(world) + loop_problems(world)
+    want = world.desc.get("areaRatio")
+    area = reach_area(world)
+    if want and not want[0] <= area / base_area <= want[1]:
+        out.append(f"reachable area {area:.0f} is {area / base_area:.3f} of the base world's {base_area:.0f} (wanted {want[0]} to {want[1]})")
+    for x, z in empty_expanses(world)[:6]:
+        out.append(f"empty expanse: a walkable circle of {EMPTY_RADIUS:g} studs at ({x:g}, {z:g}) holds no prop, path, water or height change")
+    return out
+
+
 def counts(world: World, caps, bodies, waters) -> dict:
     kit = world.kit
     textures = 0
@@ -1218,22 +1484,26 @@ def flat_rows(rows, per_line=12) -> str:
     return "\n".join(lines)
 
 
-def emit_world(world: World, caps, bodies, waters, stats) -> str:
+def emit_world(world: World, caps, bodies, waters, stats, variant: str | None = None) -> str:
     kinds = sorted({r[5] for r in caps} | {r[5] for r in bodies} | {r[6] for r in waters} | {s[6] for s in world.solids}
                    | {f[6] for f in world.falls})
     kid = {k: i + 1 for i, k in enumerate(kinds)}
     names = sorted({p[0] for p in world.props})
     nid = {k: i + 1 for i, k in enumerate(names)}
     d = world.desc
+    var = VARIANTS.get(variant) if variant else None
+    source = var["desc"] if var else f"world{d['world']}.json"
     out = []
     out.append("--!strict")
-    out.append(f"-- GENERATED by tools/blocky/world_gen.py from tools/blocky/worlds/world{d['world']}.json: do not edit by hand, edit the")
+    out.append(f"-- GENERATED by tools/blocky/world_gen.py from tools/blocky/worlds/{source}: do not edit by hand, edit the")
     out.append("-- description and run `python3 -I tools/blocky/world_gen.py`. The ground of World " + str(d["world"]) + " in block cells:")
     out.append("-- every row is flat numbers (see data/WorldKit.luau for the row shapes); the builder is ServerScriptService.Server.Services.Meadow and")
     out.append("-- Shared/WorldGrid answers the ground height at a point from Caps and Water.")
     out.append(f"-- Counts: {stats['caps']} caps, {stats['bodies']} bodies, {stats['water']} water, {stats['falls']} falls, {stats['solids']} solids, "
                f"{stats['scatter']} props ({stats['placeholderParts']} placeholder parts, {stats['lights']} lights), {stats['textures']} textures once the tiles are uploaded.")
     out.append("local Types = require(script.Parent.Parent.types.Types)")
+    if var and var.get("rows"):
+        out.append(f"local Rows = require(script.Parent.{var['rows']}) -- the Caps and Bodies rows, in a module of their own (see tools/blocky/world_gen.py VARIANTS)")
     out.append("")
     out.append("local gen: Types.WorldGen = {")
     out.append(f"\tWorld = {d['world']},")
@@ -1244,14 +1514,18 @@ def emit_world(world: World, caps, bodies, waters, stats) -> str:
     out.append(f"\tChunk = {world.chunk}, -- columns a streaming chunk side; no part crosses one")
     out.append("\tKinds = { " + ", ".join(lua_str(k) for k in kinds) + " },")
     out.append("\tProps = { " + ", ".join(lua_str(k) for k in names) + " },")
-    out.append("\t-- i, j, w, d (columns), top (studs), kind, sides (bits: 1 +X, 2 -X, 4 +Z, 8 -Z)")
-    out.append("\tCaps = {")
-    out.append(flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in caps]))
-    out.append("\t},")
-    out.append("\t-- i, j, w, d, top (studs; the body runs from Base up to it), kind, sides")
-    out.append("\tBodies = {")
-    out.append(flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in bodies]))
-    out.append("\t},")
+    if var and var.get("rows"):
+        out.append("\tCaps = Rows.Caps,")
+        out.append("\tBodies = Rows.Bodies,")
+    else:
+        out.append("\t-- i, j, w, d (columns), top (studs), kind, sides (bits: 1 +X, 2 -X, 4 +Z, 8 -Z)")
+        out.append("\tCaps = {")
+        out.append(flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in caps]))
+        out.append("\t},")
+        out.append("\t-- i, j, w, d, top (studs; the body runs from Base up to it), kind, sides")
+        out.append("\tBodies = {")
+        out.append(flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in bodies]))
+        out.append("\t},")
     out.append("\t-- i, j, w, d, bottom, top (studs), kind")
     out.append("\tWater = {")
     out.append(flat_rows([(r[0], r[1], r[2], r[3], r[4], r[5], kid[r[6]]) for r in waters]))
@@ -1318,6 +1592,14 @@ def emit_world(world: World, caps, bodies, waters, stats) -> str:
             x, z, y = quest_point(world, q)
             out.append(f"\t\t{{ id = {lua_str(q['id'])}, route = {lua_str(q['route'])}, x = {num(x)}, y = {num(y)}, z = {num(z)} }},")
         out.append("\t},")
+    if d.get("habitats"):
+        out.append("\t-- Round 19A habitats (the creature spawner reads them): a named piece of ground, its kind, its ring of rarity (1 near the camp, 4 hidden or high), its centre and")
+        out.append("\t-- radius, and 6 to 12 spawn points x1, z1, x2, z2, ... each checked at generation to be reachable dry open ground off the path lanes")
+        out.append("\tHabitats = {")
+        for h in habitats(world):
+            pts = ", ".join(f"{num(a)}, {num(b)}" for a, b in h["points"])
+            out.append(f"\t\t{{ id = {lua_str(h['id'])}, kind = {lua_str(h['kind'])}, ring = {h['ring']}, name = {lua_str(h['name'])}, x = {num(h['x'])}, z = {num(h['z'])}, radius = {num(h['radius'])}, points = {{ {pts} }} }},")
+        out.append("\t},")
     out.append("\tStats = { " + ", ".join(f"{k} = {num(v)}" for k, v in sorted(stats.items())) + " },")
     if world.desc.get("budgets"):   # a world's own raised caps (world_budgets); the others use WorldKit.Budget
         out.append("\tBudget = { " + ", ".join(f"{k} = {num(v)}" for k, v in sorted(world_budgets(world.desc, world.kit).items())) + " },")
@@ -1325,6 +1607,27 @@ def emit_world(world: World, caps, bodies, waters, stats) -> str:
     out.append("")
     out.append("return gen")
     out.append("")
+    return "\n".join(out)
+
+
+def emit_rows(world: World, caps, bodies, waters, variant: str) -> str:
+    """The Caps and Bodies rows of a variant whose module is split (VARIANTS `rows`), with the same kind ids as emit_world."""
+    kinds = sorted({r[5] for r in caps} | {r[5] for r in bodies} | {r[6] for r in waters} | {s[6] for s in world.solids}
+                   | {f[6] for f in world.falls})
+    kid = {k: i + 1 for i, k in enumerate(kinds)}
+    out = ["--!strict",
+           f"-- GENERATED by tools/blocky/world_gen.py from tools/blocky/worlds/{VARIANTS[variant]['desc']}: do not edit by hand. The Caps and Bodies rows of {VARIANTS[variant]['module']}",
+           "-- (flat numbers, row shapes in Shared/WorldGrid), split out so each module stays under the source-size lint.",
+           "return {",
+           "\t-- i, j, w, d (columns), top (studs), kind, sides (bits: 1 +X, 2 -X, 4 +Z, 8 -Z)",
+           "\tCaps = {",
+           flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in caps]),
+           "\t},",
+           "\t-- i, j, w, d, top (studs; the body runs from Base up to it), kind, sides",
+           "\tBodies = {",
+           flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in bodies]),
+           "\t},",
+           "}", ""]
     return "\n".join(out)
 
 
@@ -1501,9 +1804,16 @@ def load_kit() -> dict:
     return kit
 
 
-def load(world_id: int) -> tuple[dict, dict]:
+# Round 19A: a second ground of a world, generated under its own name and used only behind a flag (Flags.Round19A). The production
+# world's description and module are untouched. `rows`: its Caps and Bodies go to a module of their own, so neither passes the 180,000
+# character lint (Studio refuses a Source of 200,000).
+VARIANTS = {"1R19": {"world": 1, "desc": "world1_r19.json", "module": "WorldGen1R19", "rows": "WorldGen1R19Rows"}}
+
+
+def load(world_id) -> tuple[dict, dict]:
     kit = load_kit()
-    desc = json.loads((WORLDS / f"world{world_id}.json").read_text())
+    name = VARIANTS[world_id]["desc"] if world_id in VARIANTS else f"world{world_id}.json"
+    desc = json.loads((WORLDS / name).read_text())
     return desc, kit
 
 
@@ -1584,10 +1894,12 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true", help="fail if the committed Luau differs from a fresh generation")
     ap.add_argument("--report", action="store_true", help="print the counts and checks only")
     ap.add_argument("--worlds", default="0,1,2,3,4,5,6,7")
+    ap.add_argument("--variants", default=",".join(VARIANTS), help="extra grounds behind a flag (VARIANTS); empty for none")
     args = ap.parse_args(argv)
     kit = load_kit()
     outputs = {OUT / name: text for name, text in emit_kit(kit).items()}
     failed = False
+    areas: dict[int, float] = {}
     for wid in [int(w) for w in args.worlds.split(",")]:
         world, caps, bodies, waters, stats = generate(wid)
         problems = check_world(world, stats)
@@ -1596,7 +1908,26 @@ def main(argv=None) -> int:
         for p in problems:
             print(f"world {wid}: PROBLEM {p}")
         failed = failed or bool(problems)
+        areas[wid] = reach_area(world)
         outputs[OUT / f"WorldGen{wid}.luau"] = emit_world(world, caps, bodies, waters, stats)
+    for key in [v for v in args.variants.split(",") if v]:
+        var = VARIANTS[key]
+        world, caps, bodies, waters, stats = generate(key)
+        base = areas.get(var["world"])
+        if base is None:
+            base = reach_area(generate(var["world"])[0])
+        problems = check_world(world, stats) + variant_problems(world, base)
+        area = reach_area(world)
+        print(f"world {key}: " + ", ".join(f"{k} {v}" for k, v in stats.items()))
+        print(f"world {key}: grid {world.n} columns ({world.size} studs), reachable on foot {area:.0f} studs2 against world {var['world']}'s {base:.0f}: x{area / base:.3f}")
+        hs = habitats(world)
+        print(f"world {key}: {len(hs)} habitats, " + ", ".join(f"{h['id']}(r{h['ring']},{len(h['points'])})" for h in hs))
+        for p in problems:
+            print(f"world {key}: PROBLEM {p}")
+        failed = failed or bool(problems)
+        outputs[OUT / f"{var['module']}.luau"] = emit_world(world, caps, bodies, waters, stats, key)
+        if var.get("rows"):
+            outputs[OUT / f"{var['rows']}.luau"] = emit_rows(world, caps, bodies, waters, key)
     if args.report:
         return 1 if failed else 0
     if args.check:

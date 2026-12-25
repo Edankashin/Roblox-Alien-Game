@@ -59,6 +59,7 @@ return {
 	},
 	Counter = { -- the Scrap counter, top left under Roblox's bar
 		TokenShare = 0.78, -- the token's height, of the counter's face (the panel keeps the Scrap pill's footprint, data/Hud Left)
+		ArtTextX = 0.27, -- Round 19A: the number starts here (of the panel's width) once the picture token is in
 	},
 	Token = { -- the Scrap token (ConsoleKit.scrapToken), shares of its diameter
 		Rim = 0.12,
@@ -66,6 +67,27 @@ return {
 		Highlight = 0.5,
 		NotchWidth = 0.1,
 		NotchLength = 0.14,
+	},
+	-- Round 19A (Flags.Round19A): the illustrated pictures (UI/Art) in the console and the native shading that finishes the panels.
+	Art = {
+		FrameFill = 0.84, -- the share of a 128 px picture the subject covers (tools/art/draw_icons.py fit); the picture's own margin
+		TokenGrow = 1.15, -- the picture token's label over the token's holder (the picture carries its own margin)
+		SproutPad = 0.04, -- the Verdant picture's inset in a tile, of the tile's side
+		MenuLeft = 0.115, -- the Menu picture's left edge, of the pill's width
+		MenuShare = 0.62, -- the Menu picture's height, of the pill's face
+		MenuCentreY = 0.5, -- its vertical centre on the face
+	},
+	Shade = { -- UIGradient shading on faces, from Theme.Console by Color3:Lerp (never a new colour constructor)
+		PanelTop = 0.55, -- CreamLight mixed into Cream at the top of a panel face
+		PanelBottom = 0.45, -- CreamShade mixed into Cream at the foot
+		PillTop = 0.45, -- the pill face's lighter top (the highlight colour into the face colour)
+		PillBottom = 0.4, -- its darker foot (the lip colour into the face colour)
+		Mid = 0.42, -- where the face colour holds before it darkens
+		LipTop = 0.0,
+		LipBottom = 0.45, -- the lip fades toward the plum
+		SheenEnds = 0.85, -- the soft highlight strip's transparency at each end (the middle is 0.15)
+		KeycapTop = 0.6,
+		KeycapBottom = 0.5,
 	},
 	Notice = { Bottom = 0.8 }, -- the notice strip's bottom edge under the flag: above the catch pill, clear of the objective plate
 	Intro = { -- the opening line: "Your ship needs repairs." for this long, then the catch line

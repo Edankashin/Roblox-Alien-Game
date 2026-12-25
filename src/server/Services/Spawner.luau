@@ -52,6 +52,9 @@ local Sizes = require(Shared.data.Sizes)
 local CatchVariants = require(Shared.data.CatchVariants)
 local Worlds = require(Shared.data.Worlds)
 local Biomes = require(Shared.Biomes)
+local Flags = require(Shared.data.Flags)
+local HabitatMath = require(Shared.HabitatMath) -- Round 19A (Flags.Round19A): habitat-tied spawning
+local HabitatData = require(Shared.data.HabitatSpawns)
 local Place = require(Shared.Place)
 local WorldContainer = require(Shared.WorldContainer)
 local WorldGrid = require(Shared.WorldGrid)
@@ -99,6 +102,32 @@ local spawns: { [string]: WildSpawn } = {}
 local pending: { PendingRespawn } = {}
 local wildFolder: Instance? = nil
 local removedListeners: { (WildSpawn, RemoveReason) -> () } = {} -- Quests tracks the Warden through these
+
+-- Round 19A (Flags.Round19A, World 1): the habitat rows of the new ground (Shared/HabitatMath.For; nil when the ground module or its
+-- Habitats field is absent, then today's placement runs), the wild cap that grows with the playable area, and the counters the
+-- diagnostic attributes on Workspace.World.Wild report (HabitatRows, HabitatPlaced, HabitatRingFallback, HabitatNoKind, HabitatNoHabitat).
+local habitatRows: { HabitatMath.Habitat }? = nil
+local habitatLooked = false
+local diag: { [string]: number } = { Placed = 0, RingFallback = 0, NoKind = 0, NoHabitat = 0 }
+
+local function habitatsOn(): boolean
+	return Flags.Round19A and Flags.Round18 and Place.WorldId() == 1
+end
+
+local function habitats(): { HabitatMath.Habitat }?
+	if not habitatsOn() then
+		return nil
+	end
+	if not habitatLooked then
+		habitatLooked = true
+		habitatRows = HabitatMath.For(Place.WorldId())
+	end
+	return habitatRows
+end
+
+local function wildCap(): number
+	return HabitatMath.ScaledCap(Config.SpawnMaxWild, habitatsOn())
+end
 
 -- Workspace.World.Wild: a Persistent Model (Shared/WorldContainer), so every spawn part reaches every client whatever the streaming radius.
 local function folder(): Instance
@@ -241,6 +270,17 @@ end
 
 -- The highest luck among the players within SpawnRadius of `around`. The player being topped up is
 -- always one of them (distance 0), so this is at least their own.
+local function publishDiag()
+	local wild = wildFolder
+	if wild then
+		wild:SetAttribute("HabitatRows", if habitatRows then #habitatRows else 0)
+		wild:SetAttribute("HabitatPlaced", diag.Placed)
+		wild:SetAttribute("HabitatRingFallback", diag.RingFallback)
+		wild:SetAttribute("HabitatNoKind", diag.NoKind)
+		wild:SetAttribute("HabitatNoHabitat", diag.NoHabitat)
+	end
+end
+
 local function luckAround(around: Vector3, present: { Presence }): number
 	local best = 1
 	for _, entry in ipairs(present) do
@@ -255,7 +295,7 @@ end
 -- has already chosen the species, the overlay and the size band; the catch variant is resolved here from the
 -- species row, then the world, then the default. Everything the client reads is an attribute on the
 -- part. A reservedFor UserId is written as the ReservedFor attribute so the client can label it.
-local function place(def: Types.SpeciesDef, flat: Vector3, overlay: Types.Overlay, sizeBand: string, reservedFor: number?): WildSpawn
+local function place(def: Types.SpeciesDef, flat: Vector3, overlay: Types.Overlay, sizeBand: string, reservedFor: number?, habitat: HabitatMath.Habitat?): WildSpawn
 	local biome: Types.Biome = Biomes.At(flat)
 	local size = BASE_SIZE * def.placeholder.scale
 	local position = Vector3.new(flat.X, Meadow.GetSurfaceTop(flat) + Config.WildHoverStuds + size / 2, flat.Z)
@@ -305,6 +345,11 @@ local function place(def: Types.SpeciesDef, flat: Vector3, overlay: Types.Overla
 	if reservedFor then
 		part:SetAttribute("ReservedFor", reservedFor)
 	end
+	if habitat then
+		part:SetAttribute("Habitat", habitat.id)
+		part:SetAttribute("HabitatKind", habitat.kind)
+		part:SetAttribute("HabitatRing", habitat.ring)
+	end
 	part.Parent = folder()
 
 	local spawn: WildSpawn = {
@@ -350,6 +395,124 @@ local function spotPosition(around: Vector3): Vector3?
 	return position
 end
 
+-- The overlay a wild spawn carries: the launch window first, then the season's, then the week's, else the usual roll.
+local function chooseOverlay(): Types.Overlay
+	local overlay: Types.Overlay
+	local seasonOverlay, seasonOverlayChance = Seasons.OverlayActive()
+	local weeklyOverlay = Weekly.OverlayActive()
+	local now = os.time()
+	local launchOverlay: Types.Overlay? = nil
+	if OverlayMath.LaunchActive(now) then -- the roll is drawn only while the window is open
+		launchOverlay = OverlayMath.LaunchPick(now, rng:NextNumber(0, 100))
+	end
+	if launchOverlay then
+		overlay = launchOverlay
+	elseif seasonOverlay and rng:NextNumber(0, 100) < seasonOverlayChance then
+		overlay = seasonOverlay :: Types.Overlay
+	elseif weeklyOverlay and rng:NextNumber(0, 100) < WeeklyData.OverlayChance then
+		overlay = weeklyOverlay :: Types.Overlay
+	else
+		overlay = rollOverlay()
+	end
+	return overlay
+end
+
+-- Live wild spawns on the server; a reserved spawn (a summoned Warden, a trainee) is not one, so it takes no
+-- share of Config.SpawnMaxWild.
+local function wildCount(): number
+	local count = 0
+	for _, spawn in pairs(spawns) do
+		if not spawn.reservedFor then
+			count += 1
+		end
+	end
+	return count
+end
+
+-- Round 19A: a free habitat point for `def` within the spawn ring around `around` (not too near the player, outside camp clearance,
+-- spawnable ground, clear of every other alien by the data's spacing). `near` (flat) limits it to that distance of `nearTo`: a cluster's
+-- neighbours. Returns the flat point and its row, or nil (and counts why) so the caller falls back to today's placement.
+local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vector3?, rowOnly: HabitatMath.Habitat?): (Vector3?, HabitatMath.Habitat?)
+	local rows = habitats()
+	if not rows then
+		return nil, nil
+	end
+	local kinds = HabitatMath.KindsOf(def.id)
+	if not kinds then
+		diag.NoKind += 1
+		return nil, nil
+	end
+	local taken: { number } = {}
+	for _, other in pairs(spawns) do
+		table.insert(taken, other.position.X)
+		table.insert(taken, other.position.Z)
+	end
+	local campClear = Meadow.GetCampRadius() + Config.SpawnCampClearance
+	local inner = math.min(Config.SpawnMinDistanceFromPlayer, Config.SpawnRadius)
+	local function ok(x: number, z: number): boolean
+		if math.sqrt(x * x + z * z) < campClear then
+			return false
+		end
+		local d = flatDistance(Vector3.new(x, 0, z), around)
+		if d < inner or d > Config.SpawnRadius then
+			return false
+		end
+		if nearTo and flatDistance(Vector3.new(x, 0, z), nearTo) > HabitatData.clusterReachStuds then
+			return false
+		end
+		return Meadow.IsSpawnable(Vector3.new(x, 0, z))
+	end
+	local function search(candidates: { HabitatMath.Habitat }): (Vector3?, HabitatMath.Habitat?)
+		-- a random order, so no habitat is always the first one
+		for i = #candidates, 2, -1 do
+			local j = rng:NextInteger(1, i)
+			candidates[i], candidates[j] = candidates[j], candidates[i]
+		end
+		for _, row in ipairs(candidates) do
+			local free = HabitatMath.FreePoints(row, taken, HabitatData.minSpacingStuds, ok)
+			if #free >= 2 then
+				local pair = rng:NextInteger(1, #free // 2)
+				return Vector3.new(free[pair * 2 - 1], 0, free[pair * 2]), row
+			end
+		end
+		return nil, nil
+	end
+	if rowOnly then
+		return search({ rowOnly })
+	end
+	local rings = HabitatMath.RingsFor(rows, kinds, def.tier)
+	local point, row = search(HabitatMath.Matching(rows, kinds, rings))
+	if point then
+		return point, row
+	end
+	-- no free point in the tier's rings: any ring that has the kind, still a habitat of its own kind
+	local anyRings: { number } = { 1, 2, 3, 4 }
+	point, row = search(HabitatMath.Matching(rows, kinds, anyRings))
+	if point then
+		diag.RingFallback += 1
+		return point, row
+	end
+	diag.NoHabitat += 1
+	return nil, nil
+end
+
+-- Round 19A: the rest of a Common's cluster (two or three of one species at one habitat, on neighbouring points), within the wild cap.
+local function placeCluster(def: Types.SpeciesDef, first: WildSpawn, row: HabitatMath.Habitat, around: Vector3)
+	diag.Placed += 1
+	local want = HabitatMath.GroupSize(def.tier, rng:NextNumber())
+	for _ = 2, want do
+		if wildCount() >= wildCap() then
+			return
+		end
+		local point = habitatPoint(def, around, first.position, row)
+		if not point then
+			return
+		end
+		place(def, point, chooseOverlay(), rollSize(), nil, row)
+		diag.Placed += 1
+	end
+end
+
 local function createSpawn(around: Vector3, conditions: { Types.Condition }, luck: number): WildSpawn?
 	-- where it lands decides which biome's table it rolls from; now and then it lands in a rare spot nearby
 	local flat = spotPosition(around) or findPosition(around, BASE_SIZE)
@@ -392,24 +555,21 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 	if not def then
 		return nil
 	end
-	local overlay: Types.Overlay
-	local seasonOverlay, seasonOverlayChance = Seasons.OverlayActive()
-	local weeklyOverlay = Weekly.OverlayActive()
-	local now = os.time()
-	local launchOverlay: Types.Overlay? = nil
-	if OverlayMath.LaunchActive(now) then -- the roll is drawn only while the window is open
-		launchOverlay = OverlayMath.LaunchPick(now, rng:NextNumber(0, 100))
+	local overlay: Types.Overlay = chooseOverlay()
+	-- Round 19A: the alien lives in a habitat of its species' kind and ring, not in a random field. A rare spot keeps its own placement.
+	local pick: HabitatMath.Habitat? = nil
+	if spot == nil then
+		local point, row = habitatPoint(def, around, nil, nil)
+		if point and row then
+			flat, pick = point, row
+		end
 	end
-	if launchOverlay then
-		overlay = launchOverlay
-	elseif seasonOverlay and rng:NextNumber(0, 100) < seasonOverlayChance then
-		overlay = seasonOverlay :: Types.Overlay
-	elseif weeklyOverlay and rng:NextNumber(0, 100) < WeeklyData.OverlayChance then
-		overlay = weeklyOverlay :: Types.Overlay
-	else
-		overlay = rollOverlay()
+	local first = place(def, flat, overlay, rollSize(), nil, pick)
+	if pick then
+		placeCluster(def, first, pick, around)
 	end
-	return place(def, flat, overlay, rollSize(), nil)
+	publishDiag()
+	return first
 end
 
 -- Wild spawns within SpawnRadius of a point; a reserved spawn takes no density slot.
@@ -423,18 +583,6 @@ local function nearCount(around: Vector3, now: number): number
 	-- a caught or fled alien keeps its slot until its respawn timer runs out
 	for _, entry in ipairs(pending) do
 		if entry.readyAt > now and flatDistance(entry.position, around) <= Config.SpawnRadius then
-			count += 1
-		end
-	end
-	return count
-end
-
--- Live wild spawns on the server; a reserved spawn (a summoned Warden, a trainee) is not one, so it takes no
--- share of Config.SpawnMaxWild.
-local function wildCount(): number
-	local count = 0
-	for _, spawn in pairs(spawns) do
-		if not spawn.reservedFor then
 			count += 1
 		end
 	end
@@ -490,10 +638,10 @@ local function tick()
 	local lucks: { [Presence]: number } = {}
 	local done: { [Presence]: boolean } = {}
 	local placed = true
-	while placed and wildTotal < Config.SpawnMaxWild do
+	while placed and wildTotal < wildCap() do
 		placed = false
 		for _, entry in ipairs(present) do
-			if wildTotal >= Config.SpawnMaxWild then
+			if wildTotal >= wildCap() then
 				break
 			end
 			if done[entry] or Config.SpawnDensityTarget * WorldRules.DensityAt(entry.position) - nearCount(entry.position, now) <= 0 then -- the world rule can raise the density (1 elsewhere)

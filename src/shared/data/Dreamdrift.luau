@@ -39,6 +39,7 @@ return {
 	Landmarks = {},
 	Seed = 20261206, -- deterministic, so every server builds the same dream
 	FloorSize = 240, -- the pilot district's side (data/WorldGen6: 120 columns of 2 studs)
+	FloorSizeR19 = nil, -- only World 1 has a larger Round 19A ground
 	FloorThickness = 1,
 	FloorColor = "F4ECFA", -- the cloud ground colour (data/WorldKit cloudGround)
 	CampPadRadius = 12,

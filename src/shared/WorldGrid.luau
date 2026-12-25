@@ -17,6 +17,7 @@
 --   Place   prop, x, y, z, yaw, scale      a scattered prop (its index in Props), standing on y.
 
 local Types = require(script.Parent.types.Types)
+local Flags = require(script.Parent.data.Flags)
 
 local WorldGrid = {}
 
@@ -35,12 +36,25 @@ export type Grid = {
 local CAP, BODY, WATER, SOLID, NOSPAWN, PLACE, FALL = 7, 7, 7, 8, 4, 6, 7
 WorldGrid.Stride = { Caps = CAP, Bodies = BODY, Water = WATER, Solids = SOLID, NoSpawn = NOSPAWN, Place = PLACE, Falls = FALL }
 
+-- Which generated module a world reads: World 1 reads its larger Round 19A ground (data/WorldGen1R19) only when `round19` is true, every other
+-- world (and World 1 with the flag off) its own WorldGen<id>. Pure, so a spec can check the selection without flipping the flag.
+function WorldGrid.ModuleName(worldId: number, round19: boolean): string
+	if worldId == 1 and round19 then
+		return "WorldGen1R19"
+	end
+	return ("WorldGen%d"):format(worldId)
+end
+
 -- The generated worlds by world id, loaded on first ask (a client only ever loads its own world's rows).
 local loaders: { [number]: () -> Types.WorldGen } = {
 	[0] = function(): Types.WorldGen
 		return require(script.Parent.data.WorldGen0) :: Types.WorldGen
 	end,
 	[1] = function(): Types.WorldGen
+		-- Round 19A: the larger Verdant ground, only under the flag (the module is never required with it off)
+		if WorldGrid.ModuleName(1, Flags.Round19A) == "WorldGen1R19" then
+			return require(script.Parent.data.WorldGen1R19) :: Types.WorldGen
+		end
 		return require(script.Parent.data.WorldGen1) :: Types.WorldGen
 	end,
 	[2] = function(): Types.WorldGen

@@ -81,6 +81,7 @@ export type Layout = {
 	Landmarks: { Landmark }?, -- hero set pieces at fixed points, built only when their prop exists
 	Seed: number, -- deterministic scatter so every server builds the same world
 	FloorSize: number,
+	FloorSizeR19: number?, -- Round 19A (Flags.Round19A): the floor side of the larger ground (data/WorldGen1R19); Services/Meadow reads it in place of FloorSize under the flag
 	FloorThickness: number,
 	FloorColor: string,
 	CampPadRadius: number,

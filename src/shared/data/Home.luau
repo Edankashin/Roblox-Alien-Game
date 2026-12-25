@@ -38,6 +38,7 @@ return {
 	Landmarks = {},
 	Seed = 20261006,
 	FloorSize = 200,
+	FloorSizeR19 = nil, -- only World 1 has a larger Round 19A ground
 	FloorThickness = 1,
 	FloorColor = "6FBF4A", -- World 1 grass (Blocky-Style E3), the GrassTop tile's colour, so the floor reads the same before the upload
 	-- block-cell tiles (data/BlockTiles, Decision B44): grass on the floor's top over the grass-and-dirt side, planks on the plot.

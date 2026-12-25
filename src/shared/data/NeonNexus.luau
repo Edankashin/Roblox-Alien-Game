@@ -46,6 +46,7 @@ return {
 	Landmarks = {},
 	Seed = 20261203, -- deterministic, so every server builds the same city
 	FloorSize = 200, -- the pilot district's side (data/WorldGen3: 100 columns of 2 studs)
+	FloorSizeR19 = nil, -- only World 1 has a larger Round 19A ground
 	FloorThickness = 1,
 	FloorColor = "1B1F3B", -- the street colour (data/WorldKit street)
 	CampPadRadius = 12,

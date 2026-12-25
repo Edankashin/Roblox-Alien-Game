@@ -26,11 +26,13 @@ def flag(n, d=None):
 
 
 W = int(flag("--world", "1"))
+VAR = flag("--variant")   # a wg.VARIANTS key ("1R19"): that world's second ground, with the shots in worlds/shots/w<world>r19.json
+SHOTS_FILE = f"w{W}{'r19' if VAR else ''}.json"
 PX = int(flag("--px", "960"))
 OUT = pathlib.Path(flag("--out", "."))
 TILES = ROOT / "assets/textures/blocky_tiles"
 PROPS = ROOT / "assets/models/props"
-CONF = json.loads((wg.WORLDS / "shots" / f"w{W}.json").read_text())
+CONF = json.loads((wg.WORLDS / "shots" / SHOTS_FILE).read_text())
 V = np.array([[x, y, z] for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)])
 # faces as corner indices (counter-clockwise from outside) and their axis
 F = [((0, 1, 3, 2), 0), ((4, 6, 7, 5), 0), ((0, 4, 5, 1), 1), ((2, 3, 7, 6), 1), ((0, 2, 6, 4), 2), ((1, 5, 7, 3), 2)]
@@ -173,7 +175,7 @@ LIGHTS = []
 def main():
     if flag("--pieces"):
         return pieces()
-    world, caps, bodies, waters, _stats = wg.generate(W)
+    world, caps, bodies, waters, _stats = wg.generate(VAR or W)
     kit, s = world.kit, Soup()
     have = lambda t: t if t and (t in BORROW or (TILES / (t + ".png")).exists()) else None
     c0, cell = world.origin, world.cell
@@ -257,7 +259,7 @@ def render(s, shots):
         sc.render.engine = "BLENDER_EEVEE"
     sc.eevee.taa_render_samples = int(flag("--samples", "16"))
     sc.view_settings.view_transform = "Standard"
-    sc.render.resolution_x, sc.render.resolution_y = PX, int(PX * 9 / 16)
+    sc.render.resolution_x, sc.render.resolution_y = PX, (PX if "--square" in ARGS else int(PX * 9 / 16))
     sc.render.image_settings.file_format = "JPEG"
     wd = bpy.data.worlds.new("w")
     sc.world = wd
@@ -293,7 +295,7 @@ def render(s, shots):
             o.data.color = lin(l["color"])
             lamps.append(o)
         OUT.mkdir(parents=True, exist_ok=True)
-        sc.render.filepath = str(OUT / f"w{W}_{name}.jpg")
+        sc.render.filepath = str(OUT / f"w{W}{'r19' if VAR else ''}_{name}.jpg")
         bpy.ops.render.render(write_still=True)
         for o in lamps:
             bpy.data.objects.remove(o)

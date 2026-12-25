@@ -4106,7 +4106,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "BLOCKED",
+   "status": "DONE",
    "owner": "owner",
    "files": [],
    "acceptance": "Owner feedback filed in OWNER_FEEDBACK.md",
@@ -4114,7 +4114,7 @@
    "artifacts": [
     "docs/production/reviews/2026-12-25_round18_report.md"
    ],
-   "next_action": "Wait for the owner to play build/owner_r18_default.rbxl. Do not touch Studio, do not start Round 19, do not redesign other worlds."
+   "next_action": "Owner played 2026-12-25; verdict in the Round 19A directive (eight criticisms, OWNER_FEEDBACK.md S2)."
   },
   {
    "id": "T-R18-NEXT",
@@ -4178,6 +4178,25 @@
     "docs/production/reviews/2026-12-25_round18_report.md"
    ],
    "next_action": "Plan in ROUND_19_21_PLAN.md; starts only on the owner's word."
+  },
+  {
+   "id": "T-R19A",
+   "title": "Round 19A: Verdant redesign (outer map +30-40%, habitats, routes), tutorial that states the purpose, HUD artwork and alignment, grounded creatures",
+   "source": "Round 19A directive",
+   "requirement_ids": [
+    "R-ASK-029"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Package instructions executed; ten owner decisions met with evidence: top-down map before/after, accessible area, walk times, spawn reachability, performance, independent visual review, review ZIP, owner build open in Studio",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/ROUND_19A_DIRECTIVE.md"
+   ],
+   "next_action": "Package Catch-an-Alien-Verdant-19A.zip was not on the Mac at receipt: owner to download it. Baseline captures and measurements first."
   }
  ]
 }

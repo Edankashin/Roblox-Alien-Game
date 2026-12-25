@@ -279,12 +279,28 @@ local function buildScrapPill(root: ScreenGui)
 			lamps = false,
 		})
 		scrapPill = panel
-		ConsoleKit.scrapToken(panel, ConsoleData.Counter.TokenShare * (1 - ConsoleData.Panel.LipShare), UDim2.fromScale(0.07, (1 - ConsoleData.Panel.LipShare) / 2), Vector2.new(0, 0.5), 5)
+		local faceShare = 1 - ConsoleData.Panel.LipShare
+		local tokenSide = ConsoleData.Counter.TokenShare * faceShare
+		local tokenX = 0.07
+		local amountX = 0.34
+		local ArtPictures = require(script.Parent.Art)
+		if ArtPictures.Has("Scrap") then
+			-- Round 19A: the picture token sits as far in from the left edge as it does from the face's top and bottom. Its subject
+			-- covers FrameFill of the label, the label is TokenGrow of the holder, so the visible edge is computed back to the holder.
+			local art = ConsoleData.Art
+			local visible = tokenSide * art.TokenGrow * art.FrameFill -- the coin's height, of the panel's height
+			local padY = (faceShare - visible) / 2 -- even padding, of the panel's height
+			local padX = padY / SCRAP_ASPECT -- the same distance, of the panel's width
+			local holderW = tokenSide / SCRAP_ASPECT
+			tokenX = padX - holderW * ((1 - art.TokenGrow) / 2 + (1 - art.FrameFill) / 2 * art.TokenGrow)
+			amountX = ConsoleData.Counter.ArtTextX
+		end
+		ConsoleKit.scrapToken(panel, tokenSide, UDim2.fromScale(tokenX, faceShare / 2), Vector2.new(0, 0.5), 5)
 		local amount = ConsoleKit.text({
 			parent = panel,
 			name = "Amount",
 			text = "0",
-			position = UDim2.fromScale(0.34, (1 - ConsoleData.Panel.LipShare) / 2),
+			position = UDim2.fromScale(amountX, (1 - ConsoleData.Panel.LipShare) / 2),
 			size = UDim2.fromScale(0.6, 0.56),
 			anchor = Vector2.new(0, 0.5),
 			xAlign = Enum.TextXAlignment.Left,

@@ -17,6 +17,8 @@ local Behavior = require(Shared:WaitForChild("data"):WaitForChild("Behavior"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local BehaviorMath = require(Shared:WaitForChild("BehaviorMath"))
+local GroundMath = require(Shared:WaitForChild("GroundMath")) -- Round 19A
+local Tiers = require(Shared:WaitForChild("data"):WaitForChild("Tiers"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 
 local WildBehavior = {}
@@ -44,6 +46,26 @@ type Entry = {
 	shadow: Part?,
 	chaseAt: number,
 	tilt: number,
+	-- Round 19A (Flags.Round19A): grounded motion, shadows and rarity cues
+	r19: boolean,
+	seed: number,
+	style: Behavior.GroundStyle?,
+	hover: Behavior.HoverRow?,
+	cursor: GroundMath.Cursor,
+	gpose: GroundMath.Pose,
+	footDelta: number, -- studs the lowest visible part sits above the model pivot (an invisible part below it is ignored)
+	width: number, -- the body's footprint in studs
+	tier: string,
+	cues: boolean, -- rarity cues apply (not a reserved or trainee alien)
+	revealed: boolean, -- an Uncommon that has popped up
+	popAt: number,
+	back: number, -- 0..1 how far a skittish Rare has backed off
+	backX: number,
+	backZ: number,
+	trail: { Part }?,
+	shaft: Part?,
+	cueOff: boolean,
+	shown: boolean, -- false while the renderer hides the alien (a blizzard, an arrival veil): its shadow goes with it
 }
 
 local entries: { [Instance]: Entry } = {}
@@ -98,10 +120,26 @@ local function findGround(entry: Entry, position: Vector3): number
 	return entry.fallbackY
 end
 
+-- Round 19A: the step the creature stands on. The ground is 1-stud steps, so rays go under the middle and under the edges of the body
+-- and the highest trusted hit wins: it stands on the step it is on, not over the lower one beside it.
+local function findGround19(entry: Entry, position: Vector3): number
+	local params = rayParams()
+	local reach = entry.width * 0.3
+	local best: number? = nil
+	for _, o in ipairs({ { 0, 0 }, { reach, 0 }, { -reach, 0 }, { 0, reach }, { 0, -reach } }) do
+		local origin = Vector3.new(position.X + o[1], entry.fallbackY + Behavior.GroundTrustStuds + 6, position.Z + o[2])
+		local hit = Workspace:Raycast(origin, Vector3.new(0, -(Behavior.GroundTrustStuds * 2 + 12), 0), params)
+		if hit and math.abs(hit.Position.Y - entry.fallbackY) <= Behavior.GroundTrustStuds then
+			best = math.max(best or -math.huge, hit.Position.Y)
+		end
+	end
+	return best or entry.fallbackY
+end
+
 -- A soft shadow disc on the ground under a hover type, so the hover reads as intended.
-local function makeShadow(): Part
+local function makeShadow(name: string?): Part
 	local disc = Instance.new("Part")
-	disc.Name = "HoverShadow"
+	disc.Name = name or "HoverShadow"
 	disc.Shape = Enum.PartType.Cylinder
 	disc.Anchored = true
 	disc.CanCollide = false
@@ -152,9 +190,132 @@ local function makeTicks(model: Instance?, part: Instance, topStuds: number)
 	end)
 end
 
+-- Lowest visible point of a model above its pivot: parts the player cannot see (a transparent hit box, an effect carrier) do not count, so
+-- a model whose bounding box reaches below its visible feet is lowered onto the ground, not left hanging.
+local function footDeltaOf(model: Model, pivotY: number): number
+	local lowest = math.huge
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and d.Transparency < Behavior.grounded.visibleBelow then
+			local cf, h = d.CFrame, d.Size / 2
+			local extentY = math.abs(cf.RightVector.Y) * h.X + math.abs(cf.UpVector.Y) * h.Y + math.abs(cf.LookVector.Y) * h.Z
+			lowest = math.min(lowest, cf.Position.Y - extentY)
+		end
+	end
+	if lowest == math.huge then
+		return 0
+	end
+	local delta = lowest - pivotY
+	return if delta > Behavior.grounded.footTolerance then math.min(delta, Behavior.MaxDriftStuds) else 0
+end
+
+local function tierColor(tier: string): Color3
+	local row = Tiers.Tiers[tier]
+	return Props.Colour(if row then row.color else "FFFFFF")
+end
+
+-- A vertical light shaft over an Epic or rarer alien's spot: a slow glow column seen from far, with a few sparkles rising in it.
+local function makeShaft(entry: Entry, position: Vector3, groundY: number)
+	local cfg = Behavior.rarity.Epic
+	local shaft = Instance.new("Part")
+	shaft.Name = "RarityShaft"
+	shaft.Shape = Enum.PartType.Cylinder
+	shaft.Anchored = true
+	shaft.CanCollide = false
+	shaft.CanQuery = false
+	shaft.CanTouch = false
+	shaft.CastShadow = false
+	shaft.Material = Enum.Material.Neon
+	shaft.Color = tierColor(entry.tier)
+	shaft.Transparency = cfg.transparency
+	shaft.Size = Vector3.new(cfg.heightStuds, cfg.radiusStuds * 2, cfg.radiusStuds * 2)
+	shaft.CFrame = CFrame.new(position.X, groundY + cfg.heightStuds / 2, position.Z) * CFrame.Angles(0, 0, math.pi / 2)
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Name = "Sparkle"
+	sparkle.Color = ColorSequence.new(tierColor(entry.tier))
+	sparkle.LightEmission = 1
+	sparkle.Rate = cfg.sparkleRate
+	sparkle.Lifetime = NumberRange.new(2.5, 3.5)
+	sparkle.Speed = NumberRange.new(3, 5)
+	sparkle.Size = NumberSequence.new(0.5)
+	sparkle.EmissionDirection = Enum.NormalId.Right -- the cylinder's axis is its X: up once stood on its end
+	sparkle.Enabled = not reduced()
+	sparkle.Parent = shaft
+	shaft.Parent = Workspace:FindFirstChild("ClientWild")
+	entry.shaft = shaft
+end
+
+-- A short trail of glowing prints from the camp side toward a Rare's spot, lying on the ground.
+local function makeTrail(entry: Entry, position: Vector3, params: RaycastParams)
+	local cfg = Behavior.rarity.Rare
+	local toCamp = Vector3.new(-position.X, 0, -position.Z)
+	if toCamp.Magnitude < 1 then
+		toCamp = Vector3.new(0, 0, 1)
+	end
+	local dir = toCamp.Unit
+	local side = Vector3.new(-dir.Z, 0, dir.X)
+	local parts: { Part } = {}
+	for i = 1, cfg.trailCount do
+		local along = cfg.trailStartStuds + (i - 1) * cfg.trailSpacing
+		local lateral = (if i % 2 == 0 then 1 else -1) * cfg.trailSide
+		local at = position + dir * along + side * lateral
+		local hit = Workspace:Raycast(Vector3.new(at.X, entry.fallbackY + Behavior.GroundTrustStuds + 6, at.Z), Vector3.new(0, -(Behavior.GroundTrustStuds * 2 + 12), 0), params)
+		local y = if hit and math.abs(hit.Position.Y - entry.fallbackY) <= Behavior.GroundTrustStuds then hit.Position.Y else entry.groundY or entry.fallbackY
+		local print_ = Instance.new("Part")
+		print_.Name = "RareClue"
+		print_.Anchored = true
+		print_.CanCollide = false
+		print_.CanQuery = false
+		print_.CanTouch = false
+		print_.CastShadow = false
+		print_.Material = Enum.Material.Neon
+		print_.Color = tierColor(entry.tier)
+		print_.Transparency = cfg.trailTransparency + 0.4 * (i - 1) / cfg.trailCount -- fainter the farther from the alien
+		print_.Size = Vector3.new(cfg.trailSizeStuds, 0.06, cfg.trailSizeStuds * 1.4)
+		print_.CFrame = CFrame.lookAt(Vector3.new(at.X, y + 0.05, at.Z), Vector3.new(at.X, y + 0.05, at.Z) - dir)
+		print_.Parent = Workspace:FindFirstChild("ClientWild")
+		table.insert(parts, print_)
+	end
+	entry.trail = parts
+end
+
+-- Round 19A set-up of one entry: its style, its seed from the SpawnId, the model's visible foot and footprint, and the rarity cues.
+local function setupGrounded(entry: Entry, part: Instance, model: Model?, modelBase: CFrame)
+	entry.r19 = true
+	entry.seed = GroundMath.SeedOf(tostring(part:GetAttribute("SpawnId") or part.Name))
+	local tier = part:GetAttribute("Tier")
+	entry.tier = if type(tier) == "string" then tier else "Common"
+	if entry.kind == "hover" then
+		local row: Behavior.HoverRow = GroundMath.HoverOf(entry.species) or {
+			rest = Behavior.styles.hover.rest,
+			amp = Behavior.styles.hover.amp,
+			period = Behavior.styles.hover.period,
+			flutter = 1,
+			flutterHz = 4,
+			shadow = Behavior.hoverShadow.studs,
+			why = "unreviewed",
+		}
+		entry.hover = row
+		entry.rest = row.rest
+	else
+		local style = GroundMath.StyleOf(entry.species, entry.kind) or Behavior.grounded.styles.walk
+		entry.style = style
+		entry.cursor = GroundMath.NewCursor(style, entry.seed, entry.lastAt)
+	end
+	if model then
+		entry.footDelta = footDeltaOf(model, modelBase.Position.Y)
+		local size = model:GetExtentsSize()
+		entry.width = math.max(size.X, size.Z)
+	end
+	entry.cues = part:GetAttribute("ReservedFor") == nil
+	entry.revealed = not (entry.cues and entry.tier == "Uncommon")
+	if entry.cues and Behavior.rarity.Epic.tiers[entry.tier] then
+		makeShaft(entry, modelBase.Position, entry.fallbackY)
+	end
+end
+
 -- Called when a wild alien is tracked: `modelBase` is the clone's pivot as WildRenderer placed it (server floor plus the old bob's
 -- mean), `part` the server part. Does nothing with the flag off.
-function WildBehavior.Register(part: Instance, speciesId: string, modelBase: CFrame?)
+function WildBehavior.Register(part: Instance, speciesId: string, modelBase: CFrame?, model: Model?)
 	if not Flags.Round18 or not modelBase or entries[part] then
 		return
 	end
@@ -185,8 +346,30 @@ function WildBehavior.Register(part: Instance, speciesId: string, modelBase: CFr
 		shadow = nil,
 		chaseAt = -math.huge,
 		tilt = 0,
+		r19 = false,
+		seed = 0,
+		style = nil,
+		hover = nil,
+		cursor = { index = 0, start = math.huge, lastEnd = 0 },
+		gpose = GroundMath.NewPose(),
+		footDelta = 0,
+		width = 2,
+		tier = "Common",
+		cues = false,
+		revealed = true,
+		popAt = -math.huge,
+		back = 0,
+		backX = 0,
+		backZ = 0,
+		trail = nil,
+		shaft = nil,
+		cueOff = false,
+		shown = true,
 	}
 	entries[part] = entry
+	if Flags.Round19A then
+		setupGrounded(entry, part, model, modelBase)
+	end
 end
 
 function WildBehavior.Unregister(part: Instance)
@@ -197,7 +380,27 @@ function WildBehavior.Unregister(part: Instance)
 	if entry.shadow then
 		entry.shadow:Destroy()
 	end
+	if entry.shaft then
+		entry.shaft:Destroy()
+	end
+	if entry.trail then
+		for _, clue in ipairs(entry.trail) do
+			clue:Destroy()
+		end
+	end
 	entries[part] = nil
+end
+
+-- The renderer hides or shows an alien (blizzard, arrival veil): its contact shadow follows.
+function WildBehavior.SetShown(part: Instance, shown: boolean)
+	local entry = entries[part]
+	if not entry or entry.shown == shown then
+		return
+	end
+	entry.shown = shown
+	if entry.shadow then
+		entry.shadow.Parent = if shown then Workspace:FindFirstChild("ClientWild") else nil
+	end
 end
 
 -- An encounter has started on `part` (or ended, nil): the whole layer eases off at once for that alien and holds off.
@@ -219,6 +422,113 @@ local function trackPlayer(now: number, at: Vector3?)
 	lastRootAt = now
 end
 
+-- Round 19A: the grounded pose of one alien this frame (see data/Behavior grounded and rarity). The ground correction is full weight
+-- always; the action, the shimmer and every rarity offset fade with the layer's weight, so a catch target is steady and on the ground.
+local function poseGrounded(entry: Entry, part: Instance, modelBase: CFrame, now: number, at: Vector3?, topStuds: number, distance: number, dt: number, groundY: number): (Vector3?, CFrame?)
+	local g = Behavior.grounded
+	local drift = Behavior.MaxDriftStuds
+	local position = modelBase.Position
+	local isEncounter = encounter == part
+	local frozen = BehaviorMath.Frozen(distance, isEncounter)
+	entry.weight = BehaviorMath.Weight(entry.weight, frozen, dt, isEncounter)
+	local w = entry.weight
+	local rm = reduced()
+
+	local gp = entry.gpose
+	local standing = 0
+	if entry.hover then
+		GroundMath.Hover(gp, entry.hover, entry.seed, now)
+		standing = entry.hover.rest
+		gp.dy -= standing
+	elseif entry.style then
+		GroundMath.Advance(entry.cursor, entry.style, entry.seed, now)
+		GroundMath.Pose(gp, entry.style, entry.cursor, entry.seed, now)
+	end
+	local dy, side, fwd, pitch, roll, yaw = gp.dy, gp.side, gp.fwd, gp.pitch, gp.roll, gp.yaw
+	if rm then
+		dy, side, fwd, roll, yaw = 0, 0, 0, 0, 0
+		pitch = 0
+	end
+	-- an Uncommon ducks until the player is close, then pops up
+	local hideDy, hidePitch, popLift = 0, 0, 0
+	if entry.cues and entry.tier == "Uncommon" then
+		local cfg = Behavior.rarity.Uncommon
+		if not entry.revealed and (isEncounter or distance <= cfg.popStuds) then
+			entry.revealed = true
+			entry.popAt = now
+		end
+		local hf = 1
+		if entry.revealed then
+			local e = (now - entry.popAt) / cfg.popSeconds
+			hf = if rm then 0 else 1 - math.min(1, math.max(0, e))
+			if not rm and e >= 0 and e < 1 then
+				popLift = cfg.popHop * math.sin(e * math.pi)
+			end
+		end
+		hideDy = -math.min(cfg.sinkStuds, drift, topStuds * cfg.sinkShare) * hf
+		hidePitch = -math.rad(cfg.duckPitch) * hf
+	end
+	-- a Rare is skittish: it backs off a few studs from a player who comes near, within the drift limit, and settles afterwards
+	if entry.cues and entry.tier == "Rare" and at then
+		local cfg = Behavior.rarity.Rare
+		local near = distance <= cfg.skittishStuds and distance > Behavior.FreezeStuds and not rm
+		if near then
+			local dx, dz = position.X - at.X, position.Z - at.Z
+			local len = math.max(1e-3, math.sqrt(dx * dx + dz * dz))
+			entry.backX, entry.backZ = dx / len, dz / len
+			entry.back = math.min(1, entry.back + dt / cfg.backSeconds)
+		else
+			entry.back = math.max(0, entry.back - dt / cfg.settleSeconds)
+		end
+	end
+	-- the trail of clues, once the player is within the clue range; gone for the encounter
+	if entry.cues and entry.tier == "Rare" and not entry.trail and not isEncounter and not entry.cueOff and distance <= Behavior.rarity.Rare.clueStuds then
+		makeTrail(entry, position, rayParams())
+	end
+	if isEncounter and not entry.cueOff then
+		entry.cueOff = true
+		if entry.trail then
+			for _, clue in ipairs(entry.trail) do
+				clue:Destroy()
+			end
+			entry.trail = nil
+		end
+	end
+
+	-- horizontal offset: along the body (fwd, side) and the skittish back-off, held within the drift limit
+	local forward = Vector3.new(modelBase.LookVector.X, 0, modelBase.LookVector.Z)
+	forward = if forward.Magnitude > 1e-3 then forward.Unit else Vector3.new(0, 0, 1)
+	local right = Vector3.new(modelBase.RightVector.X, 0, modelBase.RightVector.Z)
+	local ox = (forward.X * fwd + right.X * side) * w + entry.backX * entry.back * Behavior.rarity.Rare.backStuds * w
+	local oz = (forward.Z * fwd + right.Z * side) * w + entry.backZ * entry.back * Behavior.rarity.Rare.backStuds * w
+	local flat = math.sqrt(ox * ox + oz * oz)
+	if flat > drift then
+		ox, oz = ox / flat * drift, oz / flat * drift
+	end
+	local lift = groundY - modelBase.Position.Y - entry.footDelta + standing + dy * w + hideDy + popLift * w
+	local rot = CFrame.Angles(pitch * w + hidePitch, yaw * w, roll * w)
+	local offset = Vector3.new(ox, lift, oz)
+	entry.offset, entry.rot = offset, rot
+
+	-- the contact shadow: a soft disc on the ground under every creature, sized to its body
+	if entry.groundY ~= nil then
+		local disc: Part = entry.shadow or makeShadow("ContactShadow")
+		if not entry.shadow then
+			entry.shadow = disc
+			disc.Parent = if entry.shown then Workspace:FindFirstChild("ClientWild") else nil
+			local fade = g.contact.biomeFade[tostring(part:GetAttribute("Biome"))] or 1
+			disc.Transparency = 1 - (1 - (if entry.hover then Behavior.hoverShadow.transparency else g.contact.transparency)) * fade
+		end
+		local studs = if entry.hover then math.max(entry.hover.shadow, entry.width) else math.clamp(entry.width * g.contact.bodyShare, g.contact.minStuds, g.contact.maxStuds)
+		if not entry.hover and entry.style and entry.style.amp > 0 then
+			studs *= 1 - g.contact.liftShrink * math.min(1, math.max(0, dy * w) / entry.style.amp)
+		end
+		disc.Size = Vector3.new(g.contact.thicknessStuds, studs, studs)
+		disc.CFrame = CFrame.new(position.X + ox, groundY + g.contact.groundLiftStuds, position.Z + oz) * CFrame.Angles(0, 0, math.pi / 2)
+	end
+	return offset, rot
+end
+
 -- The behaviour pose for one wild alien this frame: a world offset to add to the pivot the renderer would have used (replacing its
 -- old sine bob) and a rotation to compose after its own. nil = flag off or not registered: the caller keeps today's bob.
 -- `modelBase` is the clone's rest pivot, `at` the local player's root (nil: no character), `topStuds` the alien's height.
@@ -229,6 +539,14 @@ function WildBehavior.Pose(part: Instance, modelBase: CFrame, now: number, at: V
 	end
 	local position = modelBase.Position
 	local distance = if at then math.sqrt((position.X - at.X) ^ 2 + (position.Z - at.Z) ^ 2) else math.huge
+	if entry.shaft then
+		local cfg = Behavior.rarity.Epic
+		entry.shaft.Transparency = if encounter == part then 1 else cfg.transparency + (if reduced() then 0 else cfg.pulseSwing * math.sin(now / cfg.pulseSeconds * math.pi * 2))
+		local sparkle = entry.shaft:FindFirstChild("Sparkle")
+		if sparkle and sparkle:IsA("ParticleEmitter") then
+			sparkle.Enabled = encounter ~= part and not reduced()
+		end
+	end
 	-- Far records answer from their cached pose at a low rate.
 	if distance > Behavior.FarStuds and now < entry.nextAt then
 		return entry.offset, entry.rot
@@ -238,11 +556,17 @@ function WildBehavior.Pose(part: Instance, modelBase: CFrame, now: number, at: V
 	entry.lastAt = now
 	trackPlayer(now, at)
 
-	if entry.groundY == nil and now >= entry.nextGround and distance <= Behavior.FarStuds + 20 then
+	if not entry.r19 and entry.groundY == nil and now >= entry.nextGround and distance <= Behavior.FarStuds + 20 then
 		entry.groundY = findGround(entry, position)
 		entry.nextGround = now + 2
 	end
+	if entry.r19 and entry.groundY == nil and now >= entry.nextGround and distance <= Behavior.FarStuds + 20 then
+		entry.groundY = findGround19(entry, position)
+	end
 	local groundY = entry.groundY or entry.fallbackY
+	if entry.r19 then
+		return poseGrounded(entry, part, modelBase, now, at, topStuds, distance, dt, groundY)
+	end
 	-- Standing: the pivot sits at the ground; the old placement already held it at fallbackY + the bob mean, so the correction is this.
 	local base = groundY - position.Y
 

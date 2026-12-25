@@ -471,5 +471,88 @@ class NeonNexusPilot(unittest.TestCase):
                 self.assertNotIn("WorldGen3", path.read_text(encoding="utf-8"), f"{path.relative_to(ROOT)} requires the unbuilt World 3 pilot")
 
 
+class VerdantR19(unittest.TestCase):
+    """Round 19A: the larger Verdant ground (tools/blocky/worlds/world1_r19.json -> data/WorldGen1R19 and WorldGen1R19Rows). The production
+    World 1 stays byte-identical; the variant grows outward, has the habitats the spawner reads, and no empty expanse."""
+
+    KEY = "1R19"
+
+    def setUp(self):
+        self.base = gen(1)[0]
+        self.world, self.caps, self.bodies, self.waters, self.stats = gen(self.KEY)
+
+    def test_deterministic_and_committed(self):
+        out = G.emit_world(self.world, self.caps, self.bodies, self.waters, self.stats, self.KEY)
+        again = gen(self.KEY)
+        self.assertEqual(out, G.emit_world(again[0], again[1], again[2], again[3], again[4], self.KEY))
+        self.assertEqual((ROOT / "src/shared/data/WorldGen1R19.luau").read_text(), out)
+        rows = G.emit_rows(self.world, self.caps, self.bodies, self.waters, self.KEY)
+        self.assertEqual((ROOT / "src/shared/data/WorldGen1R19Rows.luau").read_text(), rows)
+        for text in (out, rows):
+            self.assertLess(len(text), 180_000)
+
+    def test_the_production_ground_is_untouched(self):
+        main = gen(1)
+        self.assertEqual((ROOT / "src/shared/data/WorldGen1.luau").read_text(), G.emit_world(*main))
+
+    def test_checks_pass(self):
+        self.assertEqual(G.check_world(self.world, self.stats), [])
+        self.assertEqual(G.variant_problems(self.world, G.reach_area(self.base)), [])
+
+    def test_area_is_130_to_140_percent_of_world_1(self):
+        ratio = G.reach_area(self.world) / G.reach_area(self.base)
+        self.assertGreaterEqual(ratio, 1.30)
+        self.assertLessEqual(ratio, 1.40)
+
+    def test_no_empty_expanse(self):
+        self.assertEqual(G.empty_expanses(self.world), [])
+
+    def test_camp_spawn_crash_site_and_shrine_ground_is_unchanged(self):
+        a, b = self.base, self.world
+        spots = [(x, z) for x in range(-72, 60, 2) for z in range(-56, 78, 2)
+                 if ((x + 12) ** 2 + (z - 16) ** 2 <= 60 ** 2) or (-52 <= x <= 58 and -55 <= z <= 26)]
+        spots += [(0, 155), (0, 0)]
+        for x, z in spots:
+            self.assertEqual(a.h[a.index_at(x, z)], b.h[b.index_at(x, z)], f"height differs at {x}, {z}")
+
+    def test_habitats_are_whole(self):
+        rows = G.habitats(self.world)
+        kinds = {}
+        for h in rows:
+            self.assertIn(h["kind"], G.HABITAT_KINDS)
+            self.assertIn(h["ring"], (1, 2, 3, 4))
+            self.assertTrue(6 <= len(h["points"]) <= 12, h["id"])
+            kinds[h["kind"]] = kinds.get(h["kind"], 0) + 1
+            for k, (x, z) in enumerate(h["points"]):
+                self.assertTrue(G.point_ok(self.world, G.reach(self.world, (0.0, 0.0), G.WALK), x, z), f"{h['id']} point {k}")
+                for u, v in h["points"][k + 1:]:
+                    self.assertGreaterEqual(((x - u) ** 2 + (z - v) ** 2) ** 0.5, G.POINT_SEPARATION - 1e-6)
+        for kind, want in G.HABITAT_MIN.items():
+            self.assertGreaterEqual(kinds.get(kind, 0), want, kind)
+
+    def test_outer_loop_and_spokes(self):
+        self.assertEqual(G.loop_problems(self.world), [])
+        self.assertGreaterEqual(sum(1 for k in self.world.path_sets if k.startswith("spoke")), 4)
+
+    def test_budget_is_within_40_percent_of_world_1(self):
+        base = gen(1)[4]
+        for key in ("groundParts", "textures", "scatter", "placeholderParts", "lights"):
+            self.assertLessEqual(self.stats[key], base[key] * 1.4 + 1, key)
+
+    def test_flag_selects_the_variant_only(self):
+        grid = (ROOT / "src/shared/WorldGrid.luau").read_text()
+        self.assertIn("WorldGen1R19", grid)
+        self.assertIn("Flags.Round19A", grid)
+        meadow = (ROOT / "src/server/Services/Meadow.luau").read_text()
+        self.assertIn("if Flags.Round19A and Layout.FloorSizeR19 ~= nil then Layout.FloorSizeR19 else Layout.FloorSize", meadow)
+        code = "\n".join(line.split("--")[0] for line in meadow.splitlines())
+        self.assertNotRegex(code, r"Layout\.FloorSize\s*[/,)]")
+        self.assertIn(f"FloorSizeR19 = {self.world.n * 2}", (ROOT / "src/shared/data/Meadow.luau").read_text())
+        # nothing else requires the variant's ground directly
+        for path in (ROOT / "src").rglob("*.luau"):
+            if path.name not in ("WorldGen1R19.luau", "WorldGen1R19Rows.luau", "WorldGrid.luau"):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"require\([^)]*WorldGen1R19", f"{path.name} requires the variant directly")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -19,7 +19,10 @@
 --       The Scrap token at HUD size: gold face, orange rim, plum hex bolt hole, two notch marks, a lighter top highlight. `sizeScale` is
 --       its height as a share of the parent's height (it keeps a square). Reuse it in shops and prices.
 --   ConsoleKit.text(props) -> TextLabel   (plum Fredoka label, no outline; `px` fixes the size, otherwise it scales to its box)
---   ConsoleKit.sproutIcon(parent) -> Frame  (the Verdant tile icon: a soil mound and two leaves)
+--   ConsoleKit.sproutIcon(parent) -> Frame  (the Verdant tile icon: a soil mound and two leaves; the illustrated "Verdant" picture
+--       under Flags.Round19A, drawn by UI/Art)
+-- Under Flags.Round19A the scrap token, the Menu glyph and the sprout are illustrated pictures (UI/Art, UI/art/*.luau) and the
+-- panels, pills and keycaps gain UIGradient shading from data/ConsoleHud Shade. Signatures are unchanged.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,11 +31,42 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local Data = require(Shared:WaitForChild("data"):WaitForChild("ConsoleHud"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Builder = require(script.Parent.Builder)
+local Art = require(script.Parent.Art)
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags")) :: { [string]: any }
 local TweenService = game:GetService("TweenService")
 
 local C = Theme.Console
 
 local ConsoleKit = {}
+
+-- Round 19A: native finish for faces and strips. The frame turns white so a UIGradient's own colours show (a gradient multiplies the
+-- background colour). `top`, `mid`, `bottom` are colours made with Color3:Lerp from Theme.Console.
+local function polished(): boolean
+	return Flags.Round19A == true
+end
+
+local function shadeFace(frame: Frame, top: Color3, mid: Color3, bottom: Color3)
+	frame.BackgroundColor3 = Theme.Colors.White
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90
+	gradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, top),
+		ColorSequenceKeypoint.new(Data.Shade.Mid, mid),
+		ColorSequenceKeypoint.new(1, bottom),
+	})
+	gradient.Parent = frame
+end
+
+-- A highlight strip that fades out at both ends instead of ending square.
+local function softenStrip(strip: Frame)
+	local gradient = Instance.new("UIGradient")
+	gradient.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, Data.Shade.SheenEnds),
+		NumberSequenceKeypoint.new(0.5, 0.15),
+		NumberSequenceKeypoint.new(1, Data.Shade.SheenEnds),
+	})
+	gradient.Parent = strip
+end
 
 export type PillState = "normal" | "disabled" | "selected"
 export type Pill = {
@@ -131,9 +165,13 @@ function ConsoleKit.panel(props: {
 		aspect = props.aspect,
 		zIndex = z,
 	})
-	child(holder, { name = "Lip", color = C.CreamShade, corner = data.Corner, stroke = data.Stroke, strokeColor = C.Plum, zIndex = z })
+	local lip = child(holder, { name = "Lip", color = C.CreamShade, corner = data.Corner, stroke = data.Stroke, strokeColor = C.Plum, zIndex = z })
 	local face = child(holder, { name = "Face", size = UDim2.fromScale(1, 1 - data.LipShare), color = C.Cream, corner = data.Corner, zIndex = z + 1 })
-	child(face, {
+	if polished() then
+		shadeFace(face, C.Cream:Lerp(C.CreamLight, Data.Shade.PanelTop), C.Cream, C.Cream:Lerp(C.CreamShade, Data.Shade.PanelBottom))
+		shadeFace(lip, C.CreamShade, C.CreamShade, C.CreamShade:Lerp(C.Plum, Data.Shade.LipBottom))
+	end
+	local bevel = child(face, {
 		name = "Bevel",
 		position = UDim2.fromScale(data.BevelInset, 0.05),
 		size = UDim2.fromScale(1 - 2 * data.BevelInset, data.BevelShare),
@@ -141,6 +179,9 @@ function ConsoleKit.panel(props: {
 		corner = Theme.Corner.Pill,
 		zIndex = z + 2,
 	})
+	if polished() then
+		softenStrip(bevel)
+	end
 	if props.lamps then
 		for index, x in ipairs({ 0.03, 0.065 }) do
 			local lamp = child(holder, {
@@ -176,6 +217,9 @@ function ConsoleKit.keycap(parent: Instance, glyph: string, heightScale: number,
 		zIndex = z,
 	})
 	child(cap, { name = "Lip", position = UDim2.fromScale(0.1, 0.8), size = UDim2.fromScale(0.8, 0.12), color = C.CreamShade, corner = Theme.Corner.Pill, zIndex = z + 1 })
+	if polished() then
+		shadeFace(cap, C.Cream:Lerp(C.CreamLight, Data.Shade.KeycapTop), C.Cream, C.Cream:Lerp(C.CreamShade, Data.Shade.KeycapBottom))
+	end
 	ConsoleKit.text({
 		parent = cap,
 		name = "Glyph",
@@ -190,6 +234,21 @@ function ConsoleKit.keycap(parent: Instance, glyph: string, heightScale: number,
 end
 
 local function menuGlyph(parent: Instance, zIndex: number): Frame
+	if Art.Has("Menu") then
+		-- Round 19A: the illustrated three-bar picture, a square centred on the face's middle line, left edge from data.
+		local art = Data.Art
+		local holder = Builder.frame({
+			parent = parent,
+			name = "MenuGlyph",
+			position = UDim2.fromScale(art.MenuLeft, art.MenuCentreY),
+			size = UDim2.fromScale(art.MenuShare, art.MenuShare),
+			anchor = Vector2.new(0, 0.5),
+			aspect = 1,
+			zIndex = zIndex,
+		})
+		Art.label(holder, "Menu", UDim2.fromScale(1, 1)).ZIndex = zIndex
+		return holder
+	end
 	local holder = Builder.frame({
 		parent = parent,
 		name = "MenuGlyph",
@@ -232,7 +291,7 @@ local function buildPill(props: PillProps, primary: boolean): Pill
 	local restSize = UDim2.fromScale(1, 1 - data.LipShare)
 	local pressedSize = UDim2.fromScale(1, 1 - data.PressedLipShare)
 	local face = child(root, { name = "Face", size = restSize, color = faceColor, corner = Theme.Corner.Pill, stroke = 2, strokeColor = C.Plum, zIndex = z + 1 })
-	child(face, {
+	local sheen = child(face, {
 		name = "Highlight",
 		position = UDim2.fromScale(0.12, 0.08),
 		size = UDim2.fromScale(0.76, 0.16),
@@ -240,6 +299,13 @@ local function buildPill(props: PillProps, primary: boolean): Pill
 		corner = Theme.Corner.Pill,
 		zIndex = z + 2,
 	})
+	if polished() then
+		local shade = Data.Shade
+		local top = if primary then C.MintLight else C.CreamLight
+		shadeFace(face, faceColor:Lerp(top, shade.PillTop), faceColor, faceColor:Lerp(lipColor, shade.PillBottom))
+		shadeFace(lip, lipColor, lipColor, lipColor:Lerp(C.Plum, shade.LipBottom))
+		softenStrip(sheen)
+	end
 	local label = ConsoleKit.text({
 		parent = face,
 		name = "Label",
@@ -396,6 +462,22 @@ end
 function ConsoleKit.scrapToken(parent: Instance, sizeScale: number, position: UDim2?, anchor: Vector2?, zIndex: number?): Frame
 	local data = Data.Token
 	local z = zIndex or 5
+	if Art.Has("Scrap") then
+		-- Round 19A: the illustrated gold hex-nut coin in a square holder; the label is a little larger than the holder because the
+		-- picture keeps its own margin, and stays centred on it.
+		local holder = Builder.frame({
+			parent = parent,
+			name = "ScrapToken",
+			position = position or UDim2.fromScale(0.08, 0.5),
+			size = UDim2.fromScale(sizeScale, sizeScale),
+			anchor = anchor or Vector2.new(0, 0.5),
+			aspect = 1,
+			zIndex = z,
+		})
+		local grow = Data.Art.TokenGrow
+		Art.label(holder, "Scrap", UDim2.fromScale(grow, grow), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5)).ZIndex = z + 1
+		return holder
+	end
 	local token = Builder.frame({
 		parent = parent,
 		name = "ScrapToken",
@@ -463,6 +545,12 @@ end
 -- The Verdant tile icon: a brown soil mound and two green leaves, drawn from frames. The leaves take the standard rarity green.
 function ConsoleKit.sproutIcon(parent: Instance): Frame
 	local holder = Builder.frame({ parent = parent, name = "Sprout", size = UDim2.fromScale(1, 1), zIndex = 4 })
+	if Art.Has("Verdant") then
+		-- Round 19A: the illustrated sprout in its soil mound, inset evenly on every side.
+		local inset = Data.Art.SproutPad
+		Art.label(holder, "Verdant", UDim2.fromScale(1 - 2 * inset, 1 - 2 * inset), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5)).ZIndex = 5
+		return holder
+	end
 	local soil = Builder.darker(C.StampShade) -- a brown from the console palette
 	local leaf = Theme.Rarity.Uncommon
 	child(holder, { name = "Soil", position = UDim2.fromScale(0.5, 0.86), size = UDim2.fromScale(0.8, 0.24), anchor = Vector2.new(0.5, 0.5), color = soil, corner = Theme.Corner.Pill, stroke = 2, strokeColor = C.Plum, zIndex = 5 })

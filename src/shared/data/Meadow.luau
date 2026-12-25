@@ -45,6 +45,7 @@ return {
 	},
 	Seed = 20261004, -- deterministic scatter so every server builds the same meadow
 	FloorSize = 400,
+	FloorSizeR19 = 464, -- Round 19A (Flags.Round19A): the larger Verdant ground, 232 columns of 2 studs (data/WorldGen1R19; a spec checks they agree). The camp, Regions and Landmarks do not move.
 	FloorThickness = 1,
 	FloorColor = "6FBF4A",
 	CampPadRadius = 12,

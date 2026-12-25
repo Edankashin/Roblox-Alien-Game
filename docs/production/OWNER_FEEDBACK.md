@@ -40,7 +40,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 | Session | Date | Build | Configuration | Notes |
 |---|---|---|---|---|
-| S2 (ready) | 2026-12-25 | `build/owner_r18_default.rbxl` | World 1, fresh in-memory save, no passes; FieldHud, EconTrial, StudioNoPasses, Round18 on | The Round 18 first-play pass, waiting for the owner |
+| S2 | 2026-12-25 | `build/owner_r18_default.rbxl` | World 1, fresh in-memory save, no passes; FieldHud, EconTrial, StudioNoPasses, Round18 on | The Round 18 first-play pass. Played by the owner 2026-12-25; eight criticisms filed from the Round 19A directive (OF-GAME-004, OF-UI-006, OF-VIS-003, OF-WORLD-006 to 008, OF-ALIEN-002, OF-SND-003) |
 | S1 | 2026-12-24 | `build/owner_default.rbxl` (commit `51156a5f` plus `dev.ships.project.json`) | World 1, fresh in-memory save, no passes; FieldHud, EconTrial (Life Pod 10,000, Crew Combo 30 s), StudioNoPasses on; articulated models ("art"); ShipArt off | Prepared and verified; awaiting the owner's first feedback |
 
 ## Summary
@@ -69,6 +69,14 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 | OF-SND-002 | O20: Possible rain travels sideways too fast and only appears on surfaces | Sound and animation | P2 | TRIAGED |
 | OF-PROG-001 | O21: Storm Shard unclear | Progression | P2 | FIXED, NOT VERIFIED |
 | OF-PROG-002 | O22: Weak early motivation | Progression | P1 | IN PROGRESS |
+| OF-GAME-004 | Overall purpose of the game still unclear to a new player | Gameplay | P1 | NEW |
+| OF-UI-006 | Objective icon looks extremely basic and is incorrectly positioned | UI and controls | P1 | NEW |
+| OF-VIS-003 | UI lacks professional artwork | Visual design | P1 | NEW |
+| OF-WORLD-006 | Map feels too small | World design | P1 | NEW |
+| OF-WORLD-007 | Outer map excessively open | World design | P1 | NEW |
+| OF-WORLD-008 | Environment lacks meaningful exploration | World design | P1 | NEW |
+| OF-ALIEN-002 | Aliens appear randomly placed in fields | Alien designs | P1 | NEW |
+| OF-SND-003 | Ground-based creatures appear to float | Sound and animation | P1 | NEW |
 
 ## Bugs (`OF-BUG`)
 
@@ -133,6 +141,17 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
   - 2026-12-25 Round 18: status VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
+
+### OF-VIS-003: UI lacks professional artwork
+- Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
+- Status: NEW
+- Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
+- Where: World 1 (Verdant), first play
+- Owner said: "The UI lacks professional artwork."
+- Reading: Console kit pieces and icons are built from rectangles and strokes. The owner also wrote: "Do not imitate professionally illustrated graphics using crude arrangements of rectangular UI elements." Follows OF-VIS-001.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## UI and controls (`OF-UI`)
 
@@ -211,6 +230,17 @@ filed here the same turn, under one of the ten categories below, and keeps its I
   - 2026-12-25 filed from the Round 18 package
   - 2026-12-25 Round 18: status FIXED, NOT VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
+### OF-UI-006: Objective icon looks extremely basic and is incorrectly positioned
+- Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
+- Status: NEW
+- Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
+- Where: World 1 (Verdant), first play
+- Owner said: "The objective icon looks extremely basic and is incorrectly positioned."
+- Reading: The console objective plate's icon is assembled from UI frames and sits off its plate. Owner decision 8; the package supplies a transparent spaceship icon.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+
 ## Gameplay (`OF-GAME`)
 
 ### OF-GAME-001 (O02): No sense of location or purpose
@@ -257,6 +287,17 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
   - 2026-12-25 Round 18: status FIXED, NOT VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
+
+### OF-GAME-004: Overall purpose of the game still unclear to a new player
+- Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
+- Status: NEW
+- Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
+- Where: World 1 (Verdant), first play
+- Owner said: "I still do not understand the overall purpose of the game as a new player."
+- Reading: Round 18 gave a place and a first objective but never states the loop in words: aliens are crew, crew earn Scrap, Scrap repairs the ship, the ship leaves. Owner decision 7 asks the tutorial to say exactly that. Follows OF-GAME-001 and OF-PROG-002.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## Progression (`OF-PROG`)
 
@@ -306,6 +347,17 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
   - 2026-12-25 Round 18: status TRIAGED (report `docs/production/reviews/2026-12-25_round18_report.md`)
+
+### OF-ALIEN-002: Aliens appear randomly placed in fields
+- Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
+- Status: NEW
+- Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
+- Where: World 1 (Verdant), first play
+- Owner said: "Aliens appear randomly placed in fields."
+- Reading: Spawn points are scattered over open ground with no habitat tie. Owner decision 5: discovery should get more interesting with rarity. Follows OF-ALIEN-001, which Round 18 only triaged.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## World design (`OF-WORLD`)
 
@@ -384,6 +436,39 @@ filed here the same turn, under one of the ten categories below, and keeps its I
   - 2026-12-25 filed from the Round 18 package
   - 2026-12-25 Round 18: status FIXED, NOT VERIFIED (report `docs/production/reviews/2026-12-25_round18_report.md`)
 
+### OF-WORLD-006: Map feels too small
+- Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
+- Status: NEW
+- Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
+- Where: World 1 (Verdant), first play
+- Owner said: "The map feels too small."
+- Reading: Owner decision 2: expand the playable outer map by an experimental 30 to 40%, subject to measured traversal and performance.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+
+### OF-WORLD-007: Outer map excessively open
+- Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
+- Status: NEW
+- Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
+- Where: World 1 (Verdant), first play
+- Owner said: "The outer map is excessively open."
+- Reading: Owner decisions 3 and 4: replace empty exposed fields with habitats, terrain, routes, streams, forest paths, caves and viewpoints, keeping open movement lanes.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+
+### OF-WORLD-008: Environment lacks meaningful exploration
+- Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
+- Status: NEW
+- Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
+- Where: World 1 (Verdant), first play
+- Owner said: "The environment lacks meaningful exploration."
+- Reading: Nothing outside the camp rewards walking to it. Owner decisions 3 and 5.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+
 ## Sound and animation (`OF-SND`)
 
 ### OF-SND-001 (O16): Inappropriate floating
@@ -400,6 +485,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
   - 2026-12-25 Round 18: status IN PROGRESS (report `docs/production/reviews/2026-12-25_round18_report.md`)
+  - 2026-12-25 owner retest (S2): not accepted, "Ground-based creatures appear to float." Continued as OF-SND-003
 
 ### OF-SND-002 (O20): Possible rain travels sideways too fast and only appears on surfaces
 - Priority: P2 (coordinator's reading; the owner has not ranked it)
@@ -415,6 +501,17 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Implementation history:
   - 2026-12-25 filed from the Round 18 package
   - 2026-12-25 Round 18: status TRIAGED (report `docs/production/reviews/2026-12-25_round18_report.md`)
+
+### OF-SND-003: Ground-based creatures appear to float
+- Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
+- Status: NEW
+- Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
+- Where: World 1 (Verdant), first play
+- Owner said: "Ground-based creatures appear to float."
+- Reading: The Round 18 grounding (OF-SND-001) did not hold in the owner's play: only Moop was checked then. Owner decision 6: resolve for every applicable Verdant creature.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## New ideas (`OF-IDEA`)
 

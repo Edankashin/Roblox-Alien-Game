@@ -15,6 +15,14 @@ export type Style = {
 	slide: number, -- studs of sideways shuffle along the body (scuttle only)
 }
 
+export type GroundStyle = {
+	waitMin: number, waitMax: number, anticipate: number, hops: number, hopSeconds: number, landSeconds: number, amp: number, bow: number, landBow: number,
+	spring: number, axis: string, reach: number, turn: boolean, turnSeconds: number, moveSeconds: number, bob: number, sway: number, stepSeconds: number,
+	idleYaw: number, breathe: number,
+}
+
+export type HoverRow = { rest: number, amp: number, period: number, flutter: number, flutterHz: number, shadow: number, why: string }
+
 local data = {
 	MaxDriftStuds = 1.5, -- the farthest a visual offset may sit from the server position
 	FarStuds = 80, -- beyond this a record is refreshed at FarSeconds, from its cached pose
@@ -57,6 +65,93 @@ local data = {
 		Nebulyn = "hover", -- Murmur: nebula cloud
 	} :: { [string]: string },
 	hoverRest = { Spookum = 0.6 } :: { [string]: number }, -- a lower hover for species that only drift an inch off the ground
+
+	-- Round 19A (behind Flags.Round19A; owner: "Ground-based creatures appear to float"). Ground species are still most of the time and
+	-- act in short deliberate actions on a per-individual schedule (Shared/GroundMath); their rest lift is exactly 0. Hoverers keep
+	-- hovering on purpose, each with a height, a bob and a ground shadow of its own. Maths: Shared/GroundMath.
+	grounded = {
+		airborneThreshold = 0.08, -- studs of lift above which a ground creature counts as off the ground (the specs and tools/studio/ground_gap.luau)
+		maxAirborneShare = 0.2, -- no ground species spends more than this share of time off the ground
+		restTolerance = 0.08, -- the lowest visible point of a ground species at rest sits within this of the ground
+		-- Species whose style differs from their locomotion's own name below.
+		styleOf = {
+			Puffpuff = "bounce", -- Pip: a springy double bounce on its stem
+			Zapfinch = "hopSmall", -- the bird hops low
+			Snailbyte = "slide", -- Gus: a slow glide with no bob
+			Twiglet = "walk",
+		} :: { [string]: string },
+		-- One row per style. Hop styles use anticipate/hops/hopSeconds/landSeconds; move styles use axis/reach/turn/moveSeconds.
+		styles = {
+			hop = { waitMin = 3.6, waitMax = 8, anticipate = 0.22, hops = 1, hopSeconds = 0.42, landSeconds = 0.2, amp = 0.5, bow = 7, landBow = 6, spring = 0, axis = "none", reach = 0, turn = false, turnSeconds = 0, moveSeconds = 0, bob = 0, sway = 0, stepSeconds = 0.4, idleYaw = 9, breathe = 1.2 },
+			hopSmall = { waitMin = 2.8, waitMax = 6, anticipate = 0.15, hops = 1, hopSeconds = 0.3, landSeconds = 0.15, amp = 0.3, bow = 5, landBow = 4, spring = 0, axis = "none", reach = 0, turn = false, turnSeconds = 0, moveSeconds = 0, bob = 0, sway = 0, stepSeconds = 0.4, idleYaw = 14, breathe = 1.2 },
+			bounce = { waitMin = 4.2, waitMax = 9, anticipate = 0.25, hops = 2, hopSeconds = 0.34, landSeconds = 0.3, amp = 0.38, bow = 9, landBow = 7, spring = 6, axis = "none", reach = 0, turn = false, turnSeconds = 0, moveSeconds = 0, bob = 0, sway = 0, stepSeconds = 0.4, idleYaw = 6, breathe = 1.6 },
+			trot = { waitMin = 4, waitMax = 9, anticipate = 0, hops = 0, hopSeconds = 0, landSeconds = 0, amp = 0, bow = 0, landBow = 0, spring = 0, axis = "fwd", reach = 0.6, turn = true, turnSeconds = 0.5, moveSeconds = 1.3, bob = 0.05, sway = 2, stepSeconds = 0.3, idleYaw = 16, breathe = 1 },
+			scuttle = { waitMin = 2.5, waitMax = 6, anticipate = 0, hops = 0, hopSeconds = 0, landSeconds = 0, amp = 0, bow = 0, landBow = 0, spring = 0, axis = "side", reach = 0.7, turn = false, turnSeconds = 0, moveSeconds = 1.0, bob = 0.03, sway = 3, stepSeconds = 0.17, idleYaw = 5, breathe = 0.8 },
+			walk = { waitMin = 3, waitMax = 7, anticipate = 0, hops = 0, hopSeconds = 0, landSeconds = 0, amp = 0, bow = 0, landBow = 0, spring = 0, axis = "fwd", reach = 0.5, turn = true, turnSeconds = 0.6, moveSeconds = 1.8, bob = 0.04, sway = 4, stepSeconds = 0.6, idleYaw = 12, breathe = 1 },
+			slide = { waitMin = 4, waitMax = 9, anticipate = 0, hops = 0, hopSeconds = 0, landSeconds = 0, amp = 0, bow = 0, landBow = 0, spring = 0, axis = "fwd", reach = 0.45, turn = true, turnSeconds = 0.9, moveSeconds = 3.2, bob = 0, sway = 1, stepSeconds = 1, idleYaw = 6, breathe = 0.6 },
+		} :: { [string]: GroundStyle },
+		-- Intentional hoverers. rest: studs the body floats at; amp: the bob; period: seconds per bob; flutter: degrees of fast wing or glow
+		-- shimmer at flutterHz; shadow: studs across the ground disc (never smaller than the body); why: one line.
+		hover = {
+			Glimmo = { rest = 1.4, amp = 0.16, period = 3.2, flutter = 1.5, flutterHz = 5, shadow = 2.4, why = "a jelly firefly: a lazy glow drift at firefly height" },
+			Buzzlebee = { rest = 1.6, amp = 0.22, period = 1.7, flutter = 3, flutterHz = 11, shadow = 2.2, why = "a bee: a quick buzzing hover with a fast wing shimmer" },
+			Gloomoth = { rest = 1.3, amp = 0.2, period = 2.6, flutter = 4, flutterHz = 6, shadow = 2.6, why = "a moth: a soft fluttering hover with wide wings" },
+			Radish = { rest = 1.5, amp = 0.18, period = 4.2, flutter = 0, flutterHz = 1, shadow = 3, why = "a sun disk: a slow solemn float, the biggest shadow" },
+			Wisplet = { rest = 1.2, amp = 0.2, period = 2.8, flutter = 2, flutterHz = 4, shadow = 1.8, why = "a will-o'-the-wisp: a flame bobbing at lantern height" },
+			Spookum = { rest = 0.6, amp = 0.08, period = 3.6, flutter = 0, flutterHz = 1, shadow = 2.4, why = "a ghost: an inch-low drift just above the ground" },
+			Nebulyn = { rest = 1.6, amp = 0.2, period = 4, flutter = 1, flutterHz = 3, shadow = 3, why = "a nebula cloud: a high slow drift" },
+		} :: { [string]: HoverRow },
+		hoverRestMin = 0.5, -- every hoverer rests within this range, the shadow under it always present
+		hoverRestMax = 1.8,
+		-- The contact shadow under every creature (a soft disc, Transparency 1 is invisible), sized from the body and faded where the
+		-- surroundings are dark.
+		contact = {
+			transparency = 0.6,
+			bodyShare = 1.0, -- disc diameter as a share of the body's footprint
+			minStuds = 1.2,
+			maxStuds = 5,
+			liftShrink = 0.3, -- the disc shrinks by this share at the top of a hop
+			biomeFade = { Forest = 0.55, Cave = 0.7 } :: { [string]: number }, -- 1 minus the transparency's gap, so darker ground shows less
+			thicknessStuds = 0.05,
+			groundLiftStuds = 0.04,
+		},
+		footTolerance = 0.02, -- an invisible part lower than the lowest visible one is ignored when it differs by more than this
+		visibleBelow = 0.9, -- a part with Transparency under this counts as visible for the foot
+	},
+
+	-- Round 19A rarity cues (Flags.Round19A): the rarer the alien, the more interesting its discovery. Visual only, client side.
+	rarity = {
+		Uncommon = {
+			popStuds = 30, -- hidden until the player comes this close
+			sinkStuds = 1.1, -- ducked down by this much (never beyond the drift limit)
+			sinkShare = 0.6, -- and never more than this share of the body's height
+			duckPitch = 38, -- degrees of bow
+			popSeconds = 0.35,
+			popHop = 0.45,
+		},
+		Rare = {
+			clueStuds = 70, -- the trail exists once the player is within this
+			trailCount = 6,
+			trailSpacing = 2.1,
+			trailStartStuds = 2.6, -- the last print is this far from the alien
+			trailSide = 0.35,
+			trailSizeStuds = 0.55,
+			trailTransparency = 0.3,
+			skittishStuds = 24, -- the player this close (and outside the freeze radius) makes it back off
+			backStuds = 1.3, -- how far it backs off, always within MaxDriftStuds
+			backSeconds = 0.8,
+			settleSeconds = 4,
+		},
+		Epic = { -- Epic and above: a slow light shaft over the spot
+			heightStuds = 44,
+			radiusStuds = 0.7,
+			transparency = 0.78,
+			pulseSeconds = 5,
+			pulseSwing = 0.08,
+			sparkleRate = 5,
+			tiers = { Epic = true, Legendary = true, Cosmic = true, Secret = true } :: { [string]: boolean },
+		},
+	},
 
 	-- The Moop personality (peek, head tilt, joy hop). Species with a row here get it.
 	personality = {

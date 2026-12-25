@@ -39,6 +39,7 @@ return {
 	Landmarks = {},
 	Seed = 20261205, -- deterministic, so every server builds the same reef
 	FloorSize = 240, -- the pilot district's side (data/WorldGen5: 120 columns of 2 studs)
+	FloorSizeR19 = nil, -- only World 1 has a larger Round 19A ground
 	FloorThickness = 1,
 	FloorColor = "EBDDB0", -- the reef sand colour (data/WorldKit reefSand)
 	CampPadRadius = 12,

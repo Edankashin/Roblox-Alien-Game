@@ -826,3 +826,13 @@ A panel that opens over an open screen (the detail view over the Index or the ga
 - On touch the Menu pill stands mid right: the bottom right belongs to Roblox's jump button.
 - A full-screen card hides the objective plate and the notice strip while it is up.
 - Still on the old block kit: the capture bar, Leave button and every panel (Round 19).
+
+## Round 19A illustrated art (2026-12-25)
+
+The owner rejected pictures built from rectangular Frames ("The UI lacks professional artwork"). Nothing may be uploaded, so pictures are drawn at runtime from pixel data shipped in code.
+
+- Pipeline: `tools/art/draw_icons.py` renders the set with Pillow (4x supersampled, downsampled to 128 px) into `assets/art19a/<Key>.png`, then `python3 -I tools/art/png_to_luau.py <png> <Key>` packs a PNG into `src/client/UI/art/<Key>.luau` (palette of at most 255 RGBA colours, plus run-length string; about 7 to 18k characters). `Shared/ArtCodec` decodes it to RGBA bytes (pure, headless spec `tests/ArtCodec.spec.luau`); `UI/Art` writes it into one `EditableImage` per key (cached, shared by every label) and sets `ImageLabel.ImageContent = Content.fromObject(image)`. Everything is in pcall: when EditableImage is missing or the data is bad, `Art.Has(key)` is false and the caller keeps its old look. Gated by `Flags.Round19A`.
+- Keys: Ship, ShipBroken, Alien, Scrap, Crew, Repair, Launch, Verdant, Menu, Catch, ArrowNext.
+- Style: a soft top-left light, a gradient fill per part, a lighter bevel band top left and a darker one bottom right, one specular dab, a thin plum seam between parts, a thick plum outline round the silhouette (`Theme.Console.Plum`), rounded forms, palette of cream, plum, mint and gold plus each subject's own colour, transparent background, 128 x 128, subject about 84% of the frame, readable at 24 px. Never rectangles standing in for art.
+- Adding a picture: add an `icon_<name>` function and a row in `ICONS` in `draw_icons.py` (or drop any RGBA PNG, such as one the owner supplies, in `assets/art19a/`), look at it at 128, 48 and 24 px on cream and dark grounds (`--sheet` writes the contact sheet), pack it with `png_to_luau.py`, add the key to the list in `UI/Art.luau`'s header, and place it with `Art.label(parent, key, size, position, anchor)`. Size the holder by Scale and centre the label; the subject already carries an 8% margin, so even padding means the holder's edge, not the label's, sits at the pad.
+- Native finish for panels and pills: `UIGradient` on a white-backed face (a gradient multiplies the frame colour), a highlight strip with a transparency gradient so it fades at both ends, a lip that darkens toward plum. Numbers in `data/ConsoleHud` (`Art`, `Shade`).

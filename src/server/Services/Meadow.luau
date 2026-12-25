@@ -68,6 +68,8 @@ local HomeLayout = require(Shared.data.Home) -- the home planet's floor and plot
 local Meadow = {}
 
 local Layout: Layouts.Layout = Place.Layout() -- this place's world; fixed for the server's lifetime
+-- Round 19A (Flags.Round19A, World 1): the floor is the larger ground's side; with the flag off this is Layout.FloorSize, as before.
+local FLOOR_SIZE: number = if Flags.Round19A and Layout.FloorSizeR19 ~= nil then Layout.FloorSizeR19 else Layout.FloorSize
 local propNames: Layouts.PropNames? = Layout.Props -- nil: this world imports nothing, every landmark is a placeholder
 local NO_NAMES: { string } = {}
 local landmarkList: { Layouts.Landmark } = Layout.Landmarks or {} -- hero set pieces; empty when the layout lists none
@@ -273,7 +275,7 @@ end
 -- A random flat point on the open floor, clear of the camp, of the edge, of the shrine ring and of every
 -- landmark, and never inside a region that `avoid` rejects.
 local function scatterPoint(rng: Random, avoid: (Layouts.Region) -> boolean): Vector3
-	local half = Layout.FloorSize / 2 - Layout.ScatterEdgeMargin
+	local half = FLOOR_SIZE / 2 - Layout.ScatterEdgeMargin
 	local shrineClear = Layout.Shrine.radius + Config.ShrineScatterClearance
 	local shrine = shrineFlat()
 	while true do
@@ -394,7 +396,7 @@ local function buildRegion(name: string, region: Layouts.Region, floorTop: numbe
 	-- Biomes.RandomPointIn keeps region points RegionEdgeMargin inside the rim; the camp ring arguments
 	-- only apply to the base biome and are never reached for a named region.
 	local minFromCamp = Layout.ScatterMinFromCamp
-	local maxFromCamp = Layout.FloorSize / 2 - Layout.ScatterEdgeMargin
+	local maxFromCamp = FLOOR_SIZE / 2 - Layout.ScatterEdgeMargin
 	for i = 1, region.treeCount do
 		local at = regionPoint(name, rng, minFromCamp, maxFromCamp)
 		buildTree(name .. "Tree" .. i, at, patchTop, rng, parent)
@@ -1104,7 +1106,7 @@ function Meadow.Init()
 
 	-- Floor: the part sits at Y = 0 so its top surface is at FloorThickness / 2. On the home planet it wears block-cell tiles.
 	local floorTop = Layout.FloorThickness / 2
-	local floor = markGround(basePart(FLOOR_NAME, Enum.PartType.Block, Vector3.new(Layout.FloorSize, Layout.FloorThickness, Layout.FloorSize), CFrame.new(0, 0, 0), Layout.FloorColor, world))
+	local floor = markGround(basePart(FLOOR_NAME, Enum.PartType.Block, Vector3.new(FLOOR_SIZE, Layout.FloorThickness, FLOOR_SIZE), CFrame.new(0, 0, 0), Layout.FloorColor, world))
 	if Place.IsHome() then
 		tileFlat(floor, HomeLayout.FloorTile, HomeLayout.FloorSideTile)
 	end
@@ -1185,7 +1187,7 @@ function Meadow.GetGrid(): WorldGrid.Grid?
 end
 
 function Meadow.GetHalfSize(): number
-	return Layout.FloorSize / 2
+	return FLOOR_SIZE / 2
 end
 
 function Meadow.GetCampRadius(): number

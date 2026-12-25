@@ -551,6 +551,7 @@ local function applyVisibility(record: Record)
 	if glow then
 		glow.Enabled = not hide
 	end
+	WildBehavior.SetShown(record.part, not hide)
 	syncFx(record)
 end
 
@@ -779,7 +780,7 @@ local function track(instance: Instance)
 			end
 		end,
 	})
-	WildBehavior.Register(instance, species, modelBase) -- no-op with Flags.Round18 off
+	WildBehavior.Register(instance, species, modelBase, model) -- no-op with Flags.Round18 off
 	setPulse(record)
 	local trainee = isTrainee(instance)
 	if trainee then

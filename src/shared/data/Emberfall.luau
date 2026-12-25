@@ -39,6 +39,7 @@ return {
 	Landmarks = {},
 	Seed = 20261204, -- deterministic, so every server builds the same world
 	FloorSize = 240, -- the pilot district's side (data/WorldGen4: 120 columns of 2 studs)
+	FloorSizeR19 = nil, -- only World 1 has a larger Round 19A ground
 	FloorThickness = 1,
 	FloorColor = "5C4448", -- the ground colour (data/WorldKit emberBasalt)
 	CampPadRadius = 12,

@@ -126,6 +126,9 @@ export type WorldQuestStep = { id: string, route: string, x: number, y: number, 
 export type WorldRingStop = { id: string, x: number, z: number }
 export type WorldRing = { Height: number, Points: { number }, Stops: { WorldRingStop } }
 export type WorldFxSpot = { kind: string, x: number, y: number, z: number, size: number }
+-- A habitat of the larger Verdant ground (Round 19A, data/WorldGen1R19 Habitats): its kind is one of clover, dandelion, bloom, den, ridge, stream,
+-- grove, cave, glade, viewpoint; ring 1 to 4 by depth from the camp; `points` is flat x, z pairs (6 to 12 of them), each checked by the generator.
+export type WorldHabitat = { id: string, kind: string, ring: number, name: string, x: number, z: number, radius: number, points: { number } }
 -- The generated rows are flat number arrays (strides in data/WorldKit's header and in Shared/WorldGrid).
 export type WorldGen = {
 	World: number,
@@ -147,6 +150,7 @@ export type WorldGen = {
 	Sights: { WorldSight },
 	Fx: { WorldFxSpot },
 	Ring: WorldRing?,
+	Habitats: { WorldHabitat }?, -- Round 19A (WorldGen1R19 only)
 	Shortcuts: { WorldShortcut }?,
 	QuestSteps: { WorldQuestStep }?,
 	Stats: { [string]: number },

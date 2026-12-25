@@ -47,6 +47,7 @@ return {
 	},
 	Seed = 20261010, -- deterministic scatter so every server builds the same snowfield
 	FloorSize = 400,
+	FloorSizeR19 = nil, -- only World 1 has a larger Round 19A ground
 	FloorThickness = 1,
 	FloorColor = "EAF2F8", -- snow
 	CampPadRadius = 12,

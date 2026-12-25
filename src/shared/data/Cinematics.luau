@@ -116,6 +116,8 @@ return {
 	LegendaryBudgetSeconds = 2.5, -- the push-in plus the rumble delay a Legendary catch bar by less than this
 	-- The only keys the MarkSeen remote accepts and profile.seen holds: the arrival of every built world.
 	SeenKeys = { Arrival_0 = true, Arrival_1 = true, Arrival_2 = true },
+	-- Round 19A: first-time onboarding facts that are not camera moments (the mission briefing and four milestone explainers; data/MissionBriefing). MarkSeen accepts these too; profile.seen, no schema change.
+	ExtraSeenKeys = { Briefing_1 = true, Milestone_Crew = true, Milestone_Scrap = true, Milestone_Paid = true, Milestone_Done = true },
 	-- The arrival title card (UI richness pass, package B; docs/vault/05-ui-design/UI-Richness-Pass.md section 6; UI/ArrivalTitle):
 	-- the destination's name screen-wide with a bar in its colour and "NOW ARRIVING" under it, over speed lines that streak inward
 	-- from both edges. Seconds unless a name says otherwise; shares are of the screen's width unless it says height. A "cell" is
