@@ -11,6 +11,8 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local Data = require(Shared:WaitForChild("data"):WaitForChild("FieldNotice"))
 local Builder = require(script.Parent.Builder)
 local FieldState = require(script.Parent.FieldState)
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local ConsoleData = require(Shared:WaitForChild("data"):WaitForChild("ConsoleHud"))
 
 local FieldNotice = {}
 
@@ -67,6 +69,14 @@ function FieldNotice.Start()
 		return top
 	end
 	local shown: string? = nil
+	-- Round 18: the objective plate owns the top right, so the strip stands bottom centre above the catch pill.
+	local consoleOn = Flags.Round18 and Flags.FieldHud
+	if consoleOn then
+		strip.AnchorPoint = Vector2.new(0.5, 1)
+		topNow = function(): number
+			return ConsoleData.Notice.Bottom
+		end
+	end
 	task.spawn(function()
 		while root.Parent do
 			local text = FieldState.ReadNotice()

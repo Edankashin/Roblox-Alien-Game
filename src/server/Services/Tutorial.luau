@@ -20,7 +20,10 @@ local Types = require(Shared.types.Types)
 local Config = require(Shared.data.Config)
 local AnalyticsData = require(Shared.data.Analytics)
 local TutorialData = require(Shared.data.Tutorial)
+local Flags = require(Shared.data.Flags)
+local CrashSiteData = require(Shared.data.CrashSite) -- Round 18: the Moop's point on the warm earth patch (Flags.Round18, World 1)
 local Biomes = require(Shared.Biomes)
+local Place = require(Shared.Place)
 local Net = require(Shared.Net)
 local PlayerData = require(script.Parent.PlayerData)
 local Spawner = require(script.Parent.Spawner)
@@ -81,6 +84,9 @@ end
 -- (-30, 0, 4), behind the spawn camera; now it stands in the first view, about 21 studs ahead-left.
 local function traineePosition(): Vector3
 	local offset = TutorialData.TraineeOffset
+	if Flags.Round18 and Place.WorldId() == CrashSiteData.WorldId then
+		offset = CrashSiteData.MoopPoint
+	end
 	return Vector3.new(offset.x, 0, offset.z)
 end
 

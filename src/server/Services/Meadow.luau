@@ -61,6 +61,8 @@ local StreamingData = require(Shared.data.Streaming)
 local StreamingMath = require(Shared.StreamingMath)
 local WorldKit = require(Shared.data.WorldKit)
 local BlockTiles = require(Shared.data.BlockTiles)
+local Flags = require(Shared.data.Flags)
+local SiteData = require(Shared.data.CrashSite) -- Round 18: the Verdant crash site circle (Flags.Round18, World 1)
 local HomeLayout = require(Shared.data.Home) -- the home planet's floor and plot tiles (FloorTile, FloorSideTile, PlotTile), read only at home
 
 local Meadow = {}
@@ -71,6 +73,35 @@ local NO_NAMES: { string } = {}
 local landmarkList: { Layouts.Landmark } = Layout.Landmarks or {} -- hero set pieces; empty when the layout lists none
 -- The generated block-cell ground of this world (data/WorldGen<id>), or nil (the home planet keeps the flat placeholder floor).
 local grid: WorldGrid.Grid? = WorldGrid.For(Layout.WorldId)
+-- Round 18 (Flags.Round18, World 1): inside the crash site circle the camp dressing is skipped and the plaza, paths and sand are grass.
+local siteOn = Flags.Round18 and Layout.WorldId == SiteData.WorldId
+local siteSkip: { [string]: boolean } = {}
+local siteCoreSkip: { [string]: boolean } = {}
+for _, name in ipairs(SiteData.SkipProps) do
+	siteSkip[name] = true
+end
+for _, name in ipairs(SiteData.CoreSkipProps) do
+	siteCoreSkip[name] = true
+end
+local function siteDistance(x: number, z: number): number
+	return math.sqrt((x - SiteData.Site.x) ^ 2 + (z - SiteData.Site.z) ^ 2)
+end
+-- True when the generated prop `name` at (x, z) is not wanted in the crash site set.
+local function siteSkipsProp(name: string, x: number, z: number): boolean
+	local d = siteDistance(x, z)
+	if d <= SiteData.Site.radius and siteSkip[name] then
+		return true
+	end
+	if d <= SiteData.CoreRadius and siteCoreSkip[name] then
+		return true
+	end
+	for _, circle in ipairs(SiteData.ClearCircles) do
+		if math.sqrt((x - circle.x) ^ 2 + (z - circle.z) ^ 2) <= circle.radius then
+			return true
+		end
+	end
+	return false
+end
 local builtGenerated = false -- true once Init built the generated ground (a hand-built Workspace.World skips it and keeps flat heights)
 local spawnKinds: { [string]: boolean } = {}
 for kindName, kind in pairs(WorldKit.Kinds) do
@@ -705,6 +736,9 @@ local function placeGeneratedProps(gen: Types.WorldGen, floorTop: number, parent
 		local cframe = CFrame.new(place[r + 1], floorTop + place[r + 2], place[r + 3]) * CFrame.Angles(0, math.rad(place[r + 4]), 0)
 		local scale = place[r + 5]
 		local recipe = WorldKit.Recipes[name]
+		if siteOn and siteSkipsProp(name, place[r + 1], place[r + 3]) then
+			continue
+		end
 		local mesh = Props.Place(name, cframe, scale, parent, true)
 		if mesh then
 			meshes += 1
@@ -773,6 +807,12 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 	for r = 1, #caps, WorldGrid.Stride.Caps do
 		local i, j, w, d, top = caps[r], caps[r + 1], caps[r + 2], caps[r + 3], caps[r + 4]
 		local kindName = gen.Kinds[caps[r + 5]]
+		if siteOn and top <= SiteData.GroundMaxTop then
+			local swap = SiteData.GroundRemap[kindName]
+			if swap and siteDistance(origin + (i + w / 2) * cell, origin + (j + d / 2) * cell) <= SiteData.GroundRadius then
+				kindName = swap[(i + j) % 2 + 1]
+			end
+		end
 		local kind = WorldKit.Kinds[kindName]
 		local textured = tileId(kind.top) ~= 0
 		local isFloor = not floorNamed and top == 0 and i <= campI and campI < i + w and j <= campI and campI < j + d
@@ -857,6 +897,10 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 	local solids = gen.Solids
 	for r = 1, #solids, WorldGrid.Stride.Solids do
 		local x0, y0, z0, x1, y1, z1 = solids[r], solids[r + 1], solids[r + 2], solids[r + 3], solids[r + 4], solids[r + 5]
+		-- Round 18: the camp deck and its curbs (low solids that do not walk) around the origin are not built; the ground there is grass
+		if siteOn and solids[r + 7] == 0 and y1 <= SiteData.DeckClearMaxTop and math.sqrt(((x0 + x1) / 2) ^ 2 + ((z0 + z1) / 2) ^ 2) <= SiteData.DeckClearRadius then
+			continue
+		end
 		local kind = WorldKit.Kinds[gen.Kinds[solids[r + 6]]]
 		local textured = tileId(kind.top) ~= 0
 		local i = math.floor(((x0 + x1) / 2 - origin) / cell)
@@ -914,6 +958,14 @@ local function buildCamp(floorTop: number, world: Instance, deckBuilt: boolean?)
 	spawn.Name = "CampSpawn"
 	spawn.Size = Vector3.new(Layout.SpawnPadSize, Layout.SpawnPadThickness, Layout.SpawnPadSize)
 	spawn.CFrame = CFrame.new(0, floorTop + Layout.CampPadThickness + Layout.SpawnPadThickness / 2, 0)
+	if siteOn and grid then
+		-- Round 18: the spawn stands under the flag, facing -Z, and its pad is invisible (the yellow-green square under the avatar was O01)
+		local at = SiteData.Spawn
+		local lift = WorldGrid.SurfaceAt(grid, at.x, at.z)
+		spawn.Size = Vector3.new(SiteData.SpawnPadSize, SiteData.SpawnPadThickness, SiteData.SpawnPadSize)
+		spawn.CFrame = CFrame.new(at.x, floorTop + lift - SiteData.SpawnPadThickness / 2, at.z)
+		spawn.Transparency = 1
+	end
 	spawn.Color = Color3.fromHex(Layout.SpawnPadColor)
 	spawn.Material = Enum.Material.SmoothPlastic
 	spawn.TopSurface = Enum.SurfaceType.Smooth

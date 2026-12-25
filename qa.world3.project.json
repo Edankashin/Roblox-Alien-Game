@@ -22,6 +22,9 @@
             },
             "EconTrial": {
               "Bool": true
+            },
+            "Round18": {
+              "Bool": true
             }
           }
         }

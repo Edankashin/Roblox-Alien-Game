@@ -41,7 +41,9 @@ local FieldData = require(Shared:WaitForChild("data"):WaitForChild("FieldHud"))
 local ShipProgress = require(Shared:WaitForChild("data"):WaitForChild("ShipProgress"))
 local FieldHudMath = require(Shared:WaitForChild("FieldHudMath"))
 local FieldPolicy = require(Shared:WaitForChild("FieldPolicy"))
+local ConsoleData = require(Shared:WaitForChild("data"):WaitForChild("ConsoleHud"))
 local Builder = require(script.Parent.Builder)
+local ConsoleKit = require(script.Parent.ConsoleKit)
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Screens = require(script.Parent.Screens)
 local State = require(script.Parent.Parent.State)
@@ -90,6 +92,17 @@ local MENU_ROW_PRESS = 0.12
 local MENU_ROW_GAP_X = 0.03 -- space round a row's icon tile and label, as a fraction of the row's width
 local MENU_LABEL_RIGHT = 0.2 -- the row's right edge kept clear for its count
 local MENU_BADGE_FIT = 0.3 -- a row's count block, as a fraction of the row's width at most (its aspect keeps it square)
+-- Round 18 (Flags.Round18 with Flags.FieldHud): the console pieces. The old action button, ship bar, place chip and rail stay built and
+-- hidden; the pills below replace them. ScreenGui "HUD" > Panel > "ConsoleCatch" (the catch pill), ScreenGui "Menu" > "ConsoleMenu"
+-- (the Menu pill, keyboard and gamepad only), ScreenGui "HUD" > "ScrapPill" (the Scrap counter, now a console panel).
+type ConsoleParts = { on: boolean, catch: ConsoleKit.Pill?, menu: ConsoleKit.Pill?, target: string?, hide: () -> () }
+local console: ConsoleParts = {
+	on = (require(Shared:WaitForChild("data"):WaitForChild("Flags")) :: any).Round18 == true and (require(Shared:WaitForChild("data"):WaitForChild("Flags")) :: any).FieldHud == true, -- Round18 with FieldHud
+	catch = nil,
+	menu = nil,
+	target = nil, -- the nearest eligible alien's display name, told by Hud.SetActionTarget
+	hide = function() end,
+}
 local actionButton: Frame? = nil
 local actionFace: TextButton? = nil
 local actionHint: { plate: Frame, label: TextLabel }? = nil -- Field HUD: the key or pad button badge on the action button (buildActionButton)
@@ -255,6 +268,32 @@ end
 -- The Scrap plate: a dark block plate (the board's) with the pixel Scrap cube and the rolling count. layoutLeft places it.
 local function buildScrapPill(root: ScreenGui)
 	local left = HudData.Left
+	if console.on then
+		-- Round 18 (O04): a console panel with the Scrap token (a gold bolt token, not the yellow square) and the number in plum.
+		local panel = ConsoleKit.panel({
+			parent = root,
+			name = "ScrapPill",
+			position = UDim2.fromScale(left.PillLeft, left.Top),
+			size = UDim2.fromScale(left.PillWidth, left.PillHeight),
+			aspect = SCRAP_ASPECT,
+			lamps = false,
+		})
+		scrapPill = panel
+		ConsoleKit.scrapToken(panel, ConsoleData.Counter.TokenShare * (1 - ConsoleData.Panel.LipShare), UDim2.fromScale(0.07, (1 - ConsoleData.Panel.LipShare) / 2), Vector2.new(0, 0.5), 5)
+		local amount = ConsoleKit.text({
+			parent = panel,
+			name = "Amount",
+			text = "0",
+			position = UDim2.fromScale(0.34, (1 - ConsoleData.Panel.LipShare) / 2),
+			size = UDim2.fromScale(0.6, 0.56),
+			anchor = Vector2.new(0, 0.5),
+			xAlign = Enum.TextXAlignment.Left,
+			zIndex = 5,
+			textSize = Theme.TextSize.Label,
+		})
+		setScrapValue = Builder.rolling(amount)
+		return
+	end
 	local pill = Builder.blockPlate({
 		parent = root,
 		name = "ScrapPill",
@@ -415,6 +454,9 @@ end
 -- beside it, three whole rows fit there (tests/MenuMath.spec.luau). The slot is Theme.Menu.SlotH tall on a wide screen and shorter on
 -- a tall one, and its aspect sets its width, so the left edge reads the screen.
 local function dropTop(_screen: Vector2): number
+	if console.menu then
+		return ConsoleData.Menu.Bottom - ConsoleData.Menu.Height -- Round 18: the drop-down rises from the Menu pill, bottom right
+	end
 	if fieldOn and not railFull then
 		return leftColumn.columnTop -- the Field HUD's Menu alone stands in the first slot
 	end
@@ -535,6 +577,9 @@ local function layoutMenu()
 		then MenuMath.PanelWidth(screen.X, screen.Y, rowH, MenuData.ColumnAspect * cols, MenuData.TwoColumnMaxWidth)
 		else MenuMath.PanelWidth(screen.X, screen.Y, rowH, MenuData.WidthAspect, MenuData.MaxWidth)
 	local left = math.max(dropLeft(screen), thumbClear(screen))
+	if console.menu then
+		left = 1 - width - (1 - ConsoleData.Menu.Right)
+	end
 	width = math.min(width, 1 - left - 0.01)
 	local key = ("%s|%.5f|%.5f|%.5f|%.5f|%.5f|%.5f"):format(table.concat(ids, ","), rowH, top, width, height, screen.X / screen.Y, left)
 	if key == layoutKey then
@@ -1103,6 +1148,7 @@ local function layoutRight()
 	end
 	local chips = HudData.Chips
 	local right = chips.Right
+	local chipsTop = if fieldOn and console.catch ~= nil then ConsoleData.Plate.ChipsTop else chips.Top -- Round 18: under the objective plate
 	local placeHeight = chips.PlaceHeight
 	if fieldOn then
 		placeHeight = FieldData.Chips.PlaceHeight
@@ -1123,12 +1169,12 @@ local function layoutRight()
 		local radar = require(Shared:WaitForChild("data"):WaitForChild("RadarScroll"))
 		local radarLeft = radar.X - radar.Width * (0.5 + radar.RollerOverhang / 2)
 		local scale
-		scale, right = FieldHudMath.ChipLayout(heights, shown, chips.Top, chips.Gap, FieldData.Chips.RadarTop, FieldData.Chips.MinScale, chips.Right, radarLeft, FieldData.Chips.LaneGap)
+		scale, right = FieldHudMath.ChipLayout(heights, shown, chipsTop, chips.Gap, FieldData.Chips.RadarTop, FieldData.Chips.MinScale, chips.Right, radarLeft, FieldData.Chips.LaneGap)
 		for index, height in ipairs(heights) do
 			heights[index] = height * scale
 		end
 	end
-	local tops = HudStages.Stack(chips.Top, chips.Gap, heights, shown)
+	local tops = HudStages.Stack(chipsTop, chips.Gap, heights, shown)
 	for index, chip in ipairs({ place, event, friend, boost }) do
 		chip.Position = UDim2.fromScale(right, tops[index])
 		-- Round 16, seen at 568x320: the event chip ("Catch Rush 1m 15s") reached left under the centre goal plates. In the field
@@ -1175,7 +1221,7 @@ local function layoutAction()
 	else
 		button.AnchorPoint = Vector2.new(1, 1)
 	end
-	local centred = fieldOn and not jumpUp
+	local centred = fieldOn and (not jumpUp or console.catch ~= nil)
 	if centred ~= actionCentred then
 		actionCentred = centred
 		if actionCentredListener then
@@ -1208,6 +1254,29 @@ local function buildActionButton(parent: Instance)
 	end)
 	button.Visible = false
 	actionButton = button
+	if console.on then
+		-- Round 18: the primary pill "[E] Catch <Name>" stands in for this button (same handler); this one stays hidden.
+		console.catch = ConsoleKit.primaryPill({
+			parent = parent,
+			name = "ConsoleCatch",
+			text = Strings.CONSOLE_CATCH_UNKNOWN,
+			position = UDim2.fromScale(ConsoleData.Catch.X, ConsoleData.Catch.Bottom),
+			size = UDim2.fromScale(ConsoleData.Catch.Width, ConsoleData.Catch.Height),
+			anchor = Vector2.new(0.5, 1),
+			zIndex = 4,
+			hit = true,
+			onClick = function()
+				if onAction then
+					onAction()
+				end
+			end,
+		})
+		local pillRoot = (console.catch :: ConsoleKit.Pill).root
+		pillRoot.Visible = false
+		local floor = Instance.new("UISizeConstraint")
+		floor.MinSize = Vector2.new(ConsoleData.Catch.MinWidthPx, ConsoleData.Catch.MinHeightPx)
+		floor.Parent = pillRoot
+	end
 	actionFace = button:FindFirstChild("Face") :: TextButton
 	-- The hint badge: a small keycap on the button's top-right corner (outside the label's box, so the label keeps its size). Shown only
 	-- under the Field HUD and only for keyboard or gamepad (refreshActionHint).
@@ -1259,11 +1328,18 @@ end
 
 -- Shows "E" (keyboard and mouse) or "X" (gamepad) on the action button, nothing for touch or while the Field HUD is off.
 refreshActionHint = function()
+	local pill = console.catch
+	if pill then
+		pill.setKey(if fieldOn then FieldHudMath.ActionHint(inputKind(), FieldData.ActionHint) else nil)
+	end
 	local hint = actionHint
 	if not hint then
 		return
 	end
 	local text = if fieldOn then FieldHudMath.ActionHint(inputKind(), FieldData.ActionHint) else nil
+	if pill then
+		text = nil -- the pill's keycap carries the key; the old button's badge stays off
+	end
 	hint.label.Text = text or ""
 	hint.plate.Visible = text ~= nil
 end
@@ -1276,6 +1352,31 @@ local panelOpen = false -- a modal panel is up (Screens.IsAnyOpen, polled): the 
 local STAGED = { "Shop", "Aliens", "Menu", "ShipBar", "PlaceChip", "EventChip" } -- the elements HudStages gates (Landmarks is the compass's)
 local stageShown: { [string]: boolean } = { Shop = true, Aliens = true, Menu = true, ShipBar = true, PlaceChip = true, EventChip = true }
 local stageReady = false -- SetStage has run once: a newly shown element pops from then on (the first call only settles)
+
+-- Round 18: the console pieces stand in for the ship bar card, the place chip and (keyboard and gamepad) the rail; hide the legacy ones.
+console.hide = function()
+	if not fieldOn or console.catch == nil then
+		return
+	end
+	if shipBar then
+		shipBar.Visible = false
+	end
+	if clockChip then
+		clockChip.Visible = false
+	end
+	if console.menu then
+		for _, id in ipairs({ "Aliens", "Menu" }) do
+			local button = menuButtons[id]
+			local slot = if button then button.Parent else nil
+			if slot and slot:IsA("Frame") then
+				slot.Visible = false
+			end
+		end
+		if shipRail then
+			shipRail.Visible = false
+		end
+	end
+end
 
 -- Applies the three rules to the two ScreenGuis and the two groups. Nothing pops: a panel closing brings the HUD back as it was.
 local function applyVisibility()
@@ -1301,6 +1402,7 @@ local function applyVisibility()
 	if not menuShows then
 		setMenuOpen(false, true) -- a drop-down open when the column goes is closed at once
 	end
+	console.hide()
 	fieldTouch()
 end
 
@@ -1394,6 +1496,7 @@ local function applyStage(pop: boolean)
 		refreshFieldRows()
 	end
 	refreshEvent()
+	console.hide()
 	layoutRight()
 end
 
@@ -1975,6 +2078,34 @@ function Hud.SetAction(text: string?)
 	if not button or not face then
 		return
 	end
+	local pill = console.catch
+	if pill and fieldOn then
+		-- Round 18: visible only while a target is eligible; "Catch <Name>" names the real target, other actions keep their word.
+		local label: string? = nil
+		if text then
+			if text == Strings.ACTION_CATCH then
+				local name = console.target
+				label = if name and name ~= "" then Strings.CONSOLE_CATCH:format(name) else Strings.CONSOLE_CATCH_UNKNOWN
+			else
+				label = (string.gsub(text, "!$", ""))
+			end
+		end
+		button.Visible = false
+		if label then
+			pill.setText(label)
+			if not pill.root.Visible then
+				pill.root.Visible = true
+				if not Prefs.ReducedMotion() then
+					Builder.pop(pill.root, 1.08)
+				end
+			end
+		elseif pill.root.Visible then
+			pill.root.Visible = false
+			pill.setPressed(false)
+		end
+		fieldTouch()
+		return
+	end
 	if text then
 		face.Text = text
 		if not button.Visible then
@@ -2004,6 +2135,11 @@ function Hud.SetAction(text: string?)
 			scale.Scale = 1
 		end
 	end
+end
+
+-- Round 18: the nearest eligible alien's display name for the catch pill ("Catch Moop"); nil when unknown. Told before SetAction each poll.
+function Hud.SetActionTarget(name: string?)
+	console.target = name
 end
 
 function Hud.OnAction(callback: () -> ())
@@ -2059,6 +2195,12 @@ local function hudRects(): { FieldPolicy.Rect }
 	add(friendChip)
 	add(boostChip)
 	add(actionButton)
+	if console.catch then
+		add(console.catch.root)
+	end
+	if console.menu then
+		add(console.menu.root)
+	end
 	for _, id in ipairs({ "Aliens", "Ship", "Menu" }) do
 		local button = menuButtons[id]
 		local slot = if button then button.Parent else nil
@@ -2092,6 +2234,16 @@ end
 
 local function teardownField()
 	fieldOn = false
+	if console.menu then
+		console.menu.root:Destroy()
+		console.menu = nil
+	end
+	if console.catch then
+		console.catch.root.Visible = false
+	end
+	if shipBar then
+		shipBar.Visible = true
+	end
 	refreshActionHint()
 	fieldMode = "explore"
 	if fieldUnlisten then
@@ -2202,6 +2354,28 @@ function Hud.EnableField(): boolean
 		local ship = rowById.Ship
 		if ship then
 			Hud.SetBadge("Ship", ship.count)
+		end
+		if console.on and console.catch ~= nil and not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled) then
+			-- Round 18: the Menu pill, bottom right, for keyboard and gamepad. On a touch device the Field rail's Menu button stays where
+			-- it is (clear of Roblox's jump button, which owns the bottom right there).
+			local menuPill = ConsoleKit.secondaryPill({
+				parent = root,
+				name = "ConsoleMenu",
+				text = Strings.CONSOLE_MENU,
+				glyph = "menu",
+				position = UDim2.fromScale(ConsoleData.Menu.Right, ConsoleData.Menu.Bottom),
+				size = UDim2.fromScale(ConsoleData.Menu.Width, ConsoleData.Menu.Height),
+				anchor = Vector2.new(1, 1),
+				zIndex = 3,
+				hit = true,
+				onClick = function()
+					setMenuOpen(not menuOpen)
+				end,
+			})
+			local floor = Instance.new("UISizeConstraint")
+			floor.MinSize = Vector2.new(ConsoleData.Menu.MinWidthPx, ConsoleData.Menu.MinHeightPx)
+			floor.Parent = menuPill.root
+			console.menu = menuPill
 		end
 		fieldState.SetReserved("hud", hudRects)
 		fieldState.SetReserved("touch", touchRects)

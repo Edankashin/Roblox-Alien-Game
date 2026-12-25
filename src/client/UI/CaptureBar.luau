@@ -36,6 +36,7 @@ local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Builder = require(script.Parent.Builder)
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local CatchCue = require(Shared:WaitForChild("CatchCue"))
+local CatchTrial = require(Shared:WaitForChild("data"):WaitForChild("CatchTrial")) -- Round 18: the Leave exit and the tap grace
 local SoundCues = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SoundCues"))
 local SoundCuesData = require(Shared:WaitForChild("data"):WaitForChild("SoundCues"))
 
@@ -62,9 +63,11 @@ export type BeginInfo = {
 	alienColor: Color3?, -- the alien's own colour, which a hit flashes the zone in; nil: no flash
 	params: Types.CaptureStartResult,
 	onTap: (tapTime: number) -> (),
+	onLeave: (() -> ())?, -- Round 18 (Flags.Round18): the Leave button, Q / Backspace and gamepad B call this
 }
 
 local ACTION_NAME = "CaptureTap"
+local LEAVE_ACTION_NAME = "CaptureLeave"
 local ROUND_INTRO_DELAY = 0.3 -- seconds the hit's own feedback (Perfect! / Good!) shows before the round intro replaces it
 local ROUND_INTRO_SHAKE = 0.006 -- half the miss shake, in Scale: a nudge, not a rebuke
 local TRAIL_ALPHA = 0.78 -- the trail of light behind the sweep: white at this transparency over the cells it has passed
@@ -107,6 +110,9 @@ local cueToken = 0
 local ghostTick: Frame? = nil -- Round 15 (Field UI): where the tap landed, left on the bar for the cue's life
 
 local active = false
+local openedAt = 0 -- os.clock() when the bar opened: the press that started the encounter never counts as a tap (CatchTrial.Start.TapGraceSeconds)
+local onLeave: (() -> ())? = nil
+local leaveButton: TextButton? = nil
 local awaiting = false -- a tap is in flight; ignore more until the server answers
 local tickerSpeed = 1
 local startClock = 0
@@ -466,6 +472,39 @@ local function build()
 	if FIELD then
 		buildField(root, trough)
 	end
+	if Flags.Round18 then
+		-- Round 18 (O18, "no catch exit"): a visible Leave in the cream secondary console style, between the thumbstick and the jump
+		-- button, taller than the touch floor, and the round line moves aside for it.
+		local round = roundLabel
+		if round then
+			round.Position = UDim2.fromScale(CatchTrial.Leave.RoundLabelPosition[1], CatchTrial.Leave.RoundLabelPosition[2])
+		end
+		local console = Theme.Console
+		local holder = Builder.blockButton({
+			parent = root,
+			name = "LeaveButton",
+			text = Strings.CATCH_LEAVE,
+			color = console.Cream,
+			position = UDim2.fromScale(CatchTrial.Leave.ButtonPosition[1], CatchTrial.Leave.ButtonPosition[2]),
+			size = UDim2.fromScale(CatchTrial.Leave.ButtonSize[1], CatchTrial.Leave.ButtonSize[2]),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = 4,
+			hit = true, -- the 44 px touch floor
+		}, function()
+			local callback = onLeave
+			if active and callback then
+				callback()
+			end
+		end)
+		local leave = holder:FindFirstChild("Face") :: TextButton
+		leave.TextColor3 = console.Plum
+		for _, child in ipairs(leave:GetChildren()) do
+			if child:IsA("UIStroke") then
+				child.Color = console.Cream -- plum letters with a cream edge on the cream face
+			end
+		end
+		leaveButton = leave
+	end
 end
 
 -- Puts `frames` (a band's two bars) over `left` to `left + width` of the bar, cut to the trough's face.
@@ -738,6 +777,9 @@ function press()
 	if not active then
 		return
 	end
+	if Flags.Round18 and os.clock() - openedAt < CatchTrial.Start.TapGraceSeconds then
+		return -- Round 18: the press that started this encounter (or one still bouncing) is not a timing tap
+	end
 	if row.control ~= "release" then
 		tap()
 		return
@@ -823,10 +865,30 @@ local function bindInput()
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+	if Flags.Round18 then
+		-- Round 18: the keyboard and controller exits. Not Escape (Roblox owns it).
+		local codes: { Enum.KeyCode } = {}
+		for _, name in ipairs(CatchTrial.Leave.CancelKeys) do
+			table.insert(codes, (Enum.KeyCode :: any)[name])
+		end
+		for _, name in ipairs(CatchTrial.Leave.CancelButtons) do
+			table.insert(codes, (Enum.KeyCode :: any)[name])
+		end
+		ContextActionService:BindAction(LEAVE_ACTION_NAME, function(_name: string, state: Enum.UserInputState, _input: InputObject)
+			if state == Enum.UserInputState.Begin and active then
+				local callback = onLeave
+				if callback then
+					callback()
+				end
+			end
+			return Enum.ContextActionResult.Sink
+		end, false, table.unpack(codes))
+	end
 end
 
 local function unbindInput()
 	ContextActionService:UnbindAction(ACTION_NAME)
+	ContextActionService:UnbindAction(LEAVE_ACTION_NAME)
 end
 
 -- Public API -------------------------------------------------------------
@@ -840,6 +902,8 @@ function CaptureBar.Begin(info: BeginInfo)
 	end
 	local params = info.params
 	active = true
+	openedAt = os.clock()
+	onLeave = info.onLeave
 	awaiting = false
 	heldPos = nil
 	heldCenter = nil
@@ -908,6 +972,10 @@ function CaptureBar.Begin(info: BeginInfo)
 			chipLabel.Text = Strings.CATCH_LURE_USED:format(Builder.text("LURE_" .. lure))
 			Builder.pop(chip)
 		end
+	end
+	if Flags.Round18 and leaveButton then
+		local kind = inputKind()
+		leaveButton.Text = if kind == "Keyboard" then Strings.CATCH_LEAVE_KEY elseif kind == "Gamepad" then Strings.CATCH_LEAVE_PAD else Strings.CATCH_LEAVE
 	end
 	root.Enabled = true
 	if bar then
@@ -1054,6 +1122,7 @@ function CaptureBar.End()
 	deadline = nil
 	setHolding(false)
 	onTap = nil
+	onLeave = nil
 	unbindInput()
 	if renderConn then
 		renderConn:Disconnect()

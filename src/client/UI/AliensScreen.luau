@@ -56,6 +56,9 @@ local StationNames = require(Shared:WaitForChild("StationNames"))
 local Companions = require(Shared:WaitForChild("data"):WaitForChild("Companions"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local Fusion = require(Shared:WaitForChild("data"):WaitForChild("Fusion"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local FusionMath = require(Shared:WaitForChild("FusionMath"))
+local CrewPlanMath = require(Shared:WaitForChild("CrewPlanMath"))
 local Jobs = require(Shared:WaitForChild("data"):WaitForChild("Jobs"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
@@ -557,9 +560,9 @@ local function fuseCandidates(profile: Types.Profile): { FuseCandidate }
 end
 
 -- The server's answer to one FuseSpecies call: a result, or nil on any refusal (NotEnough, MaxLevel, ...).
-local function askFuse(species: string): (Types.FuseResult?, string?)
+local function askFuse(species: string, allowProtected: boolean?): (Types.FuseResult?, string?)
 	local ok, result, reason = pcall(function()
-		return Net.func("FuseSpecies"):InvokeServer(species)
+		return Net.func("FuseSpecies"):InvokeServer(species, allowProtected == true)
 	end)
 	if ok and type(result) == "table" then
 		return result :: Types.FuseResult, nil
@@ -588,6 +591,234 @@ local function setFuseBusy(busy: boolean)
 	end
 end
 
+-- Round 18: the crew card (owner feedback O08, O09) -------------------------------------------
+-- One small cream card inside the panel, shared by the Auto-assign preview and the Fuse explanation. Nothing here decides: the
+-- Auto-assign rows come from Shared/CrewPlanMath (the pass the server runs) and the Fuse rows from Shared/FusionMath (the selection
+-- the server runs); Apply and Fuse ask the server, which recomputes both and may refuse.
+local CREW_CARD_ROWS = 8
+local CREW_ROW_Y, CREW_ROW_STEP, CREW_ROW_H = 0.17, 0.08, 0.07
+type CrewLine = { text: string, color: Color3? }
+local function line(text: string, color: Color3?): CrewLine
+	return { text = text, color = color }
+end
+type CrewCard = { frame: Frame, title: TextLabel, rows: { TextLabel }, primary: Frame, primaryFace: TextLabel?, cancel: Frame }
+local crewCard: CrewCard? = nil
+local crewCardAction: (() -> ())? = nil -- what the primary button does now
+
+local function hideCrewCard()
+	if crewCard then
+		crewCard.frame.Visible = false
+	end
+	crewCardAction = nil
+end
+
+local function ensureCrewCard(): CrewCard?
+	if crewCard and crewCard.frame.Parent then
+		return crewCard
+	end
+	local body = panel
+	if not body then
+		return nil
+	end
+	local z = Builder.blockTop(body) + 20
+	local C = Theme.Console
+	local frame = Builder.frame({
+		parent = body, name = "CrewCard", color = C.Cream, stroke = Theme.Stroke.Panel, strokeColor = C.Plum,
+		position = UDim2.fromScale(0.5, 0.52), anchor = Vector2.new(0.5, 0.5), size = UDim2.fromScale(0.8, 0.7), zIndex = z,
+	})
+	frame.Visible = false
+	local title = Builder.label({ parent = frame, name = "Title", text = "", textSize = Theme.TextSize.Label, color = C.Plum, stroke = 0,
+		position = UDim2.fromScale(0.04, 0.03), size = UDim2.fromScale(0.92, 0.11), zIndex = z + 1 })
+	Builder.oneLine(title, false)
+	local rows: { TextLabel } = {}
+	for index = 1, CREW_CARD_ROWS do
+		local row = Builder.label({ parent = frame, name = "Row" .. index, text = "", textSize = Theme.TextSize.Body, color = C.Ink, stroke = 0,
+			xAlign = Enum.TextXAlignment.Left, position = UDim2.fromScale(0.06, CREW_ROW_Y + (index - 1) * CREW_ROW_STEP),
+			size = UDim2.fromScale(0.88, CREW_ROW_H), zIndex = z + 1 })
+		Builder.oneLine(row, false)
+		rows[index] = row
+	end
+	local primary = Builder.blockButton({ parent = frame, name = "Primary", text = Strings.CREW_APPLY, color = C.Mint,
+		position = UDim2.fromScale(0.08, 0.83), size = UDim2.fromScale(0.4, 0.13), rows = Builder.blockButtonRows(0.13 * 0.7 * PANEL_H),
+		textSize = Theme.TextSize.Label, hit = true, zIndex = z + 2 }, function()
+		local action = crewCardAction
+		hideCrewCard()
+		if action then
+			action()
+		end
+	end)
+	local cancel = Builder.blockButton({ parent = frame, name = "Cancel", text = Strings.CREW_CANCEL, color = C.CreamShade,
+		position = UDim2.fromScale(0.52, 0.83), size = UDim2.fromScale(0.4, 0.13), rows = Builder.blockButtonRows(0.13 * 0.7 * PANEL_H),
+		textSize = Theme.TextSize.Label, hit = true, zIndex = z + 2 }, hideCrewCard)
+	crewCard = { frame = frame, title = title, rows = rows, primary = primary, primaryFace = nil, cancel = cancel }
+	return crewCard
+end
+
+-- Fills the card: a title, up to CREW_CARD_ROWS lines (a line may be { text, colour }), the primary button's text (nil: no primary).
+local function showCrewCard(titleText: string, lines: { CrewLine }, primaryText: string?, action: (() -> ())?)
+	local card = ensureCrewCard()
+	if not card then
+		return
+	end
+	card.title.Text = titleText
+	for index, row in ipairs(card.rows) do
+		local entry = lines[index]
+		row.Text = if entry then entry.text else ""
+		row.TextColor3 = if entry and entry.color then entry.color else Theme.Console.Ink
+	end
+	card.primary.Visible = primaryText ~= nil
+	local face = card.primary:FindFirstChild("Face")
+	if primaryText and face and face:IsA("TextButton") then
+		face.Text = primaryText
+	end
+	crewCardAction = action
+	card.frame.Visible = true
+end
+
+local function stationLabel(job: string?): string
+	return if job then Builder.text("STATION_" .. StationNames.Variant(Place.WorldId(), job)) else Strings.CREW_RESTING
+end
+
+-- The Auto-assign button: preview first, ask second. "Auto-assign", not "Best crew": CrewPlanMath seats the fastest first at each
+-- one's first open job and never moves an earlier alien to make room for a later one (see its header for the counter-example).
+local function openOptimizeCard()
+	if pending or not State.Has() then
+		return
+	end
+	local profile = State.Get()
+	local preview = CrewPlanMath.Preview(profile, function(record: Types.AlienRecord): boolean
+		return record.habitat ~= nil or table.find(profile.companions, record.uid) ~= nil
+	end)
+	if #preview.changes == 0 then
+		showCrewCard(Strings.CREW_PREVIEW_TITLE, { line(Strings.CREW_ALREADY_BEST) }, nil, nil)
+		return
+	end
+	local lines: { CrewLine } = {}
+	local shown = math.min(#preview.changes, CREW_CARD_ROWS - 3)
+	for index = 1, shown do
+		local change = preview.changes[index]
+		local record = profile.aliens[change.uid]
+		local name = if record then speciesName(Species.ById[record.species], record.species) else change.uid
+		table.insert(lines, line(Strings.CREW_PREVIEW_ROW:format(name, stationLabel(change.from), stationLabel(change.to))))
+	end
+	if #preview.changes > shown then
+		table.insert(lines, line(Strings.CREW_PREVIEW_MORE:format(#preview.changes - shown)))
+	end
+	table.insert(lines, line(Strings.CREW_PREVIEW_GAIN:format(math.round(preview.deltaPerMinute)), Theme.Console.MintShade))
+	table.insert(lines, line(Strings.CREW_PREVIEW_NOTE))
+	showCrewCard(Strings.CREW_PREVIEW_TITLE, lines, Strings.CREW_APPLY, function()
+		ask("StationOptimize") -- the server runs the same pass on its own profile
+	end)
+end
+
+-- The Fuse button, flag on: explain before anything is asked. The ready rows are one fusion each (what FusionMath.PlanFor says the
+-- server will do on confirm), the empty state names the closest species, what is missing, what comes out and what is used up.
+local function openFuseCard()
+	if pending or not State.Has() then
+		return
+	end
+	local profile = State.Get()
+	local cap = 1 + Fusion.MaxFusionLevels
+	local species: { string } = {}
+	local seen: { [string]: boolean } = {}
+	for _, record in pairs(profile.aliens) do
+		if not seen[record.species] then
+			seen[record.species] = true
+			table.insert(species, record.species)
+		end
+	end
+	table.sort(species)
+	local ready: { FusionMath.Plan } = {}
+	local closestName: string? = nil
+	local closestOwned, closestMissing, closestMismatch = -1, 0, false
+	local allMax = #species > 0
+	for _, id in ipairs(species) do
+		local plan, refusal, owned, missing = FusionMath.PlanFor(profile, id, cap)
+		if plan then
+			table.insert(ready, plan)
+			allMax = false
+		elseif refusal ~= "MaxLevel" then
+			allMax = false
+			if owned > closestOwned then
+				closestOwned, closestMissing, closestMismatch = owned, missing, missing == 0
+				closestName = speciesName(Species.ById[id], id)
+			end
+		end
+	end
+	local lines: { CrewLine } = {
+		line(Strings.FUSE_NEEDS:format(Fusion.DuplicatesPerLevel)),
+		line(Strings.FUSE_RESULT:format(cap)),
+		line(Strings.FUSE_CONSUMES:format(Fusion.DuplicatesPerLevel)),
+	}
+	if #ready == 0 then
+		if #species == 0 then
+			table.insert(lines, line(Strings.FUSE_NONE_OWNED, Theme.Console.PlumSoft))
+		elseif allMax then
+			table.insert(lines, line(Strings.FUSE_MAX:format(speciesName(Species.ById[species[1]], species[1])), Theme.Console.PlumSoft))
+		elseif closestName then
+			local text = if closestMismatch then Strings.FUSE_LEVELS:format(closestName)
+				else Strings.FUSE_CLOSEST:format(closestName, closestOwned, Fusion.DuplicatesPerLevel + 1, closestMissing)
+			table.insert(lines, line(text, Theme.Console.MintShade))
+		end
+		showCrewCard(Strings.FUSE_CARD_TITLE, lines, nil, nil)
+		return
+	end
+	local working, following, display = 0, 0, 0
+	local shown = math.min(#ready, CREW_CARD_ROWS - 6)
+	for index, plan in ipairs(ready) do
+		working += plan.working
+		following += plan.following
+		display += plan.display
+		if index <= shown then
+			table.insert(lines, line(Strings.FUSE_READY_ROW:format(speciesName(Species.ById[plan.species], plan.species), plan.kept.level, plan.newLevel, #plan.consumed)))
+		end
+	end
+	if #ready > shown then
+		table.insert(lines, line(Strings.CREW_PREVIEW_MORE:format(#ready - shown)))
+	end
+	local risky = working + following + display > 0
+	if working > 0 then
+		table.insert(lines, line(Strings.FUSE_RISK_WORKING:format(working), Theme.Console.LampGlow))
+	end
+	if following > 0 then
+		table.insert(lines, line(Strings.FUSE_RISK_FOLLOWING:format(following), Theme.Console.LampGlow))
+	end
+	if display > 0 then
+		table.insert(lines, line(Strings.FUSE_RISK_DISPLAY:format(display), Theme.Console.LampGlow))
+	end
+	showCrewCard(Strings.FUSE_CARD_TITLE, lines, if risky then Strings.FUSE_CONFIRM_RISK else Strings.FUSE_CONFIRM, function()
+		pending = true
+		setFuseBusy(true)
+		task.spawn(function()
+			local last: Types.FuseResult? = nil
+			local needsConfirm = false
+			for _, plan in ipairs(ready) do
+				local result, why = askFuse(plan.species, risky)
+				local retries = 0
+				while not result and why == "RateLimited" and retries < Config.FuseRetries do
+					retries += 1
+					task.wait(Config.FuseRetryWaitSeconds)
+					result, why = askFuse(plan.species, risky)
+				end
+				if result then
+					last = result
+					toastFused(result)
+					task.wait(Config.FuseCallGapSeconds)
+				elseif why == "NeedsConfirm" then
+					needsConfirm = true -- the crew changed since the card was drawn: show it again with what is true now
+				end
+			end
+			pending = false
+			setFuseBusy(false)
+			if needsConfirm then
+				openFuseCard()
+			elseif not last then
+				Toast.Show(Strings.TOAST_FUSE_NONE, Theme.Rarity.Common)
+			end
+		end)
+	end)
+end
+
 -- Fuse everything fusable. One call is in flight at a time (the shared `pending`); each species is asked again
 -- while the server keeps answering with a result (one level per call) until it refuses, at most as often as
 -- its copies allow. The calls are paced (Config.FuseCallGapSeconds) under the server's rate limit, and a
@@ -597,6 +828,10 @@ end
 local fuseAskedAt = -math.huge -- os.clock() of the first Fuse tap, which only asks
 local function fuseAll()
 	if pending then
+		return
+	end
+	if Flags.Round18 then
+		openFuseCard()
 		return
 	end
 	local candidates: { FuseCandidate } = if State.Has() then fuseCandidates(State.Get()) else {}
@@ -1858,7 +2093,7 @@ local function build()
 	optimizeButton = Builder.blockButton({
 		parent = body,
 		name = "Optimize",
-		text = Strings.OPTIMIZE,
+		text = if Flags.Round18 then Strings.CREW_AUTO_ASSIGN else Strings.OPTIMIZE,
 		color = Theme.Colors.Select,
 		position = UDim2.fromScale(1 - Theme.Margin - Panels.AliensFooter.Optimize, FOOTER_Y), -- layoutFooter places it
 		size = UDim2.fromScale(Panels.AliensFooter.Optimize, FOOTER_H),
@@ -1867,6 +2102,10 @@ local function build()
 		hit = true, -- the face is under the 44 px floor: an invisible 44 px area over it (Theme.TapMin)
 		zIndex = top + 1,
 	}, function()
+		if Flags.Round18 then
+			openOptimizeCard() -- preview the changes first; Apply asks the server
+			return
+		end
 		ask("StationOptimize")
 	end)
 	fuseButton = Builder.blockButton({
@@ -1963,6 +2202,7 @@ function AliensScreen.Close()
 	end
 	open = false
 	ReleasePanel.Hide()
+	hideCrewCard()
 	local root, body = gui, panel
 	if root and body then
 		Builder.close(body, function()

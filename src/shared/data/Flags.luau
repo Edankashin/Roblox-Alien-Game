@@ -14,6 +14,7 @@ local flags = {
 	FieldHud = false, -- DEV (Round 14, owner's Field UI trial): the compact exploring HUD, the one-notice inbox, HUD-aware world labels and the Ship row states (shared/FieldPolicy, UI/FieldHud). false = the interface exactly as before; nothing of it is built or connected
 	ShipArt = false, -- DEV (Round 14): the Part-built ship prototypes (data/ShipArt, shared/ShipArtMath, World/ShipArtBuilder); false = the camp ship exactly as before and nothing is built. Studio preview only (Workspace attributes DevShipArt, DevShipArtStep), the live ship is not replaced
 	EconTrial = false, -- DEV (Round 17): the development economy: data/EconomyTrial's ship part prices and assembly times, and the Crew Combo (data/CrewCombo). false = the ship parts exactly as data/Modules lists them and no combo
+	Round18 = false, -- DEV (Round 18, owner's visual direction): the Verdant first-play pass: deliberate catch start with a Leave exit, the trial catch-zone table, the discovery console card, the cream/plum/mint console pieces, the crash site set and the crash arrival. false = everything exactly as Round 17 left it
 	FailArtModels = false, -- Round 17 test knob: true makes the articulated candidate load fail on purpose, to prove the two-part fallback (Studio only; set on DevFlags by hand)
 	StudioNoPasses = false, -- QA switch, Studio only: a session does not ask Roblox which passes the player owns, so the creator's account can play as a non-paying player (Services/Monetization checkPasses). No effect outside Studio.
 }

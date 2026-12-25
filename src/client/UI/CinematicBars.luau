@@ -17,6 +17,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local Cinematics = require(Shared:WaitForChild("data"):WaitForChild("Cinematics"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local LabelGate = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("LabelGate"))
 
@@ -24,6 +25,7 @@ local CinematicBars = {}
 
 local DISPLAY_ORDER = 35
 local SKIP_SIZE = UDim2.fromScale(0.2, 0.12) -- about 130 x 45 px on an iPhone SE held sideways
+local ARRIVAL_EDGE = 3 -- Round 18: the plum edge's thickness in px (a UIStroke is the one place a pixel width is the right unit)
 local SKIP_GAP = 0.01 -- and its bottom edge rests this far above the lower bar's top edge
 local SKIP_POSITION = UDim2.fromScale(0.98, 1 - Cinematics.Letterbox.barHeight - SKIP_GAP)
 
@@ -73,6 +75,31 @@ local function build()
 		end
 	end)
 	button.Visible = false
+	if Flags.Round18 then
+		-- Round 18: the cream console button with a plum edge (Theme.Console), as in the arrival reference.
+		local plate = button:FindFirstChild("Plate")
+		if plate and plate:IsA("GuiObject") then
+			plate.BackgroundColor3 = Theme.Console.Cream
+			local edge = Instance.new("UIStroke")
+			edge.Color = Theme.Console.Plum
+			edge.Thickness = ARRIVAL_EDGE
+			edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			edge.Parent = plate
+		end
+		local lip = button:FindFirstChild("Lip")
+		if lip and lip:IsA("GuiObject") then
+			lip.BackgroundColor3 = Theme.Console.CreamShade
+		end
+		local face = button:FindFirstChild("Face")
+		if face and face:IsA("TextButton") then
+			face.TextColor3 = Theme.Console.Plum
+			for _, child in ipairs(face:GetChildren()) do
+				if child:IsA("UIStroke") then
+					child.Transparency = 1
+				end
+			end
+		end
+	end
 	skipButton = button
 	gui = root
 end

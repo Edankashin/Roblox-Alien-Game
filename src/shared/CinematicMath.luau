@@ -164,4 +164,50 @@ function CinematicMath.Fallback(rule: Cinematics.Rule, context: Context): Pose?
 	return nil
 end
 
+-- Round 18: the crash arrival's timeline (data/CrashArrival) ------------------
+
+export type CrashTimeline = { flight: number, impact: number, dip: number }
+
+-- The whole moment's length: the flight, the impact hold and the dip to white.
+function CinematicMath.CrashTotal(timeline: CrashTimeline): number
+	return timeline.flight + timeline.impact + timeline.dip
+end
+
+-- Which part of the moment `elapsed` seconds in is, and how far through that part (0 to 1): "flight", "impact", "dip", then
+-- "done" (progress 1) at the moment's end and after. A negative elapsed is the start of the flight.
+function CinematicMath.CrashPhase(elapsed: number, timeline: CrashTimeline): (string, number)
+	local t = math.max(elapsed, 0)
+	if t < timeline.flight then
+		return "flight", t / timeline.flight
+	end
+	t -= timeline.flight
+	if t < timeline.impact then
+		return "impact", t / timeline.impact
+	end
+	t -= timeline.impact
+	if t < timeline.dip then
+		return "dip", t / timeline.dip
+	end
+	return "done", 1
+end
+
+-- How far along its path the falling shuttle is at flight progress `t` (0 to 1): t to a power, so it speeds up as it falls.
+function CinematicMath.FallProgress(t: number, power: number): number
+	local clamped = math.clamp(t, 0, 1)
+	return clamped ^ power
+end
+
+-- A point on the quadratic Bezier p0 -> p1 -> p2 at `t` (clamped to 0..1).
+function CinematicMath.Bezier(p0: Vec, p1: Vec, p2: Vec, t: number): Vec
+	local u = math.clamp(t, 0, 1)
+	local a = (1 - u) * (1 - u)
+	local b = 2 * (1 - u) * u
+	local c = u * u
+	return {
+		x = a * p0.x + b * p1.x + c * p2.x,
+		y = a * p0.y + b * p1.y + c * p2.y,
+		z = a * p0.z + b * p1.z + c * p2.z,
+	}
+end
+
 return CinematicMath

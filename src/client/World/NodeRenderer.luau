@@ -25,6 +25,8 @@ local NodeLooks = require(Shared:WaitForChild("data"):WaitForChild("NodeLooks"))
 local KeyMaterials = require(Shared:WaitForChild("data"):WaitForChild("KeyMaterials"))
 local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local MaterialInfo = require(Shared:WaitForChild("MaterialInfo"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Waypoint = require(script.Parent:WaitForChild("Waypoint"))
 local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
@@ -53,6 +55,7 @@ type Record = {
 	offsets: { CFrame },
 	plate: BillboardGui,
 	hintLabel: TextLabel,
+	condLabel: TextLabel?, -- Round 18: the condition line (when this material's nodes exist)
 	availableConn: RBXScriptConnection,
 	waitingConn: RBXScriptConnection,
 }
@@ -75,6 +78,89 @@ local function rootPosition(): Vector3?
 		return root.Position
 	end
 	return nil
+end
+
+-- Round 18: the plate carries two plain lines under the name, from data (shared/MaterialInfo): what the material is needed for and when its
+-- nodes exist. Taller plate: name, purpose, condition (the hint line stays for the flag-off plate only).
+local R18_PLATE_H = 3.2
+local R18_NAME_H = 0.36
+local R18_LINE_H = 0.3
+
+local function purposeText(materialId: string): string
+	local uses = MaterialInfo.Uses(materialId)
+	local first = uses[1]
+	if not first then
+		return if MaterialInfo.ConditionKey(materialId) == "Quest" then Strings.NODE_COND_QUEST else Strings.NODE_PURPOSE_NONE
+	end
+	local text = Strings.NODE_PURPOSE:format(first.moduleName, first.count)
+	for index = 2, #uses do
+		text ..= ", " .. Strings.NODE_PURPOSE_MORE:format(uses[index].moduleName, uses[index].count)
+	end
+	return text
+end
+
+local function conditionText(materialId: string): string
+	local key = MaterialInfo.ConditionKey(materialId)
+	if key == "Any" then
+		return Strings.NODE_COND_ANY
+	elseif key == "Quest" then
+		return Strings.NODE_COND_QUEST
+	end
+	return Strings.NODE_COND_ONLY:format(Builder.text("COND_PHRASE_" .. key))
+end
+
+local function buildPlateR18(part: Part, materialId: string): (BillboardGui, TextLabel, TextLabel)
+	local plate = Instance.new("BillboardGui")
+	plate.Name = "Nameplate"
+	plate.Adornee = part
+	plate.Size = UDim2.fromScale(PLATE_W, R18_PLATE_H)
+	plate.StudsOffsetWorldSpace = Vector3.new(0, part.Size.Y / 2 + Config.WildBobStuds + PLATE_LIFT, 0)
+	plate.MaxDistance = HudData.Plates.NodeStuds
+	plate.AlwaysOnTop = false
+	plate.LightInfluence = 0
+	plate.ResetOnSpawn = false
+	local iconW = R18_NAME_H * R18_PLATE_H / PLATE_W
+	local icon = Builder.icon({ parent = plate, name = "Icon", key = materialId, size = UDim2.fromScale(iconW, R18_NAME_H) })
+	local shift = if icon then iconW + PLATE_ICON_GAP else 0
+	Builder.label({
+		parent = plate,
+		name = "Name",
+		text = Builder.text("MATERIAL_" .. materialId),
+		textSize = Theme.TextSize.Label,
+		color = Theme.Colors.Featured,
+		position = UDim2.fromScale(shift, 0),
+		size = UDim2.fromScale(1 - shift, R18_NAME_H),
+	})
+	Builder.label({
+		parent = plate,
+		name = "Purpose",
+		text = purposeText(materialId),
+		textSize = Theme.TextSize.Body,
+		color = Theme.Colors.Panel,
+		position = UDim2.fromScale(0, R18_NAME_H + 0.02),
+		size = UDim2.fromScale(1, R18_LINE_H),
+	})
+	local cond = Builder.label({
+		parent = plate,
+		name = "Condition",
+		text = conditionText(materialId),
+		textSize = Theme.TextSize.Body,
+		color = Theme.Colors.Select,
+		position = UDim2.fromScale(0, R18_NAME_H + R18_LINE_H + 0.04),
+		size = UDim2.fromScale(1, R18_LINE_H),
+	})
+	local hint = Builder.label({
+		parent = plate,
+		name = "Hint",
+		text = "",
+		textSize = Theme.TextSize.Body,
+		color = Theme.Colors.Select,
+		position = UDim2.fromScale(0, 0.99),
+		size = UDim2.fromScale(1, 0.01),
+	})
+	hint.Visible = false
+	plate.Parent = part
+	return plate, hint, cond
 end
 
 local function buildPlate(part: Part, materialId: string): (BillboardGui, TextLabel)
@@ -177,7 +263,7 @@ local function refresh(record: Record)
 	local waitingFor = readWaitingFor(record.part)
 	record.available = available
 	LabelGate.Set(record.plate, available or waitingFor ~= "")
-	record.hintLabel.Visible = not available and waitingFor ~= ""
+	record.hintLabel.Visible = not available and waitingFor ~= "" and record.condLabel == nil
 	if waitingFor ~= "" then
 		record.hintLabel.Text = Strings.NODE_HIDDEN_HINT:format(Builder.text("COND_PHRASE_" .. waitingFor))
 	end
@@ -199,7 +285,12 @@ local function track(instance: Instance)
 	if type(materialId) ~= "string" or type(nodeId) ~= "string" then
 		return
 	end
-	local plate, hint = buildPlate(instance, materialId)
+	local plate: BillboardGui, hint: TextLabel, cond: TextLabel? = nil, nil, nil
+	if Flags.Round18 then
+		plate, hint, cond = buildPlateR18(instance, materialId)
+	else
+		plate, hint = buildPlate(instance, materialId)
+	end
 	local blocks, offsets = buildLook(instance, materialId)
 	local function onAttribute()
 		local current = records[instance]
@@ -218,6 +309,7 @@ local function track(instance: Instance)
 		offsets = offsets,
 		plate = plate,
 		hintLabel = hint,
+		condLabel = cond,
 		availableConn = instance:GetAttributeChangedSignal("Available"):Connect(onAttribute),
 		waitingConn = instance:GetAttributeChangedSignal("WaitingFor"):Connect(onAttribute),
 	}

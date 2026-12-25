@@ -26,6 +26,26 @@ Theme.Colors = {
 	ShopBackdrop = Color3.fromHex("6948B9"), -- the Shop's takeover ground: this violet at the top fading to Outline (navy) at the bottom
 }
 
+-- Round 18 (owner's direction, boards A4 + A1, E and F): the toy space console. Cream beveled panels with a deep plum edge, a mint
+-- primary button, a cream secondary button, amber console lamps and a gold discovery stamp. Used only behind Flags.Round18.
+Theme.Console = {
+	Cream = Color3.fromHex("FBEEDC"), -- panel face
+	CreamShade = Color3.fromHex("EBD3C4"), -- the bevel's lower lip and the tray's side
+	CreamLight = Color3.fromHex("FFF9EE"), -- the bevel's top highlight
+	Plum = Color3.fromHex("3B1A4A"), -- every edge, and text on cream
+	PlumSoft = Color3.fromHex("6B3FA0"), -- rarity pill ground for Common/unknown, tray inset
+	PlumDeep = Color3.fromHex("26102F"), -- the tray's inner well behind the model
+	Mint = Color3.fromHex("5CE0A0"), -- primary action face
+	MintShade = Color3.fromHex("2FA873"), -- primary action lower lip
+	MintLight = Color3.fromHex("A6F5CB"), -- primary action highlight
+	Lamp = Color3.fromHex("FFB52E"), -- the console's amber lamps
+	LampGlow = Color3.fromHex("FF7A1A"),
+	Stamp = Color3.fromHex("FFC928"), -- NEW DISCOVERY letters
+	StampShade = Color3.fromHex("E08A00"),
+	Scan = Color3.fromHex("52E5F5"), -- A3 mechanical accent (Otis's scan ring)
+	Ink = Color3.fromHex("2A1233"), -- body text on cream
+}
+
 Theme.Rarity = {
 	Common = Color3.fromHex("B0B0B0"),
 	Uncommon = Color3.fromHex("57F96C"),

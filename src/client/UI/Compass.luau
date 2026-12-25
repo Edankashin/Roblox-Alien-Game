@@ -23,6 +23,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local CompassData = require(Shared:WaitForChild("data"):WaitForChild("Compass"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local ConsoleData = require(Shared:WaitForChild("data"):WaitForChild("ConsoleHud"))
 local HudStages = require(Shared:WaitForChild("HudStages"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent.Builder)
@@ -466,6 +468,11 @@ end
 -- Builds the strip once, hidden; SetVisible decides when it shows (and runs it).
 function Compass.Start()
 	if gui then
+		return
+	end
+	if Flags.Round18 and Flags.FieldHud and not ConsoleData.CompassShown then
+		-- Round 18 (owner O05): the heading strip, its "0 deg" read-out and its tick marks are not built for players; only the tutorial's
+		-- world arrow (World/Waypoint) points the way. SetVisible, SetStage and SetTarget stay safe with no strip.
 		return
 	end
 	local root = Builder.screen("Compass", DISPLAY_ORDER)

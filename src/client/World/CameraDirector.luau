@@ -79,6 +79,7 @@ local skipNow: (() -> ())? = nil
 local depthEffect: DepthOfFieldEffect? = nil
 local blurTween: Tween? = nil
 local startFov: number? = nil
+local externalCancel: (() -> ())? = nil -- Round 18: the cancel step of a module that owns the camera outside this director (CrashArrival)
 
 local EASING_STYLES: { [string]: Enum.EasingStyle } = { Quad = Enum.EasingStyle.Quad, Sine = Enum.EasingStyle.Sine }
 local EASING_DIRECTIONS: { [string]: Enum.EasingDirection } = {
@@ -333,6 +334,25 @@ end
 
 function CameraDirector.IsBusy(): boolean
 	return busy
+end
+
+-- Round 18: a module that drives the camera itself (World/CrashArrival) claims it so no other sequence starts: false while
+-- another one runs. `onCancel` ends the module's own sequence (Cancel calls it, e.g. when a catch starts); the module calls
+-- Release when it is finished and has handed the camera back itself.
+function CameraDirector.Claim(onCancel: () -> ()): boolean
+	if busy then
+		return false
+	end
+	busy = true
+	generation += 1
+	pendingDone = nil
+	externalCancel = onCancel
+	return true
+end
+
+function CameraDirector.Release()
+	externalCancel = nil
+	busy = false
 end
 
 -- The "module complete" moment: glide to a viewpoint over `target`, rest, glide back to the character
@@ -786,6 +806,11 @@ end
 -- Stops any running sequence at once, hands the camera back and runs its pending onDone. The
 -- bootstrap calls this when a capture starts or the player leaves. Nothing to do while idle.
 function CameraDirector.Cancel()
+	local external = externalCancel
+	if external then
+		external() -- Round 18: a module that Claim()ed the camera ends itself, which Release()s the claim
+		return
+	end
 	if not busy then
 		return
 	end

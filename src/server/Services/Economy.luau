@@ -58,6 +58,8 @@ local CrewComboMath = require(Shared.CrewComboMath)
 local Flags = require(Shared.data.Flags)
 local AnalyticsData = require(Shared.data.Analytics)
 local Economy = require(Shared.Economy)
+local CrewPlanMath = require(Shared.CrewPlanMath)
+local FusionMath = require(Shared.FusionMath)
 local ModuleQueue = require(Shared.ModuleQueue)
 local Growth = require(Shared.Growth)
 local StorageMath = require(Shared.StorageMath)
@@ -480,26 +482,23 @@ end
 -- Clears every station and reseats all aliens fastest first, each at its best job with room. Companions and
 -- displayed aliens are left out: they keep no station and no slot.
 local function reseatAll(profile: Types.Profile)
+	-- The seating order and jobs come from Shared/CrewPlanMath, the same pure pass the Aliens screen previews (Round 18).
+	local plan = CrewPlanMath.Plan(profile, function(record: Types.AlienRecord): boolean
+		return isOffCrew(profile, record)
+	end)
 	for _, station in pairs(profile.stations) do
 		table.clear(station.assigned)
 	end
-	local ordered: { Types.AlienRecord } = {}
 	for _, record in pairs(profile.aliens) do
 		record.station = nil
 		record.slot = nil
-		if not isOffCrew(profile, record) then
-			table.insert(ordered, record)
-		end
 	end
-	table.sort(ordered, function(a, b)
-		local speedA, speedB = Economy.workSpeed(a), Economy.workSpeed(b)
-		if speedA ~= speedB then
-			return speedA > speedB
+	for _, seat in ipairs(plan) do
+		local record = profile.aliens[seat.uid]
+		local station = profile.stations[seat.job]
+		if record and station then
+			assign(record, station, seat.job :: Types.Job)
 		end
-		return a.uid < b.uid -- deterministic on ties
-	end)
-	for _, record in ipairs(ordered) do
-		placeInOpenSlot(profile, record, jobsOf(profile, record))
 	end
 end
 
@@ -1101,33 +1100,9 @@ end
 
 -- Fusion -----------------------------------------------------------------
 
--- The model's size scale on its band; a record from before sizes (or an unknown id) counts as the default band.
-local function sizeScale(record: Types.AlienRecord): number
-	local band = Sizes.ById[record.size] or Sizes.ById[Sizes.Default]
-	return band.scale
-end
-
--- Whether copy a is the better of two copies of one species: overlay rank, then size band scale, then time
--- worked, then level, then uid (so the order is total and the same on every call).
-local function betterCopy(a: Types.AlienRecord, b: Types.AlienRecord): boolean
-	-- Level first: a fused copy stands for the copies it consumed, so it is kept over a shinier Lv 1 and is
-	-- never fodder while a lower copy exists. Then overlay, size, time worked, and the uid for a stable order.
-	if a.level ~= b.level then
-		return a.level > b.level
-	end
-	local rankA, rankB = overlayRank(a.overlay), overlayRank(b.overlay)
-	if rankA ~= rankB then
-		return rankA > rankB
-	end
-	local scaleA, scaleB = sizeScale(a), sizeScale(b)
-	if scaleA ~= scaleB then
-		return scaleA > scaleB
-	end
-	if a.workedSeconds ~= b.workedSeconds then
-		return a.workedSeconds > b.workedSeconds
-	end
-	return a.uid < b.uid
-end
+-- The copy order (level, overlay, size, time worked, uid) lives in Shared/FusionMath.Better so the Aliens screen's preview ranks the
+-- copies exactly as the fusion does.
+local betterCopy = FusionMath.Better
 
 -- Fuses DuplicatesPerLevel spare copies of one species into +1 level on the best copy that is below the cap
 -- (STARTING_LEVEL + Fusion.MaxFusionLevels). The player's copies are sorted best first (betterCopy); the kept copy
@@ -1140,7 +1115,7 @@ end
 -- untouched: a fusion is not a catch.
 -- Refusals: BadArgs (not a species id), NoProfile, NotEnough (fewer than DuplicatesPerLevel + 1 copies, or fewer
 -- than DuplicatesPerLevel at or below the kept copy's level), MaxLevel (every copy is already at the cap).
-function EconomyService.Fuse(player: Player, species: string): (Types.FuseResult?, string?)
+function EconomyService.Fuse(player: Player, species: string, allowProtected: boolean?): (Types.FuseResult?, string?)
 	if not Species.ById[species] then
 		return nil, "BadArgs"
 	end
@@ -1156,10 +1131,18 @@ function EconomyService.Fuse(player: Player, species: string): (Types.FuseResult
 			end
 		end
 		table.sort(copies, betterCopy)
-		local FusionMath = require(Shared.FusionMath)
 		local kept, consumed, refusal = FusionMath.Select(copies, profile.companions, cap)
 		if not kept then
 			return refusal
+		end
+		if Flags.Round18 and allowProtected ~= true then
+			-- Round 18: a copy that works at a station, follows the player or is on display is taken only after the player confirmed it
+			-- on the Fuse card (the card says how many); the server refuses otherwise, whatever the client sent.
+			for _, record in ipairs(consumed) do
+				if FusionMath.Protection(record, profile.companions) ~= nil then
+					return "NeedsConfirm"
+				end
+			end
 		end
 		completed = snapshotModules(profile) -- bank assembly progress at the old speed before the crew changes
 		local freedSeat = false
@@ -1202,14 +1185,14 @@ function EconomyService.Fuse(player: Player, species: string): (Types.FuseResult
 	return fused, nil
 end
 
-local function onFuseSpecies(player: Player, species: any): (Types.FuseResult?, string?)
+local function onFuseSpecies(player: Player, species: any, allowProtected: any): (Types.FuseResult?, string?)
 	if type(species) ~= "string" then
 		return nil, "BadArgs"
 	end
 	if not Net.allow(player, "FuseSpecies", FUSE_RATE_PER_SECOND) then
 		return nil, "RateLimited"
 	end
-	return EconomyService.Fuse(player, species)
+	return EconomyService.Fuse(player, species, allowProtected == true)
 end
 
 -- Release ----------------------------------------------------------------

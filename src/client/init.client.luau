@@ -35,6 +35,9 @@ local AfkData = require(Shared:WaitForChild("data"):WaitForChild("Afk"))
 local CatchRush = require(Shared:WaitForChild("data"):WaitForChild("CatchRush"))
 local rushGuard = require(Shared:WaitForChild("RushMath")).Guard(CatchRush.IntervalSeconds / 2) -- one result line and one winner line a round
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
+local CatchGate = require(Shared:WaitForChild("CatchGate")) -- Round 18: the deliberate catch start (pure decisions)
+local CatchTrial = require(Shared:WaitForChild("data"):WaitForChild("CatchTrial"))
+local QaClient = require(script:WaitForChild("QaDiagnostics")) -- Round 18: catch_input log lines (inert outside Studio / QA builds)
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
 local Worlds = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
 local WardrobeData = require(Shared:WaitForChild("data"):WaitForChild("Wardrobe"))
@@ -98,6 +101,7 @@ local LampDirector = require(script:WaitForChild("World"):WaitForChild("LampDire
 local WeatherFx = require(script:WaitForChild("World"):WaitForChild("WeatherFx"))
 local WorldFx = require(script:WaitForChild("World"):WaitForChild("WorldFx"))
 local SkyDome = require(script:WaitForChild("World"):WaitForChild("SkyDome"))
+local CrashSiteSky = require(script:WaitForChild("World"):WaitForChild("CrashSiteSky")) -- Round 18: the ringed planet over the crash site
 local ShortcutRenderer = require(script:WaitForChild("World"):WaitForChild("ShortcutRenderer"))
 local HoverTrainRenderer = require(script:WaitForChild("World"):WaitForChild("HoverTrainRenderer"))
 local CameraDirector = require(script:WaitForChild("World"):WaitForChild("CameraDirector"))
@@ -108,6 +112,7 @@ local Prefs = require(script:WaitForChild("Prefs"))
 local SettingsScreen = require(script:WaitForChild("UI"):WaitForChild("SettingsScreen"))
 local StarChartScreen = require(script:WaitForChild("UI"):WaitForChild("StarChartScreen"))
 local ArrivalTitle = require(script:WaitForChild("UI"):WaitForChild("ArrivalTitle"))
+local CrashArrival = if Flags.Round18 then require(script:WaitForChild("World"):WaitForChild("CrashArrival")) else nil -- Round 18: the D1-into-D2 first arrival
 local ShipCelebration = require(script:WaitForChild("UI"):WaitForChild("ShipCelebration"))
 local LeaderboardScreen = require(script:WaitForChild("UI"):WaitForChild("LeaderboardScreen"))
 local LandmarkRenderer = require(script:WaitForChild("World"):WaitForChild("LandmarkRenderer"))
@@ -135,6 +140,12 @@ local captureToken: string? = nil
 local collecting = false
 local capturePart: Part? = nil -- the wild part the current catch is for
 local capturePosition: Vector3? = nil -- where it stood when the catch began: the server removes the part before the result lands, so the burst plays here
+-- Round 18 (Flags.Round18): the deliberate catch start. A catch starts only from a fresh press made while the prompt names a target.
+local catchGate = CatchGate.new() -- which start keys are held, and which were already held when something changed
+local promptTarget: Part? = nil -- the alien the Catch prompt names right now; the press locks onto it
+local wasModal = false -- last poll's modalOpen(): a panel or reveal closing arms the gate
+local leaveRequested = false -- Leave was pressed while the start request was still in flight
+local leftTokens: { [string]: boolean } = {} -- encounters we left, so a Caught result that beat the cancel still shows
 local cinematic = false -- the crash-landing opener or a cinematic moment (playCinematic) is running: the HUD, hint and radar stay hidden
 
 type Action = "Catch" | "Collect" | "Build" | "Launch" | "Trade" | "Horn" | "Heater" | "Decorate" | "Spin" | "Mail" | "Wave" | "Notes" | "Power"
@@ -245,12 +256,28 @@ end
 
 -- Capture flow ------------------------------------------------------------
 
+-- Round 18: something changed (a target became eligible, a panel closed, a reveal or an encounter ended): every start key held right
+-- now must be released and pressed again before it can start a catch.
+local function armCatchGate()
+	for _, name in ipairs(CatchTrial.Start.WatchedKeys) do
+		local code = (Enum.KeyCode :: any)[name] :: Enum.KeyCode
+		local down = if string.sub(name, 1, 6) == "Button" then UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, code) else UserInputService:IsKeyDown(code)
+		if down then
+			catchGate.held[name] = true
+		end
+	end
+	CatchGate.Arm(catchGate)
+end
+
 local function finishCapture()
 	inCapture = false
 	LabelGate.SetCaptureTarget(nil)
 	captureToken = nil
 	CaptureBar.End()
 	MusicDirector.SetCapture(nil) -- the world's bed returns
+	if Flags.Round18 then
+		armCatchGate() -- a start key still down from this encounter does not start the next
+	end
 end
 
 local function onCaught(result: Types.CaptureHitResult)
@@ -320,7 +347,19 @@ local function sendTap(tapTime: number)
 			-- its encounter stays open and every retry is refused Busy for 30 s (fake-player round 2, the speedrunner)
 			captureCancel:FireServer()
 			Spectacle.ClearFocus()
+			require(script.World.WildBehavior).SetEncounter(nil)
 			finishCapture()
+			return
+		end
+		if Flags.Round18 and leftTokens[token] then
+			-- we pressed Leave while this tap was in flight; the server's first answer won. A catch it granted still gets its card.
+			leftTokens[token] = nil
+			local late = raw :: Types.CaptureHitResult?
+			if late and late.outcome == "Caught" then
+				inCapture = true
+				captureToken = token
+				onCaught(late)
+			end
 			return
 		end
 		if not inCapture or captureToken ~= token then
@@ -330,6 +369,7 @@ local function sendTap(tapTime: number)
 		if not result then
 			-- the server dropped the encounter (timeout or despawn)
 			Spectacle.ClearFocus()
+			require(script.World.WildBehavior).SetEncounter(nil)
 			finishCapture()
 			return
 		end
@@ -414,6 +454,8 @@ local function legendaryOpening(at: Vector3)
 	end
 end
 
+local leaveCapture: (source: string) -> () -- defined below beginCapture
+
 local function beginCapture(part: Part)
 	if modalOpen() then
 		return
@@ -423,9 +465,11 @@ local function beginCapture(part: Part)
 		return
 	end
 	inCapture = true
+	leaveRequested = false
 	LabelGate.SetCaptureTarget(part) -- Field HUD label pass: this alien's label stays during the catch
 	Toast.Hush() -- the capture bar is a quiet moment: a banner or toast drawn a moment ago leaves and replays after the Reveal
 	capturePart = part
+	require(script.World.WildBehavior).SetEncounter(part) -- Round 18: the behaviour layer freezes on the catch target (a no-op with the flag off)
 	Spectacle.Focus(part) -- if the server removes it, its clone plays the catch's outro instead of vanishing
 	capturePosition = part.Position
 	CameraDirector.Cancel() -- a catch takes priority over any camera moment
@@ -457,14 +501,24 @@ local function beginCapture(part: Part)
 				Toast.Show(Strings.TOAST_CATCH_RETRY, Theme.Colors.Select)
 			elseif reason == "Taken" then
 				Toast.Show(Strings.TOAST_CATCH_TAKEN, Theme.Colors.Select)
+			elseif reason == "Cooling" then
+				Toast.Show(Strings.TOAST_CATCH_COOLING, Theme.Colors.Select) -- Round 18: just left that alien
 			end
 			Spectacle.ClearFocus()
+			require(script.World.WildBehavior).SetEncounter(nil)
 			print(("[%s] capture refused: %s"):format(Config.WorkingTitle, tostring(reason)))
+			return
+		end
+		if leaveRequested then
+			-- Round 18: Leave was pressed before the server answered; the encounter it opened is closed at once.
+			leaveRequested = false
+			captureCancel:FireServer(start.token)
 			return
 		end
 		captureToken = start.token
 		local def = Species.ById[start.species]
 		CaptureBar.Begin({
+			onLeave = if Flags.Round18 then function() leaveCapture("button") end else nil,
 			speciesName = if def then def.name else start.species,
 			tierName = Builder.text("TIER_" .. start.tier),
 			tierColor = Builder.tierColor(start.tier),
@@ -474,6 +528,80 @@ local function beginCapture(part: Part)
 			onTap = sendTap,
 		})
 	end)
+end
+
+-- Round 18: the exit. Ends the encounter with no reward and no penalty (the server's first answer wins), and gives back movement, camera,
+-- focus and the prompt at once.
+leaveCapture = function(source: string)
+	if not inCapture then
+		return
+	end
+	local token = captureToken
+	QaClient.CatchInput("press_accepted", "leave via " .. source)
+	if token then
+		leftTokens[token] = true
+		task.delay(Config.CaptureEncounterTimeoutSeconds, function()
+			leftTokens[token] = nil
+		end)
+		captureCancel:FireServer(token)
+	else
+		leaveRequested = true
+	end
+	Spectacle.ClearFocus()
+	require(script.World.WildBehavior).SetEncounter(nil)
+	CameraDirector.Cancel()
+	finishCapture()
+	promptTarget = nil
+end
+
+-- Round 18: whether `part` is still a live alien within reach.
+local function inReach(part: Part?): boolean
+	if not part or not part.Parent then
+		return false
+	end
+	local character = localPlayer.Character
+	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	return root ~= nil and root:IsA("BasePart") and (root.Position - part.Position).Magnitude <= Config.CaptureInteractDistance
+end
+
+-- Round 18: a deliberate start. `keyName` is the start key that was pressed (nil for the on-screen button, a tap that is itself the
+-- press). The press locks onto the alien the prompt names; a key already held when something changed does not count.
+local function startFromPrompt(source: string, keyName: string?): boolean
+	local fresh = keyName == nil or CatchGate.MayAct(catchGate, keyName)
+	local target = promptTarget
+	local ok, why = CatchGate.PressVerdict(fresh, inReach(target), modalOpen())
+	if not ok or not target then
+		QaClient.CatchInput("press_ignored", ("%s reason=%s"):format(source, tostring(why)))
+		return false
+	end
+	QaClient.CatchInput("press_accepted", ("%s target=%s"):format(source, tostring(target:GetAttribute("SpeciesId"))))
+	beginCapture(target)
+	return true
+end
+
+-- Round 18: which alien the Catch prompt names. Sticky: the one already named keeps it unless another is clearly nearer, so two aliens
+-- side by side never swap under a thumb. A new target arms the gate.
+local function updatePromptTarget(action: Action?)
+	local prev = promptTarget
+	local pick: Part? = nil
+	if action == "Catch" then
+		local best, bestDistance = WildRenderer.Nearest(Config.CaptureInteractDistance)
+		if best and prev and prev ~= best and inReach(prev) then
+			local character = localPlayer.Character
+			local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+			if root and root:IsA("BasePart") and (root.Position - prev.Position).Magnitude - bestDistance <= CatchTrial.Start.PromptStickStuds then
+				best = prev
+			end
+		end
+		pick = best
+	end
+	if pick ~= prev then
+		promptTarget = pick
+		if pick then
+			armCatchGate()
+			QaClient.CatchInput("prompt_eligible", "species=" .. tostring(pick:GetAttribute("SpeciesId")))
+		end
+	end
 end
 
 -- Returns true when a catch was started.
@@ -735,7 +863,11 @@ end
 local function performAction()
 	local action = currentAction
 	if action == "Catch" then
-		tryCatchNearest()
+		if Flags.Round18 then
+			startFromPrompt("button", nil)
+		else
+			tryCatchNearest()
+		end
 	elseif action == "Collect" then
 		tryCollectNearest()
 	elseif action == "Power" then
@@ -2227,6 +2359,24 @@ local function start(profile: Types.Profile)
 		Vfx.Assemble(part, part.Color) -- the build effect in the module's own colour, as the part pops in
 	end)
 	CampRenderer.Start()
+	if Flags.Round18 then
+		-- Round 18 (O22): the first server-confirmed crew payout names the crew member on the objective plate
+		CampRenderer.FirstPayout.Event:Connect(function()
+			local name = ""
+			if State.Has() then
+				for _, record in State.Get().aliens do
+					local def = if record.station ~= nil then Species.ById[record.species] else nil
+					if def ~= nil then
+						name = def.name
+						break
+					end
+				end
+			end
+			if name ~= "" then
+				TutorialHint.SetFirstPayout(name)
+			end
+		end)
+	end
 	HomeRenderer.Start()
 	HangarRenderer.Start()
 	SightingRenderer.Start()
@@ -2241,6 +2391,7 @@ local function start(profile: Types.Profile)
 	require(script:WaitForChild("World"):WaitForChild("CityAliveRenderer")).Start() -- World 3: the city comes alive by this player's progress (Flags.CityAlive; nothing elsewhere)
 	ShortcutRenderer.Start() -- the Power Node shortcuts as this player sees them (nothing in a world without any)
 	HoverTrainRenderer.Start() -- the hover train and its stop labels, where the world has a ring (nothing elsewhere)
+	CrashSiteSky.Start()
 	SkyDome.Start() -- a world's own blocky sky (data/Skies); worlds without a row keep the engine's
 	WorldFx.Start() -- the generated world's ambient effects at their places (mist, sparkle, petals, butterflies, steam, aurora)
 
@@ -2251,16 +2402,25 @@ local function start(profile: Types.Profile)
 	-- the world to an establishing pull-out, ending behind the character. It is marked watched as it starts, so a
 	-- rejoin or a flight back never plays it again.
 	local arrival = CinematicMath.ArrivalMoment(Place.WorldId())
+	if CrashArrival ~= nil then
+		CrashArrival.HideSpawnPad() -- O01: the unexplained yellow square under the avatar is hidden on this client
+	end
 	if profile.tutorialStep == 1 and profile.tutorialCounter == 0 and Place.WorldId() == TutorialData.World then
 		cinematic = true
 		Hud.SetVisible(false)
-		CameraDirector.CrashLanding(function()
+		local function crashDone()
 			cinematic = false
 			Hud.SetVisible(true)
 			if CinematicMath.IsSeenKey(arrival) then
 				markSeenKey(arrival)
 			end
-		end)
+		end
+		-- Round 18: the shuttle-falls-then-wreck arrival replaces the old dive; it ends (Skip, death, cancel included) through crashDone.
+		if CrashArrival ~= nil and not State.HasSeen(arrival) and CrashArrival.Play(crashDone) then
+			-- playing
+		else
+			CameraDirector.CrashLanding(crashDone)
+		end
 	elseif CinematicMath.IsSeenKey(arrival) and CinematicMath.HasMoment(arrival) and not State.HasSeen(arrival) then
 		if playCinematic(arrival, nil, nil) then
 			markSeenKey(arrival)
@@ -2283,6 +2443,22 @@ local function start(profile: Types.Profile)
 	task.spawn(function()
 		Net.event("DevCinematic").OnClientEvent:Connect(function(momentId: any)
 			if not CinematicMath.HasMoment(momentId) then
+				return
+			end
+			if CrashArrival ~= nil and momentId == "Arrival_1" and Place.WorldId() == TutorialData.World then
+				-- Round 18: /cinematic Arrival_1 replays the crash arrival (the HUD hides for it like the first visit).
+				if not cinematic and not inCapture and not LaunchSequence.IsPlaying() then
+					cinematic = true
+					Hud.SetVisible(false)
+					Screens.CloseAll()
+					if not CrashArrival.Play(function()
+						cinematic = false
+						Hud.SetVisible(true)
+					end) then
+						cinematic = false
+						Hud.SetVisible(true)
+					end
+				end
 				return
 			end
 			local context: CameraDirector.ShotContext? = nil
@@ -2371,7 +2547,32 @@ local function start(profile: Types.Profile)
 		actionAccumulator = 0
 		local action: Action? = decideAction() -- annotated: the checker widens singleton unions otherwise
 		currentAction = action
-		Hud.SetAction(if action then ACTION_TEXT[action] else nil)
+		local actionText: string? = if action then ACTION_TEXT[action] else nil
+		if Flags.Round18 then
+			local modalNow = modalOpen()
+			if wasModal and not modalNow then
+				armCatchGate() -- a panel or the reveal just closed: a key still down from it does not start a catch
+			end
+			wasModal = modalNow
+			updatePromptTarget(action)
+			local target = promptTarget
+			if action == "Catch" and target and UserInputService:GetLastInputType() == Enum.UserInputType.Keyboard then
+				local def = Species.ById[tostring(target:GetAttribute("SpeciesId"))]
+				actionText = Strings.ACTION_CATCH_KEY:format(if def then def.name else "")
+			end
+		end
+		if Flags.Round18 and Flags.FieldHud then
+			-- the console catch pill carries its own key and the target's name ("[E] Catch Moop"); it needs the plain word and the name
+			local named: string? = nil
+			if action == "Catch" then
+				local part = promptTarget
+				local def = if part then Species.ById[tostring(part:GetAttribute("SpeciesId"))] else nil
+				named = if def then def.name else nil
+				actionText = ACTION_TEXT.Catch
+			end
+			Hud.SetActionTarget(named)
+		end
+		Hud.SetAction(actionText)
 		Hud.SetMenuVisible(not inCapture and not Reveal.IsOpen() and not cinematic)
 		if FieldState ~= nil then
 			FieldState.Set("catching", inCapture)
@@ -2390,20 +2591,48 @@ local function start(profile: Types.Profile)
 
 	-- Space / gamepad A start a catch on the nearest alien (the CaptureBar rebinds these while open).
 	-- Sunk only when a catch starts, so Space still jumps when nothing is in reach.
-	ContextActionService:BindAction("StartCapture", function(_name: string, state: Enum.UserInputState, _input: InputObject)
-		if state == Enum.UserInputState.Begin and not modalOpen() then
-			if tryCatchNearest() then
-				return Enum.ContextActionResult.Sink
+	-- Round 18: Space and gamepad A are the JUMP controls; a jump beside an alien started an encounter (owner O18, "proximity seems to
+	-- force catch"). Under the trial they only jump, and the catch is E / gamepad X / the button / a tap on the alien.
+	if not Flags.Round18 then
+		ContextActionService:BindAction("StartCapture", function(_name: string, state: Enum.UserInputState, _input: InputObject)
+			if state == Enum.UserInputState.Begin and not modalOpen() then
+				if tryCatchNearest() then
+					return Enum.ContextActionResult.Sink
+				end
 			end
-		end
-		return Enum.ContextActionResult.Pass
-	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+			return Enum.ContextActionResult.Pass
+		end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+	end
+
+	-- Round 18: remember which start keys are down (every input, processed or not), so a key already held when the prompt appeared, a panel
+	-- closed or a reveal ended is never read as a press.
+	if Flags.Round18 then
+		UserInputService.InputBegan:Connect(function(input: InputObject)
+			local name = input.KeyCode.Name
+			if table.find(CatchTrial.Start.WatchedKeys, name) then
+				catchGate.held[name] = true
+			end
+		end)
+		UserInputService.InputEnded:Connect(function(input: InputObject)
+			local name = input.KeyCode.Name
+			if table.find(CatchTrial.Start.WatchedKeys, name) then
+				CatchGate.Up(catchGate, name)
+			end
+		end)
+	end
 
 	-- Round 15 (Flags.FieldHud), found by playing with controller buttons: A caught an alien but nothing pressed the green
 	-- action button when it said Collect, Build or Launch, and nothing closed a panel. E / gamepad X press the action button
 	-- (whatever it says); gamepad B closes the open panel. Both pass the input on when they have nothing to do.
 	if Flags.FieldHud then
-		ContextActionService:BindAction("FieldAction", function(_name: string, state: Enum.UserInputState, _input: InputObject)
+		ContextActionService:BindAction("FieldAction", function(_name: string, state: Enum.UserInputState, input: InputObject)
+			if state == Enum.UserInputState.Begin and Flags.Round18 and currentAction == "Catch" then
+				-- Round 18: a catch starts only from a fresh press on the alien the prompt names (the one binding of these keys)
+				if startFromPrompt(input.KeyCode.Name, input.KeyCode.Name) then
+					return Enum.ContextActionResult.Sink
+				end
+				return Enum.ContextActionResult.Pass
+			end
 			if state == Enum.UserInputState.Begin and not modalOpen() and currentAction ~= nil then
 				performAction()
 				return Enum.ContextActionResult.Sink
@@ -2479,6 +2708,9 @@ local function start(profile: Types.Profile)
 		if kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch then
 			return
 		end
+		if Flags.Round18 and kind == Enum.UserInputType.Touch then
+			return -- a touch that lands on an alien may be the start of a camera drag; the lift without a drag (TouchTapInWorld) is the tap
+		end
 		local part = WildRenderer.PartAtScreenPoint(input.Position.X, input.Position.Y)
 		if not part then
 			return
@@ -2489,6 +2721,20 @@ local function start(profile: Types.Profile)
 			beginCapture(part)
 		end
 	end)
+
+	-- Round 18: a touch counts as a tap on an alien only when the engine says so (a lift without a drag), never at touch-down.
+	if Flags.Round18 then
+		UserInputService.TouchTapInWorld:Connect(function(position: Vector2, processedByUI: boolean)
+			if processedByUI or BuildScreen.IsOpen() or modalOpen() then
+				return
+			end
+			local part = WildRenderer.PartAtScreenPoint(position.X, position.Y)
+			if part and inReach(part) then
+				QaClient.CatchInput("press_accepted", "tap target=" .. tostring(part:GetAttribute("SpeciesId")))
+				beginCapture(part)
+			end
+		end)
+	end
 
 	-- If the character dies mid-catch, release the server-side encounter so the alien is not stuck "Taken".
 	localPlayer.CharacterAdded:Connect(function()

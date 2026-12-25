@@ -174,6 +174,15 @@ function QaDiagnostics.OnCatchResult(player: Player, outcome: string)
 	log(player, "catch_result", ("outcome=%s wins=%d/%d"):format(o, s.catchWins, s.catchAttempts))
 end
 
+-- Round 18 (the owner's catch report, O17-O19): one `[QA] catch_input` line per catch input event: the server's own (start, cancel, result,
+-- locked) and the client's (prompt_eligible, press_accepted, press_ignored) relayed by onCatchInput. Detail is cleaned; log only.
+function QaDiagnostics.OnCatchInput(player: Player, event: string, detail: string?)
+	if not enabled or not sessions[player.UserId] then
+		return
+	end
+	log(player, "catch_input", ("event=%s %s"):format(label(event), QaDiagMath.Label(detail or "", Data.Client.MaxErrorText)))
+end
+
 -- A player progression milestone (a SessionFunnel step or any named step): counted per name and logged with the time into the session.
 function QaDiagnostics.OnMilestone(player: Player, name: string)
 	local s = if enabled then sessions[player.UserId] else nil
@@ -250,6 +259,16 @@ local function onReport(player: Player, raw: any)
 	)
 end
 
+local function onCatchInput(player: Player, event: any, detail: any)
+	if not Net.allow(player, Data.CatchInputRemote, Data.CatchInputRate) then
+		return
+	end
+	if type(event) ~= "string" then
+		return
+	end
+	QaDiagnostics.OnCatchInput(player, "client_" .. event, if type(detail) == "string" then detail else nil)
+end
+
 -- The server's own Heartbeat frame times, one line per Data.Server.ReportSeconds.
 local function watchServerFrames()
 	local samples: { number } = {}
@@ -273,6 +292,7 @@ function QaDiagnostics.Init()
 		return
 	end
 	Net.event(Data.RemoteName).OnServerEvent:Connect(onReport)
+	Net.event(Data.CatchInputRemote).OnServerEvent:Connect(onCatchInput)
 end
 
 function QaDiagnostics.Start()

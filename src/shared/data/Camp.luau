@@ -80,4 +80,7 @@ return {
 	WorkerScale = 0.7, -- workers render smaller than wild aliens
 	WorkerBobStuds = 0.2,
 	WorkerBobHz = 1.2,
+	-- Round 18 (Flags.Round18): the wrecked shuttle on the pad and the first contribution (data/WreckShip, data/ExpeditionStations)
+	WreckBeaconLift = 8, -- studs: the "Your Ship" light column starts above the wreck's roof, not inside the hull
+	PayoutHops = { First = 5, Every = 10, Cue = "ScrapCollect" }, -- a confirmed crew payout hops into the ship fund: each of the first First, then every Everyth
 }

@@ -1,0 +1,751 @@
+--!strict
+-- StarterPlayerScripts.Client.UI.DiscoveryCard: the first-discovery console card (Round 18, owner feedback O07, target board F in
+-- reference/round18/Round18/art/F-Discovery-System.png). A cream toy-console tray with a plum well, two amber lamps and two bolts; the
+-- species' real model (a ViewportFrame, the same view as the Aliens cards) standing in the well, left of centre; a tilted cream name
+-- plate to the right with the gold NEW DISCOVERY! stamp, the name and the rarity pill; View crew and Continue in the tray.
+-- One template (about 80 percent) plus a per-species row in data/Discovery (motif, framing, motion: about 20 percent).
+-- A repeat catch gets a small self-dismissing toast instead, and never blocks movement.
+-- Reveal.Present routes here behind Flags.Round18; everything the server pays (Scrap, the catch) is untouched, this is presentation.
+-- Dev preview: require(game.Players.LocalPlayer.PlayerScripts.Client.UI.DiscoveryCard).Preview("Mossbop", true)
+
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Theme = require(Shared:WaitForChild("Theme"))
+local Tiers = require(Shared:WaitForChild("data"):WaitForChild("Tiers"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
+local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
+local Discovery = require(Shared:WaitForChild("data"):WaitForChild("Discovery"))
+local DiscoveryMath = require(Shared:WaitForChild("DiscoveryMath"))
+local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
+local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
+local Builder = require(script.Parent.Builder)
+local SpeciesThumb = require(script.Parent.SpeciesThumb)
+local Prefs = require(script.Parent.Parent.Prefs)
+local RigAnimator = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("RigAnimator"))
+
+local DiscoveryCard = {}
+
+export type Info = {
+	speciesName: string,
+	speciesId: string?,
+	tier: string,
+	isNew: boolean,
+	scrapGained: number,
+}
+
+local C = Theme.Console
+local L = Discovery.Layout
+local T = Discovery.Timing
+
+local open = false
+local gui: ScreenGui? = nil
+local token = 0 -- bumped per show and close: a delayed step drops out when it is stale
+local openedAt = 0
+local onClosed: (() -> ())? = nil
+local viewCrewHandler: (() -> ())? = nil
+local previousSelection: GuiObject? = nil
+local connections: { RBXScriptConnection } = {}
+local toastGui: ScreenGui? = nil
+local toastToken = 0
+
+local ACTION = "DiscoveryContinue"
+
+-- Small helpers ----------------------------------------------------------------
+
+local function scaleCorner(target: GuiObject, scale: number)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(scale, 0)
+	corner.Parent = target
+end
+
+local function box(parent: Instance, name: string, color: Color3, position: UDim2, size: UDim2, z: number, anchor: Vector2?): Frame
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.BorderSizePixel = 0
+	frame.BackgroundColor3 = color
+	frame.AnchorPoint = anchor or Vector2.zero
+	frame.Position = position
+	frame.Size = size
+	frame.ZIndex = z
+	frame.Parent = parent
+	return frame
+end
+
+local function speciesFor(info: Info): Types.SpeciesDef?
+	if info.speciesId then
+		return Species.ById[info.speciesId]
+	end
+	for _, def in ipairs(Species.List) do
+		if def.name == info.speciesName then
+			return def
+		end
+	end
+	return nil
+end
+
+-- The pill's ground: plum-violet for Common (and Secret, whose tier colour is near black), else the tier's own colour.
+local function pillColor(tier: string): Color3
+	if Discovery.PlumPillTiers[tier] then
+		return C.PlumSoft
+	end
+	return Builder.tierColor(tier)
+end
+
+local function pill(parent: Instance, tier: string, position: UDim2, size: UDim2, z: number): Frame
+	local ground = box(parent, "RarityPill", pillColor(tier), position, size, z, Vector2.new(0.5, 0.5))
+	scaleCorner(ground, 0.35)
+	Builder.stroke(ground, 2.5, C.Plum)
+	local label = Builder.label({
+		parent = ground,
+		name = "Rarity",
+		text = string.upper(Builder.text("TIER_" .. tier)),
+		color = Theme.Colors.White,
+		strokeColor = C.Plum,
+		stroke = 2,
+		textSize = 30,
+		zIndex = z + 1,
+		size = UDim2.fromScale(0.9, 0.78),
+		position = UDim2.fromScale(0.05, 0.11),
+	})
+	Builder.oneLine(label)
+	return ground
+end
+
+local function disconnectAll()
+	for _, connection in ipairs(connections) do
+		connection:Disconnect()
+	end
+	table.clear(connections)
+end
+
+-- Buttons ----------------------------------------------------------------------
+
+-- A chunky console button: a plum outline, a lower lip, a face with a light top edge. Answers the face (the selectable part).
+local function consoleButton(parent: Instance, name: string, text: string, face: Color3, lip: Color3, light: Color3, position: UDim2, size: UDim2, z: number, onTap: () -> ()): TextButton
+	local holder = box(parent, name, lip, position, size, z)
+	holder.BackgroundColor3 = lip
+	scaleCorner(holder, 0.3)
+	Builder.stroke(holder, 4, C.Plum)
+	local button = Instance.new("TextButton")
+	button.Name = "Face"
+	button.AutoButtonColor = false
+	button.Text = ""
+	button.BorderSizePixel = 0
+	button.BackgroundColor3 = face
+	button.Position = UDim2.fromScale(0, 0)
+	button.Size = UDim2.fromScale(1, 0.86)
+	button.ZIndex = z + 1
+	button.Selectable = true
+	button.Parent = holder
+	scaleCorner(button, 0.3)
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90
+	gradient.Color = ColorSequence.new(light, face)
+	gradient.Parent = button
+	local label = Builder.label({
+		parent = button,
+		name = "Text",
+		text = text,
+		color = C.Plum,
+		stroke = 0,
+		textSize = 40,
+		zIndex = z + 2,
+		size = UDim2.fromScale(0.86, 0.66),
+		position = UDim2.fromScale(0.07, 0.17),
+	})
+	Builder.oneLine(label)
+	button.Activated:Connect(function()
+		Builder.playSound(Sounds.Click)
+		onTap()
+	end)
+	return button
+end
+
+-- Motion helpers -----------------------------------------------------------------
+
+local function tween(target: Instance, seconds: number, style: Enum.EasingStyle, direction: Enum.EasingDirection, goal: { [string]: any })
+	TweenService:Create(target, TweenInfo.new(seconds, style, direction), goal):Play()
+end
+
+local function later(mine: number, seconds: number, step: () -> ())
+	task.delay(seconds, function()
+		if token == mine and open then
+			step()
+		end
+	end)
+end
+
+local function applyFraming(thumb: SpeciesThumb.Thumb, framing: { distance: number, yaw: number, height: number })
+	local center, size = thumb.center, thumb.size
+	local offset = thumb.camera.CFrame.Position - center
+	local turned = CFrame.Angles(0, math.rad(framing.yaw), 0):VectorToWorldSpace(offset) * framing.distance * Discovery.Camera.FarFactor
+	local target = center + Vector3.new(0, framing.height * size.Y, 0)
+	thumb.camera.CFrame = CFrame.lookAt(center + turned, target)
+end
+
+-- Motifs and motions ---------------------------------------------------------------
+
+local function leaf(parent: Instance, side: number, z: number): Frame
+	local piece = box(parent, "Leaf", C.Mint, UDim2.fromScale(0.5 + side * 0.17, 0.2), UDim2.fromScale(0.15, 0.07), z, Vector2.new(0.5, 0.5))
+	scaleCorner(piece, 0.5)
+	Builder.stroke(piece, 2.5, C.Plum)
+	piece.Rotation = side * 28
+	local scale = Instance.new("UIScale")
+	scale.Scale = 0
+	scale.Parent = piece
+	return piece
+end
+
+local function scanRing(parent: Instance, z: number): { Frame }
+	local ring = box(parent, "ScanRing", C.Scan, UDim2.fromScale(0.5, 0.48), UDim2.fromScale(0.95, 0.95), z, Vector2.new(0.5, 0.5))
+	ring.BackgroundTransparency = 1
+	local aspect = Instance.new("UIAspectRatioConstraint")
+	aspect.AspectRatio = 1
+	aspect.Parent = ring
+	local segments: { Frame } = {}
+	local count = T.ScanSegments
+	for i = 1, count do
+		local x, y, rotation = DiscoveryMath.RingSegment(i, count)
+		local segment = box(ring, "Segment", C.Scan, UDim2.fromScale(x, y), UDim2.fromScale(0.16, 0.03), z, Vector2.new(0.5, 0.5))
+		segment.BackgroundTransparency = 1
+		segment.Rotation = rotation
+		scaleCorner(segment, 0.5)
+		table.insert(segments, segment)
+	end
+	return segments
+end
+
+-- Runs the species' motion. `stage` is the clip frame, `viewHolder` the frame carrying the ViewportFrame (anchored bottom centre).
+local function runMotion(mine: number, row: any, thumb: SpeciesThumb.Thumb, stage: Frame, viewHolder: Frame, reduced: boolean)
+	local motion: string = row.motion
+	if motion == "Orbit" then
+		if reduced then
+			return
+		end
+		local angle = 0
+		local connection
+		connection = RunService.Heartbeat:Connect(function(dt: number)
+			if token ~= mine or not open then
+				connection:Disconnect()
+				return
+			end
+			angle += dt * T.OrbitRadiansPerSecond
+			SpeciesThumb.Turn(thumb, angle, 0)
+		end)
+		table.insert(connections, connection)
+	elseif motion == "Peek" then
+		local leaves = { leaf(stage, -1, 6), leaf(stage, 1, 6) }
+		if reduced then
+			for _, piece in ipairs(leaves) do
+				(piece:FindFirstChildOfClass("UIScale") :: UIScale).Scale = 1
+			end
+			return
+		end
+		viewHolder.Position = UDim2.fromScale(0.5, 1 + T.PeekDrop)
+		tween(viewHolder, T.PeekSeconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Position = UDim2.fromScale(0.5, 1) })
+		later(mine, T.LeafDelaySeconds, function()
+			for _, piece in ipairs(leaves) do
+				local scale = piece:FindFirstChildOfClass("UIScale")
+				if scale then
+					tween(scale, 0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1 })
+				end
+			end
+		end)
+	elseif motion == "Scan" then
+		if reduced then
+			return
+		end
+		local segments = scanRing(stage, 1)
+		local started = os.clock()
+		local connection
+		connection = RunService.Heartbeat:Connect(function()
+			if token ~= mine or not open then
+				connection:Disconnect()
+				return
+			end
+			SpeciesThumb.Turn(thumb, math.rad(DiscoveryMath.Sweep(os.clock() - started, T.SweepSeconds, T.SweepFromDegrees, T.SweepToDegrees)), 0)
+			if os.clock() - started > T.SweepSeconds then
+				connection:Disconnect()
+			end
+		end)
+		table.insert(connections, connection)
+		for i, segment in ipairs(segments) do
+			later(mine, (i - 1) / #segments * T.ScanLightSeconds, function()
+				tween(segment, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { BackgroundTransparency = 0.05 })
+			end)
+		end
+		later(mine, T.ScanLightSeconds + T.ScanHoldSeconds, function()
+			for _, segment in ipairs(segments) do
+				tween(segment, T.ScanFadeSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { BackgroundTransparency = 1 })
+			end
+		end)
+	elseif motion == "Still" then
+		if reduced then
+			return
+		end
+		later(mine, T.StillSeconds, function()
+			-- A quick vertical squash of the whole picture (the rig has no eyelid), then back.
+			tween(viewHolder, T.BlinkSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Size = UDim2.fromScale(1, 1 - T.BlinkSquash) })
+			task.delay(T.BlinkSeconds, function()
+				if token == mine and open then
+					tween(viewHolder, T.BlinkSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Size = UDim2.fromScale(1, 1) })
+				end
+			end)
+		end)
+		if row.motif == "Halo" then
+			local halo = box(stage, "Halo", C.Lamp, UDim2.fromScale(0.5, 0.06), UDim2.fromScale(0.5, 0.07), 6, Vector2.new(0.5, 0.5))
+			halo.BackgroundTransparency = 1
+			scaleCorner(halo, 0.5)
+			local stroke = Builder.stroke(halo, 2.5, C.Lamp)
+			stroke.Transparency = 1
+			later(mine, T.StillSeconds, function()
+				tween(stroke, T.HaloInSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Transparency = 0 })
+			end)
+			later(mine, T.StillSeconds + T.HaloInSeconds + T.HaloHoldSeconds, function()
+				tween(stroke, T.HaloOutSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Transparency = 1 })
+				task.delay(T.HaloOutSeconds, function()
+					halo:Destroy() -- a gag, never a permanent addition
+				end)
+			end)
+		end
+	end
+end
+
+-- Closing --------------------------------------------------------------------------
+
+local function unbindInput()
+	ContextActionService:UnbindAction(ACTION)
+end
+
+local function finish(then_: (() -> ())?)
+	if not open then
+		return
+	end
+	open = false
+	token += 1
+	unbindInput()
+	disconnectAll()
+	local root = gui
+	gui = nil
+	local selection = previousSelection
+	previousSelection = nil
+	if root then
+		for _, descendant in ipairs(root:GetDescendants()) do
+			if descendant:IsA("GuiButton") then
+				descendant.Active = false
+			end
+		end
+		local group = root:FindFirstChild("Everything")
+		if group and group:IsA("CanvasGroup") then
+			tween(group, T.CloseSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { GroupTransparency = 1 })
+		end
+		task.delay(T.CloseSeconds, function()
+			root:Destroy()
+		end)
+	end
+	GuiService.SelectedObject = if selection and selection.Parent then selection else nil
+	local callback = onClosed
+	onClosed = nil
+	if callback then
+		callback()
+	end
+	if then_ then
+		then_()
+	end
+end
+
+local function dismiss()
+	Builder.playSound(Sounds.Click)
+	finish(nil)
+end
+
+local function viewCrew()
+	finish(function()
+		local handler = viewCrewHandler
+		if handler then
+			handler()
+		end
+	end)
+end
+
+-- The first-discovery card ----------------------------------------------------------
+
+function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
+	if open then
+		finish(nil)
+	end
+	open = true
+	token += 1
+	local mine = token
+	openedAt = os.clock()
+	onClosed = closed
+	local reduced = Prefs.ReducedMotion()
+	local def = speciesFor(info)
+	local row = (if def then Discovery.Species[def.id] else nil) or Discovery.Default
+	local camera = workspace.CurrentCamera
+	local viewport = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
+
+	local root = Builder.screen("Discovery", 31)
+	gui = root
+	previousSelection = GuiService.SelectedObject
+
+	-- Plum-tinted dim over the world; it also swallows taps (a tap there does nothing: Continue is the way out).
+	local dim = Instance.new("TextButton")
+	dim.Name = "Dim"
+	dim.Text = ""
+	dim.AutoButtonColor = false
+	dim.BorderSizePixel = 0
+	dim.BackgroundColor3 = C.PlumDeep
+	dim.BackgroundTransparency = L.DimTransparency
+	dim.Size = UDim2.fromScale(1, 1)
+	dim.Selectable = false
+	dim.ZIndex = 1
+	dim.Parent = root
+
+	local everything = Instance.new("CanvasGroup")
+	everything.Name = "Everything"
+	everything.BackgroundTransparency = 1
+	everything.BorderSizePixel = 0
+	everything.Size = UDim2.fromScale(1, 1)
+	everything.ZIndex = 2
+	everything.Parent = root
+
+	-- Tray: the well behind the model (z 3), the front body over its feet (z 8) with the lamps, bolts and buttons.
+	local trayHeight = L.TrayBottom - L.TrayTop
+	local tray = box(everything, "Tray", C.CreamShade, UDim2.fromScale(L.TrayX, L.TrayBottom), UDim2.fromScale(L.TrayWidth, trayHeight), 3, Vector2.new(0.5, 1))
+	scaleCorner(tray, 0.2)
+	Builder.stroke(tray, 5, C.Plum)
+	local trayFace = box(tray, "Face", C.Cream, UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.93), 3)
+	scaleCorner(trayFace, 0.2)
+	local faceGradient = Instance.new("UIGradient")
+	faceGradient.Rotation = 90
+	faceGradient.Color = ColorSequence.new(C.CreamLight, C.Cream)
+	faceGradient.Parent = trayFace
+	local well = box(tray, "Well", C.PlumDeep, UDim2.fromScale(0.04, L.WellTop), UDim2.fromScale(0.92, L.WellHeight), 4)
+	scaleCorner(well, 0.45)
+	Builder.stroke(well, 3, C.Plum)
+	local wellInset = box(well, "Floor", C.PlumSoft, UDim2.fromScale(0.03, 0.5), UDim2.fromScale(0.94, 0.45), 4)
+	wellInset.BackgroundTransparency = 0.6
+	scaleCorner(wellInset, 0.5)
+
+	-- The model's stage: a clip frame (Moop peeks up from below its bottom edge), the view inside a bottom-anchored holder.
+	local stage = box(everything, "Stage", C.Cream, UDim2.fromScale(L.StageLeft, L.StageTop), UDim2.fromScale(L.StageRight - L.StageLeft, L.StageBottom - L.StageTop), 5)
+	stage.BackgroundTransparency = 1
+	stage.ClipsDescendants = true
+	local viewHolder = box(stage, "ViewHolder", C.Cream, UDim2.fromScale(0.5, 1), UDim2.fromScale(1, 1), 5, Vector2.new(0.5, 1))
+	viewHolder.BackgroundTransparency = 1
+	local aspect = ((L.StageRight - L.StageLeft) * viewport.X) / math.max((L.StageBottom - L.StageTop) * viewport.Y, 1)
+	local thumb = SpeciesThumb.New(viewHolder, 5, aspect)
+	local shown = def ~= nil and SpeciesThumb.Show(thumb, def, false, row.motion == "Orbit" or row.motion == "Scan")
+	if shown and def then
+		applyFraming(thumb, row.framing)
+		if thumb.model then
+			RigAnimator.Attach(thumb.model, def.id, { always = true })
+		end
+	else
+		local fallback = Builder.label({
+			parent = viewHolder,
+			name = "NameOnly",
+			text = info.speciesName,
+			color = C.Cream,
+			strokeColor = C.Plum,
+			zIndex = 6,
+			textSize = 60,
+		})
+		Builder.oneLine(fallback)
+	end
+
+	-- The tray's front: lip, lamps, bolts, buttons.
+	local front = box(tray, "Front", C.Cream, UDim2.fromScale(0.02, 0.5), UDim2.fromScale(0.96, 0.44), 8)
+	front.BackgroundTransparency = 1
+	for _, side in ipairs({ 0, 1 }) do
+		local lampX = if side == 0 then 0.0 else 1.0
+		local lamp = box(tray, "Lamp", C.Lamp, UDim2.fromScale(0.035 + side * 0.93, 0.52), UDim2.fromScale(0.07, 0.17), 9, Vector2.new(0.5, 0.5))
+		scaleCorner(lamp, 0.3)
+		Builder.stroke(lamp, 3, C.Plum)
+		local glow = Instance.new("UIGradient")
+		glow.Rotation = 90
+		glow.Color = ColorSequence.new(C.LampGlow, C.Lamp)
+		glow.Parent = lamp
+		local bolt = box(tray, "Bolt", C.CreamShade, UDim2.fromScale(0.035 + lampX * 0.93, 0.84), UDim2.fromScale(0.026, 0.07), 9, Vector2.new(0.5, 0.5))
+		scaleCorner(bolt, 0.5)
+		Builder.stroke(bolt, 2, C.Plum)
+	end
+	local viewButton = consoleButton(tray, "ViewCrew", Strings.DISCOVERY_VIEW_CREW, C.Cream, C.CreamShade, C.CreamLight, UDim2.fromScale(0.17, 0.56), UDim2.fromScale(0.27, 0.32), 9, viewCrew)
+	local continueButton = consoleButton(tray, "Continue", Strings.DISCOVERY_CONTINUE, C.Mint, C.MintShade, C.MintLight, UDim2.fromScale(0.47, 0.54), UDim2.fromScale(0.36, 0.36), 9, dismiss)
+	viewButton.NextSelectionRight = continueButton
+	continueButton.NextSelectionLeft = viewButton
+	GuiService.SelectedObject = continueButton -- fixed focus: Continue
+
+	-- The name plate, tilted, with the stamp and the star badge overlapping its top edge.
+	local plateGroup = box(everything, "PlateGroup", C.Cream, UDim2.fromScale(L.PlateX, L.PlateY), UDim2.fromScale(L.PlateWidth, L.PlateHeight), 6, Vector2.new(0.5, 0.5))
+	plateGroup.BackgroundTransparency = 1
+	plateGroup.Rotation = L.PlateTilt
+	local plateShade = box(plateGroup, "Lip", C.CreamShade, UDim2.fromScale(0, 0.04), UDim2.fromScale(1, 1), 6)
+	scaleCorner(plateShade, 0.24)
+	Builder.stroke(plateShade, 5, C.Plum)
+	local plate = box(plateGroup, "Plate", C.Cream, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), 7)
+	scaleCorner(plate, 0.24)
+	Builder.stroke(plate, 5, C.Plum)
+	local plateGradient = Instance.new("UIGradient")
+	plateGradient.Rotation = 90
+	plateGradient.Color = ColorSequence.new(C.CreamLight, C.Cream)
+	plateGradient.Parent = plate
+	local nameLabel = Builder.label({
+		parent = plate,
+		name = "SpeciesName",
+		text = info.speciesName,
+		color = C.Plum,
+		stroke = 0,
+		textSize = 110,
+		zIndex = 8,
+		position = UDim2.fromScale(0.06, 0.2),
+		size = UDim2.fromScale(0.88, 0.38),
+	})
+	Builder.oneLine(nameLabel)
+	pill(plate, info.tier, UDim2.fromScale(0.5, 0.7), UDim2.fromScale(0.5, 0.15), 8)
+	if info.scrapGained > 0 then
+		local reward = Builder.label({
+			parent = plate,
+			name = "Reward",
+			text = Strings.REVEAL_SCRAP:format(Builder.formatNumber(info.scrapGained)),
+			color = C.Plum,
+			stroke = 0,
+			textSize = 26,
+			zIndex = 8,
+			position = UDim2.fromScale(0.15, 0.82),
+			size = UDim2.fromScale(0.7, 0.1),
+		})
+		Builder.oneLine(reward)
+	end
+
+	local stampScale = DiscoveryMath.StampScale(viewport.Y, L.TightHeightPx, L.StampTightScale)
+	local stamp = box(everything, "Stamp", C.Stamp, UDim2.fromScale(L.PlateX, L.StampY), UDim2.fromScale(L.StampWidth * stampScale, L.StampHeight * stampScale), 10, Vector2.new(0.5, 0.5))
+	stamp.BackgroundTransparency = 1
+	stamp.Rotation = L.StampTilt
+	local stampPop = Instance.new("UIScale")
+	stampPop.Scale = if reduced then 1 else 0
+	stampPop.Parent = stamp
+	local function stampLine(name: string, text: string, y: number, h: number)
+		local line = Builder.label({
+			parent = stamp,
+			name = name,
+			text = text,
+			color = C.Stamp,
+			strokeColor = C.Plum,
+			stroke = 5,
+			textSize = 80,
+			zIndex = 11,
+			position = UDim2.fromScale(0.05, y),
+			size = UDim2.fromScale(0.9, h),
+		})
+		Builder.oneLine(line)
+		return line
+	end
+	stampLine("New", Strings.DISCOVERY_NEW, 0.12, 0.38)
+	stampLine("Word", Strings.DISCOVERY_WORD, 0.5, 0.42)
+	local badge = box(stamp, "Star", C.Stamp, UDim2.fromScale(0.5, -0.12), UDim2.fromScale(0.2, 0.34), 11, Vector2.new(0.5, 0.5))
+	scaleCorner(badge, 0.5)
+	Builder.stroke(badge, 3, C.Plum)
+	local starText = Builder.label({
+		parent = badge,
+		name = "Glyph",
+		text = "*",
+		color = C.StampShade,
+		stroke = 0,
+		textSize = 60,
+		zIndex = 12,
+		position = UDim2.fromScale(0, 0.2),
+		size = UDim2.fromScale(1, 0.8),
+	})
+	starText.TextColor3 = C.Plum
+	for i = 1, 3 do
+		local tick = box(stamp, "Ray" .. i, C.Stamp, UDim2.fromScale(0.97 + (i - 2) * 0.012, 0.02 + (i - 1) * 0.1), UDim2.fromScale(0.07, 0.035), 11, Vector2.new(0.5, 0.5))
+		tick.Rotation = -55 + (i - 1) * 25
+		scaleCorner(tick, 0.5)
+		Builder.stroke(tick, 2, C.Plum)
+	end
+
+	-- Entrance (Reduced Motion: the card simply appears).
+	if not reduced then
+		tray.Position = UDim2.fromScale(L.TrayX, L.TrayBottom + 0.5)
+		tween(tray, T.RiseSeconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Position = UDim2.fromScale(L.TrayX, L.TrayBottom) })
+		plateGroup.Position = UDim2.fromScale(L.PlateX + 0.25, L.PlateY)
+		tween(plateGroup, T.RiseSeconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Position = UDim2.fromScale(L.PlateX, L.PlateY) })
+		later(mine, T.PopSeconds, function()
+			tween(stampPop, 0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1 })
+		end)
+	end
+	runMotion(mine, row, thumb, stage, viewHolder, reduced)
+
+	-- The first-discovery cues, as the old reveal played them (the tier stinger and the new-species cue).
+	task.spawn(function()
+		local world = script.Parent.Parent:WaitForChild("World")
+		local okMusic, music = pcall(function(): any
+			return require(world:WaitForChild("MusicDirector"))
+		end)
+		if okMusic and open and token == mine then
+			local key = if Sounds.Reveal[info.tier] ~= nil then "Reveal." .. info.tier else "Reveal.Common"
+			pcall(function()
+				music.Stinger(key)
+			end)
+		end
+		if Flags.FieldHud and info.isNew then
+			pcall(function()
+				require(world:WaitForChild("SoundCues")).Play("NewSpecies")
+			end)
+		end
+	end)
+
+	-- Keys and the pad: Enter, E, Space, A. Only a fresh press after the guard counts (a key held from the catch never starts one).
+	ContextActionService:BindActionAtPriority(ACTION, function(_, state: Enum.UserInputState)
+		if state == Enum.UserInputState.Begin and open and DiscoveryMath.InputOpen(os.clock() - openedAt, T.InputGuardSeconds) then
+			dismiss()
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.Return, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+	-- A tap on a button within the guard window is ignored too: Activated runs the callback, so gate it here.
+	for _, face in ipairs({ viewButton, continueButton }) do
+		face.Active = false
+		task.delay(T.InputGuardSeconds, function()
+			if token == mine and open then
+				face.Active = true
+			end
+		end)
+	end
+end
+
+-- The repeat toast ---------------------------------------------------------------------
+
+local function dropToast(immediate: boolean)
+	toastToken += 1
+	local root = toastGui
+	toastGui = nil
+	if not root then
+		return
+	end
+	if immediate then
+		root:Destroy()
+		return
+	end
+	local group = root:FindFirstChild("Group")
+	if group and group:IsA("CanvasGroup") then
+		tween(group, T.ToastOutSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { GroupTransparency = 1 })
+	end
+	task.delay(T.ToastOutSeconds, function()
+		root:Destroy()
+	end)
+end
+
+function DiscoveryCard.Toast(info: Info)
+	dropToast(true)
+	toastToken += 1
+	local mine = toastToken
+	local reduced = Prefs.ReducedMotion()
+	local root = Builder.screen("DiscoveryToast", 29)
+	toastGui = root
+	local group = Instance.new("CanvasGroup")
+	group.Name = "Group"
+	group.BackgroundTransparency = 1
+	group.Size = UDim2.fromScale(1, 1)
+	group.GroupTransparency = if reduced then 0 else 1
+	group.Parent = root
+	local card = box(group, "Card", C.Cream, UDim2.fromScale(0.5, L.ToastY), UDim2.fromScale(L.ToastWidth, L.ToastHeight), 2, Vector2.new(0.5, 0.5))
+	scaleCorner(card, 0.3)
+	Builder.stroke(card, 4, C.Plum)
+	local name = Builder.label({
+		parent = card,
+		name = "SpeciesName",
+		text = info.speciesName,
+		color = C.Plum,
+		stroke = 0,
+		textSize = 40,
+		zIndex = 3,
+		xAlign = Enum.TextXAlignment.Left,
+		position = UDim2.fromScale(0.05, 0.08),
+		size = UDim2.fromScale(0.5, 0.52),
+	})
+	Builder.oneLine(name)
+	local reward = if info.scrapGained > 0 then Strings.REVEAL_SCRAP:format(Builder.formatNumber(info.scrapGained)) else Strings.DISCOVERY_REPEAT_FOUND
+	local line = Builder.label({
+		parent = card,
+		name = "Reward",
+		text = reward,
+		color = C.Ink,
+		stroke = 0,
+		textSize = 24,
+		zIndex = 3,
+		xAlign = Enum.TextXAlignment.Left,
+		position = UDim2.fromScale(0.05, 0.62),
+		size = UDim2.fromScale(0.5, 0.28),
+	})
+	Builder.oneLine(line)
+	pill(card, info.tier, UDim2.fromScale(0.78, 0.5), UDim2.fromScale(0.38, 0.4), 3)
+	if not reduced then
+		tween(group, T.ToastInSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { GroupTransparency = 0 })
+	end
+	local connection: RBXScriptConnection
+	connection = UserInputService.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.Keyboard or input.UserInputType == Enum.UserInputType.Gamepad1 then
+			connection:Disconnect()
+			if toastToken == mine then
+				dropToast(false)
+			end
+		end
+	end)
+	task.delay(T.ToastSeconds, function()
+		connection:Disconnect()
+		if toastToken == mine then
+			dropToast(false)
+		end
+	end)
+end
+
+-- Public API -----------------------------------------------------------------------------
+
+function DiscoveryCard.IsOpen(): boolean
+	return open
+end
+
+function DiscoveryCard.Close()
+	finish(nil)
+end
+
+-- What View crew does (the bootstrap's Aliens screen, wired through Reveal.OnPlace).
+function DiscoveryCard.SetViewCrew(handler: (() -> ())?)
+	viewCrewHandler = handler
+end
+
+-- Reveal.Present's route under Flags.Round18: a first discovery gets the card, a repeat the toast. Answers whether it handled the catch.
+function DiscoveryCard.Present(info: Info, closed: (() -> ())?)
+	if info.isNew then
+		DiscoveryCard.Show(info, closed)
+	else
+		DiscoveryCard.Toast(info)
+		if closed then
+			closed()
+		end
+	end
+end
+
+-- Dev preview, standalone (works from a fresh require in Studio's command bar): the card (first) or the toast (not first) for a species id.
+function DiscoveryCard.Preview(speciesId: string, first: boolean)
+	local def = Species.ById[speciesId]
+	local info: Info = {
+		speciesName = if def then def.name else speciesId,
+		speciesId = speciesId,
+		tier = if def then def.tier else "Common",
+		isNew = first,
+		scrapGained = if def then (Tiers.Tiers[def.tier].catchScrap) else 0,
+	}
+	DiscoveryCard.Present(info, nil)
+end
+
+return DiscoveryCard

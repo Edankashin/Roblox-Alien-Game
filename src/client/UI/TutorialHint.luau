@@ -26,6 +26,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
@@ -42,7 +43,10 @@ local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
 local HudStages = require(Shared:WaitForChild("HudStages"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Place = require(Shared:WaitForChild("Place"))
+local ConsoleData = require(Shared:WaitForChild("data"):WaitForChild("ConsoleHud"))
 local Builder = require(script.Parent.Builder)
+local ConsoleKit = require(script.Parent.ConsoleKit)
+local FieldState = require(script.Parent.FieldState)
 local Hud = require(script.Parent.Hud)
 local Screens = require(script.Parent.Screens)
 local Compass = require(script.Parent.Compass)
@@ -93,8 +97,215 @@ local loud = false -- the step shown is one of the loud ones (HudStages.Loud): t
 
 -- Visibility ---------------------------------------------------------------
 
+-- Round 18: the console objective plate (Flags.Round18 with Flags.FieldHud) -----------------------------------------------------
+-- Top right: an icon tile, a thin plum divider, the place in bold and ONE objective under it, in the cream/plum console look
+-- (UI/ConsoleKit; owner board E). It replaces the navy centre banner (this module's own Hint plate stays built but hidden) and the Field
+-- HUD's goal card (Hud hides its ship bar under the flag). One objective at a time, in this order: the opening line, a first-payout line,
+-- the tutorial step (TUT_<n>_CONSOLE where the standard line is longer than two rows at 568x320, else the same text), the ship need,
+-- then the Field Notes line. ScreenGui "ConsoleObjective" > "Plate".
+local consoleOn = Flags.Round18 and Flags.FieldHud
+type PlateParts = { gui: ScreenGui, holder: Frame, tile: Frame, divider: Frame, title: TextLabel, body: TextLabel }
+local plate: PlateParts? = nil
+local shipNeedLine: string? = nil -- RefreshShipNeed's line (what Hud.SetShipNeed was given)
+local introUntil = 0 -- os.clock() until which the opening line shows; 0 once it is over
+local payoutLine: string? = nil
+local payoutUntil = 0
+local plateText = "" -- what the plate shows now ("" while hidden)
+local function endQuiet()
+	FieldState.SetQuiet(false)
+end
+
+local function plateLine(): string?
+	if introUntil > 0 then
+		return Strings.ARRIVAL_GOAL_1
+	end
+	if payoutLine and os.clock() < payoutUntil then
+		return payoutLine
+	end
+	if shownStep ~= nil and shownStep > 0 then
+		return hintLabel and hintLabel.Text or nil
+	end
+	if shipNeedLine then
+		return shipNeedLine
+	end
+	if shownStep ~= nil and hintLabel then
+		return hintLabel.Text -- the closing line, or the Field Notes title
+	end
+	return nil
+end
+
+local function plateTitle(): string
+	if State.Has() then
+		local id = State.Get().world.current
+		if id ~= 1 then
+			return Builder.text("WORLD_" .. tostring(id))
+		end
+	end
+	return Strings.ARRIVAL_PLACE
+end
+
+-- Sizes the plate to its words (measured at the text sizes below) and lays its parts out: the objective takes one row when it fits the
+-- plate's widest allowance and two rows when it does not. Everything is a Scale of the screen or of the plate.
+local function layoutPlate()
+	local parts = plate
+	if not parts then
+		return
+	end
+	local screen = parts.gui.AbsoluteSize
+	if screen.X <= 0 or screen.Y <= 0 then
+		return
+	end
+	local data = ConsoleData.Plate
+	local titlePx = math.clamp(math.floor(screen.Y * data.TitlePx), data.TitleMinPx, data.TitleMaxPx)
+	local bodyPx = math.clamp(math.floor(screen.Y * data.BodyPx), data.BodyMinPx, data.BodyMaxPx)
+	local pad = math.max(data.PadMinPx, math.floor(screen.Y * data.PadPx))
+	local huge = Vector2.new(10000, 10000)
+	local font = Theme.Font
+	local titleW = TextService:GetTextSize(parts.title.Text, titlePx, font, huge).X
+	local bodyW = TextService:GetTextSize(parts.body.Text, bodyPx, font, huge).X
+	local maxW = screen.X * data.MaxWidth
+	local tileGuess = titlePx * data.LineGap + bodyPx * data.LineGap + 2 * pad
+	local fixed = 4 * pad + data.DividerWidthPx
+	local avail = math.max(titleW, maxW - tileGuess - fixed)
+	local textW = math.max(titleW, math.min(bodyW, avail)) + 2
+	local bodyH = TextService:GetTextSize(parts.body.Text, bodyPx, font, Vector2.new(textW, 10000)).Y
+	local height = 2 * pad + titlePx * data.LineGap + bodyH
+	local tile = height - 2 * pad
+	local width = math.min(maxW, math.max(screen.X * data.MinWidth, fixed + tile + textW))
+	textW = width - fixed - tile
+	parts.holder.AnchorPoint = Vector2.new(1, 0)
+	parts.holder.Position = UDim2.fromScale(data.Right, data.Top)
+	parts.holder.Size = UDim2.fromScale(width / screen.X, height / screen.Y)
+	local faceH = height * (1 - ConsoleData.Panel.LipShare)
+	parts.tile.Position = UDim2.fromScale(pad / width, (faceH / 2) / height)
+	parts.tile.Size = UDim2.fromScale(tile / width, tile / height)
+	parts.divider.Position = UDim2.fromScale((2 * pad + tile) / width, (faceH / 2) / height)
+	parts.divider.Size = UDim2.fromScale(data.DividerWidthPx / width, (faceH - 2 * pad) / height)
+	local textX = (3 * pad + tile + data.DividerWidthPx) / width
+	parts.title.AnchorPoint = Vector2.new(0, 0.5)
+	parts.title.Position = UDim2.fromScale(textX, (pad + titlePx * data.LineGap / 2) / height)
+	parts.title.Size = UDim2.fromScale(textW / width, titlePx * data.LineGap / height)
+	parts.title.TextSize = titlePx
+	parts.body.AnchorPoint = Vector2.new(0, 0)
+	parts.body.Position = UDim2.fromScale(textX, (pad + titlePx * data.LineGap) / height)
+	parts.body.Size = UDim2.fromScale(textW / width, bodyH / height)
+	parts.body.TextSize = bodyPx
+end
+
+local function buildPlate()
+	if plate then
+		return
+	end
+	local root = Builder.screen("ConsoleObjective", ConsoleData.DisplayOrder)
+	root.Enabled = false
+	local holder = ConsoleKit.panel({ parent = root, name = "Plate", size = UDim2.fromScale(0.3, 0.15), zIndex = 2 })
+	local face = holder:FindFirstChild("Face") :: Frame
+	local tile = Builder.frame({
+		parent = holder,
+		name = "Tile",
+		color = Theme.Console.CreamShade,
+		corner = 10,
+		stroke = 2,
+		strokeColor = Theme.Console.Plum,
+		zIndex = 5,
+	})
+	ConsoleKit.sproutIcon(tile)
+	local divider = Builder.frame({ parent = holder, name = "Divider", anchor = Vector2.new(0, 0.5), color = Theme.Console.Plum, zIndex = 5 })
+	local title = ConsoleKit.text({ parent = holder, name = "Place", text = Strings.ARRIVAL_PLACE, px = 18, xAlign = Enum.TextXAlignment.Left, zIndex = 5 })
+	title.TextWrapped = false
+	local body = ConsoleKit.text({ parent = holder, name = "Objective", text = "", px = 14, xAlign = Enum.TextXAlignment.Left, zIndex = 5 })
+	body.TextYAlignment = Enum.TextYAlignment.Top
+	body.TextColor3 = Theme.Console.Ink
+	local _ = face
+	plate = { gui = root, holder = holder, tile = tile, divider = divider, title = title, body = body }
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPlate)
+end
+
+-- Brings the plate in step with the state: the line it shows now, visible or hidden. A new line pops the plate.
+local function syncPlate()
+	local parts = plate
+	if not parts then
+		return
+	end
+	local line = if wanted then plateLine() else nil
+	if line == nil or line == "" then
+		parts.gui.Enabled = false
+		plateText = ""
+		return
+	end
+	if line ~= plateText then
+		plateText = line
+		parts.title.Text = plateTitle()
+		parts.body.Text = line
+		layoutPlate()
+		if not Prefs.ReducedMotion() then
+			Builder.pop(parts.holder, 1.06)
+		end
+	end
+	parts.gui.Enabled = true
+end
+
+-- The first server-confirmed crew payout (the camp worker's signal): "<Name> is earning Scrap for repairs." for a while, then the usual
+-- objective. Public hook: TutorialHint.SetFirstPayout(name); bootstrap or the camp code calls it when the first payout arrives.
+local function showPayout(name: string)
+	endQuiet()
+	payoutLine = Strings.CONSOLE_PAYOUT:format(name)
+	payoutUntil = os.clock() + ConsoleData.Intro.Seconds * 2
+	syncPlate()
+	task.delay(ConsoleData.Intro.Seconds * 2 + 0.1, syncPlate)
+end
+
+-- The opening line: "Your ship needs repairs." for Intro.Seconds after spawn on a fresh profile (and after the crash arrival ends, if one
+-- plays), then the objective lines take over. UI/ConsoleKit users: nothing here is persisted.
+local function startIntro()
+	if State.Has() and State.GetTutorial() <= 3 and ConsoleData.QuietUntilCrew then
+		-- the first sequence: unrelated notices wait until the first crew assignment completes (the payout hook, the Hull Frame step, or the cap)
+		FieldState.SetQuiet(true)
+		task.delay(ConsoleData.QuietCapSeconds, endQuiet)
+	end
+	if not State.Has() or State.GetTutorial() > 1 then
+		return
+	end
+	introUntil = os.clock() + ConsoleData.Intro.Seconds
+	local arrival: any = nil
+	pcall(function()
+		local world = script.Parent.Parent:FindFirstChild("World")
+		local module = if world then world:FindFirstChild("CrashArrival") else nil
+		if module and module:IsA("ModuleScript") then
+			arrival = (require :: any)(module)
+		end
+	end)
+	if arrival and arrival.Ended then
+		arrival.Ended:Connect(function()
+			if introUntil > 0 then
+				introUntil = os.clock() + ConsoleData.Intro.Seconds
+			end
+		end)
+	end
+	task.spawn(function()
+		while introUntil > 0 do
+			task.wait(ConsoleData.Intro.PollSeconds)
+			local playing = arrival ~= nil and arrival.IsPlaying ~= nil and arrival.IsPlaying() == true
+			if playing then
+				introUntil = math.max(introUntil, os.clock() + ConsoleData.Intro.Seconds)
+			elseif os.clock() >= introUntil then
+				introUntil = 0
+				syncPlate()
+			end
+		end
+	end)
+end
+
+
 local function applyVisible()
 	local root = gui
+	if consoleOn then
+		if root then
+			root.Enabled = false -- the standard centre plate stays built and hidden; the console plate says it
+		end
+		syncPlate()
+		return
+	end
 	if root then
 		root.Enabled = wanted and shownStep ~= nil
 	end
@@ -212,6 +423,9 @@ local function build()
 	local root = Builder.screen("Tutorial", DISPLAY_ORDER)
 	root.Enabled = false
 	gui = root
+	if consoleOn then
+		buildPlate()
+	end
 
 	-- A plain flat dark block with a thin navy edge (principle 8: a card read, not pressed), fitted to whatever box layout() gives it;
 	-- the blue fill is its own bar.
@@ -450,6 +664,12 @@ local function showStep(step: Tutorial.Step, index: number, counter: number)
 	-- Round 15: with the Field UI on, a step may have a clearer line under "<key>_FIELD" (found by playing from a fresh save).
 	local fieldHint = if Flags.FieldHud then (Strings :: any)[step.hint .. "_FIELD"] else nil
 	text.Text = if typeof(fieldHint) == "string" then fieldHint else Builder.text(step.hint)
+	if consoleOn then
+		local consoleHint = (Strings :: any)[step.hint .. "_CONSOLE"]
+		if typeof(consoleHint) == "string" then
+			text.Text = consoleHint
+		end
+	end
 	loud = HudStages.Loud(index, false)
 	setProgress(step, counter, false)
 	local stepChanged = shownStep ~= index
@@ -603,6 +823,9 @@ end
 
 local function refresh()
 	local index, counter = State.GetTutorial()
+	if consoleOn and index >= 4 then
+		endQuiet()
+	end
 	pushStage(index)
 	local step = Tutorial.Steps[index]
 	if step then
@@ -637,6 +860,13 @@ end
 -- still needs ("Thrusters: find 4 Glowroot"), and the pointer marks the nearest node of a missing material (Waypoint.FindNearestNode).
 -- Display and guidance only. Called from the bootstrap's refreshShip.
 local needMaterial: string? = nil -- the material the pointer currently marks for this line
+local function setNeed(text: string?)
+	Hud.SetShipNeed(text)
+	if consoleOn and shipNeedLine ~= text then
+		shipNeedLine = text
+		syncPlate()
+	end
+end
 local SHIP_POINTER = "@ship" -- the pointer marks the ship itself (a part is ready to build), not a material
 function TutorialHint.RefreshShipNeed()
 	if not Flags.FieldHud or not State.Has() then
@@ -649,7 +879,7 @@ function TutorialHint.RefreshShipNeed()
 		end
 	end
 	if State.GetTutorial() <= #Tutorial.Steps then
-		Hud.SetShipNeed(nil)
+		setNeed(nil)
 		clearPointer()
 		return
 	end
@@ -658,7 +888,7 @@ function TutorialHint.RefreshShipNeed()
 	local index = Economy.activeModuleIndex(profile, worldId)
 	local def = if index then Economy.moduleDefs(worldId)[index] else nil
 	if def == nil then
-		Hud.SetShipNeed(nil)
+		setNeed(nil)
 		clearPointer()
 		return
 	end
@@ -675,7 +905,7 @@ function TutorialHint.RefreshShipNeed()
 			end
 		end
 		local jobName = Builder.text("JOB_" .. def.job)
-		Hud.SetShipNeed(if home then Strings.HUD_NEED_NO_CREW_AT:format(Builder.text("MODULE_" .. def.id), jobName, home) else Strings.HUD_NEED_NO_CREW:format(Builder.text("MODULE_" .. def.id), jobName))
+		setNeed(if home then Strings.HUD_NEED_NO_CREW_AT:format(Builder.text("MODULE_" .. def.id), jobName, home) else Strings.HUD_NEED_NO_CREW:format(Builder.text("MODULE_" .. def.id), jobName))
 		clearPointer()
 		return
 	end
@@ -705,7 +935,7 @@ function TutorialHint.RefreshShipNeed()
 	elseif need.kind == "ready" then
 		text = Strings.HUD_NEED_READY:format(moduleName)
 	end
-	Hud.SetShipNeed(text)
+	setNeed(text)
 	if need.missingParts > 0 then
 		-- Point at the nearest node, unless something else (a tutorial replay) already owns the marker.
 		if needMaterial ~= def.keyMaterial and (needMaterial ~= nil or not Waypoint.IsShown()) then
@@ -733,6 +963,9 @@ function TutorialHint.Start()
 		return
 	end
 	build()
+	if consoleOn then
+		startIntro()
+	end
 	State.OnChanged("tutorial", refresh)
 	-- Field Notes progress, a claimed step and a flight to another world move the goal once the tutorial is over.
 	local function refreshNotes()
@@ -747,6 +980,14 @@ function TutorialHint.Start()
 	State.OnChanged("world", refreshNotes)
 	if State.Has() then
 		refresh()
+	end
+end
+
+-- Round 18 hook (Flags.Round18): the camp calls this with the crew member's display name when the first server-confirmed payout of the
+-- first assignment arrives. No-op without the flag.
+function TutorialHint.SetFirstPayout(name: string)
+	if consoleOn and plate then
+		showPayout(name)
 	end
 end
 

@@ -27,6 +27,23 @@ local function memoryMb(): number
 	return if ok then mb else 0
 end
 
+-- Round 18: one catch input event (prompt_eligible, press_accepted, press_ignored) for the server log's `[QA] catch_input` lines. Inert
+-- unless QA diagnostics are on (same gate as Start); self rate-limited.
+local lastCatchInput = 0
+function QaDiagnostics.CatchInput(event: string, detail: string?)
+	if not started then
+		return
+	end
+	local now = os.clock()
+	if now - lastCatchInput < 0.1 then
+		return
+	end
+	lastCatchInput = now
+	task.spawn(function()
+		Net.event(Data.CatchInputRemote):FireServer(event, detail)
+	end)
+end
+
 function QaDiagnostics.Start()
 	if started then
 		return

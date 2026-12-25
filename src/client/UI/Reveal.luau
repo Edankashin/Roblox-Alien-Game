@@ -66,7 +66,8 @@ local MusicDirector = require(script.Parent.Parent:WaitForChild("World"):WaitFor
 local SpeciesFx = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SpeciesFx"))
 
 local Reveal = {}
-(Reveal :: any)._keys = { -- Round 15: key and controller bindings for the card (filled in below)
+(Reveal :: any)._card = require(script.Parent.DiscoveryCard) -- Round 18: the first-discovery console card (behind Flags.Round18); on the table, not a local (this file is at the locals ceiling)
+;(Reveal :: any)._keys = { -- Round 15: key and controller bindings for the card (filled in below)
 	bound = false,
 	bind = function() end,
 	footer = function(): string
@@ -2718,13 +2719,14 @@ end
 -- Public API -------------------------------------------------------------
 
 function Reveal.IsOpen(): boolean
-	return open
+	return open or (Reveal :: any)._card.IsOpen()
 end
 
 -- Wires "Place it": the bootstrap says what opening the newcomer's place means (the Aliens screen). Without a handler the
 -- button stays hidden, so no tap is ever silent.
 function Reveal.OnPlace(handler: (() -> ())?)
 	placeHandler = handler
+	;(Reveal :: any)._card.SetViewCrew(handler) -- Round 18: the console card's "View crew" opens the same screen
 end
 
 -- The reveal of a wild catch, in the ceremony it deserves (Clean UI pass): the quick card for a repeat catch of a species the codex
@@ -2732,6 +2734,17 @@ end
 -- close; the quick card has no close to wait for. Grants (an egg, a quest alien) call Show directly: they always get the three beats.
 function Reveal.Present(info: RevealInfo, onClosed: (() -> ())?)
 	local band = Sizes.ById[info.size] or Sizes.ById[Sizes.Default]
+	-- Round 18: a wild first discovery gets the console card, a plain repeat its toast; eggs, overflow, overlays and labelled sizes keep the old beats.
+	if Flags.Round18 and info.fromEgg ~= true and info.overflowScrap == nil and info.overlay == "None" and (info.isNew or not band.label) then
+		(Reveal :: any)._card.Present({
+			speciesName = info.speciesName,
+			speciesId = info.speciesId,
+			tier = info.tier,
+			isNew = info.isNew,
+			scrapGained = info.scrapGained,
+		}, onClosed)
+		return
+	end
 	local quick = RevealMath.IsQuick({
 		tier = info.tier,
 		isNew = info.isNew,
@@ -2908,6 +2921,7 @@ function Reveal.Show(info: RevealInfo, onClosed: (() -> ())?)
 end
 
 function Reveal.Close()
+	(Reveal :: any)._card.Close()
 	close()
 end
 

@@ -64,6 +64,8 @@ local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
 local WardrobeFx = require(script.Parent:WaitForChild("WardrobeFx")) -- the equipped Ship Wardrobe paint and flag (World/WardrobeFx)
 local RigAnimator = require(script.Parent:WaitForChild("RigAnimator"))
 local ShipArtBuilder = require(script.Parent:WaitForChild("ShipArtBuilder")) -- Flags.ShipArt: the Studio preview of the Part-built ships (the live ship is not replaced)
+local WreckShip = require(script.Parent:WaitForChild("WreckShip")) -- Round 18 (Flags.Round18): the wrecked shuttle on the World 1 pad, repaired module by module
+local ExpeditionStations = require(script.Parent:WaitForChild("ExpeditionStations")) -- Round 18: the World 1 stations' workplace looks and equipment
 
 local CampRenderer = {}
 
@@ -146,6 +148,12 @@ local primed = false -- Round 16: the camp has drawn its seated aliens once, so 
 local pops = CrewWorkMath.NewPops() -- the Scrap pops over the crew (a real income amount each; Shared/CrewWorkMath)
 local popRotation = 0 -- which worker the next pop rises from
 local incomeConn: RBXScriptConnection? = nil
+local wreck: WreckShip.Handle? = nil -- Round 18: the wrecked shuttle standing in place of the plain ship stages (World 1)
+local stationRigs: { [string]: ExpeditionStations.Rig } = {} -- Round 18: the expedition look of each World 1 station
+local payoutCount = 0 -- Round 18: real server-confirmed crew payouts seen this session (the first few and then every Nth hop into the ship fund)
+local hopRotation = 0
+local firstPayoutEvent = Instance.new("BindableEvent") -- fires once per session at the first confirmed crew payout: (amount, job)
+local payoutHopEvent = Instance.new("BindableEvent") -- fires at every payout that sends a scrap bit into the fund: (amount, job, payoutNumber)
 
 -- Parts -------------------------------------------------------------------
 
@@ -239,8 +247,8 @@ local function applyVisual(record: ModuleRecord, visual: ModuleVisual)
 	record.visual = visual
 	stopPulse(record)
 	local part = record.part
-	if ShipArtBuilder.LiveActive() then
-		-- Flags.ShipArt: the Part-built ship shows the stages; this record only keeps the module's place for the snap listeners
+	if ShipArtBuilder.LiveActive() or wreck ~= nil then
+		-- Flags.ShipArt or Flags.Round18: the Part-built ship shows the stages; this record only keeps the module's place for the snap listeners
 		part.Transparency = 1
 		part.CanCollide = false
 		part.CanQuery = false
@@ -331,6 +339,27 @@ local function refreshModules()
 		end
 		ShipArtBuilder.LiveSet(installed)
 	end
+	local ship = wreck
+	if ship then
+		-- Round 18: the wreck's repair stage is the number of installed modules; the module being assembled (started, not done) shows its scaffold
+		local installed = 0
+		local assembling: number? = nil
+		for index, record in ipairs(modules) do
+			if record.visual == "Complete" then
+				installed += 1
+			elseif record.visual == "Active" and assembling == nil then
+				local state = Economy.moduleState(profile, world, record.id)
+				if state ~= nil and state.started then
+					assembling = index
+				end
+			end
+		end
+		local forced, forcedAssemble = WreckShip.PreviewStage() -- Studio knob: Workspace attributes DevWreckStage, DevWreckAssemble
+		if forced ~= nil then
+			installed, assembling = forced, forcedAssemble
+		end
+		WreckShip.SetStage(ship, installed, assembling)
+	end
 	local beacon = shipBeacon
 	if beacon and anyComplete then
 		shipBeacon = nil
@@ -409,13 +438,34 @@ local function buildShip(parent: Folder, world: number)
 	local artShip = Flags.ShipArt and ShipArtBuilder.LiveBuild(world, Vector3.new(baseCentre.X, baseCentre.Y - base.Y / 2, baseCentre.Z), installedNow, parent)
 	-- The imported hull stands on the ground under the slab's centre; the slab stays as its invisible anchor.
 	-- Modules stay placeholder parts below (their ghost and snap visuals are part-based).
-	if artShip then
+	-- Round 18 (World 1): the wrecked shuttle IS the ship on the pad; the glassy slab and the plain module blocks are hidden. It is built under the
+	-- slab so the launch lift carries it (shipParts takes the slab's descendants).
+	if Flags.Round18 and artShip == false and world == 1 and Place.WorldId() == 1 then
+		local installedWreck = 0
+		local assemblingWreck: number? = nil
+		if State.Has() then
+			local profile = State.Get()
+			for index, def in ipairs(Economy.moduleDefs(world)) do
+				if visuallyComplete(profile, world, def) then
+					installedWreck += 1
+				elseif assemblingWreck == nil then
+					local state = Economy.moduleState(profile, world, def.id)
+					if state ~= nil and state.started then
+						assemblingWreck = index
+					end
+				end
+			end
+		end
+		wreck = WreckShip.Build(slab, Vector3.new(baseCentre.X, baseCentre.Y - base.Y / 2, baseCentre.Z), installedWreck, assemblingWreck)
+		slab.CanCollide = false
+	end
+	if artShip or wreck then
 		slab.Transparency = 1
 	elseif Props.Place(Camp.Props.ship, CFrame.new(baseCentre.X, baseCentre.Y - base.Y / 2, baseCentre.Z), 1, slab, true) then
 		slab.Transparency = 1
 	end
 	local baseTop = baseCentre + Vector3.new(0, base.Y / 2, 0)
-	buildBeacon(parent, baseTop)
+	buildBeacon(parent, if wreck then baseTop + Vector3.new(0, Camp.WreckBeaconLift, 0) else baseTop)
 
 	for _, def in ipairs(Economy.moduleDefs(world)) do
 		local layout = Camp.Modules[def.id]
@@ -429,7 +479,7 @@ local function buildShip(parent: Folder, world: number)
 		part.CanQuery = false
 		table.insert(modules, { id = def.id, part = part, targetSize = size, visual = nil, pulse = nil })
 	end
-	if not artShip then
+	if not artShip and not wreck then
 		WardrobeFx.ApplyShip(slab) -- the equipped hull paint and flag
 	end
 end
@@ -471,6 +521,9 @@ end
 local function detailText(profile: Types.Profile, job: string): (string, Color3)
 	local perMinute = Economy.stationRate(profile, job) * 60
 	if perMinute <= 0 then
+		if Flags.Round18 then
+			return Builder.text(StationNames.PlainHintKey(job)), Theme.Colors.White -- O10: what the crew here really does
+		end
 		return Builder.text("STATION_HINT_" .. StationNames.Variant(Place.WorldId(), job)), Theme.Colors.White
 	end
 	return Builder.text("STATION_RATE"):format(Builder.formatNumber(perMinute)), Theme.Colors.Featured
@@ -526,13 +579,28 @@ local function buildStations(parent: Folder, world: number)
 			skin = Camp.TinkerLook -- the Gadget Nook has no imported mesh or world skin yet: its placeholder look is built from parts (data/Camp)
 		end
 		local propName = if skin then nil else Camp.Props.stations[job]
-		if skin then
+		local plateLift = 0
+		local rig: ExpeditionStations.Rig? = nil
+		if Flags.Round18 and ExpeditionStations.Has(Place.WorldId(), job) then
+			-- Round 18: the World 1 expedition look: a workplace built from parts, its equipment switching on when a crew alien works there
+			rig = ExpeditionStations.Build(part, Place.WorldId(), job, Vector3.new(centre.X, centre.Y - layout.size.Y / 2, centre.Z))
+			if rig then
+				stationRigs[job] = rig
+				plateLift = rig.plateLift
+				part.Transparency = 1
+				skin = nil
+				propName = nil
+			end
+		end
+		if rig then
+			-- built above
+		elseif skin then
 			buildStationSkin(part, skin, Vector3.new(centre.X, centre.Y - layout.size.Y / 2, centre.Z))
 			part.Transparency = 1
 		elseif propName and Props.Place(propName, CFrame.new(centre.X, centre.Y - layout.size.Y / 2, centre.Z), 1, part, false) then
 			part.Transparency = 1
 		end
-		local _, rateLabel = buildPlate(part, 0, Builder.text("STATION_" .. StationNames.Variant(Place.WorldId(), job)), Builder.text("STATION_HINT_" .. StationNames.Variant(Place.WorldId(), job)), Theme.Colors.White)
+		local _, rateLabel = buildPlate(part, plateLift, Builder.text(if Flags.Round18 then StationNames.PlainKey(job) else "STATION_" .. StationNames.Variant(Place.WorldId(), job)), Builder.text(if Flags.Round18 then StationNames.PlainHintKey(job) else "STATION_HINT_" .. StationNames.Variant(Place.WorldId(), job)), Theme.Colors.White)
 		stations[job] = { job = job, part = part, rateLabel = rateLabel }
 	end
 	refreshStationRates()
@@ -698,6 +766,7 @@ local function refreshWorkers()
 	end
 	local profile = State.Get()
 	local wanted: { [string]: boolean } = {}
+	local wasPrimed = primed
 	for job in pairs(stations) do
 		local station = profile.stations[job]
 		if not station then
@@ -737,6 +806,21 @@ local function refreshWorkers()
 		end
 	end
 	primed = true
+	for job, rig in pairs(stationRigs) do
+		-- Round 18: a station's equipment is on while a crew alien is seated there; the change eases only for a worker who arrives or leaves
+		-- after the camp was first drawn (a join or a world change draws it already switched on)
+		local station = profile.stations[job]
+		local seated = false
+		if station then
+			for _, uid in ipairs(station.assigned) do
+				if profile.aliens[uid] then
+					seated = true
+					break
+				end
+			end
+		end
+		ExpeditionStations.SetActive(rig, seated, wasPrimed)
+	end
 end
 
 -- Round 16: asks the rig for the state the sequence's phase calls for (Shared/CrewWorkMath); a refusal (a higher priority still plays) is retried
@@ -825,6 +909,15 @@ end
 
 local function teardownCamp()
 	ShipArtBuilder.LiveClear()
+	local ship = wreck
+	if ship then
+		wreck = nil
+		WreckShip.Destroy(ship)
+	end
+	for _, rig in pairs(stationRigs) do
+		ExpeditionStations.Destroy(rig)
+	end
+	stationRigs = {}
 	primed = false -- the redraw (a new world) is not an assignment
 	cancelLift()
 	liftRest = nil
@@ -925,6 +1018,42 @@ function CampRenderer.OnCrewIncome(amount: number)
 	popScrap(record, math.floor(show + 0.5))
 end
 
+-- Round 18: a real, server-confirmed crew payout (ScrapChanged tagged "Crew"). The first few (data/Camp PayoutHops.First) and then every Nth
+-- send one gold scrap bit from a working station into the ship fund crate beside the wreck's ramp, with the existing ScrapCollect cue when it
+-- lands. Nothing is drawn unless the server paid it and a crew alien is seated at a station; the bit's station is the next working one in turn
+-- (the server's tick pays the whole crew at once and does not say which station). Fires FirstPayout once and PayoutHop at each hop.
+local function onCrewPayout(paid: number)
+	local ship = wreck
+	if ship == nil then
+		return
+	end
+	payoutCount += 1
+	local cfg = Camp.PayoutHops
+	if payoutCount > cfg.First and payoutCount % cfg.Every ~= 0 then
+		return
+	end
+	local working: { string } = {}
+	for _, job in ipairs(Jobs.Order) do
+		local rig = stationRigs[job]
+		if rig and rig.active then
+			table.insert(working, job)
+		end
+	end
+	if #working == 0 then
+		return
+	end
+	hopRotation = hopRotation % #working + 1
+	local job = working[hopRotation]
+	local rig = stationRigs[job]
+	WreckShip.Hop(ship, rig.top, function()
+		require(script.Parent:WaitForChild("SoundCues")).Play(cfg.Cue)
+	end)
+	if payoutCount == 1 then
+		firstPayoutEvent:Fire(paid, job)
+	end
+	payoutHopEvent:Fire(paid, job, payoutCount)
+end
+
 -- Creates Workspace.ClientCamp and draws the camp once the floor and the profile are both known.
 -- Returns at once; the floor wait runs in its own thread.
 function CampRenderer.Start()
@@ -942,7 +1071,12 @@ function CampRenderer.Start()
 	table.insert(connections, State.OnChanged("stations", onStationsChanged))
 	table.insert(connections, State.OnChanged("rate", refreshModules))
 	table.insert(connections, RunService.RenderStepped:Connect(onRender))
-	if Flags.FieldHud then
+	if Flags.Round18 then
+		-- Studio preview knobs of the wreck's repair stage (Workspace attributes DevWreckStage and DevWreckAssemble)
+		table.insert(connections, Workspace:GetAttributeChangedSignal("DevWreckStage"):Connect(refreshModules))
+		table.insert(connections, Workspace:GetAttributeChangedSignal("DevWreckAssemble"):Connect(refreshModules))
+	end
+	if Flags.FieldHud or Flags.Round18 then
 		-- The server tags the Scrap its income tick pays for crew work: ScrapChanged(scrap, "Crew", paid). Any other push carries no tag and
 		-- makes no pop. (State.luau reads only the first argument, so the extra two change nothing there.)
 		task.spawn(function()
@@ -953,6 +1087,9 @@ function CampRenderer.Start()
 			incomeConn = remote.OnClientEvent:Connect(function(_scrap: any, tag: any, paid: any)
 				if tag == CrewWorkData.ProducerTag and type(paid) == "number" then
 					CampRenderer.OnCrewIncome(paid)
+					if Flags.Round18 then
+						onCrewPayout(paid)
+					end
 				end
 			end)
 		end)
@@ -1022,6 +1159,12 @@ function CampRenderer.WorkersNear(position: Vector3, radius: number, cap: number
 	end
 	return result
 end
+
+-- Round 18: fires once per session at the first server-confirmed crew payout, as (amount: number, job: string): the HUD can show one line
+-- ("your first alien's work is in the ship fund"). Only while the wreck stands (World 1, Flags.Round18). Use CampRenderer.FirstPayout.Event:Connect.
+CampRenderer.FirstPayout = firstPayoutEvent
+-- Fires at every payout that sends a bit into the fund, as (amount: number, job: string, payoutNumber: number).
+CampRenderer.PayoutHop = payoutHopEvent
 
 -- Where a job's station block stands now (its centre), or nil when it is not built here (the Gadget Nook outside World 3).
 function CampRenderer.StationPosition(job: string): Vector3?

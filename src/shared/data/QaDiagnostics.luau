@@ -3,6 +3,8 @@
 -- The whole feature is inert unless this is Studio or a QA build (Workspace attribute QaBuild, data/QaPlaces).
 return {
 	RemoteName = "QaDiagReport", -- the one client -> server remote (a small frame / error summary, rate limited)
+	CatchInputRemote = "QaCatchInput", -- Round 18: client -> server, one line per catch input event (prompt eligible, press accepted or ignored); log only
+	CatchInputRate = 8, -- Net.allow limit per second for it
 	LogPrefix = "[QA]", -- every line starts with this: filter the server log on it
 	Client = {
 		ReportSeconds = 60, -- the client sends one summary per this many seconds

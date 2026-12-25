@@ -26,6 +26,9 @@ local KeyMaterials = require(Shared.data.KeyMaterials)
 local Worlds = require(Shared.data.Worlds)
 local AnalyticsData = require(Shared.data.Analytics)
 local CatchVariants = require(Shared.data.CatchVariants)
+local Flags = require(Shared.data.Flags)
+local CatchTrial = require(Shared.data.CatchTrial) -- Round 18: the trial catch table and the Leave rules (Flags.Round18)
+local CatchGate = require(Shared.CatchGate)
 local Place = require(Shared.Place)
 local WardenCore = require(Shared.WardenCore)
 local Capture = require(Shared.Capture)
@@ -73,7 +76,11 @@ type Encounter = {
 	startClock: number,
 	deadline: number?, -- server clock the whole encounter must end by (a time-limited variant); nil without one
 	lastActivity: number, -- os.clock()
+	taps: number, -- Round 18: taps judged so far (a Leave before the first one refunds the lure)
 }
+
+-- Round 18: what an alien the player LEFT keeps for them (CatchTrial.Leave), so leaving is never a free retry.
+type LeftMemory = { lockUntil: number, forgetAt: number, zoneCenter: number, round: number, sweepsLeft: number, misses: number, perfectRounds: number, kindnessApplied: boolean }
 
 -- The world this place runs: catching its warden drops the Warden's Core, the key material no node holds.
 local WARDEN_SPECIES: string = Worlds[Place.WorldId()].warden
@@ -89,6 +96,7 @@ local claimedSpawns: { [string]: number } = {} -- spawnId -> UserId mid-encounte
 local forcedVariants: { [number]: string } = {} -- UserId -> CatchVariants row id; Studio Dev's /variant sets it
 -- Exploit-Review D1: each player's scored taps and how many were Perfect since the last judgement, by UserId.
 local tapTally: { [number]: { taps: number, perfects: number } } = {}
+local leftMemory: { [number]: { [string]: LeftMemory } } = {} -- UserId -> spawnId -> what that alien kept (Round 18)
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -150,14 +158,32 @@ local function rollZoneCenter(): number
 	return rng:NextNumber(Config.CaptureZoneCenterMin, Config.CaptureZoneCenterMax)
 end
 
+-- Round 18 (Flags.Round18): the CatchTrial row this encounter runs on (the tutorial trainee on the Tutorial row), nil with the flag off or
+-- for a tier without a row (Secret): then every number is the Round 17 one.
+local function trialRowFor(encounter: { trainee: boolean, tier: Types.Tier }): { good: number, speed: number }?
+	if not Flags.Round18 then
+		return nil
+	end
+	if encounter.trainee then
+		return CatchTrial.Tiers.Tutorial
+	end
+	return CatchTrial.Tiers[encounter.tier :: string]
+end
+
 -- Zone widths for this encounter: tier base, plus the bonus of the lure spent on it, shrunk by
 -- WardenZoneShrinkPerRound for every round won so far (round 1 = x1, compounding), grown by an active
 -- Steady Hands, plus hidden kindness once the player has missed enough times. Read every sweep, so a
 -- power-up that ends mid-encounter stops helping on the next sweep.
 local function applyZones(encounter: Encounter)
 	local tier = Tiers.Tiers[encounter.tier]
-	local good = tier.goodZone + encounter.lureBonus
-	local perfect = tier.perfectZone + encounter.lureBonus
+	local baseGood, basePerfect = tier.goodZone, tier.perfectZone
+	local trialRow = trialRowFor(encounter)
+	if trialRow then
+		baseGood = trialRow.good
+		basePerfect = trialRow.good * CatchTrial.PerfectShare
+	end
+	local good = baseGood + encounter.lureBonus
+	local perfect = basePerfect + encounter.lureBonus
 	local shrink = Config.WardenZoneShrinkPerRound ^ (encounter.round - 1)
 	good *= shrink
 	perfect *= shrink
@@ -166,7 +192,7 @@ local function applyZones(encounter: Encounter)
 		good *= 1 + steady
 		perfect *= 1 + steady
 	end
-	if encounter.trainee then
+	if encounter.trainee and not trialRow then
 		good *= 1 + Config.TraineeZoneBonus
 		perfect *= 1 + Config.TraineeZoneBonus
 	end
@@ -311,6 +337,19 @@ local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStart
 		return nil, "TooFar"
 	end
 
+	-- Round 18: an alien this player just left is locked a moment (spam) and then resumes where it was (no free retry).
+	local memory: LeftMemory? = nil
+	if Flags.Round18 then
+		memory = (leftMemory[player.UserId] or {})[spawnId]
+		local verdict = CatchGate.Reengage(memory, os.clock())
+		if verdict == "Locked" then
+			QaDiag.OnCatchInput(player, "start_refused", ("reason=locked spawn=%s"):format(spawnId))
+			return nil, "Cooling"
+		elseif verdict == "Fresh" then
+			memory = nil
+		end
+	end
+
 	-- Every check has passed: the attempt is on, so the lure is spent now (see consumeBestLure).
 	local lure: string? = nil
 	local lureBonus = 0
@@ -343,7 +382,7 @@ local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStart
 		lure = lure,
 		lureBonus = lureBonus,
 		variant = row,
-		tickerSpeed = tier.tickerSpeed * row.tickerSpeedScale,
+		tickerSpeed = tier.tickerSpeed * row.tickerSpeedScale, -- Round 18 replaces the tier speed just below
 		goodZone = tier.goodZone,
 		perfectZone = tier.perfectZone,
 		zoneCenter = 0.5,
@@ -351,13 +390,30 @@ local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStart
 		startClock = 0,
 		deadline = nil,
 		lastActivity = os.clock(),
+		taps = 0,
 	}
+	local trialRow = trialRowFor(encounter)
+	if trialRow then
+		encounter.tickerSpeed = trialRow.speed * row.tickerSpeedScale
+	end
 	startSweep(encounter, true)
+	if memory then
+		-- the same alien keeps its roll and its progress (CatchTrial.Leave)
+		encounter.zoneCenter = memory.zoneCenter
+		encounter.round = memory.round
+		encounter.sweepsLeft = memory.sweepsLeft
+		encounter.misses = memory.misses
+		encounter.perfectRounds = memory.perfectRounds
+		encounter.kindnessApplied = memory.kindnessApplied
+		applyZones(encounter)
+		leftMemory[player.UserId][spawnId] = nil
+	end
 	-- the clock covers every round, counted from the first sweep's start
 	encounter.deadline = if row.timeLimitSeconds > 0 then encounter.startClock + row.timeLimitSeconds else nil
 	encounters[player.UserId] = encounter
 	Analytics.Milestone(player, AnalyticsData.Milestones.CatchAttempt) -- Round 16 funnel (MEASUREMENT_PLAN.md)
 	QaDiag.OnCatchAttempt(player, encounter.tier)
+	QaDiag.OnCatchInput(player, "start", ("spawn=%s species=%s tier=%s round=%d resumed=%s window=%.0fms"):format(spawnId, encounter.species, encounter.tier, encounter.round, tostring(memory ~= nil), CatchGate.WindowMs(encounter.goodZone, encounter.tickerSpeed)))
 	claimedSpawns[spawnId] = player.UserId
 
 	return {
@@ -406,6 +462,7 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 		and tapTime <= serverNow + Config.LatencyAllowanceSeconds
 		and serverNow - tapTime <= Config.CaptureMaxTapLagSeconds
 	local pos = if valid then Capture.position(tapTime - encounter.startClock, encounter.tickerSpeed) else -1
+	encounter.taps += 1
 
 	-- The clock (a time-limited variant): a tap stamped after the deadline, or any tap that reaches the server
 	-- after the deadline plus the lag allowance, means the alien bolts. The raw stamp is used whenever it is a
@@ -459,6 +516,7 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 				return nil
 			end
 			QaDiag.OnCatchResult(player, "caught")
+			QaDiag.OnCatchInput(player, "result", "outcome=caught")
 			-- Only a wild catch counts on the weekly board, the Catch Rush, the daily quests and the season's track: eggs and shop aliens go
 			-- through GrantAlien too (the Field Notes keep counting those, as before).
 			Leaderboard.OnCatch(player)
@@ -504,6 +562,7 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 		end
 		Analytics.Event(player, AnalyticsData.Events.CatchMiss, 1, { tier = encounter.tier :: string })
 		QaDiag.OnCatchResult(player, "missed")
+		QaDiag.OnCatchInput(player, "result", "outcome=missed")
 	end
 	if encounter.sweepsLeft <= 0 then
 		Spawner.RemoveSpawn(encounter.spawnId, "fled")
@@ -511,6 +570,7 @@ local function onCaptureHit(player: Player, token: any, clientTapTime: any): Typ
 		reportLoss(player, encounter)
 		Analytics.Event(player, AnalyticsData.Events.Flee, 1, { tier = encounter.tier :: string })
 		QaDiag.OnCatchResult(player, "fled")
+		QaDiag.OnCatchInput(player, "result", "outcome=fled")
 		return { outcome = "Fled", hit = hit, pos = pos, zoneAt = zoneAt }
 	end
 	startSweep(encounter, false)
@@ -519,15 +579,65 @@ end
 
 -- Walking away from a Warden is giving up on it: the spawn is removed through Quests and the cooldown runs.
 local CANCEL_RATE_PER_SECOND = 2 -- CaptureCancel requests per player; cancellation has no result payload.
-local function onCaptureCancel(player: Player)
+local function onCaptureCancel(player: Player, token: any)
 	if not Net.allow(player, "CaptureCancel", CANCEL_RATE_PER_SECOND) then
 		return
 	end
 	local encounter = encounters[player.UserId]
-	endEncounter(player.UserId)
-	if encounter then
-		reportLoss(player, encounter)
+	if not Flags.Round18 then
+		endEncounter(player.UserId)
+		if encounter then
+			reportLoss(player, encounter)
+		end
+		return
 	end
+	-- Round 18: a voluntary Leave. First one wins: a result that already ended the encounter leaves nothing to cancel, and a cancel
+	-- naming an older token never ends a newer encounter. No reward, no flee, no Warden retreat, no Scrap.
+	if not encounter or not CatchGate.CancelMatches(encounter.token, token) then
+		QaDiag.OnCatchInput(player, "cancel_ignored", if encounter then "reason=stale token" else "reason=nothing open")
+		return
+	end
+	local now = os.clock()
+	local mine = leftMemory[player.UserId]
+	if not mine then
+		mine = {}
+		leftMemory[player.UserId] = mine
+	end
+	local count = 0
+	for id, entry in pairs(mine) do
+		if now >= entry.forgetAt then
+			mine[id] = nil
+		else
+			count += 1
+		end
+	end
+	if count >= CatchTrial.Leave.MemoryMaxEntries then
+		mine = {} -- a flood of distinct aliens: start the book again (the oldest are the ones that matter least)
+		leftMemory[player.UserId] = mine
+	end
+	mine[encounter.spawnId] = {
+		lockUntil = now + CatchTrial.Leave.ReengageLockSeconds,
+		forgetAt = now + CatchTrial.Leave.MemorySeconds,
+		zoneCenter = encounter.zoneCenter,
+		round = encounter.round,
+		sweepsLeft = encounter.sweepsLeft,
+		misses = encounter.misses,
+		perfectRounds = encounter.perfectRounds,
+		kindnessApplied = encounter.kindnessApplied,
+	}
+	-- a lure spent on an attempt that never scored a tap goes back; once a tap counted it stays spent
+	local lure = encounter.lure
+	if lure and encounter.taps == 0 then
+		PlayerData.Update(player, function(profile)
+			profile.inventory.lures[lure] = (profile.inventory.lures[lure] or 0) + 1
+		end)
+		local profile = PlayerData.Get(player)
+		if profile then
+			Net.event("InventoryChanged"):FireClient(player, profile.inventory)
+		end
+	end
+	endEncounter(player.UserId)
+	QaDiag.OnCatchInput(player, "cancel", ("spawn=%s taps=%d"):format(encounter.spawnId, encounter.taps))
 end
 
 -- Public API -------------------------------------------------------------
@@ -564,6 +674,7 @@ function Catching.Start()
 		endEncounter(player.UserId)
 		forcedVariants[player.UserId] = nil
 		tapTally[player.UserId] = nil
+		leftMemory[player.UserId] = nil
 	end)
 end
 

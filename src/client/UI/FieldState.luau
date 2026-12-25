@@ -81,8 +81,37 @@ function FieldState.LabelAllowed(rect: FieldPolicy.Rect?, isTarget: boolean?): b
 	return FieldPolicy.LabelAllowed(state, rect, FieldState.Reserved(), isTarget)
 end
 
+-- Round 18: during the first play sequence (spawn until the first crew assignment completes) notices wait here instead of the inbox, with their
+-- offer clock stopped, and enter the inbox when the quiet ends (UI/TutorialHint ends it). Nothing is dropped.
+local quiet = false
+local waiting: { { id: string, text: string, remaining: number } } = {}
+
+function FieldState.SetQuiet(on: boolean)
+	if quiet == on then
+		return
+	end
+	quiet = on
+	if not on then
+		local now = os.clock()
+		for _, held in ipairs(waiting) do
+			inbox.Push(held.id, held.text, now + held.remaining, now)
+		end
+		table.clear(waiting)
+	end
+end
+
 -- A notice for the inbox: a stable id per event, the text already localised, and how long the offer still stands.
 function FieldState.Notify(id: string, text: string, remainingSeconds: number)
+	if quiet then
+		for _, held in ipairs(waiting) do
+			if held.id == id then
+				held.text, held.remaining = text, remainingSeconds
+				return
+			end
+		end
+		table.insert(waiting, { id = id, text = text, remaining = remainingSeconds })
+		return
+	end
 	local now = os.clock()
 	inbox.Push(id, text, now + remainingSeconds, now)
 end
@@ -94,6 +123,7 @@ end
 
 -- Drops every waiting notice (respawn, a skipped launch, a failed travel).
 function FieldState.ClearNotices()
+	table.clear(waiting)
 	inbox.Clear()
 end
 

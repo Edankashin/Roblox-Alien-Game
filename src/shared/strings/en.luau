@@ -55,6 +55,12 @@ return {
 	CATCH_FIELD_PERFECT = "Perfect!",
 	REVEAL_OWNED = "You have %d", -- Round 14 Field UI: the reveal card's owned count of the caught species
 	REVEAL_TAP = "Tap anywhere to continue",
+	-- Round 18: discovery
+	DISCOVERY_NEW = "NEW",
+	DISCOVERY_WORD = "DISCOVERY!",
+	DISCOVERY_VIEW_CREW = "View crew",
+	DISCOVERY_CONTINUE = "Continue",
+	DISCOVERY_REPEAT_FOUND = "Found again",
 	REVEAL_KEY = "Space to continue, E to place it", -- Round 15: the same footer for a keyboard
 	REVEAL_PAD = "A to continue, X to place it", -- and for a controller
 	REVEAL_SCRAP = "+%s Scrap",
@@ -116,6 +122,21 @@ return {
 	CRASH_LINE_1 = "Mayday! We're going down!",
 	CRASH_LINE_2 = "...Everyone okay? The ship is not.",
 	SKIP = "Skip", -- the cinematic camera's button (data/Cinematics): ends the shot and hands the camera back
+	-- Round 18: arrival (the opening objective plate the HUD shows when the crash arrival ends)
+	ARRIVAL_PLACE = "Verdant",
+	ARRIVAL_GOAL_1 = "Your ship needs repairs.",
+	ARRIVAL_GOAL_2 = "Catch your first alien.",
+	-- Round 18: console hud (UI/ConsoleKit, UI/TutorialHint plate, UI/Hud pills; behind Flags.Round18)
+	CONSOLE_CATCH = "Catch %s", -- the catch pill with the target's name; the word alone when the name is unknown
+	CONSOLE_CATCH_UNKNOWN = "Catch",
+	CONSOLE_COLLECT = "Collect",
+	CONSOLE_BUILD = "Build",
+	CONSOLE_LAUNCH = "Launch",
+	CONSOLE_MENU = "Menu",
+	CONSOLE_PAYOUT = "%s is earning Scrap for repairs.", -- after the first server-confirmed crew payout (TutorialHint.SetFirstPayout)
+	TUT_2_CONSOLE = "Catch your first alien.", -- plate lines under "<hint>_CONSOLE": TUT_2 is replaced by the directive's line, TUT_3 and TUT_7 are shortened (too long for two rows at 568x320)
+	TUT_3_CONSOLE = "Build the Hull Frame at the ship.",
+	TUT_7_CONSOLE = "Find Glowroot in Starhollow Forest.",
 	GAIN_FLY = "+%s",
 	-- size bands (data/Sizes): the reveal stamp and the Aliens screen chip; SIZE_Normal and SIZE_Small are not shown
 	SIZE_Tiny = "Tiny",
@@ -1342,4 +1363,49 @@ return {
 	MASTERY_SET_MASTER = "Master page: every species at Star %d", -- the page's Set is whole at the last star (the Master frame)
 	MASTERY_TOAST_SET = "Set complete: %s, Star %d", -- a page's Set reached a star (page world name, star)
 	MASTERY_TOAST_REWARD = "Set reward: %s", -- the Wardrobe item that came with it (its name)
+	-- Round 18: catch
+	CATCH_LEAVE = "Leave", -- the capture bar's exit button (touch and mouse)
+	CATCH_LEAVE_KEY = "Leave (Q)", -- the same on a keyboard
+	CATCH_LEAVE_PAD = "Leave (B)", -- the same on a controller
+	TOAST_CATCH_COOLING = "Give it a moment", -- a start refused for the short lock after leaving that alien
+	ACTION_CATCH_KEY = "E  Catch %s", -- the catch button names its key where a keyboard is in use
+	-- Round 18: panels (unexplained controls and materials)
+	NODE_PURPOSE = "Needed for the %s: %d", -- a key-material node's plate: the ship part that consumes it and how many
+	NODE_PURPOSE_MORE = "%s: %d", -- the second and later ship parts that need the same material
+	NODE_PURPOSE_NONE = "Not needed by any ship part yet",
+	NODE_COND_ANY = "Appears any time",
+	NODE_COND_ONLY = "Appears only %s",
+	NODE_COND_QUEST = "Comes from a quest, not from nodes",
+	CREW_AUTO_ASSIGN = "Auto-assign", -- the footer button: seats the fastest aliens first; it does not promise the best crew
+	CREW_PREVIEW_TITLE = "Auto-assign preview",
+	CREW_PREVIEW_ROW = "%s : %s -> %s", -- alien, from, to
+	CREW_RESTING = "Resting",
+	CREW_PREVIEW_MORE = "and %d more changes",
+	CREW_PREVIEW_GAIN = "%+d Scrap/min", -- the whole change in income, from the same pass the server runs
+	CREW_PREVIEW_NOTE = "Fastest aliens first. Never moves a follower.",
+	CREW_ALREADY_BEST = "Your crew is already in the best seats.",
+	CREW_APPLY = "Apply",
+	CREW_CANCEL = "Cancel",
+	FUSE_CARD_TITLE = "Fuse",
+	FUSE_NEEDS = "Needs: %d spares of one species, plus 1 to keep",
+	FUSE_RESULT = "You get: the kept one gains +1 level (Lv %d at most)",
+	FUSE_CONSUMES = "Used up: the %d spares, never the kept one",
+	FUSE_LEVELS = "%s: the other copies are above the kept one's level",
+	FUSE_CLOSEST = "%s %d / %d: catch %d more", -- closest species, owned, needed, missing
+	FUSE_NONE_OWNED = "You have no aliens to fuse yet.",
+	FUSE_READY_ROW = "%s: Lv %d -> Lv %d, consumes %d spares",
+	FUSE_RISK_WORKING = "%d are working at stations and will leave their seats.",
+	FUSE_RISK_FOLLOWING = "%d are following you and will stop.",
+	FUSE_RISK_DISPLAY = "%d are on display at home and will be removed.",
+	FUSE_CONFIRM = "Fuse",
+	FUSE_CONFIRM_RISK = "Fuse anyway",
+	FUSE_MAX = "Every copy of %s is already at the top level.",
+	STATION_PLAIN_Gather = "Gather crew",
+	STATION_PLAIN_Build = "Build crew",
+	STATION_PLAIN_Spark = "Spark crew",
+	STATION_PLAIN_Tinker = "Tinker crew",
+	STATION_PLAIN_HINT_Gather = "Crew here earn Scrap",
+	STATION_PLAIN_HINT_Build = "Crew here earn Scrap and speed up Build parts",
+	STATION_PLAIN_HINT_Spark = "Crew here earn Scrap and speed up Spark parts",
+	STATION_PLAIN_HINT_Tinker = "Crew here earn Scrap and speed up Tinker parts",
 }

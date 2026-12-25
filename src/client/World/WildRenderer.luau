@@ -84,6 +84,7 @@ local State = require(script.Parent.Parent:WaitForChild("State"))
 local SpeciesFx = require(script.Parent:WaitForChild("SpeciesFx"))
 local RigAnimator = require(script.Parent:WaitForChild("RigAnimator"))
 local Spectacle = require(script.Parent:WaitForChild("Spectacle"))
+local WildBehavior = require(script.Parent:WaitForChild("WildBehavior")) -- Round 18 behaviour layer (Flags.Round18)
 local StateFx = require(script.Parent:WaitForChild("StateFx"))
 local LabelGate = require(script.Parent:WaitForChild("LabelGate"))
 
@@ -778,6 +779,7 @@ local function track(instance: Instance)
 			end
 		end,
 	})
+	WildBehavior.Register(instance, species, modelBase) -- no-op with Flags.Round18 off
 	setPulse(record)
 	local trainee = isTrainee(instance)
 	if trainee then
@@ -825,6 +827,7 @@ local function untrack(instance: Instance)
 	local record = records[instance :: any]
 	if record then
 		records[instance :: any] = nil
+		WildBehavior.Unregister(instance)
 		local outline = traineeHighlights[instance]
 		if outline then
 			traineeHighlights[instance] = nil
@@ -1065,7 +1068,12 @@ local function onRender()
 		local model, modelBase = record.model, record.modelBase
 		if model and modelBase then
 			part.CFrame = record.base + lift + offset
-			SpeciesFx.Place(model, (modelBase + lift + offset) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll))
+			local behave, behaveRot = WildBehavior.Pose(part, modelBase, now, at, record.part.Size.Y) -- Round 18: grounded locomotion replaces the bob
+			if behave and behaveRot then
+				SpeciesFx.Place(model, (modelBase + behave + offset) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll) * behaveRot)
+			else
+				SpeciesFx.Place(model, (modelBase + lift + offset) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll))
+			end
 		else
 			SpeciesFx.Place(part, record.base + lift + offset)
 		end

@@ -28,7 +28,7 @@ def qa_project(world: int) -> str:
     if QA_FIELD_HUD:
         project["tree"].setdefault("ReplicatedStorage", {})["DevFlags"] = {
             "$className": "Folder",
-            "$properties": {"Attributes": {"FieldHud": {"Bool": True}, "EconTrial": {"Bool": QA_ECON_TRIAL}}},
+            "$properties": {"Attributes": {"FieldHud": {"Bool": True}, "EconTrial": {"Bool": QA_ECON_TRIAL}, "Round18": {"Bool": True}}},
         }
     return json.dumps(project, indent=2) + "\n"
 
