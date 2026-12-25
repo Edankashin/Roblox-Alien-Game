@@ -274,7 +274,10 @@ class World:
                 idx = j * self.n + i
                 for side in f.get("sides", ["n", "s", "e", "w"]):
                     inset = {"n": half - z, "s": half + z, "e": half - x, "w": half + x}[side]
-                    inset += f.get("wobble", 0.0) * (vnoise(x / 17.0, z / 17.0, self.seed + 3) - 0.5) * 2
+                    inset += f.get("wobble", 0.0) * (vnoise(x / f.get("wscale", 17.0), z / f.get("wscale", 17.0), self.seed + 3) - 0.5) * 2
+                    if f.get("wander"):   # the whole line wanders in and out: headlands and coves, `wander` studs each way over `wave` studs
+                        along = x if side in ("n", "s") else z
+                        inset += f["wander"] * (vnoise(along / f.get("wave", 90.0), 0.5 + "nsew".index(side), self.seed + 41) - 0.5) * 2
                     if inset >= prof[-1][0]:
                         continue
                     lift = prof[0][1]
@@ -295,6 +298,66 @@ class World:
                             kind = k
                     if kind:
                         self.K[idx] = kind
+
+    def f_coast(self, f):
+        """The outline of the whole ground: beyond an irregular line `min` to `max` studs in from each edge (noise along the side, `wave`
+        studs long) and past a rounded corner of radius `corner`, the ground drops to `bed` under `water` (a sea nobody walks to: the mountains
+        of the rim stand between), so the map reads as an island, not a square. Cells already locked are left alone."""
+        half = self.size / 2
+        for j in range(self.n):
+            for i in range(self.n):
+                idx = j * self.n + i
+                if self.lock[idx]:
+                    continue
+                x, z = self.centre(i, j)
+                c = 1e9
+                for side, along, inset in (("n", x, half - z), ("s", x, half + z), ("e", z, half - x), ("w", z, half + x)):
+                    k = 0.65 * vnoise(along / f.get("wave", 60.0), 0.5 + "nsew".index(side), self.seed + 71) + 0.35 * vnoise(along / (f.get("wave", 60.0) / 2.3), 7.5 + "nsew".index(side), self.seed + 73)
+                    width = f["min"] + (f["max"] - f["min"]) * k + f.get("jag", 0.0) * (vnoise(x / 6.0, z / 6.0, self.seed + 75) - 0.5) * 2
+                    c = min(c, inset - width)
+                corner = f.get("corner", 0.0)
+                if corner:
+                    c = min(c, math.hypot(max(0.0, half - abs(x) - 0.0), max(0.0, half - abs(z) - 0.0)) - corner) if (half - abs(x) < corner and half - abs(z) < corner) else c
+                if 0 <= c < f.get("berm", 0.0):   # a low bank along the sea is walled off: nobody walks down to the water
+                    self.H[idx] = max(self.H[idx], f.get("bermH", 14))
+                    continue
+                if c < 0:
+                    self.H[idx] = f["bed"]
+                    self.K[idx] = f.get("kind", "bed")
+                    self.lock[idx] = True
+                    if f.get("water") is not None:
+                        self.water[idx] = f["water"]
+                        self.water_kind[idx] = f.get("waterKind", "water")
+                        self.nospawn[idx] = True
+
+    def f_massif(self, f):
+        """Mountain masses that fill a corner (or any spot): `peaks` [[x, z, r, h], ...], each a rough cone `h` high whose radius is
+        broken by `lump` noise, rounded to `terrace`, re-skinned by `kinds` [[from height, kind]] (the highest entry at or under the
+        cell's lift). Higher ground wins; shares rim_lift with f_rim so the two never stack."""
+        if not hasattr(self, "rim_lift"):
+            self.rim_lift = [0.0] * (self.n * self.n)
+        step = f.get("terrace")
+        for px, pz, pr, ph in f["peaks"]:
+            for idx, x, z in self.cells_in(px - pr * 1.4, pz - pr * 1.4, px + pr * 1.4, pz + pr * 1.4):
+                if self.lock[idx]:
+                    continue
+                rough = 1.0 + f.get("amp", 0.3) * (vnoise(x / f.get("lump", 24.0), z / f.get("lump", 24.0), self.seed + 61) - 0.5) * 2
+                d = math.hypot(x - px, z - pz) / (pr * rough)
+                if d >= 1.0:
+                    continue
+                lift = ph * (1.0 - d) ** f.get("pow", 0.8) * (0.75 + 0.5 * vnoise(x / 9.0, z / 9.0, self.seed + 63))
+                if step:
+                    lift = math.floor(lift / step + 0.5) * step
+                if lift <= self.rim_lift[idx]:
+                    continue
+                self.H[idx] += lift - self.rim_lift[idx]
+                self.rim_lift[idx] = lift
+                kind = None
+                for a0, k in f.get("kinds", []):
+                    if lift >= a0:
+                        kind = k
+                if kind:
+                    self.K[idx] = kind
 
     def f_paint(self, f):
         only = f.get("on")
@@ -372,7 +435,10 @@ class World:
             h = rng.uniform(*f["h"])
             for idx, x, z, d in self.shape_cells({"type": "circle", "x": cx, "z": cz, "r": r}):
                 if d < 0 and not self.lock[idx]:
-                    self.H[idx] += h * _smooth(-d / r)
+                    lift = h * _smooth(-d / r)
+                    if f.get("terrace"):
+                        lift = math.floor(lift / f["terrace"] + 0.5) * f["terrace"]
+                    self.H[idx] += lift
                     if f.get("kind"):
                         self.K[idx] = f["kind"]
             placed += 1
@@ -1034,7 +1100,7 @@ def traps(world: World) -> int:
         i, j = idx % n, idx // n
         if min(i, j, n - 1 - i, n - 1 - j) < edge:
             continue
-        if not back[idx]:
+        if not back[idx] and not (world.desc.get("seaTrapsOk") and world.water[idx] is not None and world.H[idx] <= -2):
             count += 1
     return count
 
@@ -1218,8 +1284,11 @@ def undercity_problems(world: World) -> list[str]:
 # --- the R19 variant's own checks: reachable area, habitats, empty expanses ------------------------------------------------------------------
 
 LOOP_SPOKES = 4
+STRAIGHT_LIMIT = 24.0         # studs: the longest dead-straight lake shore or cliff edge a variant may have
+BROAD_CELLS = 5              # cells: water this wide (10 studs) is a lake or pond, narrower is a stream
+CLIFF_STEP = 3               # studs between touching columns that make a cliff edge
 LOOP_GAP = 3                 # cells of water a bridge may span inside the loop ribbon
-EMPTY_RADIUS = 22.0          # studs: no walkable circle this wide may hold nothing at all (Round 19A: "the outer map is excessively open")
+EMPTY_RADIUS = 16.0          # studs: no walkable circle this wide may hold nothing at all (Round 19A: "the outer map is excessively open")
 EMPTY_CAMP_CLEAR = 38.0      # studs from the camp: the camp's own keep-clear lawn is not held to it
 HEADROOM = 3.0               # studs of air a habitat point needs above its ground
 POINT_SEPARATION = 5.0       # studs between two points of a habitat
@@ -1230,8 +1299,14 @@ MEADOW_KINDS = ("clover", "dandelion", "bloom", "den", "ridge", "stream", "viewp
 
 
 def reach_area(world: World) -> float:
-    """Studs squared of ground reachable on foot from the camp (the generator's own flood, climb WALK)."""
+    """Studs squared of ground reachable on foot from the camp (the generator's own flood, climb WALK; water is wadeable, so it counts)."""
     return sum(reach(world, (0.0, 0.0), WALK)) * world.cell * world.cell
+
+
+def dry_area(world: World) -> float:
+    """The same flood without the water cells (a lake or sea nobody is meant to walk): the land the owner's 30 to 40% is about."""
+    walk = reach(world, (0.0, 0.0), WALK)
+    return sum(1 for k, w in enumerate(walk) if w and world.water[k] is None) * world.cell * world.cell
 
 
 def region_of(world: World, x: float, z: float) -> str:
@@ -1329,7 +1404,7 @@ def habitat_points(world: World, hab: dict, walk: list[bool]) -> list[tuple[floa
     for p in sorted(anchors, key=lambda q: (round(math.atan2(q[3] - cz, q[1] - cx), 1), q[1])):
         for k in range(4):
             a = math.radians(p[4] + 90 * k + 45)
-            cand.append((round(p[1] + math.cos(a) * 3.2, 2), round(p[3] + math.sin(a) * 3.2, 2)))
+            cand.append((round(p[1] + math.cos(a) * hab.get("anchorR", 3.2), 2), round(p[3] + math.sin(a) * hab.get("anchorR", 3.2), 2)))
     rng = Rng(world.seed + 7000 + sum(map(ord, hab["id"])))
     for _ in range(400):
         a, d = rng.uniform(0, math.tau), r * math.sqrt(rng.uniform(0.04, 1.0))
@@ -1429,6 +1504,55 @@ def loop_problems(world: World) -> list[str]:
     return out
 
 
+def in_protected(x: float, z: float) -> bool:
+    """The ground Round 19A must keep as it is (the 60 studs round the spawn, the crash-site ground): its edges are not judged."""
+    return math.hypot(x + 12, z - 16) <= 66 or (-56 <= x <= 62 and -59 <= z <= 30)
+
+
+def straight_edges(world: World, limit: float = STRAIGHT_LIMIT) -> list[tuple[str, float, float, float, int]]:
+    """Runs of cliff edge (a step of CLIFF_STEP studs or more between two touching columns) or shore (water against dry ground) that
+    run dead straight along a grid axis for more than `limit` studs, outside the camp and the ground that must stay as it is. Returns
+    (kind, x, z, length, axis) of each run. Round 19A: no lake, plateau or boundary may be ruled with a straight edge."""
+    n, cell, h = world.n, world.cell, world.h
+    wet = [world.water[k] is not None for k in range(n * n)]
+
+    def broad(a: int, step: int, k: int) -> bool:
+        """The water at `a` is part of a body wider than 10 studs (a stream is not a lake): water 5 columns further in."""
+        far = a + step * (BROAD_CELLS * k)
+        return 0 <= far < n * n and wet[far]
+
+    def edge(a: int, b: int, step: int) -> str | None:
+        if wet[a] != wet[b]:
+            if (wet[a] and not broad(a, -step, 1)) or (wet[b] and not broad(b, step, 1)):
+                return None
+            return "shore"
+        if abs(h[a] - h[b]) >= CLIFF_STEP:
+            return "cliff"
+        return None
+
+    out = []
+    need = int(limit // cell) + 1
+    for axis in (0, 1):
+        # axis 0: edges between column `line` and `line` + 1 (a line running along z); axis 1: between rows (running along x)
+        for line in range(1, n - 2):
+            run, kind, start = 0, None, 0
+            for k in range(n + 1):
+                e = None
+                if k < n:
+                    i, j = (line, k) if axis == 0 else (k, line)
+                    a = j * n + i
+                    x, z = world.centre(i, j)
+                    e = None if in_protected(x, z) else edge(a, a + 1 if axis == 0 else a + n, 1 if axis == 0 else n)
+                if e and e == kind:
+                    run += 1
+                    continue
+                if kind and run >= need:
+                    mid = start + run // 2
+                    out.append((kind, *(world.centre(line, mid) if axis == 0 else world.centre(mid, line)), run * cell, axis))
+                kind, run, start = (e, 1, k) if e else (None, 0, k)
+    return out
+
+
 def variant_problems(world: World, base_area: float) -> list[str]:
     """What only a variant is held to: the reachable area against the world it grows (`areaRatio`), its habitats, and no empty expanse."""
     out = habitat_problems(world) + loop_problems(world)
@@ -1436,6 +1560,8 @@ def variant_problems(world: World, base_area: float) -> list[str]:
     area = reach_area(world)
     if want and not want[0] <= area / base_area <= want[1]:
         out.append(f"reachable area {area:.0f} is {area / base_area:.3f} of the base world's {base_area:.0f} (wanted {want[0]} to {want[1]})")
+    for kind, x, z, length, _axis in straight_edges(world)[:80]:
+        out.append(f"straight {kind} edge: {length:g} studs dead straight near ({x:g}, {z:g}) (at most {STRAIGHT_LIMIT:g})")
     for x, z in empty_expanses(world)[:6]:
         out.append(f"empty expanse: a walkable circle of {EMPTY_RADIUS:g} studs at ({x:g}, {z:g}) holds no prop, path, water or height change")
     return out
@@ -1503,7 +1629,8 @@ def emit_world(world: World, caps, bodies, waters, stats, variant: str | None = 
                f"{stats['scatter']} props ({stats['placeholderParts']} placeholder parts, {stats['lights']} lights), {stats['textures']} textures once the tiles are uploaded.")
     out.append("local Types = require(script.Parent.Parent.types.Types)")
     if var and var.get("rows"):
-        out.append(f"local Rows = require(script.Parent.{var['rows']}) -- the Caps and Bodies rows, in a module of their own (see tools/blocky/world_gen.py VARIANTS)")
+        out.append(f"local Rows = require(script.Parent.{var['rows']}) -- the Caps rows, in a module of their own (see tools/blocky/world_gen.py VARIANTS)")
+        out.append(f"local BodyRows = require(script.Parent.{var['bodies']}) -- the Bodies rows, in another (each stays under the source-size lint)")
     out.append("")
     out.append("local gen: Types.WorldGen = {")
     out.append(f"\tWorld = {d['world']},")
@@ -1516,7 +1643,7 @@ def emit_world(world: World, caps, bodies, waters, stats, variant: str | None = 
     out.append("\tProps = { " + ", ".join(lua_str(k) for k in names) + " },")
     if var and var.get("rows"):
         out.append("\tCaps = Rows.Caps,")
-        out.append("\tBodies = Rows.Bodies,")
+        out.append("\tBodies = BodyRows.Bodies,")
     else:
         out.append("\t-- i, j, w, d (columns), top (studs), kind, sides (bits: 1 +X, 2 -X, 4 +Z, 8 -Z)")
         out.append("\tCaps = {")
@@ -1610,24 +1737,21 @@ def emit_world(world: World, caps, bodies, waters, stats, variant: str | None = 
     return "\n".join(out)
 
 
-def emit_rows(world: World, caps, bodies, waters, variant: str) -> str:
+def emit_rows(world: World, caps, bodies, waters, variant: str, which: str = "Caps") -> str:
     """The Caps and Bodies rows of a variant whose module is split (VARIANTS `rows`), with the same kind ids as emit_world."""
     kinds = sorted({r[5] for r in caps} | {r[5] for r in bodies} | {r[6] for r in waters} | {s[6] for s in world.solids}
                    | {f[6] for f in world.falls})
     kid = {k: i + 1 for i, k in enumerate(kinds)}
+    if which == "Caps":
+        body = ["\t-- i, j, w, d (columns), top (studs), kind, sides (bits: 1 +X, 2 -X, 4 +Z, 8 -Z)", "\tCaps = {",
+                flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in caps]), "\t},"]
+    else:
+        body = ["\t-- i, j, w, d, top (studs; the body runs from Base up to it), kind, sides", "\tBodies = {",
+                flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in bodies]), "\t},"]
     out = ["--!strict",
-           f"-- GENERATED by tools/blocky/world_gen.py from tools/blocky/worlds/{VARIANTS[variant]['desc']}: do not edit by hand. The Caps and Bodies rows of {VARIANTS[variant]['module']}",
+           f"-- GENERATED by tools/blocky/world_gen.py from tools/blocky/worlds/{VARIANTS[variant]['desc']}: do not edit by hand. The {which} rows of {VARIANTS[variant]['module']}",
            "-- (flat numbers, row shapes in Shared/WorldGrid), split out so each module stays under the source-size lint.",
-           "return {",
-           "\t-- i, j, w, d (columns), top (studs), kind, sides (bits: 1 +X, 2 -X, 4 +Z, 8 -Z)",
-           "\tCaps = {",
-           flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in caps]),
-           "\t},",
-           "\t-- i, j, w, d, top (studs; the body runs from Base up to it), kind, sides",
-           "\tBodies = {",
-           flat_rows([(r[0], r[1], r[2], r[3], r[4], kid[r[5]], r[6]) for r in bodies]),
-           "\t},",
-           "}", ""]
+           "return {"] + body + ["}", ""]
     return "\n".join(out)
 
 
@@ -1807,7 +1931,7 @@ def load_kit() -> dict:
 # Round 19A: a second ground of a world, generated under its own name and used only behind a flag (Flags.Round19A). The production
 # world's description and module are untouched. `rows`: its Caps and Bodies go to a module of their own, so neither passes the 180,000
 # character lint (Studio refuses a Source of 200,000).
-VARIANTS = {"1R19": {"world": 1, "desc": "world1_r19.json", "module": "WorldGen1R19", "rows": "WorldGen1R19Rows"}}
+VARIANTS = {"1R19": {"world": 1, "desc": "world1_r19.json", "module": "WorldGen1R19", "rows": "WorldGen1R19Rows", "bodies": "WorldGen1R19Bodies"}}
 
 
 def load(world_id) -> tuple[dict, dict]:
@@ -1919,7 +2043,7 @@ def main(argv=None) -> int:
         problems = check_world(world, stats) + variant_problems(world, base)
         area = reach_area(world)
         print(f"world {key}: " + ", ".join(f"{k} {v}" for k, v in stats.items()))
-        print(f"world {key}: grid {world.n} columns ({world.size} studs), reachable on foot {area:.0f} studs2 against world {var['world']}'s {base:.0f}: x{area / base:.3f}")
+        print(f"world {key}: grid {world.n} columns ({world.size} studs), reachable on foot {area:.0f} studs2 against world {var['world']}'s {base:.0f}: x{area / base:.3f}; dry land only (no water cells) {dry_area(world):.0f} against {dry_area(generate(var['world'])[0]):.0f}: x{dry_area(world) / dry_area(generate(var['world'])[0]):.3f}")
         hs = habitats(world)
         print(f"world {key}: {len(hs)} habitats, " + ", ".join(f"{h['id']}(r{h['ring']},{len(h['points'])})" for h in hs))
         for p in problems:
@@ -1927,7 +2051,8 @@ def main(argv=None) -> int:
         failed = failed or bool(problems)
         outputs[OUT / f"{var['module']}.luau"] = emit_world(world, caps, bodies, waters, stats, key)
         if var.get("rows"):
-            outputs[OUT / f"{var['rows']}.luau"] = emit_rows(world, caps, bodies, waters, key)
+            outputs[OUT / f"{var['rows']}.luau"] = emit_rows(world, caps, bodies, waters, key, "Caps")
+            outputs[OUT / f"{var['bodies']}.luau"] = emit_rows(world, caps, bodies, waters, key, "Bodies")
     if args.report:
         return 1 if failed else 0
     if args.check:

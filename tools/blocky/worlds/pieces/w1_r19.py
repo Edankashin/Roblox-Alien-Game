@@ -120,6 +120,16 @@ def trail_sign(color=MINT, loop=False):
     return out
 
 
+def split_tree():
+    """A lightning-split dead tree: a pale bark trunk, split into two charred forks from a glowing crack, bare broken limbs and a few shards on the ground."""
+    out = [box([3.4, 6.0, 3.4], [0, 3.0, 0], BARK), box([3.0, 5.0, 3.0], [0, 8.5, 0], BARK2), box([0.5, 9.0, 0.6], [0.0, 6.0, 1.7], "FFE9A0", neon=True),
+           box([0.4, 5.0, 0.5], [0.3, 8.8, 1.55], "9FF0FF", neon=True)]
+    out += [box([1.8, 7.0, 2.4], [-1.3, 14.0, 0], DARK, roll=8), box([1.6, 6.0, 2.2], [1.5, 13.0, 0], DARK, roll=-12), box([1.4, 3.0, 1.8], [-2.4, 18.2, 0], DARK, roll=14)]
+    out += [box([4.0, 0.9, 0.9], [-3.6, 11.0, 0.3], BARK2, roll=24), box([3.0, 0.8, 0.8], [3.4, 9.5, -0.2], BARK2, roll=-20)]
+    out += [box([2.6, 0.5, 0.7], [2.4, 0.25, 2.8], BARK, yaw=30), box([1.6, 0.4, 0.5], [-2.6, 0.2, 2.4], BARK2, yaw=-40)]
+    return out
+
+
 def cairn():
     """Stacked flat stones getting smaller, a golden pebble on top: the marker of a high place."""
     sizes = ((3.4, 0.9), (2.8, 0.8), (2.2, 0.7), (1.6, 0.6), (1.1, 0.5))
@@ -172,6 +182,7 @@ RECIPES = {
     "TrailSignGold": {"boxes": trail_sign(GOLD)},
     "LoopSign": {"boxes": trail_sign(GOLD, True)},
     "Cairn": {"boxes": cairn()},
+    "SplitTree": {"boxes": split_tree()},
     "Bramble": {"boxes": bramble()},
     "HoneyBloom": {"boxes": honey_bloom()},
     "WindFlag": {"boxes": wind_flag()},

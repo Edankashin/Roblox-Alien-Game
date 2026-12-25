@@ -126,6 +126,9 @@ local function habitats(): { HabitatMath.Habitat }?
 end
 
 local function wildCap(): number
+	if habitatsOn() and habitats() ~= nil then
+		return HabitatData.worldCap -- the map is filled habitat by habitat, not by a density round the player
+	end
 	return HabitatMath.ScaledCap(Config.SpawnMaxWild, habitatsOn())
 end
 
@@ -453,8 +456,10 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 		if math.sqrt(x * x + z * z) < campClear then
 			return false
 		end
-		local d = flatDistance(Vector3.new(x, 0, z), around)
-		if d < inner or d > Config.SpawnRadius then
+		-- Habitats are lived in across the whole map, not only within SpawnRadius of the player (first Studio run, 2026-12-25: every
+		-- habitat but Clover Hollow lies farther than that from the camp, so nine of nine placements fell back to a random field).
+		-- Only the near limit holds: nothing pops in beside the player.
+		if flatDistance(Vector3.new(x, 0, z), around) < inner then
 			return false
 		end
 		if nearTo and flatDistance(Vector3.new(x, 0, z), nearTo) > HabitatData.clusterReachStuds then
@@ -469,7 +474,18 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 			candidates[i], candidates[j] = candidates[j], candidates[i]
 		end
 		for _, row in ipairs(candidates) do
-			local free = HabitatMath.FreePoints(row, taken, HabitatData.minSpacingStuds, ok)
+			-- how many of this tier already live here: Commons share a habitat, a Rare or better has it to itself (data perHabitat)
+			local living = 0
+			local reach = row.radius + HabitatData.minSpacingStuds
+			for _, other in pairs(spawns) do
+				if other.tier == def.tier and not other.reservedFor and flatDistance(other.position, Vector3.new(row.x, 0, row.z)) <= reach then
+					living += 1
+				end
+			end
+			local free: { number } = {}
+			if living < (HabitatData.perHabitat[def.tier] or HabitatData.perHabitatDefault) then
+				free = HabitatMath.FreePoints(row, taken, HabitatData.minSpacingStuds, ok)
+			end
 			if #free >= 2 then
 				local pair = rng:NextInteger(1, #free // 2)
 				return Vector3.new(free[pair * 2 - 1], 0, free[pair * 2]), row
@@ -528,6 +544,13 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 	-- the world's rule (data/WorldRules): e.g. Neon Nexus's Power Surge doubles luck inside the Server Farm core while it runs; 1 elsewhere
 	luck *= WorldRules.LuckAt(flat)
 	local biome: Types.Biome = Biomes.At(flat)
+	-- Round 19A: with habitats the whole map is lived in, so the biome whose table is rolled is that of a habitat drawn at random
+	-- (not of a point beside the player): the Forest's and the Cave's species are at home before the player gets there.
+	local homeRows = habitats()
+	if homeRows and #homeRows > 0 and spot == nil then
+		local home = homeRows[rng:NextInteger(1, #homeRows)]
+		biome = Biomes.At(Vector3.new(home.x, 0, home.z))
+	end
 	-- the season's event aliens take their share of the world's spawns, in any biome, then the species it brings
 	-- back take theirs (one roll, so each share is of all spawns); a share with an empty pool (not an event world,
 	-- nothing returning here) or an unknown id rolls on normally
@@ -562,6 +585,9 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 		local point, row = habitatPoint(def, around, nil, nil)
 		if point and row then
 			flat, pick = point, row
+		elseif habitats() ~= nil and HabitatMath.KindsOf(def.id) ~= nil then
+			publishDiag()
+			return nil -- its habitats are full: no alien rather than one in a random field (the next pass rolls again)
 		end
 	end
 	local first = place(def, flat, overlay, rollSize(), nil, pick)
@@ -619,7 +645,7 @@ local function tick()
 		local wild = spawn.reservedFor == nil
 		if wild and not spawn.timed and spawn.condition ~= "Any" and spawn.species ~= weekly and not Seasons.IsEventSpawn(spawn.species) and not table.find(conditions, spawn.condition) then
 			Spawner.RemoveSpawn(spawnId, "despawn")
-		elseif wild and #roots > 0 then
+		elseif wild and #roots > 0 and not habitatsOn() then -- Round 19A: habitats stay lived in however far the player is
 			local nearest = math.huge
 			for _, at in ipairs(roots) do
 				nearest = math.min(nearest, flatDistance(spawn.position, at))
@@ -653,7 +679,7 @@ local function tick()
 				lucks[entry] = luck
 			end
 			if createSpawn(entry.position, conditions, luck) then
-				wildTotal += 1
+				wildTotal = wildCount() -- a Common brings its group
 				placed = true
 			else
 				done[entry] = true

@@ -1108,6 +1108,21 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(1.061, 0.484, 0.484, 2.397, 7.623, 0, "B2CC42", "SmoothPlastic", nil, nil, 80.8),
 		},
 	},
+	SplitTree = {
+		boxes = {
+			b(3.4, 6, 3.4, 0, 3, 0, "6A4530", "SmoothPlastic"),
+			b(3, 5, 3, 0, 8.5, 0, "543522", "SmoothPlastic"),
+			b(0.5, 9, 0.6, 0, 6, 1.7, "FFE9A0", "SmoothPlastic", true),
+			b(0.4, 5, 0.5, 0.3, 8.8, 1.55, "9FF0FF", "SmoothPlastic", true),
+			b(1.8, 7, 2.4, -1.3, 14, 0, "2A1B14", "SmoothPlastic", nil, nil, 8),
+			b(1.6, 6, 2.2, 1.5, 13, 0, "2A1B14", "SmoothPlastic", nil, nil, -12),
+			b(1.4, 3, 1.8, -2.4, 18.2, 0, "2A1B14", "SmoothPlastic", nil, nil, 14),
+			b(4, 0.9, 0.9, -3.6, 11, 0.3, "543522", "SmoothPlastic", nil, nil, 24),
+			b(3, 0.8, 0.8, 3.4, 9.5, -0.2, "543522", "SmoothPlastic", nil, nil, -20),
+			b(2.6, 0.5, 0.7, 2.4, 0.25, 2.8, "6A4530", "SmoothPlastic", nil, nil, nil, 30),
+			b(1.6, 0.4, 0.5, -2.6, 0.2, 2.4, "543522", "SmoothPlastic", nil, nil, nil, -40),
+		},
+	},
 	StarCap = {
 		boxes = {
 			b(3, 1.4, 3, 0, 0.7, 0, "7D66B4", "SmoothPlastic", nil, true),

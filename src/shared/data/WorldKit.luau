@@ -1072,6 +1072,7 @@ local GroupOf: { [string]: string } = {
 	ShrineTemple = "Verdant",
 	SkyRing = "Verdant",
 	SpiralFernBig = "Verdant",
+	SplitTree = "Verdant",
 	StarCap = "Verdant",
 	StarCapB = "Verdant",
 	TallDandelion = "Verdant",

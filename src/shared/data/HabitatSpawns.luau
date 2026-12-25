@@ -46,6 +46,9 @@ local data = {
 	clusterReachStuds = 12, -- the neighbours of a group stand within this of the first one
 
 	minSpacingStuds = 4.5, -- two aliens are never closer than this on a habitat point
+	perHabitat = { Common = 4, Uncommon = 3 } :: { [string]: number }, -- of one tier living at one habitat at a time
+	perHabitatDefault = 1, -- Rare and better: one, so finding it stays an event
+	worldCap = 56, -- wild aliens in World 1 when the habitat rows are loaded: 21 habitats, two or three each (first Studio run, 2026-12-25)
 	wildCapScale = 1.35, -- World 1's wild cap grows with the playable area (Config.SpawnMaxWild times this), under the flag
 }
 
