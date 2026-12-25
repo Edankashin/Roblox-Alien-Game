@@ -1,5 +1,14 @@
 # Project state
 
+## Round 19A in progress (2026-12-25): built, server-checked, NOT yet seen on screen
+
+- Directive: `ROUND_19A_DIRECTIVE.md` (R-ASK-029, T-R19A). The owner played Round 18; eight criticisms are filed in `OWNER_FEEDBACK.md` (S2).
+- **Blocked on two things from the owner**: (1) the Mac's screen was locked from 13:41, and Studio does not render while locked, so no screenshot, visual playthrough, ground-gap measurement, UI check or frame-time measurement has been possible; (2) the package `Catch-an-Alien-Verdant-19A.zip` was never found on the Mac, so START-HERE.md, the four images, the reference Luau and the spaceship icon are unread.
+- Built behind `Flags.Round19A` (on in `dev.default` and `dev.ships` only; commits `ef73368e`, `7579d216`): `WorldGen1R19` (480 studs, island outline, 21 habitats with 161 verified points, outer loop), habitat-tied spawning (`HabitatSpawns`, `HabitatMath`, Spawner), grounding rewrite (`GroundMath`, WildBehavior, WildRenderer), illustrated HUD art without upload (`UI/Art`, `UI/art/*`, `tools/art`), mission briefing, reason lines, ship chip and plate layout (`MissionBriefing`, TutorialHint).
+- Measured on the server in Studio (`build/r19c_default.rbxl`): foot-reachable 139,720 studs² against 104,332 (x1.34); every habitat point and all 46 wild aliens on foot-reachable ground; one Rare or better per habitat. Server parts 23,580 against 13,687: frame time must be measured before this ground is accepted (ground parts are 2.1x World 1, over the 1.6x the coordinator allowed).
+- Still to do once the screen is unlocked: unassisted playthrough, `tools/studio/ground_gap.luau`, HUD and briefing at desktop / 667x375 / 568x320, top-down and matched captures, Round19A off/on frame times, independent visual review, fixes, owner build, review ZIP, Menu "How to play" row. Baseline: `reviews/r19a_media/before/baseline.md`.
+- Studio: `build/r19c_default.rbxl` open in Edit mode. It is a test build, not the owner build.
+
 ## Round 18, 2026-12-25 (R-ASK-028): waiting for the owner's play
 
 - **The owner build `build/owner_r18_default.rbxl` is open in Studio in Edit mode. Do not call any Studio tool until the owner reports back.** Ships comparison: `build/owner_r18_ships.rbxl`.
