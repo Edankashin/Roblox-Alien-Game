@@ -49,7 +49,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 |---|---|---|---|---|
 | OF-UI-001 | O01: Unexplained Play underfoot, landing pad and Go message | UI and controls | P1 | VERIFIED |
 | OF-GAME-001 | O02: No sense of location or purpose | Gameplay | P1 | VERIFIED |
-| OF-VIS-001 | O03: Blue-gray UI lacks appeal | Visual design | P1 | IN PROGRESS |
+| OF-VIS-001 | O03: Blue-gray UI lacks appeal | Visual design | P1 | AWAITING OWNER |
 | OF-VIS-002 | O04: Yellow square currency | Visual design | P1 | VERIFIED |
 | OF-UI-002 | O05: Coordinates and plus/line unclear | UI and controls | P1 | VERIFIED |
 | OF-UI-003 | O06: Collection looks plain | UI and controls | P1 | TRIAGED |
@@ -58,30 +58,30 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 | OF-UI-005 | O09: Fuse empty state unhelpful | UI and controls | P1 | FIXED, NOT VERIFIED |
 | OF-WORLD-001 | O10: Picnic Table, Triage Bench and Glow Flower unclear | World design | P2 | FIXED, NOT VERIFIED |
 | OF-WORLD-002 | O11: Tents smaller than player and props crowd each other | World design | P1 | VERIFIED |
-| OF-WORLD-003 | O12: Rectangular trees, blank cliffs, flat lawn | World design | P1 | IN PROGRESS |
-| OF-WORLD-004 | O13: Wreck and large structure unrecognizable | World design | P1 | IN PROGRESS |
+| OF-WORLD-003 | O12: Rectangular trees, blank cliffs, flat lawn | World design | P1 | AWAITING OWNER |
+| OF-WORLD-004 | O13: Wreck and large structure unrecognizable | World design | P1 | AWAITING OWNER |
 | OF-WORLD-005 | O14: Confirm Wreck Plate label | World design | P2 | FIXED, NOT VERIFIED |
 | OF-ALIEN-001 | O15: Arbitrary spawns | Alien designs | P1 | TRIAGED |
-| OF-SND-001 | O16: Inappropriate floating | Sound and animation | P1 | IN PROGRESS |
+| OF-SND-001 | O16: Inappropriate floating | Sound and animation | P1 | AWAITING OWNER |
 | OF-GAME-003 | O17: Common catch timing too hard, especially Pip | Gameplay | P1 | FIXED, NOT VERIFIED |
 | OF-BUG-001 | O18: Proximity seems to force catch | Bugs | P0 | VERIFIED |
 | OF-BUG-002 | O19: No catch exit | Bugs | P0 | VERIFIED |
 | OF-SND-002 | O20: Possible rain travels sideways too fast and only appears on surfaces | Sound and animation | P2 | TRIAGED |
 | OF-PROG-001 | O21: Storm Shard unclear | Progression | P2 | FIXED, NOT VERIFIED |
-| OF-PROG-002 | O22: Weak early motivation | Progression | P1 | IN PROGRESS |
-| OF-GAME-004 | Overall purpose of the game still unclear to a new player | Gameplay | P1 | IN PROGRESS |
-| OF-UI-006 | Objective icon looks extremely basic and is incorrectly positioned | UI and controls | P1 | IN PROGRESS |
-| OF-VIS-003 | UI lacks professional artwork | Visual design | P1 | IN PROGRESS |
-| OF-WORLD-006 | Map feels too small | World design | P1 | IN PROGRESS |
-| OF-WORLD-007 | Outer map excessively open | World design | P1 | IN PROGRESS |
-| OF-WORLD-008 | Environment lacks meaningful exploration | World design | P1 | IN PROGRESS |
-| OF-ALIEN-002 | Aliens appear randomly placed in fields | Alien designs | P1 | IN PROGRESS |
-| OF-SND-003 | Ground-based creatures appear to float | Sound and animation | P1 | IN PROGRESS |
-| OF-WORLD-009 | Edge in 11 to 16 s may still feel too small; scale targets to evaluate | World design | P1 | IN PROGRESS |
-| OF-WORLD-010 | Terrain part count: ratio misreported, optimise terrain cost | World design | P1 | IN PROGRESS |
-| OF-ALIEN-003 | Habitats must not guarantee a Rare or better alien | Alien designs | P1 | IN PROGRESS |
-| OF-GAME-005 | How to Play entry in the Menu | Gameplay | P1 | IN PROGRESS |
-| OF-VIS-004 | Compare against Opening.png, Outer-loop.png and Shuttle.png on real screenshots | Visual design | P1 | IN PROGRESS |
+| OF-PROG-002 | O22: Weak early motivation | Progression | P1 | AWAITING OWNER |
+| OF-GAME-004 | Overall purpose of the game still unclear to a new player | Gameplay | P1 | AWAITING OWNER |
+| OF-UI-006 | Objective icon looks extremely basic and is incorrectly positioned | UI and controls | P1 | AWAITING OWNER |
+| OF-VIS-003 | UI lacks professional artwork | Visual design | P1 | AWAITING OWNER |
+| OF-WORLD-006 | Map feels too small | World design | P1 | AWAITING OWNER |
+| OF-WORLD-007 | Outer map excessively open | World design | P1 | AWAITING OWNER |
+| OF-WORLD-008 | Environment lacks meaningful exploration | World design | P1 | AWAITING OWNER |
+| OF-ALIEN-002 | Aliens appear randomly placed in fields | Alien designs | P1 | AWAITING OWNER |
+| OF-SND-003 | Ground-based creatures appear to float | Sound and animation | P1 | AWAITING OWNER |
+| OF-WORLD-009 | Edge in 11 to 16 s may still feel too small; scale targets to evaluate | World design | P1 | AWAITING OWNER |
+| OF-WORLD-010 | Terrain part count: ratio misreported, optimise terrain cost | World design | P1 | AWAITING OWNER |
+| OF-ALIEN-003 | Habitats must not guarantee a Rare or better alien | Alien designs | P1 | AWAITING OWNER |
+| OF-GAME-005 | How to Play entry in the Menu | Gameplay | P1 | AWAITING OWNER |
+| OF-VIS-004 | Compare against Opening.png, Outer-loop.png and Shuttle.png on real screenshots | Visual design | P1 | AWAITING OWNER |
 
 ## Bugs (`OF-BUG`)
 
@@ -171,6 +171,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
   - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## UI and controls (`OF-UI`)
+- 2026-12-26: matched before/after shots, Shuttle.png used as supplied, independent critique filed (scores 3 to 7 of 10; lighting, plateaus, bare lawns worst). Plum silhouettes and far sea added after it. Remaining gaps in the report section 9. AWAITING OWNER.
 
 ### OF-UI-001 (O01): Unexplained Play underfoot, landing pad and Go message
 - Priority: P1 (coordinator's reading; the owner has not ranked it)
@@ -330,6 +331,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
   - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## Progression (`OF-PROG`)
+- 2026-12-26: How to Play is the Menu's first row and opens from the objective plate; seven picture cards; opened, paged and closed in Studio at 1081x547 and 568x320. Menu label clipping at 568x320 fixed in code, not re-checked on screen. AWAITING OWNER.
 
 ### OF-PROG-001 (O21): Storm Shard unclear
 - Priority: P2 (coordinator's reading; the owner has not ranked it)
@@ -402,6 +404,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
   - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## World design (`OF-WORLD`)
+- 2026-12-26: no habitat is guaranteed a Rare; approved weights unchanged. Pile-up of Rares over long sessions fixed with standing quotas and rotation; live count on the new island Common 36, Uncommon 13, Rare 6 of 57. Turnover not yet observed in play. reviews/r19a_rarity_review.md. AWAITING OWNER.
 
 ### OF-WORLD-001 (O10): Picnic Table, Triage Bench and Glow Flower unclear
 - Priority: P2 (coordinator's reading; the owner has not ranked it)
@@ -524,6 +527,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
+- 2026-12-26: island grown to 560 studs (reachable x2.50, dry land x1.48), one loop of 1,974 studs (123 s on foot), landmark gap 5.4 s. Outer destinations 12.6 to 19.4 s: the 25 to 40 s target is NOT met; it needs about 900 to 1,200 studs. Report section 2. AWAITING OWNER.
 
 ### OF-WORLD-010: Terrain part count: ratio misreported, optimise terrain cost
 - Priority: P1 (owner feedback on the Round 19A interim report; rank is the coordinator's reading)
@@ -537,6 +541,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
   - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## Sound and animation (`OF-SND`)
+- 2026-12-26: ratio clarified (1.72 = all world parts, 2.1 = generator ground parts only). Now 24,652 parts (x1.80 of Round 18) for 2.5 times the reachable area; shadow casters down to 16,735; build rules in WorldCostMath. Paired frame times not done. Report section 3. AWAITING OWNER.
 
 ### OF-SND-001 (O16): Inappropriate floating
 - Priority: P1 (coordinator's reading; the owner has not ranked it)

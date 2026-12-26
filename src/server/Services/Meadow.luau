@@ -71,6 +71,7 @@ local Meadow = {}
 
 -- Round 19A render cost (data/WorldCost, rules in Shared/WorldCostMath): nil with the flag off, so production builds exactly as before.
 local COST: WorldCostMath.Cost? = if Flags.Round19A then WorldCost else nil
+local FarSea = require(Shared:WaitForChild("data"):WaitForChild("FarSea"))
 
 local Layout: Layouts.Layout = Place.Layout() -- this place's world; fixed for the server's lifetime
 -- Round 19A (Flags.Round19A, World 1): the floor is the larger ground's side; with the flag off this is Layout.FloorSize, as before.
@@ -987,6 +988,31 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		Vector3.new(origin + span / 2, floorTop + gen.Base - build.baseThickness / 2, origin + span / 2), baseKind.bodyColor,
 		enumMaterial(BlockTiles.FallbackMaterial[baseKind.body] or "Ground"), groundFolder)
 	base.CastShadow = false
+
+	-- Round 19A: the far sea. The generated sea stops at the grid's edge, a hard line a short way off the coast (seen from the south
+	-- beach in Studio, 2026-12-26). Four flat slabs carry the water on to the horizon: no collision, no shadow, no query, always
+	-- streamed in (one Persistent model of four parts), their top just under the generated water's so the two never fight.
+	if Flags.Round19A then
+		local sea = FarSea
+		local model = Instance.new("Model")
+		model.Name = "FarSea"
+		model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		local y = floorTop + sea.top - sea.thickness / 2
+		local mid = origin + span / 2
+		local reach = sea.reach
+		for _, slab in ipairs({
+			{ size = Vector3.new(span + 2 * reach, sea.thickness, reach), at = Vector3.new(mid, y, origin - reach / 2) },
+			{ size = Vector3.new(span + 2 * reach, sea.thickness, reach), at = Vector3.new(mid, y, origin + span + reach / 2) },
+			{ size = Vector3.new(reach, sea.thickness, span), at = Vector3.new(origin - reach / 2, y, mid) },
+			{ size = Vector3.new(reach, sea.thickness, span), at = Vector3.new(origin + span + reach / 2, y, mid) },
+		}) do
+			local part = groundPart("FarSea", slab.size, slab.at, sea.color, Enum.Material.SmoothPlastic, model)
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CastShadow = false
+		end
+		model.Parent = world
+	end
 
 	-- invisible walls at the map edge, the only invisible walls in the world
 	local wallY = floorTop + gen.Base + build.edgeWallHeight / 2

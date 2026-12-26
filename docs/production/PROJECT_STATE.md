@@ -1,13 +1,16 @@
 # Project state
 
-## Round 19A in progress (2026-12-25): built, server-checked, NOT yet seen on screen
+## Round 19A delivered for owner review (2026-12-26, R-ASK-029 and R-ASK-030)
 
-- Directive: `ROUND_19A_DIRECTIVE.md` (R-ASK-029, T-R19A). The owner played Round 18; eight criticisms are filed in `OWNER_FEEDBACK.md` (S2).
-- **Blocked on two things from the owner**: (1) the Mac's screen was locked from 13:41, and Studio does not render while locked, so no screenshot, visual playthrough, ground-gap measurement, UI check or frame-time measurement has been possible; (2) the package `Catch-an-Alien-Verdant-19A.zip` was never found on the Mac, so START-HERE.md, the four images, the reference Luau and the spaceship icon are unread.
-- Built behind `Flags.Round19A` (on in `dev.default` and `dev.ships` only; commits `ef73368e`, `7579d216`): `WorldGen1R19` (480 studs, island outline, 21 habitats with 161 verified points, outer loop), habitat-tied spawning (`HabitatSpawns`, `HabitatMath`, Spawner), grounding rewrite (`GroundMath`, WildBehavior, WildRenderer), illustrated HUD art without upload (`UI/Art`, `UI/art/*`, `tools/art`), mission briefing, reason lines, ship chip and plate layout (`MissionBriefing`, TutorialHint).
-- Measured on the server in Studio (`build/r19c_default.rbxl`): foot-reachable 139,720 studs² against 104,332 (x1.34); every habitat point and all 46 wild aliens on foot-reachable ground; one Rare or better per habitat. Server parts 23,580 against 13,687: frame time must be measured before this ground is accepted (ground parts are 2.1x World 1, over the 1.6x the coordinator allowed).
-- Still to do once the screen is unlocked: unassisted playthrough, `tools/studio/ground_gap.luau`, HUD and briefing at desktop / 667x375 / 568x320, top-down and matched captures, Round19A off/on frame times, independent visual review, fixes, owner build, review ZIP, Menu "How to play" row. Baseline: `reviews/r19a_media/before/baseline.md`.
-- Studio: `build/r19c_default.rbxl` open in Edit mode. It is a test build, not the owner build.
+- **Studio is open on `build/owner_r19a_default.rbxl` in Edit mode, ready for the owner's play. Do not drive Studio until the owner reports back.** `build/owner_r18_default.rbxl` is untouched.
+- Report: `docs/production/reviews/2026-12-26_round19a_report.md`. Independent critique: `reviews/r19a_independent_visual_review.md`. Rarity: `reviews/r19a_rarity_review.md`. Media: `reviews/r19a_media/` (matched before/after, play, mobile, ui, terrain). Review ZIP in Downloads: `Catch-an-Alien-Round-19A-Review.zip`.
+- Reference package verified (seven checksums) and kept in `reference/round19A/` (git-ignored).
+- Everything is behind `Flags.Round19A` (off in production): 560-stud island (`WorldGen1R19`, 23 habitats, loop of 1,974 studs), standing rarity quotas and rotation, map-wide habitat spawning, grounded creatures with contact shadows, console catch panel and discovery card, objective plate with the supplied shuttle, compact briefing, How to Play (Menu and plate), render-cost rules, far sea, plum silhouettes.
+- Seen in play (keyboard, fresh save): arrival to hull complete at 1/5, How to Play, a cave catch; phone sizes 667x375 and 568x320 by emulation.
+- **Not met or not done** (report sections 9 and 10): 25 to 40 s to outer destinations (13 to 19 s measured; needs about 900 to 1,200 studs); lighting and night look; yellow box plateaus; bare lawns; pockets not seen at eye level; paired frame times; touch by hand, tablet, gamepad; ground-gap and turnover on the final island; the last four fixes (silhouette colour, far sea, Menu labels, plate tap target) are in the owner build but not seen on screen; fresh-player questions pending.
+- All Round 19A feedback items are AWAITING OWNER in `OWNER_FEEDBACK.md`; no owner-confirmed box is ticked.
+- **Do not start Round 19B or redesign other worlds until the owner has judged this build.** Carried forward untouched: T-R19 (menus, Ship panel, reveal in console style), T-R18-NEXT, T-R18-ASSETS (needs upload permission), T-R17-NEXT, T-R17-ALPHA.
+- CI: check passes.
 
 ## Round 18, 2026-12-25 (R-ASK-028): waiting for the owner's play
 

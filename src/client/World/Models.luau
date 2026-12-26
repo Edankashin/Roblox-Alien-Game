@@ -129,6 +129,12 @@ end
 
 -- Shadowed: every part painted Theme.Shadow in SmoothPlastic with any texture dropped (a SurfaceAppearance too), the original
 -- Color, Material and TextureID kept in attributes on the part. Un-shadowed: those restored exactly.
+-- Round 19A: an uncaught species is a deep plum shape, not a near-black one (the black shapes on the grass read as missing art in the
+-- independent review of the Studio stills, 2026-12-26). The colour is the theme's soft plum.
+local SILHOUETTE: Color3 = if (require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("data"):WaitForChild("Flags")) :: any).Round19A == true
+	then Theme.Console.PlumSoft
+	else Theme.Shadow
+
 function Models.SetShadow(model: Model, shadowed: boolean)
 	model:SetAttribute("Shadowed", shadowed) -- World.RigAnimator hides the face plate's flipbook on a silhouette
 	for _, descendant in ipairs(model:GetDescendants()) do
@@ -143,7 +149,7 @@ function Models.SetShadow(model: Model, shadowed: boolean)
 					descendant:SetAttribute(ORIG_TEXTURE, descendant.TextureID)
 				end
 			end
-			descendant.Color = Theme.Shadow
+			descendant.Color = SILHOUETTE
 			descendant.Material = Enum.Material.SmoothPlastic
 			if descendant:IsA("MeshPart") then
 				descendant.TextureID = ""

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -4188,15 +4188,19 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Package instructions executed; ten owner decisions met with evidence: top-down map before/after, accessible area, walk times, spawn reachability, performance, independent visual review, review ZIP, owner build open in Studio",
    "attempts": 1,
    "artifacts": [
-    "docs/production/ROUND_19A_DIRECTIVE.md"
+    "docs/production/ROUND_19A_DIRECTIVE.md",
+    "docs/production/reviews/2026-12-26_round19a_report.md",
+    "docs/production/reviews/r19a_independent_visual_review.md",
+    "docs/production/reviews/r19a_rarity_review.md",
+    "build/owner_r19a_default.rbxl"
    ],
-   "next_action": "Package Catch-an-Alien-Verdant-19A.zip was not on the Mac at receipt: owner to download it. Baseline captures and measurements first."
+   "next_action": "Owner plays build/owner_r19a_default.rbxl and judges. 2026-12-26: resume (R-ASK-030) done to owner review: 560-stud island, rarity quotas and rotation, How to Play, console catch panel and discovery card, grounded creatures, matched shots, independent critique, report reviews/2026-12-26_round19a_report.md, owner build build/owner_r19a_default.rbxl. Left open in the report section 9 and 10: lighting, yellow plateaus, bare lawns, pockets unseen at eye level, 25-40 s scale target unmet, old pixel panels (T-R19), paired frame times, touch by hand, final-build screen check."
   }
  ]
 }
