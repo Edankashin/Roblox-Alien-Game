@@ -37,6 +37,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared:WaitForChild("Theme"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
+local Layout19A = require(Shared:WaitForChild("data"):WaitForChild("CatchLayout19A"))
+local CatchLayoutMath = require(Shared:WaitForChild("CatchLayoutMath"))
 local Cinematics = require(Shared:WaitForChild("data"):WaitForChild("Cinematics"))
 local CinematicMath = require(Shared:WaitForChild("CinematicMath"))
 local LaunchCamera = require(Shared:WaitForChild("LaunchCamera"))
@@ -821,6 +823,69 @@ function CameraDirector.Cancel()
 		tween:Cancel()
 	end
 	release()
+end
+
+-- Round 19A catch framing (flag-gated at the call site): while the catch panel is up the alien must stay visible above it. The camera's
+-- SUBJECT is lowered (Humanoid.CameraOffset, Y only) so the alien's centre moves up the screen to data/CatchLayout19A Camera.AlienY; the player's
+-- camera input is untouched (the camera stays Custom and orbits as ever). Eased over EaseSeconds, snapped under Reduced Motion, restored by
+-- CatchFrameEnd. Pure maths: CatchLayoutMath.CameraLift.
+local catchOffsetToken = 0
+local catchOffsetBase: Vector3? = nil
+
+local function tweenOffset(hum: Humanoid, goal: Vector3, seconds: number)
+	local mine = catchOffsetToken
+	if seconds <= 0 or reducedMotion() then
+		hum.CameraOffset = goal
+		return
+	end
+	local from = hum.CameraOffset
+	task.spawn(function()
+		local started = os.clock()
+		while catchOffsetToken == mine and hum.Parent do
+			local t = math.clamp((os.clock() - started) / seconds, 0, 1)
+			local eased = 1 - (1 - t) * (1 - t)
+			hum.CameraOffset = from:Lerp(goal, eased)
+			if t >= 1 then
+				break
+			end
+			task.wait()
+		end
+	end)
+end
+
+function CameraDirector.CatchFrame(alienPosition: Vector3): boolean
+	local cam = currentCamera()
+	local hum = humanoid()
+	if not cam or not hum or busy then
+		return false
+	end
+	local layout = Layout19A
+	local point, onScreen = cam:WorldToViewportPoint(alienPosition)
+	if not onScreen or point.Z <= 0 then
+		return false
+	end
+	local currentY = point.Y / math.max(cam.ViewportSize.Y, 1)
+	local lift = CatchLayoutMath.CameraLift(currentY, layout.Camera.AlienY, point.Z, cam.FieldOfView, layout.Camera.MinShift, layout.Camera.MaxLiftStuds)
+	catchOffsetToken += 1
+	if catchOffsetBase == nil then
+		catchOffsetBase = hum.CameraOffset
+	end
+	if lift <= 0 then
+		return false
+	end
+	tweenOffset(hum, (catchOffsetBase :: Vector3) - Vector3.new(0, lift, 0), layout.Camera.EaseSeconds)
+	return true
+end
+
+-- Gives the subject back (a catch ended or Leave was pressed). Safe to call any time.
+function CameraDirector.CatchFrameEnd()
+	local base = catchOffsetBase
+	catchOffsetBase = nil
+	catchOffsetToken += 1
+	local hum = humanoid()
+	if hum and base then
+		tweenOffset(hum, base, Layout19A.Camera.RestoreSeconds)
+	end
 end
 
 return CameraDirector

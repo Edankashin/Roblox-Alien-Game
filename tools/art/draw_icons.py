@@ -540,6 +540,19 @@ def icon_catch():
     return c
 
 
+def icon_fuse():
+    """Collection and fusion: two small aliens (purple, orange) merge into one bigger mint alien, a gold star above."""
+    c = layer()
+    moss_head(c, 25, 30, 36, 31, col=hexc("9B6CE0"), sprout_on=False)
+    moss_head(c, 25, 70, 36, 31, col=hexc("FF9A3C"), sprout_on=False)
+    for (x, y) in ((46, 50),):
+        part(c, rrect(x - 8, y - 2.4, x + 8, y + 2.4, 1.2), GOLD, seam=2, bevel=0.6, spec=False)
+        part(c, rrect(x - 2.4, y - 8, x + 2.4, y + 8, 1.2), GOLD, seam=2, bevel=0.6, spec=False)
+    moss_head(c, 74, 58, 48, 42)
+    part(c, star(84, 22, 11), GOLD, seam=2.4, bevel=1.4, tone=0.22)
+    return c
+
+
 ICONS = {
     "Ship": icon_ship,
     "ShipBroken": icon_ship_broken,
@@ -552,6 +565,7 @@ ICONS = {
     "Menu": icon_menu,
     "Catch": icon_catch,
     "ArrowNext": icon_arrow,
+    "Fuse": icon_fuse,
 }
 
 

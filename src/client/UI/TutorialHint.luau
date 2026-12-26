@@ -46,6 +46,7 @@ local Place = require(Shared:WaitForChild("Place"))
 local ConsoleData = require(Shared:WaitForChild("data"):WaitForChild("ConsoleHud"))
 local BriefData = require(Shared:WaitForChild("data"):WaitForChild("MissionBriefing"))
 local ObjectivePlateMath = require(Shared:WaitForChild("ObjectivePlateMath"))
+local FieldGuide = require(Shared:WaitForChild("FieldGuide"))
 local Net = require(Shared:WaitForChild("Net"))
 local Builder = require(script.Parent.Builder)
 local Art = require(script.Parent.Art)
@@ -116,7 +117,7 @@ type PlateParts = {
 	title: TextLabel,
 	body: TextLabel,
 	reason: TextLabel, -- Round 19A: the cause-and-effect line under the instruction
-	chip: Frame, -- Round 19A: "Ship: X of N parts" with the Ship picture, at the title row's right edge; a tap reopens the briefing
+	chip: Frame, -- Round 19A: the Shuttle picture and "X/N" ("Ship: X of N parts" when the title leaves room), at the title row's right edge; a tap opens How to Play
 	chipLabel: TextLabel,
 	chipArt: Frame,
 }
@@ -130,19 +131,62 @@ local plateText = "" -- what the plate shows now ("" while hidden)
 local plateSig = "" -- Round 19A: line, reason, chip and picture as shown (a change re-lays the plate out)
 local hintReason: string? = nil -- the reason under the current hint (Round 19A)
 local payoutReason: string? = nil
-local payoutArt: string? = nil
 local lastIndex: number? = nil -- the step before the latest refresh (milestones fire on live transitions only)
 local lastDone: number? = nil -- completed ship parts before the latest modules change
 local function endQuiet()
 	FieldState.SetQuiet(false)
 end
 
+local arrivalModule: any = nil -- the crash arrival (World/CrashArrival), read for IsPlaying (Round 19A: the plate waits out a cinematic)
+
+-- Round 19A: the FieldGuide card for the tutorial step on show, or nil (the existing tracker text then shows). Only maps confirmed state:
+-- which stage a step is comes from data/MissionBriefing Stages, the plate count from the tutorial's own counter.
+local function platesRequired(): number?
+	for _, step in ipairs(Tutorial.Steps) do
+		if step.trigger.kind == "collect" and step.trigger.count then
+			return step.trigger.count
+		end
+	end
+	return nil
+end
+
+local function stepCard(): FieldGuide.Card?
+	local index = shownStep
+	local step = if index ~= nil and index > 0 then Tutorial.Steps[index] else nil
+	local stage = if step then (BriefData.Stages :: { [string]: string })[step.id] else nil
+	if step == nil or stage == nil then
+		return nil
+	end
+	local required = step.trigger.count or platesRequired()
+	local owned = if step.trigger.count then shownCounter else required -- a step with no count starts once the plates are in hand
+	return FieldGuide.Objective({ stage = stage, owned = owned, required = required }, Strings)
+end
+
+-- Round 19A: no plate behind a modal screen, the briefing or the arrival cinematic (a catch and a reveal hide it through SetVisible).
+local function suppressed(): boolean
+	if not r19 then
+		return false
+	end
+	local ok, briefing = pcall(function()
+		return require(script.Parent.MissionBriefing).IsOpen()
+	end)
+	local arrival = arrivalModule
+	local playing = arrival ~= nil and arrival.IsPlaying ~= nil and arrival.IsPlaying() == true
+	return Screens.IsAnyOpen() or (ok and briefing == true) or playing
+end
+
 local function plateLine(): string?
 	if introUntil > 0 then
-		return Strings.ARRIVAL_GOAL_1
+		return if r19 then (Strings :: any)[BriefData.Premise.Line] else Strings.ARRIVAL_GOAL_1
 	end
 	if payoutLine and (payoutUntil == 0 or os.clock() < payoutUntil) then
 		return payoutLine
+	end
+	if r19 then
+		local card = stepCard()
+		if card then
+			return card.line
+		end
 	end
 	if shownStep ~= nil and shownStep > 0 then
 		return hintLabel and hintLabel.Text or nil
@@ -156,13 +200,17 @@ local function plateLine(): string?
 	return nil
 end
 
--- Round 19A: the reason under the line plateLine() chose, and the picture of the tile.
+-- Round 19A: the reason under the line plateLine() chose (a card carries its reason in its own line, so it has none), and the picture.
 local function plateReason(line: string): string
 	if introUntil > 0 then
-		return Strings.ARRIVAL_WHY
+		return ""
 	end
 	if payoutLine and line == payoutLine then
 		return payoutReason or ""
+	end
+	local card = stepCard()
+	if card and card.line == line then
+		return ""
 	end
 	if shipNeedLine and line == shipNeedLine then
 		return Strings.SHIPNEED_WHY
@@ -170,16 +218,8 @@ local function plateReason(line: string): string
 	return hintReason or ""
 end
 
-local function plateArtKey(line: string): string
-	if introUntil > 0 then
-		return "ShipBroken"
-	end
-	if payoutLine and line == payoutLine then
-		return payoutArt or BriefData.PlateFallbackArt
-	end
-	local step = if shownStep ~= nil and shownStep > 0 then Tutorial.Steps[shownStep] else nil
-	local key = if step then BriefData.PlateArt[step.id] else nil
-	return key or BriefData.PlateFallbackArt
+local function plateArtKey(_line: string): string
+	return BriefData.PlateFallbackArt -- the supplied shuttle on every line
 end
 
 -- Completed and total ship parts of the current world (the ship bar's data), nil total when the world has no parts.
@@ -209,16 +249,24 @@ local function plateTitle(): string
 	return Strings.ARRIVAL_PLACE
 end
 
+-- The plate's title (Round 19A review): ONE stable goal for the whole first sequence in World 1 (every tutorial step, card and milestone),
+-- so the player always sees the same goal; the step's own words go in the line. Later worlds keep the place name.
+local function plateHeading(_line: string): string
+	if State.Has() and State.Get().world.current == 1 then
+		return Strings.PLATE_GOAL_TITLE
+	end
+	return plateTitle()
+end
+
 -- Sizes the plate to its words (measured at the text sizes below) and lays its parts out: the objective takes one row when it fits the
 -- plate's widest allowance and two rows when it does not. Everything is a Scale of the screen or of the plate.
-local function layoutPlate19(parts: PlateParts)
-	local screen = parts.gui.AbsoluteSize
+local function computePlate19(parts: PlateParts, screen: Vector2, withReason: boolean): (ObjectivePlateMath.Layout, number, number, string, string)
 	local data = ConsoleData.Plate
 	local font = Theme.Font
 	local huge = Vector2.new(10000, 10000)
 	local titlePx, bodyPx, _ = ObjectivePlateMath.Sizes(data, screen.Y)
 	local titleLine = titlePx * data.LineGap
-	local hasReason = parts.reason.Text ~= ""
+	local hasReason = withReason and parts.reason.Text ~= ""
 	local iconSide = titleLine * 0.78
 	local chipPad = bodyPx * BriefData.Plate.ChipPadShare
 	local chipGap = bodyPx * BriefData.Plate.ChipGapShare
@@ -239,6 +287,7 @@ local function layoutPlate19(parts: PlateParts)
 		reasonW = if hasReason then TextService:GetTextSize(parts.reason.Text, bodyPx, font, huge).X + 2 else 0,
 		chipFullW = if hasChip then chipWidth(fullText) else 0,
 		chipShortW = if hasChip then chipWidth(shortText) else 0,
+		chipTinyW = if hasChip then 2 * chipPad + TextService:GetTextSize(shortText, bodyPx, font, huge).X + 2 else nil,
 		chipGap = chipGap,
 		rowsH = function(width: number): (number, number)
 			local bodyH = TextService:GetTextSize(parts.body.Text, bodyPx, font, Vector2.new(width, 10000)).Y
@@ -246,6 +295,20 @@ local function layoutPlate19(parts: PlateParts)
 			return bodyH, reasonH
 		end,
 	})
+	return layout, iconSide, chipPad, fullText, shortText
+end
+
+local function layoutPlate19(parts: PlateParts)
+	local screen = parts.gui.AbsoluteSize
+	local data = ConsoleData.Plate
+	local hasReason = parts.reason.Text ~= ""
+	local layout, iconSide, chipPad, fullText, shortText = computePlate19(parts, screen, true)
+	if hasReason and layout.holder.h > screen.Y * BriefData.Plate.MaxHeightShare then
+		-- the reason would make the plate too tall for a short screen: the instruction alone shows (every shipped line fits, tests/MissionBriefing.spec)
+		hasReason = false
+		layout, iconSide, chipPad, fullText, shortText = computePlate19(parts, screen, false)
+	end
+	local chipGap = layout.bodyPx * BriefData.Plate.ChipGapShare
 	local w, h = layout.holder.w, layout.holder.h
 	local function place(object: GuiObject, rect: ObjectivePlateMath.Rect)
 		object.Position = UDim2.fromScale(rect.x / w, rect.y / h)
@@ -254,12 +317,12 @@ local function layoutPlate19(parts: PlateParts)
 	parts.holder.AnchorPoint = Vector2.new(1, 0)
 	parts.holder.Position = UDim2.fromScale(data.Right, data.Top)
 	parts.holder.Size = UDim2.fromScale(w / screen.X, h / screen.Y)
-	local objects: { GuiObject } = { parts.tile, parts.divider, parts.title, parts.body, parts.reason }
+	local objects: { GuiObject } = { parts.tile, parts.title, parts.body, parts.reason }
 	for _, object in ipairs(objects) do
 		object.AnchorPoint = Vector2.zero
 	end
-	place(parts.tile, layout.tile)
-	place(parts.divider, layout.divider)
+	parts.divider.Visible = false -- one square icon slot, no nested tile and no divider
+	place(parts.tile, layout.icon)
 	place(parts.title, layout.title)
 	place(parts.body, layout.body)
 	place(parts.reason, layout.reason)
@@ -268,15 +331,17 @@ local function layoutPlate19(parts: PlateParts)
 	parts.body.TextSize = layout.bodyPx
 	parts.reason.TextSize = layout.bodyPx
 	parts.chipLabel.TextSize = layout.bodyPx
-	parts.chipLabel.Text = if layout.chipShort then shortText else fullText
+	parts.chipLabel.Text = if layout.chipMode == "full" then fullText else shortText
 	local chipRect = layout.chip
 	parts.chip.Visible = chipRect ~= nil
 	if chipRect then
 		place(parts.chip, chipRect)
 		local cw, ch = chipRect.w, chipRect.h
+		local tiny = layout.chipMode == "tiny" -- no picture: "X/N" alone when the title takes the room
+		parts.chipArt.Visible = not tiny
 		parts.chipArt.Position = UDim2.fromScale(chipPad / cw, (ch - iconSide) / 2 / ch)
 		parts.chipArt.Size = UDim2.fromScale(iconSide / cw, iconSide / ch)
-		local textX = chipPad + iconSide + chipGap
+		local textX = if tiny then chipPad else chipPad + iconSide + chipGap
 		parts.chipLabel.Position = UDim2.fromScale(textX / cw, 0)
 		parts.chipLabel.Size = UDim2.fromScale((cw - textX - chipPad) / cw, 1)
 	end
@@ -357,7 +422,15 @@ local function buildPlate()
 	body.TextYAlignment = Enum.TextYAlignment.Top
 	body.TextColor3 = Theme.Console.Ink
 	local _ = face
-	-- Round 19A: the reason row, and the ship chip (a mint pill with the Ship picture and "Ship: X of N parts"; tapping it opens How to play).
+	if r19 then
+		-- Round 19A: the tile is the ONE square icon slot: no fill, no outline (the picture carries its own edge), no sprout under it
+		tile.BackgroundTransparency = 1
+		local tileStroke = tile:FindFirstChildOfClass("UIStroke")
+		if tileStroke then
+			tileStroke.Enabled = false
+		end
+	end
+	-- Round 19A: the reason row, and the ship chip (a mint pill with the Shuttle picture and "X/N"; tapping it opens How to Play).
 	local reason = ConsoleKit.text({ parent = holder, name = "Reason", text = "", px = 14, xAlign = Enum.TextXAlignment.Left, zIndex = 5 })
 	reason.TextYAlignment = Enum.TextYAlignment.Top
 	reason.TextColor3 = Theme.Console.PlumSoft
@@ -376,18 +449,18 @@ local function buildPlate()
 		help.BorderSizePixel = 0
 		help.Size = UDim2.fromScale(1, 1)
 		help.ZIndex = 9
-		help.Parent = chip
+		help.Parent = holder -- the whole plate is the tap target: the chip alone measured 32 by 17 px at 568x320, far under a 44 px touch target (Studio 2026-12-26)
 		help.Activated:Connect(function()
 			Builder.playSound(Sounds.Click)
-			require(script.Parent.MissionBriefing).Open()
+			Screens.Open("HowTo") -- the chip opens How to Play at page 1 (UI/HowToPlayScreen)
 		end)
-		Art.label(chipArt, "Ship", UDim2.fromScale(1, 1))
+		Art.label(chipArt, "Shuttle", UDim2.fromScale(1, 1))
 	end
 	plate = { gui = root, holder = holder, tile = tile, divider = divider, title = title, body = body, reason = reason, chip = chip, chipLabel = chipLabel, chipArt = chipArt }
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutPlate)
 end
 
--- Round 19A: the tile shows the picture for the current step (Art), else the drawn sprout; always inside the tile with an even inset.
+-- Round 19A: the icon slot shows the plate's picture (Art, the Shuttle), else the drawn sprout; the picture fills the square, aspect kept.
 local function setTileArt(parts: PlateParts, key: string)
 	local old = parts.tile:FindFirstChild("TileArt")
 	if old then
@@ -399,7 +472,7 @@ local function setTileArt(parts: PlateParts, key: string)
 		sprout.Visible = not has
 	end
 	if has then
-		local inset = ConsoleData.Plate.TilePad
+		local inset = if r19 then 0 else ConsoleData.Plate.TilePad
 		local picture = Art.label(parts.tile, key, UDim2.fromScale(1 - 2 * inset, 1 - 2 * inset), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 		picture.Name = "TileArt"
 		picture.ZIndex = 6
@@ -414,10 +487,11 @@ function syncPlate()
 	if not parts then
 		return
 	end
-	local line = if wanted then plateLine() else nil
+	local line = if wanted and not suppressed() then plateLine() else nil
 	if line == nil or line == "" then
 		parts.gui.Enabled = false
 		plateText = ""
+		plateSig = ""
 		return
 	end
 	local reason = if r19 then plateReason(line) else ""
@@ -426,10 +500,11 @@ function syncPlate()
 	if r19 then
 		done, total = shipCounts()
 	end
-	local sig = ("%s|%s|%s|%d/%d"):format(line, reason, artKey, done, total)
+	local heading = if r19 then plateHeading(line) else ""
+	local sig = ("%s|%s|%s|%s|%d/%d"):format(heading, line, reason, artKey, done, total)
 	if r19 and sig ~= plateSig then
 		plateSig = sig
-		parts.title.Text = plateTitle()
+		parts.title.Text = heading
 		parts.body.Text = line
 		parts.reason.Text = reason
 		setTileArt(parts, artKey)
@@ -454,7 +529,7 @@ function syncPlate()
 		payoutUntil = os.clock() + seconds
 		task.delay(seconds + 0.1, function()
 			if payoutLine and os.clock() >= payoutUntil then
-				payoutLine, payoutReason, payoutArt, payoutUntil = nil, nil, nil, 0
+				payoutLine, payoutReason, payoutUntil = nil, nil, 0
 				syncPlate()
 			end
 		end)
@@ -465,7 +540,7 @@ end
 -- objective. Public hook: TutorialHint.SetFirstPayout(name); bootstrap or the camp code calls it when the first payout arrives.
 -- Round 19A milestone explainers (data/MissionBriefing Milestones): a plate line plus its reason, once per profile (profile.seen, saved by
 -- the server's MarkSeen), for Milestones.Seconds from the moment the plate is up. Extends the payout line above rather than a new popup.
-local function showMilestone(id: string, line: string, art: string)
+local function showMilestone(id: string, line: string, _art: string) -- the picture is the plate's one Shuttle now; the parameter stays for the callers
 	local def = (BriefData.Milestones :: any)[id]
 	if not r19 or def == nil or State.HasSeen(def.seen) then
 		return false
@@ -478,7 +553,6 @@ local function showMilestone(id: string, line: string, art: string)
 	end)
 	payoutLine = line
 	payoutReason = (Strings :: any)[def.why]
-	payoutArt = art
 	payoutUntil = 0 -- starts when the plate shows it (syncPlate)
 	syncPlate()
 	return true
@@ -498,7 +572,7 @@ local function showPayout(name: string)
 	task.delay(ConsoleData.Intro.Seconds * 2 + 0.1, syncPlate)
 end
 
--- The opening line: "Your ship needs repairs." for Intro.Seconds after spawn on a fresh profile (and after the crash arrival ends, if one
+-- The opening line: "Your ship needs repairs." (Round 19A: the premise sentence) for Intro.Seconds after spawn on a fresh profile (and after the crash arrival ends, if one
 -- plays), then the objective lines take over. UI/ConsoleKit users: nothing here is persisted.
 local function startIntro()
 	if State.Has() and State.GetTutorial() <= 3 and ConsoleData.QuietUntilCrew then
@@ -509,7 +583,10 @@ local function startIntro()
 	if not State.Has() or State.GetTutorial() > 1 then
 		return
 	end
-	introUntil = os.clock() + ConsoleData.Intro.Seconds
+	-- Round 19A: the opening line is the premise ("Your ship crashed. Recruit aliens to repair it and fly to the next world."), held for
+	-- Premise.Seconds from the moment control is handed over: it waits out the arrival, and the briefing (open or about to open) too.
+	local seconds = if r19 then BriefData.Premise.Seconds else ConsoleData.Intro.Seconds
+	introUntil = os.clock() + seconds
 	local arrival: any = nil
 	pcall(function()
 		local world = script.Parent.Parent:FindFirstChild("World")
@@ -518,19 +595,29 @@ local function startIntro()
 			arrival = (require :: any)(module)
 		end
 	end)
+	arrivalModule = arrival
 	if arrival and arrival.Ended then
 		arrival.Ended:Connect(function()
 			if introUntil > 0 then
-				introUntil = os.clock() + ConsoleData.Intro.Seconds
+				introUntil = os.clock() + seconds
 			end
 		end)
+	end
+	local function briefingOpen(): boolean
+		if not r19 then
+			return false
+		end
+		local ok, open = pcall(function()
+			return require(script.Parent.MissionBriefing).IsOpen()
+		end)
+		return ok and open == true
 	end
 	task.spawn(function()
 		while introUntil > 0 do
 			task.wait(ConsoleData.Intro.PollSeconds)
 			local playing = arrival ~= nil and arrival.IsPlaying ~= nil and arrival.IsPlaying() == true
-			if playing then
-				introUntil = math.max(introUntil, os.clock() + ConsoleData.Intro.Seconds)
+			if playing or briefingOpen() then
+				introUntil = math.max(introUntil, os.clock() + seconds)
 			elseif os.clock() >= introUntil then
 				introUntil = 0
 				syncPlate()
@@ -1257,6 +1344,18 @@ function TutorialHint.Start()
 	end
 	State.OnChanged("tutorial", refresh)
 	if r19 then
+		-- the plate hides behind a modal, the briefing and the arrival cinematic: re-sync when that changes
+		task.spawn(function()
+			local last = false
+			while true do
+				task.wait(0.3)
+				local now = suppressed()
+				if now ~= last then
+					last = now
+					syncPlate()
+				end
+			end
+		end)
 		if State.Has() then
 			lastIndex = State.GetTutorial()
 			lastDone = shipCounts()

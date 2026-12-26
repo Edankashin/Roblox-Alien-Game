@@ -77,6 +77,7 @@ local GreetData = require(Shared:WaitForChild("data"):WaitForChild("Greet"))
 local GreetMath = require(Shared:WaitForChild("GreetMath"))
 local PlateMath = require(Shared:WaitForChild("PlateMath"))
 local HudData = require(Shared:WaitForChild("data"):WaitForChild("Hud"))
+local BehaviorData = require(Shared:WaitForChild("data"):WaitForChild("Behavior"))
 local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
 local Models = require(script.Parent:WaitForChild("Models"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
@@ -556,6 +557,7 @@ local function applyVisibility(record: Record)
 end
 
 local judgePlates: (Vector3?) -> () -- defined after topOffsetOf; evaluate calls it
+local platesSuppressed = false -- Round 19A: WildRenderer.SetPlatesSuppressed (a catch, a reveal or a discovery card is open)
 
 -- Re-judges the hide rule for every tracked alien (and the Scanner Pulse's reveal, via applyPulse). Without
 -- a blizzard everything is shown; with no character yet the hide rule changes nothing.
@@ -610,7 +612,39 @@ function judgePlates(at: Vector3?)
 			end
 		end
 	end
-	local capped = PlateMath.Shown(distances, plates.MaxShown, Config.NameplateDistance)
+	local capped: { boolean }
+	if Flags.Round19A then
+		-- Round 19A: no world plates while the catch UI or a reveal is open; during the tutorial's first catch only the guided alien's plate;
+		-- otherwise aliens of one species close together collapse to the nearest one before the cap is applied (PlateMath.Collapse).
+		local rules = BehaviorData.plates
+		if platesSuppressed then
+			capped = PlateMath.OnlyGuided(#live, 0)
+		elseif State.GetTutorial() <= rules.guidedStepMax then
+			local guided = 0
+			for index, record in ipairs(live) do
+				if record.part:GetAttribute("ReservedFor") == localPlayer.UserId then
+					guided = index
+				end
+			end
+			capped = PlateMath.OnlyGuided(#live, guided)
+		else
+			local names: { string } = {}
+			local cxs: { number } = {}
+			local czs: { number } = {}
+			for index, record in ipairs(live) do
+				names[index] = record.species
+				cxs[index], czs[index] = record.base.Position.X, record.base.Position.Z
+			end
+			local keeps = PlateMath.Collapse(names, cxs, czs, distances, rules.collapseStuds)
+			local judged: { number } = {}
+			for index, distance in ipairs(distances) do
+				judged[index] = if keeps[index] then distance else math.huge
+			end
+			capped = PlateMath.Shown(judged, math.min(plates.MaxShown, rules.maxShown), Config.NameplateDistance)
+		end
+	else
+		capped = PlateMath.Shown(distances, plates.MaxShown, Config.NameplateDistance)
+	end
 	-- The stack: only the aliens that made the cap, in the order they appeared in.
 	local stacked: { Record } = {}
 	for index, record in ipairs(live) do
@@ -781,6 +815,13 @@ local function track(instance: Instance)
 		end,
 	})
 	WildBehavior.Register(instance, species, modelBase, model) -- no-op with Flags.Round18 off
+	if Flags.Round19A and model and modelBase then
+		-- Round 19A: stand on the ground from the first frame, so a far alien (never posed) is not left at the old half-stud lift
+		local offset, rot = WildBehavior.Rest(instance)
+		if offset and rot then
+			SpeciesFx.Place(model, (modelBase + offset) * rot)
+		end
+	end
 	setPulse(record)
 	local trainee = isTrainee(instance)
 	if trainee then
@@ -1140,6 +1181,16 @@ function WildRenderer.Start(knownSpecies: { [string]: boolean })
 end
 
 -- A species was just caught: it is no longer a silhouette anywhere.
+-- Round 19A: true hides every world nameplate (the catch UI, a reveal or a discovery card is open); false lets the budget decide again.
+-- The bootstrap (client/init) and the card screens call it; it judges at once so the plates go the same frame.
+function WildRenderer.SetPlatesSuppressed(on: boolean)
+	if platesSuppressed == on then
+		return
+	end
+	platesSuppressed = on
+	judgePlates(rootPosition())
+end
+
 function WildRenderer.MarkKnown(species: string)
 	known[species] = true
 	for _, record in pairs(records) do

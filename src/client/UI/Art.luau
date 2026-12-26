@@ -8,7 +8,7 @@
 --   Art.Has(key) -> boolean                       is there a picture for this key (and the flag is on)
 --   Art.label(parent, key, size, position?, anchor?) -> ImageLabel
 --       an ImageLabel named key showing the picture, BackgroundTransparency 1, ScaleType Fit; empty when Has(key) is false
--- Keys: "Ship", "ShipBroken", "Alien", "Scrap", "Crew", "Repair", "Launch", "Verdant", "Menu", "Catch", "ArrowNext".
+-- Keys: "Ship", "ShipBroken", "Shuttle" (the supplied icon, Round 19A review), "Alien", "Scrap", "Crew", "Repair", "Launch", "Verdant", "Menu", "Catch", "ArrowNext", "Fuse".
 -- Adding a picture: docs/vault/05-ui-design/UI-Playbook.md, "Round 19A illustrated art".
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AssetService = game:GetService("AssetService")

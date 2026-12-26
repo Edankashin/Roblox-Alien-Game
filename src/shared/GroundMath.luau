@@ -180,4 +180,58 @@ function GroundMath.Hover(out: Pose, row: Behavior.HoverRow, seed: number, t: nu
 	out.roll = math.rad(2) * math.sin(u + 1) + math.rad(row.flutter) * math.sin(t * row.flutterHz * TAU + phase)
 end
 
+-- Studs a ground species' resting body is lowered into the grass (data/Behavior grounded.seat); 0 for the rest.
+function GroundMath.Seat(speciesId: string): number
+	return Behavior.grounded.seat[speciesId] or 0
+end
+
+-- Where a body stands on stepped ground, from the ground under its middle (`ys[1]`) and under its edges (`ys[2..]`, at `xs[i]`, `zs[i]` flat
+-- from the middle). A step higher than the middle by more than `tol` counts as high. No high ray: it stands on its own column. `majority`
+-- or more high edge rays (the body mostly overlaps the higher block): it stands on the higher step. Fewer: it stays on its own column and the
+-- rest position is nudged `nudge` studs away from the high side, toward room. Returns the height and the nudge (flat).
+function GroundMath.Stand(ys: { number }, xs: { number }, zs: { number }, tol: number, majority: number, nudge: number): (number, number, number)
+	local centre = ys[1]
+	local highs, hx, hz, top = 0, 0, 0, centre
+	for i = 2, #ys do
+		if ys[i] > centre + tol then
+			highs += 1
+			hx += xs[i]
+			hz += zs[i]
+			top = math.max(top, ys[i])
+		end
+	end
+	if highs == 0 then
+		return centre, 0, 0
+	end
+	if highs >= majority then
+		return top, 0, 0
+	end
+	local len = math.sqrt(hx * hx + hz * hz)
+	if len < 1e-6 then
+		return centre, 0, 0
+	end
+	return centre, -hx / len * nudge, -hz / len * nudge
+end
+
+-- `current` moved toward `target` by at most `maxStep` (a ground that changes under a still creature never jumps).
+function GroundMath.StepToward(current: number, target: number, maxStep: number): number
+	local d = target - current
+	if d > maxStep then
+		return current + maxStep
+	elseif d < -maxStep then
+		return current - maxStep
+	end
+	return target
+end
+
+-- Whether water of this depth over the bed is too deep for a body of `bodyHeight` to stand in (deeper than `share` of its height).
+function GroundMath.TooDeep(depth: number, bodyHeight: number, share: number): boolean
+	return depth > bodyHeight * share
+end
+
+-- Where a body stands in water it cannot wade: its feet no lower than the point that leaves `share` of the body under the surface.
+function GroundMath.SurfaceStand(bed: number, water: number, bodyHeight: number, share: number): number
+	return math.max(bed, water - bodyHeight * share)
+end
+
 return GroundMath

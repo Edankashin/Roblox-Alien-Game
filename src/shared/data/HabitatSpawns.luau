@@ -50,6 +50,36 @@ local data = {
 	perHabitatDefault = 1, -- Rare and better: one, so finding it stays an event
 	worldCap = 56, -- wild aliens in World 1 when the habitat rows are loaded: 21 habitats, two or three each (first Studio run, 2026-12-25)
 	wildCapScale = 1.35, -- World 1's wild cap grows with the playable area (Config.SpawnMaxWild times this), under the flag
+
+	-- Standing quotas (owner, round 19A: "do not guarantee rare encounters in every habitat"). The approved roll weights (data/Tiers shares,
+	-- unchanged) decide what is ROLLED; the quotas keep what STANDS in the world at those weights, so a skipped Common roll or a Common
+	-- the players keep catching cannot let Rares pile up. A tier may stand at most ceil(share% x worldCap x headroom) aliens, Rare or better
+	-- together at most ceil(their summed share% x worldCap x headroom), and at most maxRareHabitatShare of all habitats may hold one. A
+	-- roll for a full tier is drawn again among the tiers with room, by their own roll weights. Common has no quota (it fills the rest).
+	-- Tiers with share 0 (Cosmic outside a shower, Secret) never roll; they come only through their own paths (shower, weekly, season).
+	quota = {
+		headroom = 1.0, -- 1 = the standing mix may not exceed the rolled mix; raise it only by a recorded decision
+		rareOrBetterFrom = "Rare",
+		maxRareHabitatShare = 0.6, -- of the habitats, at most this share holds a Rare or better at once
+	},
+
+	-- Rotation: a wild alien that has lived its lifetime (jittered per alien) and has no player within safeDistanceStuds (so never one being
+	-- targeted or caught) leaves, and the next roll takes its slot at the approved odds. Reserved aliens (the tutorial's trainee, a Warden),
+	-- timed ones, the Alien of the Week and a season's event aliens never rotate. At most perTick leave per tick.
+	rotation = {
+		lifeSeconds = {
+			Common = 1500,
+			Uncommon = 1200,
+			Rare = 900,
+			Epic = 900,
+			Legendary = 900,
+			Cosmic = 600,
+			Secret = 900,
+		} :: { [string]: number },
+		jitter = 0.25, -- each alien's lifetime is x (1 - jitter .. 1 + jitter)
+		safeDistanceStuds = 70,
+		perTick = 1,
+	},
 }
 
 return data

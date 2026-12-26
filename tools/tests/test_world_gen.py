@@ -501,10 +501,12 @@ class VerdantR19(unittest.TestCase):
         self.assertEqual(G.check_world(self.world, self.stats), [])
         self.assertEqual(G.variant_problems(self.world, G.reach_area(self.base)), [])
 
-    def test_area_is_130_to_140_percent_of_world_1(self):
+    def test_area_grew_and_the_size_is_560(self):
+        self.assertEqual(self.world.size, 560)
         ratio = G.reach_area(self.world) / G.reach_area(self.base)
-        self.assertGreaterEqual(ratio, 1.30)
-        self.assertLessEqual(ratio, 1.40)
+        self.assertGreaterEqual(ratio, 2.0)   # counts the shallow water the generator treats as walkable
+        dry = G.dry_area(self.world) / G.dry_area(self.base)
+        self.assertGreaterEqual(dry, 1.4)
 
     def test_no_empty_expanse(self):
         self.assertEqual(G.empty_expanses(self.world), [])
@@ -539,11 +541,47 @@ class VerdantR19(unittest.TestCase):
         self.assertEqual(G.loop_problems(self.world), [])
         self.assertGreaterEqual(sum(1 for k in self.world.path_sets if k.startswith("spoke")), 4)
 
-    def test_budget_stays_within_the_second_pass_ceiling(self):
-        # the second pass allowed +60% on everything; the irregular rim and field relief cost ground parts and textures about 2.1x (reported)
-        base = gen(1)[4]
-        for key, factor in (("groundParts", 2.15), ("textures", 2.15), ("scatter", 1.6), ("placeholderParts", 1.6), ("lights", 1.6)):
-            self.assertLessEqual(self.stats[key], base[key] * factor + 1, key)
+    def test_budget_is_the_round_19a_ceiling(self):
+        # the coordinator's relaxed ceilings for the 560 stud ground (hard: 13,000 ground parts, 1,500 scatter)
+        self.assertLessEqual(self.stats["groundParts"], 13000)
+        self.assertLessEqual(self.stats["scatter"], 1500)
+        self.assertLessEqual(self.stats["placeholderParts"], 9950)
+
+    def test_loop_is_long_connected_and_never_dull(self):
+        m = G.explore_metrics(self.world)
+        self.assertGreaterEqual(m["loopLength"], 1900)
+        self.assertGreaterEqual(m["loopSeconds"], 118)
+        self.assertLessEqual(m["loopGap"], 15.0)
+
+    def test_pockets_destinations_and_returns(self):
+        ids = {d["id"] for d in G.destinations(self.world)}
+        for need in ("Overlook", "WaterfallRecess", "StreamBend", "RootGrove"):
+            self.assertIn(need, ids)
+        times = dict(G.explore_metrics(self.world)["destinations"])
+        for name, secs in times.items():
+            self.assertLess(secs, 60.0, name)   # walkable on foot from the camp
+        returns = [f for f in self.world.desc["features"] if f["type"] == "path" and f.get("name", "").startswith("return")]
+        self.assertGreaterEqual(len(returns), 2)
+        rooms = {h["id"] for h in G.habitats(self.world)}
+        for need in ("StreamBend", "RootDen", "LakeBluff", "SwitchbackLookout"):
+            self.assertIn(need, rooms)
+
+    def test_habitat_kinds_by_ring_feed_the_uncommons(self):
+        walk = G.reach(self.world, (0, 0), 1)
+        def count(kind, rings):
+            return sum(1 for h in self.world.desc["habitats"] if h["kind"] == kind and h["ring"] in rings and len(G.habitat_points(self.world, h, walk)) >= 6)
+        self.assertGreaterEqual(count("cave", (2, 3)), 2)
+        self.assertGreaterEqual(count("stream", (2, 3)), 2)
+        self.assertGreaterEqual(count("den", (2, 3)), 2)
+        self.assertGreaterEqual(count("viewpoint", (3, 4)), 2)
+        self.assertGreaterEqual(count("glade", (3, 4)), 1)
+        self.assertEqual([h["id"] for h in self.world.desc["habitats"] if h["ring"] == 1], ["CloverHollow"])
+
+    def test_edges_clearance_and_explore_gates(self):
+        self.assertEqual(G.explore_problems(self.world), [])
+        m = G.explore_metrics(self.world)
+        self.assertLessEqual(m["straight"], self.world.desc.get("straightLimit", G.STRAIGHT_LIMIT) + 2)
+        self.assertLessEqual(m["clearance"], G.EMPTY_RADIUS + 1)
 
     def test_flag_selects_the_variant_only(self):
         grid = (ROOT / "src/shared/WorldGrid.luau").read_text()

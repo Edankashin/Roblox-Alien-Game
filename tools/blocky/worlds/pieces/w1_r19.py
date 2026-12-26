@@ -169,6 +169,83 @@ def wind_flag():
     return out
 
 
+# --- Round 19B: the three outer pockets and the reference's teal block trees ---------------------------------------------------------------
+TEAL, TEAL2, TEAL3, TEAL4, LEAFY = "1F9C8A", "2BB59A", "17806F", "66D4B0", "7CC25A"
+GREY, GREY2, GREY3, MOSS_TOP = "A3A6B8", "868AA0", "6B6F88", "6FA82C"
+
+
+def teal_canopy(cx, cy, cz, spread, seed):
+    """A clustered-cube canopy like the reference trees: nine chunky cubes in four teals round a core, the top ones pale."""
+    out = []
+    offs = [(0, 0, 0, 1.0), (1.0, -0.15, 0.2, 0.8), (-0.9, -0.1, -0.3, 0.8), (0.2, -0.1, 1.0, 0.75), (-0.3, -0.2, -1.0, 0.75), (0.7, 0.55, -0.5, 0.6),
+            (-0.6, 0.6, 0.5, 0.6), (0.1, 0.95, 0.1, 0.5), (1.15, 0.25, 0.9, 0.45)]
+    cols = (TEAL, TEAL2, TEAL3, TEAL, TEAL2, TEAL4, TEAL4, "9BE6C4", TEAL3)
+    for k, (dx, dy, dz, sc) in enumerate(offs):
+        sz = spread * sc
+        out.append(box([sz, sz * 0.82, sz], [cx + dx * spread * 0.55, cy + dy * spread * 0.5, cz + dz * spread * 0.55], cols[(k + seed) % len(cols)], yaw=(k * 23 + seed * 17) % 45))
+    return out
+
+
+def teal_tree():
+    out = [box([2.4, 3.0, 2.4], [0, 1.5, 0], BARK2), box([2.0, 4.0, 2.0], [0.2, 5.0, 0], BARK), box([1.3, 1.3, 4.0], [1.2, 6.6, 0.2], BARK2), box([4.2, 1.2, 1.6], [-0.4, 0.6, 2.2], BARK2)]
+    return out + teal_canopy(0.4, 9.6, 0, 6.4, 0)
+
+
+def teal_tree_b():
+    out = [box([2.0, 4.0, 2.0], [0, 2.0, 0], BARK), box([1.8, 3.0, 1.8], [-0.4, 5.5, 0.2], BARK2), box([3.6, 1.1, 1.5], [0.3, 0.55, -2.0], BARK2)]
+    return out + teal_canopy(-0.4, 8.2, 0.2, 5.2, 2)
+
+
+def root_arch():
+    """The Root Grove's giant crooked trunk: two trunks that lean into each other over a doorway 9 studs wide and 14 high, splayed roots
+    over the ground, a crown of teal cubes, hanging orange bell flowers and moss. It blocks the long view from the loop (a wall of wood
+    and leaf either side of a gap you walk through)."""
+    out = []
+    for sx, sh in ((-1, 1.0), (1, 0.8)):
+        x = sx * 8.4
+        out += [box([7.0, 2.0, 6.4], [x, 1.0, 0], BARK2), box([5.2, 4.0, 5.0], [x, 4.0, 0], BARK), box([4.8, 4.0, 4.8], [x - sx * 0.8, 8.0, 0], BARK2),
+                box([4.4, 3.6, 4.4], [x - sx * 2.0, 11.6, 0.2], BARK), box([4.0, 3.4, 4.2], [x - sx * 3.5, 14.6, 0], BARK2)]
+        out += [box([6.0, 1.1, 1.8], [x + sx * 4.4, 0.55, 2.6], BARK, yaw=sx * 25), box([5.0, 0.9, 1.5], [x + sx * 3.8, 0.45, -3.0], BARK2, yaw=-sx * 20),
+                box([3.4, 0.9, 1.4], [x - sx * 0.2, 0.45, 4.0], BARK, yaw=sx * 8)]
+        out.append(box([0.6, 2.4 * sh, 3.0], [x - sx * 2.6, 6.8, 2.6], MOSS))
+    out += [box([5.2, 3.6, 4.6], [-2.0, 17.0, 0], BARK), box([5.4, 3.0, 4.6], [2.2, 17.4, 0.1], BARK2), box([4.6, 1.2, 4.0], [0, 15.5, 0], BARK)]
+    out += [box([5.5, 1.0, 4.5], [-8.6, 17.0, 0], MOSS2), box([4.0, 0.9, 3.6], [8.0, 16.3, 0], MOSS2)]
+    out += teal_canopy(0, 21.5, 0, 12.0, 1)
+    for k, (bx, bz, ln) in enumerate(((-3.0, 2.3, 3.4), (-0.4, 2.5, 4.6), (2.4, 2.3, 3.0), (4.6, 1.8, 4.2), (-5.4, 1.9, 2.6), (1.0, -2.4, 3.8))):
+        out += [box([0.3, ln, 0.3], [bx, 15.0 - ln / 2, bz], MOSS), box([1.2, 1.1, 1.2], [bx, 15.0 - ln - 0.3, bz], ("FF9A3C", "FFB35C")[k % 2], neon=True)]
+    out += tuft(-4.0, 3.4, 0, (MOSS2, MOSS)) + tuft(4.4, 3.2, 0, (CLOVER, MOSS2))
+    return out
+
+
+def rock_arch():
+    """A natural stone arch for the overlook switchback: two grey pillars with moss caps, a stepped span over a gap 9 studs wide, boulders at the feet."""
+    out = [box([6.4, 3.0, 6.0], [-7.6, 1.5, 0], GREY2), box([5.4, 4.0, 5.2], [-7.4, 5.0, 0], GREY), box([4.8, 3.6, 4.8], [-7.0, 8.8, 0], GREY3), box([4.4, 2.6, 4.6], [-5.6, 11.8, 0], GREY2),
+           box([6.0, 3.0, 6.0], [7.6, 1.5, 0], GREY3), box([5.0, 4.4, 5.2], [7.4, 5.2, 0], GREY2), box([4.6, 3.4, 4.8], [6.6, 9.1, 0], GREY), box([4.2, 2.4, 4.4], [5.2, 11.9, 0], GREY3)]
+    out += [box([7.0, 2.4, 4.6], [-2.0, 13.2, 0], GREY), box([6.0, 2.2, 4.4], [3.0, 13.6, 0], GREY2), box([3.0, 1.8, 4.0], [0.4, 12.2, 0], GREY3)]
+    out += [box([9.0, 1.0, 5.0], [-5.0, 14.7, 0], MOSS_TOP), box([8.0, 0.9, 4.6], [4.2, 15.0, 0], MOSS2), box([4.6, 0.8, 4.0], [-7.6, 12.6, 0], MOSS_TOP)]
+    out += [box([2.6, 1.8, 2.4], [-11.4, 0.9, 1.2], GREY), box([2.0, 1.4, 2.0], [11.0, 0.7, 1.4], GREY2), box([0.4, 3.0, 0.4], [-4.4, 11.2, 2.6], MOSS), box([0.4, 2.2, 0.4], [4.8, 10.8, 2.6], MOSS2)]
+    return out
+
+
+def paw_prints():
+    """A line of dark paw marks on the ground (a den's tracks that lead round the bend): six pairs of pads."""
+    out = []
+    for k in range(6):
+        x, z = k * 2.2, ((-1) ** k) * 0.8 + k * 0.25
+        out += [box([0.9, 0.16, 1.1], [x, 0.09, z], "5A4A38", yaw=10 * k), box([0.4, 0.16, 0.4], [x + 0.5, 0.09, z + 0.7], "5A4A38"), box([0.4, 0.16, 0.4], [x + 0.5, 0.09, z - 0.7], "5A4A38")]
+    return out
+
+
+def falls_recess():
+    """The alcove beside the falls: a lintel rock and two jambs round a shallow dark niche, a glow crystal, ferns and a hung lantern."""
+    out = [box([3.0, 7.0, 3.6], [-4.4, 3.5, 0], GREY2), box([3.0, 6.0, 3.6], [4.4, 3.0, 0], GREY), box([12.0, 2.4, 4.0], [0, 8.0, 0], GREY3), box([12.6, 1.0, 4.4], [0, 9.4, 0], MOSS_TOP),
+           box([5.6, 6.0, 1.0], [0, 3.0, -1.4], "3B3F52")]
+    out += [box([1.0, 2.4, 1.0], [-1.2, 1.2, -0.4], "7FE8E0", neon=True), box([0.7, 1.6, 0.7], [0.6, 0.8, -0.2], "9FF0FF", neon=True), box([0.3, 2.0, 0.3], [3.0, 6.6, 1.4], BARK2),
+            box([0.9, 0.9, 0.9], [3.0, 5.4, 1.4], GOLD, neon=True)]
+    out += tuft(-5.8, 2.4, 0, (MOSS2, MOSS)) + tuft(5.6, 2.2, 0, (CLOVER, MOSS2))
+    return out
+
+
 RECIPES = {
     "MoopBurrow": {"boxes": moop_burrow()},
     "FoxDen": {"boxes": fox_den()},
@@ -186,4 +263,10 @@ RECIPES = {
     "Bramble": {"boxes": bramble()},
     "HoneyBloom": {"boxes": honey_bloom()},
     "WindFlag": {"boxes": wind_flag()},
+    "TealTree": {"boxes": teal_tree()},
+    "TealTreeB": {"boxes": teal_tree_b()},
+    "RootArch": {"boxes": root_arch()},
+    "RockArch": {"boxes": rock_arch()},
+    "PawPrints": {"boxes": paw_prints()},
+    "FallsRecess": {"boxes": falls_recess(), "light": {"color": "FFD36B", "range": 16, "brightness": 1.0, "at": [3.0, 5.4, 1.4]}},
 }

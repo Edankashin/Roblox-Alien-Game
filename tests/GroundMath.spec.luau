@@ -143,4 +143,75 @@ describe("hoverers", function()
 	end)
 end)
 
+describe("seat, steps and water (Round 19A item 3 and 5)", function()
+	local g = Behavior.grounded
+	it("seats a puff on a stem into the grass, within a stud, and no hoverer", function()
+		expect(Math.Seat("Puffpuff") >= 0.35 and Math.Seat("Puffpuff") <= 0.45).toEqual(true)
+		expect(Math.Seat("Mossbop")).toEqual(0)
+		for id, amount in pairs(g.seat) do
+			expect(amount >= 0 and amount <= 1).toEqual(true)
+			expect(Behavior.locomotion[id] ~= "hover").toEqual(true)
+		end
+	end)
+	it("a stronger contact shadow for ground types, at least 80% of the body wide even at the top of a hop", function()
+		expect(g.contact.transparency <= 0.45).toEqual(true)
+		expect(g.contact.bodyShare >= g.contact.minBodyShare).toEqual(true)
+		expect(1 - g.contact.liftShrink >= g.contact.minBodyShare).toEqual(true)
+	end)
+	it("stands on its own column when only one edge is higher, nudged away from the step within the drift limit", function()
+		local xs = { 0, 1, -1, 0, 0 }
+		local zs = { 0, 0, 0, 1, -1 }
+		local y, nx, nz = Math.Stand({ 10, 12, 10, 10, 10 }, xs, zs, 0.25, 3, 0.8)
+		expect(y).toEqual(10)
+		expect(nx < 0).toEqual(true)
+		expect(nz).toEqual(0)
+		expect(math.sqrt(nx * nx + nz * nz) <= Behavior.MaxDriftStuds).toEqual(true)
+	end)
+	it("stands on the higher step when the body mostly overlaps it, and flat ground changes nothing", function()
+		local xs = { 0, 1, -1, 0, 0 }
+		local zs = { 0, 0, 0, 1, -1 }
+		local y, nx, nz = Math.Stand({ 10, 12, 12, 12, 10 }, xs, zs, 0.25, 3, 0.8)
+		expect(y).toEqual(12)
+		expect(nx).toEqual(0)
+		expect(nz).toEqual(0)
+		local flat = Math.Stand({ 10, 10.1, 10, 10, 9.9 }, xs, zs, 0.25, 3, 0.8)
+		expect(flat).toEqual(10)
+	end)
+	it("never stands lower than its middle ray (a high edge never drags it down)", function()
+		local xs = { 0, 1, -1, 0, 0 }
+		local zs = { 0, 0, 0, 1, -1 }
+		local y = Math.Stand({ 10, 6, 6, 6, 6 }, xs, zs, 0.25, 3, 0.8)
+		expect(y).toEqual(10)
+	end)
+	it("a ground that moves under a creature moves it at most one block per step time", function()
+		local rules = g.ground
+		local rate = rules.stepStuds / rules.stepSeconds
+		local y = 10
+		for _ = 1, 3 do
+			y = Math.StepToward(y, -40, rate * 0.05)
+		end
+		expect(10 - y <= rules.stepStuds * 0.6 + 1e-9).toEqual(true)
+		expect(Math.StepToward(1, 1.2, 5)).toEqual(1.2)
+		expect(Math.StepToward(1, 9, 0.5)).toEqual(1.5)
+	end)
+	it("water deeper than 60% of the body is too deep to wade; the body then breaks the surface", function()
+		local share = g.ground.waterDepthShare
+		expect(Math.TooDeep(0.5, 1, share)).toEqual(false)
+		expect(Math.TooDeep(0.7, 1, share)).toEqual(true)
+		local y = Math.SurfaceStand(0, 3, 2, share)
+		expect(y).toEqual(3 - 2 * share)
+		expect(Math.SurfaceStand(0, 0.2, 2, share)).toEqual(0)
+	end)
+	it("no ground action but a hop leaves the ground by more than the airborne threshold (a rock creature never floats)", function()
+		for id, kind in pairs(Behavior.locomotion) do
+			if kind ~= "hover" then
+				local style = Math.StyleOf(id, kind) :: Behavior.GroundStyle
+				if style.hops == 0 then
+					expect(style.bob <= g.airborneThreshold).toEqual(true)
+				end
+			end
+		end
+	end)
+end)
+
 return true

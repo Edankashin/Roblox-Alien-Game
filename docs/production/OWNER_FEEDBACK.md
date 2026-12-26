@@ -69,14 +69,19 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 | OF-SND-002 | O20: Possible rain travels sideways too fast and only appears on surfaces | Sound and animation | P2 | TRIAGED |
 | OF-PROG-001 | O21: Storm Shard unclear | Progression | P2 | FIXED, NOT VERIFIED |
 | OF-PROG-002 | O22: Weak early motivation | Progression | P1 | IN PROGRESS |
-| OF-GAME-004 | Overall purpose of the game still unclear to a new player | Gameplay | P1 | NEW |
-| OF-UI-006 | Objective icon looks extremely basic and is incorrectly positioned | UI and controls | P1 | NEW |
-| OF-VIS-003 | UI lacks professional artwork | Visual design | P1 | NEW |
-| OF-WORLD-006 | Map feels too small | World design | P1 | NEW |
-| OF-WORLD-007 | Outer map excessively open | World design | P1 | NEW |
-| OF-WORLD-008 | Environment lacks meaningful exploration | World design | P1 | NEW |
-| OF-ALIEN-002 | Aliens appear randomly placed in fields | Alien designs | P1 | NEW |
-| OF-SND-003 | Ground-based creatures appear to float | Sound and animation | P1 | NEW |
+| OF-GAME-004 | Overall purpose of the game still unclear to a new player | Gameplay | P1 | IN PROGRESS |
+| OF-UI-006 | Objective icon looks extremely basic and is incorrectly positioned | UI and controls | P1 | IN PROGRESS |
+| OF-VIS-003 | UI lacks professional artwork | Visual design | P1 | IN PROGRESS |
+| OF-WORLD-006 | Map feels too small | World design | P1 | IN PROGRESS |
+| OF-WORLD-007 | Outer map excessively open | World design | P1 | IN PROGRESS |
+| OF-WORLD-008 | Environment lacks meaningful exploration | World design | P1 | IN PROGRESS |
+| OF-ALIEN-002 | Aliens appear randomly placed in fields | Alien designs | P1 | IN PROGRESS |
+| OF-SND-003 | Ground-based creatures appear to float | Sound and animation | P1 | IN PROGRESS |
+| OF-WORLD-009 | Edge in 11 to 16 s may still feel too small; scale targets to evaluate | World design | P1 | IN PROGRESS |
+| OF-WORLD-010 | Terrain part count: ratio misreported, optimise terrain cost | World design | P1 | IN PROGRESS |
+| OF-ALIEN-003 | Habitats must not guarantee a Rare or better alien | Alien designs | P1 | IN PROGRESS |
+| OF-GAME-005 | How to Play entry in the Menu | Gameplay | P1 | IN PROGRESS |
+| OF-VIS-004 | Compare against Opening.png, Outer-loop.png and Shuttle.png on real screenshots | Visual design | P1 | IN PROGRESS |
 
 ## Bugs (`OF-BUG`)
 
@@ -144,7 +149,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 ### OF-VIS-003: UI lacks professional artwork
 - Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
 - Where: World 1 (Verdant), first play
 - Owner said: "The UI lacks professional artwork."
@@ -152,6 +157,18 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+  - 2026-12-25 Round 19A first pass built behind `Flags.Round19A`; first seen on screen by the coordinator the same night, judged not yet good enough (captures in `docs/production/reviews/r19a_media/wip/`); second pass under way against the reference package
+
+### OF-VIS-004: Compare against Opening.png, Outer-loop.png and Shuttle.png on real screenshots
+- Priority: P1 (owner feedback on the Round 19A interim report; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: none (written feedback of 2026-12-25 on the Round 19A interim report, R-ASK-030; not from a play session)
+- Where: World 1 (Verdant)
+- Owner said: "The supplied Opening.png and Outer-loop.png are important visual targets. Compare them directly against actual Studio screenshots. Do not assume that successful server checks mean the visual implementation is satisfactory. Inspect the illustrated icons at actual gameplay size. Compare your existing icon against Shuttle.png. Independently critique the terrain, vegetation, lighting, environmental composition, creature placement, UI and overall polish. Implement targeted improvements following that review."
+- Reading: Extends OF-VIS-003 and OF-UI-006.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## UI and controls (`OF-UI`)
 
@@ -232,7 +249,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 ### OF-UI-006: Objective icon looks extremely basic and is incorrectly positioned
 - Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
 - Where: World 1 (Verdant), first play
 - Owner said: "The objective icon looks extremely basic and is incorrectly positioned."
@@ -240,6 +257,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+  - 2026-12-25 Round 19A first pass built behind `Flags.Round19A`; first seen on screen by the coordinator the same night, judged not yet good enough (captures in `docs/production/reviews/r19a_media/wip/`); second pass under way against the reference package
 
 ## Gameplay (`OF-GAME`)
 
@@ -290,7 +308,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 ### OF-GAME-004: Overall purpose of the game still unclear to a new player
 - Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
 - Where: World 1 (Verdant), first play
 - Owner said: "I still do not understand the overall purpose of the game as a new player."
@@ -298,6 +316,18 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+  - 2026-12-25 Round 19A first pass built behind `Flags.Round19A`; first seen on screen by the coordinator the same night, judged not yet good enough (captures in `docs/production/reviews/r19a_media/wip/`); second pass under way against the reference package
+
+### OF-GAME-005: How to Play entry in the Menu
+- Priority: P1 (owner feedback on the Round 19A interim report; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: none (written feedback of 2026-12-25 on the Round 19A interim report, R-ASK-030; not from a play session)
+- Where: World 1 (Verdant)
+- Owner said: "Implement a clearly accessible How to Play entry inside the Menu. Explain: Why the player is stranded. Why aliens need to be caught. How catching works. How workers earn Scrap. How to construct ship components. How to discover new worlds. How to use collection and fusion features. Use short visual explanations and contextual guidance."
+- Reading: Part of OF-GAME-004 (purpose unclear).
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## Progression (`OF-PROG`)
 
@@ -350,7 +380,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 ### OF-ALIEN-002: Aliens appear randomly placed in fields
 - Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
 - Where: World 1 (Verdant), first play
 - Owner said: "Aliens appear randomly placed in fields."
@@ -358,6 +388,18 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+  - 2026-12-25 Round 19A first pass built behind `Flags.Round19A`; first seen on screen by the coordinator the same night, judged not yet good enough (captures in `docs/production/reviews/r19a_media/wip/`); second pass under way against the reference package
+
+### OF-ALIEN-003: Habitats must not guarantee a Rare or better alien
+- Priority: P1 (owner feedback on the Round 19A interim report; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: none (written feedback of 2026-12-25 on the Round 19A interim report, R-ASK-030; not from a play session)
+- Where: World 1 (Verdant)
+- Owner said: "Clarify whether every habitat is guaranteed a Rare or better alien. Do not guarantee rare encounters in every habitat without reviewing their effect on rarity and progression. Habitats should determine eligible species, while appropriate probabilities, exploration and conditions determine actual encounters. Preserve existing approved rarity decisions."
+- Reading: The interim report's 'one Rare or better per habitat' was a limit, not a guarantee, but the standing population had drifted to about 22% Rare or better (measured 46 wild: 1 Secret, 9 Rare), so the effect was close to a guarantee.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## World design (`OF-WORLD`)
 
@@ -438,7 +480,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 ### OF-WORLD-006: Map feels too small
 - Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
 - Where: World 1 (Verdant), first play
 - Owner said: "The map feels too small."
@@ -446,10 +488,11 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+  - 2026-12-25 Round 19A first pass built behind `Flags.Round19A`; first seen on screen by the coordinator the same night, judged not yet good enough (captures in `docs/production/reviews/r19a_media/wip/`); second pass under way against the reference package
 
 ### OF-WORLD-007: Outer map excessively open
 - Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
 - Where: World 1 (Verdant), first play
 - Owner said: "The outer map is excessively open."
@@ -457,10 +500,11 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+  - 2026-12-25 Round 19A first pass built behind `Flags.Round19A`; first seen on screen by the coordinator the same night, judged not yet good enough (captures in `docs/production/reviews/r19a_media/wip/`); second pass under way against the reference package
 
 ### OF-WORLD-008: Environment lacks meaningful exploration
 - Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
 - Where: World 1 (Verdant), first play
 - Owner said: "The environment lacks meaningful exploration."
@@ -468,6 +512,29 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+  - 2026-12-25 Round 19A first pass built behind `Flags.Round19A`; first seen on screen by the coordinator the same night, judged not yet good enough (captures in `docs/production/reviews/r19a_media/wip/`); second pass under way against the reference package
+
+### OF-WORLD-009: Edge in 11 to 16 seconds may still feel too small; scale targets to evaluate
+- Priority: P1 (owner feedback on the Round 19A interim report; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: none (written feedback of 2026-12-25 on the Round 19A interim report, R-ASK-030; not from a play session)
+- Where: World 1 (Verdant)
+- Owner said: "The 34% increase in accessible area is encouraging, but reaching the edge in 11–16 seconds may still make the world feel too small. Evaluate the following experimental targets: 25–40 seconds from camp to outer destinations. 2–4 minutes for an interesting exploration loop. A meaningful discovery or visual landmark within roughly 15 seconds of exploration. Preserve a compact and approachable starter area. Avoid expanding empty terrain simply to increase size. Consider future unlockable mounts when evaluating world scale."
+- Reading: Extends OF-WORLD-006. Targets are experimental and to be measured as path time on foot at 16 studs/s, not straight-line distance.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
+
+### OF-WORLD-010: Terrain part count: ratio misreported, optimise terrain cost
+- Priority: P1 (owner feedback on the Round 19A interim report; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: none (written feedback of 2026-12-25 on the Round 19A interim report, R-ASK-030; not from a play session)
+- Where: World 1 (Verdant)
+- Owner said: "Clarify the reported terrain part-count calculation. 23,580 divided by 13,687 is approximately 1.72, rather than 2.1. Report comparable measurements and identify the most expensive terrain components. Optimize repeated geometry, unnecessary parts, decorative collisions, shadows, meshes, rendering and distant detail. Preserve visual quality."
+- Reading: The owner is right: 1.72 is the ratio of all World parts (23,580 vs 13,687). The 2.1 was the generator's ground-part count alone (12,182 vs 5,786). The interim report put the two side by side without saying so.
+- Backlog: T-R19A
+- Implementation history:
+  - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
 
 ## Sound and animation (`OF-SND`)
 
@@ -504,7 +571,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 ### OF-SND-003: Ground-based creatures appear to float
 - Priority: P1 (owner-confirmed criticism; rank is the coordinator's reading)
-- Status: NEW
+- Status: IN PROGRESS
 - Session: S2 (owner's own play of `build/owner_r18_default.rbxl`, 2026-12-25); reported in the Round 19A directive
 - Where: World 1 (Verdant), first play
 - Owner said: "Ground-based creatures appear to float."
@@ -512,6 +579,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
+  - 2026-12-25 Round 19A first pass built behind `Flags.Round19A`; first seen on screen by the coordinator the same night, judged not yet good enough (captures in `docs/production/reviews/r19a_media/wip/`); second pass under way against the reference package
 
 ## New ideas (`OF-IDEA`)
 

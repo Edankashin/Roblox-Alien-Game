@@ -583,17 +583,29 @@ local function layoutMenu()
 	for _, row in ipairs(shown) do
 		table.insert(ids, row.id)
 	end
+	-- Round 19A (owner review: the open list overlapped the Menu pill and its last row): with the console pill the list ends above the pill
+	-- on a keyboard or pad screen, and on a touch screen (the pill stands mid right) it stands left of the pill instead.
+	local menuBottom = MenuData.Bottom
+	local pillLeft = 1
+	if console.menu and (require(Shared:WaitForChild("data"):WaitForChild("Flags")) :: any).Round19A == true then
+		local pillH = math.max(ConsoleData.Menu.Height, ConsoleData.Menu.MinHeightPx / screen.Y)
+		if UserInputService.TouchEnabled then
+			pillLeft = ConsoleData.Menu.Right - math.max(ConsoleData.Menu.Width, ConsoleData.Menu.MinWidthPx / screen.X) - MenuData.PillGap
+		else
+			menuBottom = math.min(menuBottom, consoleMenuBottom() - pillH - MenuData.PillGap)
+		end
+	end
 	local rowH = MenuMath.RowHeight(screen.Y, MenuData.RowHeight, MenuData.MinRowPx)
 	local inkH = Theme.Block.Ink * Theme.Block.Cell * MENU_INK_SLACK
 	-- Level with the Menu button's top, or higher where three whole rows would not fit under it (job 82: Roblox's bar is 58 px now)
 	-- Where every row fits above the bottom margin (a tablet) the panel rises until none scrolls; where not (a phone) the rows tile in
 	-- two columns (MenuMath.Columns, phone pass 2026-12-19) so most or all show, and the panel stands right of the thumbstick.
 	local extra = 2 * inkH + MenuData.WholeRowSlack
-	local cols = MenuMath.Columns(#shown, rowH, MenuData.RowGap, MenuData.Pad, MenuData.Bottom - extra, MenuData.TwoColumns)
+	local cols = MenuMath.Columns(#shown, rowH, MenuData.RowGap, MenuData.Pad, menuBottom - extra, MenuData.TwoColumns)
 	local lines = MenuMath.Lines(#shown, cols)
-	local top = MenuMath.FitTop(dropTop(screen), MenuData.Bottom, lines, rowH, MenuData.RowGap, MenuData.Pad, extra)
-		or MenuMath.DropTop(dropTop(screen), MenuData.Bottom, lines, rowH, MenuData.RowGap, MenuData.Pad, MenuData.MinWholeRows, extra)
-	local window = MenuMath.Panel(lines, rowH, MenuData.RowGap, MenuData.Pad, MenuData.Bottom - top - 2 * inkH)
+	local top = MenuMath.FitTop(dropTop(screen), menuBottom, lines, rowH, MenuData.RowGap, MenuData.Pad, extra)
+		or MenuMath.DropTop(dropTop(screen), menuBottom, lines, rowH, MenuData.RowGap, MenuData.Pad, MenuData.MinWholeRows, extra)
+	local window = MenuMath.Panel(lines, rowH, MenuData.RowGap, MenuData.Pad, menuBottom - top - 2 * inkH)
 	local height = if window.height > 0 then window.height + 2 * inkH else 0
 	local width = if cols > 1
 		then MenuMath.PanelWidth(screen.X, screen.Y, rowH, MenuData.ColumnAspect * cols, MenuData.TwoColumnMaxWidth)
@@ -601,8 +613,11 @@ local function layoutMenu()
 	local left = math.max(dropLeft(screen), thumbClear(screen))
 	if console.menu then
 		left = 1 - width - (1 - ConsoleData.Menu.Right)
+		if pillLeft < 1 then
+			left = math.max(pillLeft - width, thumbClear(screen))
+		end
 	end
-	width = math.min(width, 1 - left - 0.01)
+	width = math.min(width, (if pillLeft < 1 then pillLeft else 1) - left - 0.01)
 	local key = ("%s|%.5f|%.5f|%.5f|%.5f|%.5f|%.5f"):format(table.concat(ids, ","), rowH, top, width, height, screen.X / screen.Y, left)
 	if key == layoutKey then
 		return
@@ -798,6 +813,12 @@ local function buildRow(scroll: ScrollingFrame, id: string, color: Color3, onCli
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = top,
 	})
+	if (require(Shared:WaitForChild("data"):WaitForChild("Flags")) :: any).Round19A == true then
+		-- Round 19A: every row's label on one line, shrunk only as far as the row needs; at the text floor it wraps at a space, never
+		-- inside a word ("Start/er" and "Ques/ts" in the two-column phone menu, and "How to Pl" cut off: Studio at 568x320, 2026-12-26).
+		label.Size = UDim2.fromScale(MenuData.LabelWidth19A, 0.7)
+		Builder.oneLine(label, false, true)
+	end
 	local badge = Builder.blockPlate({
 		parent = frame,
 		name = "Badge",

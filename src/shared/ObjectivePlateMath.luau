@@ -1,34 +1,55 @@
 --!strict
 -- Shared.ObjectivePlateMath: the geometry of the Round 19A objective plate (UI/TutorialHint, ScreenGui "ConsoleObjective" > "Plate"), as
--- pixels from the plate's top-left, so the headless spec can prove the picture tile sits fully inside the plate's face. Rows from the top:
--- the place with the ship chip at the row's right edge, the instruction, the reason. The tile is a square as tall as the three rows, centred
--- in the face (the plate's top 1 - LipShare), with the same pad above, below and to its left; the divider and the text follow it.
+-- pixels from the plate's top-left, so the headless spec can prove every part sits inside the plate's face and nothing collides.
+-- Layout (the supplied package, section 2): ONE square icon slot at the left (FieldGuide.IconRect: centred vertically, at least 8 px above and
+-- below, aspect kept), no nested tile and no divider; to its right the title row, the instruction and the optional reason, centred vertically
+-- as a block. The ship progress chip ("0/5") sits at the right end of the title row and the title's box ENDS where the chip begins, so the two
+-- cannot overlap by construction; the plate widens (up to its maximum) to hold the title, the gap and the short chip.
 -- No Roblox types: the caller measures text (TextService) and passes widths and a wrap function.
+local FieldGuide = require(script.Parent.FieldGuide)
+
 local ObjectivePlateMath = {}
 
 export type Rect = { x: number, y: number, w: number, h: number }
-export type PlateData = { Right: number, Top: number, MaxWidth: number, MinWidth: number, TitlePx: number, TitleMinPx: number, TitleMaxPx: number, BodyPx: number, BodyMinPx: number, BodyMaxPx: number, PadPx: number, PadMinPx: number, DividerWidthPx: number, LineGap: number }
+export type PlateData = {
+	Right: number,
+	Top: number,
+	MaxWidth: number,
+	MinWidth: number,
+	TitlePx: number,
+	TitleMinPx: number,
+	TitleMaxPx: number,
+	BodyPx: number,
+	BodyMinPx: number,
+	BodyMaxPx: number,
+	PadPx: number,
+	PadMinPx: number,
+	DividerWidthPx: number,
+	LineGap: number,
+	IconMaxPx: number?, -- the icon slot's largest side on a short screen (the package's 48)
+	IconMaxShare: number?, -- and its share of the screen height on a tall one (the larger of the two wins)
+}
 export type Params = {
 	plate: PlateData,
 	lipShare: number,
 	screenW: number,
 	screenH: number,
-	titleW: number, -- the place's width at titlePx
+	titleW: number, -- the title unwrapped, at titlePx
 	bodyW: number, -- the instruction unwrapped, at bodyPx
 	reasonW: number, -- the reason unwrapped (0 for none)
 	chipFullW: number, -- the full ship chip (picture, gap, "Ship: 1 of 6 parts"), at bodyPx; 0 for no chip
-	chipShortW: number, -- the short one ("Ship 1/6")
-	chipGap: number, -- px between the place and the chip
+	chipShortW: number, -- the short one ("1/6" with its picture)
+	chipTinyW: number?, -- the smallest: "1/6" alone, no picture (the icon slot already shows the shuttle); default the short one
+	chipGap: number, -- px between the title and the chip
 	rowsH: (width: number) -> (number, number), -- (instruction height, reason height) wrapped to `width`; the reason's is 0 for none
 }
 export type Layout = {
 	holder: { w: number, h: number },
 	face: Rect,
-	tile: Rect,
-	divider: Rect,
+	icon: Rect,
 	title: Rect,
 	chip: Rect?, -- nil when there is no chip
-	chipShort: boolean,
+	chipMode: string, -- "full" (picture and "Ship: 1 of 6 parts"), "short" (picture and "1/6") or "tiny" ("1/6" alone): the widest that fits
 	body: Rect,
 	reason: Rect,
 	titlePx: number,
@@ -44,48 +65,59 @@ function ObjectivePlateMath.Sizes(d: PlateData, screenH: number): (number, numbe
 	return titlePx, bodyPx, pad
 end
 
+-- The icon slot's largest side for a screen height.
+function ObjectivePlateMath.IconMax(d: PlateData, screenH: number): number
+	return math.max(d.IconMaxPx or 48, math.floor(screenH * (d.IconMaxShare or 0)))
+end
+
 function ObjectivePlateMath.Compute(p: Params): Layout
 	local d = p.plate
 	local titlePx, bodyPx, pad = ObjectivePlateMath.Sizes(d, p.screenH)
 	local titleLine = titlePx * d.LineGap
 	local maxW = p.screenW * d.MaxWidth
-	local fixed = 4 * pad + d.DividerWidthPx
+	local iconMax = ObjectivePlateMath.IconMax(d, p.screenH)
 	local hasChip = p.chipShortW > 0
-	local wanted = math.max(p.titleW + (if hasChip then p.chipGap + p.chipShortW else 0), p.bodyW, p.reasonW)
-	local tile = titleLine + 2 * bodyPx * d.LineGap
+	local tinyW = if hasChip then math.min(p.chipTinyW or p.chipShortW, p.chipShortW) else 0
+	local wanted = math.max(p.titleW + (if hasChip then p.chipGap + tinyW else 0), p.bodyW, p.reasonW)
+	local size = iconMax
 	local textW = wanted
 	local bodyH, reasonH = 0, 0
 	for _ = 1, 4 do
-		textW = math.min(wanted, maxW - fixed - tile)
+		textW = math.min(wanted, maxW - size - 32)
 		bodyH, reasonH = p.rowsH(textW)
-		tile = titleLine + bodyH + reasonH
+		local block = titleLine + bodyH + reasonH
+		size = math.min(block + 2 * pad - 16, iconMax)
 	end
-	local width = math.max(p.screenW * d.MinWidth, fixed + tile + textW)
-	width = math.min(width, maxW)
-	textW = width - fixed - tile
+	local width = math.min(maxW, math.max(p.screenW * d.MinWidth, size + 32 + wanted))
+	textW = width - size - 32
 	bodyH, reasonH = p.rowsH(textW)
-	tile = titleLine + bodyH + reasonH
-	local faceH = tile + 2 * pad
+	local block = titleLine + bodyH + reasonH
+	local faceH = math.max(block + 2 * pad, size + 16)
 	local height = faceH / (1 - p.lipShare)
-	local textX = 3 * pad + tile + d.DividerWidthPx
-	local titleRect = { x = textX, y = pad, w = textW, h = titleLine }
-	local chip: Rect? = nil
-	local short = true
+	local slot = FieldGuide.IconRect(width, faceH, size, 0, 0) :: FieldGuide.IconRect
+	local top = (faceH - block) / 2
+	local chipW = 0
+	local mode = "tiny"
 	if hasChip then
-		short = p.titleW + p.chipGap + p.chipFullW > textW
-		local cw = if short then p.chipShortW else p.chipFullW
-		chip = { x = textX + textW - cw, y = pad, w = cw, h = titleLine }
+		if p.titleW + p.chipGap + p.chipFullW <= textW then
+			mode, chipW = "full", p.chipFullW
+		elseif p.titleW + p.chipGap + p.chipShortW <= textW then
+			mode, chipW = "short", p.chipShortW
+		else
+			mode, chipW = "tiny", tinyW
+		end
 	end
+	local titleW = textW - (if hasChip then chipW + p.chipGap else 0)
+	local chip: Rect? = if hasChip then { x = slot.textX + textW - chipW, y = top, w = chipW, h = titleLine } else nil
 	return {
 		holder = { w = width, h = height },
 		face = { x = 0, y = 0, w = width, h = faceH },
-		tile = { x = pad, y = (faceH - tile) / 2, w = tile, h = tile },
-		divider = { x = 2 * pad + tile, y = pad, w = d.DividerWidthPx, h = tile },
-		title = titleRect,
+		icon = { x = slot.x, y = slot.y, w = slot.size, h = slot.size },
+		title = { x = slot.textX, y = top, w = titleW, h = titleLine },
 		chip = chip,
-		chipShort = short,
-		body = { x = textX, y = pad + titleLine, w = textW, h = bodyH },
-		reason = { x = textX, y = pad + titleLine + bodyH, w = textW, h = reasonH },
+		chipMode = mode,
+		body = { x = slot.textX, y = top + titleLine, w = textW, h = bodyH },
+		reason = { x = slot.textX, y = top + titleLine + bodyH, w = textW, h = reasonH },
 		titlePx = titlePx,
 		bodyPx = bodyPx,
 		pad = pad,
@@ -96,6 +128,12 @@ end
 function ObjectivePlateMath.Inside(a: Rect, b: Rect): boolean
 	local e = 0.5
 	return a.x >= b.x - e and a.y >= b.y - e and a.x + a.w <= b.x + b.w + e and a.y + a.h <= b.y + b.h + e
+end
+
+-- Whether two rectangles overlap by more than half a pixel.
+function ObjectivePlateMath.Overlap(a: Rect, b: Rect): boolean
+	local e = 0.5
+	return a.x < b.x + b.w - e and b.x < a.x + a.w - e and a.y < b.y + b.h - e and b.y < a.y + a.h - e
 end
 
 return ObjectivePlateMath

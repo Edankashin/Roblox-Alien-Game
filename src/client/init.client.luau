@@ -275,6 +275,9 @@ local function finishCapture()
 	LabelGate.SetCaptureTarget(nil)
 	captureToken = nil
 	CaptureBar.End()
+	if Flags.Round19A then
+		CameraDirector.CatchFrameEnd()
+	end
 	MusicDirector.SetCapture(nil) -- the world's bed returns
 	if Flags.Round18 then
 		armCatchGate() -- a start key still down from this encounter does not start the next
@@ -474,6 +477,9 @@ local function beginCapture(part: Part)
 	Spectacle.Focus(part) -- if the server removes it, its clone plays the catch's outro instead of vanishing
 	capturePosition = part.Position
 	CameraDirector.Cancel() -- a catch takes priority over any camera moment
+	if Flags.Round19A then
+		CameraDirector.CatchFrame(part.Position) -- Round 19A: lift the alien above the catch panel (eased; Reduced Motion snaps; input never locked)
+	end
 	Hud.SetAction(nil)
 	-- The catch music starts with the tap: the plain bed, or the intense one for Legendary and above (the tier is on the part).
 	local tierAttribute = part:GetAttribute("Tier")
@@ -493,6 +499,9 @@ local function beginCapture(part: Part)
 		if not start then
 			inCapture = false
 			MusicDirector.SetCapture(nil)
+			if Flags.Round19A then
+				CameraDirector.CatchFrameEnd()
+			end
 			if reason == "InFlight" then
 				Toast.Show(Strings.TOAST_IN_FLIGHT, Theme.Colors.Select) -- a launch or flight is in progress (Exploit-Review D4)
 			elseif reason == "Moving" then
@@ -1767,6 +1776,9 @@ local function start(profile: Types.Profile)
 	Screens.Register("Build", BuildScreen)
 	Screens.Register("Mail", MailScreen)
 	Screens.Register("Visit", VisitScreen)
+	if Flags.Round19A then
+		Screens.Register("HowTo", require(script:WaitForChild("UI"):WaitForChild("HowToPlayScreen"))) -- Round 19A: the Menu's How to Play card pages
+	end
 	-- An alien the server granted without a catch (a Peddler egg, a gift egg, an event track's last row) comes
 	-- back as a GrantResult and hatches through the same reveal as a wild catch.
 	local function showGrantReveal(grant: Types.GrantResult)
@@ -1820,6 +1832,9 @@ local function start(profile: Types.Profile)
 	Hud.AddMenuButton("Aliens", Theme.Colors.Featured, menu("Aliens")) -- on the left edge under the Shop, not a Menu row (Decide-Now 54a)
 	-- The Shop stays on the left edge on its own; every other screen is a row of the Menu drop-down under it (Decision B53), shown
 	-- in the order added. A row's badge counts also add up on the Menu button.
+	if Flags.Round19A then
+		Hud.AddMenuRow("HowTo", Theme.Colors.Confirm, menu("HowTo")) -- Round 19A (owner request): How to Play, the Menu's first row
+	end
 	Hud.AddMenuRow("Codex", Theme.Colors.Codex, menu("Codex"))
 	Hud.AddMenuRow("Ship", Theme.Colors.Select, menu("Ship"))
 	Hud.AddMenuRow("Quests", Theme.Colors.Heading, menu("Quests"))
@@ -2676,7 +2691,11 @@ local function start(profile: Types.Profile)
 				local station = CampRenderer.StationPosition("Gather")
 				if station ~= nil and waited < Config.FirstCrewMomentWaitSeconds then
 					CameraDirector.PanTo(station)
-					Toast.Show(Strings.TOAST_FIRST_CREW, Theme.Colors.Confirm)
+					-- Round 19A: the discovery card already said the newcomer earns Scrap for the ship; the toast would repeat it.
+					local said = Flags.Round19A and require(script:WaitForChild("UI"):WaitForChild("DiscoveryCard")).ShowedEarnsLine()
+					if not said then
+						Toast.Show(Strings.TOAST_FIRST_CREW, Theme.Colors.Confirm)
+					end
 				end
 			end)
 		end
@@ -2783,5 +2802,18 @@ task.spawn(function()
 		task.wait(PROFILE_PULL_SECONDS)
 	end
 end)
+
+-- Round 19A: no world nameplates while a catch, a reveal or a discovery card is on screen (one name at a time; the reference
+-- package's "duplicate Moop label"). One poll here instead of a call in every open and close path.
+if Flags.Round19A then
+	task.spawn(function()
+		local card = require(script:WaitForChild("UI"):WaitForChild("DiscoveryCard"))
+		local seconds = require(Shared:WaitForChild("data"):WaitForChild("Behavior")).plates.suppressPollSeconds
+		while true do
+			WildRenderer.SetPlatesSuppressed(inCapture or Reveal.IsOpen() or card.IsOpen())
+			task.wait(seconds)
+		end
+	end)
+end
 
 print(("[%s] client started"):format(Config.WorkingTitle))

@@ -326,7 +326,12 @@ end
 -- Points the marker at whatever getPosition answers, re-read every FOLLOW_SECONDS (nil hides it),
 -- with `label` under the glyph. A second Show replaces the first. `loud` (HudStages.Loud: the first
 -- tutorial steps) makes the billboard LoudScale bigger.
+local lastGet: (() -> Vector3?)? = nil -- the current Show's arguments, kept so Pulse can hand the marker back
+local lastLabel: string? = nil
+local lastLoud = false
+
 function Waypoint.Show(getPosition: () -> Vector3?, label: string, loud: boolean?)
+	lastGet, lastLabel, lastLoud = getPosition, label, loud == true
 	loudNow = loud == true
 	local _, gui = ensureBuilt()
 	gui.Size = billboardSize()
@@ -366,6 +371,7 @@ function Waypoint.Show(getPosition: () -> Vector3?, label: string, loud: boolean
 end
 
 function Waypoint.Clear()
+	lastGet, lastLabel, lastLoud = nil, nil, false
 	generation += 1
 	shown = false
 	followed = nil
@@ -383,6 +389,24 @@ function Waypoint.Clear()
 	if tween then
 		tween:Cancel()
 	end
+end
+
+-- Round 19A: points the marker (and its edge arrow) at `getPosition` for `seconds`, loud, then hands it back to whatever it pointed at before
+-- (or clears it). A Show or Clear from anyone else in between wins: the pulse then does not touch the marker when it ends.
+function Waypoint.Pulse(getPosition: () -> Vector3?, label: string, seconds: number)
+	local before, beforeLabel, beforeLoud = lastGet, lastLabel, lastLoud
+	Waypoint.Show(getPosition, label, true)
+	local mine = generation
+	task.delay(seconds, function()
+		if generation ~= mine then
+			return
+		end
+		if before and beforeLabel then
+			Waypoint.Show(before, beforeLabel, beforeLoud)
+		else
+			Waypoint.Clear()
+		end
+	end)
 end
 
 function Waypoint.IsShown(): boolean

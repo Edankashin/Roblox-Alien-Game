@@ -97,6 +97,54 @@ function PlateMath.Shown(distances: { number }, maxShown: number, range: number)
 	return shown
 end
 
+-- Plates of aliens of one species standing within `radius` studs of a nearer one collapse to the nearest: a group of four Pips wears one
+-- plate, not four on one another. `species`, `xs`, `zs` and `distances` (from the player; math.huge is a hidden alien, never kept and
+-- never the one others collapse into) are in one fixed order; the answer is one boolean per alien: false = collapsed away. Judged
+-- nearest first, so the survivor is the one nearest the player; equal distances keep their order.
+function PlateMath.Collapse(species: { string }, xs: { number }, zs: { number }, distances: { number }, radius: number): { boolean }
+	local order: { number } = {}
+	for index = 1, #distances do
+		order[index] = index
+	end
+	table.sort(order, function(a: number, b: number): boolean
+		if distances[a] == distances[b] then
+			return a < b
+		end
+		return distances[a] < distances[b]
+	end)
+	local keeps: { boolean } = {}
+	local kept: { number } = {}
+	local radiusSquared = radius * radius
+	for _, index in ipairs(order) do
+		local keep = distances[index] < math.huge
+		if keep then
+			for _, other in ipairs(kept) do
+				if species[other] == species[index] then
+					local dx, dz = xs[other] - xs[index], zs[other] - zs[index]
+					if dx * dx + dz * dz <= radiusSquared then
+						keep = false
+						break
+					end
+				end
+			end
+		end
+		keeps[index] = keep
+		if keep then
+			table.insert(kept, index)
+		end
+	end
+	return keeps
+end
+
+-- The tutorial's first catch: only the guided alien (`guided`, its index, or nil) wears a plate; everything else is false.
+function PlateMath.OnlyGuided(count: number, guided: number): { boolean }
+	local shown: { boolean } = {}
+	for index = 1, count do
+		shown[index] = index == guided
+	end
+	return shown
+end
+
 -- Whether a plate's second line (the tier) shows at `distance` studs: within `tierStuds`; farther, the name alone.
 function PlateMath.TierShown(distance: number, tierStuds: number): boolean
 	return distance <= tierStuds

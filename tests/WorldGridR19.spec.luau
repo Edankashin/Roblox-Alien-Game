@@ -39,6 +39,7 @@ describe("the Round 19A selector", function()
 		expect(Meadow.FloorSizeR19).toEqual(R19.Count * R19.Cell)
 		expect(R19.Origin).toEqual(-(Meadow.FloorSizeR19 :: number) / 2)
 		expect(R19.Count * R19.Cell > Base.Count * Base.Cell).toEqual(true)
+		expect(R19.Count * R19.Cell).toEqual(560)
 	end)
 end)
 
@@ -82,7 +83,17 @@ describe("WorldGen1R19 Habitats", function()
 	local rows = R19.Habitats :: { any }
 	it("has the rows", function()
 		expect(type(rows)).toEqual("table")
-		expect(#rows >= 21).toEqual(true)
+		expect(#rows >= 23).toEqual(true)
+	end)
+	it("has the three outer pockets as habitats", function()
+		local ids: { [string]: boolean } = {}
+		for _, h in ipairs(rows) do
+			ids[h.id] = true
+		end
+		expect(ids.StreamBend).toEqual(true)
+		expect(ids.RootDen).toEqual(true)
+		expect(ids.LakeBluff).toEqual(true)
+		expect(ids.SwitchbackLookout).toEqual(true)
 	end)
 	it("is whole and meets the minimum counts per kind", function()
 		local per: { [string]: number } = {}

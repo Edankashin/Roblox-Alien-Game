@@ -554,7 +554,9 @@ end
 -- set here: Theme.TextScale.OneLineFill of the box's height, between the floor and the label's own ceiling, then shrunk until the
 -- text's width fits the box. `truncate` keeps the height's size and ends an over-long line in an ellipsis instead of shrinking it.
 -- It follows the box, the text and the ceiling (which grows with the viewport).
-function Builder.oneLine(label: TextLabel, truncate: boolean?)
+-- `wrapAtFloor`: when the text is still wider than the box at the text floor, it wraps at its spaces at the floor size instead of being
+-- cut off ("How to Play" in the two-column phone menu read "How to Pl" at 568x320, Studio 2026-12-26). A single long word still clips.
+function Builder.oneLine(label: TextLabel, truncate: boolean?, wrapAtFloor: boolean?)
 	label.TextWrapped = false
 	if truncate then
 		label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -570,9 +572,13 @@ function Builder.oneLine(label: TextLabel, truncate: boolean?)
 		local size = math.clamp(math.floor(box.Y * Theme.TextScale.OneLineFill), floor, math.max(floor, ceiling))
 		if not truncate and label.Text ~= "" then
 			local width = measureText(label.Text, size)
+			local wrap = false
 			if width > box.X then
-				size = math.max(floor, math.floor(size * box.X / width))
+				local shrunk = math.floor(size * box.X / width)
+				wrap = wrapAtFloor == true and shrunk < floor
+				size = math.max(floor, shrunk)
 			end
+			label.TextWrapped = wrap
 		end
 		label.TextSize = size
 	end

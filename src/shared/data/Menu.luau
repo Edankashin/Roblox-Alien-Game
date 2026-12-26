@@ -15,6 +15,7 @@ local Menu = {
 	WidthAspect = 4.6, -- a row is this many times as wide as it is tall, in pixels
 	MaxWidth = 0.4, -- of the screen width, at most
 	IconShare = 0.74, -- the icon tile's height, as a fraction of the row's
+	LabelWidth19A = 0.58, -- a row's label, of the row's width, under Flags.Round19A (0.5 before: it left the name too little room beside the icon)
 	BadgeShare = 0.5, -- a row's red count, as a fraction of the row's height
 	ScrollBarPx = 8, -- the rows' scrollbar: wide enough to see (it was 4 px in the panel colour, invisible)
 	CueHeight = 0.34, -- the "More" cue's height, as a fraction of a row's: shown at the window's foot while rows wait below
@@ -30,7 +31,8 @@ local Menu = {
 	ThumbGapPx = 12,
 	ThumbFallbackPx = 190,
 	-- Most-used first (the bootstrap adds rows in its own order; the panel shows them in this one, ids not listed follow in the order added).
-	RowOrder = { "Quests", "Gifts", "Mail", "Codex", "Ship", "Wardrobe", "Friends", "Ranks", "Playtime", "Settings" },
+	RowOrder = { "HowTo", "Quests", "Gifts", "Mail", "Codex", "Ship", "Wardrobe", "Friends", "Ranks", "Playtime", "Settings" },
+	PillGap = 0.012, -- Round 19A: the gap between the open list and the console Menu pill (the list ends above it, or stands left of it on touch)
 	Dim = 0.3, -- the outside-tap layer's dim over the world while the drop-down is open (0 clear, 1 black)
 }
 

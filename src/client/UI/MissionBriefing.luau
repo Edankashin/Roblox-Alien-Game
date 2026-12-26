@@ -1,11 +1,12 @@
 --!strict
--- StarterPlayerScripts.Client.UI.MissionBriefing: the Round 19A mission briefing (behind data/Flags.Round19A). One cream console panel with the
--- game's loop as four beats in a left-to-right chain (picture over words, an arrow between): the ship crashed, catch aliens to be your crew,
+-- StarterPlayerScripts.Client.UI.MissionBriefing: the Round 19A mission briefing (behind data/Flags.Round19A). One compact cream console panel with the
+-- game's loop as four beats in a 2 by 2 grid (picture beside words, an arrow between the columns): the ship crashed, catch aliens to be your crew,
 -- crew earn Scrap, Scrap repairs the ship and it blasts off. Pictures come from UI/Art (an empty label until the art lands: the layout holds).
 -- It never locks movement: no backdrop, the character stays free; while it is open Space/E/Enter (and A/B on a pad) close it, and it closes
 -- itself after data/MissionBriefing Briefing.AutoCloseSeconds. Shown once per profile (profile.seen "Briefing_1", saved by the server's
--- MarkSeen remote, which only accepts data/Cinematics SeenKeys), and reopened any time through MissionBriefing.Open (the objective plate's ship chip).
--- Layout: Shared/BriefingMath (pixels from the panel, proven by tests/MissionBriefing.spec), set here as Scale of the screen and of the panel.
+-- MarkSeen remote, which only accepts data/Cinematics SeenKeys), and still reopenable through MissionBriefing.Open (the ship chip now opens How to Play instead: UI/HowToPlayScreen).
+-- Layout: Shared/BriefingMath (a compact 2 by 2 card, pixels from the panel, proven by tests/MissionBriefing.spec), set here as Scale of the screen
+-- and of the panel. The objective plate is hidden while it is open (TutorialHint reads MissionBriefing.IsOpen).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
 
@@ -80,6 +81,7 @@ local function build(): ScreenGui
 	end
 	local layout = BriefingMath.Compute(screen.X, screen.Y, Data.Briefing, texts())
 	local panelRect = layout.panel
+	-- no lamps: the two amber dots at the top-left read as stray marks (owner review, 2026-12-25)
 	local panel = ConsoleKit.panel({
 		parent = root,
 		name = "Panel",
@@ -87,21 +89,22 @@ local function build(): ScreenGui
 		size = UDim2.fromScale(panelRect.w / screen.X, panelRect.h / screen.Y),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = 2,
-		lamps = true,
+		lamps = false,
 	})
 	local function frac(rect: BriefingMath.Rect): (UDim2, UDim2)
 		return UDim2.fromScale(rect.x / panelRect.w, rect.y / panelRect.h), UDim2.fromScale(rect.w / panelRect.w, rect.h / panelRect.h)
 	end
 	local titlePos, titleSize = frac(layout.title)
-	ConsoleKit.text({ parent = panel, name = "Title", text = Strings.BRIEF_TITLE, px = layout.titlePx, position = titlePos, size = titleSize, zIndex = 6 })
+	local title = ConsoleKit.text({ parent = panel, name = "Title", text = Strings.BRIEF_TITLE, px = layout.titlePx, position = titlePos, size = titleSize, xAlign = Enum.TextXAlignment.Left, zIndex = 6 })
+	title.TextWrapped = false
 	for index, beat in ipairs(Data.Beats) do
 		local cell = layout.cells[index]
 		local artPos, artSize = frac(cell.art)
 		local holder = Builder.frame({ parent = panel, name = "Beat" .. index, position = artPos, size = artSize, zIndex = 6 })
 		Art.label(holder, beat.art, UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5)).ZIndex = 7
 		local textPos, textSize = frac(cell.text)
-		local label = ConsoleKit.text({ parent = panel, name = "Beat" .. index .. "Text", text = (Strings :: any)[beat.text], px = layout.bodyPx, position = textPos, size = textSize, color = C.Ink, xAlign = Enum.TextXAlignment.Center, zIndex = 6 })
-		label.TextYAlignment = Enum.TextYAlignment.Top
+		local label = ConsoleKit.text({ parent = panel, name = "Beat" .. index .. "Text", text = (Strings :: any)[beat.text], px = layout.bodyPx, position = textPos, size = textSize, color = C.Ink, xAlign = Enum.TextXAlignment.Left, zIndex = 6 })
+		label.TextYAlignment = Enum.TextYAlignment.Center
 		local arrow = layout.arrows[index]
 		if arrow then
 			local arrowPos, arrowSize = frac(arrow)

@@ -38,6 +38,8 @@ return {
 		ChipsTop = 0.2, -- the event, friend and boost chips start under the plate
 		LineGap = 1.12, -- a line's box over its text size
 		TilePad = 0.16, -- the icon tile's inset, of its side
+		IconMaxPx = 48, -- Round 19A: the one square icon slot's largest side on a short screen (FieldGuide.IconRect's 48)...
+		IconMaxShare = 0.075, -- ...and its share of the screen height on a tall one (the larger wins)
 	},
 	Catch = { -- the primary pill, bottom centre
 		X = 0.5,

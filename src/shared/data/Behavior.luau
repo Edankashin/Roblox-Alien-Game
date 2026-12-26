@@ -101,16 +101,34 @@ local data = {
 			Spookum = { rest = 0.6, amp = 0.08, period = 3.6, flutter = 0, flutterHz = 1, shadow = 2.4, why = "a ghost: an inch-low drift just above the ground" },
 			Nebulyn = { rest = 1.6, amp = 0.2, period = 4, flutter = 1, flutterHz = 3, shadow = 3, why = "a nebula cloud: a high slow drift" },
 		} :: { [string]: HoverRow },
+		-- Studs a ground species' resting body is lowered into the grass so its wide body sits in it instead of reading as a ball on a tiny
+		-- stem (Puffpuff: a puff on a 0.31-stud stem, the underside about 0.7 studs up). Applied to the rest pose and every frame of it; the
+		-- model's lowest visible part is then this far under the ground on purpose. Species to eyeball for the same look are in the review.
+		seat = { Puffpuff = 0.4 } :: { [string]: number },
+		-- Where a ground creature stands on the stepped ground (Round 19A item 5; maths in Shared/GroundMath.Stand, StepToward, TooDeep).
+		ground = {
+			stepStuds = 2, -- one block of the stepped ground
+			stepSeconds = 0.25, -- the ground under a creature moves by at most one block in this long ...
+			movingRate = 2, -- ... or this many times faster while it is walking
+			regroundSeconds = 0.12, -- a walker re-reads the ground under it this often (a still one reads it once, when it appears)
+			straddleTol = 0.25, -- a ray this much above the centre one is a higher step
+			highMajority = 3, -- of the five rays, this many on the higher step: it stands on the higher step, else on its own column
+			nudgeStuds = 0.8, -- the rest position moves this far toward the lower side when the body straddles a step (within MaxDriftStuds)
+			nudgeSeconds = 0.3, -- and eases there
+			waterDepthShare = 0.6, -- water deeper than this share of the body's height: it stands on the bank, else with the body breaking the surface
+			floorSlackStuds = 0.05,
+		},
 		hoverRestMin = 0.5, -- every hoverer rests within this range, the shadow under it always present
 		hoverRestMax = 1.8,
 		-- The contact shadow under every creature (a soft disc, Transparency 1 is invisible), sized from the body and faded where the
 		-- surroundings are dark.
 		contact = {
-			transparency = 0.6,
+			transparency = 0.45, -- a ground creature's disc (Round 19A item 3: stronger, was 0.6)
 			bodyShare = 1.0, -- disc diameter as a share of the body's footprint
+			minBodyShare = 0.8, -- never narrower than this share of the body's width, even past maxStuds, and not at the top of a hop
 			minStuds = 1.2,
 			maxStuds = 5,
-			liftShrink = 0.3, -- the disc shrinks by this share at the top of a hop
+			liftShrink = 0.15, -- the disc shrinks by this share at the top of a hop (1 - this stays above minBodyShare)
 			biomeFade = { Forest = 0.55, Cave = 0.7 } :: { [string]: number }, -- 1 minus the transparency's gap, so darker ground shows less
 			thicknessStuds = 0.05,
 			groundLiftStuds = 0.04,
@@ -151,6 +169,15 @@ local data = {
 			sparkleRate = 5,
 			tiers = { Epic = true, Legendary = true, Cosmic = true, Secret = true } :: { [string]: boolean },
 		},
+	},
+
+	-- Round 19A nameplates (Flags.Round19A; reference package: "hide other labels during the tutorial, suppress world nameplates while
+	-- catching and during reveals"). Maths: Shared/PlateMath.Collapse and OnlyGuided; the renderer applies them in judgePlates.
+	plates = {
+		collapseStuds = 18, -- aliens of one species within this of a nearer one lose their plate (a group of four Pips shows one); 10 left two Clod plates in one cave group (Studio 2026-12-26)
+		maxShown = 2, -- at most this many wild plates at once: the nearest alien and one other species (five plates lay on one another in the cave)
+		guidedStepMax = 1, -- while the tutorial is at or before this step (the first catch) only the guided alien wears a plate
+		suppressPollSeconds = 0.1, -- how often the client re-reads "a catch, reveal or discovery card is open" to hide every plate
 	},
 
 	-- The Moop personality (peek, head tilt, joy hop). Species with a row here get it.

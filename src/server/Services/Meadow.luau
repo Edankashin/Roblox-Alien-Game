@@ -62,10 +62,15 @@ local StreamingMath = require(Shared.StreamingMath)
 local WorldKit = require(Shared.data.WorldKit)
 local BlockTiles = require(Shared.data.BlockTiles)
 local Flags = require(Shared.data.Flags)
+local WorldCostMath = require(Shared.WorldCostMath)
+local WorldCost = require(Shared.data.WorldCost)
 local SiteData = require(Shared.data.CrashSite) -- Round 18: the Verdant crash site circle (Flags.Round18, World 1)
 local HomeLayout = require(Shared.data.Home) -- the home planet's floor and plot tiles (FloorTile, FloorSideTile, PlotTile), read only at home
 
 local Meadow = {}
+
+-- Round 19A render cost (data/WorldCost, rules in Shared/WorldCostMath): nil with the flag off, so production builds exactly as before.
+local COST: WorldCostMath.Cost? = if Flags.Round19A then WorldCost else nil
 
 local Layout: Layouts.Layout = Place.Layout() -- this place's world; fixed for the server's lifetime
 -- Round 19A (Flags.Round19A, World 1): the floor is the larger ground's side; with the flag off this is Layout.FloorSize, as before.
@@ -618,9 +623,11 @@ local function tileFlat(part: BasePart, top: string?, side: string?)
 end
 
 -- One tile on all six faces of a set piece's box (data/WorldKit recipes, `tile`).
-local function tileAll(part: BasePart, key: string, hex: string)
+local function tileAll(part: BasePart, key: string, hex: string, skipBottom: boolean)
 	for _, face in Enum.NormalId:GetEnumItems() do
-		addTexture(part, key, face, nil, nil, hex)
+		if not (skipBottom and face == Enum.NormalId.Bottom) then
+			addTexture(part, key, face, nil, nil, hex)
+		end
 	end
 end
 
@@ -656,6 +663,22 @@ local function groundPart(name: string, size: Vector3, position: Vector3, hex: s
 	return part
 end
 
+-- Round 19A: true when the side `bit` of the column rectangle i, j, w, d looks out past the map edge (nothing inside the edge walls
+-- can see it, so it wears no Texture). Always false with the flag off.
+local function edgeFace(gen: Types.WorldGen, i: number, j: number, w: number, d: number, bit: number): boolean
+	if COST == nil or COST.cullMapEdgeFaces ~= 1 then
+		return false
+	end
+	if bit == 1 then
+		return i + w >= gen.Count
+	elseif bit == 2 then
+		return i <= 0
+	elseif bit == 4 then
+		return j + d >= gen.Count
+	end
+	return j <= 0
+end
+
 -- The streaming chunk Model a column belongs to, made on first use (World/Ground/Chunk_<ci>_<cj>).
 local function chunkOf(chunks: { [string]: Model }, groundFolder: Instance, gen: Types.WorldGen, i: number, j: number): Model
 	local key = (i // gen.Chunk) .. "_" .. (j // gen.Chunk)
@@ -665,7 +688,7 @@ local function chunkOf(chunks: { [string]: Model }, groundFolder: Instance, gen:
 	end
 	local created = Instance.new("Model")
 	created.Name = "Chunk_" .. key
-	created.ModelStreamingMode = Enum.ModelStreamingMode.Default
+	created.ModelStreamingMode = if COST and COST.chunkAtomic == 1 then Enum.ModelStreamingMode.Atomic else Enum.ModelStreamingMode.Default
 	created.Parent = groundFolder
 	chunks[key] = created
 	return created
@@ -702,7 +725,19 @@ local function buildRecipe(name: string, recipe: Types.PropRecipe, cframe: CFram
 		tall = math.max(tall, (box.at[2] + box.size[2] / 2) * scale)
 	end
 	local first: Part? = nil
-	for index, box in ipairs(recipe.boxes) do
+	local kept: { WorldCostMath.Kept } = {}
+	if COST then
+		kept = WorldCostMath.Prune(recipe.boxes, COST) -- a box wholly inside another is never seen
+		if tall < COST.decorTagBelow then
+			model:SetAttribute("Decor", true)
+		end
+	else
+		for index, box in ipairs(recipe.boxes) do
+			table.insert(kept, { index = index, box = box })
+		end
+	end
+	for _, entry in ipairs(kept) do
+		local index, box = entry.index, entry.box
 		local part = Instance.new("Part")
 		part.Name = if index == 1 then "Base" else "Block" .. index
 		part.Size = Vector3.new(box.size[1], box.size[2], box.size[3]) * scale
@@ -714,10 +749,13 @@ local function buildRecipe(name: string, recipe: Types.PropRecipe, cframe: CFram
 		part.CanQuery = box.collide == true
 		part.CanTouch = false
 		part.CastShadow = tall >= WorldKit.Build.decorShadowBelow and not box.neon
+		if COST and part.CastShadow then
+			part.CastShadow = WorldCostMath.CastsShadow(box, scale, COST)
+		end
 		part.TopSurface = Enum.SurfaceType.Smooth
 		part.BottomSurface = Enum.SurfaceType.Smooth
 		if box.tile then
-			tileAll(part, box.tile, box.color)
+			tileAll(part, box.tile, box.color, COST ~= nil and COST.cullFlushBottoms == 1 and WorldCostMath.BottomFlush(box, scale, COST))
 		end
 		part.Parent = model
 		if first == nil then
@@ -751,6 +789,9 @@ local function placeGeneratedProps(gen: Types.WorldGen, floorTop: number, parent
 		if mesh then
 			meshes += 1
 			mesh.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+			if COST and mesh:GetExtentsSize().Y < COST.decorTagBelow then
+				mesh:SetAttribute("Decor", true)
+			end
 			if recipe and recipe.hang then
 				mesh:PivotTo(mesh:GetPivot() * CFrame.new(0, -mesh:GetExtentsSize().Y, 0))
 			end
@@ -833,7 +874,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		part.CastShadow = caps[r + 6] ~= 0 -- see ENCLOSED below
 		addTexture(part, kind.top, Enum.NormalId.Top, nil, nil, kind.color)
 		for _, side in ipairs(SIDE_FACES) do
-			if bit32.band(caps[r + 6], side.bit) ~= 0 then
+			if bit32.band(caps[r + 6], side.bit) ~= 0 and not edgeFace(gen, i, j, w, d, side.bit) then
 				addTexture(part, kind.side, side.face, nil, nil, kind.sideColor)
 			end
 		end
@@ -854,7 +895,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 			chunkOf(chunks, groundFolder, gen, i, j))
 		part.CastShadow = bodies[r + 6] ~= 0 -- see ENCLOSED below
 		for _, side in ipairs(SIDE_FACES) do
-			if bit32.band(bodies[r + 6], side.bit) ~= 0 then
+			if bit32.band(bodies[r + 6], side.bit) ~= 0 and not edgeFace(gen, i, j, w, d, side.bit) then
 				addTexture(part, kind.body, side.face, top, nil, kind.bodyColor)
 			end
 		end
@@ -916,10 +957,25 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		local part = groundPart(if solids[r + 7] == 1 then "Deck" else "Roof", Vector3.new(x1 - x0, y1 - y0, z1 - z0),
 			Vector3.new((x0 + x1) / 2, floorTop + (y0 + y1) / 2, (z0 + z1) / 2), kind.color,
 			if textured then enumMaterial(BlockTiles.TexturedMaterial) else enumMaterial(kind.material), chunkOf(chunks, groundFolder, gen, math.clamp(i, 0, gen.Count - 1), math.clamp(j, 0, gen.Count - 1)))
+		local buried: WorldCostMath.Buried? = nil
+		if COST and COST.cullBuriedFaces == 1 and grid then
+			-- Round 19A: a face inside the ground wears no Texture (a flat deck's bottom, a curb's sides)
+			buried = WorldCostMath.SolidBuried(x0, y0, z0, x1, y1, z1, cell, COST, function(x: number, z: number): number?
+				if grid and WorldGrid.Inside(grid, x, z) then
+					return WorldGrid.GroundAt(grid, x, z)
+				end
+				return nil
+			end)
+		end
 		addTexture(part, kind.top, Enum.NormalId.Top, nil, nil, kind.color)
-		addTexture(part, kind.body, Enum.NormalId.Bottom, nil, nil, kind.bodyColor)
+		if not (buried and buried.bottom) then
+			addTexture(part, kind.body, Enum.NormalId.Bottom, nil, nil, kind.bodyColor)
+		end
 		for _, side in ipairs(SIDE_FACES) do
-			addTexture(part, kind.side, side.face, nil, nil, kind.sideColor)
+			local hidden = buried ~= nil and ((side.bit == 1 and buried.right) or (side.bit == 2 and buried.left) or (side.bit == 4 and buried.back) or (side.bit == 8 and buried.front))
+			if not hidden then
+				addTexture(part, kind.side, side.face, nil, nil, kind.sideColor)
+			end
 		end
 		markGround(part)
 	end

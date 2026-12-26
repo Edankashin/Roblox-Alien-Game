@@ -10,11 +10,13 @@ export type Layout = {
 	panel: Rect, -- in screen pixels; every other rect is relative to it
 	title: Rect,
 	cells: { Cell },
-	arrows: { Rect },
+	arrows: { [number]: Rect }, -- keyed by the cell the arrow follows (1 and 3: the gap between the two columns of each row)
 	button: Rect,
 	titlePx: number,
 	bodyPx: number,
-	rows: number, -- the text rows reserved under each picture
+	rows: number, -- the text rows reserved beside each picture
+	columns: number,
+	lipTop: number, -- where the panel's darker lower lip starts, px from the panel's top: no text or picture rectangle reaches below it
 }
 
 -- A rough word wrap: how many rows `text` takes in a box `width` px wide at `px` text size, glyphs `em` of the size wide.
@@ -35,49 +37,64 @@ function BriefingMath.Rows(text: string, width: number, px: number, em: number):
 	return rows
 end
 
+-- The compact card (Round 19A review): a title row (the title at the left, the button at the right), then the beats in a grid of `columns`
+-- columns (2: a 2 by 2 grid), each cell a picture at the left with its words beside it, an arrow in the gap between the columns.
 function BriefingMath.Compute(screenW: number, screenH: number, d: any, texts: { string }): Layout
 	local p = d.Panel
 	local count = #texts
+	local columns = 2
+	local gridRows = math.ceil(count / columns)
 	local pad = math.max(6, math.floor(screenH * p.PadShare))
 	local gap = math.max(4, math.floor(screenH * p.GapShare))
-	local panelW = screenW * p.Width
+	local panelW = math.min(screenW * p.MaxWidth, math.max(screenW * p.Width, p.MinWidthPx))
 	local inner = panelW - 2 * pad
 	local arrowW = panelW * p.ArrowShare
-	local cellW = (inner - (count - 1) * arrowW) / count
+	local cellW = (inner - (columns - 1) * arrowW) / columns
 	local titlePx = math.clamp(math.floor(screenH * p.TitlePx), 16, p.TitleMaxPx)
 	local bodyPx = math.clamp(math.floor(screenH * p.BodyPx), d.MinTextPx, p.BodyMaxPx)
+	local artSide = math.clamp(math.floor(screenH * p.ArtShare), p.ArtMinPx, cellW * p.ArtMaxCell)
+	local textW = cellW - artSide - gap
 	local rows = 1
 	for _, t in ipairs(texts) do
-		rows = math.max(rows, BriefingMath.Rows(t, cellW, bodyPx, p.GlyphEm))
+		rows = math.max(rows, BriefingMath.Rows(t, textW, bodyPx, p.GlyphEm))
 	end
-	local titleH = titlePx * p.LineGap
 	local textH = rows * bodyPx * p.LineGap
+	local cellH = math.max(artSide, textH)
 	local buttonH = math.max(p.ButtonMinPx, screenH * p.ButtonHeight)
 	local buttonW = math.max(panelW * p.ButtonWidth, buttonH * 2.5)
-	local fixedH = 2 * pad + titleH + textH + buttonH + 3 * gap
-	local artH = math.min(cellW / p.ArtAspect, screenH * p.MaxHeight - fixedH)
-	artH = math.max(artH, 0)
-	local panelH = fixedH + artH
+	local contentBottom = pad + buttonH + gap + gridRows * cellH + (gridRows - 1) * gap
+	-- the content area is the panel above its lip (ConsoleKit.panel: Face = 1 - LipShare): size the panel so the content ends a half pad above the lip
+	local panelH = (contentBottom + pad * p.LipClearPad) / (1 - p.LipShare)
 	local cells: { Cell } = {}
-	local arrows: { Rect } = {}
-	local top = pad + titleH + gap
+	local arrows: { [number]: Rect } = {}
+	local top = pad + buttonH + gap
 	for index = 1, count do
-		local x = pad + (index - 1) * (cellW + arrowW)
-		cells[index] = { art = { x = x, y = top, w = cellW, h = artH }, text = { x = x, y = top + artH + gap, w = cellW, h = textH } }
-		if index < count then
-			local ah = math.min(artH, arrowW)
-			arrows[index] = { x = x + cellW, y = top + (artH - ah) / 2, w = arrowW, h = ah }
+		local column = (index - 1) % columns
+		local row = (index - 1) // columns
+		local x = pad + column * (cellW + arrowW)
+		local y = top + row * (cellH + gap)
+		cells[index] = {
+			art = { x = x, y = y + (cellH - artSide) / 2, w = artSide, h = artSide },
+			text = { x = x + artSide + gap, y = y + (cellH - textH) / 2, w = textW, h = textH },
+		}
+		if column < columns - 1 and index < count then
+			local ah = math.min(cellH, arrowW)
+			arrows[index] = { x = x + cellW, y = y + (cellH - ah) / 2, w = arrowW, h = ah }
 		end
 	end
+	local panelY = math.max((screenH - panelH) / 2, screenH * p.TopMin)
+	panelY = math.min(panelY, screenH * p.BottomMax - panelH)
 	return {
-		panel = { x = (screenW - panelW) / 2, y = (screenH - panelH) / 2, w = panelW, h = panelH },
-		title = { x = pad, y = pad, w = inner, h = titleH },
+		panel = { x = (screenW - panelW) / 2, y = panelY, w = panelW, h = panelH },
+		title = { x = pad, y = pad, w = inner - buttonW - gap, h = buttonH },
 		cells = cells,
 		arrows = arrows,
-		button = { x = (panelW - buttonW) / 2, y = panelH - pad - buttonH, w = buttonW, h = buttonH },
+		button = { x = panelW - pad - buttonW, y = pad, w = buttonW, h = buttonH },
 		titlePx = titlePx,
 		bodyPx = bodyPx,
 		rows = rows,
+		columns = columns,
+		lipTop = panelH * (1 - p.LipShare),
 	}
 end
 

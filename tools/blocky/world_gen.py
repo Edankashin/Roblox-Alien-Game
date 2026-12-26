@@ -917,16 +917,136 @@ class World:
             used.update((a, b, di, dj) for a, b in run)
             placed += 1
 
+    def f_sea(self, f):
+        """Round 19A: the outline of the whole ground, an irregular polygon `pts` (bays, headlands, any shape): everything outside it is sea
+        (`bed` under `water`, locked, no spawns); a `beach` band of studs inside it wears `beachKind` and is brought down to `beachH`.
+        Cells outside the polygon's bounding radii are decided without the polygon walk."""
+        pts = f["pts"]
+        radii = [math.hypot(x, z) for x, z in pts]
+        rmin, rmax = min(radii) - f.get("wobble", 0.0), max(radii) + f.get("wobble", 0.0)
+        shape = {"type": "poly", "pts": pts, "wobble": f.get("wobble", 0.0)}
+        beach = f.get("beach", 0.0)
+        for j in range(self.n):
+            for i in range(self.n):
+                idx = j * self.n + i
+                x, z = self.centre(i, j)
+                r = math.hypot(x, z)
+                if r < rmin - beach - 1:
+                    continue
+                d = 1.0 if r > rmax + 1 else shape_distance(shape, x, z)
+                if d > 0:
+                    self.H[idx] = f["bed"]
+                    self.K[idx] = f.get("kind", "bed")
+                    self.lock[idx] = True
+                    self.water[idx] = f["water"]
+                    self.water_kind[idx] = f.get("waterKind", "water")
+                    self.nospawn[idx] = True
+                elif beach and d > -beach and not self.lock[idx]:
+                    self.H[idx] = min(self.H[idx], f.get("beachH", 1.0))
+                    self.K[idx] = f.get("beachKind", "sand")
+
+    def f_ridge(self, f):
+        """Round 19A: a ridge, cliff band or bluff along the polyline `pts`: `h` (a height, or one per point) high over `width` studs, then
+        ledges of `ledge` studs each stepping down by `step` studs (terraces 2+ columns wide merge into few parts), the cap of each level
+        in the next of `kinds` (two or more rock tones, moss caps: the kinds' tops are grass), the edge roughened by `wobble` studs.
+        Only raises ground. `gaps` [[x, z, r], ...] leave a pass open (a path crosses there)."""
+        pts, w = f["pts"], f["width"] / 2.0
+        hs = f["h"] if isinstance(f["h"], list) else [f["h"]] * len(pts)
+        ledge, step, wob = f.get("ledge", 4.0), f.get("step", 3), f.get("wobble", 2.5)
+        kinds = f.get("kinds", [f.get("kind", "mossCliff")])
+        levels = f.get("levels", 5)
+        xs = [p[0] for p in pts]
+        zs = [p[1] for p in pts]
+        pad = w + ledge * levels + wob + 2
+        seg = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])]
+        total = sum(seg) or 1.0
+        for idx, x, z in self.cells_in(min(xs) - pad, min(zs) - pad, max(xs) + pad, max(zs) + pad):
+            if self.lock[idx]:
+                continue
+            if any(math.hypot(x - gx, z - gz) <= gr for gx, gz, gr in f.get("gaps", [])):
+                continue
+            d, at, k = polyline_nearest(pts, x, z)
+            d += wob * (vnoise(x / 11.0, z / 11.0, self.seed + 9) - 0.5) * 2.0
+            run = sum(seg[:k])
+            t = 0.0 if seg[k] == 0 else min(1.0, max(0.0, (at - run) / seg[k]))
+            hh = hs[k] + (hs[k + 1] - hs[k]) * t
+            top = round(hh / step) * step
+            level = 0 if d <= w else int((d - w) / ledge) + 1
+            if level > levels:
+                continue
+            top -= level * step
+            if top > self.H[idx] + 0.4:
+                self.H[idx] = float(top)
+                self.K[idx] = kinds[min(level, len(kinds) - 1)] if f.get("kindsByLevel", True) else kinds[0]
+
+    def f_islet(self, f):
+        """Round 19A: offshore rocks and sea stacks: `rocks` [[x, z, r, h], ...], each a rough knob of rock `h` over the sea, out of the water."""
+        for x0, z0, r, h in f["rocks"]:
+            for idx, x, z in self.cells_in(x0 - r - 2, z0 - r - 2, x0 + r + 2, z0 + r + 2):
+                rough = r * (0.8 + 0.4 * vnoise(x / 4.0, z / 4.0, self.seed + 13))
+                if math.hypot(x - x0, z - z0) <= rough:
+                    self.H[idx] = float(h if math.hypot(x - x0, z - z0) <= rough * 0.6 else max(1, h - 2))
+                    self.K[idx] = f.get("kind", "mossCliff")
+                    self.water[idx] = None
+                    self.water_kind[idx] = None
+                    self.lock[idx] = True
+                    self.nospawn[idx] = True
+
+    def f_coarse(self, f):
+        """Round 19A, performance: ground the player can never reach (the far mountains) is rounded to broad terraces of `step` studs and
+        re-skinned `kind`, so its columns merge into a few large boxes. Cells within `keep` studs of a path or a habitat, and everything
+        within `minR` of the camp, are left alone; walkability is judged from the ground as it stands (paths are cut later)."""
+        step, minr, keep = f.get("step", 4), f.get("minR", 120.0), f.get("keep", 12.0)
+        n = self.n
+        walk = reach(self, (0.0, 0.0), WALK + 1)
+        near = [list(c) for c in f.get("near", [])]
+        for k, (x, z) in enumerate([(h["x"], h["z"]) for h in self.desc.get("habitats", [])]):
+            near.append([x, z, h_r(self.desc["habitats"][k]) + 6])
+        paths = [p["pts"] for p in self.desc["features"] if p["type"] == "path"]
+        chosen: set[int] = set()
+        for idx in range(n * n):
+            if walk[idx] or self.lock[idx] or self.water[idx] is not None:
+                continue
+            x, z = self.centre(idx % n, idx // n)
+            if math.hypot(x, z) < minr or any(math.hypot(x - a, z - b) < r for a, b, r in near):
+                continue
+            if any(polyline_nearest(p, x, z)[0] < keep for p in paths):
+                continue
+            jit = f.get("jitter", 0.0) * (vnoise(x / 7.0, z / 7.0, self.seed + 91) - 0.5) * 2.0   # wanders the terrace edge so no run is dead straight
+            self.h[idx] = int(round((self.h[idx] + jit) / step) * step)
+            if f.get("kind"):
+                self.K[idx] = f["kind"]
+            chosen.add(idx)
+        block = f.get("block", 1)
+        if block > 1:
+            # whole blocks of block x block columns take the block's tallest height and commonest kind, so a diagonal edge steps in
+            # `block` columns, not one (half the parts along every slope the player never walks)
+            for bj in range(0, n - block + 1, block):
+                for bi in range(0, n - block + 1, block):
+                    cells = [(bj + dj) * n + bi + di for dj in range(block) for di in range(block)]
+                    if not all(c in chosen for c in cells):
+                        continue
+                    top = max(self.h[c] for c in cells)
+                    kinds = [self.K[c] for c in cells]
+                    kind = max(set(kinds), key=kinds.count)
+                    for c in cells:
+                        self.h[c] = top
+                        self.K[c] = kind
+
     # --- the build ---------------------------------------------------------------------------------------------------------------
 
     def run(self):
         late = {"path", "under", "roof", "solid", "prop", "scatter", "hang", "crag", "spot", "fx", "along", "sight", "float", "link"}
+        post = {"coarse"}   # on the whole-stud ground, before the late features read it
         feats = self.desc["features"]
         for f in feats:
-            if f["type"] not in late:
+            if f["type"] not in late and f["type"] not in post:
                 getattr(self, "f_" + f["type"])(f)
         self.quantise()
         self.clean(self.desc.get("cleanPasses", 3))
+        for f in feats:
+            if f["type"] in post:
+                getattr(self, "f_" + f["type"])(f)
         for f in feats:
             if f["type"] in late:
                 getattr(self, "f_" + f["type"])(f)
@@ -944,7 +1064,11 @@ class World:
 
 # --- merging ------------------------------------------------------------------------------------------------------------------------------
 
-def merge_cells(cells: set[int], n: int, chunk: int, free: set[int] | None = None) -> list[tuple[int, int, int, int]]:
+def h_r(hab: dict) -> float:
+    return hab.get("r", 10.0)
+
+
+def merge_cells(cells: set[int], n: int, chunk: int, free: set[int] | None = None, both: bool = False) -> list[tuple[int, int, int, int]]:
     """Greedy rectangles covering a set of cells (all of one key) exactly once, never crossing a chunk border: (i, j, w, d) in cells.
     `free` cells may be covered too, any number of times (a column whose part would be hidden inside the ground there anyway), so a
     rectangle can run under a higher column instead of stopping at it."""
@@ -967,6 +1091,16 @@ def merge_cells(cells: set[int], n: int, chunk: int, free: set[int] | None = Non
         d = 1
         while j + d < cj1 and all(ok((j + d) * n + i + q) for q in range(w)):
             d += 1
+        if both:
+            # Round 19A: also grow depth first and keep whichever rectangle covers more of the set (fewer parts on diagonal ribbons and ledges)
+            d2 = 1
+            while j + d2 < cj1 and ok((j + d2) * n + i):
+                d2 += 1
+            w2 = 1
+            while i + w2 < ci1 and all(ok((j + q) * n + i + w2) for q in range(d2)):
+                w2 += 1
+            if w2 * d2 > w * d:
+                w, d = w2, d2
         # trim free-only rows and columns off the far edges: they add nothing
         while d > 1 and not any(((j + d - 1) * n + i + q) in cells for q in range(w)):
             d -= 1
@@ -997,6 +1131,7 @@ def side_mask(world: World, i, j, w, d, level: int) -> int:
 
 def build_parts(world: World):
     n, h, K = world.n, world.h, world.K
+    both = bool(world.desc.get("mergeBoth"))
     kinds = world.kit["kinds"]
     caps: dict[tuple, set] = {}
     bodies: dict[tuple, set] = {}
@@ -1017,12 +1152,12 @@ def build_parts(world: World):
     cap_rows = []
     for (top, kind), cells in sorted(caps.items()):
         free = {c for c in range(n * n) if h[c] > top and floor[c] >= top} if len(cells) > 1 else set()
-        for i, j, w, d in merge_cells(cells, n, world.chunk, free):
+        for i, j, w, d in merge_cells(cells, n, world.chunk, free, both):
             cap_rows.append((i, j, w, d, top, kind, side_mask(world, i, j, w, d, top)))
     body_rows = []
     for (top, _, kind), cells in sorted(bodies.items()):
         free = {c for c in range(n * n) if h[c] >= top and floor[c] >= top - 1} if len(cells) > 1 else set()
-        for i, j, w, d in merge_cells(cells, n, world.chunk, free):
+        for i, j, w, d in merge_cells(cells, n, world.chunk, free, both):
             body_rows.append((i, j, w, d, top - 1, kind, side_mask(world, i, j, w, d, top - 1)))
     waters: dict[tuple, set] = {}
     for idx in range(n * n):
@@ -1031,7 +1166,7 @@ def build_parts(world: World):
             waters.setdefault((bottom, world.water[idx], world.water_kind[idx]), set()).add(idx)
     water_rows = []
     for (bottom, top, kind), cells in sorted(waters.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
-        for i, j, w, d in merge_cells(cells, n, world.chunk):
+        for i, j, w, d in merge_cells(cells, n, world.chunk, None, both):
             water_rows.append((i, j, w, d, float(bottom), float(top), kind))
     return cap_rows, body_rows, water_rows
 
@@ -1100,6 +1235,9 @@ def traps(world: World) -> int:
         i, j = idx % n, idx // n
         if min(i, j, n - 1 - i, n - 1 - j) < edge:
             continue
+        x, z = world.centre(i, j)
+        if any(a <= x <= c and b <= z <= e for a, b, c, e in world.desc.get("trapIgnore", [])):
+            continue   # the far mountains: sheer terraces nobody can reach, so nobody can be stuck on them
         if not back[idx] and not (world.desc.get("seaTrapsOk") and world.water[idx] is not None and world.H[idx] <= -2):
             count += 1
     return count
@@ -1491,7 +1629,7 @@ def loop_problems(world: World) -> list[str]:
     octants = set()
     for idx in loop:
         x, z = (idx % n + 0.5) * world.cell - world.size / 2, (idx // n + 0.5) * world.cell - world.size / 2
-        if 120 <= math.hypot(x, z) <= 210:
+        if world.desc.get("loopBand", [120, 210])[0] <= math.hypot(x, z) <= world.desc.get("loopBand", [120, 210])[1]:
             octants.add(int((math.atan2(z, x) + math.pi) / (math.pi / 4)) % 8)
     if len(octants) < 8:
         out.append(f"the outer loop only covers {len(octants)} of 8 directions round the camp")
@@ -1509,7 +1647,7 @@ def in_protected(x: float, z: float) -> bool:
     return math.hypot(x + 12, z - 16) <= 66 or (-56 <= x <= 62 and -59 <= z <= 30)
 
 
-def straight_edges(world: World, limit: float = STRAIGHT_LIMIT) -> list[tuple[str, float, float, float, int]]:
+def straight_edges(world: World, limit: float | None = None) -> list[tuple[str, float, float, float, int]]:
     """Runs of cliff edge (a step of CLIFF_STEP studs or more between two touching columns) or shore (water against dry ground) that
     run dead straight along a grid axis for more than `limit` studs, outside the camp and the ground that must stay as it is. Returns
     (kind, x, z, length, axis) of each run. Round 19A: no lake, plateau or boundary may be ruled with a straight edge."""
@@ -1530,6 +1668,7 @@ def straight_edges(world: World, limit: float = STRAIGHT_LIMIT) -> list[tuple[st
             return "cliff"
         return None
 
+    limit = world.desc.get("straightLimit", STRAIGHT_LIMIT) if limit is None else limit
     out = []
     need = int(limit // cell) + 1
     for axis in (0, 1):
@@ -1553,15 +1692,239 @@ def straight_edges(world: World, limit: float = STRAIGHT_LIMIT) -> list[tuple[st
     return out
 
 
+# --- Round 19A: scale and exploration measures (path time, loop, landmark gaps, empty expanse) --------------------------------------------
+
+WALK_SPEED = 16.0            # studs a second on foot (Roblox's default); a mount is about twice it
+WADE = 1.0                   # studs of water an avatar wades (a stream bed is 0.75 deep, a lake more): deeper water is a barrier unless a deck spans it
+LANDMARK_PROPS = {"TrailSign", "TrailSignGold", "LoopSign", "Cairn", "LookoutRail", "TunnelMouth", "WindFlag", "HollowLog", "BeeHive", "FoxDen",
+                  "MoopBurrow", "ArchBridge", "VineArch", "RuinArch", "ShrineTemple", "StarIsland", "CrashShip", "SplitTree", "Bramble", "HoneyBloom",
+                  "RootArch", "RockArch", "FallsRecess", "SteppingStone", "Lantern", "Fence", "PathLantern", "WoodBridge", "WoodBridgeLong"}
+CUE_PROPS = LANDMARK_PROPS - {"Lantern", "Fence", "PathLantern"}   # a lantern or a fence post alone is wayfinding, not a place to stop and look
+CUE_REACH = 16.0             # studs: a habitat, sight or landmark this near the loop counts as seen from it
+
+
+def foot_times(world: World, start=(0.0, 0.0)) -> list[float]:
+    """Seconds on foot from `start` to every column (inf where it cannot be walked): 8 directions, climbs of WALK studs at most, water deeper
+    than WADE a barrier unless the column is a path, a stone or under a walkable deck. Dijkstra over the grid at WALK_SPEED."""
+    import heapq
+    n, h, cell = world.n, world.h, world.cell
+    deck = set()
+    for s in world.solids:
+        if s[7] == 1:
+            deck.update(idx for idx, _, _ in world.cells_in(s[0], s[2], s[3], s[5]))
+    block = [False] * (n * n)
+    for k in range(n * n):
+        w = world.water[k]
+        if w is not None and k not in deck and k not in world.path_cells and w - h[k] > WADE + 1e-9:
+            block[k] = True
+    dist = [math.inf] * (n * n)
+    s0 = world.index_at(*start)
+    dist[s0] = 0.0
+    heap = [(0.0, s0)]
+    diag = cell * math.sqrt(2)
+    while heap:
+        d, idx = heapq.heappop(heap)
+        if d > dist[idx]:
+            continue
+        i, j = idx % n, idx // n
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                if not di and not dj:
+                    continue
+                ii, jj = i + di, j + dj
+                if not (0 <= ii < n and 0 <= jj < n):
+                    continue
+                nb = jj * n + ii
+                if block[nb] or h[nb] - h[idx] > WALK:
+                    continue
+                if di and dj and (block[j * n + ii] or block[jj * n + i] or h[j * n + ii] - h[idx] > WALK or h[jj * n + i] - h[idx] > WALK):
+                    continue   # no cutting a corner through a cliff or a lake
+                nd = d + (diag if di and dj else cell)
+                if nd < dist[nb]:
+                    dist[nb] = nd
+                    heapq.heappush(heap, (nd, nb))
+    return [d / WALK_SPEED for d in dist]
+
+
+def loop_geometry(world: World) -> list[list[tuple[float, float]]]:
+    """The loop trail as ordered polylines (the `loop*` paths of the description, in order): the ring, then the detours into the pockets."""
+    return [[tuple(p) for p in f["pts"]] for f in world.desc["features"] if f["type"] == "path" and f.get("name", "").startswith("loop")]
+
+
+def polyline_length(pts) -> float:
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+
+
+def destinations(world: World) -> list[dict]:
+    return world.desc.get("destinations", [])
+
+
+def time_at(world: World, times: list[float], x: float, z: float, reach_cells: int = 3) -> float:
+    """The foot time to the nearest column within a few cells of a point (a habitat centre may be a prop or a pool)."""
+    idx = world.index_at(x, z)
+    n = world.n
+    i0, j0 = idx % n, idx // n
+    best = math.inf
+    for dj in range(-reach_cells, reach_cells + 1):
+        for di in range(-reach_cells, reach_cells + 1):
+            ii, jj = i0 + di, j0 + dj
+            if 0 <= ii < n and 0 <= jj < n:
+                best = min(best, times[jj * n + ii])
+    return best
+
+
+def loop_marks(world: World) -> list[tuple[float, float, str]]:
+    """Everything the walker on the loop can stop at: a habitat, a named destination, a sight or spot, a waterfall, a landmark prop, and the
+    fork where a spoke, return or side path leaves the loop."""
+    marks: list[tuple[float, float, str]] = []
+    for hab in world.desc.get("habitats", []):
+        marks.append((hab["x"], hab["z"], "habitat " + hab["id"]))
+    for d in destinations(world):
+        marks.append((d["x"], d["z"], "destination " + d["id"]))
+    for s in world.sights + world.spots:
+        marks.append((s["x"], s["z"], "sight " + s["id"]))
+    for fl in world.falls:
+        marks.append((fl[0], fl[1], "waterfall"))
+    for p in world.props:
+        if p[0] in CUE_PROPS:
+            marks.append((p[1], p[3], "prop " + p[0]))
+    for f in world.desc["features"]:
+        if f["type"] == "path" and f.get("name", "").startswith(("spoke", "return", "side", "trail", "switch", "spur", "branch")):
+            for q in (f["pts"][0], f["pts"][-1]):
+                marks.append((q[0], q[1], "fork " + f["name"]))
+    return marks
+
+
+def loop_gaps(world: World) -> tuple[float, tuple[float, float], list[float]]:
+    """(the longest stretch of the loop between two marks in seconds, where it starts, all the gaps). Each loop polyline is walked alone (a
+    detour's two ends are forks); a mark counts for the stretch of the loop within CUE_REACH studs of it (a habitat: its radius too)."""
+    marks = loop_marks(world)
+    habr = {h["id"]: h["r"] for h in world.desc.get("habitats", [])}
+    step = 4.0
+    worst, where, gaps = 0.0, (0.0, 0.0), []
+    for pts in loop_geometry(world):
+        if len(pts) < 2:
+            continue
+        samples: list[tuple[float, float, float]] = []
+        run = 0.0
+        for a, b in zip(pts, pts[1:]):
+            seg = math.hypot(b[0] - a[0], b[1] - a[1])
+            k = 0
+            while k * step < seg:
+                t = k * step / seg
+                samples.append((run + k * step, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+                k += 1
+            run += seg
+        seen_at = []
+        for at, x, z in samples:
+            for mx, mz, label in marks:
+                r = CUE_REACH + (habr.get(label[8:], 0.0) if label.startswith("habitat") else 0.0)
+                if math.hypot(x - mx, z - mz) <= r:
+                    seen_at.append(at)
+                    break
+        stops = [0.0] + seen_at + [run]
+        for a, b in zip(stops, stops[1:]):
+            gaps.append((b - a) / WALK_SPEED)
+            if (b - a) / WALK_SPEED > worst:
+                worst = (b - a) / WALK_SPEED
+                where = next(((x, z) for at, x, z in samples if at >= a), pts[0])
+    return worst, where, gaps
+
+
+def clearance_radius(world: World) -> tuple[float, tuple[float, float]]:
+    """The largest walkable circle that holds nothing (the same `interest` test as empty_expanses, camp keep-clear excluded): a two-pass
+    chamfer distance to the nearest column that is not open, walkable ground, in studs."""
+    n, cell = world.n, world.cell
+    walk = reach(world, (0.0, 0.0), WALK)
+    interest = interest_cells(world)
+    big = 10 ** 6
+    d = [[big if (walk[j * n + i] and not interest[j * n + i] and world.water[j * n + i] is None and math.hypot(*world.centre(i, j)) >= EMPTY_CAMP_CLEAR) else 0 for i in range(n)] for j in range(n)]
+    for j in range(n):
+        for i in range(n):
+            if d[j][i]:
+                if i == 0 or j == 0:
+                    d[j][i] = 1
+                    continue
+                d[j][i] = min(d[j][i], d[j][i - 1] + 3, d[j - 1][i] + 3, d[j - 1][i - 1] + 4, d[j - 1][i + 1] + 4 if i + 1 < n else big)
+    for j in range(n - 1, -1, -1):
+        for i in range(n - 1, -1, -1):
+            if d[j][i]:
+                if i == n - 1 or j == n - 1:
+                    d[j][i] = min(d[j][i], 1)
+                    continue
+                d[j][i] = min(d[j][i], d[j][i + 1] + 3, d[j + 1][i] + 3, d[j + 1][i + 1] + 4, d[j + 1][i - 1] + 4 if i else big)
+    best, at = 0, (0.0, 0.0)
+    for j in range(n):
+        for i in range(n):
+            if d[j][i] > best and math.hypot(*world.centre(i, j)) >= EMPTY_CAMP_CLEAR:
+                best, at = d[j][i], world.centre(i, j)
+    return best / 3.0 * cell, at
+
+
+def explore_metrics(world: World) -> dict:
+    """Everything the Round 19A scale review reports: reachable area, foot time to every habitat and named destination, the loop's length
+    and walk time, its longest stretch without a stop, the longest straight edge and the largest empty circle."""
+    times = foot_times(world)
+    out: dict = {"area": reach_area(world), "dry": dry_area(world)}
+    hab_t = []
+    for hab in habitats(world):
+        pts = hab["points"] or [(hab["x"], hab["z"])]
+        hab_t.append((hab["id"], hab["ring"], min(time_at(world, times, x, z, 1) for x, z in pts)))
+    out["habitats"] = hab_t
+    out["destinations"] = [(d["id"], time_at(world, times, d["x"], d["z"])) for d in destinations(world)]
+    out["loopLength"] = sum(polyline_length(p) for p in loop_geometry(world))
+    out["loopSeconds"] = out["loopLength"] / WALK_SPEED
+    out["loopGap"], out["loopGapAt"], _ = loop_gaps(world)
+    edges = straight_edges(world, 0.0)
+    out["straight"] = max((e[3] for e in edges), default=0.0)
+    out["clearance"], out["clearanceAt"] = clearance_radius(world)
+    out["farthest"] = max((t for t in times if t != math.inf), default=0.0)
+    return out
+
+
+def explore_problems(world: World) -> list[str]:
+    """The description's `targets` held as gates: the foot time of the destinations and rings, the loop, the longest quiet stretch, two ways back."""
+    t = world.desc.get("targets")
+    if not t:
+        return []
+    m = explore_metrics(world)
+    out: list[str] = []
+    lo, hi = t.get("destinationSeconds", [0, 1e9])
+    for name, secs in m["destinations"]:
+        if not lo <= secs <= hi:
+            out.append(f"destination {name} is {secs:.1f} s from the camp on foot (wanted {lo:g} to {hi:g})")
+    for name, ring, secs in m["habitats"]:
+        a, b = t.get("ringSeconds", {}).get(str(ring), [0, 1e9])
+        if not a <= secs <= b:
+            out.append(f"habitat {name} (ring {ring}) is {secs:.1f} s from the camp on foot (wanted {a:g} to {b:g})")
+    a, b = t.get("loopSeconds", [0, 1e9])
+    if not a <= m["loopSeconds"] <= b:
+        out.append(f"the outer loop takes {m['loopSeconds']:.0f} s to walk (wanted {a:g} to {b:g})")
+    if m["loopLength"] < t.get("loopMinLength", 0):
+        out.append(f"the outer loop is {m['loopLength']:.0f} studs long (at least {t['loopMinLength']:g} wanted)")
+    if m["loopGap"] > t.get("maxGapSeconds", 1e9):
+        out.append(f"{m['loopGap']:.1f} s of the loop near ({m['loopGapAt'][0]:.0f}, {m['loopGapAt'][1]:.0f}) pass no habitat, sight, landmark or fork (at most {t['maxGapSeconds']:g})")
+    if m["clearance"] > t.get("maxClearance", 1e9):
+        out.append(f"an empty circle of {m['clearance']:.0f} studs radius (at most {t['maxClearance']:g})")
+    returns = [f for f in world.desc["features"] if f["type"] == "path" and f.get("name", "").startswith("return")]
+    if len(returns) < t.get("returns", 0):
+        out.append(f"{len(returns)} return paths (at least {t['returns']} wanted)")
+    pockets = {d["id"] for d in destinations(world)}
+    for need in t.get("pockets", []):
+        if need not in pockets:
+            out.append(f"destination {need} is missing")
+    return out
+
+
 def variant_problems(world: World, base_area: float) -> list[str]:
     """What only a variant is held to: the reachable area against the world it grows (`areaRatio`), its habitats, and no empty expanse."""
-    out = habitat_problems(world) + loop_problems(world)
+    out = habitat_problems(world) + loop_problems(world) + explore_problems(world)
     want = world.desc.get("areaRatio")
     area = reach_area(world)
     if want and not want[0] <= area / base_area <= want[1]:
         out.append(f"reachable area {area:.0f} is {area / base_area:.3f} of the base world's {base_area:.0f} (wanted {want[0]} to {want[1]})")
     for kind, x, z, length, _axis in straight_edges(world)[:80]:
-        out.append(f"straight {kind} edge: {length:g} studs dead straight near ({x:g}, {z:g}) (at most {STRAIGHT_LIMIT:g})")
+        out.append(f"straight {kind} edge: {length:g} studs dead straight near ({x:g}, {z:g}) (at most {world.desc.get('straightLimit', STRAIGHT_LIMIT):g})")
     for x, z in empty_expanses(world)[:6]:
         out.append(f"empty expanse: a walkable circle of {EMPTY_RADIUS:g} studs at ({x:g}, {z:g}) holds no prop, path, water or height change")
     return out
@@ -2013,12 +2376,36 @@ def check_world(world: World, stats: dict) -> list[str]:
     return problems
 
 
+def component_counts(world: World, caps, bodies, waters) -> str:
+    """Ground parts by component, and scatter by prop kind (the Round 19A performance report)."""
+    kinds: dict[str, int] = {}
+    for row in caps:
+        kinds[world.kit["kinds"][row[5]].get("body", "?") if False else row[5]] = kinds.get(row[5], 0) + 1
+    scatter: dict[str, int] = {}
+    for p in world.props:
+        scatter[p[0]] = scatter.get(p[0], 0) + 1
+    top = sorted(scatter.items(), key=lambda kv: -kv[1])
+    return (f"caps {len(caps)}, bodies {len(bodies)}, water {len(waters)}, falls {len(world.falls)}, solids {len(world.solids)}; scatter {len(world.props)} in "
+            f"{len(scatter)} kinds: " + ", ".join(f"{k} {v}" for k, v in top[:14]))
+
+
+def print_explore(key, world: World, stats: dict) -> None:
+    m = explore_metrics(world)
+    print(f"world {key}: reachable on foot {m['area']:.0f} studs2 (dry {m['dry']:.0f}); farthest walkable column {m['farthest']:.1f} s from the camp")
+    print(f"world {key}: habitats (seconds on foot): " + ", ".join(f"{n}(r{r}) {t:.1f}" for n, r, t in m["habitats"]))
+    print(f"world {key}: destinations (seconds on foot): " + ", ".join(f"{n} {t:.1f}" for n, t in m["destinations"]))
+    print(f"world {key}: outer loop {m['loopLength']:.0f} studs = {m['loopSeconds']:.0f} s on foot ({m['loopSeconds'] / 2:.0f} s mounted); longest stretch without a stop "
+          f"{m['loopGap']:.1f} s near ({m['loopGapAt'][0]:.0f}, {m['loopGapAt'][1]:.0f}); longest straight edge {m['straight']:g} studs; largest empty circle radius {m['clearance']:.0f} studs at ({m['clearanceAt'][0]:.0f}, {m['clearanceAt'][1]:.0f})")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="fail if the committed Luau differs from a fresh generation")
     ap.add_argument("--report", action="store_true", help="print the counts and checks only")
     ap.add_argument("--worlds", default="0,1,2,3,4,5,6,7")
     ap.add_argument("--variants", default=",".join(VARIANTS), help="extra grounds behind a flag (VARIANTS); empty for none")
+    ap.add_argument("--explore", action="store_true", help="with a variant: print the scale and exploration measures (--report prints them too)")
+    ap.add_argument("--only", default="", help="write (or --check) only the files whose names start with one of these comma-separated prefixes")
     args = ap.parse_args(argv)
     kit = load_kit()
     outputs = {OUT / name: text for name, text in emit_kit(kit).items()}
@@ -2043,9 +2430,12 @@ def main(argv=None) -> int:
         problems = check_world(world, stats) + variant_problems(world, base)
         area = reach_area(world)
         print(f"world {key}: " + ", ".join(f"{k} {v}" for k, v in stats.items()))
+        print(f"world {key}: components: " + component_counts(world, caps, bodies, waters))
         print(f"world {key}: grid {world.n} columns ({world.size} studs), reachable on foot {area:.0f} studs2 against world {var['world']}'s {base:.0f}: x{area / base:.3f}; dry land only (no water cells) {dry_area(world):.0f} against {dry_area(generate(var['world'])[0]):.0f}: x{dry_area(world) / dry_area(generate(var['world'])[0]):.3f}")
         hs = habitats(world)
         print(f"world {key}: {len(hs)} habitats, " + ", ".join(f"{h['id']}(r{h['ring']},{len(h['points'])})" for h in hs))
+        if args.report or args.explore:
+            print_explore(key, world, stats)
         for p in problems:
             print(f"world {key}: PROBLEM {p}")
         failed = failed or bool(problems)
@@ -2053,6 +2443,9 @@ def main(argv=None) -> int:
         if var.get("rows"):
             outputs[OUT / f"{var['rows']}.luau"] = emit_rows(world, caps, bodies, waters, key, "Caps")
             outputs[OUT / f"{var['bodies']}.luau"] = emit_rows(world, caps, bodies, waters, key, "Bodies")
+    if args.only:
+        prefixes = tuple(args.only.split(","))
+        outputs = {p: t for p, t in outputs.items() if p.name.startswith(prefixes)}
     if args.report:
         return 1 if failed else 0
     if args.check:

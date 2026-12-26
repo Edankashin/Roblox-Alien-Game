@@ -62,6 +62,37 @@ def cog_rows() -> list[str]:
     return rows
 
 
+def help_rows() -> list[str]:
+    """A round blue bubble (lit upper left, shaded lower right) with a white question mark: How to Play (Round 19A)."""
+    import math
+
+    mark = {
+        4: [6, 7, 8, 9],
+        5: [5, 6, 9, 10],
+        6: [9, 10],
+        7: [8, 9],
+        8: [7, 8],
+        9: [7, 8],
+        11: [7, 8],
+        12: [7, 8],
+    }
+    rows = []
+    for y in range(GRID):
+        row = ""
+        for x in range(GRID):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d > 7.7:
+                row += "."
+            elif d > 6.6:
+                row += "O"
+            elif x in mark.get(y, []):
+                row += "W"
+            else:
+                row += "L" if x + y <= 9 else ("D" if x + y >= 20 else "B")
+        rows.append(row)
+    return rows
+
+
 # The order is the order of the preview sheet and of the file.
 ART: dict[str, dict] = {
     # a shopping bag: gold, a red heart on it, a handle, a lit left edge and a shaded right one
@@ -207,6 +238,13 @@ ART: dict[str, dict] = {
             "...OOOOOOOOOO...",
             "................",
         ],
+    },
+    # a question mark on a blue bubble: How to Play, the Menu's first row (Round 19A)
+    "HowTo": {
+        "note": "a white question mark on a round blue bubble",
+        "tile": "Confirm",
+        "legend": {"O": "Outline", "B": "4F8DF5", "L": "8DB8FF", "D": "2F5FC4", "W": "White"},
+        "rows": help_rows(),
     },
     # a cog: a grey ring of teeth round a blue face with a dark hole
     "Settings": {

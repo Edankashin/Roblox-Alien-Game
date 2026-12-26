@@ -20,6 +20,8 @@ local BehaviorMath = require(Shared:WaitForChild("BehaviorMath"))
 local GroundMath = require(Shared:WaitForChild("GroundMath")) -- Round 19A
 local Tiers = require(Shared:WaitForChild("data"):WaitForChild("Tiers"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
+local WorldGrid = require(Shared:WaitForChild("WorldGrid")) -- Round 19A: the column floor under a creature, and the water over it
+local Place = require(Shared:WaitForChild("Place"))
 
 local WildBehavior = {}
 
@@ -66,7 +68,36 @@ type Entry = {
 	shaft: Part?,
 	cueOff: boolean,
 	shown: boolean, -- false while the renderer hides the alien (a blizzard, an arrival veil): its shadow goes with it
+	-- Round 19A ground rules (data/Behavior grounded.ground)
+	seat: number, -- studs the resting body is lowered into the grass (grounded.seat)
+	bodyHeight: number,
+	groundTarget: number, -- the ground the smoothed groundY is heading for
+	groundOk: boolean, -- false until a ray found the ground under the middle (a far spawn the world has not loaded yet)
+	moving: boolean, -- the style walks (re-grounds as it goes)
+	gaitX: number, -- the gait offset (without the nudge) of the last frame: where the ground is read from
+	gaitZ: number,
+	nudgeX: number, -- the rest nudge away from a step it straddles, eased
+	nudgeZ: number,
+	nudgeTX: number,
+	nudgeTZ: number,
+	gridOffset: number, -- world Y of grid height 0 (the server's floor minus the grid's surface at the spawn)
+	floorGrid: boolean,
 }
+
+local gridCache: WorldGrid.Grid? = nil
+local gridTried = false
+local function worldGrid(): WorldGrid.Grid?
+	if not gridTried then
+		gridTried = true
+		local ok, grid = pcall(function(): WorldGrid.Grid?
+			return WorldGrid.For(Place.WorldId())
+		end)
+		if ok then
+			gridCache = grid
+		end
+	end
+	return gridCache
+end
 
 local entries: { [Instance]: Entry } = {}
 local encounter: Instance? = nil
@@ -120,20 +151,70 @@ local function findGround(entry: Entry, position: Vector3): number
 	return entry.fallbackY
 end
 
--- Round 19A: the step the creature stands on. The ground is 1-stud steps, so rays go under the middle and under the edges of the body
--- and the highest trusted hit wins: it stands on the step it is on, not over the lower one beside it.
-local function findGround19(entry: Entry, position: Vector3): number
+local RAY_X = { 0, 1, -1, 0, 0 } -- the middle, then four edges (times the body's reach)
+local RAY_Z = { 0, 0, 0, 1, -1 }
+
+-- Round 19A: the ground a creature stands on at flat point (x, z) (data/Behavior grounded.ground; maths Shared/GroundMath). Five rays, the
+-- middle and four edges; it stands on its own column unless the body mostly overlaps a higher step (GroundMath.Stand), then on that one,
+-- else it nudges to the side with room. Never below the grid's floor for its column (a ray through a den roof gap or off a ledge).
+-- Water too deep for the body: the nearest bank within the drift limit, else the body breaks the surface. Returns the ground, the nudge
+-- (flat) and whether the middle ray found it.
+local function sampleGround19(entry: Entry, x: number, z: number): (number, number, number, boolean)
+	local rules = Behavior.grounded.ground
 	local params = rayParams()
 	local reach = entry.width * 0.3
-	local best: number? = nil
-	for _, o in ipairs({ { 0, 0 }, { reach, 0 }, { -reach, 0 }, { 0, reach }, { 0, -reach } }) do
-		local origin = Vector3.new(position.X + o[1], entry.fallbackY + Behavior.GroundTrustStuds + 6, position.Z + o[2])
+	local ys: { number } = {}
+	local xs: { number } = {}
+	local zs: { number } = {}
+	local ok = false
+	for i = 1, 5 do
+		local ox, oz = RAY_X[i] * reach, RAY_Z[i] * reach
+		local origin = Vector3.new(x + ox, entry.fallbackY + Behavior.GroundTrustStuds + 6, z + oz)
 		local hit = Workspace:Raycast(origin, Vector3.new(0, -(Behavior.GroundTrustStuds * 2 + 12), 0), params)
 		if hit and math.abs(hit.Position.Y - entry.fallbackY) <= Behavior.GroundTrustStuds then
-			best = math.max(best or -math.huge, hit.Position.Y)
+			table.insert(ys, hit.Position.Y)
+			table.insert(xs, ox)
+			table.insert(zs, oz)
+			if i == 1 then
+				ok = true
+			end
+		elseif i == 1 then
+			table.insert(ys, entry.fallbackY)
+			table.insert(xs, 0)
+			table.insert(zs, 0)
 		end
 	end
-	return best or entry.fallbackY
+	local y, nx, nz = GroundMath.Stand(ys, xs, zs, rules.straddleTol, rules.highMajority, rules.nudgeStuds)
+	local grid = worldGrid()
+	if grid and entry.floorGrid then
+		local c = WorldGrid.Index(grid, x, z)
+		local bed = grid.heights[c] + entry.gridOffset
+		y = math.max(y, bed - rules.floorSlackStuds)
+		local water = grid.water[c]
+		if water and water + entry.gridOffset > bed and GroundMath.TooDeep(water + entry.gridOffset - bed, entry.bodyHeight, rules.waterDepthShare) then
+			local found = false
+			for _, r in ipairs({ 0.5, 1, Behavior.MaxDriftStuds }) do
+				for k = 0, 7 do
+					local a = k * math.pi / 4
+					local c2 = WorldGrid.Index(grid, x + math.cos(a) * r, z + math.sin(a) * r)
+					local w2 = grid.water[c2]
+					local bed2 = grid.heights[c2] + entry.gridOffset
+					if not w2 or not GroundMath.TooDeep(w2 + entry.gridOffset - bed2, entry.bodyHeight, rules.waterDepthShare) then
+						nx, nz, y, found = math.cos(a) * r, math.sin(a) * r, bed2, true
+						break
+					end
+				end
+				if found then
+					break
+				end
+			end
+			if not found then
+				nx, nz = 0, 0
+				y = GroundMath.SurfaceStand(bed, water + entry.gridOffset, entry.bodyHeight, rules.waterDepthShare)
+			end
+		end
+	end
+	return y, nx, nz, ok
 end
 
 -- A soft shadow disc on the ground under a hover type, so the hover reads as intended.
@@ -278,6 +359,27 @@ local function makeTrail(entry: Entry, position: Vector3, params: RaycastParams)
 	entry.trail = parts
 end
 
+-- The contact shadow: a soft disc on the ground under every creature, sized to its body, there from registration (a far alien has one
+-- too, static). `lift` is the studs the body is off the ground now (it shrinks the disc a little at the top of a hop).
+local function updateShadow(entry: Entry, part: Instance, x: number, z: number, groundY: number, lift: number)
+	local g = Behavior.grounded
+	local disc: Part = entry.shadow or makeShadow("ContactShadow")
+	if not entry.shadow then
+		entry.shadow = disc
+		disc.Parent = if entry.shown then Workspace:FindFirstChild("ClientWild") else nil
+		local fade = g.contact.biomeFade[tostring(part:GetAttribute("Biome"))] or 1
+		disc.Transparency = 1 - (1 - (if entry.hover then Behavior.hoverShadow.transparency else g.contact.transparency)) * fade
+	end
+	local studs = if entry.hover
+		then math.max(entry.hover.shadow, entry.width)
+		else math.clamp(entry.width * g.contact.bodyShare, g.contact.minStuds, math.max(g.contact.maxStuds, entry.width * g.contact.minBodyShare))
+	if not entry.hover and entry.style and entry.style.amp > 0 then
+		studs *= 1 - g.contact.liftShrink * math.min(1, math.max(0, lift) / entry.style.amp)
+	end
+	disc.Size = Vector3.new(g.contact.thicknessStuds, studs, studs)
+	disc.CFrame = CFrame.new(x, groundY + g.contact.groundLiftStuds, z) * CFrame.Angles(0, 0, math.pi / 2)
+end
+
 -- Round 19A set-up of one entry: its style, its seed from the SpawnId, the model's visible foot and footprint, and the rarity cues.
 local function setupGrounded(entry: Entry, part: Instance, model: Model?, modelBase: CFrame)
 	entry.r19 = true
@@ -305,11 +407,34 @@ local function setupGrounded(entry: Entry, part: Instance, model: Model?, modelB
 		entry.footDelta = footDeltaOf(model, modelBase.Position.Y)
 		local size = model:GetExtentsSize()
 		entry.width = math.max(size.X, size.Z)
+		entry.bodyHeight = size.Y
+	end
+	entry.seat = if entry.hover then 0 else GroundMath.Seat(entry.species)
+	entry.moving = entry.style ~= nil and entry.style.axis ~= "none"
+	local grid = worldGrid()
+	if grid then
+		local x, z = modelBase.Position.X, modelBase.Position.Z
+		if WorldGrid.Inside(grid, x, z) then
+			entry.gridOffset = entry.fallbackY - WorldGrid.SurfaceAt(grid, x, z)
+			entry.floorGrid = true
+		end
 	end
 	entry.cues = part:GetAttribute("ReservedFor") == nil
 	entry.revealed = not (entry.cues and entry.tier == "Uncommon")
 	if entry.cues and Behavior.rarity.Epic.tiers[entry.tier] then
 		makeShaft(entry, modelBase.Position, entry.fallbackY)
+	end
+	-- Placed on the ground once, at registration (lift 0 on the surface): a record the renderer never poses (beyond the cull distance)
+	-- still stands on the ground with its shadow under it. A ground that did not load yet leaves groundOk false and is read again near.
+	local y, nx, nz, ok = sampleGround19(entry, modelBase.Position.X, modelBase.Position.Z)
+	entry.groundY, entry.groundTarget, entry.groundOk = y, y, ok
+	entry.nudgeX, entry.nudgeZ, entry.nudgeTX, entry.nudgeTZ = nx, nz, nx, nz
+	entry.nextGround = entry.lastAt + 2
+	local standing = if entry.hover then entry.hover.rest else 0
+	entry.offset = Vector3.new(nx, y - modelBase.Position.Y - entry.footDelta + standing - entry.seat, nz)
+	entry.rot = CFrame.identity
+	if model then
+		updateShadow(entry, part, modelBase.Position.X + nx, modelBase.Position.Z + nz, y, 0)
 	end
 end
 
@@ -365,11 +490,34 @@ function WildBehavior.Register(part: Instance, speciesId: string, modelBase: CFr
 		shaft = nil,
 		cueOff = false,
 		shown = true,
+		seat = 0,
+		bodyHeight = 2,
+		groundTarget = 0,
+		groundOk = false,
+		moving = false,
+		gaitX = 0,
+		gaitZ = 0,
+		nudgeX = 0,
+		nudgeZ = 0,
+		nudgeTX = 0,
+		nudgeTZ = 0,
+		gridOffset = 0,
+		floorGrid = false,
 	}
 	entries[part] = entry
 	if Flags.Round19A then
 		setupGrounded(entry, part, model, modelBase)
 	end
+end
+
+-- Round 19A: the offset and rotation of a registered alien standing at rest on the ground (what Register worked out), so the renderer can
+-- place a model that it will never pose (beyond the cull distance) on the ground from the first frame. nil with the flag off.
+function WildBehavior.Rest(part: Instance): (Vector3?, CFrame?)
+	local entry = entries[part]
+	if not entry or not entry.r19 then
+		return nil, nil
+	end
+	return entry.offset, entry.rot
 end
 
 function WildBehavior.Unregister(part: Instance)
@@ -433,6 +581,21 @@ local function poseGrounded(entry: Entry, part: Instance, modelBase: CFrame, now
 	entry.weight = BehaviorMath.Weight(entry.weight, frozen, dt, isEncounter)
 	local w = entry.weight
 	local rm = reduced()
+
+	-- the ground under a walker is read again as it goes (the ground may be a step lower or higher a stride away), and moves under a
+	-- creature by at most one block per stepSeconds (twice as fast while it walks), so a stray ray can never snap it into the ground
+	local rules = g.ground
+	if entry.moving and now >= entry.nextGround and distance <= Behavior.FarStuds then
+		entry.nextGround = now + rules.regroundSeconds
+		local y, nx, nz = sampleGround19(entry, position.X + entry.gaitX, position.Z + entry.gaitZ)
+		entry.groundTarget, entry.nudgeTX, entry.nudgeTZ = y, nx, nz
+	end
+	local rate = rules.stepStuds / rules.stepSeconds * (if entry.moving then rules.movingRate else 1)
+	entry.groundY = GroundMath.StepToward(groundY, entry.groundTarget, rate * dt)
+	groundY = entry.groundY :: number
+	local ease = math.min(1, dt / rules.nudgeSeconds)
+	entry.nudgeX += (entry.nudgeTX - entry.nudgeX) * ease
+	entry.nudgeZ += (entry.nudgeTZ - entry.nudgeZ) * ease
 
 	local gp = entry.gpose
 	local standing = 0
@@ -501,31 +664,19 @@ local function poseGrounded(entry: Entry, part: Instance, modelBase: CFrame, now
 	local right = Vector3.new(modelBase.RightVector.X, 0, modelBase.RightVector.Z)
 	local ox = (forward.X * fwd + right.X * side) * w + entry.backX * entry.back * Behavior.rarity.Rare.backStuds * w
 	local oz = (forward.Z * fwd + right.Z * side) * w + entry.backZ * entry.back * Behavior.rarity.Rare.backStuds * w
+	entry.gaitX, entry.gaitZ = ox, oz
+	ox += entry.nudgeX -- the step nudge is part of where it stands at every weight
+	oz += entry.nudgeZ
 	local flat = math.sqrt(ox * ox + oz * oz)
 	if flat > drift then
 		ox, oz = ox / flat * drift, oz / flat * drift
 	end
-	local lift = groundY - modelBase.Position.Y - entry.footDelta + standing + dy * w + hideDy + popLift * w
+	local lift = groundY - modelBase.Position.Y - entry.footDelta + standing - entry.seat + dy * w + hideDy + popLift * w
 	local rot = CFrame.Angles(pitch * w + hidePitch, yaw * w, roll * w)
 	local offset = Vector3.new(ox, lift, oz)
 	entry.offset, entry.rot = offset, rot
 
-	-- the contact shadow: a soft disc on the ground under every creature, sized to its body
-	if entry.groundY ~= nil then
-		local disc: Part = entry.shadow or makeShadow("ContactShadow")
-		if not entry.shadow then
-			entry.shadow = disc
-			disc.Parent = if entry.shown then Workspace:FindFirstChild("ClientWild") else nil
-			local fade = g.contact.biomeFade[tostring(part:GetAttribute("Biome"))] or 1
-			disc.Transparency = 1 - (1 - (if entry.hover then Behavior.hoverShadow.transparency else g.contact.transparency)) * fade
-		end
-		local studs = if entry.hover then math.max(entry.hover.shadow, entry.width) else math.clamp(entry.width * g.contact.bodyShare, g.contact.minStuds, g.contact.maxStuds)
-		if not entry.hover and entry.style and entry.style.amp > 0 then
-			studs *= 1 - g.contact.liftShrink * math.min(1, math.max(0, dy * w) / entry.style.amp)
-		end
-		disc.Size = Vector3.new(g.contact.thicknessStuds, studs, studs)
-		disc.CFrame = CFrame.new(position.X + ox, groundY + g.contact.groundLiftStuds, position.Z + oz) * CFrame.Angles(0, 0, math.pi / 2)
-	end
+	updateShadow(entry, part, position.X + ox, position.Z + oz, groundY, dy * w)
 	return offset, rot
 end
 
@@ -560,8 +711,14 @@ function WildBehavior.Pose(part: Instance, modelBase: CFrame, now: number, at: V
 		entry.groundY = findGround(entry, position)
 		entry.nextGround = now + 2
 	end
-	if entry.r19 and entry.groundY == nil and now >= entry.nextGround and distance <= Behavior.FarStuds + 20 then
-		entry.groundY = findGround19(entry, position)
+	if entry.r19 and not entry.groundOk and now >= entry.nextGround and distance <= Behavior.FarStuds + 20 then
+		-- the ground under the middle was not there at registration: read it again, twice a second at most
+		entry.nextGround = now + 0.5
+		local y, nx, nz, ok = sampleGround19(entry, position.X, position.Z)
+		entry.groundTarget, entry.nudgeTX, entry.nudgeTZ, entry.groundOk = y, nx, nz, ok
+		if ok then
+			entry.groundY = y
+		end
 	end
 	local groundY = entry.groundY or entry.fallbackY
 	if entry.r19 then

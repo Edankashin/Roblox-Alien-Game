@@ -80,6 +80,8 @@ export type WildSpawn = {
 	position: Vector3,
 	part: Part,
 	reservedFor: number?, -- UserId of the one player who may catch it (a summoned Warden); nil for wild spawns
+	bornAt: number, -- os.clock() when it appeared (Round 19A rotation)
+	lifeSeconds: number, -- its rotation lifetime (data/HabitatSpawns rotation, jittered), used only under habitats
 	timed: boolean?, -- placed by SpawnAt with its own lifetime (a dev /spawn): that lifetime ends it, not its condition
 }
 
@@ -108,7 +110,9 @@ local removedListeners: { (WildSpawn, RemoveReason) -> () } = {} -- Quests track
 -- diagnostic attributes on Workspace.World.Wild report (HabitatRows, HabitatPlaced, HabitatRingFallback, HabitatNoKind, HabitatNoHabitat).
 local habitatRows: { HabitatMath.Habitat }? = nil
 local habitatLooked = false
-local diag: { [string]: number } = { Placed = 0, RingFallback = 0, NoKind = 0, NoHabitat = 0 }
+local standingQuota: (string) -> number
+local diag: { [string]: number } = { Placed = 0, RingFallback = 0, NoKind = 0, NoHabitat = 0, QuotaRedraw = 0, QuotaFallback = 0, Rotated = 0 }
+local noHabitatByTier: { [string]: number } = {} -- skipped rolls by the tier of the species rolled
 
 local function habitatsOn(): boolean
 	return Flags.Round19A and Flags.Round18 and Place.WorldId() == 1
@@ -281,6 +285,12 @@ local function publishDiag()
 		wild:SetAttribute("HabitatRingFallback", diag.RingFallback)
 		wild:SetAttribute("HabitatNoKind", diag.NoKind)
 		wild:SetAttribute("HabitatNoHabitat", diag.NoHabitat)
+		wild:SetAttribute("HabitatQuotaRedraw", diag.QuotaRedraw) -- a roll for a full tier drawn again among the tiers with room
+		wild:SetAttribute("HabitatQuotaFallback", diag.QuotaFallback)
+		wild:SetAttribute("HabitatRotated", diag.Rotated)
+		for tier, n in pairs(noHabitatByTier) do
+			wild:SetAttribute("HabitatNoHabitat_" .. tier, n)
+		end
 	end
 end
 
@@ -367,6 +377,8 @@ local function place(def: Types.SpeciesDef, flat: Vector3, overlay: Types.Overla
 		position = position,
 		part = part,
 		reservedFor = reservedFor,
+		bornAt = os.clock(),
+		lifeSeconds = HabitatMath.Lifetime(def.tier, rng:NextNumber()),
 	}
 	spawns[spawnId] = spawn
 	return spawn
@@ -432,6 +444,31 @@ local function wildCount(): number
 	return count
 end
 
+-- Round 19A standing quotas (data/HabitatSpawns quota; HabitatMath.Quotas): what may STAND in the world per tier, from the approved roll
+-- shares. Counts wild, non-reserved aliens only.
+local function standingQuotas(): ({ [string]: number }, number)
+	local cosmicShare = if Events.IsShowerActive() then Config.ShowerCosmicShare else 0
+	local rows = habitats()
+	local quotas = HabitatMath.Quotas(tierShares, Tiers.Order, wildCap(), HabitatData.quota.headroom, cosmicShare)
+	local rareUp = HabitatMath.RareUpQuota(tierShares, Tiers.Order, HabitatData.quota.rareOrBetterFrom, wildCap(), HabitatData.quota.headroom, cosmicShare, if rows then #rows else 0, HabitatData.quota.maxRareHabitatShare)
+	return quotas, rareUp
+end
+
+standingQuota = function(tier: string): number
+	local quotas = standingQuotas()
+	return quotas[tier] or 0
+end
+
+local function standingNow(): ({ [string]: number }, number)
+	local tiers: { string } = {}
+	for _, spawn in pairs(spawns) do
+		if not spawn.reservedFor then
+			table.insert(tiers, spawn.tier)
+		end
+	end
+	return HabitatMath.Standing(tiers, Tiers.Order, HabitatData.quota.rareOrBetterFrom)
+end
+
 -- Round 19A: a free habitat point for `def` within the spawn ring around `around` (not too near the player, outside camp clearance,
 -- spawnable ground, clear of every other alien by the data's spacing). `near` (flat) limits it to that distance of `nearTo`: a cluster's
 -- neighbours. Returns the flat point and its row, or nil (and counts why) so the caller falls back to today's placement.
@@ -467,6 +504,9 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 		end
 		return Meadow.IsSpawnable(Vector3.new(x, 0, z))
 	end
+	-- Commons and Uncommons: the per-habitat limit rises where the habitats of their kinds are few, so their standing quota still fits and
+	-- they are not the tier that gets skipped (HabitatMath.HabitatLimit; a Rare or better keeps its one).
+	local limit = HabitatMath.HabitatLimit(def.tier, standingQuota(def.tier), #HabitatMath.Matching(rows, kinds, { 1, 2, 3, 4 }))
 	local function search(candidates: { HabitatMath.Habitat }): (Vector3?, HabitatMath.Habitat?)
 		-- a random order, so no habitat is always the first one
 		for i = #candidates, 2, -1 do
@@ -483,7 +523,7 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 				end
 			end
 			local free: { number } = {}
-			if living < (HabitatData.perHabitat[def.tier] or HabitatData.perHabitatDefault) then
+			if living < limit then
 				free = HabitatMath.FreePoints(row, taken, HabitatData.minSpacingStuds, ok)
 			end
 			if #free >= 2 then
@@ -509,6 +549,7 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 		return point, row
 	end
 	diag.NoHabitat += 1
+	noHabitatByTier[def.tier] = (noHabitatByTier[def.tier] or 0) + 1
 	return nil, nil
 end
 
@@ -527,6 +568,40 @@ local function placeCluster(def: Types.SpeciesDef, first: WildSpawn, row: Habita
 		place(def, point, chooseOverlay(), rollSize(), nil, row)
 		diag.Placed += 1
 	end
+end
+
+-- Round 19A: the tier roll with the standing quotas: the approved weights (luck included) draw the tier among the tiers that still have room
+-- (HabitatMath.PickTier); if the species chosen lands in a full tier anyway (an Epic roll with no Epic in this biome falls down to Rare),
+-- that tier is closed and the roll is drawn again. Habitats decide eligible species; this keeps what stands at what is rolled.
+local function chooseUnderQuota(biome: Types.Biome, luck: number, conditions: { Types.Condition }): Types.SpeciesDef?
+	local cosmicShare = if Events.IsShowerActive() then Config.ShowerCosmicShare else 0
+	local weights = LuckMath.TierWeights(tierShares, Tiers.Order, luck, Config.LuckCap, cosmicShare)
+	local quotas, rareUpQuota = standingQuotas()
+	local standing, rareUp = standingNow()
+	local from = HabitatData.quota.rareOrBetterFrom
+	local excluded: { [string]: boolean } = {}
+	local first: string? = nil
+	for _ = 1, #Tiers.Order do
+		local tier = HabitatMath.PickTier(weights, Tiers.Order, standing, quotas, rareUp, rareUpQuota, from, excluded, rng:NextNumber())
+		if first == nil then
+			first = tier
+		elseif tier ~= first then
+			diag.QuotaRedraw += 1
+		end
+		local def = chooseSpecies(biome, tier, conditions)
+		if def == nil then
+			return nil
+		end
+		local full = def.tier ~= "Common"
+			and ((standing[def.tier] or 0) >= (quotas[def.tier] or 0) or (HabitatMath.IsRareUp(Tiers.Order, from, def.tier) and rareUp >= rareUpQuota))
+		if not full then
+			return def
+		end
+		excluded[tier] = true
+		excluded[def.tier] = true
+	end
+	diag.QuotaFallback += 1
+	return chooseSpecies(biome, "Common", conditions)
 end
 
 local function createSpawn(around: Vector3, conditions: { Types.Condition }, luck: number): WildSpawn?
@@ -573,7 +648,11 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 		def = Species.ById[weekly]
 	end
 	if not def then
-		def = chooseSpecies(biome, rollTier(luck), conditions)
+		if habitats() ~= nil and spot == nil then
+			def = chooseUnderQuota(biome, luck, conditions)
+		else
+			def = chooseSpecies(biome, rollTier(luck), conditions)
+		end
 	end
 	if not def then
 		return nil
@@ -656,6 +735,29 @@ local function tick()
 		end
 	end
 
+	-- Round 19A rotation: aliens that have lived their lifetime and have no player near leave, so the world does not saturate; the next roll
+	-- takes the slot at the approved odds. Never a reserved (tutorial trainee, Warden), timed, weekly or event alien (data/HabitatSpawns rotation).
+	if habitatsOn() and habitats() ~= nil and #roots > 0 then
+		local candidates: { HabitatMath.RotationCandidate } = {}
+		for spawnId, spawn in pairs(spawns) do
+			local nearest = math.huge
+			for _, at in ipairs(roots) do
+				nearest = math.min(nearest, flatDistance(spawn.position, at))
+			end
+			table.insert(candidates, {
+				id = spawnId,
+				age = now - spawn.bornAt,
+				life = spawn.lifeSeconds,
+				nearest = nearest,
+				exempt = spawn.reservedFor ~= nil or spawn.timed == true or spawn.species == weekly or Seasons.IsEventSpawn(spawn.species),
+			})
+		end
+		for _, spawnId in ipairs(HabitatMath.PickRotations(candidates)) do
+			diag.Rotated += 1
+			Spawner.RemoveSpawn(spawnId, "despawn")
+		end
+	end
+
 	-- top up density around each player, rolling tiers with the best luck nearby, until the server-wide ceiling.
 	-- One spawn per player per pass, each judged against the density as it now stands (a spawn placed for one
 	-- player counts for a neighbour), so a full server shares the free slots instead of the first player taking
@@ -670,7 +772,10 @@ local function tick()
 			if wildTotal >= wildCap() then
 				break
 			end
-			if done[entry] or Config.SpawnDensityTarget * WorldRules.DensityAt(entry.position) - nearCount(entry.position, now) <= 0 then -- the world rule can raise the density (1 elsewhere)
+			-- Round 19A: with habitats the map fills habitat by habitat up to the world cap, so the density round the player is not the
+			-- gate (seen 2026-12-26: eight Moop in the hollow beside camp met the density and nothing spawned anywhere else).
+			local mapWide = habitatsOn() and habitats() ~= nil
+			if done[entry] or (not mapWide and Config.SpawnDensityTarget * WorldRules.DensityAt(entry.position) - nearCount(entry.position, now) <= 0) then -- the world rule can raise the density (1 elsewhere)
 				continue
 			end
 			local luck = lucks[entry]

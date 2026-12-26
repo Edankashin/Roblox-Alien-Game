@@ -39,6 +39,11 @@ local CatchCue = require(Shared:WaitForChild("CatchCue"))
 local CatchTrial = require(Shared:WaitForChild("data"):WaitForChild("CatchTrial")) -- Round 18: the Leave exit and the tap grace
 local SoundCues = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SoundCues"))
 local SoundCuesData = require(Shared:WaitForChild("data"):WaitForChild("SoundCues"))
+local ConsoleKit = require(script.Parent.ConsoleKit) -- Round 19A: the Pill type of the Leave pill
+local CaptureBarFlat = require(script.Parent.CaptureBarFlat)
+local CatchLayoutMath = require(Shared:WaitForChild("CatchLayoutMath"))
+local Layout19A = require(Shared:WaitForChild("data"):WaitForChild("CatchLayout19A"))
+local Discovery = require(Shared:WaitForChild("data"):WaitForChild("Discovery"))
 
 -- Round 16 (the eyes-closed rule): with the Field UI each catch outcome has a cue of its own (data/SoundCues: spacing, pitch, ceiling);
 -- with the flag off the sound is the one it always was.
@@ -50,6 +55,10 @@ local function outcomeSound(cue: string, legacyId: string)
 	end
 end
 
+-- Round 19A (owner: "one name, one timing instruction, one obvious success band"): the bar rebuilt flat in the console style, low on the
+-- screen. Gold is the Perfect zone (Capture.outcome: inside perfectZone/2 of the centre), mint the rest of the Good zone. With the flag off
+-- nothing below runs and the bar is exactly Round 18's.
+local FLAT = Flags.Round19A == true and Flags.Round18 == true
 local FIELD = Flags.FieldHud -- Round 14 Field UI: the readable bar (hatching, outlines, one instruction line, hit and miss cues)
 local Look = CatchVariants.FieldBar
 
@@ -113,6 +122,8 @@ local active = false
 local openedAt = 0 -- os.clock() when the bar opened: the press that started the encounter never counts as a tap (CatchTrial.Start.TapGraceSeconds)
 local onLeave: (() -> ())? = nil
 local leaveButton: TextButton? = nil
+local leavePill: ConsoleKit.Pill? = nil -- Round 19A: the Leave pill (its key hint follows the input)
+local chipGround: Frame? = nil -- Round 19A: the rarity chip's ground
 local awaiting = false -- a tap is in flight; ignore more until the server answers
 local tickerSpeed = 1
 local startClock = 0
@@ -230,6 +241,34 @@ local function buildField(root: ScreenGui, trough: Frame)
 	})
 end
 
+-- Round 19A: the whole bar, flat, in the console style (UI/CaptureBarFlat builds the pieces); the rest of this module runs on them unchanged.
+local function buildFlat(root: ScreenGui)
+	local pieces = CaptureBarFlat.Build(root, function()
+		local callback = onLeave
+		if active and callback then
+			callback()
+		end
+	end)
+	nameLabel = pieces.nameLabel
+	tierLabel = pieces.tierLabel
+	chipGround = pieces.chipGround
+	instruction = pieces.instruction
+	bar = pieces.bar
+	goodZone = pieces.goodZone
+	perfectZone = pieces.perfectZone
+	trail = {}
+	ticker = pieces.ticker
+	tickerFill = {}
+	lureChip = pieces.lureChip
+	lureLabel = pieces.lureLabel
+	countdownChip = pieces.countdownChip
+	countdownLabel = pieces.countdownLabel
+	feedback = pieces.feedback
+	dots = pieces.dots
+	roundLabel = pieces.roundLabel
+	leavePill = pieces.leavePill
+end
+
 local function build()
 	if gui then
 		return
@@ -247,7 +286,7 @@ local function build()
 	backdrop.Position = UDim2.fromScale(0, 0)
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.BackgroundColor3 = Theme.Colors.Black
-	backdrop.BackgroundTransparency = 1 - Theme.Backdrop
+	backdrop.BackgroundTransparency = if FLAT then Layout19A.DimTransparency else 1 - Theme.Backdrop
 	backdrop.ZIndex = 1
 	backdrop.Parent = root
 	backdrop.InputBegan:Connect(function(input: InputObject)
@@ -263,6 +302,10 @@ local function build()
 		end
 	end)
 
+	if FLAT then
+		buildFlat(root)
+		return
+	end
 	nameLabel = Builder.label({
 		parent = root,
 		name = "Species",
@@ -508,9 +551,10 @@ local function build()
 end
 
 -- Puts `frames` (a band's two bars) over `left` to `left + width` of the bar, cut to the trough's face.
-local function placeBand(frames: { Frame }, grid: BlockMath.Grid, left: number, width: number, first: number?)
+local function placeBand(frames: { Frame }, grid: BlockMath.Grid?, left: number, width: number, first: number?)
 	local from = (first or 1) - 1
-	for index, rect in ipairs(BlockMath.Span(grid, left, width)) do
+	local rects = if grid then BlockMath.Span(grid, left, width) else CatchLayoutMath.FlatSpan(left, width) -- flat (Round 19A): no cells
+	for index, rect in ipairs(rects) do
 		local frame = frames[from + index]
 		if frame then
 			frame.Position = UDim2.fromScale(rect.x, rect.y)
@@ -535,6 +579,12 @@ end
 local function placeTicker(pos: number)
 	tickerPos = pos
 	local plate, marker = bar, ticker
+	if FLAT then
+		if marker then
+			marker.Position = UDim2.fromScale(math.clamp(pos, 0, 1), -Layout19A.MarkerAbove)
+		end
+		return
+	end
 	local grid = if plate then Builder.blockGrid(plate) else nil
 	if not grid or not marker then
 		return
@@ -552,8 +602,8 @@ end
 placeZones = function(center: number)
 	zoneCenter = center
 	local plate = bar
-	local grid = if plate then Builder.blockGrid(plate) else nil
-	if not grid then
+	local grid = if plate and not FLAT then Builder.blockGrid(plate) else nil
+	if not grid and not FLAT then
 		return
 	end
 	local goodLeft, goodSpan = Capture.zoneSpan(center, goodWidth)
@@ -606,7 +656,7 @@ local function setHolding(on: boolean)
 		if on and row.holdHintKey ~= nil then
 			key = row.holdHintKey
 		elseif key == "CATCH_TAP_HINT" then
-			key = CatchCue.InstructionKey(inputKind())
+			key = if FLAT then CatchLayoutMath.InstructionKey(inputKind()) else CatchCue.InstructionKey(inputKind())
 		end
 		line.Text = Builder.text(key)
 	end
@@ -614,7 +664,11 @@ end
 
 local function setSweeps(left: number)
 	for i, dot in ipairs(dots) do
-		Builder.setBlockColor(dot, if i <= left then Theme.Colors.White else Theme.Block.Trough)
+		if FLAT then
+			dot.BackgroundColor3 = if i <= left then Theme.Console.Mint else Theme.Console.PlumSoft
+		else
+			Builder.setBlockColor(dot, if i <= left then Theme.Colors.White else Theme.Block.Trough)
+		end
 	end
 end
 
@@ -916,21 +970,35 @@ function CaptureBar.Begin(info: BeginInfo)
 	alienColor = info.alienColor
 	alienTier = info.tier or "Common"
 	setZones(params.zoneCenter, params.goodZone, params.perfectZone)
-	for _, frame in ipairs(goodZone) do
-		frame.BackgroundColor3 = Theme.Colors[row.look.zone] or Theme.Colors.Confirm
-	end
-	for _, frame in ipairs(tickerFill) do
-		frame.BackgroundColor3 = Theme.Colors[row.look.ticker] or Theme.Colors.White
+	if not FLAT then -- Round 19A: the flat bar's colours are the console's, whatever the variant
+		for _, frame in ipairs(goodZone) do
+			frame.BackgroundColor3 = Theme.Colors[row.look.zone] or Theme.Colors.Confirm
+		end
+		for _, frame in ipairs(tickerFill) do
+			frame.BackgroundColor3 = Theme.Colors[row.look.ticker] or Theme.Colors.White
+		end
 	end
 	placeTicker(0)
 	setSweeps(params.sweepsLeft)
 	setRound(params.round, params.roundsTotal)
 	if nameLabel then
 		nameLabel.Text = info.speciesName
+		if FLAT and chipGround then
+			CaptureBarFlat.CentreGroup(nameLabel, chipGround) -- the name and its chip as one centred pair
+		end
 	end
 	if tierLabel then
 		tierLabel.Text = info.tierName
-		tierLabel.TextColor3 = info.tierColor
+		if FLAT then
+			-- A chip: plum-violet ground for Common and Secret (grey and near black do not read on cream), else the tier's colour.
+			local ground = chipGround
+			if ground then
+				ground.BackgroundColor3 = if Discovery.PlumPillTiers[info.tier or "Common"] then Theme.Console.PlumSoft else info.tierColor
+			end
+			tierLabel.TextColor3 = Theme.Colors.White
+		else
+			tierLabel.TextColor3 = info.tierColor
+		end
 	end
 	if feedback then
 		feedback.Visible = false
@@ -973,7 +1041,10 @@ function CaptureBar.Begin(info: BeginInfo)
 			Builder.pop(chip)
 		end
 	end
-	if Flags.Round18 and leaveButton then
+	local pill = leavePill
+	if FLAT and pill then
+		pill.setKey(CatchLayoutMath.LeaveKey(inputKind())) -- Q, B or none (touch); the word is always Leave
+	elseif Flags.Round18 and leaveButton then
 		local kind = inputKind()
 		leaveButton.Text = if kind == "Keyboard" then Strings.CATCH_LEAVE_KEY elseif kind == "Gamepad" then Strings.CATCH_LEAVE_PAD else Strings.CATCH_LEAVE
 	end
@@ -1037,7 +1108,7 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 	-- Field UI (Round 14, seen in Studio): the cue by the marker already says Perfect, Good or Miss, so the big centre word is
 	-- kept only for what the cue does not say (a wiggle, a near miss, a flight). One verdict, said once.
 	if hit == "Perfect" then
-		if not FIELD then
+		if not FIELD or FLAT then
 			showFeedback(Strings.CATCH_PERFECT, Theme.Colors.Featured)
 		end
 		outcomeSound("Perfect", Sounds.Perfect)
@@ -1046,7 +1117,7 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 			showFeedback(Strings.CATCH_WIGGLE, Theme.Colors.Select)
 			outcomeSound("Wiggle", Sounds.Wiggle)
 		else
-			if not FIELD then
+			if not FIELD or FLAT then
 				showFeedback(Strings.CATCH_GOOD, Theme.Colors.Confirm)
 			end
 			outcomeSound("Catch", Sounds.CatchHit)
@@ -1057,7 +1128,7 @@ function CaptureBar.ApplyResult(result: Types.CaptureHitResult)
 		if pos ~= nil and pos >= 0 then
 			near = Capture.isNearMiss(pos, heldCenter or zoneCenter, goodWidth, Config.CaptureNearMissWidth)
 		end
-		if not FIELD then -- Field UI: a near miss is said once, by the cue chip ("So close!")
+		if not FIELD or FLAT then -- Field UI: a near miss is said once, by the cue chip ("So close!")
 			showFeedback(if near then Strings.CATCH_NEAR_MISS else Strings.CATCH_MISS, Theme.Colors.Close)
 		end
 		outcomeSound("Miss", Sounds.Miss)

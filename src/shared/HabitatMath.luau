@@ -138,4 +138,133 @@ function HabitatMath.ScaledCap(base: number, scaled: boolean): number
 	return if scaled then math.floor(base * Data.wildCapScale + 0.5) else base
 end
 
+-- Standing quotas -------------------------------------------------------------------------------------------------------------
+
+-- Per-tier standing ceilings: ceil(share% x cap x headroom); Common is the remainder (quota = cap); a tier with no share has 0.
+function HabitatMath.Quotas(shares: { [string]: number }, order: { string }, cap: number, headroom: number, cosmicShare: number): { [string]: number }
+	local out: { [string]: number } = {}
+	for _, tier in ipairs(order) do
+		local share = shares[tier] or 0
+		if tier == "Cosmic" then
+			share += cosmicShare
+		end
+		out[tier] = if tier == "Common" then cap else math.ceil(share / 100 * cap * headroom - 1e-9)
+	end
+	return out
+end
+
+-- Ceiling for Rare-or-better together (the tiers from `from` up in `order`), also held under maxShare of `habitatCount` habitats.
+function HabitatMath.RareUpQuota(shares: { [string]: number }, order: { string }, from: string, cap: number, headroom: number, cosmicShare: number, habitatCount: number, maxShare: number): number
+	local start = table.find(order, from) or #order
+	local sum = 0
+	for i = start, #order do
+		local share = shares[order[i]] or 0
+		if order[i] == "Cosmic" then
+			share += cosmicShare
+		end
+		sum += share
+	end
+	local byShare = math.ceil(sum / 100 * cap * headroom - 1e-9)
+	local byHabitat = math.floor(habitatCount * maxShare + 1e-9)
+	return math.min(byShare, byHabitat)
+end
+
+function HabitatMath.IsRareUp(order: { string }, from: string, tier: string): boolean
+	local a, b = table.find(order, tier), table.find(order, from)
+	return a ~= nil and b ~= nil and a >= b
+end
+
+-- The count of standing aliens per tier, and of Rare or better together.
+function HabitatMath.Standing(tiers: { string }, order: { string }, from: string): ({ [string]: number }, number)
+	local counts: { [string]: number } = {}
+	local rareUp = 0
+	for _, tier in ipairs(tiers) do
+		counts[tier] = (counts[tier] or 0) + 1
+		if HabitatMath.IsRareUp(order, from, tier) then
+			rareUp += 1
+		end
+	end
+	return counts, rareUp
+end
+
+-- Draws a tier by the roll `weights` (luck already applied by the caller), skipping every tier that is full (standing at its quota,
+-- or Rare-or-better while their combined quota is full) or in `excluded`; Common is always open. `roll` is in [0,1).
+function HabitatMath.PickTier(weights: { [string]: number }, order: { string }, standing: { [string]: number }, quotas: { [string]: number }, rareUpStanding: number, rareUpQuota: number, from: string, excluded: { [string]: boolean }?, roll: number): string
+	local open: { string } = {}
+	local total = 0
+	for _, tier in ipairs(order) do
+		local w = weights[tier] or 0
+		local ok = w > 0 and not (excluded and excluded[tier])
+		if ok and tier ~= "Common" then
+			ok = (standing[tier] or 0) < (quotas[tier] or 0)
+			if ok and HabitatMath.IsRareUp(order, from, tier) then
+				ok = rareUpStanding < rareUpQuota
+			end
+		end
+		if ok then
+			table.insert(open, tier)
+			total += w
+		end
+	end
+	if total <= 0 then
+		return "Common"
+	end
+	local at = roll * total
+	local acc = 0
+	for _, tier in ipairs(open) do
+		acc += weights[tier] or 0
+		if at < acc then
+			return tier
+		end
+	end
+	return open[#open]
+end
+
+-- The most of one tier that may live at one habitat: the data limit, raised so the tier's quota still fits across the habitats that can
+-- hold it (Common and Uncommon only: a Rare or better keeps its one).
+function HabitatMath.HabitatLimit(tier: string, quota: number, matchingHabitats: number): number
+	local base = Data.perHabitat[tier]
+	if base == nil then
+		return Data.perHabitatDefault
+	end
+	if matchingHabitats <= 0 then
+		return base
+	end
+	return math.max(base, math.ceil(quota / matchingHabitats))
+end
+
+-- Rotation ----------------------------------------------------------------------------------------------------------------------
+
+-- An alien's lifetime in seconds: the tier's data value x (1 - jitter .. 1 + jitter) by `unit` in [0,1].
+function HabitatMath.Lifetime(tier: string, unit: number): number
+	local base = Data.rotation.lifeSeconds[tier] or Data.rotation.lifeSeconds.Common
+	local j = Data.rotation.jitter
+	return base * (1 - j + 2 * j * math.clamp(unit, 0, 1))
+end
+
+export type RotationCandidate = { id: string, age: number, life: number, nearest: number, exempt: boolean }
+
+-- True when an alien may leave: not exempt, lived its lifetime, and no player within the safe distance.
+function HabitatMath.RotationDue(c: RotationCandidate): boolean
+	return not c.exempt and c.age >= c.life and c.nearest >= Data.rotation.safeDistanceStuds
+end
+
+-- The ids to rotate out this tick: the most overdue first, at most perTick.
+function HabitatMath.PickRotations(candidates: { RotationCandidate }): { string }
+	local due: { RotationCandidate } = {}
+	for _, c in ipairs(candidates) do
+		if HabitatMath.RotationDue(c) then
+			table.insert(due, c)
+		end
+	end
+	table.sort(due, function(a: RotationCandidate, b: RotationCandidate): boolean
+		return (a.age - a.life) > (b.age - b.life)
+	end)
+	local out: { string } = {}
+	for i = 1, math.min(#due, Data.rotation.perTick) do
+		table.insert(out, due[i].id)
+	end
+	return out
+end
+
 return HabitatMath

@@ -25,7 +25,11 @@ local Discovery = require(Shared:WaitForChild("data"):WaitForChild("Discovery"))
 local DiscoveryMath = require(Shared:WaitForChild("DiscoveryMath"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
+local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
+local EconomyMath = require(Shared:WaitForChild("Economy"))
 local Builder = require(script.Parent.Builder)
+local ConsoleKit = require(script.Parent.ConsoleKit)
+local State = require(script.Parent.Parent.State)
 local SpeciesThumb = require(script.Parent.SpeciesThumb)
 local Prefs = require(script.Parent.Parent.Prefs)
 local RigAnimator = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("RigAnimator"))
@@ -42,9 +46,13 @@ export type Info = {
 
 local C = Theme.Console
 local L = Discovery.Layout
+local L19 = Discovery.Layout19A
+-- Round 19A (with Round18, which routes every first discovery here): the cleaned card. false = the card exactly as Round 18 left it.
+local R19 = Flags.Round19A == true and Flags.Round18 == true
 local T = Discovery.Timing
 
 local open = false
+local earnsLineShown = false -- Round 19A: a card has said "<Name> earns Scrap" this session (init.client skips the duplicate first-crew toast)
 local gui: ScreenGui? = nil
 local token = 0 -- bumped per show and close: a delayed step drops out when it is stale
 local openedAt = 0
@@ -65,6 +73,17 @@ local function scaleCorner(target: GuiObject, scale: number)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(scale, 0)
 	corner.Parent = target
+end
+
+-- A round-jointed outline for the pedestal's ellipses (Builder.stroke draws the pixel style's square mitred joins, which turned the
+-- gold rim into an orange rectangle round the base: seen in Studio 2026-12-26).
+local function roundStroke(target: GuiObject, px: number, color: Color3)
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = px
+	stroke.Color = color
+	stroke.LineJoinMode = Enum.LineJoinMode.Round
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = target
 end
 
 local function box(parent: Instance, name: string, color: Color3, position: UDim2, size: UDim2, z: number, anchor: Vector2?): Frame
@@ -243,7 +262,7 @@ local function runMotion(mine: number, row: any, thumb: SpeciesThumb.Thumb, stag
 		end)
 		table.insert(connections, connection)
 	elseif motion == "Peek" then
-		local leaves = { leaf(stage, -1, 6), leaf(stage, 1, 6) }
+		local leaves: { Frame } = if R19 then {} else { leaf(stage, -1, 6), leaf(stage, 1, 6) } -- Round 19A: the capsules floating beside Moop are gone
 		if reduced then
 			for _, piece in ipairs(leaves) do
 				(piece:FindFirstChildOfClass("UIScale") :: UIScale).Scale = 1
@@ -320,6 +339,115 @@ local function runMotion(mine: number, row: any, thumb: SpeciesThumb.Thumb, stag
 	end
 end
 
+-- Round 19A: what the newcomer really does, read from the profile mirror (the server seated it when it granted the catch). Assignment is
+-- automatic (Services/Economy seatNewcomer): there is no "put to work" step, so the primary action is "See <name> at work", offered only
+-- when the newcomer holds a station that is built in this camp; otherwise the card says it joins the crew and the button is Continue.
+type WorkPlan = { uid: string?, job: string?, perMinute: number?, seated: boolean }
+
+local function workPlan(info: Info): WorkPlan
+	local none: WorkPlan = { uid = nil, job = nil, perMinute = nil, seated = false }
+	local speciesId = info.speciesId
+	if not R19 or not speciesId or not State.Has() then
+		return none
+	end
+	local profile = State.Get()
+	local uid, job = DiscoveryMath.NewestOf(profile.aliens, speciesId)
+	if not uid or not job then
+		return none
+	end
+	local record = profile.aliens[uid]
+	local perMinute = DiscoveryMath.PerMinute(Config.BaseScrapPerSecond, EconomyMath.workSpeed(record), EconomyMath.campPassive(profile))
+	return { uid = uid, job = job, perMinute = perMinute, seated = true }
+end
+
+-- The camp's renderer, looked up when needed (it is not a dependency of the card's first frame).
+local function campRenderer(): any?
+	local ok, camp = pcall(function(): any
+		return require(script.Parent.Parent:WaitForChild("World"):WaitForChild("CampRenderer"))
+	end)
+	if ok then
+		return camp
+	end
+	return nil
+end
+
+-- "See <name> at work": lights the worker in the camp for a few seconds (a Highlight through walls and a label over its head) without
+-- moving the camera. When the worker is not drawn yet it waits briefly, then says which station it works at. Nothing here changes a seat.
+local function showWorker(info: Info, plan: WorkPlan)
+	local uid, job = plan.uid, plan.job
+	if not uid or not job then
+		return
+	end
+	task.spawn(function()
+		local camp = campRenderer()
+		local deadline = os.clock() + L19.FindSeconds
+		local model: Model? = nil
+		while camp and os.clock() < deadline and not model do
+			local at = camp.StationPosition(job)
+			if at then
+				for _, found in ipairs(camp.WorkersNear(at, 400, 40)) do
+					if found.Name == uid .. "Model" then
+						model = found
+						break
+					end
+				end
+			end
+			if not model then
+				task.wait(0.25)
+			end
+		end
+		if not model then
+			local okToast, toast = pcall(function(): any
+				return require(script.Parent:WaitForChild("Toast"))
+			end)
+			if okToast then
+				toast.Show(Strings.DISCOVERY_R19_AT:format(info.speciesName, Builder.text("JOB_" .. job)), C.Mint)
+			end
+			return
+		end
+		local worker = model :: Model
+		-- The cue (all numbers in data/Discovery Layout19A.Cue): a gold Highlight through walls with a soft fill, a console-style tag over the
+		-- worker's head, and the objective waypoint (marker + screen-edge arrow) turned to the worker for the same seconds, so it is found even
+		-- when the camp is behind the camera. Everything ends together after HighlightSeconds.
+		local cue = L19.Cue
+		local light = Instance.new("Highlight")
+		light.Name = "DiscoveryWorkerLight"
+		light.FillColor = C.Lamp
+		light.FillTransparency = cue.FillTransparency
+		light.OutlineColor = C.Lamp
+		light.OutlineTransparency = 0
+		light.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		light.Parent = worker
+		local anchorPart: BasePart? = worker.PrimaryPart or worker:FindFirstChildWhichIsA("BasePart")
+		local tag = Instance.new("BillboardGui")
+		tag.Name = "DiscoveryWorkerTag"
+		tag.AlwaysOnTop = true
+		tag.Size = UDim2.fromScale(cue.TagStuds[1], cue.TagStuds[2]) -- studs (a world label)
+		tag.StudsOffset = Vector3.new(0, cue.TagLiftStuds, 0)
+		if anchorPart then
+			tag.Adornee = anchorPart
+		end
+		tag.Parent = worker
+		local pill = Builder.frame({ parent = tag, name = "Pill", size = UDim2.fromScale(1, 1), color = C.Cream, corner = Theme.Corner.Pill, stroke = 3, strokeColor = C.Plum, zIndex = 1 })
+		ConsoleKit.text({ parent = pill, name = "Text", text = Strings.DISCOVERY_R19_HERE:format(info.speciesName), position = UDim2.fromScale(0.5, 0.5), size = UDim2.fromScale(0.9, 0.72), anchor = Vector2.new(0.5, 0.5), color = C.Ink, zIndex = 2, textSize = 24 })
+		local wayOk, waypoint = pcall(function(): any
+			return require(script.Parent.Parent:WaitForChild("World"):WaitForChild("Waypoint"))
+		end)
+		if wayOk then
+			waypoint.Pulse(function(): Vector3?
+				if worker.Parent then
+					return worker:GetPivot().Position + Vector3.new(0, cue.WaypointLiftStuds, 0)
+				end
+				return nil
+			end, Strings.DISCOVERY_R19_HERE:format(info.speciesName), L19.HighlightSeconds)
+		end
+		task.delay(L19.HighlightSeconds, function()
+			light:Destroy()
+			tag:Destroy()
+		end)
+	end)
+end
+
 -- Closing --------------------------------------------------------------------------
 
 local function unbindInput()
@@ -381,6 +509,11 @@ local function viewCrew()
 			handler()
 		end
 	end)
+end
+
+-- Whether the Round 19A card has already told the player this session that the newcomer earns Scrap (the line and the Pays chip).
+function DiscoveryCard.ShowedEarnsLine(): boolean
+	return earnsLineShown
 end
 
 -- The first-discovery card ----------------------------------------------------------
@@ -448,12 +581,14 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 	faceGradient.Rotation = 90
 	faceGradient.Color = ColorSequence.new(C.CreamLight, C.Cream)
 	faceGradient.Parent = trayFace
-	local well = box(tray, "Well", C.PlumDeep, UDim2.fromScale(0.04, L.WellTop), UDim2.fromScale(0.92, L.WellHeight), 4)
-	scaleCorner(well, 0.45)
-	Builder.stroke(well, 3, C.Plum)
-	local wellInset = box(well, "Floor", C.PlumSoft, UDim2.fromScale(0.03, 0.5), UDim2.fromScale(0.94, 0.45), 4)
-	wellInset.BackgroundTransparency = 0.6
-	scaleCorner(wellInset, 0.5)
+	if not R19 then -- Round 19A: the empty dark stripe is gone (its place holds the line, the chips and the buttons)
+		local well = box(tray, "Well", C.PlumDeep, UDim2.fromScale(0.04, L.WellTop), UDim2.fromScale(0.92, L.WellHeight), 4)
+		scaleCorner(well, 0.45)
+		Builder.stroke(well, 3, C.Plum)
+		local wellInset = box(well, "Floor", C.PlumSoft, UDim2.fromScale(0.03, 0.5), UDim2.fromScale(0.94, 0.45), 4)
+		wellInset.BackgroundTransparency = 0.6
+		scaleCorner(wellInset, 0.5)
+	end
 
 	-- The model's stage: a clip frame (Moop peeks up from below its bottom edge), the view inside a bottom-anchored holder.
 	local stage = box(everything, "Stage", C.Cream, UDim2.fromScale(L.StageLeft, L.StageTop), UDim2.fromScale(L.StageRight - L.StageLeft, L.StageBottom - L.StageTop), 5)
@@ -482,10 +617,28 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 		Builder.oneLine(fallback)
 	end
 
+	if R19 then
+		-- The alien stands on a round pedestal (ellipse, cream top, gold rim, darker side, soft glow), behind the model and under its feet.
+		local cx, cy, bw, bh = DiscoveryMath.BaseRect(viewport.X, viewport.Y, L19.BaseX, L19.BaseY, L19.BaseWidth, L19.BaseHeightOfWidth, L19.BaseSideDrop, L19.BaseMaxBottom)
+		local glow = box(everything, "BaseGlow", C.Lamp, UDim2.fromScale(cx, cy + bh * L19.BaseSideDrop / 2), UDim2.fromScale(bw * L19.GlowGrow, bh * (1 + L19.BaseSideDrop) * L19.GlowGrow), 4, Vector2.new(0.5, 0.5))
+		glow.BackgroundTransparency = L19.GlowTransparency
+		scaleCorner(glow, 0.5)
+		local side = box(everything, "BaseSide", C.CreamShade, UDim2.fromScale(cx, cy + bh * L19.BaseSideDrop), UDim2.fromScale(bw, bh), 4, Vector2.new(0.5, 0.5))
+		scaleCorner(side, 0.5)
+		roundStroke(side, L19.BaseRimPx, C.Plum)
+		local base = box(everything, "Base", C.CreamLight, UDim2.fromScale(cx, cy), UDim2.fromScale(bw, bh), 4, Vector2.new(0.5, 0.5))
+		scaleCorner(base, 0.5)
+		roundStroke(base, L19.BaseRimPx, C.Lamp)
+		local inner = box(base, "Inner", C.Cream, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.78, 0.68), 4, Vector2.new(0.5, 0.5))
+		scaleCorner(inner, 0.5)
+		roundStroke(inner, L19.BaseRimPx - 1, C.CreamShade)
+	end
+
 	-- The tray's front: lip, lamps, bolts, buttons.
 	local front = box(tray, "Front", C.Cream, UDim2.fromScale(0.02, 0.5), UDim2.fromScale(0.96, 0.44), 8)
 	front.BackgroundTransparency = 1
-	for _, side in ipairs({ 0, 1 }) do
+	local sides: { number } = if R19 then {} else { 0, 1 }
+	for _, side in ipairs(sides) do -- Round 19A: no decorative lamps or bolts
 		local lampX = if side == 0 then 0.0 else 1.0
 		local lamp = box(tray, "Lamp", C.Lamp, UDim2.fromScale(0.035 + side * 0.93, 0.52), UDim2.fromScale(0.07, 0.17), 9, Vector2.new(0.5, 0.5))
 		scaleCorner(lamp, 0.3)
@@ -498,12 +651,79 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 		scaleCorner(bolt, 0.5)
 		Builder.stroke(bolt, 2, C.Plum)
 	end
-	local viewButton = consoleButton(tray, "ViewCrew", Strings.DISCOVERY_VIEW_CREW, C.Cream, C.CreamShade, C.CreamLight, UDim2.fromScale(0.17, 0.56), UDim2.fromScale(0.27, 0.32), 9, viewCrew)
-	local continueButton = consoleButton(tray, "Continue", Strings.DISCOVERY_CONTINUE, C.Mint, C.MintShade, C.MintLight, UDim2.fromScale(0.47, 0.54), UDim2.fromScale(0.36, 0.36), 9, dismiss)
+	local plan = workPlan(info)
+	if R19 and plan.seated then
+		earnsLineShown = true
+	end
+	local primaryLabel = Strings.DISCOVERY_CONTINUE
+	local primaryAction: () -> () = dismiss
+	local viewPos, viewSize = UDim2.fromScale(0.17, 0.56), UDim2.fromScale(0.27, 0.32)
+	local contPos, contSize = UDim2.fromScale(0.47, 0.54), UDim2.fromScale(0.36, 0.36)
+	if R19 then
+		viewPos, viewSize = UDim2.fromScale(L19.ViewCrew[1], L19.ViewCrew[2]), UDim2.fromScale(L19.ViewCrew[3], L19.ViewCrew[4])
+		contPos, contSize = UDim2.fromScale(L19.Primary[1], L19.Primary[2]), UDim2.fromScale(L19.Primary[3], L19.Primary[4])
+		if plan.seated then
+			primaryLabel = Strings.DISCOVERY_R19_SEE:format(info.speciesName)
+			primaryAction = function()
+				finish(function()
+					showWorker(info, plan)
+				end)
+			end
+		end
+	end
+	local viewButton = consoleButton(tray, "ViewCrew", Strings.DISCOVERY_VIEW_CREW, C.Cream, C.CreamShade, C.CreamLight, viewPos, viewSize, 9, viewCrew)
+	local continueButton = consoleButton(tray, "Continue", primaryLabel, C.Mint, C.MintShade, C.MintLight, contPos, contSize, 9, primaryAction)
+	if R19 and viewCrewHandler == nil then
+		local holder = viewButton.Parent
+		if holder and holder:IsA("GuiObject") then
+			holder.Visible = false -- no handler, no button: nothing silent
+		end
+	end
 	viewButton.NextSelectionRight = continueButton
 	continueButton.NextSelectionLeft = viewButton
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 		GuiService.SelectedObject = continueButton -- fixed focus: Continue (a controller needs a start point; keys and touch do not)
+	end
+
+	if R19 then
+		-- The line and the two chips: what Moop does, the one-time catch reward, and the rate it keeps paying.
+		local line = ConsoleKit.text({
+			parent = tray,
+			name = "WorkLine",
+			text = if plan.seated then Strings.DISCOVERY_R19_LINE:format(info.speciesName) else Strings.DISCOVERY_R19_JOINS:format(info.speciesName),
+			position = UDim2.fromScale(L19.Line[1], L19.Line[2]),
+			size = UDim2.fromScale(L19.Line[3], L19.Line[4]),
+			color = C.Ink,
+			zIndex = 9,
+			textSize = 26,
+		})
+		local _ = line
+		local function chip(name: string, spec: { number }, face: Color3, text: string, token: boolean)
+			local ground = box(tray, name, face, UDim2.fromScale(spec[1], spec[2]), UDim2.fromScale(spec[3], spec[4]), 9)
+			scaleCorner(ground, 0.5)
+			Builder.stroke(ground, 2.5, C.Plum)
+			local textLeft = 0.06
+			if token then
+				ConsoleKit.scrapToken(ground, 0.8, UDim2.fromScale(0.04, 0.5), Vector2.new(0, 0.5), 10)
+				textLeft = 0.2
+			end
+			ConsoleKit.text({
+				parent = ground,
+				name = "Text",
+				text = text,
+				position = UDim2.fromScale(textLeft, 0.1),
+				size = UDim2.fromScale(0.95 - textLeft, 0.8),
+				zIndex = 10,
+				textSize = 24,
+			})
+		end
+		if info.scrapGained > 0 then
+			chip("RewardChip", L19.RewardChip, C.CreamLight, Strings.DISCOVERY_R19_REWARD:format(Builder.formatNumber(info.scrapGained)), true)
+		end
+		local perMinute = plan.perMinute
+		if plan.seated and perMinute ~= nil then
+			chip("RateChip", L19.RateChip, C.Mint, Strings.DISCOVERY_R19_RATE:format(DiscoveryMath.FormatRate(perMinute, L19.PerMinuteDecimals)), false)
+		end
 	end
 
 	-- The name plate, tilted, with the stamp and the star badge overlapping its top edge.
@@ -533,7 +753,7 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 	})
 	Builder.oneLine(nameLabel)
 	pill(plate, info.tier, UDim2.fromScale(0.5, 0.7), UDim2.fromScale(0.5, 0.15), 8)
-	if info.scrapGained > 0 then
+	if info.scrapGained > 0 and not R19 then -- Round 19A: the reward is a chip in the tray now
 		local reward = Builder.label({
 			parent = plate,
 			name = "Reward",
@@ -573,26 +793,28 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 	end
 	stampLine("New", Strings.DISCOVERY_NEW, 0.12, 0.38)
 	stampLine("Word", Strings.DISCOVERY_WORD, 0.5, 0.42)
-	local badge = box(stamp, "Star", C.Stamp, UDim2.fromScale(0.5, -0.12), UDim2.fromScale(0.2, 0.34), 11, Vector2.new(0.5, 0.5))
-	scaleCorner(badge, 0.5)
-	Builder.stroke(badge, 3, C.Plum)
-	local starText = Builder.label({
-		parent = badge,
-		name = "Glyph",
-		text = "*",
-		color = C.StampShade,
-		stroke = 0,
-		textSize = 60,
-		zIndex = 12,
-		position = UDim2.fromScale(0, 0.2),
-		size = UDim2.fromScale(1, 0.8),
-	})
-	starText.TextColor3 = C.Plum
-	for i = 1, 3 do
-		local tick = box(stamp, "Ray" .. i, C.Stamp, UDim2.fromScale(0.97 + (i - 2) * 0.012, 0.02 + (i - 1) * 0.1), UDim2.fromScale(0.07, 0.035), 11, Vector2.new(0.5, 0.5))
-		tick.Rotation = -55 + (i - 1) * 25
-		scaleCorner(tick, 0.5)
-		Builder.stroke(tick, 2, C.Plum)
+	if not R19 then -- Round 19A: no isolated asterisk pill, no stray rays
+		local badge = box(stamp, "Star", C.Stamp, UDim2.fromScale(0.5, -0.12), UDim2.fromScale(0.2, 0.34), 11, Vector2.new(0.5, 0.5))
+		scaleCorner(badge, 0.5)
+		Builder.stroke(badge, 3, C.Plum)
+		local starText = Builder.label({
+			parent = badge,
+			name = "Glyph",
+			text = "*",
+			color = C.StampShade,
+			stroke = 0,
+			textSize = 60,
+			zIndex = 12,
+			position = UDim2.fromScale(0, 0.2),
+			size = UDim2.fromScale(1, 0.8),
+		})
+		starText.TextColor3 = C.Plum
+		for i = 1, 3 do
+			local tick = box(stamp, "Ray" .. i, C.Stamp, UDim2.fromScale(0.97 + (i - 2) * 0.012, 0.02 + (i - 1) * 0.1), UDim2.fromScale(0.07, 0.035), 11, Vector2.new(0.5, 0.5))
+			tick.Rotation = -55 + (i - 1) * 25
+			scaleCorner(tick, 0.5)
+			Builder.stroke(tick, 2, C.Plum)
+		end
 	end
 
 	-- Entrance (Reduced Motion: the card simply appears).
@@ -629,7 +851,7 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 	-- Keys and the pad: Enter, E, Space, A. Only a fresh press after the guard counts (a key held from the catch never starts one).
 	ContextActionService:BindActionAtPriority(ACTION, function(_, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin and open and DiscoveryMath.InputOpen(os.clock() - openedAt, T.InputGuardSeconds) then
-			dismiss()
+			primaryAction() -- Continue, or "See <name> at work" under Round 19A
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.Return, Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)

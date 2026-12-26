@@ -34,7 +34,7 @@ return {
 		TickTransparency = 0.1,
 	},
 	-- Menu drop-down order with the Field rail: what left the HUD comes first after the usual rows.
-	RowOrder = { "Shop", "StarterPack", "Quests", "Gifts", "Mail", "Aliens", "Codex", "Ship", "Ride", "Wardrobe", "Friends", "Ranks", "Playtime", "Settings" },
+	RowOrder = { "HowTo", "Shop", "StarterPack", "Quests", "Gifts", "Mail", "Aliens", "Codex", "Ship", "Ride", "Wardrobe", "Friends", "Ranks", "Playtime", "Settings" },
 	-- A hidden button's slot hands its bounds to the label gate only while it shows; the touch controls' bounds are read from TouchGui.
 	TouchJumpGapPx = 12,
 }

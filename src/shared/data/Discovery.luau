@@ -33,6 +33,35 @@ Discovery.Layout = {
 	ToastY = 0.16,
 }
 
+-- Round 19A (Flags.Round19A with Round18): the cleaned first-discovery card. Fractions of the tray (x, y, w, h) unless it says screen.
+-- The tray's dark well, its two amber lamps and bolts, the mint leaf capsules, the star badge and the rays are gone; the well's place
+-- holds the real content: one line, two chips (the one-time catch reward and the ongoing rate) and the buttons.
+Discovery.Layout19A = {
+	Line = { 0.04, 0.25, 0.92, 0.14 },
+	RewardChip = { 0.06, 0.41, 0.43, 0.16 }, -- cream, with the Scrap picture: the one-time catch payout
+	RateChip = { 0.51, 0.41, 0.43, 0.16 }, -- mint: what the worker pays on, over and over
+	ViewCrew = { 0.06, 0.61, 0.32, 0.28 }, -- the buttons end at 0.89 of the tray: above its lip (the face is 0.93 of the height)
+	Primary = { 0.42, 0.61, 0.52, 0.28 },
+	-- The pedestal under the alien (owner review of the first v2 card: a wide pill inside the tray read as an empty progress bar). A round
+	-- disc: an ellipse 1.1 x the alien's on-screen width (it is about 0.22 of the screen wide, so 0.245), 0.22 as tall as wide, a cream top with
+	-- a gold rim, a darker side band, a soft glow behind. It sits at the alien's feet, BEHIND the model (z 4 under the stage's 5), and is moved
+	-- up, never squashed, so its side ends above the line of text under it (BaseMaxBottom).
+	BaseX = 0.285, -- centre x, of the screen (the model's view is StageLeft..StageRight)
+	BaseY = 0.655, -- the feet's line (the top face's centre), of the screen
+	BaseWidth = 0.245,
+	BaseHeightOfWidth = 0.22,
+	BaseSideDrop = 0.3, -- the side band, of the top face's height
+	BaseMaxBottom = 0.69, -- the side's lowest edge: the tray's work line starts about here
+	BaseRimPx = 3, -- the gold rim (px at the reference height)
+	GlowGrow = 1.35, -- the soft glow's size over the disc's
+	GlowTransparency = 0.72,
+	TrayFaceShare = 0.93, -- ConsoleKit-style: the tray's face is this much of its height, the rest is the lip
+	Cue = { FillTransparency = 0.6, TagStuds = { 11, 2.4 }, TagLiftStuds = 5, WaypointLiftStuds = 3 }, -- the worker cue: highlight fill, console tag size (studs), tag and waypoint lift above the pivot
+	HighlightSeconds = 6, -- how long "See <name> at work" keeps the worker lit in the camp
+	FindSeconds = 3, -- how long it waits for that worker to be drawn
+	PerMinuteDecimals = 10, -- the rate shows one decimal under this many Scrap a minute, whole numbers from it
+}
+
 Discovery.Timing = {
 	InputGuardSeconds = 0.35, -- a key held from the catch cannot dismiss the card
 	RiseSeconds = 0.4,
