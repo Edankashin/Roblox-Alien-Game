@@ -872,3 +872,9 @@ Owner screenshots (Studio, 1081x547) showed the bar's dark pixel plate with thre
 - **Never press Escape from a test tool.** It opens the Roblox system menu, which is not in a viewport capture and swallows every click after it; two buttons were reported broken that were fine.
 - **Small-screen checks start Play with the device already set.** Switching the simulator mid-session leaves the keyboard glyphs and the desktop Menu position in place, which is not what a phone player gets. A simulated mouse click is not a touch: the catch tap could not be driven on the emulated phone, so the tap itself stays unverified until a hand does it.
 - Still open after this pass: a new species caught with an overlay (Gold, Shiny, Spectral) or a labelled size still opens the old pixel reveal card, the Ship panel and the Menu list are still in the navy pixel style, and the catch camera lifts but does not turn, so the alien can sit off-centre beside the avatar.
+
+### Round 19A phone Menu (2026-12-26)
+
+- Roblox breaks a word that cannot fit its box when `TextWrapped` is on. A label may wrap only at a space; a single word that is too wide shrinks a little under the text floor (`Theme.TextScale.WordFloor`) instead. `Builder.oneLine(label, false, true)` does both.
+- The dynamic thumbstick's frame is its whole touch zone, not the stick. Measure clearance from `ThumbstickStart`, or a panel loses half the phone's width.
+- A layout fix is not done until it has been seen at 568x320 with the device set before Play.

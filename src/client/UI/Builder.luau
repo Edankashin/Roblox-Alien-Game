@@ -575,8 +575,24 @@ function Builder.oneLine(label: TextLabel, truncate: boolean?, wrapAtFloor: bool
 			local wrap = false
 			if width > box.X then
 				local shrunk = math.floor(size * box.X / width)
-				wrap = wrapAtFloor == true and shrunk < floor
 				size = math.max(floor, shrunk)
+				if wrapAtFloor == true and shrunk < floor then
+					-- At the floor the text still does not fit. It may wrap at a space, and a single word too wide for the box shrinks a
+					-- little further (Theme.TextScale.WordFloor) instead: Roblox breaks a word that cannot fit ("Ques/ts", "Code/x" in
+					-- the phone menu at 568x320, seen in Studio 2026-12-26).
+					wrap = string.find(label.Text, "%s") ~= nil
+					local longest = 0
+					for word in string.gmatch(label.Text, "%S+") do
+						longest = math.max(longest, measureText(word, floor))
+					end
+					local room = box.X - 1
+					if not wrap then
+						longest = measureText(label.Text, floor)
+					end
+					if longest > room then
+						size = math.max(math.floor(floor * Theme.TextScale.WordFloor), math.floor(floor * room / longest))
+					end
+				end
 			end
 			label.TextWrapped = wrap
 		end

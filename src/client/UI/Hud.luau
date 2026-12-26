@@ -534,6 +534,11 @@ local function thumbClear(screen: Vector2): number
 	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
 	local touchGui = if playerGui then playerGui:FindFirstChild("TouchGui") else nil
 	local stick = if touchGui then touchGui:FindFirstChild("ThumbstickFrame", true) or touchGui:FindFirstChild("DynamicThumbstickFrame", true) else nil
+	if stick and stick.Name == "DynamicThumbstickFrame" and (require(Shared:WaitForChild("data"):WaitForChild("Flags")) :: any).Round19A == true then
+		-- Round 19A: the dynamic thumbstick's frame is its whole touch zone (227 px of a 568 px phone), which left the two-column menu
+		-- 90 px rows squeezed against the Menu pill. The list clears the stick that is drawn; its rows take their own taps.
+		stick = stick:FindFirstChild("ThumbstickStart") or stick
+	end
 	if stick and stick:IsA("GuiObject") and stick.AbsoluteSize.X > 0 then
 		return (stick.AbsolutePosition.X + stick.AbsoluteSize.X + MenuData.ThumbGapPx) / screen.X
 	end

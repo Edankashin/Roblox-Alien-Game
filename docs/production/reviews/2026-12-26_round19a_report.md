@@ -81,7 +81,8 @@ Six-second sample of all 57 wild aliens on the 480 map:
 Studio's device simulator, landscape, Play started with the device set: 667x375 and 568x320. Briefing, premise plate, HUD, catch panel ("Tap to stop in green"), discovery card and How to Play all fit with nothing clipped. Media in `r19a_media/mobile/`.
 
 - **Emulated, not a real device.** The tap that stops the catch bar could not be driven by the test tool (its click is a mouse click, not a touch); the catch was finished with the keyboard. Touch input is unverified until a hand does it.
-- Found and fixed afterwards, **not re-checked on the emulated phone**: Menu labels cut off or split inside a word at 568x320 (`568_menu_before_fix.jpg`); the objective plate's tap target was 32 by 17 px (the whole plate is now the target).
+- Menu labels were cut off or split inside a word at 568x320 (`568_menu_before_fix.jpg`). The first fix did not hold on the emulated phone ("Ques/ts", "Code/x"); the cause was the list being squeezed to 90 px rows between the thumbstick's whole touch zone and the Menu pill. The list now clears the drawn stick instead, and a single word shrinks slightly before it would ever break. Seen fixed at 568x320 (`568_menu_after_fix.jpg`).
+- The objective plate's tap target was 32 by 17 px; the whole plate is now the target (313 by 91 px on desktop) and opens How to Play (`play/16_plate_opens_how_to_play.jpg`).
 - Tablet and gamepad were not checked this round.
 
 ## 8. Visual fidelity (OF-VIS-004)
@@ -89,7 +90,7 @@ Studio's device simulator, landscape, Play started with the device set: 667x375 
 - Matched cameras, Round 18 against Round 19A: `r19a_media/matched/` (`before_*`, `after_*`, `cameras.md`), including views facing away from the camp and the top-down map. Camera 3's old position is now inside new scenery.
 - `Shuttle.png` is used as supplied on the objective plate, drawn at runtime with no upload; the nested tile is gone. Sheet at 32 and 48 px: `r19a_media/ui/shuttle_compare.png`. The supplied icon is crisp at both sizes; the project's own drawn icons are muddier at 32 px.
 - Independent critique of the stills: `r19a_independent_visual_review.md`. Scores: opening view 4, HUD and plate 7, terrain and loop 5, vegetation 4, lighting 3, composition away from camp 4, creature placement 4, polish 4. The critic saw stills only and did not open `Owner.webp`.
-- Acted on after the critique: uncaught species are now plum shapes instead of near-black ones (the black shapes read as missing art); the sea now runs to the horizon (it stopped in a hard line off the coast).
+- Acted on after the critique, and seen in the owner build: uncaught species are plum shapes instead of near-black ones (`play/15_plum_silhouettes.jpg`); the sea runs to the horizon (`play/14_far_sea.jpg`; it stopped in a hard line off the coast).
 
 ## 9. Remaining criticisms (honest list)
 
@@ -107,7 +108,8 @@ Studio's device simulator, landscape, Play started with the device set: 667x375 
 ## 10. Not done
 
 - Paired frame-time comparison; any real phone, tablet or gamepad; touch input by hand.
-- Ground-gap sample and spawn turnover on the final 560 island; the last build (owner build) was started once and checked for a clean log only, so the plum silhouettes, far sea, Menu label fix and whole-plate tap target are **in the build but not seen on screen**.
+- Ground-gap sample and spawn turnover on the final 560 island.
+- The Mac lost power during the round. Nothing was lost (everything was committed and pushed); Studio was restarted on the owner build and the four late fixes (plum silhouettes, far sea, Menu labels, plate tap target) were then checked on screen.
 - Fresh-player questions (why catch aliens, what Scrap does, where to go next): nobody was present; pending.
 - No owner-confirmed box is ticked. Round 19B was not started. Other worlds were not touched.
 
