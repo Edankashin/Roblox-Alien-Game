@@ -405,6 +405,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 ## World design (`OF-WORLD`)
 - 2026-12-26: no habitat is guaranteed a Rare; approved weights unchanged. Pile-up of Rares over long sessions fixed with standing quotas and rotation; live count on the new island Common 36, Uncommon 13, Rare 6 of 57. Turnover not yet observed in play. reviews/r19a_rarity_review.md. AWAITING OWNER.
+- 2026-12-26 (second pass): turnover seen in a 20-minute session (9 rotated; Rare or better 9 then 4 of 57). Fault found and fixed: at night an Uncommon roll for a meadow habitat became a Common (12 Uncommons fell to 2); such a roll now tries the other habitat biomes first; Rare and better unchanged. Night case not re-observed.
 
 ### OF-WORLD-001 (O10): Picnic Table, Triage Bench and Glow Flower unclear
 - Priority: P2 (coordinator's reading; the owner has not ranked it)
@@ -542,6 +543,7 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 
 ## Sound and animation (`OF-SND`)
 - 2026-12-26: ratio clarified (1.72 = all world parts, 2.1 = generator ground parts only). Now 24,652 parts (x1.80 of Round 18) for 2.5 times the reachable area; shadow casters down to 16,735; build rules in WorldCostMath. Paired frame times not done. Report section 3. AWAITING OWNER.
+- 2026-12-26 (second pass): render statistics from five matched cameras in both builds; both hold 60 fps on the Mac; shadow triangles are about double in 19A and are the next cut. Report section 3.
 
 ### OF-SND-001 (O16): Inappropriate floating
 - Priority: P1 (coordinator's reading; the owner has not ranked it)

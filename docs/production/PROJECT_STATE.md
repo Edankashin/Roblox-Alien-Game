@@ -7,10 +7,11 @@
 - Reference package verified (seven checksums) and kept in `reference/round19A/` (git-ignored).
 - Everything is behind `Flags.Round19A` (off in production): 560-stud island (`WorldGen1R19`, 23 habitats, loop of 1,974 studs), standing rarity quotas and rotation, map-wide habitat spawning, grounded creatures with contact shadows, console catch panel and discovery card, objective plate with the supplied shuttle, compact briefing, How to Play (Menu and plate), render-cost rules, far sea, plum silhouettes.
 - Seen in play (keyboard, fresh save): arrival to hull complete at 1/5, How to Play, a cave catch; phone sizes 667x375 and 568x320 by emulation.
-- **Not met or not done** (report sections 9 and 10): 25 to 40 s to outer destinations (13 to 19 s measured; needs about 900 to 1,200 studs); lighting and night look; yellow box plateaus; bare lawns; pockets not seen at eye level; paired frame times; touch by hand, tablet, gamepad; ground-gap and turnover on the final island; fresh-player questions pending.
+- **Not met or not done** (report sections 9 and 10): 25 to 40 s to outer destinations (13 to 19 s measured; needs about 900 to 1,200 studs); lighting and night look; yellow box plateaus; bare lawns; pockets not seen at eye level; touch by hand, tablet, gamepad; fresh-player questions pending.
 - All Round 19A feedback items are AWAITING OWNER in `OWNER_FEEDBACK.md`; no owner-confirmed box is ticked.
 - **Do not start Round 19B or redesign other worlds until the owner has judged this build.** Carried forward untouched: T-R19 (menus, Ship panel, reveal in console style), T-R18-NEXT, T-R18-ASSETS (needs upload permission), T-R17-NEXT, T-R17-ALPHA.
 - After the Mac's power loss (2026-12-26) the state was recovered intact from the pushed commits; the four late fixes were then seen on screen, and the phone Menu needed a second fix (list clears the drawn thumbstick, words never break), seen at 568x320.
+- Second verification pass (2026-12-26): grounding re-measured on the 560 island, pockets seen at eye level (waterfall weak), turnover seen (9 rotated in 20 min), render statistics from five matched cameras in both builds (shadow triangles about double in 19A: next cut). Found and fixed: Uncommons collapsing to Commons at night (`quota.keepTierBelow`, counter `HabitatBiomeRetry`); the night case is not yet re-observed.
 - CI: check passes.
 
 ## Round 18, 2026-12-25 (R-ASK-028): waiting for the owner's play

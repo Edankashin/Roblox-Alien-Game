@@ -45,7 +45,20 @@ The first-play sequence now explains itself and works end to end, the island is 
 - Most expensive components now: ground caps 8,599 parts, ground bodies 3,288, water 848 (ground total 12,848, carrying 29,602 textures and 9,102 shadow casters); scatter 11,025 parts of which 7,549 cast shadows and 2,481 are meshes.
 - The reachable area grew 88% between the two 19A passes for 4.6% more parts and fewer shadow casters. That came from thinning one-column bumps and the old plateau steps in the generator and from the build rules below.
 - Build rules added (`src/shared/WorldCostMath.luau`, `data/WorldCost.luau`): boxes wholly inside another are not built; tufts, pebbles, thin petals and tiny boxes cast no shadow; no texture on faces that are buried, flush on the ground or facing out past the map edge; each ground chunk streams as one unit; small props are tagged for a future distance rule. Decorative scatter already has no collision (1,618 of 11,025 collide).
-- Frame time: 60 fps held (16.7 ms mean, 17.5 ms worst over 8 s) in the cave on the 480 map, on this Mac in Studio, which caps at 60. **A paired flag-off / flag-on frame-time comparison was not done**: the first attempt was spoiled by other work using the processor, and a capped 60 shows no difference. Part, shadow and texture counts are the comparable measurements offered. No phone hardware was measured.
+**Same five cameras, both builds, client render statistics (this Mac, Studio, 1081x547):**
+
+| Camera | Draw calls R18 / 19A | Triangles R18 / 19A | Shadow triangles R18 / 19A |
+|---|---|---|---|
+| 2 south from camp | 384 / 475 | 97k / 135k | 404k / 735k |
+| 3 west | 72 / 59 | 8k / 11k | 257k / 588k |
+| 4 east | 110 / 188 | 14k / 28k | 328k / 632k |
+| 5 south field | 135 / 163 | 18k / 40k | 187k / 471k |
+| 7 oblique over the island | 741 / 1,660 | 244k / 503k | 277k / 536k |
+
+- Both builds held the 60 fps cap from every camera (mean 16.67 ms), so frame time shows no difference on this machine. Whole client: 44,704 parts and 4,430 MB (Round 18) against 56,044 parts and 4,760 MB (19A).
+- **Shadows are the largest increase: shadow triangles are about double from every camera.** That is the next thing to cut (larger props still cast; distant casters could stop), and it matters most on phones, which were not measured.
+- Camera 3 sits inside new scenery in 19A, so its scene figures are not a fair pair; its shadow figure is.
+- Frame time, earlier run: 60 fps held (16.7 ms mean, 17.5 ms worst over 8 s) in the cave on the 480 map, on this Mac in Studio, which caps at 60. **A paired flag-off / flag-on frame-time comparison was not done**: the first attempt was spoiled by other work using the processor, and a capped 60 shows no difference. Part, shadow and texture counts are the comparable measurements offered. No phone hardware was measured.
 
 ## 4. Alien rarity (OF-ALIEN-003)
 
@@ -53,7 +66,9 @@ The first-play sequence now explains itself and works end to end, the island is 
 - A real fault was found and fixed: over a long session Rares piled up, because they are caught less often than Commons (simulation: 36.8% Rare or better standing, all 21 habitats holding one). Now a tier may not stand above its rolled share (at most 13 Rare or better in the world, in at most 60% of habitats), and an alien nobody is near leaves after 15 to 25 minutes so the mix keeps turning over. Simulation with the fix: 19.5 to 20.3%, at most 12 of 21 habitats. Detail in `r19a_rarity_review.md`.
 - Live in Studio on the new island, a few minutes in: 57 wild across 16 of 23 habitats; Common 36, Uncommon 13, Rare 6, Secret 2. The two Secret are this week's featured alien (Puck), which comes through its own weekly path, not through habitat rolls.
 - A second fault found on screen: habitat spawning was still gated by distance to the player, so only 11 aliens stood near camp. Fixed; spawning is map-wide.
-- Not yet observed: the turnover itself (it needs 15 minutes or more of play).
+- Turnover observed in a 20-minute session on the final island: 9 aliens left and were replaced; Rare or better stood at 9 of 57 early (in 8 of 23 habitats) and 4 of 57 at 20 minutes (in 3). Never above the caps.
+- That session found a third fault: **Uncommons fell from 12 to 2 of 57 after nightfall.** The meadow's only Uncommon (Bix, the bee) is a day species, and under the existing fall-back rule an Uncommon roll for a meadow habitat at night became a Common. Fixed behind the flag: a Common or Uncommon roll with no species in its biome now is tried in the other habitat biomes (caves, groves, streams) before it falls a tier. Rare and better fall down exactly as before, so their effective odds are unchanged. The path ran live (the `HabitatBiomeRetry` counter), but **the night case itself was not re-observed**: the test tool cannot force night on the running server.
+- Start-of-session Uncommon counts vary a lot between runs (3, 12, 13, 3, 10 of 57). Commons arrive in groups of two or three, so they fill the cap quickly. Worth watching in play; not changed.
 
 ## 5. Tutorial and How to Play (OF-GAME-005, OF-UX-*)
 
@@ -72,8 +87,8 @@ Six-second sample of all 57 wild aliens on the 480 map:
 - Mossbop, Pebblet, Twiglet, Zapfinch, Sparkfox, Puck: mean gap within 0.05 studs of the ground; Mossbop's hop peaks at 0.4 to 0.57 for about 5% of the time.
 - Puffpuff sits 0.38 into the grass on purpose (a seated ball). Glimmo hovers 1.4 to 1.9 on purpose, with a shadow under it.
 - Every alien has a contact shadow.
-- Exception: a far, small Sparkfox stood 1.76 studs high until the player came near (far aliens are corrected on approach). Not seen from play distance, but not proven at mid distance.
-- Not re-measured on the 560 island (the mechanism is unchanged; the habitat points are new and were verified by the generator, not by this sample).
+- Exception on the 480 map: a far, small Sparkfox stood 1.76 studs high until the player came near. Not seen again.
+- **Re-measured on the final 560 island (57 aliens, 6 s):** Mossbop, Twiglet, Sparkfox, Zapfinch, Panpipe mean gap 0.00 to 0.07 studs; Puffpuff seated -0.35 by design; Glimmo and the bees hover by design with shadows (`play/18_bees_hover_with_shadows.jpg`); Rocklobbers sit on the ground (`play/17_rocklobber_grounded.jpg`). A Snailbyte in the cave read 1.9 low to the script but sits on the floor on screen (the ray hits the cave rock). Three of 57 had no shadow disc found by the script; not identified.
 - Labels: none during a catch, a reveal or a card; only the guided alien during the first catch; at most two plates otherwise.
 
 ## 7. Phone sizes
@@ -95,9 +110,9 @@ Studio's device simulator, landscape, Play started with the device set: 667x375 
 ## 9. Remaining criticisms (honest list)
 
 1. **Lighting and colour** are the weakest part: flat lime green by day, and a saturated blue night within three minutes of play (`play/12_overlook_night.jpg`). Not changed this round; it is a look decision worth its own pass.
-2. **Three yellow box-shaped plateaus** and two flat grey discs still read as placeholders (`matched/after_7_oblique.jpg`, `after_5_south.jpg`).
+2. **Three yellow box-shaped plateaus** and two flat grey discs still read as placeholders (`matched/after_7_oblique.jpg`, `after_5_south.jpg`). The warm stone was chosen this round to answer "one grey wall"; on screen it is a stronger yellow than planned. Left for the owner to choose: keep, mute to a mossy grey-green, or reshape.
 3. **Lawns are still bare** between features: little ground cover, a straight road south.
-4. **The three pockets** exist on the map (Root Grove, Stream Bend with falls and recess, Overlook with switchback and arch) but none has been seen at eye level in Studio, and the critic could not recognise them from the stills.
+4. **The three pockets**, now seen in Studio (`r19a_media/pockets/`): the Overlook (switchback steps, rock arch, summit marker) and Root Grove (a large teal tree with hanging lanterns in a copse) are recognisable. **The waterfall at Stream Bend is a thin strip half hidden behind trees** and does not read as a destination yet.
 5. **Outer destinations are 13 to 19 s away**, not 25 to 40.
 6. **Old pixel style remains** in the Ship panel, the Menu list, and the reveal card for a catch with an overlay such as Gold or Shiny (`play/11_old_reveal_still_used.jpg`). Carried as T-R19.
 7. **Catch camera** lifts but does not turn, so the alien can sit off-centre beside the avatar.
@@ -107,8 +122,8 @@ Studio's device simulator, landscape, Play started with the device set: 667x375 
 
 ## 10. Not done
 
-- Paired frame-time comparison; any real phone, tablet or gamepad; touch input by hand.
-- Ground-gap sample and spawn turnover on the final 560 island.
+- Any real phone, tablet or gamepad; touch input by hand. Frame time on a device that is not capped at 60.
+- The night spawn fix observed at night.
 - The Mac lost power during the round. Nothing was lost (everything was committed and pushed); Studio was restarted on the owner build and the four late fixes (plum silhouettes, far sea, Menu labels, plate tap target) were then checked on screen.
 - Fresh-player questions (why catch aliens, what Scrap does, where to go next): nobody was present; pending.
 - No owner-confirmed box is ticked. Round 19B was not started. Other worlds were not touched.

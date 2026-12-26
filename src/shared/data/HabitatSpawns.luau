@@ -60,6 +60,7 @@ local data = {
 	quota = {
 		headroom = 1.0, -- 1 = the standing mix may not exceed the rolled mix; raise it only by a recorded decision
 		rareOrBetterFrom = "Rare",
+		keepTierBelow = "Rare", -- a roll of a tier below this with no species in its biome now (a Day-only bee at night) is tried in the other habitat biomes before it falls a tier; this tier and better fall down as before
 		maxRareHabitatShare = 0.6, -- of the habitats, at most this share holds a Rare or better at once
 	},
 

@@ -111,7 +111,7 @@ local removedListeners: { (WildSpawn, RemoveReason) -> () } = {} -- Quests track
 local habitatRows: { HabitatMath.Habitat }? = nil
 local habitatLooked = false
 local standingQuota: (string) -> number
-local diag: { [string]: number } = { Placed = 0, RingFallback = 0, NoKind = 0, NoHabitat = 0, QuotaRedraw = 0, QuotaFallback = 0, Rotated = 0 }
+local diag: { [string]: number } = { Placed = 0, RingFallback = 0, NoKind = 0, NoHabitat = 0, QuotaRedraw = 0, QuotaFallback = 0, Rotated = 0, BiomeRetry = 0 }
 local noHabitatByTier: { [string]: number } = {} -- skipped rolls by the tier of the species rolled
 
 local function habitatsOn(): boolean
@@ -288,6 +288,7 @@ local function publishDiag()
 		wild:SetAttribute("HabitatQuotaRedraw", diag.QuotaRedraw) -- a roll for a full tier drawn again among the tiers with room
 		wild:SetAttribute("HabitatQuotaFallback", diag.QuotaFallback)
 		wild:SetAttribute("HabitatRotated", diag.Rotated)
+		wild:SetAttribute("HabitatBiomeRetry", diag.BiomeRetry) -- a Common or Uncommon roll moved to another habitat biome instead of falling a tier
 		for tier, n in pairs(noHabitatByTier) do
 			wild:SetAttribute("HabitatNoHabitat_" .. tier, n)
 		end
@@ -570,6 +571,47 @@ local function placeCluster(def: Types.SpeciesDef, first: WildSpawn, row: Habita
 	end
 end
 
+-- Round 19A (seen in Studio 2026-12-26: at night Uncommons fell from 12 to 2 of 57, because the Meadow's only Uncommon is a Day species
+-- and the roll fell down to Common): a roll of a tier below data/HabitatSpawns quota.keepTierBelow that has no species in the drawn
+-- biome now is tried in the other biomes the habitats stand in, so at night the Uncommons live by the caves and groves instead of
+-- turning into Commons. Rare and better fall down the tier order exactly as before (their effective odds are unchanged).
+local function chooseOfTier(biome: Types.Biome, tier: string, conditions: { Types.Condition }): Types.SpeciesDef?
+	local candidates: { Types.SpeciesDef } = {}
+	for _, id in ipairs(availableSpecies(biome, conditions)) do
+		local def = Species.ById[id]
+		if def and def.tier == tier then
+			table.insert(candidates, def)
+		end
+	end
+	return if #candidates > 0 then candidates[rng:NextInteger(1, #candidates)] else nil
+end
+
+local function chooseKeepingTier(biome: Types.Biome, tier: string, conditions: { Types.Condition }): Types.SpeciesDef?
+	local rows = habitats()
+	local below = table.find(Tiers.Order, tier) ~= nil and not HabitatMath.IsRareUp(Tiers.Order, HabitatData.quota.keepTierBelow, tier)
+	if rows and below and chooseOfTier(biome, tier, conditions) == nil then
+		local seen: { [string]: boolean } = {}
+		seen[biome :: string] = true
+		local others: { Types.Biome } = {}
+		for _, row in ipairs(rows) do
+			local other: Types.Biome = Biomes.At(Vector3.new(row.x, 0, row.z))
+			if not seen[other :: string] then
+				seen[other :: string] = true
+				table.insert(others, other)
+			end
+		end
+		while #others > 0 do
+			local other = table.remove(others, rng:NextInteger(1, #others))
+			local def = chooseOfTier(other :: any, tier, conditions)
+			if def then
+				diag.BiomeRetry += 1
+				return def
+			end
+		end
+	end
+	return chooseSpecies(biome, tier, conditions)
+end
+
 -- Round 19A: the tier roll with the standing quotas: the approved weights (luck included) draw the tier among the tiers that still have room
 -- (HabitatMath.PickTier); if the species chosen lands in a full tier anyway (an Epic roll with no Epic in this biome falls down to Rare),
 -- that tier is closed and the roll is drawn again. Habitats decide eligible species; this keeps what stands at what is rolled.
@@ -588,7 +630,7 @@ local function chooseUnderQuota(biome: Types.Biome, luck: number, conditions: { 
 		elseif tier ~= first then
 			diag.QuotaRedraw += 1
 		end
-		local def = chooseSpecies(biome, tier, conditions)
+		local def = chooseKeepingTier(biome, tier, conditions)
 		if def == nil then
 			return nil
 		end
