@@ -2209,11 +2209,11 @@ def emit_rows(world: World, caps, bodies, waters, variant: str, which: str = "Ca
 
 
 BOX_HELPER = [
-    "-- one placeholder box: size, centre, colour, material, then only what the box needs (neon, collide, roll and yaw in degrees, tile). The generated",
+    "-- one placeholder box: size, centre, colour, material, then only what the box needs (neon, collide, roll and yaw in degrees, tile, nocast). The generated",
     "-- recipes call this instead of spelling each table out, which keeps every generated module far under Studio's 200,000 character",
     "-- limit on a script's Source (tools/lint_data.py fails any file under src/ at 180,000 or more).",
-    "local function b(sx: number, sy: number, sz: number, x: number, y: number, z: number, color: string, material: string, neon: boolean?, collide: boolean?, roll: number?, yaw: number?, tile: string?): Types.RecipeBox",
-    "\treturn { size = { sx, sy, sz }, at = { x, y, z }, color = color, material = material, neon = neon, collide = collide, roll = roll, yaw = yaw, tile = tile }",
+    "local function b(sx: number, sy: number, sz: number, x: number, y: number, z: number, color: string, material: string, neon: boolean?, collide: boolean?, roll: number?, yaw: number?, tile: string?, nocast: boolean?): Types.RecipeBox",
+    "\treturn { size = { sx, sy, sz }, at = { x, y, z }, color = color, material = material, neon = neon, collide = collide, roll = roll, yaw = yaw, tile = tile, nocast = nocast }",
     "end",
 ]
 
@@ -2243,7 +2243,7 @@ def emit_recipes(names: list, kit: dict) -> list:
         out.append("\t\tboxes = {")
         for bx in r["boxes"]:
             args = [*bx["size"], *bx["at"]]
-            tail = [bool(bx.get("neon")), bool(bx.get("collide")), bx.get("roll", 0), bx.get("yaw", 0), bx.get("tile")]
+            tail = [bool(bx.get("neon")), bool(bx.get("collide")), bx.get("roll", 0), bx.get("yaw", 0), bx.get("tile"), bool(bx.get("nocast"))]
             while tail and not tail[-1]:
                 tail.pop()
             shown = [num(v) for v in args] + [lua_str(bx["color"]), lua_str(bx["material"])]

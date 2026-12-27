@@ -362,6 +362,16 @@ describe("Bix regression (night Uncommon keeps its tier)", function()
 		print(("HabitatSpacing Bix regression: mean night Uncommons standing %.1f of %d, tier downgrades %d"):format(uncommonSum / SEEDS, CAP, downgrades))
 		expect(downgrades).toEqual(0)
 	end)
+
+	it("tutorial trainees: a lone one stays put, a second finds a clear spot", function()
+		local gap = Math.SeparationFor("Moop")
+		local x, z = Math.ClearTraineeSpot(TRAINEE.x, TRAINEE.z, {}, gap, gap / 4, gap * 2, 12)
+		expect(x).toEqual(TRAINEE.x)
+		expect(z).toEqual(TRAINEE.z)
+		local same = { TRAINEE.x, TRAINEE.z }
+		local nx, nz = Math.ClearTraineeSpot(TRAINEE.x, TRAINEE.z, same, gap, gap / 4, gap * 2, 12)
+		expect(Math.SameSpeciesClear(nx, nz, same, gap)).toEqual(true)
+	end)
 end)
 
 return true

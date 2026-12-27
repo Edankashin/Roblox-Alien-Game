@@ -1046,6 +1046,18 @@ function Spawner.SpawnAt(position: Vector3, speciesId: string, overlay: Types.Ov
 	return spawn
 end
 
+-- Read-only (Round 19B tutorial trainees): the flat positions (x1,z1,x2,z2,..) of every live spawn of one species, reserved or wild.
+function Spawner.SameSpeciesPositions(speciesId: string): { number }
+	local out: { number } = {}
+	for _, spawn in pairs(spawns) do
+		if spawn.species == speciesId then
+			table.insert(out, spawn.position.X)
+			table.insert(out, spawn.position.Z)
+		end
+	end
+	return out
+end
+
 function Spawner.RemoveSpawn(spawnId: string, reason: RemoveReason)
 	local spawn = spawns[spawnId]
 	if not spawn then

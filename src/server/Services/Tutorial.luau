@@ -23,6 +23,7 @@ local TutorialData = require(Shared.data.Tutorial)
 local Flags = require(Shared.data.Flags)
 local OnboardingData = require(Shared.data.Onboarding) -- Round 19B (Flags.Round19B): which steps any first recruit advances, the Stream Bend stamp
 local OnboardingMath = require(Shared.OnboardingMath)
+local HabitatMath = require(Shared.HabitatMath) -- Round 19B: same-species spacing for trainees
 local CrashSiteData = require(Shared.data.CrashSite) -- Round 18: the Moop's point on the warm earth patch (Flags.Round18, World 1)
 local Biomes = require(Shared.Biomes)
 local Place = require(Shared.Place)
@@ -115,7 +116,15 @@ local function ensureTrainee(player: Player, step: TutorialData.Step?, index: nu
 	if not wanted then
 		return
 	end
-	local spawn = Spawner.SpawnAt(traineePosition(), wanted, TRAINEE_OVERLAY, userId, nil)
+	local at = traineePosition()
+	if Flags.Round19B then
+		-- Each trainee is reserved for its own player, so another player's cannot stand in for this one; instead it keeps the same-species
+		-- spacing of the wild (data/HabitatSpawns round19B): the first clear spot around the wreck. One player: the point does not move.
+		local gap = HabitatMath.SeparationFor(wanted)
+		local x, z = HabitatMath.ClearTraineeSpot(at.X, at.Z, Spawner.SameSpeciesPositions(wanted), gap, gap / 4, gap * 2, 12)
+		at = Vector3.new(x, at.Y, z)
+	end
+	local spawn = Spawner.SpawnAt(at, wanted, TRAINEE_OVERLAY, userId, nil)
 	if not spawn then
 		warn(("[%s] Tutorial: step %d asks for unknown species %s"):format(Config.WorkingTitle, index, wanted))
 		return

@@ -262,3 +262,20 @@ RECIPES = {
 }
 for _old, _src in (("RuinArch", _W1), ("VineArch", _KIT), ("RockArch", _W19), ("RootArch", _W19), ("ShrineGate", _W1)):
     RECIPES[_old + "19B"] = dict(_src[_old], boxes=finish(copy.deepcopy(_src[_old]["boxes"])))
+
+
+def _no_small_shadows(boxes, limit=2.5):
+    """Round 19B shadow cost: a detail box (largest side under `limit` studs, never a colliding one) casts no shadow (box key `nocast`; Services/Meadow
+    reads it under Flags.Round19B). Masses (pillars, lintels, wall tiers, steps) keep theirs."""
+    n = 0
+    for b in boxes:
+        if not b.get("collide") and max(b["size"]) < limit:
+            b["nocast"] = True
+            n += 1
+    return n
+
+
+NOCAST_COUNT = 0
+for _name, _rec in RECIPES.items():
+    if _name != "WildTree19":  # the 19A recipe name, shared with the older islands: left as it is
+        NOCAST_COUNT += _no_small_shadows(_rec["boxes"])

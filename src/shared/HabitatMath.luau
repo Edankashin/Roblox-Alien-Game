@@ -420,6 +420,27 @@ function HabitatMath.SeparationFor(speciesId: string): number
 	return if HabitatMath.IsSocial(speciesId) then Data.round19B.socialSameSpeciesStuds else Data.round19B.minSameSpeciesStuds
 end
 
+-- Round 19B tutorial trainees: the first spot at or around (x, z) that keeps `minDist` from every position of the same species in `same`
+-- (flat list x1,z1,..), searched outward in rings of `step` studs up to `maxReach` with `angles` points per ring. The spot itself when it is
+-- already clear (a lone player never moves), and the spot itself when nothing is clear within reach (a trainee is never withheld).
+function HabitatMath.ClearTraineeSpot(x: number, z: number, same: { number }, minDist: number, step: number, maxReach: number, angles: number): (number, number)
+	if HabitatMath.SameSpeciesClear(x, z, same, minDist) then
+		return x, z
+	end
+	local ring = step
+	while ring <= maxReach do
+		for k = 0, angles - 1 do
+			local a = (k / angles) * math.pi * 2
+			local cx, cz = x + math.cos(a) * ring, z + math.sin(a) * ring
+			if HabitatMath.SameSpeciesClear(cx, cz, same, minDist) then
+				return cx, cz
+			end
+		end
+		ring += step
+	end
+	return x, z
+end
+
 -- How many of a species appear together: a social species by the tier's weights, a solo species always 1.
 function HabitatMath.GroupSizeFor(speciesId: string, tier: string, roll: number): number
 	return if HabitatMath.IsSocial(speciesId) then HabitatMath.GroupSize19B(tier, roll) else 1

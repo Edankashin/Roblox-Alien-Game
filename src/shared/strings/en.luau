@@ -317,6 +317,7 @@ return {
 	PILL_COMPANIONS = "Companions %d / %d",
 	PILL_CODEX_FOUND = "Found %d / %d",
 	PILL_CODEX_PAGE = "%s %d / %d",
+	PILL_CODEX_STAMP = "Stamp: %s", -- Round 19B: the habitat stamp pill (HABITAT_<id> name)
 	PILL_INDEX_CAUGHT = "Species caught %d / %d", -- the Alien Index: distinct species only, a duplicate never counts
 	PILL_SHIP_MODULES = "Modules %d / %d",
 	PILL_SHIP_CREW = "Crew x%s",

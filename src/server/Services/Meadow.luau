@@ -774,6 +774,9 @@ local function buildRecipe(name: string, recipe: Types.PropRecipe, cframe: CFram
 		if COST and part.CastShadow then
 			part.CastShadow = WorldCostMath.CastsShadow(box, scale, COST)
 		end
+		if Flags.Round19B == true and box.nocast == true then
+			part.CastShadow = false -- Round 19B: a small detail box (petal, root, moss, vine, diamond) is not worth a shadow pass
+		end
 		part.TopSurface = Enum.SurfaceType.Smooth
 		part.BottomSurface = Enum.SurfaceType.Smooth
 		if box.tile then

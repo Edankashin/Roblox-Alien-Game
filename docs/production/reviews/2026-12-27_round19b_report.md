@@ -107,3 +107,13 @@ Set `Round19B` to false in `dev.default.project.json` (or build with `default.pr
 ## Checks
 
 `./tools/check.sh` on the final tree: exit 0, "check: all of CI's steps pass", 922 tool tests, 1,997 headless specs in 139 files. The first run of the day failed twice and both were fixed: the new alien test clashed with older modules of the same species names, and the cinematic spec had an unclosed loop. Passing these checks is not visual acceptance; what was and was not seen on screen is in the table above.
+
+## Later the same day: second pass on the open list
+
+- **Production flags-off smoke test: done.** `tools/dev_build.sh --prod` build opened in the coordinator's Studio window and played: `Round18`, `Round19A` and `Round19B` all false, no `DevFlags`, `DevModels` or `DevModels19B` folders, old Zapfinch model, old HUD, one console error which came from the test script itself asking for a module at the wrong path. Capture: `r19b_media/flags_off_production_smoke.jpg`. Nothing was published.
+- **More screens seen:** Menu list, Gifts and Spin, Settings, Quests after the fixes (`r19b_media/ui/`). Two faults found in Settings and fixed at the source: a legacy blue section band (now cream) and the chosen-level check mark hanging half outside its button over the neighbour (now inside the button). The Quests lead row was too short for its reward line and was made taller; seen fitting in the owner build.
+- **Stream Bend stamp** now shows as a third pill in the Codex header once earned. Built and unit-checked; not seen on screen (the clue was not walked).
+- **Shadow cost:** 396 of the 705 boxes in the Round 19B recipes (petals, roots, moss, carved diamonds, vines, anything under 2.5 studs) no longer cast shadows. The five-camera measurement was **not** repeated afterwards, so the table above still shows the earlier, higher figures.
+- **Tutorial trainee** now spawns at the first spot by the wreck that keeps the species spacing from other live Moops; a lone player's spot does not move. The spot is not checked for walkable ground, and this was not tested with several players.
+- Still not opened on screen: Shop, Fuse, crew list with an alien, alien detail, Mail, Ranks, Gallery, Star Chart, Wardrobe, Playtime, Visit, Afk, Release, Reveal, confirmations, and both phone sizes. In Gifts the spin wheel is still a dark navy block on the cream panel, which reads as the old style.
+- Full check after these changes: exit 0, 922 tool tests, 1,998 headless specs.

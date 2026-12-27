@@ -58,6 +58,7 @@ local GalleryScreen = require(script.Parent.GalleryScreen) -- Flags.CollectionGa
 local WorldCard = require(script.Parent.WorldCard)
 local Screens = require(script.Parent.Screens)
 local State = require(script.Parent.Parent.State)
+local OnboardingData = require(Shared:WaitForChild("data"):WaitForChild("Onboarding")) -- Round 19B: the Stream Bend stamp key
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 
 local CodexScreen = {}
@@ -834,6 +835,15 @@ local function recentCatches(profile: Types.Profile): { [string]: number }
 	return recent
 end
 
+-- Round 19B: the Stream Bend habitat stamp (profile.seen, written by the server when the player follows the blue-stones clue) is the
+-- header's third pill, "Stamp: Stream Bend"; absent stamp, no pill. Read-only from the profile mirror.
+local function setBandPills(band: Builder.PanelHeader, values: { { any } })
+	if Flags.Round19B == true and State.HasSeen(OnboardingData.Clue.StampKey) then
+		values[3] = { Builder.text(OnboardingData.Clue.HabitatNameKey) }
+	end
+	band.setPills(values)
+end
+
 -- The band's pills: "Found 12 / 35" over the species of the built worlds, and this page's world, "Verdant 3 / 19" (short name: its first
 -- word), gone on a page with no species. Both read the same caught set the sections do.
 local function updatePills(worldId: number, caught: { [string]: boolean })
@@ -844,13 +854,13 @@ local function updatePills(worldId: number, caught: { [string]: boolean })
 	local found, total, pageFound, pageTotal = FeaturedMath.CodexCounts(codexEntries, caught, builtWorlds, worldId)
 	local overall: { any } = { found, total }
 	if pageTotal == 0 then
-		band.setPills({ overall })
+		setBandPills(band, { overall })
 		return
 	end
 	local world = Worlds[worldId]
 	local name = if world then world.name else tostring(worldId)
 	local page: { any } = { name:match("^%S+") or name, pageFound, pageTotal }
-	band.setPills({ overall, page })
+	setBandPills(band, { overall, page })
 end
 
 -- The Index's header: "Species caught n / m" over the built worlds (distinct species; an uncaught Secret is in neither number), and the
@@ -875,10 +885,10 @@ local function updateIndexPills(profile: Types.Profile, result: IndexMath.Result
 	local worldId = result.filter.world
 	local world = if worldId then Worlds[worldId] else nil
 	if worldId == nil or world == nil or result.locked then
-		band.setPills({ overall })
+		setBandPills(band, { overall })
 		return
 	end
-	band.setPills({ overall, { world.name:match("^%S+") or world.name, result.found, result.total } })
+	setBandPills(band, { overall, { world.name:match("^%S+") or world.name, result.found, result.total } })
 end
 
 -- A filter button's word: the value it holds now (a tap moves to the next).
@@ -1310,6 +1320,7 @@ local function build()
 	State.OnChanged("stations", refresh)
 	State.OnChanged("codex", refresh)
 	State.OnChanged("world", refresh) -- the ship moved (a launch, /world N): the page, pills and counts follow while open
+	State.OnChanged("seen", refresh) -- Round 19B: the Stream Bend stamp lands in profile.seen
 	State.OnChanged("mastery", refresh) -- a size band, an Elder copy or a Set paid: the stars and the Set line follow
 	State.OnChanged("weekly", refresh) -- the week flips or the Studio shift changes: stamps and hints follow
 	State.OnChanged("season", refresh) -- a season starts or ends: the Event and Vaulted stamps and the hint follow

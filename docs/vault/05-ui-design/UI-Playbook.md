@@ -893,3 +893,5 @@ Owner screenshots (Studio, 1081x547) showed the bar's dark pixel plate with thre
 ## Dark type never carries a dark outline (Round 19B, 2026-12-27)
 
 On a cream or other light surface, plum type has no outline. An outline in the same dark tone fills the counters of the letters and the word turns into a blob ("Locked", "Collect parts" in the Ship panel). Outlines are for light type over the world or over a dark plate. `UI/ConsoleSweep.luau` enforces this with `ConsoleSkin.SmearTypeBelow`. A button that cannot act yet says so in words ("Not yet", "Locked"), it never keeps its live label in a grey colour.
+
+A chosen button's check mark sits inside the button's own left edge, never across the gap to its neighbour (Settings, Round 19B). Section bands on console panels are cream, not the screen's old blue.

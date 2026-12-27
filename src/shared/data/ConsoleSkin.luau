@@ -17,8 +17,9 @@ return {
 	GreyLow = 0.5, -- ... and from this luminance up it is the old pale grey plate (becomes CreamShade)
 	DisabledTextAlpha = 0.5, -- a disabled button's word, as transparency
 	TrackPlumMix = 0.12, -- a progress track: the plum mixed toward the cream
-	Strip = { TintToward = 0.3 }, -- a section strip's face: the cream shade leaned this far to the screen's colour
-	Lead = { HeightShare = 0.34, MinPx = 84, GapPx = 8, IconWidth = 0.14, TrackWidth = 0.26 }, -- the Quests lead row (UI/QuestLead): its height as a share of the list window, floored in px
+	Mark = { X = 0.04, Y = 0.45, W = 0.15, H = 0.46 }, -- a chosen button's Check, as fractions of the button (Round 19B)
+	Strip = { TintToward = 0.08 }, -- a section strip's face: the cream shade leaned this far to the screen's colour
+	Lead = { HeightShare = 0.43, MinPx = 102, GapPx = 8, IconWidth = 0.14, TrackWidth = 0.26 }, -- the Quests lead row (UI/QuestLead): its height as a share of the list window, floored in px
 	Menu = { -- the Menu list rows (UI/Hud buildRow under the skin)
 		Art = { Aliens = "Alien", Ship = "Ship", Shop = "Scrap", Repair = "Repair", Crew = "Crew" }, -- row id -> UI/Art picture, where one exists
 		ArtFill = 0.86, -- the picture's size, of the icon tile

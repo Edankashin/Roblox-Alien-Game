@@ -68,7 +68,7 @@ Panels.Shell = {
 export type Header = { color: string, icon: string, title: string, pills: { string } }
 Panels.Headers = {
 	Aliens = { color = "Featured", icon = "Aliens", title = "ALIENS_TITLE", pills = { "PILL_ALIENS", "PILL_COMPANIONS" } },
-	Codex = { color = "Codex", icon = "Codex", title = "CODEX_TITLE", pills = { if Flags.AlienIndex then "PILL_INDEX_CAUGHT" else "PILL_CODEX_FOUND", "PILL_CODEX_PAGE" } }, -- the Alien Index (data/Flags) words the first pill "Species caught"
+	Codex = { color = "Codex", icon = "Codex", title = "CODEX_TITLE", pills = if Flags.Round19B == true then { if Flags.AlienIndex then "PILL_INDEX_CAUGHT" else "PILL_CODEX_FOUND", "PILL_CODEX_PAGE", "PILL_CODEX_STAMP" } else { if Flags.AlienIndex then "PILL_INDEX_CAUGHT" else "PILL_CODEX_FOUND", "PILL_CODEX_PAGE" } }, -- Round 19B: a third pill, shown only with the Stream Bend stamp; the Alien Index (data/Flags) words the first pill "Species caught"
 	Ship = { color = "Featured", icon = "Ship", title = "SHIP_TITLE", pills = { "PILL_SHIP_MODULES", "PILL_SHIP_CREW" } },
 	StarChart = { color = "Select", icon = "StarChart", title = "STARCHART_TITLE", pills = { "PILL_WORLDS", "PILL_READY" } },
 	Quests = { color = "Select", icon = "Quests", title = "QUESTS_TITLE", pills = { "PILL_QUESTS_CLAIM", "PILL_QUESTS_NOTES" } },

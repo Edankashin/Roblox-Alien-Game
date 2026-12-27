@@ -1737,7 +1737,7 @@ function Builder.setButtonMark(container: Frame?, key: string?)
 	if not face or not face:IsA("TextButton") then
 		return
 	end
-	local old = face:FindFirstChild("Mark")
+	local old = face:FindFirstChild("Mark") or container:FindFirstChild("Mark")
 	if old then
 		old:Destroy()
 	end
@@ -1771,6 +1771,20 @@ function Builder.setButtonMark(container: Frame?, key: string?)
 		local left = if pad then pad.PaddingLeft.Scale else 0
 		local right = if pad then pad.PaddingRight.Scale else 0
 		local basis = math.max(1 - left - right, 0.1)
+		if Builder.consoleOn() then
+			-- Round 19B, seen in Settings: on the console button the padded maths put the Check half outside the button, over its
+			-- neighbour. The mark hangs on the unpadded container instead, inside the button's left edge.
+			Builder.pixelIcon({
+				parent = container,
+				name = "Mark",
+				key = key,
+				position = UDim2.fromScale(Skin.Mark.X, Skin.Mark.Y),
+				size = UDim2.fromScale(Skin.Mark.W, Skin.Mark.H),
+				anchor = Vector2.new(0, 0.5),
+				zIndex = face.ZIndex + 2,
+			})
+			return
+		end
 		Builder.pixelIcon({
 			parent = face,
 			name = "Mark",
