@@ -48,6 +48,14 @@ local BriefData = require(Shared:WaitForChild("data"):WaitForChild("MissionBrief
 local ObjectivePlateMath = require(Shared:WaitForChild("ObjectivePlateMath"))
 local FieldGuide = require(Shared:WaitForChild("FieldGuide"))
 local Net = require(Shared:WaitForChild("Net"))
+local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
+local OnboardingData = require(Shared:WaitForChild("data"):WaitForChild("Onboarding")) -- Round 19B onboarding (Flags.Round19B)
+local OnboardingMath = require(Shared:WaitForChild("OnboardingMath"))
+local FieldHudMath = require(Shared:WaitForChild("FieldHudMath"))
+local FieldHudData = require(Shared:WaitForChild("data"):WaitForChild("FieldHud"))
+local JobsData = require(Shared:WaitForChild("data"):WaitForChild("Jobs"))
+local WorldsData = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
+local UserInputService = game:GetService("UserInputService")
 local Builder = require(script.Parent.Builder)
 local Art = require(script.Parent.Art)
 local ConsoleKit = require(script.Parent.ConsoleKit)
@@ -122,6 +130,11 @@ type PlateParts = {
 	chipArt: Frame,
 }
 local r19 = consoleOn and Flags.Round19A -- Round 19A: reason lines, picture tile, ship chip, milestone explainers
+local r19b = r19 and Flags.Round19B == true -- Round 19B: premise prompts, one named target, honest crew notes, the Stream Bend clue
+local introFrom = 0 -- os.clock() when the premise window (re)started: which premise line shows is the time since
+local catchTargetName: string? = nil -- the alien the Catch prompt names now (told by the bootstrap each poll), nil when none is in reach
+local catchTargetPos: Vector3? = nil
+local lastCatchAward: number? = nil -- the Scrap the latest wild catch paid (the catch award, apart from the crew's production)
 local plate: PlateParts? = nil
 local shipNeedLine: string? = nil -- RefreshShipNeed's line (what Hud.SetShipNeed was given)
 local introUntil = 0 -- os.clock() until which the opening line shows; 0 once it is over
@@ -150,9 +163,36 @@ local function platesRequired(): number?
 	return nil
 end
 
+-- Round 19B: the guidance for a first-recruit step (data/Onboarding FirstRecruitSteps). Out of reach of every eligible alien it suggests the
+-- starter species by the wreck; in reach it names the ACTUAL target and the device action. The line, the pointer's label and the button all
+-- use this one name. Returns the plate line and the name, or nil off the flag and on other steps.
+local function recruitGuidance(step: Tutorial.Step?): (string?, string?)
+	if not r19b or step == nil or OnboardingData.FirstRecruitSteps[step.id] ~= true then
+		return nil, nil
+	end
+	local starter = Species.ById[if step.spawn then step.spawn.species else OnboardingData.StarterSpecies]
+	local kind = FieldHudMath.InputKind(UserInputService:GetLastInputType().Name)
+	local ok, preferred = pcall(function()
+		return (UserInputService :: any).PreferredInput
+	end)
+	if ok and preferred ~= nil then
+		kind = FieldHudMath.InputKind((preferred :: any).Name)
+	end
+	local g = OnboardingMath.Guidance(catchTargetName, if starter then starter.name else "", kind, FieldHudData.ActionHint)
+	local template = (Strings :: any)[g.textKey] :: string
+	if g.action ~= nil then
+		return template:format(g.action, g.name), g.name
+	end
+	return template:format(g.name), g.name
+end
+
 local function stepCard(): FieldGuide.Card?
 	local index = shownStep
 	local step = if index ~= nil and index > 0 then Tutorial.Steps[index] else nil
+	local guided = recruitGuidance(step)
+	if guided ~= nil then
+		return { title = Strings.FG_APPROACH_TITLE, line = guided, target = "tutorialAlien" }
+	end
 	local stage = if step then (BriefData.Stages :: { [string]: string })[step.id] else nil
 	if step == nil or stage == nil then
 		return nil
@@ -175,8 +215,56 @@ local function suppressed(): boolean
 	return Screens.IsAnyOpen() or (ok and briefing == true) or playing
 end
 
+-- Completed and total ship parts of the current world (the ship bar's data), nil total when the world has no parts.
+local function shipCounts(): (number, number)
+	if not State.Has() then
+		return 0, 0
+	end
+	local profile = State.Get()
+	local worldId = profile.world.current
+	local defs = Economy.moduleDefs(worldId)
+	local done = 0
+	for _, def in ipairs(defs) do
+		if Economy.isComplete(Economy.moduleState(profile, worldId, def.id)) then
+			done += 1
+		end
+	end
+	return done, #defs
+end
+
+-- Round 19B: premise sentence `index` for the profile's world (the part count is the world's ship modules, the next world's name is data/Worlds).
+local function premiseText(index: number): string
+	local worldId = if State.Has() then State.Get().world.current else 1
+	return OnboardingMath.PremiseText(index, Strings :: any, OnboardingData.PremiseKeys, OnboardingData.WorldShortKey, worldId, #Economy.moduleDefs(worldId), WorldsData :: any)
+end
+
+-- Round 19B: the Wreck Plate and cost reason under the plates cards: the actual plates held and the next part's price against the Scrap held.
+local function costsReason(): string?
+	if not State.Has() then
+		return nil
+	end
+	local profile = State.Get()
+	local def = Economy.moduleDefs(profile.world.current)[1]
+	if def == nil then
+		return nil
+	end
+	local owned = profile.inventory.keyMaterials[def.keyMaterial] or 0
+	return Strings.ONB_PLATE_COSTS:format(math.min(owned, def.keyCount), def.keyCount, Builder.text("MODULE_" .. def.id), Builder.formatNumber(def.scrap))
+end
+
+local function clueShown(): boolean
+	if not r19b or not State.Has() then
+		return false
+	end
+	local done, total = shipCounts()
+	return OnboardingMath.ClueVisible(State.GetTutorial(), OnboardingData.Clue.FromStep, State.HasSeen(OnboardingData.Clue.StampKey), done, total)
+end
+
 local function plateLine(): string?
 	if introUntil > 0 then
+		if r19b then
+			return premiseText(OnboardingMath.PremiseIndex(os.clock() - introFrom, OnboardingData.PremiseLineSeconds, #OnboardingData.PremiseKeys))
+		end
 		return if r19 then (Strings :: any)[BriefData.Premise.Line] else Strings.ARRIVAL_GOAL_1
 	end
 	if payoutLine and (payoutUntil == 0 or os.clock() < payoutUntil) then
@@ -210,7 +298,18 @@ local function plateReason(line: string): string
 	end
 	local card = stepCard()
 	if card and card.line == line then
+		if r19b then
+			if recruitGuidance(if shownStep ~= nil and shownStep > 0 then Tutorial.Steps[shownStep] else nil) ~= nil then
+				return Strings.ONB_GOAL_WHY
+			end
+			if card.target == "plate" or card.target == "ship" then
+				return costsReason() or ""
+			end
+		end
 		return ""
+	end
+	if clueShown() then
+		return Strings.ONB_CLUE -- a voluntary clue in the tracker, never a timer or a marker
 	end
 	if shipNeedLine and line == shipNeedLine then
 		return Strings.SHIPNEED_WHY
@@ -220,23 +319,6 @@ end
 
 local function plateArtKey(_line: string): string
 	return BriefData.PlateFallbackArt -- the supplied shuttle on every line
-end
-
--- Completed and total ship parts of the current world (the ship bar's data), nil total when the world has no parts.
-local function shipCounts(): (number, number)
-	if not State.Has() then
-		return 0, 0
-	end
-	local profile = State.Get()
-	local worldId = profile.world.current
-	local defs = Economy.moduleDefs(worldId)
-	local done = 0
-	for _, def in ipairs(defs) do
-		if Economy.isComplete(Economy.moduleState(profile, worldId, def.id)) then
-			done += 1
-		end
-	end
-	return done, #defs
 end
 
 local function plateTitle(): string
@@ -540,7 +622,7 @@ end
 -- objective. Public hook: TutorialHint.SetFirstPayout(name); bootstrap or the camp code calls it when the first payout arrives.
 -- Round 19A milestone explainers (data/MissionBriefing Milestones): a plate line plus its reason, once per profile (profile.seen, saved by
 -- the server's MarkSeen), for Milestones.Seconds from the moment the plate is up. Extends the payout line above rather than a new popup.
-local function showMilestone(id: string, line: string, _art: string) -- the picture is the plate's one Shuttle now; the parameter stays for the callers
+local function showMilestone(id: string, line: string, _art: string, why: string?) -- the picture is the plate's one Shuttle now; the parameter stays for the callers
 	local def = (BriefData.Milestones :: any)[id]
 	if not r19 or def == nil or State.HasSeen(def.seen) then
 		return false
@@ -552,7 +634,7 @@ local function showMilestone(id: string, line: string, _art: string) -- the pict
 		end)
 	end)
 	payoutLine = line
-	payoutReason = (Strings :: any)[def.why]
+	payoutReason = why or (Strings :: any)[def.why]
 	payoutUntil = 0 -- starts when the plate shows it (syncPlate)
 	syncPlate()
 	return true
@@ -585,8 +667,9 @@ local function startIntro()
 	end
 	-- Round 19A: the opening line is the premise ("Your ship crashed. Recruit aliens to repair it and fly to the next world."), held for
 	-- Premise.Seconds from the moment control is handed over: it waits out the arrival, and the briefing (open or about to open) too.
-	local seconds = if r19 then BriefData.Premise.Seconds else ConsoleData.Intro.Seconds
+	local seconds = if r19b then OnboardingData.PremiseLineSeconds * #OnboardingData.PremiseKeys elseif r19 then BriefData.Premise.Seconds else ConsoleData.Intro.Seconds
 	introUntil = os.clock() + seconds
+	introFrom = os.clock()
 	local arrival: any = nil
 	pcall(function()
 		local world = script.Parent.Parent:FindFirstChild("World")
@@ -600,6 +683,7 @@ local function startIntro()
 		arrival.Ended:Connect(function()
 			if introUntil > 0 then
 				introUntil = os.clock() + seconds
+				introFrom = os.clock()
 			end
 		end)
 	end
@@ -618,9 +702,12 @@ local function startIntro()
 			local playing = arrival ~= nil and arrival.IsPlaying ~= nil and arrival.IsPlaying() == true
 			if playing or briefingOpen() then
 				introUntil = math.max(introUntil, os.clock() + seconds)
+				introFrom = os.clock() -- the premise starts from its first line once control is handed over
 			elseif os.clock() >= introUntil then
 				introUntil = 0
 				syncPlate()
+			elseif r19b then
+				syncPlate() -- the second premise line follows the first
 			end
 		end
 	end)
@@ -669,6 +756,23 @@ local function applyWaypoint(step: Tutorial.Step?)
 		Waypoint.Show(function()
 			return nodePosition(materialId)
 		end, Strings.WAYPOINT_node:format(Builder.text("MATERIAL_" .. materialId)), loud)
+	elseif kind == "spawn" and recruitGuidance(step) ~= nil then
+		-- Round 19B: the pointer takes the guidance's name. In reach it marks that very alien; out of reach it marks the wreck's trainee, else
+		-- the nearest wild alien, and the label stays the starter species.
+		local _, name = recruitGuidance(step)
+		local species = if step.spawn then step.spawn.species else (step.trigger.species or "")
+		Waypoint.Show(function()
+			local at = catchTargetPos
+			if catchTargetName ~= nil and at ~= nil then
+				return at
+			end
+			local trainee = spawnPosition(species)
+			if trainee then
+				return trainee
+			end
+			local part = Waypoint.FindNearestWild()
+			return if part then part.Position else nil
+		end, Strings.WAYPOINT_spawn:format(name or ""), loud)
 	elseif kind == "spawn" then
 		local species = if step.spawn then step.spawn.species else (step.trigger.species or "")
 		local def = Species.ById[species]
@@ -1207,7 +1311,36 @@ local function refresh()
 	if previous == nil then
 		return
 	end
-	if previous.trigger.kind == "catchSpecies" then
+	if r19b and (previous.trigger.kind :: string) == "catchSpecies" then
+		-- Round 19B: "[Name] joined your crew!" names the alien actually caught (the newest record) and only for the real first recruit; the
+		-- reason separates the catch award from the work it does and says honestly where this species works.
+		local newest: Types.AlienRecord? = nil
+		local count = 0
+		for _, record in State.Get().aliens do
+			count += 1
+			if newest == nil or record.caughtAt > newest.caughtAt then
+				newest = record
+			end
+		end
+		local def = if newest then Species.ById[newest.species] else nil
+		if def ~= nil and not OnboardingMath.IsFirstRecruit(count - 1) then
+			return
+		end
+		if def ~= nil then
+			local worldId = State.Get().world.current
+			local crew = OnboardingMath.CrewNote(Economy.jobsFor(def, worldId) :: any, OnboardingData.StarterJob)
+			local starter = Species.ById[OnboardingData.StarterSpecies]
+			local stationOf = function(job: string): string
+				local row = (JobsData.Jobs :: any)[job]
+				return if row then row.station else job
+			end
+			local note = if crew.fit == "starter"
+				then Strings.ONB_WORKS:format(def.name, stationOf(crew.job))
+				else Strings.ONB_OTHER_STATION:format(def.name, stationOf(crew.job), stationOf(OnboardingData.StarterJob), if starter then starter.name else "", stationOf(OnboardingData.StarterJob))
+			local award = if lastCatchAward ~= nil and lastCatchAward > 0 then Strings.ONB_AWARD:format(lastCatchAward) .. " " else ""
+			showMilestone("Crew", Strings.ONB_JOINED:format(def.name), "Alien", award .. note)
+		end
+	elseif previous.trigger.kind == "catchSpecies" then
 		local def = Species.ById[previous.trigger.species or ""]
 		showMilestone("Crew", Strings.MS_CREW:format(if def then def.name else Strings.CONSOLE_CATCH_UNKNOWN), "Alien")
 	elseif previous.trigger.kind == "moduleStarted" then
@@ -1343,6 +1476,23 @@ function TutorialHint.Start()
 		startIntro()
 	end
 	State.OnChanged("tutorial", refresh)
+	if r19b then
+		-- Round 19B: the Stream Bend Codex habitat stamp is recorded by the server; when it reaches this client, one plate line says so
+		task.spawn(function()
+			local held = State.Has() and State.HasSeen(OnboardingData.Clue.StampKey)
+			while not held do
+				task.wait(OnboardingData.StampPollSeconds)
+				if State.Has() and State.HasSeen(OnboardingData.Clue.StampKey) then
+					held = true
+					local habitat = (Strings :: any)[OnboardingData.Clue.HabitatNameKey] :: string
+					payoutLine = Strings.ONB_STAMP:format(habitat)
+					payoutReason = nil
+					payoutUntil = 0
+					syncPlate()
+				end
+			end
+		end)
+	end
 	if r19 then
 		-- the plate hides behind a modal, the briefing and the arrival cinematic: re-sync when that changes
 		task.spawn(function()
@@ -1381,10 +1531,54 @@ end
 
 -- Round 18 hook (Flags.Round18): the camp calls this with the crew member's display name when the first server-confirmed payout of the
 -- first assignment arrives. No-op without the flag.
-function TutorialHint.SetFirstPayout(name: string)
+function TutorialHint.SetFirstPayout(name: string, delta: number?)
+	if r19b and plate and delta ~= nil and delta > 0 then
+		-- Round 19B: "[Name] earned [delta] Scrap for repairs." only for the server-confirmed first payout, apart from the catch award; then the
+		-- plate leads to the Wreck Plates with the actual plates held and the Hull Frame's price (the plates card reason).
+		endQuiet()
+		showMilestone("Scrap", Strings.ONB_PAID:format(name, delta), "Scrap", Strings.ONB_PAID_WHY)
+		return
+	end
 	if consoleOn and plate then
 		showPayout(name)
 	end
+end
+
+-- Round 19B: the bootstrap tells the plate which alien the Catch prompt names (nil name: none in reach) each poll. A change re-words the goal
+-- and re-points the marker, so the goal, the pointer's label and the button always name the same alien.
+function TutorialHint.SetCatchTarget(name: string?, position: Vector3?)
+	if not r19b then
+		return
+	end
+	catchTargetPos = position
+	if name == catchTargetName then
+		return
+	end
+	catchTargetName = name
+	syncPlate()
+	local index = shownStep
+	local step = if index ~= nil and index > 0 then Tutorial.Steps[index] else nil
+	if step ~= nil and recruitGuidance(step) ~= nil then
+		applyWaypoint(step)
+	end
+end
+
+-- Round 19B: the Scrap the latest wild catch paid, told by the bootstrap so "[Name] joined your crew!" can state the catch award apart from the work.
+function TutorialHint.NoteCatchAward(scrap: number)
+	lastCatchAward = scrap
+end
+
+-- Round 19B: the Ship panel's two lines (the fitting under repair and the next destination), or nil off the flag. UI/ShipScreen shows them.
+function TutorialHint.ShipPanelLines(): (string?, string?)
+	if not r19b or not State.Has() then
+		return nil, nil
+	end
+	local profile = State.Get()
+	local worldId = profile.world.current
+	local index = Economy.activeModuleIndex(profile, worldId)
+	local def = if index then Economy.moduleDefs(worldId)[index] else nil
+	local nextWorld = WorldsData[worldId + 1]
+	return if def then Strings.ONB_SHIP_FITTING:format(Builder.text("MODULE_" .. def.id)) else nil, if nextWorld then Strings.ONB_SHIP_DESTINATION:format(nextWorld.name) else nil
 end
 
 -- The bootstrap hides the hint and its marker behind a catch or a reveal, and restores them after.

@@ -128,9 +128,8 @@ return {
 	OFFLINE_BODY = "Your aliens gathered %s Scrap while you were away.",
 	CRASH_LINE_1 = "Mayday! We're going down!",
 	CRASH_LINE_2 = "...Everyone okay? The ship is not.",
-	CRASH_CAPTION_1 = "Homeward bound...", -- Round 19B crash cinematic captions (World/CrashArrival)
-	CRASH_CAPTION_2 = "Engine failure!",
-	CRASH_CAPTION_3 = "Brace for landing!",
+	CRASH_CAPTION_1 = "Verdant • Emergency landing", -- Round 19B crash cinematic captions (World/CrashArrival): the chase's line
+	CRASH_CAPTION_2 = "Your ship crashed on Verdant. Friendly aliens can help you fly again.", -- the hold's line, the opening premise
 	SKIP = "Skip", -- the cinematic camera's button (data/Cinematics): ends the shot and hands the camera back
 	-- Round 18: arrival (the opening objective plate the HUD shows when the crash arrival ends)
 	ARRIVAL_PLACE = "Verdant",
@@ -145,6 +144,27 @@ return {
 	CONSOLE_MENU = "Menu",
 	CONSOLE_PAYOUT = "%s is earning Scrap for repairs.", -- after the first server-confirmed crew payout (TutorialHint.SetFirstPayout)
 	-- Round 19A (onboarding): the mission briefing, the objective plate's cause-and-effect lines, the ship chip and the milestone explainers
+	-- Round 19B onboarding (data/Onboarding, Shared/OnboardingMath, UI/TutorialHint)
+	ONB_WORLD_1 = "Verdant",
+	ONB_PREMISE_1 = "Your ship crashed on %s. Friendly aliens can help you fly again.",
+	ONB_PREMISE_2 = "Recruit an alien to earn Scrap. Repair all %d parts to reach %s.",
+	ONB_GOAL_FAR = "Recruit %s by the wreck to earn Scrap.",
+	ONB_GOAL_KEY = "Press %s to recruit %s.",
+	ONB_GOAL_TOUCH = "Tap Catch to recruit %s.",
+	ONB_GOAL_WHY = "Recruits earn Scrap for repairs.",
+	ONB_JOINED = "%s joined your crew!",
+	ONB_AWARD = "Catch award: +%d Scrap.",
+	ONB_WORKS = "%s works the %s and earns Scrap on top.",
+	ONB_OTHER_STATION = "%s works the %s, not the %s. A %s by the wreck can work the %s.",
+	ONB_PAID = "%s earned %d Scrap for repairs.",
+	ONB_PAID_WHY = "Your crew keeps earning while you explore.",
+	ONB_PLATE_COSTS = "Wreck Plates %d/%d. %s costs %s Scrap.",
+	ONB_CLUE = "Follow the blue stones upstream.",
+	ONB_STAMP = "%s stamp added to your Codex.",
+	ONB_SHIP_FITTING = "Next fitting: %s",
+	ONB_SHIP_DESTINATION = "Repair all parts to reach %s.",
+	ONB_HOWTO_TITLE = "Your mission",
+	ONB_TOAST_CREW = "Your crew got to work! It earns Scrap for the ship.",
 	BRIEF_TITLE = "Your mission",
 	BRIEF_1 = "Your ship crashed!",
 	BRIEF_2 = "Catch friendly aliens to be your crew.",
@@ -952,6 +972,7 @@ return {
 	ADMIN_LUCK_NAME = "the team", -- who gifted a luck window from the developer panel
 	-- Field Notes (quest chain)
 	QUESTS_CLAIM = "Claim",
+	QUESTS_NOT_YET = "Not yet", -- the step card's button while objectives remain (Round 19B)
 	QUESTS_CLAIMED = "Claimed",
 	QUESTS_DONE = "The Field Notes are complete. The Warden rides with you.",
 	QUESTS_REWARDS = "Reward",
@@ -1524,4 +1545,30 @@ return {
 	STATION_PLAIN_HINT_Build = "Crew here earn Scrap and speed up Build parts",
 	STATION_PLAIN_HINT_Spark = "Crew here earn Scrap and speed up Spark parts",
 	STATION_PLAIN_HINT_Tinker = "Crew here earn Scrap and speed up Tinker parts",
+	CON_LEAD_TITLE = "Repair: %s", -- Round 19B Quests lead row (part name)
+	CON_LEAD_PARTS = "%d/%d %s", -- have / need, material (plural-free: "2/3 Wreck Plate")
+	CON_LEAD_FIND_ONE = "Find the last %s",
+	CON_LEAD_FIND_MANY = "Find %d more %s",
+	CON_LEAD_SCRAP = "Earn %s more Scrap",
+	CON_LEAD_READY = "Go to your ship and build it",
+	CON_LEAD_BUILDING = "Building now: wait or keep exploring",
+	CON_LEAD_DONE_TITLE = "Your ship is repaired",
+	CON_LEAD_DONE_NEXT = "Open the Ship panel to launch",
+	CON_LEAD_REWARD = "Reward: %s fitted, +%d%% to flight",
+	CON_LEAD_NONE = "Nothing to repair yet. Catch an alien to begin.",
+	CON_LEAD_LABEL = "Next job",
+	CON_TRACK = "Track",
+	CON_TRACKING = "Tracking",
+	CON_TRACK_STOP = "Stop",
+	CON_QUESTS_EMPTY = "No quests for this world yet. Explore and catch an alien to begin.",
+	CON_QUESTS_STATE_DONE = "Done",
+	CON_QUESTS_STATE_LOCKED = "Locked: finish the step above",
+	CON_QUESTS_STATE_READY = "Ready to claim",
+	CON_PAY = "Pay %s Scrap", -- Round 19B: the coin is labelled on every cost
+	CON_PAY_SHORT = "%s Scrap",
+	CON_MAIL_EMPTY = "No letters yet. When visitors wave at your aliens, a letter lands here.",
+	CON_LB_EMPTY = "No catches this week yet. Catch an alien to put your name on the board.",
+	CON_LOCKED = "Locked",
+	CON_UNAVAILABLE = "Not available yet",
+	CON_COMPLETED = "Completed",
 }

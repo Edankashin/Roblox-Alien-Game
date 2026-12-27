@@ -83,45 +83,88 @@ local CrashArrival = {
 	Smoulder = { Seconds = 9, Rate = 12, SizeFrom = 4, SizeTo = 12, Lifetime = 3.2, HeightStuds = 5 }, -- bridges to the wreck's own smoke
 	ParticleCap = 120, -- a hard ceiling on emitted particles scaled by the player's Particles level
 
-	-- Round 19B (Flags.Round19B, owner's "one consistent spacecraft"): the staged cinematic. The real ship of data/WreckShip (World/
-	-- WreckShip.BuildFlightModel, repair stage 5) cruises high above the island, an engine fails, it falls and hits the crash site as
-	-- the wreck the player then repairs. Three shots: cruise, failure, then the ground-camera flight, impact and dip (the same hand-off).
-	-- Path points are studs from the wreck's ground point (the model's pivot is at ship-local (-1, 4, 0), so Rest is that point).
+	-- Round 19B (Flags.Round19B, owner's storyboard Crash.png): the staged cinematic, 6.5 s in four shots. The real ship of data/WreckShip
+	-- (World/WreckShip.BuildFlightModel, the stage the player actually has: the first arrival's is 0, the wreck) flies in, loses a thruster,
+	-- brushes a blossom branch, skids in as the wreck the player then repairs, and the camera holds on it before easing to the player's own.
+	-- Path points are studs from the wreck's pivot at rest (the ship is moving toward -X, the way its nose points on the pad).
 	Round19B = {
-		Timeline = { cruise = 2.5, failure = 2.5, flight = 3.4, impact = 0.8, dip = 0.4 }, -- 9.6 s in all
+		Timeline = { chase = 1.6, brush = 1.4, skid = 1.8, hold = 1.7 }, -- 6.5 s in all
 		-- The ship model's nose is -X; the flight code poses with -Z forward, so the model is turned this many degrees about Y.
 		NoseYawDegrees = -90,
 		PivotLocal = { x = -1, y = 4, z = 0 }, -- ship-local point the model's pivot sits at (about the middle of the hull)
-		TailLocal = { x = 18.4, y = 3.8, z = 0 }, -- ship-local point of the engine's rear, where the exhaust and trail start
-		StageShown = 5, -- the repair stage the flying ship is built at (fully repaired)
+		-- Ship-local points of the two thrusters' rear faces, where each exhaust starts (data/WreckShip ThrusterCore P and N).
+		Tails = { { x = 18.2, y = 3.8, z = 2.8 }, { x = 18.2, y = 3.8, z = -2.8 } },
+		FailingTail = 1, -- the index in Tails of the thruster that cuts out
+		WingTipLocal = { x = 5.05, y = 2.6, z = 10.45 }, -- ship-local point of the door-side wing tip, where the branch is brushed
+		BayLocal = { x = 5.5, y = 4.1, z = 4.2 }, -- ship-local point of the open bay the plate comes away from
+		StageShown = 0, -- the repair stage the flying ship is built at when the wreck's own stage cannot be read
 		Path = {
-			CruiseStart = { x = 320, y = 200, z = -343 },
-			CruiseEnd = { x = 246, y = 200, z = -249 },
-			FailureControl = { x = 191, y = 200, z = -178 }, -- keeps the cruise heading at the start of the fall and the flight's heading at its end
-			FlightStart = { x = 130, y = 120, z = -100 },
-			FlightControl = { x = 55, y = 22, z = -4 }, -- the last stretch comes in along the ship's own long axis (toward -X)
-			Rest = { x = -1, y = 4.2, z = 0 },
+			Start = { x = 150, y = 70, z = 14 },
+			ChaseEnd = { x = 96, y = 26, z = 7 },
+			BrushEnd = { x = 50, y = 2.8, z = 1 }, -- just above the ground: the belly meets it a moment into the skid (TouchAt)
+			FinalHeading = { x = -1, y = 0, z = 0 }, -- the way the ship lies at rest
 		},
-		FailPower = 1.3, -- the fall's progress = t ^ this: it speeds up out of the cruise
-		FlightPower = 1.35,
-		FailRollDegrees = 55, -- the roll it has reached when the fall hands over to the flight; the flight eases it down to RollDegrees
-		RollDegrees = 9,
-		-- The cruise camera: alongside and slightly ahead of the ship, a little above, looking at a point below it so the island reads.
-		CruiseCamera = { Ahead = 22, Side = 78, SideDrift = 16, Up = 30, LookBelow = 38, Fov = 58 },
-		-- The failure camera: behind and above the ship, looking along its path toward the crash site.
-		FailureCamera = { BehindStart = 62, BehindEnd = 46, Above = 30, LookWreckBlend = 0.45, Fov = 66 },
-		FlightLookFollowShuttle = 0.55, -- the ground camera follows the ship more closely than in the first version, the path being higher
-		FailShakeStuds = 0.5, -- the camera's rumble in the failure shot (Screen Shake on only)
-		-- The warning tint: red strips at the screen edges, pulsing through the failure shot.
-		Warning = { Hz = 2.4, Low = 0.45, High = 0.8, EdgeScale = 0.16, GuiOrder = 58 },
-		-- The bang: an engine flash at the tail, and these keys of data/Sounds (existing ids only).
-		BangFlash = { StartSize = 6, EndSize = 28, Seconds = 0.35 },
-		Sounds = { Bang = "Miss", Alarm = "ShowerHorn" },
-		Exhaust = { Rate = 70, Lifetime = 0.5, Speed = 26, SizeFrom = 3.2, SizeTo = 0.4, Color = "FFB347", LightColor = "FF8A2B", SputterRate = 22 },
-		-- Captions (strings keys), bottom centre over the lower bar.
-		Captions = { cruise = "CRASH_CAPTION_1", failure = "CRASH_CAPTION_2", flight = "CRASH_CAPTION_3" },
-		Caption = { Position = { x = 0.5, y = 0.82 }, Size = { x = 0.6, y = 0.1 }, TextSize = 36, GuiOrder = 57 },
-		TrailSmoke = { Rate = 60, Lifetime = 3.2, SizeFrom = 3, SizeTo = 12, Color = "1B1815" },
+		Bank = { ChaseBank = -6, BrushBank = 16 }, -- degrees of roll: a slight bank in the chase, then toward the branch
+		-- Camera rules (see Shared/CinematicMath). Fov is degrees.
+		ChaseCamera = { Behind = 30, BehindEnd = 22, Above = 22, LookAhead = 40, LookBelow = 24, Side = 3, Fov = 64 },
+		SideCamera = { Side = 26, SideDrift = 6, Up = 3, Lead = 6, LookAhead = 8, Fov = 56 },
+		WideCamera = { Eye = { x = 4, y = 3, z = 31 }, FocusBlend = 0.5, Lift = 3, Dolly = 4, Fov = 62 },
+		HoldCamera = { Behind = 9, Up = 2.2, FocusBlend = 0.55, FocusLift = 3, Drift = { x = -6, y = 1, z = -4 }, Fov = 50, SeatFrom = 0.55 },
+		ShakeStuds = { Sputter = 0.35, Brush = 0.5, Skid = 0.6 }, -- Screen Shake on only; none under Reduced Motion
+		-- The sputter: the failing thruster stutters on and off (Hz) for this long from this fraction of the chase, then stays out.
+		Sputter = { At = 0.45, Seconds = 0.55, Hz = 14, Rate = 26 },
+		-- The branch the wing brushes: a small blossom tree beside the path, spawned for the shot and destroyed with it.
+		Branch = {
+			At = 0.45, -- the contact, as a fraction of the brush shot
+			TrunkSize = { x = 1.6, z = 1.6 }, -- footprint; the height runs from the ground to the branch
+			TrunkOut = 9, -- studs beyond the wing tip, along the door side, the trunk stands
+			BranchSize = 0.9, -- thickness
+			BlossomCount = 9,
+			BlossomSize = { 1.6, 3.2 }, -- the smallest and largest cube
+			BlossomSpread = 3.4, -- studs around the branch tip
+			TrunkColor = "6B4A33",
+			BlossomColors = { "F7A8C4", "F9BBD1", "EE8DB0" },
+			SnapDegrees = 22, -- the branch dips this far where it is struck
+		},
+		Petals = { Count = 26, Lifetime = 1.6, Speed = 12, Size = 0.9, Colors = { "F9BBD1", "F7A8C4" }, Gravity = -6, TrailRate = 40, TrailSeconds = 0.5 },
+		WingSparks = { Count = 7 },
+		BrushSoundDelay = 0.3, -- the engines' cut is left to hang this long (seconds of quiet) before the brush is heard
+		-- The skid: the furrow, the lifted turf and the plate coming free.
+		TouchAt = 0.1, -- the fraction of the skid at which the hull digs in (impact sound, furrow, dirt)
+		Furrow = { Width = 6, Color = "5A3E28", Height = 0.12, FadeSeconds = 0.9 },
+		Dirt = { Rate = 70, Lifetime = 1.1, Speed = 16, SizeFrom = 2, SizeTo = 5, Color = "7A5A3C", Spread = 55 },
+		Turf = { Count = 16, Size = { 0.6, 1.6 }, Seconds = 1.1, Gravity = 55, Up = { 14, 26 }, Out = { 6, 16 }, Colors = { "5E8F3A", "6B4A30", "7A5A3C" } },
+		Plate = {
+			Size = { x = 5.2, y = 0.4, z = 3.6 },
+			StripeSize = { x = 4.6, y = 0.06, z = 0.9 },
+			DetachAt = 0.2, -- the fraction of the skid at which it comes free
+			Seconds = 1.2, -- to cross to its pickup point
+			Arc = 6, -- the height of its throw, studs
+			Turns = { 1, 2 }, -- full turns on the way (it lands flat)
+			LiftOff = 0.45, -- studs it rests above the ground, then settles
+			FallbackLocal = { x = -12, y = 0, z = 16 }, -- from the wreck, when no Wreck Plate node can be found
+			Material = "WreckPlate", -- the MaterialId of the collectible it lands on
+			NodeFolder = "Materials", -- Workspace.World.<this>
+			TutorialPoint = 1, -- when no node is found, data/Tutorial PlatePoints[this]
+		},
+		Impact = { Sound = "PartSnap", Speed = 0.5, Volume = 1.4 }, -- one short low thud when the hull digs in
+		Sounds = { Sputter = "Miss", SputterSpeed = 1.6, Brush = "Fled", BrushSpeed = 1.2 }, -- keys of data/Sounds (existing ids only)
+		Settle = { Dust = 24, Seconds = 3.2 }, -- dust at the ship's rest and where the plate lands (Prefs.ParticleCount scales it)
+		Exhaust = { Rate = 70, Lifetime = 0.5, Speed = 26, SizeFrom = 3.2, SizeTo = 0.4, Color = "FFB347" },
+		TrailSmoke = { Rate = 60, Lifetime = 2.6, SizeFrom = 3, SizeTo = 10, Color = "1B1815" },
+		-- Captions (strings keys): the chase's emergency-landing line, then the premise through the hold; the premise stays up after the
+		-- hold and fades (a plain label, no panel), so no text ever blocks.
+		Captions = { chase = "CRASH_CAPTION_1", hold = "CRASH_CAPTION_2" },
+		Caption = { Position = { x = 0.5, y = 0.82 }, Size = { x = 0.7, y = 0.1 }, TextSize = 36, GuiOrder = 57, TailSeconds = 2.4, FadeSeconds = 0.6 },
+		-- Reduced Motion: one stable shot of the wreck that is already on the ground, no motion, no flash, then out.
+		Reduced = { Seconds = 2.4, Fov = 58 },
+		-- Input: the skip keys are sunk (CAS) for the run and for this long after it, so the press that skipped can never start a catch.
+		SkipGuardSeconds = 0.6,
+		SkipPriority = 3000,
+		GroundRayUp = 60,
+		GroundRayDown = 160,
+		MoopSpecies = "Mossbop", -- data/Species id of Moop
+		MoopSearchStuds = 70, -- the nearest live Moop within this of the wreck
 		MaxExtraSeconds = 2, -- the loop gives up this long after the timeline's end (it never runs on)
 	},
 

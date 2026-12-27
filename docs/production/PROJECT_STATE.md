@@ -1,5 +1,12 @@
 # Project state
 
+## Round 19B continuation delivered for owner review (2026-12-27, R-ASK-032)
+
+- Package verified 12 of 12 and kept in `reference/round19b/Verdant19B/` (git-ignored). Report with the reconciliation table: `docs/production/reviews/2026-12-27_round19b_report.md` (section "Continuation").
+- Done and seen in Studio: three aliens rebuilt to the new standard (`tools/alien3d`, [[Alien-3D-Standard]]), four-shot crash cinematic with a cleared wide camera, premise and distance-aware guidance through the first paid repair, 28-stud species spacing, three carved gates (two false doors sealed), console type fix, Quests lead row.
+- Not done (each is listed in the report): 36 species not rebuilt, MeshPart route needs upload permission, most secondary screens and both phone sizes not opened this pass, detour run, other first-recruit paths on screen, Reduced Motion and skip on screen, Stream Bend stamp in the Codex, footprints and ripples, flags-off smoke test, shadow cost up 12 to 42 percent.
+- Owner build `build/owner_r19b_default.rbxl`; rollback is `Round19B = false`. Next session: start with the open list above, T-R19B stays IN_PROGRESS until the owner has played.
+
 ## Round 19B partly delivered (2026-12-27, R-ASK-031)
 - The package `~/Downloads/Catch-an-Alien-19B.zip` was never on the Mac. Look for it first; when found, extract into `reference/round19b_package`, verify checksums, read START-HERE.md and apply its criteria. Direction 7 (alien 3D standard: Zapfinch, Moop, Otis) has not started and waits for it.
 - Owner build: `build/owner_r19b_default.rbxl`. Report: `reviews/2026-12-27_round19b_report.md`, media `reviews/r19b_media/`. Flag `Flags.Round19B` (off in production); island variant `1R19B`.

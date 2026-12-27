@@ -64,7 +64,12 @@ local data = {
 		} :: { [string]: { { size: number, weight: number } } },
 
 		perHabitatSpecies = 2, -- at most this many of ONE species at one habitat, whatever the tier cap
-		minSameSpeciesStuds = 18, -- two aliens of one species never stand closer than this (the two members of a deliberate pair excepted)
+		minSameSpeciesStuds = 28, -- two SOLO aliens of one species never stand closer than this, across habitat boundaries (owner: four or five Moops
+		-- beside one bush; the trial rule is 28 studs). The two members of a deliberate pair of a social species are excepted.
+		socialSameSpeciesStuds = 18, -- the same limit between the groups of a SOCIAL species
+		socialSpecies = { Puffpuff = true } :: { [string]: boolean }, -- species designed to stand in pairs (groupWeights apply to these only); every other species is solo
+		roamHomeStuds = 1.5, -- soft home radius of a wanderer around its anchor: offsets are eased in toward it, never past it (client, WildBehavior)
+		roamSoftShare = 0.6, -- the share of that radius where the easing starts (an offset inside it is unchanged)
 		varietyK = 0.6, -- species weight within a tier = base / (1 + standing of that species x varietyK)
 
 		-- Preference among the allowed rings when a habitat is chosen: tier -> ring -> weight (default 1). Farther rings win more often

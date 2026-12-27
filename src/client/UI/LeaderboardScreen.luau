@@ -528,15 +528,16 @@ local function build()
 	local empty = Builder.label({
 		parent = body,
 		name = "Empty",
-		text = Strings.LB_EMPTY,
+		text = if Builder.consoleOn() then Strings.CON_LB_EMPTY else Strings.LB_EMPTY,
 		textSize = Theme.TextSize.Label,
-		color = Theme.Colors.Outline,
+		color = Builder.consoleInk(Theme.Colors.Outline),
 		stroke = 0,
 		position = UDim2.fromScale(0.5, 0.45),
 		size = UDim2.fromScale(0.8, 0.2),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(body),
 	})
+	empty.TextWrapped = true
 	empty.Visible = false
 	emptyLabel = empty
 

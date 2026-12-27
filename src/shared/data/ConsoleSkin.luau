@@ -9,6 +9,7 @@ return {
 	LipCells = 1.1, -- the darker lower lip's height in grid cells (it fades in)
 	LipMax = 0.28, -- ... and never more than this share
 	LightAt = 0.62, -- a ground at or above this luminance gets plum text
+	SmearTypeBelow = 0.42, -- type darker than this (0..1 luminance) on a light ground loses its outline
 	MatchEps = 0.012, -- two colours this close (largest channel gap) are the same theme colour
 	SweepDelaySeconds = 0.05, -- UI/ConsoleSweep: how long a changed label waits before it is judged (changes in one burst are done together)
 	SweepSliceSeconds = 0.004, -- ... and how long one slice of the queue runs before it yields to the next frame
@@ -17,6 +18,7 @@ return {
 	DisabledTextAlpha = 0.5, -- a disabled button's word, as transparency
 	TrackPlumMix = 0.12, -- a progress track: the plum mixed toward the cream
 	Strip = { TintToward = 0.3 }, -- a section strip's face: the cream shade leaned this far to the screen's colour
+	Lead = { HeightShare = 0.34, MinPx = 84, GapPx = 8, IconWidth = 0.14, TrackWidth = 0.26 }, -- the Quests lead row (UI/QuestLead): its height as a share of the list window, floored in px
 	Menu = { -- the Menu list rows (UI/Hud buildRow under the skin)
 		Art = { Aliens = "Alien", Ship = "Ship", Shop = "Scrap", Repair = "Repair", Crew = "Crew" }, -- row id -> UI/Art picture, where one exists
 		ArtFill = 0.86, -- the picture's size, of the icon tile

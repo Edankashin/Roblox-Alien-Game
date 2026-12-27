@@ -408,4 +408,188 @@ function HabitatMath.PickRotations(candidates: { RotationCandidate }): { string 
 	return out
 end
 
+-- Round 19B spacing (data/HabitatSpawns round19B) ---------------------------------------------------------------------------------
+
+-- True when the species is designed to stand in groups (data socialSpecies); every other species is solo.
+function HabitatMath.IsSocial(speciesId: string): boolean
+	return Data.round19B.socialSpecies[speciesId] == true
+end
+
+-- The flat distance two of one species keep: the solo limit across habitat boundaries, the smaller social one between groups.
+function HabitatMath.SeparationFor(speciesId: string): number
+	return if HabitatMath.IsSocial(speciesId) then Data.round19B.socialSameSpeciesStuds else Data.round19B.minSameSpeciesStuds
+end
+
+-- How many of a species appear together: a social species by the tier's weights, a solo species always 1.
+function HabitatMath.GroupSizeFor(speciesId: string, tier: string, roll: number): number
+	return if HabitatMath.IsSocial(speciesId) then HabitatMath.GroupSize19B(tier, roll) else 1
+end
+
+-- A wanderer's offset (ox, oz) held inside its soft home radius: unchanged within radius x softShare, eased toward the radius beyond
+-- that (a smooth saturation, so it never snaps), never past it. Returns the new offset.
+function HabitatMath.SoftHome(ox: number, oz: number, radius: number, softShare: number): (number, number)
+	local d = math.sqrt(ox * ox + oz * oz)
+	local start = radius * softShare
+	if d <= start or d < 1e-9 then
+		return ox, oz
+	end
+	local span = radius - start
+	local eased = start + span * (1 - math.exp(-(d - start) / math.max(span, 1e-6)))
+	return ox / d * eased, oz / d * eased
+end
+
+export type Other = { species: string, tier: string, x: number, z: number, away: boolean? } -- a standing or reserved alien; `away` = reserved for one player (not counted toward a habitat's tier limit)
+
+export type AnchorRequest = {
+	rows: { Habitat }, -- every habitat row of the world
+	kinds: { string }, -- the kinds the rolled species lives in
+	species: string,
+	tier: string,
+	others: { Other }, -- every standing alien AND every anchor reserved earlier this tick
+	limit: number, -- the most of this tier at one habitat (HabitatLimit)
+	nearTo: { x: number, z: number }?, -- a group member: within clusterReachStuds of this (the first member), exempt from separation with it
+	rowOnly: Habitat?, -- a group member stays in the first member's habitat
+	ok: (number, number) -> boolean, -- engine rules: camp clearance, player distance, spawnable ground
+	rand: () -> number,
+}
+
+local function flat2(ax: number, az: number, bx: number, bz: number): number
+	local dx, dz = ax - bx, az - bz
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- Round 19B: the anchor for one alien of the rolled species. Tries the habitats of its kinds in the tier's rings (fewest of the species
+-- first, ties by ring preference), then any ring of the same kinds. Never another kind, never a point within the species' separation of
+-- one of its own kind (across habitat boundaries) or within minSpacing of any alien or reservation. Returns x, z, the row and whether
+-- a ring outside the tier's own was used; nil when every valid patch is full (the caller defers and logs, it never downgrades).
+function HabitatMath.FindAnchor(req: AnchorRequest): (number?, number?, Habitat?, boolean)
+	local sep = HabitatMath.SeparationFor(req.species)
+	local social = HabitatMath.IsSocial(req.species)
+	local taken: { number } = {}
+	local same: { number } = {}
+	for _, o in ipairs(req.others) do
+		table.insert(taken, o.x)
+		table.insert(taken, o.z)
+		if o.species == req.species then
+			table.insert(same, o.x)
+			table.insert(same, o.z)
+		end
+	end
+	local nx = if req.nearTo then req.nearTo.x else nil
+	local nz = if req.nearTo then req.nearTo.z else nil
+	local function ok(x: number, z: number): boolean
+		if req.nearTo and flat2(x, z, req.nearTo.x, req.nearTo.z) > Data.clusterReachStuds then
+			return false
+		end
+		-- only a social pair's members may stand within the limit of each other
+		if not HabitatMath.SameSpeciesClear(x, z, same, sep, if social then nx else nil, if social then nz else nil) then
+			return false
+		end
+		return req.ok(x, z)
+	end
+	local function search(candidates: { Habitat }): (number?, number?, Habitat?)
+		local cands: { Candidate } = {}
+		for i, row in ipairs(candidates) do
+			local reach = row.radius + Data.minSpacingStuds
+			local n = 0
+			for _, o in ipairs(req.others) do
+				if o.species == req.species and flat2(o.x, o.z, row.x, row.z) <= reach then
+					n += 1
+				end
+			end
+			cands[i] = { ring = row.ring, count = n }
+		end
+		local order = HabitatMath.RankHabitats(cands, req.tier, req.rand)
+		for _, at in ipairs(order) do
+			local row = candidates[at]
+			local reach = row.radius + Data.minSpacingStuds
+			local living, sameHere = 0, 0
+			for _, o in ipairs(req.others) do
+				local d = flat2(o.x, o.z, row.x, row.z)
+				if d <= reach then
+					if o.tier == req.tier and not o.away then
+						living += 1
+					end
+					if o.species == req.species then
+						sameHere += 1
+					end
+				end
+			end
+			if living < req.limit and HabitatMath.SpeciesCapAllows(sameHere) then
+				local free = HabitatMath.FreePoints(row, taken, Data.minSpacingStuds, ok)
+				if #free >= 2 then
+					local pair = math.min(#free // 2, 1 + math.floor(req.rand() * (#free // 2)))
+					return free[pair * 2 - 1], free[pair * 2], row
+				end
+			end
+		end
+		return nil, nil, nil
+	end
+	if req.rowOnly then
+		local x, z, row = search({ req.rowOnly })
+		return x, z, row, false
+	end
+	local rings = HabitatMath.RingsFor(req.rows, req.kinds, req.tier)
+	local x, z, row = search(HabitatMath.Matching(req.rows, req.kinds, rings))
+	if x then
+		return x, z, row, false
+	end
+	x, z, row = search(HabitatMath.Matching(req.rows, req.kinds, { 1, 2, 3, 4 }))
+	return x, z, row, x ~= nil
+end
+
+-- Diagnostics: each alien's distance to its nearest same-species neighbour (aliens alone of their species are left out); the minimum
+-- and the median, or 0, 0 when none has a mate.
+function HabitatMath.NearestSameStats(list: { Other }): (number, number)
+	local ds: { number } = {}
+	for i, a in ipairs(list) do
+		local best = math.huge
+		for j, b in ipairs(list) do
+			if i ~= j and a.species == b.species then
+				best = math.min(best, flat2(a.x, a.z, b.x, b.z))
+			end
+		end
+		if best < math.huge then
+			table.insert(ds, best)
+		end
+	end
+	if #ds == 0 then
+		return 0, 0
+	end
+	table.sort(ds)
+	local mid = #ds // 2
+	local median = if #ds % 2 == 1 then ds[mid + 1] else (ds[mid] + ds[mid + 1]) / 2
+	return ds[1], median
+end
+
+-- "Mossbop=3,Puffpuff=1" sorted by id, and the ids in `eligible` with none standing (sorted).
+function HabitatMath.Population(list: { Other }, eligible: { string }): (string, { string })
+	local counts: { [string]: number } = {}
+	for _, o in ipairs(list) do
+		counts[o.species] = (counts[o.species] or 0) + 1
+	end
+	local ids: { string } = {}
+	for id in pairs(counts) do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	local parts: { string } = {}
+	for _, id in ipairs(ids) do
+		table.insert(parts, ("%s=%d"):format(id, counts[id]))
+	end
+	local missing: { string } = {}
+	for _, id in ipairs(eligible) do
+		if counts[id] == nil then
+			table.insert(missing, id)
+		end
+	end
+	table.sort(missing)
+	return table.concat(parts, ","), missing
+end
+
+-- Running mean after one more sample.
+function HabitatMath.MeanAdd(mean: number, count: number, sample: number): (number, number)
+	return (mean * count + sample) / (count + 1), count + 1
+end
+
 return HabitatMath

@@ -75,3 +75,29 @@ remaining discrepancy.
 
 Do not begin additional worlds yet.
 ```
+
+## Continuation, 2026-12-27 (R-ASK-032, verbatim)
+
+Continue Round 19B from your existing progress. Do not restart or unnecessarily repeat completed work.
+
+I have downloaded the missing reference package.
+
+Check these locations: ~/Downloads/Catch-an-Alien-19B.zip, ~/Downloads/Verdant19B/, ~/Downloads/Catch-an-Alien-19B/. Also check for automatically renamed duplicate downloads.
+
+FIRST: Verify all 12 checksums and confirm you can access START-HERE.md, Crash.png, Creek.png, Shuttle.png, Zapfinch-study.glb, build.py, both original reference sheets and all four model renders. Preserve the verified package inside a Git-ignored reference/round19b/ directory so this problem never happens again. If verification fails, stop and tell me immediately before spending time on implementation.
+
+THEN: Read START-HERE.md completely and reconcile every requirement against your existing Round 19B work. Complete every outstanding requirement.
+
+My highest priorities are:
+1. The actual 3D alien modeling overhaul. Start with Zapfinch, Moop and Otis. Use Blender. Compare the models from every angle against the supplied references. Pay particular attention to dimensionality, rear views, silhouettes and faces.
+2. Compare the existing crash cinematic against the supplied storyboard and improve it accordingly.
+3. Verify that you redesigned the correct entrance. Complete the remaining landmark audit and bring the environment closer to the supplied visual direction.
+4. Complete the onboarding overhaul beyond captions. Players must understand their purpose, the aliens, Scrap, ship repairs and their next destination.
+5. Complete the interface redesign across every submenu and nested screen. Visually inspect each one.
+6. Improve the waterfall, environmental details, vegetation, terrain transitions and nighttime lighting.
+7. Test individual alien spacing across habitats, including roaming and respawning.
+8. Complete the unassisted playthrough, matched visual comparisons, mobile layouts and performance comparison against Round 19A.
+
+Use independent visual reviewers to identify shortcomings and implement corrections based on their findings. Passing automated tests does not constitute visual acceptance. Keep the existing development safeguards. No publishing, uploads, purchases or production changes. Preserve my existing Studio play session. Finish Round 19B completely before proposing Round 20. Provide an updated owner build and review package.
+
+Package: found at `~/Downloads/Catch-an-Alien-19B.zip` (and an extracted copy `~/Downloads/Verdant19B/`), extracted to the git-ignored `reference/round19b/Verdant19B/`; all 12 SHA-256 checksums OK on 2026-12-27.

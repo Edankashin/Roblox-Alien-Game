@@ -265,7 +265,8 @@ local function buildRow(parent: ScrollingFrame, index: number): Row
 		name = "Rewards",
 		text = "",
 		textSize = Theme.TextSize.Body,
-		color = Theme.Colors.Featured,
+		color = Builder.consoleInk(Theme.Colors.Featured),
+		stroke = if Builder.consoleOn() then 0 else nil,
 		xAlign = Enum.TextXAlignment.Left,
 		position = UDim2.fromScale(ROW_PAD_X, REWARD_Y),
 		size = UDim2.fromScale(TEXT_W, REWARD_H),
@@ -372,15 +373,16 @@ local function build()
 	local empty = Builder.label({
 		parent = body,
 		name = "Empty",
-		text = Strings.MAIL_EMPTY,
+		text = if Builder.consoleOn() then Strings.CON_MAIL_EMPTY else Strings.MAIL_EMPTY,
 		textSize = Theme.TextSize.Label,
-		color = Theme.Colors.Outline,
+		color = Builder.consoleInk(Theme.Colors.Outline),
 		stroke = 0,
 		position = UDim2.fromScale(0.5, (LIST_Y + LIST_BOTTOM) / 2),
-		size = UDim2.fromScale(0.8, 0.14),
+		size = UDim2.fromScale(0.8, 0.22),
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(body),
 	})
+	empty.TextWrapped = true
 	empty.Visible = false
 	emptyLabel = empty
 
@@ -402,7 +404,8 @@ local function build()
 		name = "Heading",
 		text = Strings.VISITORS_TITLE,
 		textSize = Theme.TextSize.Label,
-		color = Theme.Colors.Heading,
+		color = Builder.consoleInk(Theme.Colors.Heading),
+		stroke = if Builder.consoleOn() then 0 else nil,
 		strokeColor = Theme.Colors.Black,
 		position = UDim2.fromScale(0.5, BOOK_TITLE_Y),
 		size = UDim2.fromScale(1 - 2 * ROW_PAD_X, BOOK_TITLE_H),

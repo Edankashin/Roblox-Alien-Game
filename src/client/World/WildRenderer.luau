@@ -1200,6 +1200,24 @@ function WildRenderer.MarkKnown(species: string)
 	end
 end
 
+-- Round 19B: where the nearest live, shown alien of `species` stands (its feet, the resting pose) within maxDistance of `at`, or nil when
+-- none is tracked there. The crash cinematic frames it; it never invents one.
+function WildRenderer.NearestSpeciesPosition(species: string, at: Vector3, maxDistance: number): Vector3?
+	local best: Vector3? = nil
+	local bestDistance = maxDistance
+	for part, record in pairs(records) do
+		if part.Parent and record.species == species and not record.hidden then
+			local position = record.restBase.Position
+			local distance = (position - at).Magnitude
+			if distance <= bestDistance then
+				best = position
+				bestDistance = distance
+			end
+		end
+	end
+	return best
+end
+
 -- The nearest wild part within maxDistance of the player, with its distance.
 function WildRenderer.Nearest(maxDistance: number): (Part?, number)
 	local at = rootPosition()

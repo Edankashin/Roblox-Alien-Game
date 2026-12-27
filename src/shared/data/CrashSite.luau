@@ -21,7 +21,7 @@ local CrashSite = {
 	OldWreckLandmark = "CrashWreck", -- the landmark model beside the pad: not placed under the flag
 	SkipProps = { "Fence", "Lantern", "CampBanner", "CampCrate", "CampFlag", "CampAwning", "Campfire", "Bush", "Signpost", "SightPost", "SignArmHigh", "SignArmMid", "SignArmLow", "Log" },
 	-- ... and these only inside CoreRadius.
-	CoreSkipProps = { "FlowerPatch", "Undergrowth", "UndergrowthGlow", "GlowFlower", "GlowFlowerViolet", "BroadLeaf", "JungleFern", "SpiralFern", "SpiralFernBig", "GiantClover", "GlowFern", "GlowBulb", "GlowcapSmall", "CyanCrystals", "MeadowRockB", "WildTree", "WildTreeB", "BloomBedViolet", "VineArch", "RuinArch" },
+	CoreSkipProps = { "FlowerPatch", "Undergrowth", "UndergrowthGlow", "GlowFlower", "GlowFlowerViolet", "BroadLeaf", "JungleFern", "SpiralFern", "SpiralFernBig", "GiantClover", "GlowFern", "GlowBulb", "GlowcapSmall", "CyanCrystals", "MeadowRockB", "WildTree", "WildTreeB", "BloomBedViolet", "VineArch", "RuinArch", "PetalBloom", "PetalBloomViolet", "PetalBed", "PetalBedViolet", "VineArch19B", "RuinArch19B" },
 	-- Circles where EVERY generated prop is removed (the tree and the tents stand here).
 	ClearCircles = {
 		{ x = -38, z = 10, radius = 16 },

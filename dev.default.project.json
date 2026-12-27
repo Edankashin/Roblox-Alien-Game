@@ -16,6 +16,9 @@
       "DevModels": {
         "$path": "dev/models"
       },
+      "DevModels19B": {
+        "$path": "dev/models19b"
+      },
       "DevTools": {
         "$path": "tools/studio"
       },

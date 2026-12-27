@@ -18,6 +18,11 @@ local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Fusion = require(Shared:WaitForChild("data"):WaitForChild("Fusion"))
 local HowData = require(Shared:WaitForChild("data"):WaitForChild("HowToPlay"))
 local HowToMath = require(Shared:WaitForChild("HowToMath"))
+local OnboardingMath = require(Shared:WaitForChild("OnboardingMath"))
+local OnboardingData = require(Shared:WaitForChild("data"):WaitForChild("Onboarding"))
+local WorldsData = require(Shared:WaitForChild("data"):WaitForChild("Worlds"))
+local Economy = require(Shared:WaitForChild("Economy"))
+local State = require(script.Parent.Parent.State)
 local Builder = require(script.Parent.Builder)
 local ConsoleKit = require(script.Parent.ConsoleKit)
 local Art = require(script.Parent.Art)
@@ -42,7 +47,16 @@ local function textsOf(index: number): HowToMath.Card
 	if card.fusionCount then
 		line = line:format(Fusion.DuplicatesPerLevel)
 	end
-	return { title = (Strings :: any)[card.title], line = line, where = HowToMath.WhereText((Strings :: any)[card.where], Strings.HOWTO_WHERE) }
+	local title = (Strings :: any)[card.title]
+	if index == 1 and Flags.Round19B then
+		-- Round 19B: page 1 repeats the premise the plate showed (one source: Shared/OnboardingMath), with the next world from data/Worlds
+		local worldId = if State.Has() then State.Get().world.current else 1
+		local parts = #Economy.moduleDefs(worldId)
+		local keys, prefix = OnboardingData.PremiseKeys, OnboardingData.WorldShortKey
+		title = Strings.ONB_HOWTO_TITLE
+		line = OnboardingMath.PremiseText(1, Strings :: any, keys, prefix, worldId, parts, WorldsData :: any) .. " " .. OnboardingMath.PremiseText(2, Strings :: any, keys, prefix, worldId, parts, WorldsData :: any)
+	end
+	return { title = title, line = line, where = HowToMath.WhereText((Strings :: any)[card.where], Strings.HOWTO_WHERE) }
 end
 
 local function allTexts(): { HowToMath.Card }

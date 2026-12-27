@@ -35,6 +35,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.data.Config)
 local ModelAssets = require(Shared.data.ModelAssets)
 local CubeAssets = require(Shared.data.CubeAssets)
+local Rigs19B = require(Shared.data.Rigs19B)
 local CandidateModels = require(Shared.data.CandidateModels)
 local Flags = require(Shared.data.Flags)
 local ModelInstall = require(Shared.ModelInstall)
@@ -494,6 +495,28 @@ local function installDev(models: Folder): { string }
 		model.Parent = models
 		table.insert(installed, child.Name)
 	end
+	-- Round 19B alien modeling standard (Flags.Round19B): ReplicatedStorage.DevModels19B holds the species rebuilt by
+	-- tools/alien3d (plain Parts, nothing uploaded), already at their final size, so no ScaleTo. They replace whatever model the
+	-- species had, carry the attribute Model19B, and World.RigAnimator reads their rig rows from data/Rigs19B.
+	local folder19 = if (Flags :: any).Round19B == true then ReplicatedStorage:FindFirstChild(Rigs19B.Folder) else nil
+	if folder19 then
+		for _, child in ipairs(folder19:GetChildren()) do
+			if child:IsA("Model") then
+				local model = child:Clone()
+				model.WorldPivot = CFrame.new()
+				model:SetAttribute(CUBE_MODEL, true)
+				model:SetAttribute(Rigs19B.Attribute, true)
+				local old = models:FindFirstChild(child.Name)
+				if old then
+					old:Destroy()
+				end
+				model.Parent = models
+				if not table.find(installed, child.Name) then
+					table.insert(installed, child.Name)
+				end
+			end
+		end
+	end
 	table.sort(installed)
 	return installed
 end
@@ -565,6 +588,11 @@ function Models.Init()
 	batchStartedAt = os.clock()
 	local toLoad: { string } = {}
 	for _, name in ipairs(names) do
+		local kept19 = models:FindFirstChild(name)
+		if kept19 and kept19:GetAttribute(Rigs19B.Attribute) == true then -- a Round 19B model wins over every older candidate
+			presentCount += 1
+			continue
+		end
 		if isDev[name] and not candidateId(name) then -- a Round 13 candidate wins over the dev Part model
 			presentCount += 1
 			continue

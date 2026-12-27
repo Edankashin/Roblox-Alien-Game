@@ -104,6 +104,9 @@ local function refreshRow(row: Row)
 	local value = currentValue(row.def)
 	for index, button in ipairs(row.levelButtons) do
 		recolorButton(button, if index - 1 == value then ACTIVE else INACTIVE)
+		if Builder.consoleOn() then
+			Builder.setButtonMark(button, if index - 1 == value then "Check" else nil) -- the chosen level reads without colour
+		end
 	end
 	local toggle = row.toggle
 	if toggle then

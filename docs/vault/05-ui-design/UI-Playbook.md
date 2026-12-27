@@ -884,3 +884,12 @@ Owner screenshots (Studio, 1081x547) showed the bar's dark pixel plate with thre
 - A block screen never writes its own rounded corner; a rounded piece belongs in `Builder` (the block theme test enforces this).
 - A cinematic caption is outlined Fredoka at 0.82 of the height, above the lower bar, one short sentence per shot.
 - Seen on screen: Menu list and Ship panel only. The other screens are not yet checked.
+
+## Round 19B interface carry-through (2026-12-27, code only, not yet seen on screen)
+- Quests leads with a live row (`UI/QuestLead`): "Repair: <part>", "2/3 <material> • Find the last <material>", the part's real reward and a Track control that sets `World/Waypoint` to the nearest node or the ship. A job with no place to go (Scrap to earn, a node not in the world now) has no Track button. Empty board, locked and done states carry their own words (`CON_` strings).
+- `Builder.consoleInk(color)` and `Builder.consolePlain(label)` set plum, outline-free type on a cream card at the source; `UI/ConsoleSweep` stays as the safety net.
+- A chosen setting level wears the Check mark as well as the mint face; every cost reads "N Scrap" (Ship Pay button now "Pay N Scrap"). The Ship panel's subtitle line is `ShipScreen.SetSubtitle`.
+
+## Dark type never carries a dark outline (Round 19B, 2026-12-27)
+
+On a cream or other light surface, plum type has no outline. An outline in the same dark tone fills the counters of the letters and the word turns into a blob ("Locked", "Collect parts" in the Ship panel). Outlines are for light type over the world or over a dark plate. `UI/ConsoleSweep.luau` enforces this with `ConsoleSkin.SmearTypeBelow`. A button that cannot act yet says so in words ("Not yet", "Locked"), it never keeps its live label in a grey colour.

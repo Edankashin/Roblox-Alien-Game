@@ -111,7 +111,13 @@ local removedListeners: { (WildSpawn, RemoveReason) -> () } = {} -- Quests track
 local habitatRows: { HabitatMath.Habitat }? = nil
 local habitatLooked = false
 local standingQuota: (string) -> number
-local diag: { [string]: number } = { Placed = 0, RingFallback = 0, NoKind = 0, NoHabitat = 0, QuotaRedraw = 0, QuotaFallback = 0, Rotated = 0, BiomeRetry = 0 }
+local diag: { [string]: number } = { Placed = 0, RingFallback = 0, NoKind = 0, NoHabitat = 0, QuotaRedraw = 0, QuotaFallback = 0, Rotated = 0, BiomeRetry = 0, Deferred = 0 }
+-- Round 19B spacing: anchors chosen but not yet seated (so two records made in one batch never take the same or an adjacent anchor), the aliens
+-- in an active encounter (never rotated away), the times slots were freed (mean spawn delay) and that delay's running mean.
+local reservedAnchors: { HabitatMath.Other } = {}
+local engaged: { [string]: boolean } = {}
+local freedAt: { number } = {}
+local delayMean, delayCount = 0, 0
 local noHabitatByTier: { [string]: number } = {} -- skipped rolls by the tier of the species rolled
 
 local function habitatsOn(): boolean
@@ -329,6 +335,34 @@ local function publishDiag()
 			local byRing, maxSame = HabitatMath.Diagnostics(list)
 			wild:SetAttribute("HabitatSpeciesByRing", byRing) -- distinct species standing per ring
 			wild:SetAttribute("HabitatMaxSameSpecies", maxSame) -- most of one species at one habitat
+			wild:SetAttribute("HabitatDeferred", diag.Deferred) -- rolls deferred because no valid free patch was left (never downgraded)
+			local flatList: { HabitatMath.Other } = {}
+			for _, spawn in pairs(spawns) do
+				if spawn.reservedFor == nil then
+					table.insert(flatList, { species = spawn.species, tier = spawn.tier :: string, x = spawn.position.X, z = spawn.position.Z })
+				end
+			end
+			local soloList: { HabitatMath.Other } = {} -- the nearest-neighbour rule is about solo species (a social pair stands close by design)
+			for _, o in ipairs(flatList) do
+				if not HabitatMath.IsSocial(o.species) then
+					table.insert(soloList, o)
+				end
+			end
+			local nMin, nMedian = HabitatMath.NearestSameStats(soloList)
+			wild:SetAttribute("HabitatNearestSameMin", nMin)
+			wild:SetAttribute("HabitatNearestSameMedian", nMedian)
+			local eligible: { string } = {}
+			local conditions = WorldClock.GetConditions()
+			for id in pairs(HabitatData.homes) do
+				local sp = Species.ById[id]
+				if sp and (sp.condition == "Any" or table.find(conditions, sp.condition) ~= nil) then
+					table.insert(eligible, id)
+				end
+			end
+			local population, missing = HabitatMath.Population(flatList, eligible)
+			wild:SetAttribute("HabitatPopulation", population)
+			wild:SetAttribute("HabitatMissing", table.concat(missing, ","))
+			wild:SetAttribute("HabitatSpawnDelayMean", delayMean) -- seconds from a slot freeing to the next alien seated
 		end
 	end
 end
@@ -521,6 +555,46 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 		diag.NoKind += 1
 		return nil, nil
 	end
+	if r19b() then
+		-- Round 19B: the pure anchor search (Shared/HabitatMath.FindAnchor) over every standing alien plus the anchors reserved in this batch
+		local others: { HabitatMath.Other } = table.clone(reservedAnchors)
+		for _, other in pairs(spawns) do
+			table.insert(others, { species = other.species, tier = other.tier :: string, x = other.position.X, z = other.position.Z, away = other.reservedFor ~= nil })
+		end
+		local campClear19 = Meadow.GetCampRadius() + Config.SpawnCampClearance
+		local inner19 = math.min(Config.SpawnMinDistanceFromPlayer, Config.SpawnRadius)
+		local x, z, row, fallback = HabitatMath.FindAnchor({
+			rows = rows,
+			kinds = kinds,
+			species = def.id,
+			tier = def.tier,
+			others = others,
+			limit = HabitatMath.HabitatLimit(def.tier, standingQuota(def.tier), #HabitatMath.Matching(rows, kinds, { 1, 2, 3, 4 })),
+			nearTo = if nearTo then { x = nearTo.X, z = nearTo.Z } else nil,
+			rowOnly = rowOnly,
+			ok = function(px: number, pz: number): boolean
+				if math.sqrt(px * px + pz * pz) < campClear19 or flatDistance(Vector3.new(px, 0, pz), around) < inner19 then
+					return false
+				end
+				return Meadow.IsSpawnable(Vector3.new(px, 0, pz))
+			end,
+			rand = function(): number
+				return rng:NextNumber()
+			end,
+		})
+		if x and z and row then
+			if fallback then
+				diag.RingFallback += 1
+			end
+			table.insert(reservedAnchors, { species = def.id, tier = def.tier :: string, x = x, z = z })
+			return Vector3.new(x, 0, z), row
+		end
+		if not rowOnly then
+			diag.NoHabitat += 1
+			noHabitatByTier[def.tier] = (noHabitatByTier[def.tier] or 0) + 1
+		end
+		return nil, nil
+	end
 	local taken: { number } = {}
 	for _, other in pairs(spawns) do
 		table.insert(taken, other.position.X)
@@ -639,7 +713,7 @@ end
 -- Round 19A: the rest of a Common's cluster (two or three of one species at one habitat, on neighbouring points), within the wild cap.
 local function placeCluster(def: Types.SpeciesDef, first: WildSpawn, row: HabitatMath.Habitat, around: Vector3)
 	diag.Placed += 1
-	local want = if r19b() then HabitatMath.GroupSize19B(def.tier, rng:NextNumber()) else HabitatMath.GroupSize(def.tier, rng:NextNumber())
+	local want = if r19b() then HabitatMath.GroupSizeFor(def.id, def.tier, rng:NextNumber()) else HabitatMath.GroupSize(def.tier, rng:NextNumber())
 	for _ = 2, want do
 		if wildCount() >= wildCap() then
 			return
@@ -649,6 +723,7 @@ local function placeCluster(def: Types.SpeciesDef, first: WildSpawn, row: Habita
 			return
 		end
 		place(def, point, chooseOverlay(), rollSize(), nil, row)
+		table.clear(reservedAnchors)
 		diag.Placed += 1
 	end
 end
@@ -789,11 +864,22 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 		if point and row then
 			flat, pick = point, row
 		elseif habitats() ~= nil and (if r19b() then HabitatMath.KindsOf19B(def.id) else HabitatMath.KindsOf(def.id)) ~= nil then
+			if r19b() then
+				-- deferred, never downgraded: the rolled species had no valid free patch (habitat, time, caps and spacing all held)
+				diag.Deferred += 1
+				if diag.Deferred <= 5 or diag.Deferred % 25 == 0 then
+					print(("[Spawner] habitat deferred #%d: %s (%s) found no valid free patch"):format(diag.Deferred, def.id, def.tier))
+				end
+			end
 			publishDiag()
 			return nil -- its habitats are full: no alien rather than one in a random field (the next pass rolls again)
 		end
 	end
 	local first = place(def, flat, overlay, rollSize(), nil, pick)
+	table.clear(reservedAnchors)
+	if r19b() and #freedAt > 0 then
+		delayMean, delayCount = HabitatMath.MeanAdd(delayMean, delayCount, os.clock() - (table.remove(freedAt, 1) :: number))
+	end
 	if pick then
 		placeCluster(def, first, pick, around)
 	end
@@ -873,7 +959,7 @@ local function tick()
 				age = now - spawn.bornAt,
 				life = spawn.lifeSeconds,
 				nearest = nearest,
-				exempt = spawn.reservedFor ~= nil or spawn.timed == true or spawn.species == weekly or Seasons.IsEventSpawn(spawn.species),
+				exempt = spawn.reservedFor ~= nil or engaged[spawnId] == true or spawn.timed == true or spawn.species == weekly or Seasons.IsEventSpawn(spawn.species),
 			})
 		end
 		for _, spawnId in ipairs(HabitatMath.PickRotations(candidates)) do
@@ -966,6 +1052,13 @@ function Spawner.RemoveSpawn(spawnId: string, reason: RemoveReason)
 		return
 	end
 	spawns[spawnId] = nil
+	engaged[spawnId] = nil
+	if r19b() and not spawn.reservedFor then
+		table.insert(freedAt, os.clock())
+		if #freedAt > 64 then
+			table.remove(freedAt, 1)
+		end
+	end
 	if spawn.part.Parent then
 		spawn.part:Destroy()
 	end
@@ -980,6 +1073,18 @@ function Spawner.RemoveSpawn(spawnId: string, reason: RemoveReason)
 	-- each listener runs in its own thread so one failing service cannot stall a removal
 	for _, callback in ipairs(removedListeners) do
 		task.spawn(callback, spawn, reason)
+	end
+	if r19b() then
+		publishDiag() -- the spacing diagnostics follow every removal too (cheap: tens of records)
+	end
+end
+
+-- Catching marks an alien in an active encounter: it is never rotated away or relocated while engaged.
+function Spawner.SetEngaged(spawnId: string, on: boolean)
+	if on then
+		engaged[spawnId] = true
+	else
+		engaged[spawnId] = nil
 	end
 end
 

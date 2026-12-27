@@ -56,6 +56,9 @@ local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent.Builder)
+local Art = require(script.Parent.Art)
+local QuestLead = require(script.Parent.QuestLead)
+local Skin = require(Shared:WaitForChild("data"):WaitForChild("ConsoleSkin"))
 local Toast = require(script.Parent.Toast)
 local State = require(script.Parent.Parent.State)
 
@@ -240,8 +243,18 @@ local onExpanded = false -- the card shows its four lines (a tap on it flips thi
 local onToken = 0 -- bumped to stop the card's once-a-second loop (close)
 local list: ScrollingFrame? = nil -- the Field Notes steps
 local doneLabel: TextLabel? = nil
+-- Round 19B: the live "next job" row on top of the Field Notes list and the empty-board line (UI/QuestLead).
+type LeadUi = { card: Frame, title: TextLabel, detail: TextLabel, reward: TextLabel, track: Frame, current: QuestLead.Lead?, empty: TextLabel }
+local leadUi: LeadUi? = nil
 local rows: { Row } = {}
 local open = false
+local function setFaceText(container: Frame, text: string)
+	local face = container:FindFirstChild("Face")
+	if face and face:IsA("TextButton") then
+		face.Text = text
+	end
+end
+
 local pending = false -- one QuestClaim in flight at a time
 local claimReady = false -- every objective of the current step is met (the server still decides)
 local claimRewards = "" -- the current step's rewards line, for the claimed toast
@@ -504,6 +517,26 @@ local function ensureLines(row: Row, count: number)
 	end
 end
 
+-- Round 19B: the plum ink a label takes on the cream card (never white outlined type on cream). `color` is the screen's own colour,
+-- kept when the console skin is off.
+local function ink(color: Color3, accent: Color3?): Color3
+	if not Builder.consoleOn() then
+		return color
+	end
+	return accent or Theme.Console.Plum
+end
+
+local function plain(label: TextLabel)
+	if Builder.consoleOn() then
+		label.TextColor3 = Theme.Console.Plum
+		for _, child in ipairs(label:GetChildren()) do
+			if child:IsA("UIStroke") then
+				child.Enabled = false
+			end
+		end
+	end
+end
+
 local function buildRow(parent: GuiObject, index: number): Row
 	-- A fitted edged block: compact or expanded (layoutRow), it re-picks its rows when its shape changes.
 	local card = Builder.blockPlate({
@@ -632,6 +665,9 @@ local function buildRow(parent: GuiObject, index: number): Row
 		cells = false, -- one on every step card: a flat face
 		zIndex = Builder.blockTop(card),
 	}, claim)
+	for _, label in ipairs({ title, status, legend, todo, rewardHeading, rewards, badgeLabel }) do
+		plain(label)
+	end
 
 	return {
 		card = card,
@@ -706,19 +742,133 @@ local function fillCurrent(row: Row, step: Quests.Step, progress: { [string]: nu
 		if not done then
 			allDone = false
 		end
-		local color = if done then Theme.Colors.Confirm else Theme.Colors.White
+		local color = if done then ink(Theme.Colors.Confirm) else ink(Theme.Colors.White)
 		line.text.Text = objectiveText(objective)
 		line.text.TextColor3 = color
-		line.progress.Text = Strings.OBJ_PROGRESS:format(math.min(have, objective.count), objective.count)
+		line.progress.Text = if Builder.consoleOn() and done then Strings.CON_QUESTS_STATE_DONE else Strings.OBJ_PROGRESS:format(math.min(have, objective.count), objective.count)
 		line.progress.TextColor3 = color
 	end
 	row.rewards.Text = rewardsLine(step)
 	recolorButton(row.claim, if allDone then Theme.Colors.Confirm else Theme.Rarity.Common)
+	if Builder.consoleOn() then -- an unfinished step says so on the button, so it never reads as a live Claim
+		setFaceText(row.claim, if allDone then Strings.QUESTS_CLAIM else Strings.QUESTS_NOT_YET)
+	end
 	if allDone and not row.claimReady then
 		Builder.pop(row.claim, 1.12) -- the button turning green is the moment the board asks for a tap
 	end
 	row.claimReady = allDone
 	return allDone
+end
+
+
+-- Round 19B: the lead row. Fills the card from the live ship need and returns the pixels it takes (0 when it is off or has nothing).
+function QuestsScreen.RefreshLead(window: number): number
+	local ui = leadUi
+	if not ui or not Builder.consoleOn() then
+		return 0
+	end
+	local lead = QuestLead.Compute()
+	ui.current = lead
+	if not lead then
+		ui.card.Visible = false
+		return 0
+	end
+	local cfg = Skin.Lead
+	local px = math.max(cfg.MinPx, cfg.HeightShare * window)
+	ui.card.Visible = true
+	ui.card.Position = UDim2.fromScale(0, 0)
+	ui.card.Size = UDim2.fromScale(1, px / bodyPx())
+	ui.title.Text = lead.title
+	ui.detail.Text = if lead.progress ~= "" then lead.progress .. " \u{2022} " .. lead.nextStep else lead.nextStep
+	ui.reward.Text = lead.reward
+	local image = ui.card:FindFirstChild("Icon")
+	if image and image:IsA("ImageLabel") then
+		image:Destroy()
+	end
+	if Art.Has(lead.icon) then
+		local picture = Art.label(ui.card, lead.icon, UDim2.fromScale(cfg.IconWidth, 0.8), UDim2.fromScale(0.02, 0.1))
+		picture.Name = "Icon"
+		picture.ZIndex = Builder.blockTop(ui.card)
+	end
+	local canTrack = QuestLead.CanTrack(lead)
+	ui.track.Visible = canTrack
+	setFaceText(ui.track, if QuestLead.IsTracking(lead) then Strings.CON_TRACK_STOP else Strings.CON_TRACK)
+	return px + cfg.GapPx
+end
+
+local function buildLead(parent: ScrollingFrame)
+	local cfg = Skin.Lead
+	local card = Builder.blockPlate({
+		parent = parent,
+		name = "Lead",
+		color = Theme.Colors.White,
+		ink = Theme.Console.MintShade, -- the one primary row on the board
+		cells = false,
+		edges = true,
+		size = UDim2.fromScale(1, 0.2),
+		zIndex = 3,
+	})
+	card.Visible = false
+	local top = Builder.blockTop(card)
+	local textX = cfg.IconWidth + 0.04
+	local function line(name: string, y: number, h: number, size: number, bold: boolean): TextLabel
+		local label = Builder.label({
+			parent = card,
+			name = name,
+			text = "",
+			textSize = size,
+			color = Theme.Console.Plum,
+			stroke = 0,
+			position = UDim2.fromScale(textX, y),
+			size = UDim2.fromScale(1 - textX - cfg.TrackWidth - 0.04, h),
+			xAlign = Enum.TextXAlignment.Left,
+			zIndex = top,
+		})
+		label.TextWrapped = true
+		label.TextTruncate = Enum.TextTruncate.AtEnd
+		if not bold then
+			label.TextColor3 = Theme.Console.Ink
+		end
+		return label
+	end
+	local title = line("Title", 0.06, 0.32, Theme.TextSize.Label, true)
+	local detail = line("Detail", 0.38, 0.34, Theme.TextSize.Body, false)
+	local reward = line("Reward", 0.74, 0.22, Theme.TextSize.Body, false)
+	local track = Builder.blockButton({
+		parent = card,
+		name = "Track",
+		text = Strings.CON_TRACK,
+		color = Theme.Colors.Confirm, -- becomes the mint primary
+		position = UDim2.fromScale(0.98, 0.5),
+		size = UDim2.fromScale(cfg.TrackWidth, 0.52),
+		anchor = Vector2.new(1, 0.5),
+		textSize = Theme.TextSize.Label,
+		hit = true,
+		rows = FLAT_ROWS,
+		cells = false,
+		zIndex = top,
+	}, function()
+		local ui = leadUi
+		local current = if ui then ui.current else nil
+		if ui and current then
+			QuestLead.Toggle(current)
+			setFaceText(ui.track, if QuestLead.IsTracking(current) then Strings.CON_TRACK_STOP else Strings.CON_TRACK)
+		end
+	end)
+	local empty = Builder.label({
+		parent = parent,
+		name = "Empty",
+		text = Strings.CON_QUESTS_EMPTY,
+		textSize = Theme.TextSize.Label,
+		color = Theme.Console.Plum,
+		stroke = 0,
+		position = UDim2.fromScale(0.05, 0.1),
+		size = UDim2.fromScale(0.9, 0.5),
+		zIndex = 3,
+	})
+	empty.TextWrapped = true
+	empty.Visible = false
+	leadUi = { card = card, title = title, detail = detail, reward = reward, track = track, current = nil, empty = empty }
 end
 
 local function refreshNotes()
@@ -741,7 +891,14 @@ local function refreshNotes()
 		if doneLabel then
 			doneLabel.Visible = false
 		end
+		if leadUi then
+			leadUi.card.Visible = false
+			leadUi.empty.Visible = Builder.consoleOn()
+		end
 		return
+	end
+	if leadUi then
+		leadUi.empty.Visible = false
 	end
 
 	local index = quests.fieldNotes[tostring(world)] or 1
@@ -752,12 +909,13 @@ local function refreshNotes()
 	local window = windowPx()
 	local metrics = QuestListMath.Steps(window, compactCount, not finished, STEPS_CFG)
 	local donePx = if finished then DONE_HEIGHT * window else 0
-	local canvasPx = metrics.totalPx + (if finished then metrics.gapPx + donePx else 0)
+	local leadPx = QuestsScreen.RefreshLead(window)
+	local canvasPx = metrics.totalPx + (if finished then metrics.gapPx + donePx else 0) + leadPx
 	local scroll = list
 	if scroll then
 		scroll.CanvasSize = UDim2.fromScale(0, canvasPx / bodyPx())
 	end
-	local y = 0
+	local y = leadPx
 	for i, row in ipairs(rows) do
 		local step: Quests.Step? = steps[i]
 		if not step then
@@ -775,7 +933,7 @@ local function refreshNotes()
 			layoutRow(row, false)
 			setCardStyle(row, Theme.Colors.White, Theme.Colors.Confirm)
 			row.status.Text = Strings.QUESTS_CLAIMED
-			row.status.TextColor3 = Theme.Colors.Confirm
+			row.status.TextColor3 = ink(Theme.Colors.Confirm)
 			row.claimReady = false
 		elseif i == index then
 			-- Current: the big card.
@@ -787,8 +945,8 @@ local function refreshNotes()
 			-- Locked: compact, dimmed, waiting on the step above.
 			layoutRow(row, false)
 			setCardStyle(row, Builder.lighter(Theme.Rarity.Common, 0.6), Theme.Rarity.Common)
-			row.status.Text = Strings.QUESTS_LOCKED_HINT
-			row.status.TextColor3 = Theme.Colors.White
+			row.status.Text = if Builder.consoleOn() then Strings.CON_QUESTS_STATE_LOCKED else Strings.QUESTS_LOCKED_HINT
+			row.status.TextColor3 = ink(Theme.Colors.White)
 			row.claimReady = false
 		end
 	end
@@ -801,13 +959,6 @@ local function refreshNotes()
 end
 
 -- Daily & Weekly ------------------------------------------------------------
-
-local function setFaceText(container: Frame, text: string)
-	local face = container:FindFirstChild("Face")
-	if face and face:IsA("TextButton") then
-		face.Text = text
-	end
-end
 
 -- Colours a progress trough's block bar (the "Bar" frames Builder.blockBar put in it).
 local function tintFill(fill: Frame, color: Color3)
@@ -1911,6 +2062,10 @@ local function build()
 		zIndex = 3,
 	})
 	done.TextWrapped = true -- two lines at the 14 px floor rather than one line cut at the edge
+	if Builder.consoleOn() then
+		done.TextColor3 = Theme.Console.Plum
+		buildLead(stepsFrame)
+	end
 	done.Visible = false
 	doneLabel = done
 

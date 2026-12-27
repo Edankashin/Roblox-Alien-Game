@@ -684,3 +684,13 @@ None filed yet.
 
 None filed yet. Items here have status `PRESERVE`; any later change that touches one must name it and say why it is
 still safe.
+
+## Implementation history, 2026-12-27 continuation (R-ASK-032)
+
+- OF-ALIEN-005 (3D modelling standard): Zapfinch, Moop and Otis rebuilt with `tools/alien3d`, reviewed twice, seen in Studio. Status: IN REVIEW (owner to judge the three before the roster follows). Roster audit sheets in `docs/production/reviews/r19b_media/aliens/`.
+- OF-ALIEN-004 (same-species clustering): 28-stud spacing live; nearest same-species pair 28.7 studs or more by day and night. Status: IN REVIEW.
+- OF-GAME-006 (cinematic crash, one ship): four-shot sequence seen in Studio, wide camera cleared. Status: IN REVIEW. Open: sound, Reduced Motion and skip not watched.
+- OF-GAME-007 (storytelling and guidance): premise lines and guidance seen through the first paid repair. Status: IN REVIEW. Open: other first-recruit paths, Stream Bend stamp in the Codex.
+- OF-WORLD-011 (entrance): the false door by the Stream Bend falls and a second one on the ridge replaced by sealed carved gates; three passes. Status: IN REVIEW.
+- OF-WORLD-012, OF-WORLD-013 (stone, lighting, vegetation, landmark audit): petal flowers, ledges, arch footings generated; only the gates and the night camp were looked at. Status: PARTLY DONE.
+- OF-UI-007 (interface on every submenu): Quests, Ship, Codex and the catch bar seen; smeared type fixed at the source. Status: PARTLY DONE, the remaining screens are not yet inspected.

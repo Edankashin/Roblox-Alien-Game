@@ -792,6 +792,7 @@ local function fillCell(cell: Cell, def: Types.SpeciesDef, count: number, now: n
 		Builder.setBlockColor(block, if stars[index] then Theme.Colors.Featured else Builder.lighter(Theme.Rarity.Common, 0.6))
 	end
 	cell.name.Text = displayName(def, caught)
+	Builder.consolePlain(cell.name) -- Round 19B: plum, no outline on the cream tile
 	cell.badge.Visible = count > 1
 	if count > 1 then
 		cell.badgeLabel.Text = Strings.CODEX_COUNT_BADGE:format(count)
@@ -802,11 +803,11 @@ local function fillCell(cell: Cell, def: Types.SpeciesDef, count: number, now: n
 	cell.eventMark.Visible = state == "event"
 	if state == "week" then
 		cell.stamp.Text = Strings.CODEX_THIS_WEEK
-		cell.stamp.TextColor3 = Theme.Colors.Featured
+		cell.stamp.TextColor3 = Builder.consoleInk(Theme.Colors.Featured)
 		cell.stamp.Visible = true
 	elseif state == "vaulted" then
 		cell.stamp.Text = Strings.CODEX_VAULTED
-		cell.stamp.TextColor3 = Theme.Rarity.Common
+		cell.stamp.TextColor3 = Builder.consoleInk(Theme.Rarity.Common)
 		cell.stamp.Visible = true
 	else
 		cell.stamp.Visible = false

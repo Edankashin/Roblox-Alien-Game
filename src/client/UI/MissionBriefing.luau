@@ -126,7 +126,7 @@ end
 
 -- Opens the briefing (any time: the first arrival, the plate's chip). `done` runs when it closes. No-op while one is open.
 function MissionBriefing.Open(done: (() -> ())?)
-	if isOpen or not Flags.Round19A then
+	if isOpen or not Flags.Round19A or Flags.Round19B then -- Round 19B: the four-icon lecture is gone; the premise is two plate lines (UI/TutorialHint) and Menu > How to Play
 		if done then
 			done()
 		end
@@ -154,6 +154,9 @@ end
 -- The first-arrival entry: shows the briefing once per profile after `delay` seconds, tells the server it was seen (MarkSeen accepts only
 -- data/Cinematics SeenKeys), then runs `done`. Returns false (and runs nothing) when it is off or already seen.
 function MissionBriefing.ShowFirst(done: (() -> ())?): boolean
+	if Flags.Round19B then
+		return false -- no blocking panel: skippers and watchers of the arrival read the same premise on the plate
+	end
 	if not BriefingMath.ShouldAutoShow(Flags.Round19A, State.Has(), if State.Has() then State.Get().seen else {}, Data.Briefing.SeenKey) then
 		return false
 	end

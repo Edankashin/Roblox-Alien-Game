@@ -4211,7 +4211,7 @@
    ],
    "priority": "P0",
    "depends_on": [],
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "owner": "coordinator",
    "files": [],
    "acceptance": "Package instructions executed; nine approved directions implemented and seen on screen against the supplied references; owner build, before-and-after comparisons, review ZIP, honest list of remaining discrepancies",
@@ -4220,7 +4220,23 @@
     "docs/production/ROUND_19B_DIRECTIVE.md"
    ],
    "next_action": "Package missing from Downloads at receipt (2026-12-27). Start with what the message itself fixes: mossy stone, lighting and night, clustering, entrance and landmark audit. Alien standard and reference comparisons wait for the package.",
-   "notes": "2026-12-27: partly delivered (report reviews/2026-12-27_round19b_report.md); package still missing; direction 7 not started; stays IN_PROGRESS for the report's ten items."
+   "notes": "2026-12-27: partly delivered (report reviews/2026-12-27_round19b_report.md); package still missing; direction 7 not started; stays IN_PROGRESS for the report's ten items.",
+   "note": "2026-12-27 continuation (R-ASK-032): aliens, cinematic, onboarding, spacing, gates and console fixes seen in Studio; open items listed in docs/production/reviews/2026-12-27_round19b_report.md (Continuation). Waiting for the owner to play build/owner_r19b_default.rbxl."
+  },
+  {
+   "requirement_ids": [],
+   "priority": "",
+   "depends_on": [],
+   "owner": "",
+   "title": "Round 19B leftovers: roster rebuild in batches after owner approves the three pilots, secondary screens and phone sizes, detour run, other first-recruit paths, Reduced Motion and skip on screen, Stream Bend stamp in Codex, footprints and ripples, shadow cost, flags-off smoke test",
+   "id": "T-R19B-NEXT",
+   "files": [],
+   "next_action": "",
+   "source": "",
+   "attempts": "",
+   "status": "READY",
+   "artifacts": [],
+   "acceptance": ""
   }
  ]
 }

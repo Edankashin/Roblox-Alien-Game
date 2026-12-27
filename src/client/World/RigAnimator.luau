@@ -43,6 +43,7 @@ local RigMath = require(Shared:WaitForChild("RigMath"))
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Theme = require(Shared:WaitForChild("Theme"))
 local BlinkCube = require(Shared:WaitForChild("data"):WaitForChild("BlinkCube"))
+local Rigs19B = require(Shared:WaitForChild("data"):WaitForChild("Rigs19B"))
 local EffectsCube = require(Shared:WaitForChild("data"):WaitForChild("EffectsCube"))
 local StatesData = require(Shared:WaitForChild("data"):WaitForChild("AlienStates"))
 local AlienStateMath = require(Shared:WaitForChild("AlienStateMath"))
@@ -237,6 +238,9 @@ end
 -- as part of the rig.
 local function buildLids(handle: Handle)
 	local rows = BlinkCube.Lids[handle.speciesId]
+	if handle.model:GetAttribute(Rigs19B.Attribute) == true then
+		rows = Rigs19B.Lids[handle.speciesId]
+	end
 	if not rows then
 		return
 	end
@@ -523,6 +527,9 @@ end
 function RigAnimator.Attach(model: Model, speciesId: string, opts: Options?): () -> ()
 	local candidateVariant = model:GetAttribute("CandidateModel")
 	local row: Types.RigRow? = RigSource.Row(speciesId, model:GetAttribute(CUBE_MODEL) == true, if typeof(candidateVariant) == "string" then candidateVariant else nil) -- the cube row only for a model the server marked as a cube one
+	if model:GetAttribute(Rigs19B.Attribute) == true and Rigs19B.Species[speciesId] ~= nil then
+		row = Rigs19B.Species[speciesId] -- a Round 19B model (tools/alien3d): its own groups and pivots
+	end
 	if not row then
 		return noop
 	end

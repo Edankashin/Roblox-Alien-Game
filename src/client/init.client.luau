@@ -294,6 +294,9 @@ local function onCaught(result: Types.CaptureHitResult)
 	if result.scrap then
 		Hud.SetScrap(result.scrap)
 	end
+	if Flags.Round19B then
+		TutorialHint.NoteCatchAward(result.scrapGained or 0) -- Round 19B: the catch award, told apart from the crew's work on the plate
+	end
 	local tierColor = Builder.tierColor(result.tier or "Common")
 	local target = capturePart
 	-- The Caught result carries no size field; the band is the one the server wrote on the spawn part
@@ -1764,6 +1767,22 @@ local function start(profile: Types.Profile)
 	Spectacle.SetPanelProbe(Screens.IsAnyOpen) -- an arrival's screen dim waits for a clear screen
 	Toast.SetQuietProbe(quietMoment) -- toasts and banners wait while the Reveal or a catch is up
 	Screens.Register("Ship", ShipScreen)
+	if (Flags :: any).Round19B == true then
+		-- Round 19B onboarding: the Ship panel's line under its header names the repair being fitted and the next destination
+		local function shipSubtitle()
+			local fitting, destination = TutorialHint.ShipPanelLines()
+			local parts: { string } = {}
+			if fitting then
+				table.insert(parts, fitting)
+			end
+			if destination then
+				table.insert(parts, destination)
+			end
+			ShipScreen.SetSubtitle(if #parts > 0 then table.concat(parts, ". ") else nil)
+		end
+		State.OnChanged("profile", shipSubtitle)
+		task.defer(shipSubtitle)
+	end
 	Screens.Register("Shop", ShopScreen)
 	Screens.Register("Peddler", PeddlerScreen)
 	Screens.Register("Wardrobe", WardrobeScreen)
@@ -2386,11 +2405,11 @@ local function start(profile: Types.Profile)
 	CampRenderer.Start()
 	if Flags.Round18 then
 		-- Round 18 (O22): the first server-confirmed crew payout names the crew member on the objective plate
-		CampRenderer.FirstPayout.Event:Connect(function()
+		CampRenderer.FirstPayout.Event:Connect(function(amount: number?, job: string?)
 			local name = ""
 			if State.Has() then
 				for _, record in State.Get().aliens do
-					local def = if record.station ~= nil then Species.ById[record.species] else nil
+					local def = if record.station ~= nil and (not Flags.Round19B or job == nil or record.station == job) then Species.ById[record.species] else nil -- Round 19B: the payout names a worker of the job that paid
 					if def ~= nil then
 						name = def.name
 						break
@@ -2398,7 +2417,7 @@ local function start(profile: Types.Profile)
 				end
 			end
 			if name ~= "" then
-				TutorialHint.SetFirstPayout(name)
+				TutorialHint.SetFirstPayout(name, if Flags.Round19B then amount else nil)
 			end
 		end)
 	end
@@ -2600,6 +2619,10 @@ local function start(profile: Types.Profile)
 				actionText = ACTION_TEXT.Catch
 			end
 			Hud.SetActionTarget(named)
+			if Flags.Round19B then
+				local part = if action == "Catch" then promptTarget else nil
+				TutorialHint.SetCatchTarget(named, if part then part.Position else nil) -- Round 19B: the goal, the pointer and the button name this one alien
+			end
 		end
 		Hud.SetAction(actionText)
 		Hud.SetMenuVisible(not inCapture and not Reveal.IsOpen() and not cinematic)
@@ -2694,7 +2717,7 @@ local function start(profile: Types.Profile)
 					-- Round 19A: the discovery card already said the newcomer earns Scrap for the ship; the toast would repeat it.
 					local said = Flags.Round19A and require(script:WaitForChild("UI"):WaitForChild("DiscoveryCard")).ShowedEarnsLine()
 					if not said then
-						Toast.Show(Strings.TOAST_FIRST_CREW, Theme.Colors.Confirm)
+						Toast.Show(if Flags.Round19B then Strings.ONB_TOAST_CREW else Strings.TOAST_FIRST_CREW, Theme.Colors.Confirm)
 					end
 				end
 			end)

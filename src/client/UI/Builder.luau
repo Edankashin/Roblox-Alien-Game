@@ -39,6 +39,28 @@ function Builder.consoleOn(): boolean
 	return Flags.Round18 == true and Flags.Round19A == true and Flags.Round19B == true
 end
 
+-- Round 19B: the ink for a word on a cream card. With the console skin on it is `accent` (default plum, or a darker mint for a done
+-- state); with it off it is `color`, the colour the screen always used. Screens call it where they set a state colour.
+function Builder.consoleInk(color: Color3, accent: Color3?): Color3
+	if not Builder.consoleOn() then
+		return color
+	end
+	return accent or Theme.Console.Plum
+end
+
+-- Round 19B: makes a label plum with no outline on a cream card (nothing with the skin off).
+function Builder.consolePlain(label: TextLabel)
+	if not Builder.consoleOn() then
+		return
+	end
+	label.TextColor3 = Theme.Console.Plum
+	for _, child in ipairs(label:GetChildren()) do
+		if child:IsA("UIStroke") then
+			child.Enabled = false
+		end
+	end
+end
+
 local function near(a: Color3, b: Color3): boolean
 	return ConsoleStyleMath.Distance(a.R, a.G, a.B, b.R, b.G, b.B) <= Skin.MatchEps
 end

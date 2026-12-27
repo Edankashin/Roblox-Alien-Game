@@ -461,6 +461,12 @@ function WreckShip.Stage(handle: Handle): number
 	return handle.stage
 end
 
+-- The hull's frame in the world (the ship-local origin, tilted as the stage poses it): the crash cinematic hands its flying model to the
+-- wreck at exactly this frame composed with the model's pivot.
+function WreckShip.HullFrame(handle: Handle): CFrame
+	return handle.base * tiltCFrame(handle.tilt)
+end
+
 -- World position over the fund crate where a hop lands.
 function WreckShip.FundPosition(handle: Handle): Vector3
 	local top = Data.Fund.Top

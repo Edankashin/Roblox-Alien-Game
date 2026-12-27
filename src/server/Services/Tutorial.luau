@@ -21,6 +21,8 @@ local Config = require(Shared.data.Config)
 local AnalyticsData = require(Shared.data.Analytics)
 local TutorialData = require(Shared.data.Tutorial)
 local Flags = require(Shared.data.Flags)
+local OnboardingData = require(Shared.data.Onboarding) -- Round 19B (Flags.Round19B): which steps any first recruit advances, the Stream Bend stamp
+local OnboardingMath = require(Shared.OnboardingMath)
 local CrashSiteData = require(Shared.data.CrashSite) -- Round 18: the Moop's point on the warm earth patch (Flags.Round18, World 1)
 local Biomes = require(Shared.Biomes)
 local Place = require(Shared.Place)
@@ -216,12 +218,12 @@ end
 -- skipSatisfied), and pushes TutorialChanged when anything moved. A new step with `spawn` places its
 -- trainee; one without clears any stale trainee. A no-op once the tutorial is done or when the
 -- trigger does not match.
-local function report(player: Player, matches: (TutorialData.Trigger) -> boolean)
+local function report(player: Player, matches: (TutorialData.Trigger, TutorialData.Step?) -> boolean)
 	local changed = false
 	local advanced = false
 	local ok = PlayerData.Update(player, function(profile)
 		local step = currentStep(profile)
-		if not step or not matches(step.trigger) then
+		if not step or not matches(step.trigger, step) then
 			return
 		end
 		changed = true
@@ -265,6 +267,28 @@ local function pollBiomes()
 	end
 end
 
+-- Round 19B: the Stream Bend Codex habitat stamp. A player who walks into the habitat records it once in profile.seen (an optional map: an
+-- absent key reads false, so no schema migration); no currency, no timer, nothing is required of the player. The client only mirrors it.
+local function pollStamp()
+	if not Flags.Round19B or Place.WorldId() ~= TutorialData.World then
+		return
+	end
+	local clue = OnboardingData.Clue
+	for _, player in ipairs(Players:GetPlayers()) do
+		local profile = PlayerData.Get(player)
+		local at = if profile then rootPosition(player) else nil
+		if profile and at and OnboardingMath.StampDue(profile.seen[clue.StampKey] == true, at.X, at.Z, clue.HabitatX, clue.HabitatZ, clue.Radius) then
+			local ok = PlayerData.Update(player, function(p)
+				p.seen[clue.StampKey] = true
+			end)
+			local live = if ok then PlayerData.Get(player) else nil
+			if live then
+				Net.event("SeenChanged"):FireClient(player, live.seen)
+			end
+		end
+	end
+end
+
 -- Hooks ------------------------------------------------------------------
 -- All of these are no-ops once the tutorial is done or when the current step's trigger is another kind.
 
@@ -283,8 +307,14 @@ end
 
 -- Economy.GrantAlien reports every alien that enters a profile. A catchSpecies step needs that species;
 -- a catchCount step counts any catch.
+-- Round 19B (Flags.Round19B): the first-recruit steps (data/Onboarding FirstRecruitSteps) take a catch of ANY species, once: the step
+-- advances at once, so the same catch cannot count twice. The catch itself is granted by Economy exactly as before (no extra award, no
+-- spawn): the species keeps its real record, tier and rate, and the reserved Moop simply leaves when the step moves on (ensureTrainee).
 function Tutorial.OnCatch(player: Player, species: string)
-	report(player, function(trigger: TutorialData.Trigger): boolean
+	report(player, function(trigger: TutorialData.Trigger, step: TutorialData.Step?): boolean
+		if Flags.Round19B and step ~= nil then
+			return OnboardingMath.Matches(step, { kind = "catch", species = species }, true, OnboardingData)
+		end
 		if trigger.kind == "catchSpecies" then
 			return trigger.species == species
 		end
@@ -384,6 +414,7 @@ function Tutorial.Start()
 		while true do
 			task.wait(Config.TutorialPollSeconds)
 			pollBiomes()
+			pollStamp()
 		end
 	end)
 	print(("[%s] Tutorial: %d steps; trainee aliens return after %ss"):format(Config.WorkingTitle, #STEPS, tostring(Config.TutorialSpawnRespawnSeconds)))

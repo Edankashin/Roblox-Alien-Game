@@ -1179,6 +1179,15 @@ function CampRenderer.ShipPosition(): Vector3
 	return shipCentre
 end
 
+-- Round 19B: the wrecked shuttle's hull frame and repair stage as built, or nil when this world has no wreck (see WreckShip.HullFrame).
+function CampRenderer.WreckHull(): (CFrame?, number?)
+	local handle = wreck
+	if handle and handle.alive then
+		return WreckShip.HullFrame(handle), WreckShip.Stage(handle)
+	end
+	return nil, nil
+end
+
 -- Where the ship is this frame (the centre of its landing slab, which the lift raises with the hull and the modules); the
 -- launch camera aims here, not at ShipPosition, because the ship rises and ShipPosition stays on the ground. Falls back
 -- to ShipPosition while there is no slab.

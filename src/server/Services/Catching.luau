@@ -119,6 +119,7 @@ local function endEncounter(userId: number)
 	if encounter then
 		if claimedSpawns[encounter.spawnId] == userId then
 			claimedSpawns[encounter.spawnId] = nil
+			Spawner.SetEngaged(encounter.spawnId, false)
 		end
 		encounters[userId] = nil
 	end
@@ -415,6 +416,7 @@ local function onCaptureStart(player: Player, spawnId: any): (Types.CaptureStart
 	QaDiag.OnCatchAttempt(player, encounter.tier)
 	QaDiag.OnCatchInput(player, "start", ("spawn=%s species=%s tier=%s round=%d resumed=%s window=%.0fms"):format(spawnId, encounter.species, encounter.tier, encounter.round, tostring(memory ~= nil), CatchGate.WindowMs(encounter.goodZone, encounter.tickerSpeed)))
 	claimedSpawns[spawnId] = player.UserId
+	Spawner.SetEngaged(spawnId, true)
 
 	return {
 		token = encounter.token,

@@ -116,6 +116,9 @@ local gui: ScreenGui? = nil
 local panel: Frame? = nil
 local header: Builder.PanelHeader? = nil
 local helpLabel: TextLabel? = nil
+-- SUBTITLE HOOK (Round 19B onboarding): the line under the header. Set it with ShipScreen.SetSubtitle(text) and the panel shows it in
+-- place of the progress readout whenever that line is visible (console skin only). nil keeps the readout.
+local subtitleText: string? = nil
 local list: ScrollingFrame? = nil
 
 -- Round 14, seen in Studio: the armed Cancel's line ("You get back 800,000 Scrap") sat below the list's window, so the amount was
@@ -965,14 +968,14 @@ local function refresh()
 			-- Locked: dimmed, waiting on the module above. Number, name, padlock; only the first locked row says why.
 			layoutRow(row, false, false, true)
 			setCardStyle(row, Builder.lighter(Theme.Rarity.Common, 0.6), Theme.Rarity.Common)
-			row.status.Text = if PanelQuiet.ShipLockedHint(index, lastOpen) then (if plan.short then Strings.SHIP_LOCKED_SHORT else Strings.SHIP_LOCKED) else ""
-			row.status.TextColor3 = Theme.Colors.White
+			row.status.Text = if PanelQuiet.ShipLockedHint(index, lastOpen) then (if plan.short then Strings.SHIP_LOCKED_SHORT else Strings.SHIP_LOCKED) elseif Builder.consoleOn() then Strings.SHIP_STATE_LOCKED else "" -- the console says "Locked" on every locked row, not a padlock alone
+			row.status.TextColor3 = Builder.consoleInk(Theme.Colors.White)
 		elseif Economy.isComplete(state) then
 			layoutRow(row, false, true)
 			setCardStyle(row, Theme.Colors.White, Theme.Colors.Confirm)
 			setFill(row, 1)
 			row.status.Text = if Flags.FieldHud then Strings.SHIP_STATE_INSTALLED else Strings.SHIP_DONE
-			row.status.TextColor3 = if Flags.FieldHud then Theme.Colors.Progress else Theme.Colors.Confirm
+			row.status.TextColor3 = Builder.consoleInk(if Flags.FieldHud then Theme.Colors.Progress else Theme.Colors.Confirm)
 		else
 			-- Active: both gates, the live bar, the time left and the crew speed. A module that can be ordered ahead is the same
 			-- card in blue: its gates take Scrap and parts now, its bar stays empty until the one above is done.
@@ -988,7 +991,7 @@ local function refresh()
 			row.paid.Visible = scrapDone
 			row.pay.Visible = not scrapDone
 			if not scrapDone then
-				row.payFace.Text = Strings.SHIP_PAY:format(Builder.formatNumber(def.scrap))
+				row.payFace.Text = (if Builder.consoleOn() then (if plan.short then Strings.CON_PAY_SHORT else Strings.CON_PAY) else Strings.SHIP_PAY):format(Builder.formatNumber(def.scrap))
 				recolorButton(row.pay, if isPending("ModulePay", def.id) then Theme.Rarity.Common else roleColor(payRole))
 			end
 			local material = materialName(def.keyMaterial)
@@ -1025,7 +1028,7 @@ local function refresh()
 
 			local progress = if state then Economy.progressAt(def, state, speed, now) else 0
 			setFill(row, progress)
-			row.status.TextColor3 = Theme.Colors.White
+			row.status.TextColor3 = Builder.consoleInk(Theme.Colors.White)
 			if ahead then
 				if ModuleQueue.IsQueued(profile, worldId, index) then
 					row.status.Text = if plan.short then Strings.SHIP_QUEUED_SHORT else Strings.SHIP_QUEUED
@@ -1078,7 +1081,7 @@ local function refresh()
 					end
 				end
 				row.status.Text = text
-				row.status.TextColor3 = if label == "Assembling" or label == "Queued" then Theme.Colors.Progress else Theme.Colors.Action
+				row.status.TextColor3 = Builder.consoleInk(if label == "Assembling" or label == "Queued" then Theme.Colors.Progress else Theme.Colors.Action)
 			elseif armedCancel == def.id then
 				local refund = ModuleQueue.RefundPreview(profile, worldId, def.id)
 				if refund then
@@ -1105,6 +1108,17 @@ local function refresh()
 			local fraction = FieldPolicy.ShipFraction(done, #defs, (ShipProgress.Weights :: { [number]: { number } })[worldId])
 			help.Text = Strings.SHIP_PROGRESS:format(math.floor(fraction * 100 + 0.5)) .. "  " .. Strings.SHIP_STEP_TODO:format(math.min(done + 1, #defs), #defs)
 			help.TextColor3 = Theme.Colors.Progress
+			if subtitleText ~= nil and Builder.consoleOn() then
+				help.Text = subtitleText -- the onboarding line (ShipScreen.SetSubtitle): the repair fitting and the next destination
+			end
+		end
+		if Builder.consoleOn() and armedCancel == nil then
+			help.TextColor3 = Theme.Console.Plum -- plum ink on the cream card, never green or white outlined type
+			for _, child in ipairs(help:GetChildren()) do
+				if child:IsA("UIStroke") then
+					child.Enabled = false
+				end
+			end
 		end
 		-- Round 14, second Studio pass: the armed Cancel's amount on the row's own line still fell under the list's window on a short
 		-- list, so the fixed line above the list says it too ("Tap again to cancel. You get back 2,000 Scrap") while the button is armed.
@@ -1413,6 +1427,14 @@ local function build()
 end
 
 -- Public API -------------------------------------------------------------
+
+-- Sets (or, with nil, clears) the subtitle line under the header; redraws at once while the panel is open.
+function ShipScreen.SetSubtitle(text: string?)
+	subtitleText = text
+	if gui and gui.Enabled then
+		refreshRows()
+	end
+end
 
 function ShipScreen.IsOpen(): boolean
 	return open

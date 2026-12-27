@@ -153,7 +153,16 @@ local function evaluate(label: Texty)
 	elseif last ~= nil and desired == base then
 		written[key] = nil
 	end
-	setStrokes(label, desired == base)
+	-- Dark type on a light ground carries no outline: a dark outline on dark type smears the letters into a blob (seen on "Locked",
+	-- "Collect parts" and the quest objective lines in Round 19B). Outlines stay for light type over the world or a dark plate.
+	local smear = false
+	if ground then
+		local g = ground.BackgroundColor3
+		local groundLight = 0.299 * g.R + 0.587 * g.G + 0.114 * g.B
+		local typeLight = 0.299 * desired.R + 0.587 * desired.G + 0.114 * desired.B
+		smear = groundLight >= Skin.LightAt and typeLight < Skin.SmearTypeBelow
+	end
+	setStrokes(label, desired == base and not smear)
 end
 
 local function process()

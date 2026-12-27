@@ -1513,7 +1513,15 @@
     "wobble": 5.0
    },
    "h": 30,
-   "kind": "mossCliff"
+   "kind": "mossCliff",
+   "ledges": [
+    [
+     4,
+     20
+    ]
+   ],
+   "ledgeKind": "mossCliff",
+   "crown": 6
   },
   {
    "type": "plateau",
@@ -3418,25 +3426,25 @@
    "type": "prop",
    "items": [
     [
-     "VineArch",
+     "VineArch19B",
      1,
      75,
      3.8
     ],
     [
-     "VineArch",
+     "VineArch19B",
      40,
      35,
      46.1
     ],
     [
-     "VineArch",
+     "VineArch19B",
      -55,
      -48,
      48.2
     ],
     [
-     "VineArch",
+     "VineArch19B",
      119,
      116,
      74.1
@@ -5085,7 +5093,7 @@
    "type": "prop",
    "items": [
     [
-     "VineArch",
+     "VineArch19B",
      -110,
      125,
      90
@@ -5550,7 +5558,7 @@
      1.0
     ],
     [
-     "ShrineGate",
+     "ShrineGate19B",
      41,
      -67,
      333,
@@ -5592,13 +5600,13 @@
      1.6
     ],
     [
-     "RuinArch",
+     "RuinArch19B",
      -84,
      40,
      60
     ],
     [
-     "RuinArch",
+     "RuinArch19B",
      96,
      -66,
      50
@@ -5771,40 +5779,40 @@
      0.7
     ],
     [
-     "GlowFlower",
+     "PetalBloom",
      -8,
      -38,
      0,
      1.2
     ],
     [
-     "GlowFlowerViolet",
+     "PetalBloomViolet",
      -5,
      -41,
      40
     ],
     [
-     "GlowFlower",
+     "PetalBloom",
      12,
      -58,
      80
     ],
     [
-     "GlowFlowerViolet",
+     "PetalBloomViolet",
      14,
      -61,
      0,
      1.2
     ],
     [
-     "GlowFlower",
+     "PetalBloom",
      34,
      -60,
      0,
      1.1
     ],
     [
-     "GlowFlower",
+     "PetalBloom",
      -44,
      -50,
      0
@@ -6099,7 +6107,7 @@
      1.1
     ],
     [
-     "GlowFlower",
+     "PetalBloom",
      -52,
      34,
      0,
@@ -6131,10 +6139,10 @@
   {
    "type": "scatter",
    "names": [
-    "BloomBed",
-    "BloomBedViolet",
-    "GlowFlower",
-    "GlowFlowerViolet"
+    "PetalBed",
+    "PetalBedViolet",
+    "PetalBloom",
+    "PetalBloomViolet"
    ],
    "count": 6,
    "spacing": 5,
@@ -6159,14 +6167,14 @@
    "type": "prop",
    "items": [
     [
-     "RuinArch",
+     "RuinArch19B",
      -52,
      -166,
      0,
      1.5
     ],
     [
-     "RuinArch",
+     "RuinArch19B",
      60,
      -163,
      0,
@@ -7414,7 +7422,15 @@
     "wobble": 2.0
    },
    "h": 26,
-   "kind": "mossStone"
+   "kind": "mossStone",
+   "ledges": [
+    [
+     4,
+     17
+    ]
+   ],
+   "ledgeKind": "mossStone",
+   "crown": 6
   },
   {
    "type": "hang",
@@ -7548,7 +7564,7 @@
   {
    "type": "scatter",
    "names": [
-    "GlowFlowerViolet"
+    "PetalBloomViolet"
    ],
    "count": 7,
    "spacing": 16,
@@ -7939,14 +7955,14 @@
      1.08
     ],
     [
-     "GlowFlower",
+     "PetalBloom",
      10,
      -47,
      0,
      1.3
     ],
     [
-     "GlowFlowerViolet",
+     "PetalBloomViolet",
      20,
      -49,
      40,
@@ -7974,7 +7990,7 @@
      1.5
     ],
     [
-     "RuinArch",
+     "RuinArch19B",
      -55,
      -8,
      70,
@@ -8120,9 +8136,9 @@
   {
    "type": "scatter",
    "names": [
-    "GlowFlowerViolet",
+    "PetalBloomViolet",
     "GiantClover",
-    "GlowFlower",
+    "PetalBloom",
     "SpiralFernBig",
     "GlowFern",
     "GlowBulb"
@@ -8201,9 +8217,9 @@
   {
    "type": "scatter",
    "names": [
-    "GlowFlowerViolet",
+    "PetalBloomViolet",
     "GiantClover",
-    "GlowFlower",
+    "PetalBloom",
     "SpiralFernBig",
     "GlowFern",
     "GlowBulb"
@@ -8282,9 +8298,9 @@
   {
    "type": "scatter",
    "names": [
-    "GlowFlowerViolet",
+    "PetalBloomViolet",
     "GiantClover",
-    "GlowFlower",
+    "PetalBloom",
     "SpiralFernBig",
     "GlowFern",
     "GlowBulb"
@@ -8363,9 +8379,9 @@
   {
    "type": "scatter",
    "names": [
-    "GlowFlowerViolet",
+    "PetalBloomViolet",
     "GiantClover",
-    "GlowFlower",
+    "PetalBloom",
     "SpiralFernBig",
     "GlowFern",
     "GlowBulb"
@@ -8578,10 +8594,10 @@
   {
    "type": "scatter",
    "names": [
-    "BloomBed",
-    "BloomBedViolet",
-    "GlowFlower",
-    "GlowFlowerViolet"
+    "PetalBed",
+    "PetalBedViolet",
+    "PetalBloom",
+    "PetalBloomViolet"
    ],
    "count": 12,
    "spacing": 4.5,
@@ -8838,10 +8854,10 @@
   {
    "type": "scatter",
    "names": [
-    "BloomBed",
-    "BloomBedViolet",
-    "GlowFlower",
-    "GlowFlowerViolet"
+    "PetalBed",
+    "PetalBedViolet",
+    "PetalBloom",
+    "PetalBloomViolet"
    ],
    "count": 18,
    "spacing": 4.5,
@@ -8971,8 +8987,8 @@
    "names": [
     "VioletRock",
     "CyanCrystals",
-    "BloomBed",
-    "BloomBedViolet",
+    "PetalBed",
+    "PetalBedViolet",
     "JungleFern"
    ],
    "count": 16,
@@ -9685,8 +9701,8 @@
   {
    "type": "scatter",
    "names": [
-    "BloomBed",
-    "BloomBedViolet",
+    "PetalBed",
+    "PetalBedViolet",
     "HoneyBloom"
    ],
    "count": 6,
@@ -9772,8 +9788,8 @@
   {
    "type": "scatter",
    "names": [
-    "BloomBed",
-    "BloomBedViolet",
+    "PetalBed",
+    "PetalBedViolet",
     "HoneyBloom"
    ],
    "count": 7,
@@ -10460,15 +10476,15 @@
    "items": [
     [
      "GladeGate",
-     -185.4,
+     -187.6,
      24,
      90,
      1.0
     ],
     [
      "TrailSignGold",
-     -180,
-     30,
+     -178,
+     38,
      90
     ]
    ]
@@ -10483,7 +10499,7 @@
      0
     ],
     [
-     "GlowFlower",
+     "PetalBloom",
      -190.5,
      26.4,
      0
@@ -10493,8 +10509,8 @@
   {
    "type": "scatter",
    "names": [
-    "GlowFlower",
-    "GlowFlowerViolet",
+    "PetalBloom",
+    "PetalBloomViolet",
     "GlowFern"
    ],
    "count": 4,
@@ -10569,11 +10585,11 @@
      0
     ],
     [
-     "TunnelMouth",
-     -78,
-     -158,
-     125,
-     1.2
+     "CreekRelief",
+     -84,
+     -163,
+     0,
+     0.9
     ],
     [
      "Lantern",
@@ -11574,13 +11590,13 @@
     "MeadowTree",
     "MeadowTreeB"
    ],
-   "count": 6,
+   "count": 4,
    "spacing": 4.6,
    "shape": {
     "type": "circle",
-    "x": 160,
-    "z": -156,
-    "r": 9
+    "x": 146,
+    "z": -160,
+    "r": 8
    },
    "on": [
     "grass",
@@ -12914,7 +12930,14 @@
     "wobble": 1.5
    },
    "h": 27,
-   "kind": "mossStone"
+   "kind": "mossStone",
+   "ledges": [
+    [
+     4,
+     18
+    ]
+   ],
+   "ledgeKind": "mossStone"
   },
   {
    "type": "plateau",
@@ -13136,19 +13159,19 @@
    "type": "prop",
    "items": [
     [
-     "FallsRecess",
-     191,
-     -198,
-     0,
-     1.0
+     "CreekSpring",
+     161.0,
+     -172,
+     90,
+     0.75
     ]
    ]
   },
   {
    "type": "spot",
    "id": "FallsRecess",
-   "x": 191,
-   "z": -190,
+   "x": 163,
+   "z": -172,
    "r": 5,
    "luck": 2
   },
@@ -13224,7 +13247,7 @@
    "type": "prop",
    "items": [
     [
-     "RootArch",
+     "RootArch19B",
      -208,
      -62,
      0,
@@ -14614,7 +14637,7 @@
    "type": "prop",
    "items": [
     [
-     "RockArch",
+     "RockArch19B",
      208,
      -29,
      110,

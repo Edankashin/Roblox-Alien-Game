@@ -18,6 +18,8 @@ local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local BehaviorMath = require(Shared:WaitForChild("BehaviorMath"))
 local GroundMath = require(Shared:WaitForChild("GroundMath")) -- Round 19A
+local HabitatMath = require(Shared:WaitForChild("HabitatMath")) -- Round 19B: the soft home radius
+local HabitatData = require(Shared:WaitForChild("data"):WaitForChild("HabitatSpawns"))
 local Tiers = require(Shared:WaitForChild("data"):WaitForChild("Tiers"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local WorldGrid = require(Shared:WaitForChild("WorldGrid")) -- Round 19A: the column floor under a creature, and the water over it
@@ -670,6 +672,12 @@ local function poseGrounded(entry: Entry, part: Instance, modelBase: CFrame, now
 	local flat = math.sqrt(ox * ox + oz * oz)
 	if flat > drift then
 		ox, oz = ox / flat * drift, oz / flat * drift
+	end
+	if Flags.Round19B and not isEncounter then
+		-- Round 19B: a soft home radius (data/HabitatSpawns round19B roamHomeStuds): wanderers ease back toward their anchor and never
+		-- pass it, so neighbours do not converge. An alien in the encounter keeps its steady catch pose (weight w already eases to 0).
+		local home = HabitatData.round19B
+		ox, oz = HabitatMath.SoftHome(ox, oz, math.min(drift, home.roamHomeStuds), home.roamSoftShare)
 	end
 	local lift = groundY - modelBase.Position.Y - entry.footDelta + standing - entry.seat + dy * w + hideDy + popLift * w
 	local rot = CFrame.Angles(pitch * w + hidePitch, yaw * w, roll * w)

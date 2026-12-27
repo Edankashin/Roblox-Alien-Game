@@ -4,6 +4,8 @@
 -- World/WreckShip. Ship-local axes: X is the long axis (nose toward -X, tail toward +X), Y up, Z the door side (the ramp and the camp
 -- are toward +Z); the origin is on the ground under the middle of the hull. Studs, degrees, hex strings.
 --
+-- Round 19B: the tail carries twin thrusters (ThrusterShell P and N, side by side), as in the shuttle reference, so the wreck, the repair
+-- stages, the launch lift and the crash cinematic's flight model (BuildFlightModel) all show the same ship.
 -- stage = how many of the world's modules are installed (0 = the wreck, 1 Hull Frame, 2 Thrusters, 3 Life Pod, 4 Nav Array, 5 Engine Core).
 -- A piece shows from stage `from` (default 0) until stage `to` (exclusive, default never). `variants` re-skin a piece from a stage on.
 -- shape: Block, Wedge, Cylinder, Ball. For a Wedge, `face` names the side of the ship its TALL edge faces ("+X", "-X", "+Z", "-Z");
@@ -130,16 +132,14 @@ local Pieces: { Piece } = {
 	{ name = "FinN", shape = "Wedge", size = { 4.6, 4.6, 0.5 }, at = { 11.8, 8.7, -2.5 }, face = "+X", color = "EDE6D3", material = "SmoothPlastic" },
 	{ name = "FinStripeN", shape = "Block", size = { 2, 0.7, 0.06 }, at = { 12.5, 8, -2.78 }, color = "4FA85A", material = "SmoothPlastic", variants = { { color = "45D468", from = 5 } } },
 	{ name = "FinBaseN", shape = "Block", size = { 3.4, 0.5, 0.9 }, at = { 11.4, 6.5, -2.5 }, color = "F4EEDD", material = "SmoothPlastic" },
-	{ name = "EngineBack", shape = "Cylinder", size = { 2.2, 4.6, 4.6 }, at = { 15.7, 3.8, 0 }, color = "1F1E24", material = "Metal" },
-	{ name = "EngineCore", shape = "Cylinder", size = { 3.2, 3.2, 3.2 }, at = { 16.2, 3.8, 0 }, color = "26252C", material = "Metal", variants = { { color = "FF8A2B", material = "Neon", from = 2 } }, light = { color = "FF8A2B", range = 20, brightness = 2.2, from = 2 } },
-	{ name = "EngineRing1", shape = "Block", size = { 2.4, 1.5, 2.1 }, at = { 15.6, 6.7, 0 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
-	{ name = "EngineRing2", shape = "Block", size = { 2.4, 1.5, 2.1 }, at = { 15.6, 5.851, 2.051 }, rot = { 45, 0, 0 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
-	{ name = "EngineRing3", shape = "Block", size = { 2.4, 1.5, 2.1 }, at = { 15.6, 3.8, 2.9 }, rot = { 90, 0, 0 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
-	{ name = "EngineRing4", shape = "Block", size = { 2.4, 1.5, 2.1 }, at = { 15.6, 1.749, 2.051 }, rot = { 135, 0, 0 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
-	{ name = "EngineRing5", shape = "Block", size = { 2.4, 1.5, 2.1 }, at = { 15.6, 0.9, 0 }, rot = { 180, 0, 0 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
-	{ name = "EngineRing6", shape = "Block", size = { 2.4, 1.5, 2.1 }, at = { 15.6, 1.749, -2.051 }, rot = { 225, 0, 0 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
-	{ name = "EngineRing7", shape = "Block", size = { 2.4, 1.5, 2.1 }, at = { 15.6, 3.8, -2.9 }, rot = { 270, 0, 0 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
-	{ name = "EngineRing8", shape = "Block", size = { 2.4, 1.5, 2.1 }, at = { 15.6, 5.851, -2.051 }, rot = { 315, 0, 0 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
+	{ name = "ThrusterCollarP", shape = "Cylinder", size = { 0.7, 4.3, 4.3 }, at = { 14.1, 3.8, 2.8 }, color = "1F1E24", material = "Metal" },
+	{ name = "ThrusterShellP", shape = "Cylinder", size = { 3.4, 4, 4 }, at = { 15.9, 3.8, 2.8 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
+	{ name = "ThrusterLipP", shape = "Cylinder", size = { 0.5, 4.3, 4.3 }, at = { 17.4, 3.8, 2.8 }, color = "C25E14", material = "SmoothPlastic", variants = { { color = "FFB05A", from = 2 } } },
+	{ name = "ThrusterCoreP", shape = "Cylinder", size = { 0.5, 2.9, 2.9 }, at = { 17.7, 3.8, 2.8 }, color = "26252C", material = "Metal", variants = { { color = "FF8A2B", material = "Neon", from = 2 } }, light = { color = "FF8A2B", range = 16, brightness = 1.6, from = 2 } },
+	{ name = "ThrusterCollarN", shape = "Cylinder", size = { 0.7, 4.3, 4.3 }, at = { 14.1, 3.8, -2.8 }, color = "1F1E24", material = "Metal" },
+	{ name = "ThrusterShellN", shape = "Cylinder", size = { 3.4, 4, 4 }, at = { 15.9, 3.8, -2.8 }, color = "E8741F", material = "SmoothPlastic", variants = { { color = "FF9A3A", from = 2 } } },
+	{ name = "ThrusterLipN", shape = "Cylinder", size = { 0.5, 4.3, 4.3 }, at = { 17.4, 3.8, -2.8 }, color = "C25E14", material = "SmoothPlastic", variants = { { color = "FFB05A", from = 2 } } },
+	{ name = "ThrusterCoreN", shape = "Cylinder", size = { 0.5, 2.9, 2.9 }, at = { 17.7, 3.8, -2.8 }, color = "26252C", material = "Metal", variants = { { color = "FF8A2B", material = "Neon", from = 2 } }, light = { color = "FF8A2B", range = 16, brightness = 1.6, from = 2 } },
 	{ name = "DoorGlow", shape = "Block", size = { 2.4, 3.4, 0.1 }, at = { -2.5, 3.5, 4.55 }, color = "FFB74A", material = "Neon", light = { color = "FFB74A", range = 16, brightness = 1.4, at = { -2.5, 3.5, 6 }, boost = { { from = 3, brightness = 2.6 } } } },
 	{ name = "DoorShelf1", shape = "Block", size = { 2, 0.12, 0.12 }, at = { -2.5, 2.9, 4.64 }, color = "7A4A22", material = "SmoothPlastic" },
 	{ name = "DoorShelf2", shape = "Block", size = { 2, 0.12, 0.12 }, at = { -2.5, 4.4, 4.64 }, color = "7A4A22", material = "SmoothPlastic" },
@@ -211,12 +211,12 @@ local Pieces: { Piece } = {
 	{ name = "Scaffold1D", shape = "Block", size = { 4, 0.18, 0.18 }, at = { 5.5, 1.65, 4.4 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 1 },
 	{ name = "Scaffold1E", shape = "Block", size = { 0.14, 0.14, 4.4 }, at = { 3.6, 6.55, 2.4 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 1 },
 	{ name = "Scaffold1F", shape = "Block", size = { 0.14, 0.14, 4.4 }, at = { 7.4, 6.55, 2.4 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 1 },
-	{ name = "Scaffold2A", shape = "Block", size = { 0.18, 7.4, 0.18 }, at = { 18.2, 3.8, 3.9 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
-	{ name = "Scaffold2B", shape = "Block", size = { 0.18, 7.4, 0.18 }, at = { 18.2, 3.8, -3.9 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
-	{ name = "Scaffold2C", shape = "Block", size = { 0.18, 0.18, 8 }, at = { 18.2, 7.5, 0 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
-	{ name = "Scaffold2D", shape = "Block", size = { 0.18, 0.18, 8 }, at = { 18.2, 0.1, 0 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
-	{ name = "Scaffold2E", shape = "Block", size = { 3.6, 0.18, 0.18 }, at = { 16.4, 7.5, 3.9 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
-	{ name = "Scaffold2F", shape = "Block", size = { 3.6, 0.18, 0.18 }, at = { 16.4, 7.5, -3.9 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
+	{ name = "Scaffold2A", shape = "Block", size = { 0.18, 7.4, 0.18 }, at = { 18.2, 3.8, 5.4 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
+	{ name = "Scaffold2B", shape = "Block", size = { 0.18, 7.4, 0.18 }, at = { 18.2, 3.8, -5.4 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
+	{ name = "Scaffold2C", shape = "Block", size = { 0.18, 0.18, 10.8 }, at = { 18.2, 7.5, 0 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
+	{ name = "Scaffold2D", shape = "Block", size = { 0.18, 0.18, 10.8 }, at = { 18.2, 0.1, 0 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
+	{ name = "Scaffold2E", shape = "Block", size = { 3.6, 0.18, 0.18 }, at = { 16.4, 7.5, 5.4 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
+	{ name = "Scaffold2F", shape = "Block", size = { 3.6, 0.18, 0.18 }, at = { 16.4, 7.5, -5.4 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 2 },
 	{ name = "Scaffold3A", shape = "Block", size = { 0.18, 3.2, 0.18 }, at = { -15.9, 5.5, 3.2 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 3 },
 	{ name = "Scaffold3B", shape = "Block", size = { 0.18, 3.2, 0.18 }, at = { -15.9, 5.5, -3.2 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 3 },
 	{ name = "Scaffold3C", shape = "Block", size = { 0.18, 3.2, 0.18 }, at = { -10.9, 5.5, 3.2 }, color = "FFD23F", material = "Neon", transparency = 0.6, role = "scaffold", module = 3 },
