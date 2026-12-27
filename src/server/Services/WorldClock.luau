@@ -19,6 +19,7 @@ local Net = require(Shared.Net)
 
 local world: Worlds.WorldDef = Worlds[Place.WorldId()] -- the place's world: its weather list and special weather
 
+local IS_STUDIO = game:GetService("RunService"):IsStudio()
 local CLOCK_PULL_RATE_PER_SECOND = 2 -- GetClock calls per player per second (the client asks once at boot)
 
 local WorldClock = {}
@@ -252,6 +253,18 @@ function WorldClock.Start()
 			task.wait(1)
 			local now = os.clock()
 			local changed = false
+			-- Studio only (Round 19B): Workspace attribute DevForceNight (true = night, false = day) is taken once and cleared, so a
+			-- developer can look at the night without waiting for it. Never read outside Studio.
+			if IS_STUDIO then
+				local forced = workspace:GetAttribute("DevForceNight")
+				if typeof(forced) == "boolean" then
+					workspace:SetAttribute("DevForceNight", nil)
+					WorldClock.Force(forced, nil)
+					if workspace:GetAttribute("DevHoldClock") == true then
+						phaseEndsAt = math.huge -- and DevHoldClock keeps it there for a review session
+					end
+				end
+			end
 			if world.fixedClock == nil and now >= phaseEndsAt then
 				isNight = not isNight
 				phaseEndsAt = now + (if isNight then Config.NightSeconds * nightScale else Config.DaySeconds)

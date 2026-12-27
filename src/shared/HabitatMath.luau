@@ -133,6 +133,147 @@ function HabitatMath.FreePoints(row: Habitat, taken: { number }, minSpacing: num
 	return out
 end
 
+-- Round 19B (data/HabitatSpawns round19B) -------------------------------------------------------------------------------------
+
+-- The kinds a species lives in under the flag: its homes plus its secondary homes.
+function HabitatMath.KindsOf19B(speciesId: string): { string }?
+	local base = Data.homes[speciesId]
+	if base == nil then
+		return nil
+	end
+	local extra = Data.round19B.secondaryHomes[speciesId]
+	if extra == nil then
+		return base
+	end
+	local out: { string } = table.clone(base)
+	for _, kind in ipairs(extra) do
+		if table.find(out, kind) == nil then
+			table.insert(out, kind)
+		end
+	end
+	return out
+end
+
+-- How many of one species appear together (weighted draw by `roll` in [0,1)); 1 for a tier with no weights.
+function HabitatMath.GroupSize19B(tier: string, roll: number): number
+	local rows = Data.round19B.groupWeights[tier]
+	if rows == nil or #rows == 0 then
+		return 1
+	end
+	local total = 0
+	for _, r in ipairs(rows) do
+		total += r.weight
+	end
+	local at = roll * total
+	local acc = 0
+	for _, r in ipairs(rows) do
+		acc += r.weight
+		if at < acc then
+			return r.size
+		end
+	end
+	return rows[#rows].size
+end
+
+-- True when one more of a species may stand at a habitat holding `sameHere` of it.
+function HabitatMath.SpeciesCapAllows(sameHere: number): boolean
+	return sameHere < Data.round19B.perHabitatSpecies
+end
+
+-- True when (x, z) is at least `minDist` (flat) from every position of the same species in `same` (flat list x1,z1,..), except any within
+-- `exemptRadius` of (exemptX, exemptZ): the first member of a deliberate pair.
+function HabitatMath.SameSpeciesClear(x: number, z: number, same: { number }, minDist: number, exemptX: number?, exemptZ: number?): boolean
+	for j = 1, #same - 1, 2 do
+		local ox, oz = same[j], same[j + 1]
+		local isExempt = exemptX ~= nil and exemptZ ~= nil and math.abs(ox - exemptX) < 0.01 and math.abs(oz - exemptZ) < 0.01
+		if not isExempt then
+			local dx, dz = x - ox, z - oz
+			if dx * dx + dz * dz < minDist * minDist then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- Ring preference weight of a tier (1 when the data names none).
+function HabitatMath.RingWeight(tier: string, ring: number): number
+	local row = Data.round19B.ringWeights[tier]
+	return if row and row[ring] then row[ring] else 1
+end
+
+export type Candidate = { ring: number, count: number } -- a habitat: its ring and how many of the rolled species already stand there
+
+-- The order to try candidate habitats (indices): fewest of the species first; ties broken at random, weighted by the tier's ring
+-- preference (a weighted shuffle: key = -ln(u) / weight, smaller first). `rand()` returns [0,1).
+function HabitatMath.RankHabitats(cands: { Candidate }, tier: string, rand: () -> number): { number }
+	local keys: { number } = {}
+	for i, c in ipairs(cands) do
+		local w = math.max(HabitatMath.RingWeight(tier, c.ring), 1e-6)
+		keys[i] = -math.log(math.max(rand(), 1e-9)) / w
+	end
+	local idx: { number } = {}
+	for i = 1, #cands do
+		idx[i] = i
+	end
+	table.sort(idx, function(a: number, b: number): boolean
+		if cands[a].count ~= cands[b].count then
+			return cands[a].count < cands[b].count
+		end
+		return keys[a] < keys[b]
+	end)
+	return idx
+end
+
+-- Variety weight of a species within its tier: base / (1 + standing x k).
+function HabitatMath.VarietyWeight(base: number, standing: number, k: number): number
+	return base / (1 + standing * k)
+end
+
+-- Picks an index among `weights` by `roll` in [0,1).
+function HabitatMath.PickWeighted(weights: { number }, roll: number): number
+	local total = 0
+	for _, w in ipairs(weights) do
+		total += w
+	end
+	local at = roll * total
+	local acc = 0
+	for i, w in ipairs(weights) do
+		acc += w
+		if at < acc then
+			return i
+		end
+	end
+	return #weights
+end
+
+export type Standing = { species: string, ring: number, habitat: string }
+
+-- Diagnostics: "1:3,2:5,.." distinct species standing per ring (rings 1..4), and the most of one species at one habitat.
+function HabitatMath.Diagnostics(list: { Standing }): (string, number)
+	local perRing: { [number]: { [string]: boolean } } = {}
+	local perHab: { [string]: number } = {}
+	local maxSame = 0
+	for _, s in ipairs(list) do
+		perRing[s.ring] = perRing[s.ring] or {}
+		perRing[s.ring][s.species] = true
+		local key = s.habitat .. "|" .. s.species
+		perHab[key] = (perHab[key] or 0) + 1
+		maxSame = math.max(maxSame, perHab[key])
+	end
+	local parts: { string } = {}
+	for ring = 1, 4 do
+		local n = 0
+		if perRing[ring] then
+			for _ in pairs(perRing[ring]) do
+				n += 1
+			end
+		end
+		table.insert(parts, ("%d:%d"):format(ring, n))
+	end
+	return table.concat(parts, ","), maxSame
+end
+
 -- The world-1 wild cap under the flag.
 function HabitatMath.ScaledCap(base: number, scaled: boolean): number
 	return if scaled then math.floor(base * Data.wildCapScale + 0.5) else base

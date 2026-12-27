@@ -1056,6 +1056,7 @@ local GroupOf: { [string]: string } = {
 	GiantCap = "Verdant",
 	GiantCapB = "Verdant",
 	GiantClover = "Verdant",
+	GladeGate = "Verdant",
 	GlowFlower = "Verdant",
 	GlowFlowerViolet = "Verdant",
 	HollowLog = "Verdant",

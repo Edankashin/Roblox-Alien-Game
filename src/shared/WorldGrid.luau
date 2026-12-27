@@ -38,7 +38,10 @@ WorldGrid.Stride = { Caps = CAP, Bodies = BODY, Water = WATER, Solids = SOLID, N
 
 -- Which generated module a world reads: World 1 reads its larger Round 19A ground (data/WorldGen1R19) only when `round19` is true, every other
 -- world (and World 1 with the flag off) its own WorldGen<id>. Pure, so a spec can check the selection without flipping the flag.
-function WorldGrid.ModuleName(worldId: number, round19: boolean): string
+function WorldGrid.ModuleName(worldId: number, round19: boolean, round19B: boolean?): string
+	if worldId == 1 and round19 and round19B == true then
+		return "WorldGen1R19B" -- Round 19B: the same island redressed, only with both flags on
+	end
 	if worldId == 1 and round19 then
 		return "WorldGen1R19"
 	end
@@ -52,7 +55,11 @@ local loaders: { [number]: () -> Types.WorldGen } = {
 	end,
 	[1] = function(): Types.WorldGen
 		-- Round 19A: the larger Verdant ground, only under the flag (the module is never required with it off)
-		if WorldGrid.ModuleName(1, Flags.Round19A) == "WorldGen1R19" then
+		local name = WorldGrid.ModuleName(1, Flags.Round19A, (Flags :: any).Round19B == true)
+		if name == "WorldGen1R19B" then
+			return require(script.Parent.data.WorldGen1R19B) :: Types.WorldGen
+		end
+		if name == "WorldGen1R19" then
 			return require(script.Parent.data.WorldGen1R19) :: Types.WorldGen
 		end
 		return require(script.Parent.data.WorldGen1) :: Types.WorldGen

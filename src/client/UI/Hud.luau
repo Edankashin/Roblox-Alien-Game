@@ -745,7 +745,9 @@ local function buildMenuPanel(root: ScreenGui)
 	menuHolder = holder
 	local slide = Builder.frame({ parent = holder, name = "Slide", zIndex = 1 })
 	menuSlide = slide
-	Builder.blockPlate({ parent = slide, name = "Plate", color = Theme.Block.Trough, cells = false, zIndex = 1 })
+	local console19B = Builder.consoleOn()
+	-- Round 19B: the list is a console panel (cream face, plum edge, bevel and lip) with plum text rows
+	Builder.blockPlate({ parent = slide, name = "Plate", color = if console19B then Theme.Console.Cream else Theme.Block.Trough, cells = console19B, zIndex = 1 })
 	local scroll = Instance.new("ScrollingFrame")
 	scroll.Name = "Rows"
 	scroll.BackgroundTransparency = 1
@@ -753,7 +755,7 @@ local function buildMenuPanel(root: ScreenGui)
 	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
 	scroll.CanvasSize = UDim2.fromScale(0, 1)
 	scroll.ScrollBarThickness = MenuData.ScrollBarPx
-	scroll.ScrollBarImageColor3 = Theme.Colors.Featured
+	scroll.ScrollBarImageColor3 = if console19B then Theme.Console.PlumSoft else Theme.Colors.Featured
 	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.None
 	scroll.ZIndex = Theme.Block.Layer.Content + 2
 	scroll.Parent = slide
@@ -769,8 +771,9 @@ end
 -- One row of the panel: a face, an icon tile in the screen's colour with its pixel icon, the name, a red count, and a tap over it all.
 local function buildRow(scroll: ScrollingFrame, id: string, color: Color3, onClick: () -> ()): Row
 	local frame = Builder.frame({ parent = scroll, name = "Row_" .. id })
-	local rest = Builder.lighter(Theme.Block.Trough, MENU_ROW_LIFT)
-	local pressed = Builder.lighter(Theme.Block.Trough, MENU_ROW_LIFT + MENU_ROW_PRESS)
+	local console19B = Builder.consoleOn()
+	local rest = if console19B then Theme.Console.CreamLight else Builder.lighter(Theme.Block.Trough, MENU_ROW_LIFT)
+	local pressed = if console19B then Theme.Console.CreamShade else Builder.lighter(Theme.Block.Trough, MENU_ROW_LIFT + MENU_ROW_PRESS)
 	local plate = Builder.blockPlate({ parent = frame, name = "Plate", color = rest, cells = false, zIndex = 1 })
 	local top = Builder.blockTop(plate)
 	local tile = Builder.blockPlate({
@@ -785,15 +788,29 @@ local function buildRow(scroll: ScrollingFrame, id: string, color: Color3, onCli
 		anchor = Vector2.new(0, 0.5),
 		zIndex = top,
 	})
-	local icon = Builder.blockIcon({
-		parent = tile,
-		name = "Icon",
-		key = id,
-		position = UDim2.fromScale(0.5, 0.5),
-		size = UDim2.fromScale(0.78, 0.78),
-		anchor = Vector2.new(0.5, 0.5),
-		zIndex = Builder.blockTop(tile),
-	})
+	local icon: GuiObject? = nil
+	if console19B then
+		-- the illustrated picture where UI/Art has one for this row (Alien, Ship, Scrap...), else the pixel icon below
+		local artKey = (require(Shared:WaitForChild("data"):WaitForChild("ConsoleSkin")) :: any).Menu.Art[id]
+		local Art = require(script.Parent.Art) :: any
+		if artKey and Art.Has(artKey) then
+			local fill = (require(Shared:WaitForChild("data"):WaitForChild("ConsoleSkin")) :: any).Menu.ArtFill
+			local picture = Art.label(tile, artKey, UDim2.fromScale(fill, fill), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+			picture.ZIndex = Builder.blockTop(tile)
+			icon = picture
+		end
+	end
+	if not icon then
+		icon = Builder.blockIcon({
+			parent = tile,
+			name = "Icon",
+			key = id,
+			position = UDim2.fromScale(0.5, 0.5),
+			size = UDim2.fromScale(0.78, 0.78),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = Builder.blockTop(tile),
+		})
+	end
 	local text = Builder.text("MENU_" .. id)
 	if not icon then
 		Builder.label({
@@ -811,6 +828,8 @@ local function buildRow(scroll: ScrollingFrame, id: string, color: Color3, onCli
 		parent = frame,
 		name = "Label",
 		text = text,
+		color = if console19B then Theme.Console.Plum else nil, -- plum on the cream row, no outline
+		stroke = if console19B then 0 else nil,
 		textSize = Theme.TextSize.Label,
 		position = UDim2.fromScale(0.3, 0.5),
 		size = UDim2.fromScale(0.5, 0.7),

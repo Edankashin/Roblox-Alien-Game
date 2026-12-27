@@ -447,15 +447,43 @@ class World:
         """A wall ring (a cave's rock rim): cells between r - thick and r stand at `h`, except inside the `gaps` (degrees, atan2(z, x)
         about the centre), which are left as they are so a path can walk in."""
         cx, cz, r, thick = f["x"], f["z"], f["r"], f["thick"]
-        for idx, x, z in self.cells_in(cx - r - 6, cz - r - 6, cx + r + 6, cz + r + 6):
+        skirt, peaks = f.get("skirt", 0.0), f.get("peaks", 0.0)
+        reach = r + 6 + skirt * 1.5
+
+        def crest(x, z):
+            # `peaks`: the crest rises and falls in broad lumps (Round 19B: a rocky knoll, not a drum)
+            return f["h"] + f.get("jag", 0) * (vnoise(x / 5.0, z / 5.0, self.seed + 31) - 0.5) * 2 + peaks * (vnoise(x / 13.0, z / 13.0, self.seed + 37) - 0.5) * 2
+
+        for idx, x, z in self.cells_in(cx - reach, cz - reach, cx + reach, cz + reach):
             d = math.hypot(x - cx, z - cz) + f.get("wobble", 0) * (vnoise(x / 7.0, z / 7.0, self.seed + 29) - 0.5) * 2
+            ang = math.degrees(math.atan2(z - cz, x - cx)) % 360
             if r - thick <= d <= r:
-                ang = math.degrees(math.atan2(z - cz, x - cx)) % 360
                 if any(a0 <= ang <= a1 for a0, a1 in f.get("gaps", [])):
                     continue
-                self.H[idx] = max(self.H[idx], f["h"] + f.get("jag", 0) * (vnoise(x / 5.0, z / 5.0, self.seed + 31) - 0.5) * 2)
+                self.H[idx] = max(self.H[idx], crest(x, z))
                 self.K[idx] = f["kind"]
                 self.lock[idx] = True
+            elif skirt and d > r and not self.lock[idx]:
+                # `skirt`: terraces step down outside the wall over about `skirt` studs (wider and narrower round the ring), every
+                # `skirtStep` studs of height, in `skirtKinds` from the foot up; none inside `skirtGaps` (the side the doorway is on),
+                # and they taper to nothing over 30 degrees either side of a gap.
+                taper = 1.0
+                for a0, a1 in f.get("skirtGaps", []):
+                    if a0 <= ang <= a1:
+                        taper = 0.0
+                    else:
+                        off = min(abs(ang - a0), abs(ang - a1), abs(ang - a0 - 360), abs(ang - a1 + 360))
+                        taper = min(taper, off / 30.0)
+                width = skirt * taper * (0.55 + 0.9 * vnoise(x / 11.0, z / 11.0, self.seed + 41))
+                if width <= 0.5 or d - r >= width:
+                    continue
+                t = (d - r) / width
+                step = f.get("skirtStep", 3.0)
+                lift = math.floor(crest(x, z) * (1.0 - t) ** f.get("skirtPow", 1.2) / step) * step
+                if lift > self.H[idx] + 0.5:
+                    self.H[idx] = lift
+                    kinds = f.get("skirtKinds", [f["kind"]])
+                    self.K[idx] = kinds[min(len(kinds) - 1, int(lift / step) - 1)]
 
     def f_basin(self, f):
         """A pond or a lake: the shape's floor goes down to `bed` with `water` on top (None: a frozen lake with no water box), a `shore`
@@ -2294,7 +2322,10 @@ def load_kit() -> dict:
 # Round 19A: a second ground of a world, generated under its own name and used only behind a flag (Flags.Round19A). The production
 # world's description and module are untouched. `rows`: its Caps and Bodies go to a module of their own, so neither passes the 180,000
 # character lint (Studio refuses a Source of 200,000).
-VARIANTS = {"1R19": {"world": 1, "desc": "world1_r19.json", "module": "WorldGen1R19", "rows": "WorldGen1R19Rows", "bodies": "WorldGen1R19Bodies"}}
+VARIANTS = {"1R19": {"world": 1, "desc": "world1_r19.json", "module": "WorldGen1R19", "rows": "WorldGen1R19Rows", "bodies": "WorldGen1R19Bodies"},
+            # Round 19B: the same island redressed (mossy stone, rebuilt landmarks, denser planting); read only behind Flags.Round19B, so the
+            # Round 19A ground stays as the owner played it.
+            "1R19B": {"world": 1, "desc": "world1_r19b.json", "module": "WorldGen1R19B", "rows": "WorldGen1R19BRows", "bodies": "WorldGen1R19BBodies"}}
 
 
 def load(world_id) -> tuple[dict, dict]:

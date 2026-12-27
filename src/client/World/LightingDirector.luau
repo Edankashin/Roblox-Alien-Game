@@ -206,6 +206,11 @@ local function buildTarget(names: { string }, biome: string): LightingData.Look
 	if round18 then
 		mergeInto(target, round18 :: any) -- Round 18: the softer, warmer day of the concept boards, over the world's own row
 	end
+	local round19B = Flags.Round18 and Flags.Round19A and (Flags :: any).Round19B == true
+	if round19B and LightingData.Round19BWorlds[worldId] then
+		mergeInto(target, LightingData.Round19BWorlds[worldId] :: any) -- Round 19B: clearer air, warm sun on a cooler shade
+	end
+	local rows19B = if round19B then LightingData.Round19BConditions[worldId] else nil
 	local worldRows = LightingData.WorldConditions[worldId]
 	local biomeRows = LightingData.BiomeConditions[biome]
 	for _, name in ipairs(names) do
@@ -216,6 +221,10 @@ local function buildTarget(names: { string }, biome: string): LightingData.Look
 		local worldLook = if worldRows then worldRows[name] else nil
 		if worldLook then
 			mergeInto(target, worldLook :: any)
+		end
+		local look19B = if rows19B then rows19B[name] else nil
+		if look19B then
+			mergeInto(target, look19B :: any) -- Round 19B: the moonlit night, under the biome's own row
 		end
 		local biomeLook = if biomeRows then biomeRows[name] else nil
 		if biomeLook then

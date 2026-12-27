@@ -493,6 +493,16 @@ class VerdantR19(unittest.TestCase):
         for text in (out, rows, bodies):
             self.assertLess(len(text), 180_000)
 
+    def test_round_19b_ground_is_committed(self):
+        key = "1R19B"
+        world, caps, bodies, waters, stats = gen(key)
+        var = G.VARIANTS[key]
+        self.assertEqual((ROOT / f"src/shared/data/{var['module']}.luau").read_text(), G.emit_world(world, caps, bodies, waters, stats, key))
+        self.assertEqual((ROOT / f"src/shared/data/{var['rows']}.luau").read_text(), G.emit_rows(world, caps, bodies, waters, key))
+        self.assertEqual((ROOT / f"src/shared/data/{var['bodies']}.luau").read_text(), G.emit_rows(world, caps, bodies, waters, key, "Bodies"))
+        self.assertEqual(world.n, self.world.n)  # the owner: keep Verdant's current island size
+        self.assertEqual(G.check_world(world, stats) + G.variant_problems(world, G.reach_area(self.base)), [])
+
     def test_the_production_ground_is_untouched(self):
         main = gen(1)
         self.assertEqual((ROOT / "src/shared/data/WorldGen1.luau").read_text(), G.emit_world(*main))
@@ -594,7 +604,7 @@ class VerdantR19(unittest.TestCase):
         self.assertIn(f"FloorSizeR19 = {self.world.n * 2}", (ROOT / "src/shared/data/Meadow.luau").read_text())
         # nothing else requires the variant's ground directly
         for path in (ROOT / "src").rglob("*.luau"):
-            if path.name not in ("WorldGen1R19.luau", "WorldGen1R19Rows.luau", "WorldGen1R19Bodies.luau", "WorldGrid.luau"):
+            if path.name not in ("WorldGen1R19.luau", "WorldGen1R19Rows.luau", "WorldGen1R19Bodies.luau", "WorldGen1R19B.luau", "WorldGen1R19BRows.luau", "WorldGen1R19BBodies.luau", "WorldGrid.luau"):
                 self.assertNotRegex(path.read_text(encoding="utf-8"), r"require\([^)]*WorldGen1R19", f"{path.name} requires the variant directly")
 
 

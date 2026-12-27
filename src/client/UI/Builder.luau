@@ -26,8 +26,69 @@ local Overlays = require(Shared:WaitForChild("data"):WaitForChild("Overlays"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
+local Art = require(script.Parent.Art)
+local ConsoleStyleMath = require(Shared:WaitForChild("ConsoleStyleMath"))
+local Skin = require(Shared:WaitForChild("data"):WaitForChild("ConsoleSkin"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags")) :: { [string]: any }
 
 local Builder = {}
+
+-- Round 19B: the console skin on every panel. True when Flags.Round18, Round19A and Round19B are all on; every restyle below is
+-- behind it, so with any of them off each plate, button and strip is drawn exactly as before.
+function Builder.consoleOn(): boolean
+	return Flags.Round18 == true and Flags.Round19A == true and Flags.Round19B == true
+end
+
+local function near(a: Color3, b: Color3): boolean
+	return ConsoleStyleMath.Distance(a.R, a.G, a.B, b.R, b.G, b.B) <= Skin.MatchEps
+end
+
+-- The skin's ground for a plate colour: the old cream panel becomes the console cream; every other colour stays.
+local function skinSurface(color: Color3): Color3
+	local C = Theme.Console
+	if near(color, Theme.Colors.Panel) then
+		return C.Cream
+	elseif near(color, Theme.Colors.White) then
+		return C.CreamLight -- a white card
+	elseif near(color, Theme.Block.Trough) or near(color, Theme.Colors.Outline) then
+		return C.Plum -- a dark navy info pill or bar trough
+	elseif near(color, Theme.Colors.Select) then
+		return C.PlumSoft -- the bright info blue
+	end
+	local high, low = math.max(color.R, color.G, color.B), math.min(color.R, color.G, color.B)
+	if high - low <= Skin.GreySpread and ConsoleStyleMath.Luminance(color.R, color.G, color.B) >= Skin.GreyLow then
+		return C.CreamShade -- the old pale grey locked or disabled plate
+	end
+	return color
+end
+
+-- The skin's edge: the navy ink becomes the console plum; a rarity ring or any other ink stays.
+local function skinInk(ink: Color3): Color3
+	if near(ink, Theme.Colors.Outline) then
+		return Theme.Console.Plum
+	end
+	return ink
+end
+
+export type ButtonSkin = { face: Color3, lip: Color3, text: Color3, outlined: boolean, dim: boolean }
+
+-- What a button colour becomes: the green and mint "main" colours turn the mint pill, red stays red, the gold, orange and purple
+-- meaning colours stay, and the blue and navy ones turn the cream secondary pill and the grey one a shaded cream. Text is plum with no outline on mint and
+-- cream, white outlined on the colours that stay. `dim` is for a greyed word (no colour sets it now: a disabled button is dimmed by its `enabled` flag in restyleBlockButton and restyleButton).
+function Builder.buttonSkin(color: Color3): ButtonSkin
+	local C = Theme.Console
+	local colors = Theme.Colors
+	if near(color, colors.Confirm) or near(color, colors.Progress) or near(color, C.Mint) then
+		return { face = C.Mint, lip = C.MintShade, text = C.Plum, outlined = false, dim = false }
+	end
+	if near(color, colors.Select) or near(color, C.Cream) or near(color, colors.Panel) or near(color, colors.Outline) or near(color, Theme.Block.Trough) then
+		return { face = C.Cream, lip = C.CreamShade, text = C.Plum, outlined = false, dim = false }
+	end
+	if near(color, Theme.Rarity.Common) then
+		return { face = C.CreamShade, lip = Builder.darker(C.CreamShade, 0.18), text = C.Plum, outlined = false, dim = false }
+	end
+	return { face = color, lip = Builder.darker(color), text = Theme.Colors.White, outlined = true, dim = false }
+end
 
 local EMPTY_SOUND = "rbxassetid://0"
 local BUTTON_ICON_SCALE = 0.7 -- a button's icon fills this fraction of its face, centred
@@ -654,7 +715,9 @@ function Builder.button(props: ButtonProps, onClick: () -> ()): Frame
 	local scale = Instance.new("UIScale")
 	scale.Parent = container
 
-	local lipColor = Builder.darker(props.color)
+	local look: ButtonSkin? = if Builder.consoleOn() then Builder.buttonSkin(props.color) else nil
+	local faceColor = if look then look.face else props.color
+	local lipColor = if look then look.lip else Builder.darker(props.color)
 	Builder.frame({
 		parent = container,
 		name = "Lip",
@@ -669,20 +732,24 @@ function Builder.button(props: ButtonProps, onClick: () -> ()): Frame
 	face.BorderSizePixel = 0
 	face.Position = UDim2.fromScale(0, 0)
 	face.Size = UDim2.fromScale(1, 1 - Theme.ButtonLip)
-	face.BackgroundColor3 = props.color
+	face.BackgroundColor3 = faceColor
 	face.FontFace = Font.fromEnum(Theme.Font)
 	face.Text = props.text
-	face.TextColor3 = Theme.Colors.White
+	face.TextColor3 = if look then look.text else Theme.Colors.White
 	face.TextScaled = true
 	face.ZIndex = (props.zIndex or 1) + 1
 	Builder.corner(face, Theme.Corner.Button)
 	Builder.stroke(face, Theme.Stroke.Button, lipColor, Enum.ApplyStrokeMode.Border) -- the border; the text outline follows below
-	Builder.gradient(face, props.color)
+	Builder.gradient(face, faceColor)
 	local sizes = Instance.new("UITextSizeConstraint")
 	sizes.MinTextSize = Theme.TextSize.Min
 	Builder.setTextCap(sizes, props.textSize or Theme.TextSize.Label)
 	sizes.Parent = face
-	Builder.stroke(face, Theme.Stroke.Text, Theme.Colors.Outline)
+	if not look then
+		Builder.stroke(face, Theme.Stroke.Text, Theme.Colors.Outline)
+	elseif look.outlined then
+		Builder.stroke(face, Theme.Stroke.Text, Theme.Console.Plum)
+	end
 	Builder.gloss(face, Theme.Corner.Button)
 	if props.icon then
 		local image = Builder.icon({
@@ -920,6 +987,9 @@ function Builder.recolorBlockButton(container: Instance?, color: Color3)
 	if lip then
 		Builder.setBlockColor(lip, Builder.darker(color))
 	end
+	if Builder.consoleOn() and plate then
+		Builder.setBlockColor(plate, color) -- the console look: the plate call also sets the lip and the word
+	end
 end
 
 -- Restyles a button made by Builder.button: the face, lip, border and gradient take a new colour, the face a new label, and
@@ -928,7 +998,11 @@ function Builder.restyleButton(container: Frame?, text: string, color: Color3, e
 	if not container then
 		return
 	end
-	local dark = Builder.darker(color)
+	local look: ButtonSkin? = if Builder.consoleOn() then Builder.buttonSkin(color) else nil
+	if look then
+		color = look.face
+	end
+	local dark = if look then look.lip else Builder.darker(color)
 	local lip = container:FindFirstChild("Lip")
 	if lip and lip:IsA("Frame") then
 		lip.BackgroundColor3 = dark
@@ -938,8 +1012,14 @@ function Builder.restyleButton(container: Frame?, text: string, color: Color3, e
 		face.BackgroundColor3 = color
 		face.Text = text
 		face.Active = enabled
+		if look then
+			face.TextColor3 = look.text
+			face.TextTransparency = if look.dim or not enabled then Skin.DisabledTextAlpha else 0
+		end
 		for _, child in ipairs(face:GetChildren()) do
-			if child:IsA("UIStroke") and Builder.strokePx(child) == Theme.Stroke.Button then
+			if child:IsA("UIStroke") and look and Builder.strokePx(child) == Theme.Stroke.Text then
+				child.Enabled = look.outlined
+			elseif child:IsA("UIStroke") and Builder.strokePx(child) == Theme.Stroke.Button then
 				child.Color = dark
 			elseif child:IsA("UIGradient") then
 				child.Color = ColorSequence.new(Builder.lighter(color), color)
@@ -1056,14 +1136,60 @@ local function drawGrid(plate: Frame, grid: BlockMath.Grid, cells: boolean, edge
 	if cells and not BlockMath.WithinBudget(grid, Theme.Block.MaxCells) then
 		cells, edges = false, true -- no screen makes a grid this big; draw it edged rather than spend seconds on its cells
 	end
-	local function add(name: string, rect: BlockMath.Rect, shade: Color3, transparency: number, layer: number)
-		table.insert(parts, rectFrame(plate, name, rect, shade, 1 - (1 - transparency) * (1 - fade), z + layer))
+	local function add(name: string, rect: BlockMath.Rect, shade: Color3, transparency: number, layer: number): Frame
+		local frame = rectFrame(plate, name, rect, shade, 1 - (1 - transparency) * (1 - fade), z + layer)
+		table.insert(parts, frame)
+		return frame
 	end
-	for _, rect in ipairs(BlockMath.Shape(grid, 0, 0)) do
-		add("Ink", rect, ink, 0, layers.Ink)
-	end
-	for _, rect in ipairs(BlockMath.Face(grid)) do
-		add("Fill", rect, face, 0, layers.Fill)
+	if Builder.consoleOn() then
+		-- Round 19B: a rounded cream-style plate. A plum edge (the Ink frame), the face inset by the edge, a light bevel fading down from
+		-- the top and a darker lower lip fading in at the foot. The parts keep the old names, so setBlockColor, setBlockInk and
+		-- setBlockFade work on them as on the cell plate, and the grid attributes below still give a plate's inner box.
+		local radius = ConsoleStyleMath.CornerScale(Skin.CornerCells, grid.rows, grid.cols)
+		local inner = { x = grid.inkX, y = grid.inkY, w = 1 - 2 * grid.inkX, h = 1 - 2 * grid.inkY }
+		local function round(frame: Frame, scale: number)
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(scale, 0)
+			corner.Parent = frame
+		end
+		local edge = add("Ink", { x = 0, y = 0, w = 1, h = 1 }, skinInk(ink), 0, layers.Ink)
+		round(edge, radius)
+		local body = add("Fill", inner, skinSurface(face), 0, layers.Fill)
+		round(body, radius)
+		if cells or edges then
+			local lit = add("Lit", inner, Theme.Colors.White, Theme.Block.TopAlpha, layers.Cells)
+			round(lit, radius)
+			local bevel = math.min(Skin.BevelMax, Skin.BevelCells / math.max(1, grid.rows))
+			local lipShare = math.min(Skin.LipMax, Skin.LipCells / math.max(1, grid.rows))
+			local litFade = Instance.new("UIGradient")
+			litFade.Rotation = 90
+			litFade.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(bevel, 0.35),
+				NumberSequenceKeypoint.new(math.min(0.99, bevel * 2), 1),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			litFade.Parent = lit
+			local lip = add("Edge", inner, Theme.Colors.Black, Theme.Block.EdgeAlpha, layers.Cells)
+			round(lip, radius)
+			local lipFade = Instance.new("UIGradient")
+			lipFade.Rotation = 90
+			lipFade.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(1 - lipShare * 1.4, 1),
+				NumberSequenceKeypoint.new(1 - lipShare * 0.9, 0.3),
+				NumberSequenceKeypoint.new(1, 0),
+			})
+			lipFade.Parent = lip
+		end
+		cells, edges = false, false
+	else
+		for _, rect in ipairs(BlockMath.Shape(grid, 0, 0)) do
+			add("Ink", rect, ink, 0, layers.Ink)
+		end
+		for _, rect in ipairs(BlockMath.Face(grid)) do
+			add("Fill", rect, face, 0, layers.Fill)
+		end
 	end
 	if cells or edges then
 		local bands = BlockMath.Bands(grid)
@@ -1233,12 +1359,40 @@ end
 -- Gives a plate (or a block button's Plate or Lip) a new face colour, at once or over `info`.
 function Builder.setBlockColor(plate: Instance, color: Color3, info: TweenInfo?)
 	plate:SetAttribute(BLOCK_COLOR, color)
+	local shown = if Builder.consoleOn() then skinSurface(color) else color
 	for _, part in ipairs(drawnParts[plate] or {}) do
 		if part.Name == "Fill" then
 			if info then
-				TweenService:Create(part, info, { BackgroundColor3 = color }):Play()
+				TweenService:Create(part, info, { BackgroundColor3 = shown }):Play()
 			else
-				part.BackgroundColor3 = color
+				part.BackgroundColor3 = shown
+			end
+		end
+	end
+	-- Round 19B: a button's plate recoloured by a screen (a tab going dark, a level turning green) takes the console button look
+	-- (mint, cream or the kept colour) and its word the matching plum or white, so no word is left white on a cream face.
+	if Builder.consoleOn() and plate.Name == "Plate" and plate.Parent then
+		local face = plate.Parent:FindFirstChild("Face")
+		if face and face:IsA("TextButton") then
+			local look = Builder.buttonSkin(color)
+			for _, part in ipairs(drawnParts[plate] or {}) do
+				if part.Name == "Fill" then
+					part.BackgroundColor3 = look.face
+				end
+			end
+			face.TextColor3 = look.text
+			face.TextTransparency = if look.dim then Skin.DisabledTextAlpha else 0
+			local stroke = face:FindFirstChildOfClass("UIStroke")
+			if stroke then
+				stroke.Enabled = look.outlined
+			end
+			local lip = plate.Parent:FindFirstChild("Lip")
+			if lip then
+				for _, part in ipairs(drawnParts[lip] or {}) do
+					if part.Name == "Fill" then
+						part.BackgroundColor3 = look.lip
+					end
+				end
 			end
 		end
 	end
@@ -1247,9 +1401,10 @@ end
 -- Gives a plate a new ink colour: a species icon's ring in its tier's colour (the rarity colours stay the rarity colours).
 function Builder.setBlockInk(plate: Instance, color: Color3)
 	plate:SetAttribute(BLOCK_INK, color)
+	local shown = if Builder.consoleOn() then skinInk(color) else color
 	for _, part in ipairs(drawnParts[plate] or {}) do
 		if part.Name == "Ink" then
-			part.BackgroundColor3 = color
+			part.BackgroundColor3 = shown
 		end
 	end
 end
@@ -1286,6 +1441,27 @@ function Builder.blockBar(plate: Frame, color: Color3): (number) -> ()
 	local first = blockGrid(plate)
 	if not first then
 		return function(_p: number) end
+	end
+	if Builder.consoleOn() then
+		-- Round 19B: one rounded fill across the inner box instead of the stepped pieces, from the left, under the lip and bevel.
+		local bar = rectFrame(plate, "Bar", { x = first.inkX, y = first.inkY, w = 0, h = 1 - 2 * first.inkY }, color, 0, plate.ZIndex + Theme.Block.Layer.Bar)
+		bar.Visible = false
+		local corner = Instance.new("UICorner")
+		corner.Parent = bar
+		local shownPart = 0
+		local function setRound(p: number)
+			shownPart = p
+			local grid = blockGrid(plate) or first
+			local span = 1 - 2 * grid.inkX
+			bar.Position = UDim2.fromScale(grid.inkX, grid.inkY)
+			bar.Size = UDim2.fromScale(span * math.clamp(p, 0, 1), 1 - 2 * grid.inkY)
+			corner.CornerRadius = UDim.new(ConsoleStyleMath.CornerScale(Skin.CornerCells, grid.rows, grid.cols), 0)
+			bar.Visible = p > 0
+		end
+		onRedraw(plate, function()
+			setRound(shownPart)
+		end)
+		return setRound
 	end
 	local bars: { Frame } = {}
 	for index, rect in ipairs(BlockMath.Fill(first, 0)) do
@@ -1389,10 +1565,11 @@ function Builder.blockButton(props: ButtonProps, onClick: () -> ()): Frame
 	})
 	local scale = Instance.new("UIScale")
 	scale.Parent = container
+	local look: ButtonSkin? = if Builder.consoleOn() then Builder.buttonSkin(props.color) else nil
 	Builder.blockPlate({
 		parent = container,
 		name = "Lip",
-		color = Builder.darker(props.color),
+		color = if look then look.lip else Builder.darker(props.color),
 		aspect = aspect,
 		rows = rows + 1,
 		cells = false,
@@ -1401,7 +1578,7 @@ function Builder.blockButton(props: ButtonProps, onClick: () -> ()): Frame
 	local plate = Builder.blockPlate({
 		parent = container,
 		name = "Plate",
-		color = props.color,
+		color = if look then look.face else props.color,
 		aspect = if aspect then faceAspect else nil,
 		rows = rows,
 		cells = props.cells,
@@ -1419,7 +1596,10 @@ function Builder.blockButton(props: ButtonProps, onClick: () -> ()): Frame
 	face.Size = UDim2.fromScale(1, 1 - lip)
 	face.FontFace = Font.fromEnum(Theme.Font)
 	face.Text = props.text
-	face.TextColor3 = Theme.Colors.White
+	face.TextColor3 = if look then look.text else Theme.Colors.White
+	if look and look.dim then
+		face.TextTransparency = Skin.DisabledTextAlpha
+	end
 	face.TextScaled = true
 	face.ZIndex = z + 2 -- over the Plate sibling and all of its layers
 	local sizes = Instance.new("UITextSizeConstraint")
@@ -1441,7 +1621,20 @@ function Builder.blockButton(props: ButtonProps, onClick: () -> ()): Frame
 			end
 		end)
 	end
-	Builder.stroke(face, Theme.Stroke.Text, Theme.Colors.Outline)
+	if not look then
+		Builder.stroke(face, Theme.Stroke.Text, Theme.Colors.Outline)
+	elseif look.outlined then
+		Builder.stroke(face, Theme.Stroke.Text, Theme.Console.Plum)
+	end
+	if look then
+		-- gamepad selection: the plate's edge turns the console scan colour while the face is selected (a mouse press never selects)
+		face.SelectionGained:Connect(function()
+			Builder.setBlockInk(plate, Theme.Console.Scan)
+		end)
+		face.SelectionLost:Connect(function()
+			Builder.setBlockInk(plate, Theme.Colors.Outline)
+		end)
+	end
 	if props.icon then
 		local image = Builder.blockIcon({
 			parent = face,
@@ -1581,10 +1774,16 @@ function Builder.restyleBlockButton(container: Frame?, text: string, color: Colo
 	if lip then
 		Builder.setBlockColor(lip, Builder.darker(color))
 	end
+	if Builder.consoleOn() and plate then
+		Builder.setBlockColor(plate, color) -- the console look: face, lip and word together (see setBlockColor)
+	end
 	local face = container:FindFirstChild("Face")
 	if face and face:IsA("TextButton") then
 		face.Text = if face:FindFirstChild("Icon") then "" else text
 		face.Active = enabled
+		if Builder.consoleOn() and not enabled then
+			face.TextTransparency = Skin.DisabledTextAlpha
+		end
 	end
 end
 
@@ -1622,10 +1821,16 @@ function Builder.blockHeader(
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = zIndex or Builder.blockTop(panel),
 	})
+	local console = Builder.consoleOn()
+	if console then
+		Builder.setBlockColor(tab, Theme.Console.CreamShade)
+	end
 	local label = Builder.label({
 		parent = tab,
 		name = "Title",
 		text = title,
+		color = if console then Theme.Console.Plum else nil,
+		stroke = if console then 0 else nil,
 		textSize = Theme.TextSize.Title,
 		position = UDim2.fromScale(0.5, 0.5),
 		size = UDim2.fromScale(0.9, 0.72),
@@ -1644,7 +1849,7 @@ function Builder.blockClose(panel: Frame, panelHeight: number, onClose: () -> ()
 		parent = panel,
 		name = "Close",
 		text = Strings.UI_CLOSE,
-		color = Theme.Colors.Close,
+		color = if Builder.consoleOn() then Theme.Console.Cream else Theme.Colors.Close, -- the console keycap: cream with a plum X
 		position = position or CLOSE_POSITION,
 		size = UDim2.fromScale(box.X, box.Y),
 		anchor = Vector2.new(1, 0),
@@ -1740,7 +1945,7 @@ local function plainPlate(parent: Instance, name: string, color: Color3, zIndex:
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(Theme.Block.Band.PillCorner, 0)
 	corner.Parent = frame
-	Builder.stroke(frame, Theme.Stroke.Text, Theme.Colors.Outline)
+	Builder.stroke(frame, Theme.Stroke.Text, if Builder.consoleOn() then Theme.Console.Plum else Theme.Colors.Outline)
 	return frame
 end
 
@@ -1757,18 +1962,26 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 	local metrics = Theme.Block.Band
 	local color = namedColor(row.color)
 	local accent = namedColor(shell.Accent[row.color] or "Featured")
+	if Builder.consoleOn() and near(accent, Theme.Colors.Select) then
+		accent = Theme.Console.PlumSoft -- a bright blue info pill becomes the soft plum
+	end
 	local grid = blockGrid(panel)
 	local inner: BlockMath.Rect = if grid then BlockMath.Inner(grid) else { x = 0, y = 0, w = 1, h = 1 }
 	local fitted = spec.panelAspect <= 0
 	local bandHeight = shell.BandHeight
 	panel:SetAttribute("BandColor", color)
-	Builder.setBlockColor(panel, Builder.tint(Theme.Colors.Panel, color, shell.BodyTint))
+	local console = Builder.consoleOn()
+	if console then
+		Builder.setBlockColor(panel, Theme.Console.Cream) -- the console panel stays cream; the screen's colour lives in the icon tile and strips
+	else
+		Builder.setBlockColor(panel, Builder.tint(Theme.Colors.Panel, color, shell.BodyTint))
+	end
 
 	local z = Builder.blockTop(panel)
 	local band = Builder.blockPlate({
 		parent = panel,
 		name = "Header",
-		color = color,
+		color = if console then Theme.Console.CreamShade else color,
 		aspect = if fitted then nil else inner.w * spec.panelAspect / bandHeight,
 		rows = Theme.Block.MinRows,
 		position = UDim2.fromScale(inner.x, inner.y),
@@ -1781,7 +1994,7 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 	local iconBlock = Builder.blockPlate({
 		parent = band,
 		name = "IconBlock",
-		color = Builder.darker(color, 0.2),
+		color = if console then color else Builder.darker(color, 0.2),
 		aspect = 1,
 		rows = ICON_ROWS,
 		cells = false,
@@ -1790,6 +2003,12 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 		size = UDim2.fromScale(0.1, metrics.Icon),
 		zIndex = top,
 	})
+	local artKey = if Builder.consoleOn() then (Skin.Menu.Art :: { [string]: string })[spec.panelId] else nil
+	if artKey and Art.Has(artKey) then
+		-- Round 19B: the illustrated picture in place of the pixel icon (the Ship's rocket, the Aliens' face...)
+		local picture = Art.label(iconBlock, artKey, UDim2.fromScale(Skin.Menu.ArtFill, Skin.Menu.ArtFill), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		picture.ZIndex = Builder.blockTop(iconBlock)
+	else
 	Builder.pixelIcon({
 		parent = iconBlock,
 		name = "Icon",
@@ -1799,11 +2018,14 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(iconBlock),
 	})
+	end
 
 	local title = Builder.label({
 		parent = band,
 		name = "Title",
 		text = Builder.text(row.title),
+		color = if console then Theme.Console.Plum else nil, -- plum on the cream band, no outline
+		stroke = if console then 0 else nil,
 		textSize = Theme.TextSize.Label,
 		position = UDim2.fromScale(0.15, 0.5),
 		size = UDim2.fromScale(0.5, metrics.TitleStep),
@@ -1832,7 +2054,7 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 	type Pill = { frame: Frame, label: TextLabel, hit: TextButton, tap: (() -> ())?, text: string, shown: boolean }
 	local pills: { Pill } = {}
 	for index = 1, #row.pills do
-		local frame = plainPlate(band, "Pill" .. index, if index == 1 then Theme.Block.Trough else accent, top)
+		local frame = plainPlate(band, "Pill" .. index, if index == 1 then (if console then Theme.Console.Plum else Theme.Block.Trough) else accent, top)
 		frame.Visible = false
 		local label = Builder.label({
 			parent = frame,
@@ -1954,7 +2176,7 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 			pill.shown = true
 			pill.text = text
 			pill.label.Text = text
-			pill.frame.BackgroundColor3 = if fields.warn == true then Theme.Colors.Close elseif index == 1 then Theme.Block.Trough else accent
+			pill.frame.BackgroundColor3 = if fields.warn == true then Theme.Colors.Close elseif index == 1 then (if console then Theme.Console.Plum else Theme.Block.Trough) else accent
 			local tap = fields.onTap
 			pill.tap = if type(tap) == "function" then tap :: () -> () else nil
 			pill.hit.Visible = pill.tap ~= nil
@@ -1971,13 +2193,18 @@ end
 -- The band's colour is read from the panel it sits in (panelHeader), or `color` when given.
 function Builder.sectionStrip(body: Instance, text: string, count: string?, color: Color3?): Frame
 	local strip = Panels.Strip
-	local face = Builder.darker(color or bandColorOf(body), strip.Darken)
+	local console = Builder.consoleOn()
+	local face = if console
+		then Builder.tint(Theme.Console.CreamShade, color or bandColorOf(body), Skin.Strip.TintToward)
+		else Builder.darker(color or bandColorOf(body), strip.Darken)
 	local frame = plainPlate(body, "Strip_" .. text, face, 2)
 	frame.Size = UDim2.fromScale(1, strip.Height)
 	local label = Builder.label({
 		parent = frame,
 		name = "Label",
 		text = string.upper(Builder.text(text)),
+		color = if console then Theme.Console.Plum else nil,
+		stroke = if console then 0 else nil,
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(strip.Pad, 0.5),
 		size = UDim2.fromScale(0.6, 0.84),
@@ -1994,7 +2221,7 @@ function Builder.sectionStrip(body: Instance, text: string, count: string?, colo
 		end
 	end)
 	if count and count ~= "" then
-		local pill = plainPlate(frame, "Count", Theme.Block.Trough, 4)
+		local pill = plainPlate(frame, "Count", if console then Theme.Console.Plum else Theme.Block.Trough, 4)
 		pill.AnchorPoint = Vector2.new(1, 0.5)
 		local countLabel = Builder.label({
 			parent = pill,
@@ -2127,7 +2354,7 @@ function Builder.tierFrame(card: Frame, tier: string)
 	end
 	Builder.setBlockColor(card, if row.tint > 0 then Builder.tint(base, tierColor, row.tint) else base)
 	local studColor = Builder.lighter(tierColor, Panels.StudLighten)
-	for index = 1, math.min(row.studs, #Panels.StudOrder) do
+	for index = 1, if Builder.consoleOn() then 0 else math.min(row.studs, #Panels.StudOrder) do -- the console corners are round: no corner studs, the rarity ring carries the tier
 		local stud = Instance.new("Frame")
 		stud.Name = STUD_NAME
 		stud.Active = false
@@ -2156,7 +2383,7 @@ function Builder.textBox(props: TextBoxProps): TextBox
 	local holder = Builder.blockPlate({
 		parent = props.parent,
 		name = (props.name or "TextBox") .. "Plate",
-		color = Theme.Colors.Panel,
+		color = if Builder.consoleOn() then Theme.Console.CreamLight else Theme.Colors.Panel, -- the console input well: the lightest cream
 		rows = Theme.Block.MinRows,
 		cells = false,
 		position = props.position,
@@ -2173,8 +2400,8 @@ function Builder.textBox(props: TextBoxProps): TextBox
 	box.FontFace = Font.fromEnum(Theme.Font)
 	box.Text = ""
 	box.PlaceholderText = props.placeholder
-	box.PlaceholderColor3 = Theme.Rarity.Common
-	box.TextColor3 = Theme.Colors.Outline -- navy on the cream panel, no text stroke: an input field, not a title
+	box.PlaceholderColor3 = if Builder.consoleOn() then Theme.Console.PlumSoft else Theme.Rarity.Common
+	box.TextColor3 = if Builder.consoleOn() then Theme.Console.Ink else Theme.Colors.Outline -- navy on the cream panel, no text stroke: an input field, not a title
 	box.TextScaled = true
 	box.TextXAlignment = Enum.TextXAlignment.Left
 	box.ClearTextOnFocus = false

@@ -2816,4 +2816,7 @@ if Flags.Round19A then
 	end)
 end
 
+-- Round 19B: the central contrast pass of the console skin (inert unless Round18, Round19A and Round19B are all on).
+require(script:WaitForChild("UI"):WaitForChild("ConsoleSweep")).Start()
+
 print(("[%s] client started"):format(Config.WorkingTitle))

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -4201,6 +4201,25 @@
     "build/owner_r19a_default.rbxl"
    ],
    "next_action": "Owner plays build/owner_r19a_default.rbxl and judges. 2026-12-26: resume (R-ASK-030) done to owner review: 560-stud island, rarity quotas and rotation, How to Play, console catch panel and discovery card, grounded creatures, matched shots, independent critique, report reviews/2026-12-26_round19a_report.md, owner build build/owner_r19a_default.rbxl. Left open in the report section 9 and 10: lighting, yellow plateaus, bare lawns, pockets unseen at eye level, 25-40 s scale target unmet, old pixel panels (T-R19), paired frame times, touch by hand, final-build screen check."
+  },
+  {
+   "id": "T-R19B",
+   "title": "Round 19B: visual and gameplay quality overhaul of Verdant (crash cinematic, one spacecraft, story, scenery, entrance, mossy stone, lighting and night, clustering, alien 3D standard, console UI on every screen)",
+   "source": "Round 19B directive",
+   "requirement_ids": [
+    "R-ASK-031"
+   ],
+   "priority": "P0",
+   "depends_on": [],
+   "status": "IN_PROGRESS",
+   "owner": "coordinator",
+   "files": [],
+   "acceptance": "Package instructions executed; nine approved directions implemented and seen on screen against the supplied references; owner build, before-and-after comparisons, review ZIP, honest list of remaining discrepancies",
+   "attempts": 1,
+   "artifacts": [
+    "docs/production/ROUND_19B_DIRECTIVE.md"
+   ],
+   "next_action": "Package missing from Downloads at receipt (2026-12-27). Start with what the message itself fixes: mossy stone, lighting and night, clustering, entrance and landmark audit. Alien standard and reference comparisons wait for the package."
   }
  ]
 }

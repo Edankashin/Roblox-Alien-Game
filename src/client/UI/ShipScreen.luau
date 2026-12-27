@@ -378,15 +378,44 @@ local function buildRow(parent: GuiObject, index: number): Row
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = Builder.blockTop(card),
 	})
-	local lock = Builder.pixelIcon({
-		parent = card,
-		name = "Lock",
-		key = "Lock",
-		position = UDim2.fromScale(LOCK_X, 0.5),
-		size = UDim2.fromScale(LOCK_W, LOCK_H),
-		anchor = Vector2.new(0, 0.5),
-		zIndex = Builder.blockTop(card),
-	})
+	local lock: GuiObject? = nil
+	if Builder.consoleOn() then
+		-- Round 19B: a plum padlock (rounded body, a ring shackle, a cream keyhole) instead of the pixel icon
+		local z = Builder.blockTop(card)
+		local holder = Builder.frame({
+			parent = card,
+			name = "Lock",
+			position = UDim2.fromScale(LOCK_X, 0.5),
+			size = UDim2.fromScale(LOCK_W, LOCK_H),
+			anchor = Vector2.new(0, 0.5),
+			aspect = 0.8,
+			zIndex = z,
+		})
+		local shackle = Builder.frame({
+			parent = holder,
+			name = "Shackle",
+			position = UDim2.fromScale(0.22, 0),
+			size = UDim2.fromScale(0.56, 0.7),
+			corner = Theme.Corner.Pill,
+			stroke = 3,
+			strokeColor = Theme.Console.Plum,
+			zIndex = z,
+		})
+		shackle.BackgroundTransparency = 1
+		Builder.frame({ parent = holder, name = "Body", position = UDim2.fromScale(0, 0.4), size = UDim2.fromScale(1, 0.6), color = Theme.Console.Plum, corner = 6, zIndex = z + 1 })
+		Builder.frame({ parent = holder, name = "Keyhole", position = UDim2.fromScale(0.5, 0.7), size = UDim2.fromScale(0.2, 0.2), anchor = Vector2.new(0.5, 0.5), color = Theme.Console.Cream, corner = Theme.Corner.Pill, zIndex = z + 2 })
+		lock = holder
+	else
+		lock = Builder.pixelIcon({
+			parent = card,
+			name = "Lock",
+			key = "Lock",
+			position = UDim2.fromScale(LOCK_X, 0.5),
+			size = UDim2.fromScale(LOCK_W, LOCK_H),
+			anchor = Vector2.new(0, 0.5),
+			zIndex = Builder.blockTop(card),
+		})
+	end
 	if lock then
 		lock.Visible = false
 	end

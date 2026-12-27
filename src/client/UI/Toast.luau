@@ -332,7 +332,10 @@ local function push(item: Item)
 
 	-- A toast is an edged dark block with a coloured square; a banner is an edged block in the colour itself. The plate keeps the
 	-- group's aspect, its rows from the toast's height, so its cells are the HUD's.
-	local fill = if banner then accent else Theme.Block.Trough
+	local console = Builder.consoleOn() -- Round 19B: a cream console plate with plum text; a banner keeps a lean toward its colour
+	local fill = if banner
+		then (if console then Builder.tint(Theme.Console.Cream, accent, 0.3) else accent)
+		else (if console then Theme.Console.Cream else Theme.Block.Trough)
 	local pill = Builder.blockPlate({
 		parent = group,
 		name = "Pill",
@@ -350,6 +353,8 @@ local function push(item: Item)
 			parent = pill,
 			name = "Text",
 			text = text,
+			color = if console then Theme.Console.Plum else nil,
+			stroke = if console then 0 else nil,
 			textSize = Theme.TextSize.Label,
 			position = UDim2.fromScale(0.5, 0.5),
 			size = UDim2.fromScale(0.94, 0.72),
@@ -390,6 +395,8 @@ local function push(item: Item)
 			parent = pill,
 			name = "Text",
 			text = text,
+			color = if console then Theme.Console.Plum else nil,
+			stroke = if console then 0 else nil,
 			textSize = Theme.TextSize.Body,
 			position = UDim2.fromScale(textX, 0.5),
 			size = UDim2.fromScale(textRight - textX, TEXT_H),

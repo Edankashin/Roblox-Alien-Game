@@ -118,6 +118,11 @@ local function habitatsOn(): boolean
 	return Flags.Round19A and Flags.Round18 and Place.WorldId() == 1
 end
 
+-- Round 19B (Flags.Round19B, needs the habitats): mixed habitats, same-species limits, variety and outward ring preference.
+local function r19b(): boolean
+	return Flags.Round19B and habitatsOn()
+end
+
 local function habitats(): { HabitatMath.Habitat }?
 	if not habitatsOn() then
 		return nil
@@ -190,6 +195,26 @@ end
 
 -- Choose a species of the rolled tier that can appear in the biome now; fall back down the tier order
 -- if none can.
+-- Round 19B: among eligible species of a tier, the one with the most standing in the world is weighted down (HabitatMath.VarietyWeight).
+-- Without the flag: the uniform pick as before.
+local function pickVariety(candidates: { Types.SpeciesDef }): Types.SpeciesDef
+	if not r19b() or #candidates == 1 then
+		return candidates[rng:NextInteger(1, #candidates)]
+	end
+	local standing: { [string]: number } = {}
+	for _, spawn in pairs(spawns) do
+		if not spawn.reservedFor then
+			standing[spawn.species] = (standing[spawn.species] or 0) + 1
+		end
+	end
+	local k = HabitatData.round19B.varietyK
+	local weights: { number } = {}
+	for i, def in ipairs(candidates) do
+		weights[i] = HabitatMath.VarietyWeight(1, standing[def.id] or 0, k)
+	end
+	return candidates[HabitatMath.PickWeighted(weights, rng:NextNumber())]
+end
+
 local function chooseSpecies(biome: Types.Biome, tier: string, conditions: { Types.Condition }): Types.SpeciesDef?
 	local available = availableSpecies(biome, conditions)
 	local tierIndex = table.find(Tiers.Order, tier) or 1
@@ -203,7 +228,7 @@ local function chooseSpecies(biome: Types.Biome, tier: string, conditions: { Typ
 			end
 		end
 		if #candidates > 0 then
-			return candidates[rng:NextInteger(1, #candidates)]
+			return pickVariety(candidates)
 		end
 	end
 	return nil
@@ -291,6 +316,19 @@ local function publishDiag()
 		wild:SetAttribute("HabitatBiomeRetry", diag.BiomeRetry) -- a Common or Uncommon roll moved to another habitat biome instead of falling a tier
 		for tier, n in pairs(noHabitatByTier) do
 			wild:SetAttribute("HabitatNoHabitat_" .. tier, n)
+		end
+		if r19b() then
+			local list: { HabitatMath.Standing } = {}
+			for _, spawn in pairs(spawns) do
+				local habitat = spawn.part:GetAttribute("Habitat")
+				local ring = spawn.part:GetAttribute("HabitatRing")
+				if type(habitat) == "string" and type(ring) == "number" then
+					table.insert(list, { species = spawn.species, ring = ring, habitat = habitat })
+				end
+			end
+			local byRing, maxSame = HabitatMath.Diagnostics(list)
+			wild:SetAttribute("HabitatSpeciesByRing", byRing) -- distinct species standing per ring
+			wild:SetAttribute("HabitatMaxSameSpecies", maxSame) -- most of one species at one habitat
 		end
 	end
 end
@@ -478,7 +516,7 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 	if not rows then
 		return nil, nil
 	end
-	local kinds = HabitatMath.KindsOf(def.id)
+	local kinds = if r19b() then HabitatMath.KindsOf19B(def.id) else HabitatMath.KindsOf(def.id)
 	if not kinds then
 		diag.NoKind += 1
 		return nil, nil
@@ -487,6 +525,15 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 	for _, other in pairs(spawns) do
 		table.insert(taken, other.position.X)
 		table.insert(taken, other.position.Z)
+	end
+	local sameSpecies: { number } = {} -- flat positions of aliens of this species (Round 19B minimum distance)
+	if r19b() then
+		for _, other in pairs(spawns) do
+			if other.species == def.id then
+				table.insert(sameSpecies, other.position.X)
+				table.insert(sameSpecies, other.position.Z)
+			end
+		end
 	end
 	local campClear = Meadow.GetCampRadius() + Config.SpawnCampClearance
 	local inner = math.min(Config.SpawnMinDistanceFromPlayer, Config.SpawnRadius)
@@ -503,16 +550,43 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 		if nearTo and flatDistance(Vector3.new(x, 0, z), nearTo) > HabitatData.clusterReachStuds then
 			return false
 		end
+		if r19b() and not HabitatMath.SameSpeciesClear(x, z, sameSpecies, HabitatData.round19B.minSameSpeciesStuds, if nearTo then nearTo.X else nil, if nearTo then nearTo.Z else nil) then
+			return false
+		end
 		return Meadow.IsSpawnable(Vector3.new(x, 0, z))
 	end
 	-- Commons and Uncommons: the per-habitat limit rises where the habitats of their kinds are few, so their standing quota still fits and
 	-- they are not the tier that gets skipped (HabitatMath.HabitatLimit; a Rare or better keeps its one).
 	local limit = HabitatMath.HabitatLimit(def.tier, standingQuota(def.tier), #HabitatMath.Matching(rows, kinds, { 1, 2, 3, 4 }))
 	local function search(candidates: { HabitatMath.Habitat }): (Vector3?, HabitatMath.Habitat?)
-		-- a random order, so no habitat is always the first one
-		for i = #candidates, 2, -1 do
-			local j = rng:NextInteger(1, i)
-			candidates[i], candidates[j] = candidates[j], candidates[i]
+		if r19b() then
+			-- fewest of this species first, ties by the tier's ring preference (HabitatMath.RankHabitats)
+			local cands: { HabitatMath.Candidate } = {}
+			for i, row in ipairs(candidates) do
+				local rowAt = Vector3.new(row.x, 0, row.z)
+				local reach = row.radius + HabitatData.minSpacingStuds
+				local n = 0
+				for _, other in pairs(spawns) do
+					if other.species == def.id and flatDistance(other.position, rowAt) <= reach then
+						n += 1
+					end
+				end
+				cands[i] = { ring = row.ring, count = n }
+			end
+			local order = HabitatMath.RankHabitats(cands, def.tier, function(): number
+				return rng:NextNumber()
+			end)
+			local ranked: { HabitatMath.Habitat } = {}
+			for i, at in ipairs(order) do
+				ranked[i] = candidates[at]
+			end
+			candidates = ranked
+		else
+			-- a random order, so no habitat is always the first one
+			for i = #candidates, 2, -1 do
+				local j = rng:NextInteger(1, i)
+				candidates[i], candidates[j] = candidates[j], candidates[i]
+			end
 		end
 		for _, row in ipairs(candidates) do
 			-- how many of this tier already live here: Commons share a habitat, a Rare or better has it to itself (data perHabitat)
@@ -524,7 +598,15 @@ local function habitatPoint(def: Types.SpeciesDef, around: Vector3, nearTo: Vect
 				end
 			end
 			local free: { number } = {}
-			if living < limit then
+			local sameHere = 0
+			if r19b() then
+				for _, other in pairs(spawns) do
+					if other.species == def.id and flatDistance(other.position, Vector3.new(row.x, 0, row.z)) <= reach then
+						sameHere += 1
+					end
+				end
+			end
+			if living < limit and (not r19b() or HabitatMath.SpeciesCapAllows(sameHere)) then
 				free = HabitatMath.FreePoints(row, taken, HabitatData.minSpacingStuds, ok)
 			end
 			if #free >= 2 then
@@ -557,7 +639,7 @@ end
 -- Round 19A: the rest of a Common's cluster (two or three of one species at one habitat, on neighbouring points), within the wild cap.
 local function placeCluster(def: Types.SpeciesDef, first: WildSpawn, row: HabitatMath.Habitat, around: Vector3)
 	diag.Placed += 1
-	local want = HabitatMath.GroupSize(def.tier, rng:NextNumber())
+	local want = if r19b() then HabitatMath.GroupSize19B(def.tier, rng:NextNumber()) else HabitatMath.GroupSize(def.tier, rng:NextNumber())
 	for _ = 2, want do
 		if wildCount() >= wildCap() then
 			return
@@ -583,7 +665,7 @@ local function chooseOfTier(biome: Types.Biome, tier: string, conditions: { Type
 			table.insert(candidates, def)
 		end
 	end
-	return if #candidates > 0 then candidates[rng:NextInteger(1, #candidates)] else nil
+	return if #candidates > 0 then pickVariety(candidates) else nil
 end
 
 local function chooseKeepingTier(biome: Types.Biome, tier: string, conditions: { Types.Condition }): Types.SpeciesDef?
@@ -706,7 +788,7 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 		local point, row = habitatPoint(def, around, nil, nil)
 		if point and row then
 			flat, pick = point, row
-		elseif habitats() ~= nil and HabitatMath.KindsOf(def.id) ~= nil then
+		elseif habitats() ~= nil and (if r19b() then HabitatMath.KindsOf19B(def.id) else HabitatMath.KindsOf(def.id)) ~= nil then
 			publishDiag()
 			return nil -- its habitats are full: no alien rather than one in a random field (the next pass rolls again)
 		end

@@ -113,6 +113,24 @@ local function siteSkipsProp(name: string, x: number, z: number): boolean
 	end
 	return false
 end
+-- Round 19B (Flags.Round19B over Round19A, World 1): the ground kinds with the mossy rock colours of data/StoneR19B. With the flag off
+-- this is data/WorldKit's own table, untouched.
+local KINDS: { [string]: Types.GroundKind } = WorldKit.Kinds
+if Flags.Round19A and (Flags :: any).Round19B == true and Place.WorldId() == 1 then
+	local stone = require(Shared.data.StoneR19B)
+	local mixed: { [string]: Types.GroundKind } = table.clone(WorldKit.Kinds)
+	for name, colours in pairs(stone) do
+		local kind = mixed[name]
+		if kind then
+			local copy = table.clone(kind)
+			copy.color = colours.color or kind.color
+			copy.sideColor = colours.sideColor or kind.sideColor
+			copy.bodyColor = colours.bodyColor or kind.bodyColor
+			mixed[name] = copy
+		end
+	end
+	KINDS = mixed
+end
 local builtGenerated = false -- true once Init built the generated ground (a hand-built Workspace.World skips it and keeps flat heights)
 local spawnKinds: { [string]: boolean } = {}
 for kindName, kind in pairs(WorldKit.Kinds) do
@@ -863,7 +881,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 				kindName = swap[(i + j) % 2 + 1]
 			end
 		end
-		local kind = WorldKit.Kinds[kindName]
+		local kind = KINDS[kindName]
 		local textured = tileId(kind.top) ~= 0
 		local isFloor = not floorNamed and top == 0 and i <= campI and campI < i + w and j <= campI and campI < j + d
 		-- the floor cap goes straight under World: Meadow.GetFloorTop, the camp, the Peddler and the waypoint find it there by name
@@ -887,7 +905,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 	local bodies = gen.Bodies
 	for r = 1, #bodies, WorldGrid.Stride.Bodies do
 		local i, j, w, d, top = bodies[r], bodies[r + 1], bodies[r + 2], bodies[r + 3], bodies[r + 4]
-		local kind = WorldKit.Kinds[gen.Kinds[bodies[r + 5]]]
+		local kind = KINDS[gen.Kinds[bodies[r + 5]]]
 		local height = top - gen.Base
 		local textured = tileId(kind.body) ~= 0
 		local part = groundPart("Body", Vector3.new(w * cell, height, d * cell),
@@ -907,7 +925,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 	for r = 1, #water, WorldGrid.Stride.Water do
 		local i, j, w, d, bottom, top = water[r], water[r + 1], water[r + 2], water[r + 3], water[r + 4], water[r + 5]
 		local kindName = gen.Kinds[water[r + 6]]
-		local kind = WorldKit.Kinds[kindName]
+		local kind = KINDS[kindName]
 		local look = WorldKit.Water[kindName]
 		local part = groundPart("Water", Vector3.new(w * cell, top - bottom, d * cell),
 			Vector3.new(origin + (i + w / 2) * cell, floorTop + (bottom + top) / 2, origin + (j + d / 2) * cell),
@@ -928,7 +946,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 	for r = 1, #falls, WorldGrid.Stride.Falls do
 		local x, z, width, bottom, top, yaw = falls[r], falls[r + 1], falls[r + 2], falls[r + 3], falls[r + 4], falls[r + 5]
 		local fallKind = gen.Kinds[falls[r + 6]]
-		local kind = WorldKit.Kinds[fallKind]
+		local kind = KINDS[fallKind]
 		local look = WorldKit.Water[fallKind]
 		local glowing = look ~= nil and look.neon
 		local part = groundPart("Fall", Vector3.new(width, top - bottom, build.fallThickness),
@@ -951,7 +969,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		if siteOn and solids[r + 7] == 0 and y1 <= SiteData.DeckClearMaxTop and math.sqrt(((x0 + x1) / 2) ^ 2 + ((z0 + z1) / 2) ^ 2) <= SiteData.DeckClearRadius then
 			continue
 		end
-		local kind = WorldKit.Kinds[gen.Kinds[solids[r + 6]]]
+		local kind = KINDS[gen.Kinds[solids[r + 6]]]
 		local textured = tileId(kind.top) ~= 0
 		local i = math.floor(((x0 + x1) / 2 - origin) / cell)
 		local j = math.floor(((z0 + z1) / 2 - origin) / cell)
@@ -983,7 +1001,7 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 
 	-- the base slab: nothing can fall out of the world from under a column
 	local span = gen.Count * cell
-	local baseKind = WorldKit.Kinds[gen.Kinds[1]]
+	local baseKind = KINDS[gen.Kinds[1]]
 	local base = groundPart("WorldBase", Vector3.new(span, build.baseThickness, span),
 		Vector3.new(origin + span / 2, floorTop + gen.Base - build.baseThickness / 2, origin + span / 2), baseKind.bodyColor,
 		enumMaterial(BlockTiles.FallbackMaterial[baseKind.body] or "Ground"), groundFolder)

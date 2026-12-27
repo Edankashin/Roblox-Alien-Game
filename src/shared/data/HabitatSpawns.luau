@@ -45,6 +45,39 @@ local data = {
 	} :: { [string]: { min: number, max: number } },
 	clusterReachStuds = 12, -- the neighbours of a group stand within this of the first one
 
+	-- Round 19B (Flags.Round19B; owner: "excessive same-species clustering", "exploration progressively more rewarding"). Changes WHERE aliens
+	-- stand and how many of one species stand together. The tier roll weights (data/Tiers) and the standing quotas above are untouched.
+	round19B = {
+		-- Extra homes, added to `homes` for a species (Rare and better keep theirs). A habitat then holds several species.
+		secondaryHomes = {
+			Mossbop = { "dandelion", "bloom" }, -- a moss ball also rolls into the soft dandelion drifts and flower beds
+			Puffpuff = { "clover" }, -- a seed puff drifts down into the clover hollows
+			Buzzlebee = { "clover" }, -- a bee visits clover too
+			Pebblet = { "ridge" }, -- a pebble sits among the ridge rocks as well as in caves
+			Twiglet = { "glade" }, -- a stick bug also lives at the glade edge
+			Snailbyte = { "stream" }, -- a snail on the damp stream bank
+		} :: { [string]: { string } },
+
+		-- How many of one species stand together at a habitat: weighted sizes per tier (replaces `groups` under the flag; tiers not listed: 1).
+		groupWeights = {
+			Common = { { size = 1, weight = 70 }, { size = 2, weight = 30 } },
+		} :: { [string]: { { size: number, weight: number } } },
+
+		perHabitatSpecies = 2, -- at most this many of ONE species at one habitat, whatever the tier cap
+		minSameSpeciesStuds = 18, -- two aliens of one species never stand closer than this (the two members of a deliberate pair excepted)
+		varietyK = 0.6, -- species weight within a tier = base / (1 + standing of that species x varietyK)
+
+		-- Preference among the allowed rings when a habitat is chosen: tier -> ring -> weight (default 1). Farther rings win more often
+		-- for Uncommon and better; Commons are densest in rings 1 and 2 and thin farther out.
+		ringWeights = {
+			Common = { [1] = 1.5, [2] = 1.0, [3] = 0.3, [4] = 0.15 },
+			Uncommon = { [2] = 1.0, [3] = 1.6, [4] = 1.0 },
+			Rare = { [3] = 1.0, [4] = 1.6 },
+			Epic = { [3] = 1.0, [4] = 1.8 },
+			Legendary = { [4] = 1.0 },
+		} :: { [string]: { [number]: number } },
+	},
+
 	minSpacingStuds = 4.5, -- two aliens are never closer than this on a habitat point
 	perHabitat = { Common = 4, Uncommon = 3 } :: { [string]: number }, -- of one tier living at one habitat at a time
 	perHabitatDefault = 1, -- Rare and better: one, so finding it stays an event

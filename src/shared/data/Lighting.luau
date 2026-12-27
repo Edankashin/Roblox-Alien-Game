@@ -398,6 +398,42 @@ local Round18Worlds: { [number]: Look } = {
 	},
 }
 
+-- Round 19B (Flags.Round19B, the owner after playing 19A: "Improve lighting, nighttime atmosphere"): merged after the Round 18 row.
+-- Day: the Round 18 haze flattened the island (the independent review scored the light 3 of 10: pale sky, no depth). A clearer blue
+-- air, a warm sun against a cooler shade so every block face separates, crisper shadows, a touch more contrast.
+local Round19BWorlds: { [number]: Look } = {
+	[1] = {
+		Brightness = 1.6,
+		OutdoorAmbient = { 116, 126, 142 },
+		ColorShift_Top = { 58, 36, 6 },
+		ShadowSoftness = 0.22,
+		EnvironmentDiffuseScale = 0.7,
+		Atmosphere = { Density = 0.25, Offset = 0.16, Color = { 198, 226, 238 }, Decay = { 92, 158, 216 }, Glare = 0.2, Haze = 1.3 },
+		Bloom = { Intensity = 0.35, Size = 24, Threshold = 1.35 },
+		ColorCorrection = { Contrast = 0.12, Saturation = 0.02, TintColor = { 255, 247, 232 } },
+		SunRays = { Intensity = 0.1, Spread = 0.6 },
+	},
+}
+
+-- Round 19B night, merged after the world's own row of the same condition and before the biome's (the Starhollow Forest keeps its
+-- own moonlit look). The 19A night was a daytime scene with a blue filter: neon green lawns under royal blue cliffs. This one is a
+-- moonlit dusk: the ambient sits just above the plain Night row (tests hold that floor), the saturation comes down, the ground is
+-- pulled hard toward a deep teal, the air thickens to a dark blue, and the bloom threshold drops so lanterns, glow flowers and
+-- crystals are what the eye finds.
+local Round19BConditions: { [number]: ConditionLooks } = {
+	[1] = {
+		Night = {
+			Ambient = { 54, 62, 90 },
+			OutdoorAmbient = { 86, 100, 134 },
+			ColorShift_Top = { 22, 34, 62 },
+			Atmosphere = { Density = 0.36, Offset = 0.24, Color = { 46, 64, 108 }, Decay = { 30, 72, 112 }, Glare = 0, Haze = 1.7 },
+			Bloom = { Intensity = 0.75, Size = 28, Threshold = 1.15 },
+			ColorCorrection = { Contrast = 0.12, Saturation = -0.08, TintColor = { 208, 222, 255 } },
+			groundTint = { color = { 38, 82, 100 }, strength = 0.62 },
+		},
+	},
+}
+
 return {
 	-- Place-level engine settings, applied once by the director (not tweened, not per look).
 	Style = "Realistic", -- Enum.LightingStyle item name: "Realistic" or "Soft". Players on graphics quality below 4 are forced to Soft by the engine.
@@ -407,6 +443,8 @@ return {
 	Base = Base,
 	Worlds = Worlds,
 	Round18Worlds = Round18Worlds,
+	Round19BWorlds = Round19BWorlds,
+	Round19BConditions = Round19BConditions,
 	Conditions = Conditions,
 	WorldConditions = WorldConditions,
 	BiomeConditions = BiomeConditions,

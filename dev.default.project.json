@@ -37,6 +37,9 @@
             },
             "Round19A": {
               "Bool": true
+            },
+            "Round19B": {
+              "Bool": true
             }
           }
         }
