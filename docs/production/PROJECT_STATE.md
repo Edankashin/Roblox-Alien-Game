@@ -1,5 +1,14 @@
 # Project state
 
+## Round 19C closeout delivered for owner review, not complete (2026-12-27, R-ASK-034)
+
+- Review with paired evidence and open failures: `docs/production/reviews/2026-12-27_round19c_closeout.md`; media in `docs/production/reviews/r19c_media/closeout/`.
+- Owner build `build/owner_r19c_default.rbxl` rebuilt (previous kept as `owner_r19c_default_before_closeout.rbxl`); my Studio left in Edit on it; the owner's 19A Play session untouched.
+- Applied: owner alien picks (`src/shared/data/AlienModelVersion.luau`), opening fixes (dark cover, locked Moop camera, scenery index, plate beat, loader cap counts from progress), Stream Bend recompose, phone-size interface fixes.
+- Open (BACKLOG `T-R19C-CLOSEOUT-OPEN`): skip path leaves the avatar in front of Moop; stamp in Codex unseen; reconnect and second player untested; performance comparison not controlled while a second Studio session plays; remaining phone captures; Stream Bend cliff consolidation.
+- Waiting on the owner: permission to close the 19A session for a controlled performance run; permission to upload the Zapfinch mesh (prepared, 3,002 triangles, not uploaded).
+- No Round 20, no upload, no publish, budgets unchanged, `stash@{0}` untouched.
+
 ## Round 19C delivered for owner review, not complete (2026-12-27, R-ASK-033)
 
 - Report: `docs/production/reviews/2026-12-27_round19c_report.md` (what was seen against headless only, reviewer findings, performance table, remaining issues). Owner build `build/owner_r19c_default.rbxl`; rollback `Flags.Round19C = false`.

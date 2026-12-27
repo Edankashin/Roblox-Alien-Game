@@ -164,7 +164,7 @@ local function layout(card: Card)
 		card.name.TextXAlignment = Enum.TextXAlignment.Left
 		setBox(card.tag, col.x + col.w - tagW, c.NameY + (c.NameH - c.TagH) / 2, tagW, c.TagH)
 		setBox(card.flavour, col.x, c.FlavourY, col.w, c.FlavourH)
-		quietLine(card.flavour, true, true, c.FlavourH * h >= c.TwoLinePx)
+		quietLine(card.flavour, true, true, c.FlavourH * h >= (if Builder.console19C() then c.TwoLinePx - 6 else c.TwoLinePx)) -- 19C: two lines a little sooner, so a small screen reads the whole line
 		for _, line in ipairs(card.facts) do
 			line.Visible = false -- the strip is for the name, the line and the button
 		end

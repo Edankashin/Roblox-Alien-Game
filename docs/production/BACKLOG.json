@@ -4254,6 +4254,42 @@
    "artifacts": [],
    "next_action": "",
    "disposition": "Delivered for owner review 2026-12-27, not complete; remaining items listed at the end of docs/production/reviews/2026-12-27_round19c_report.md"
+  },
+  {
+   "id": "T-R19C-CLOSEOUT",
+   "title": "Round 19C closeout pass (R-ASK-034)",
+   "source": "",
+   "requirement_ids": [
+    "R-ASK-034"
+   ],
+   "priority": "",
+   "depends_on": [],
+   "status": "IN_REVIEW",
+   "owner": "",
+   "files": [],
+   "acceptance": "",
+   "attempts": "",
+   "artifacts": [],
+   "next_action": "",
+   "disposition": "Delivered for owner review 2026-12-27, not complete; see docs/production/reviews/2026-12-27_round19c_closeout.md"
+  },
+  {
+   "id": "T-R19C-CLOSEOUT-OPEN",
+   "title": "Closeout leftovers: skip path avatar in front of Moop and premise line; stamp visible in Codex; reconnect and second-player camera; phone captures of Aliens, Ship, reveal, Settings, Mail, Ranks, Playtime, How to Play, Friends; Stream Bend hidden cliff-face consolidation; controlled performance run with one Studio session; Otis triangle reduction to 3,500-4,000",
+   "source": "",
+   "requirement_ids": [
+    "R-ASK-034"
+   ],
+   "priority": "",
+   "depends_on": [],
+   "status": "READY",
+   "owner": "",
+   "files": [],
+   "acceptance": "",
+   "attempts": "",
+   "artifacts": [],
+   "next_action": "",
+   "disposition": "Open; each item listed with evidence in the closeout review"
   }
  ]
 }

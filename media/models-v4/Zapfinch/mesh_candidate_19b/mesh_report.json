@@ -1,0 +1,139 @@
+{
+ "file": "Zapfinch.glb",
+ "generator": "Khronos glTF Blender I/O v5.2.40",
+ "scene_extras": {
+  "alien3d_module": "zapfinch19b",
+  "alien3d_blocks": 114
+ },
+ "mesh_nodes": 6,
+ "triangles_total": 3002,
+ "materials": 12,
+ "meshes": [
+  {
+   "node": "Body",
+   "translation": [
+    0,
+    1.09,
+    0
+   ],
+   "triangles": 578,
+   "vertices": 1232,
+   "primitives": 11,
+   "bounds_min": [
+    -0.877,
+    -0.66,
+    -0.62
+   ],
+   "bounds_max": [
+    0.877,
+    2.68,
+    1.606
+   ]
+  },
+  {
+   "node": "legL",
+   "translation": [
+    0.36,
+    0.62,
+    0
+   ],
+   "triangles": 120,
+   "vertices": 256,
+   "primitives": 2,
+   "bounds_min": [
+    -0.3,
+    -0.62,
+    -0.24
+   ],
+   "bounds_max": [
+    0.3,
+    -0.015,
+    0.665
+   ]
+  },
+  {
+   "node": "legR",
+   "translation": [
+    -0.36,
+    0.62,
+    0
+   ],
+   "triangles": 120,
+   "vertices": 256,
+   "primitives": 2,
+   "bounds_min": [
+    -0.3,
+    -0.62,
+    -0.24
+   ],
+   "bounds_max": [
+    0.3,
+    -0.015,
+    0.665
+   ]
+  },
+  {
+   "node": "tail",
+   "translation": [
+    0,
+    0.95,
+    -0.6
+   ],
+   "triangles": 2018,
+   "vertices": 4362,
+   "primitives": 6,
+   "bounds_min": [
+    -1.07,
+    -1.853,
+    -1.767
+   ],
+   "bounds_max": [
+    2.116,
+    2.373,
+    0.543
+   ]
+  },
+  {
+   "node": "wingL",
+   "translation": [
+    0.62,
+    1.45,
+    0.1
+   ],
+   "triangles": 83,
+   "vertices": 183,
+   "primitives": 3,
+   "bounds_min": [
+    -0.03,
+    -0.841,
+    -0.495
+   ],
+   "bounds_max": [
+    0.38,
+    0.091,
+    0.539
+   ]
+  },
+  {
+   "node": "wingR",
+   "translation": [
+    -0.62,
+    1.45,
+    0.1
+   ],
+   "triangles": 83,
+   "vertices": 183,
+   "primitives": 3,
+   "bounds_min": [
+    -0.38,
+    -0.841,
+    -0.495
+   ],
+   "bounds_max": [
+    0.03,
+    0.091,
+    0.539
+   ]
+  }
+ ]
+}

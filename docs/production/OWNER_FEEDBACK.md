@@ -706,3 +706,10 @@ Correction to the block above: OF-WORLD-011 is "keep the island size", OF-WORLD-
 - OF-WORLD-011: island size kept at 560 studs. Status: DONE (held).
 - OF-WORLD-012, OF-WORLD-013: Verdant environment art system, six passes; two independent reviews say partly fixed, waterfall not fixed. Status: PARTLY DONE.
 - OF-UI-007: eight passes, wheel redesigned; small screens and seven screens not inspected or not converted. Status: PARTLY DONE.
+
+## Implementation history, 2026-12-27 Round 19C closeout (R-ASK-034)
+
+- External review of the 19C recording: white flash, foreground blocks, Moop angle flip, low hand-over view and repeated text each traced to a cause and changed; evidence and what is still wrong in `docs/production/reviews/2026-12-27_round19c_closeout.md`. Status: in review.
+- Provisional alien selections applied (Zapfinch 19B, Moop 19B with 19C movement, Otis 19B); both versions kept. Status: applied, reversible.
+- Stream Bend recomposed inside the same island; still reads as panels between towers. Status: partly done.
+- Phone-size interface: Menu, Gifts, Quests, Codex corrected at 568x320; other screens not re-seen. Status: partly done.

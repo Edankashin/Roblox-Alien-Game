@@ -576,6 +576,16 @@ function RigAnimator.Attach(model: Model, speciesId: string, opts: Options?): ()
 	if model:GetAttribute(Rigs19C.Attribute) == true and Rigs19C.Species[speciesId] ~= nil then
 		row = Rigs19C.Species[speciesId] -- a Round 19C model: the revised rows
 	end
+	if row and Flags.Round19C and MoopCurious.groundedIdle.enabled and MoopCurious.species[speciesId] == true and model:GetAttribute(Rigs19C.Attribute) ~= true then
+		-- the 19C behaviour on the 19B geometry: same groups (leafL, leafR, legs, EyeR/EyeL lids), but a grounded idle (the 19C root squash
+		-- instead of the 19B root bob, which lifts the feet). The 19B look is untouched.
+		local grounded = Rigs19C.Species[speciesId]
+		if grounded then
+			local copy = table.clone(row)
+			copy.root = grounded.root
+			row = copy
+		end
+	end
 	if not row then
 		return noop
 	end

@@ -1241,6 +1241,15 @@ local function build()
 		})
 		owned.Visible = false
 		ownedLabel = owned
+		if Builder.console19C() then
+			-- Round 19C: it stands over the dimmed world, so it is cream type with a thin plum edge, not grey with a heavy outline
+			owned.TextColor3 = Theme.Console.CreamLight
+			local edge = owned:FindFirstChildOfClass("UIStroke")
+			if edge then
+				edge.Color = Theme.Console.Plum
+				edge.Thickness = Builder.strokeThickness(1.5)
+			end
+		end
 	end
 	buildStage(root)
 	buildButtons(root)
@@ -2880,6 +2889,13 @@ function Reveal.Show(info: RevealInfo, onClosed: (() -> ())?)
 		overlayBadge.Visible = info.overlay ~= "None"
 		Builder.setBlockColor(overlayBadge, Builder.overlayColor(info.overlay))
 		overlayLabel.Text = Builder.text("OVERLAY_" .. info.overlay)
+		if Builder.console19C() then
+			local heavy = overlayLabel:FindFirstChildOfClass("UIStroke")
+			if heavy then
+				heavy.Color = Theme.Console.Plum -- the chip's word is white on the colour; its edge is the plum, thin
+				heavy.Thickness = Builder.strokeThickness(1.5)
+			end
+		end
 		if stopOverlayShine then
 			stopOverlayShine()
 			stopOverlayShine = nil

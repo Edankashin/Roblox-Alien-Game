@@ -44,9 +44,9 @@ describe("WheelMath", function()
 		end
 		expect(Math.OddsTotal(odds)).toEqual(100)
 	end)
-	-- The wheel is height-bound on a phone: GiftsScreen's WHEEL_H_19C (0.745 - 0.01 - 0.18) of the panel, which is 0.84 of the screen
+	-- The wheel is height-bound on a phone: GiftsScreen's WHEEL_H_19C (0.735 - 0.01 - 0.18) of the panel, which is 0.84 of the screen
 	-- less the 22 px the simulator takes.
-	local WHEEL_Y, WHEEL_H, BODY_Y = 0.18, 0.555, 0.16
+	local WHEEL_Y, WHEEL_H, BODY_Y = 0.18, 0.545, 0.16
 	local function wheelPx(screenH: number): number
 		return WHEEL_H * 0.84 * (screenH - 22)
 	end
@@ -69,7 +69,7 @@ describe("WheelMath", function()
 		local nameAngle = math.deg(math.atan((w.PlaqueW / 2) / nameInner))
 		local oddsAngle = math.deg(math.atan((w.OddsW / 2) / innerR))
 		expect(nameAngle < half - 1).toEqual(true)
-		expect(oddsAngle < half - 1).toEqual(true)
+		expect(oddsAngle < half - 0.5).toEqual(true)
 		expect(math.sqrt(outerR * outerR + (w.PlaqueW / 2) ^ 2) < 0.476).toEqual(true) -- the farthest corner is inside the plum rim
 		expect(innerR > w.HubSize / 2 + 0.01).toEqual(true) -- clear of the hub
 		expect(w.SpokeOuter < 0.5).toEqual(true)

@@ -129,17 +129,18 @@ local WHEEL_Y_19C = BODY_Y + 0.02 -- Round 19C: no "Spin Wheel" heading (the ban
 -- there, so the two counts each have room. Round 16: at 568x320 the column is 163 px, where "Free spins: 0" and "Banked spins: 0"
 -- (187 px together) wrapped their numbers out of sight; the lines now read "Free: 0" and "Banked: 0" under the Spin Wheel heading. Then the odds button and the social button, each
 -- 23 px tall, a gap between, the last one ending at the panel's margin.
-local LINES_H = 0.06
-local FREE_Y = 0.745
+local C19 = Builder.console19C()
+local LINES_H = if C19 then 0.055 else 0.06
+local FREE_Y = if C19 then 0.735 else 0.745
 local WHEEL_H_19C = FREE_Y - 0.01 - WHEEL_Y_19C
 local FREE_X = 0.01 -- of the column; the counts stay off the panel's right border
 local FREE_W = 0.41
 local BANKED_X = 0.45 -- a gap after the free count: at 0.42 the two ran together on a Galaxy A16
 local BANKED_W = 0.52
-local ODDS_Y = 0.81
-local ODDS_H = 0.08
+local ODDS_Y = if C19 then 0.795 else 0.81
+local ODDS_H = if C19 then 0.075 else 0.08
 local GROUP_Y = ODDS_Y + ODDS_H + 0.01
-local GROUP_H = 1 - Theme.Margin - GROUP_Y
+local GROUP_H = if C19 then 0.075 else 1 - Theme.Margin - GROUP_Y -- 19C: the button's lip ends inside the panel (it was cut by the bottom edge)
 -- The odds table: laid over the wheel and the lines under it, one row per prize so each stays readable at
 -- phone sizes (a single line of nine prizes did not fit under 800 px wide).
 local ODDS_TABLE_GAP = 0.015 -- between the table's bottom and the odds button (the social card ends there too)
@@ -1448,7 +1449,11 @@ local function build()
 	State.OnChanged("gifts", function()
 		claimedLocal = {} -- the push is the truth again
 		refresh()
+		if panel then
+			Builder.stripDarkStrokes(panel)
+		end
 	end)
+	Builder.stripDarkStrokes(body)
 end
 
 -- Public API -------------------------------------------------------------
@@ -1464,6 +1469,7 @@ function GiftsScreen.Open()
 		return
 	end
 	open = true
+	task.defer(Builder.stripDarkStrokes, body) -- the first refresh recolours the Day chips and Claim words
 	-- The odds table opens shut: the wheel first, the full list one tap away.
 	local odds, oddsBtn = oddsTable, oddsButton
 	if odds and oddsBtn then

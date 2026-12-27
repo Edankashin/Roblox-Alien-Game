@@ -51,6 +51,8 @@ local Net = require(Shared:WaitForChild("Net"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local OnboardingData = require(Shared:WaitForChild("data"):WaitForChild("Onboarding")) -- Round 19B onboarding (Flags.Round19B)
 local OnboardingMath = require(Shared:WaitForChild("OnboardingMath"))
+local ArrivalData = require(Shared:WaitForChild("data"):WaitForChild("CrashArrival"))
+local CinematicMath = require(Shared:WaitForChild("CinematicMath")) -- Round 19C closeout: ObjectiveLineKey
 local FieldHudMath = require(Shared:WaitForChild("FieldHudMath"))
 local FieldHudData = require(Shared:WaitForChild("data"):WaitForChild("FieldHud"))
 local JobsData = require(Shared:WaitForChild("data"):WaitForChild("Jobs"))
@@ -325,6 +327,10 @@ end
 
 local function plateLine(): string?
 	if introUntil > 0 then
+		if r19c and game:GetService("Players").LocalPlayer:GetAttribute("ArrivalWatched") == true then
+			-- Round 19C closeout: the player watched the arrival (its caption said the premise), so the card shows the first action instead of repeating it.
+			return (Strings :: any)[CinematicMath.ObjectiveLineKey(true, OnboardingData.PremiseKeys[1], ArrivalData.Round19C.Objective.Watched)]
+		end
 		if r19b then
 			return premiseText(OnboardingMath.PremiseIndex(os.clock() - introFrom, OnboardingData.PremiseLineSeconds, #OnboardingData.PremiseKeys))
 		end
@@ -444,7 +450,7 @@ local function computePlate19(parts: PlateParts, screen: Vector2, withReason: bo
 		chipTinyW = if hasChip then 2 * chipPad + TextService:GetTextSize(shortText, bodyPx, font, huge).X + 2 else nil,
 		chipGap = chipGap,
 		rowsH = function(width: number): (number, number)
-			local bodyH = TextService:GetTextSize(parts.body.Text, bodyPx, font, Vector2.new(width, 10000)).Y
+			local bodyH = math.min(TextService:GetTextSize(parts.body.Text, bodyPx, font, Vector2.new(width, 10000)).Y, 2 * bodyPx * 1.2) -- Round 19C: at most two lines; the rest truncates
 			local reasonH = if hasReason then TextService:GetTextSize(parts.reason.Text, bodyPx, font, Vector2.new(width, 10000)).Y else 0
 			return bodyH, reasonH
 		end,
@@ -527,7 +533,7 @@ local function layoutPlate()
 	local fixed = 4 * pad + data.DividerWidthPx
 	local avail = math.max(titleW, maxW - tileGuess - fixed)
 	local textW = math.max(titleW, math.min(bodyW, avail)) + 2
-	local bodyH = TextService:GetTextSize(parts.body.Text, bodyPx, font, Vector2.new(textW, 10000)).Y
+	local bodyH = math.min(TextService:GetTextSize(parts.body.Text, bodyPx, font, Vector2.new(textW, 10000)).Y, 2 * bodyPx * data.LineGap) -- Round 19C: at most two lines; the rest truncates
 	local height = 2 * pad + titlePx * data.LineGap + bodyH
 	local tile = height - 2 * pad
 	local width = math.min(maxW, math.max(screen.X * data.MinWidth, fixed + tile + textW))
@@ -549,6 +555,7 @@ local function layoutPlate()
 	parts.body.Position = UDim2.fromScale(textX, (pad + titlePx * data.LineGap) / height)
 	parts.body.Size = UDim2.fromScale(textW / width, bodyH / height)
 	parts.body.TextSize = bodyPx
+	parts.body.TextTruncate = Enum.TextTruncate.AtEnd
 end
 
 local function buildPlate()

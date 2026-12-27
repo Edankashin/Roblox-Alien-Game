@@ -119,9 +119,10 @@ function CrashFx19C.LingerSmoke(props: { Instance }, at: Vector3)
 	local smoke = Instance.new("ParticleEmitter")
 	smoke.Name = "Linger"
 	smoke.Texture = Data.Smoke.Texture
-	smoke.Color = ColorSequence.new(Props.Colour(Data.Round19B.TrailSmoke.Color), Props.Colour("6A6A72"))
-	smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.4), NumberSequenceKeypoint.new(1, 10) })
-	smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	local look = cfg.Engine.Smoke
+	smoke.Color = ColorSequence.new(Props.Colour(look.Color), Props.Colour("6A6A72"))
+	smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, look.LingerFrom), NumberSequenceKeypoint.new(1, look.LingerTo) })
+	smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, look.LingerTransparency), NumberSequenceKeypoint.new(1, 1) })
 	smoke.Lifetime = NumberRange.new(3.6, 5)
 	smoke.Speed = NumberRange.new(6, 9)
 	smoke.SpreadAngle = Vector2.new(12, 12)

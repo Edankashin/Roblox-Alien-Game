@@ -715,4 +715,73 @@ function CinematicMath.ClearView(pose: Pose, subject: Vec, targets: { Vec }, cle
 	return pose, false, false
 end
 
+-- Round 19C closeout: locked shots, a handback arc that never passes through the avatar, the objective line, who may start the arrival ----------------
+
+-- A camera shot chosen ONCE: the first time `key` is asked for, `choose(designed)` picks the pose (a clear alternate, say) and the eye's offset from the
+-- designed one is stored in `locks`; every later call returns the designed pose moved by that same offset and never calls `choose` again. This is what
+-- keeps a shot from flipping between candidates frame to frame (the 19C recording's alternating Moop angles).
+function CinematicMath.LockedPose(locks: { [string]: Vec }, key: string, designed: Pose, choose: (Pose) -> Pose): Pose
+	local delta = locks[key]
+	if delta == nil then
+		local chosen = choose(designed)
+		locks[key] = { x = chosen.eye.x - designed.eye.x, y = chosen.eye.y - designed.eye.y, z = chosen.eye.z - designed.eye.z }
+		return chosen
+	end
+	return { eye = { x = designed.eye.x + delta.x, y = designed.eye.y + delta.y, z = designed.eye.z + delta.z }, focus = designed.focus }
+end
+
+-- The hand-off from the Moop shot to the player's own view: a smoothed blend whose eye rises by `lift` studs at its middle and is pushed out of a
+-- sphere of `radius` studs around `avoid` (the avatar's middle), so the camera never passes through or under the avatar.
+function CinematicMath.ArcBlend(a: Pose, b: Pose, t: number, lift: number, avoid: Vec?, radius: number): Pose
+	local u = smooth(t)
+	local eye = lerpVec(a.eye, b.eye, u)
+	eye = { x = eye.x, y = eye.y + lift * math.sin(math.pi * u), z = eye.z }
+	if avoid then
+		local d = { x = eye.x - avoid.x, y = eye.y - avoid.y, z = eye.z - avoid.z }
+		local length = math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z)
+		if length < radius then
+			local dir = unit(d, { x = 0, y = 1, z = 0 })
+			eye = { x = avoid.x + dir.x * radius, y = avoid.y + dir.y * radius, z = avoid.z + dir.z * radius }
+		end
+	end
+	return { eye = eye, focus = lerpVec(a.focus, b.focus, u) }
+end
+
+-- The string key of the objective card's line after the crash arrival: the action for a player who watched it, the premise for one who skipped (or
+-- never saw it), so the story sentence is never read twice.
+function CinematicMath.ObjectiveLineKey(watched: boolean, premiseKey: string, actionKey: string): string
+	return if watched then actionKey else premiseKey
+end
+
+-- Whether the crash arrival may start now: only for a profile that has not seen it, never while one runs, never again in the same session (a respawn or
+-- a late call must not take the camera back), and only for the local player (another player's arrival never starts ours).
+function CinematicMath.ArrivalMayStart(unseen: boolean, running: boolean, endedThisSession: boolean, isLocalPlayer: boolean): boolean
+	return unseen and not running and not endedThisSession and isLocalPlayer
+end
+
+-- Round 19C closeout: the player's view after the arrival ends (or is skipped) must show Moop BESIDE the avatar with the wreck in view, not Moop behind the
+-- avatar. `axis` is the flat direction the avatar faces and the follow camera looks along. Angles are signed bearings (radians, about +Y) of the avatar-to-X flat direction.
+local function bearing(from: Vec, to: Vec): number
+	return math.atan2(to.x - from.x, to.z - from.z)
+end
+
+local function wrapAngle(a: number): number
+	return (a + math.pi) % (2 * math.pi) - math.pi
+end
+
+-- The flat unit axis for the follow camera: Moop sits `offDegrees` off it, on the side that keeps the wreck nearest the axis.
+function CinematicMath.FollowAxis(avatar: Vec, moop: Vec, wreck: Vec, offDegrees: number): Vec
+	local moopBearing = bearing(avatar, moop)
+	local wreckBearing = bearing(avatar, wreck)
+	local off = math.rad(offDegrees)
+	local a1, a2 = moopBearing + off, moopBearing - off
+	local axis = if math.abs(wrapAngle(wreckBearing - a1)) <= math.abs(wrapAngle(wreckBearing - a2)) then a1 else a2
+	return { x = math.sin(axis), y = 0, z = math.cos(axis) }
+end
+
+-- The angle (degrees, absolute) between a flat axis and the avatar-to-`point` direction.
+function CinematicMath.OffAxisDegrees(avatar: Vec, axis: Vec, point: Vec): number
+	return math.deg(math.abs(wrapAngle(bearing(avatar, point) - math.atan2(axis.x, axis.z))))
+end
+
 return CinematicMath

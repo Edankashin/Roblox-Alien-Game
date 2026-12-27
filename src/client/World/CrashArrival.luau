@@ -37,6 +37,7 @@ local WreckShip = require(script.Parent:WaitForChild("WreckShip"))
 local CameraDirector = require(script.Parent:WaitForChild("CameraDirector"))
 local CampRenderer = require(script.Parent:WaitForChild("CampRenderer"))
 local WildRenderer = require(script.Parent:WaitForChild("WildRenderer"))
+local SceneIndex = require(script.Parent:WaitForChild("SceneIndex")) -- Round 19C: boxes of the CanQuery-off scenery, for camera line of sight
 local TutorialData = require(Shared:WaitForChild("data"):WaitForChild("Tutorial"))
 local CrashSiteData = require(Shared:WaitForChild("data"):WaitForChild("CrashSite")) -- Round 19C: where Moop waits when no real one has spawned
 local CrashFx = require(script.Parent:WaitForChild("CrashFx19C"))
@@ -475,8 +476,31 @@ local function blocks(part: Instance): boolean
 	return part.Transparency < 0.5 and part.Size.Magnitude >= Data.Round19C.View.Tiny
 end
 
+local function inBase(part: BasePart, base: { Instance }): boolean
+	for _, instance in ipairs(base) do
+		if part == instance or part:IsDescendantOf(instance) then
+			return true
+		end
+	end
+	return false
+end
+
+-- A part whose top is under both ends of a line is the ground it runs over, not something in the way.
+local function groundUnder(part: BasePart, a: Vector3, b: Vector3): boolean
+	return part.Position.Y + part.Size.Y / 2 < math.min(a.Y, b.Y) - 0.3
+end
+
 local function rayBlocked(from: Vector3, to: Vector3, base: { Instance }, characterBlocks: boolean): boolean
 	local rule = Data.Round19C.View
+	-- Scenery marked CanQuery = false is invisible to raycasts: the index knows it (any box on the way blocks, grown by IndexPad).
+	if SceneIndex.Ready() then
+		local shortened = to - (to - from).Unit * rule.HitSlack
+		if #SceneIndex.Along(from, shortened, rule.IndexPad, function(part: BasePart): boolean
+			return inBase(part, base) or groundUnder(part, from, shortened)
+		end) > 0 then
+			return true
+		end
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local filter = table.clone(base)
@@ -501,6 +525,11 @@ end
 
 local function roomAround(eye: Vector3, base: { Instance }): boolean
 	local rule = Data.Round19C.View
+	if SceneIndex.Ready() and SceneIndex.Near(eye, rule.EyePad, rule.EyeBelowSlack, function(part: BasePart): boolean
+		return inBase(part, base)
+	end) then
+		return false -- the lens is never inside, or against, a part
+	end
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local filter = table.clone(base)
@@ -543,6 +572,102 @@ local function safeView(pose: CinematicMath.Pose, subject: CinematicMath.Vec, ta
 		return true
 	end, Data.Round19C.View)
 	return result
+end
+
+-- Round 19C closeout: parts between the camera and its subject (and any within the near clearance of the eye) are hidden locally for as long as they
+-- are in the way and shown again when they are not (the recording's foliage blocks and trunk crossing the ship). Continuous: nothing jumps.
+local hiddenOccluders: { [BasePart]: boolean } = {}
+
+local function restoreOccluders()
+	for part in pairs(hiddenOccluders) do
+		if part.Parent then
+			part.LocalTransparencyModifier = 0
+		end
+	end
+	table.clear(hiddenOccluders)
+end
+
+-- The sight lines of a shot: each target, plus points to either side of it (across the view) and above it, so scenery at the frame's edges (a canopy
+-- left, blossoms right) that is not on the centre line still goes. `spread` studs.
+local function fanTargets(eye: Vector3, targets: { Vector3 }, spread: number): { Vector3 }
+	local list: { Vector3 } = {}
+	for _, target in ipairs(targets) do
+		table.insert(list, target)
+		local look = target - eye
+		local across = Vector3.new(-look.Z, 0, look.X)
+		across = if across.Magnitude > 1e-3 then across.Unit else Vector3.new(1, 0, 0)
+		table.insert(list, target + across * spread)
+		table.insert(list, target - across * spread)
+		table.insert(list, target + Vector3.new(0, spread * 0.6, 0))
+	end
+	return list
+end
+
+local function fadeOccluders(eye: Vector3, targets: { Vector3 }, base: { Instance }, keep: Vector3?, padOverride: number?)
+	local rule = Data.Round19C.View
+	local now: { [BasePart]: boolean } = {}
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local character = localPlayer.Character
+	for _, target in ipairs(targets) do
+		local filter = table.clone(base)
+		if character then
+			table.insert(filter, character)
+		end
+		local distance = (target - eye).Magnitude
+		for _ = 1, 8 do
+			params.FilterDescendantsInstances = filter
+			local hit = Workspace:Raycast(eye, target - eye, params)
+			if hit == nil or hit.Distance >= distance - rule.HitSlack then
+				break
+			end
+			local instance = hit.Instance
+			if instance:IsA("BasePart") and not instance:IsA("Terrain") and blocks(instance) then
+				now[instance] = true
+			end
+			table.insert(filter, instance)
+		end
+	end
+	-- Every indexed part (CanQuery on or off) the eye-to-target line passes through is hidden, except the subject's own (`keep`).
+	local corridor = rule.Corridor
+	for _, target in ipairs(targets) do
+		for _, part in ipairs(SceneIndex.Along(eye, target, padOverride or corridor.Pad, function(part: BasePart): boolean
+			return inBase(part, base) or groundUnder(part, eye, target) or (keep ~= nil and (part.Position - keep).Magnitude < corridor.KeepRadius)
+		end)) do
+			now[part] = true
+		end
+	end
+	-- and anything the lens itself is in or against
+	for _, part in ipairs(SceneIndex.Along(eye - Vector3.new(0, 1, 0), eye + Vector3.new(0, 1, 0), rule.EyePad + 0.5, function(part: BasePart): boolean
+		return inBase(part, base) or part.Position.Y + part.Size.Y / 2 < eye.Y - 0.8
+	end)) do
+		now[part] = true
+	end
+	local overlap = OverlapParams.new()
+	overlap.FilterType = Enum.RaycastFilterType.Exclude
+	local near = table.clone(base)
+	if character then
+		table.insert(near, character)
+	end
+	overlap.FilterDescendantsInstances = near
+	overlap.MaxParts = 40
+	for _, part in ipairs(Workspace:GetPartBoundsInRadius(eye, rule.NearClear, overlap)) do
+		if blocks(part) and not part:IsA("Terrain") and part.Position.Y + part.Size.Y / 2 >= eye.Y - 0.8 then
+			now[part] = true
+		end
+	end
+	for part in pairs(hiddenOccluders) do
+		if not now[part] then
+			if part.Parent then
+				part.LocalTransparencyModifier = 0
+			end
+			hiddenOccluders[part] = nil
+		end
+	end
+	for part in pairs(now) do
+		part.LocalTransparencyModifier = 1
+		hiddenOccluders[part] = true
+	end
 end
 
 -- The small blossom tree the wing brushes: a trunk from the ground, a branch to the wing tip, pink cubes around the tip. Returns the
@@ -638,6 +763,21 @@ local function computeEndView(wreck: Vector3, floorY: number, ignore: { Instance
 	local points: CinematicMath.EncounterPoints = { avatar = toTable(feet), moop = toTable(moop), wreck = toTable(Vector3.new(wreck.X, floorY, wreck.Z)), plate = toTable(platePoint) }
 	local _placement, solved, dir = CinematicMath.EncounterSolve(points, cfg, aspect)
 	local pose = safeView(solved, points.moop, { moop + Vector3.new(0, Data.Round19C.View.MoopHead, 0), moop + Vector3.new(0, 0.6, 0), wreck + Vector3.new(0, 4, 0) }, ignore)
+	local hand = Data.Round19C.Handover
+	local axisSolved = Vector3.new(pose.focus.x - pose.eye.x, 0, pose.focus.z - pose.eye.z)
+	local flatAxis: CinematicMath.Vec = if axisSolved.Magnitude > 1e-3 then toTable(axisSolved.Unit) else toTable(Vector3.new(dir.x, 0, dir.z))
+	local moopOff = CinematicMath.OffAxisDegrees(toTable(at.Position), flatAxis, points.moop)
+	local wreckOff = CinematicMath.OffAxisDegrees(toTable(at.Position), flatAxis, points.wreck)
+	if moopOff < hand.MinOffDegrees or wreckOff > hand.MaxWreckDegrees then
+		-- Moop would hide behind the avatar (or the wreck be out of view) once the follow camera takes over: stand the camera on an axis that puts Moop
+		-- `OffAxisDegrees` to one side of the view and keeps the wreck near it, behind and above the avatar.
+		local axis = CinematicMath.FollowAxis(toTable(at.Position), points.moop, points.wreck, hand.OffAxisDegrees)
+		local axis3 = Vector3.new(axis.x, 0, axis.z)
+		local eye = at.Position - axis3 * hand.Behind + Vector3.new(0, hand.Above, 0)
+		local focus = at.Position + axis3 * hand.LookAhead
+		pose = { eye = toTable(eye), focus = toTable(focus) }
+		dir = toTable(axis3)
+	end
 	return { pose = pose, dir = Vector3.new(dir.x, 0, dir.z), fov = cfg.Fov, moop = moop, realMoop = real, plate = platePoint }
 end
 
@@ -673,6 +813,9 @@ local function playReduced(ctx: StagedContext): string?
 				CrashFx.PoseStandIn(CrashFx.BuildStandIn(ctx.props, view.moop, toVector(view.pose.eye)), 1)
 			end
 			CrashFx.SoilRing(ctx.props, Vector3.new(ctx.wreck.X, floor, ctx.wreck.Z) + Vector3.new(0, 0, 0), floor, true) -- the settled ring only; nothing moves
+			if view.realMoop then
+				WildRenderer.SetFacing(Data.Round19B.MoopSpecies, view.moop, Data.Round19C.Moop.Facing.Radius, toVector(view.pose.eye), Data.Round19C.Moop.Facing.YawOffsetDegrees)
+			end
 			camera.FieldOfView = view.fov
 			camera.CFrame = poseToCFrame(view.pose)
 			ctx.reveal()
@@ -700,7 +843,7 @@ local function playStaged(ctx: StagedContext): string?
 	local camera = ctx.camera
 	local timeline: CinematicMath.StagedTimeline = cfg.Timeline
 	if MODELLED then
-		timeline = { chase = cfg.Timeline.chase, brush = cfg.Timeline.brush, skid = cfg.Timeline.skid, hold = Data.Round19C.HoldSeconds }
+		timeline = { chase = cfg.Timeline.chase, brush = cfg.Timeline.brush, skid = Data.Round19C.SkidSeconds, hold = Data.Round19C.HoldSeconds }
 	end
 	local total = CinematicMath.StagedTotal(timeline)
 	local pivotLocal = vec(cfg.PivotLocal)
@@ -759,6 +902,13 @@ local function playStaged(ctx: StagedContext): string?
 	trail.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, cfg.TrailSmoke.SizeFrom), NumberSequenceKeypoint.new(1, cfg.TrailSmoke.SizeTo) })
 	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
 	trail.Speed = NumberRange.new(Data.Smoke.Speed)
+	if MODELLED then
+		local look = Data.Round19C.Engine.Smoke
+		trail.Color = ColorSequence.new(Props.Colour(look.Color))
+		trail.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, look.SizeFrom), NumberSequenceKeypoint.new(1, look.SizeTo) })
+		trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, look.Transparency), NumberSequenceKeypoint.new(1, 1) })
+		trail.Acceleration = Vector3.new(0, 3, 0) -- it rises
+	end
 	trail.SpreadAngle = Vector2.new(20, 20)
 	trail.Rotation = NumberRange.new(0, 360)
 	trail.EmissionDirection = Enum.NormalId.Top
@@ -876,6 +1026,11 @@ local function playStaged(ctx: StagedContext): string?
 	local sputtered = false
 	local dieFrom: number? = nil
 	local captionCleared = false
+	local platePose: CinematicMath.Pose? = nil -- Round 19C: the plate beat's camera, chosen once when the plate tears loose
+	local platePoseFrom: CinematicMath.Pose? = nil
+	local plateTrailAt = 0
+	local facingSet = false -- Round 19C: the real Moop has been told to face the locked Moop shot's eye
+	local shotLocks: { [string]: CinematicMath.Vec } = {} -- Round 19C: each shot's camera choice, made once
 	local dirtFaded = false
 	local branched = false
 	local branchStrike: (() -> ())? = nil
@@ -1031,7 +1186,12 @@ local function playStaged(ctx: StagedContext): string?
 				camera.FieldOfView = rule.Fov
 				local sidePose = CinematicMath.SideCamera(at, heading, progress, rule)
 				if MODELLED then
-					sidePose = safeView(sidePose, at, shipTargets(pose), sightBase())
+					local base = sightBase()
+					local targets = shipTargets(pose)
+					sidePose = CinematicMath.LockedPose(shotLocks, "side", sidePose, function(designed: CinematicMath.Pose): CinematicMath.Pose
+						return safeView(designed, at, targets, base)
+					end)
+					fadeOccluders(toVector(sidePose.eye), fanTargets(toVector(sidePose.eye), targets, m19.View.Corridor.Fan), base, nil, m19.View.Corridor.FanPad)
 				end
 				view = poseToCFrame(sidePose)
 				view = shake(view, cfg.ShakeStuds.Brush * math.max(0, 1 - math.abs(progress - cfg.Branch.At) / 0.18))
@@ -1144,7 +1304,70 @@ local function playStaged(ctx: StagedContext): string?
 				camera.FieldOfView = rule.Fov
 				local widePose = CinematicMath.WideCamera(at, path.Rest, progress, rule)
 				if MODELLED then
-					widePose = safeView(widePose, at, shipTargets(pose), sightBase())
+					local base = sightBase()
+					local targets = shipTargets(pose)
+					for _, extra in ipairs({ plate19Rest }) do
+						table.insert(targets, extra)
+					end
+					widePose = CinematicMath.LockedPose(shotLocks, "wide", widePose, function(designed: CinematicMath.Pose): CinematicMath.Pose
+						return safeView(designed, at, targets, base)
+					end)
+					-- The plate beat: when the plate tears loose the camera moves (a short ease) to a framing out to the side of the line from the bay to the pickup,
+					-- far enough back that both ends and the arc are in frame, chosen ONCE for clear sight and held until the Moop shot.
+					if plate19 ~= nil then
+						local ps = m19.PlateShot
+						if platePose == nil then
+							local from3 = plate19From.Position
+							local mid = (from3 + plate19Rest) / 2
+							local line = plate19Rest - from3
+							local flat = Vector3.new(line.X, 0, line.Z)
+							local span = flat.Magnitude
+							local side = if span > 1e-3 then Vector3.new(-flat.Z, 0, flat.X).Unit else Vector3.new(0, 0, 1)
+							-- the side of the line the player's camp is on (the cinematic's wide eye) is the first try
+							if (toVector(widePose.eye) - mid):Dot(side) < 0 then
+								side = -side
+							end
+							-- a close framing: the eye stands ps.Distance-ish studs from the middle of the bay-to-pickup line so both ends and the arc are in frame
+							local distance = math.clamp(span * ps.Back, ps.MinBack, ps.MaxBack)
+							local focus = mid + Vector3.new(0, 1.5, 0)
+							local plateTargets: { Vector3 } = { from3, mid + Vector3.new(0, 3, 0), plate19Rest + Vector3.new(0, 1, 0) }
+							local best: CinematicMath.Pose = { eye = toTable(mid + side * distance + Vector3.new(0, distance * ps.Up, 0)), focus = toTable(focus) }
+							local bestScore = math.huge
+							for order, yaw in ipairs({ 0, 20, -20, 40, -40, 70, -70, 110, -110, 150, 180 }) do
+								for _, scale in ipairs({ 1, 0.85, 1.15 }) do
+									for _, rise in ipairs({ ps.Up, ps.Up * 1.8 }) do
+										local turn = math.rad(yaw)
+										local c, sn = math.cos(turn), math.sin(turn)
+										local out = Vector3.new(side.X * c - side.Z * sn, 0, side.X * sn + side.Z * c) * (distance * scale)
+										local eye = mid + out + Vector3.new(0, distance * rise, 0)
+										local score = order * 0.3 + math.abs(scale - 1) * 6
+										if SceneIndex.Near(eye, m19.View.EyePad, m19.View.EyeBelowSlack, function(part: BasePart): boolean
+											return inBase(part, base)
+										end) then
+											score += 1000
+										end
+										for _, point in ipairs(plateTargets) do
+											if rayBlocked(eye, point, base, false) then
+												score += 10
+											end
+										end
+										if score < bestScore then
+											bestScore = score
+											best = { eye = toTable(eye), focus = toTable(focus) }
+										end
+									end
+								end
+							end
+							platePose = best
+							platePoseFrom = widePose
+						end
+						local locked = platePose :: CinematicMath.Pose
+						local u = math.clamp((now - plate19Start) / ps.EaseSeconds, 0, 1)
+						widePose = CinematicMath.BlendPose(platePoseFrom :: CinematicMath.Pose, locked, u)
+						camera.FieldOfView = ps.Fov
+						targets = { plate19From.Position, plate19Rest + Vector3.new(0, 1, 0), plate19Rest + Vector3.new(0, 3, 0) }
+					end
+					fadeOccluders(toVector(widePose.eye), fanTargets(toVector(widePose.eye), targets, m19.View.Corridor.Fan), base, nil, m19.View.Corridor.FanPad)
 				end
 				view = poseToCFrame(widePose)
 				view = shake(view, cfg.ShakeStuds.Skid * math.max(0, 1 - progress / 0.35))
@@ -1173,26 +1396,73 @@ local function playStaged(ctx: StagedContext): string?
 			local pose = CinematicMath.HoldCamera(path.Rest, wideEye, if subject then toTable(subject) else nil, progress, rule)
 			local seat = seatView()
 			local ease = CinematicMath.SeatEase(progress, if MODELLED then m19.SeatFrom else rule.SeatFrom)
-			if MODELLED and ease > 0 and characterHidden then
-				setCharacterHidden(false) -- the eased-in player view has the avatar in it
-			end
 			local holdFov = rule.Fov
 			local moopPoint = moopGroundPoint
 			if MODELLED and moopPoint then
-				-- Round 19C: Moop framed large (m19.Moop.FrameFraction of the frame's height), the wreck behind it; the real Moop is left to move itself.
+				-- Round 19C: Moop framed large, the wreck behind it. The shot's eye is chosen ONCE (the first hold frame) and locked; occluders are hidden locally.
 				local mc = m19.Moop
-				local distance = CinematicMath.DistanceForFraction(mc.Height, mc.FrameFraction, rule.Fov)
-				-- the eye stands on the player's side of Moop (the "rest" the maths looks away from is Moop mirrored through the player)
+				-- the real alien's rendered height frames it (a fixed 3.2 studs made it 12% of the frame, not 30%)
+				local measured = WildRenderer.RenderedHeight(Data.Round19B.MoopSpecies, moopPoint, mc.Facing.Radius)
+				local mooHeight = math.clamp(measured or mc.Height, mc.MinHeight, mc.Height)
+				local distance = CinematicMath.DistanceForFraction(mooHeight, mc.FrameFraction, rule.Fov)
 				local player = root()
 				local playerSide: Vector3 = if player then player.Position else toVector(wideEye)
 				local mirrored = Vector3.new(2 * moopPoint.X - playerSide.X, moopPoint.Y, 2 * moopPoint.Z - playerSide.Z)
-				pose = CinematicMath.MoopHoldCamera(toTable(moopPoint), toTable(mirrored), wideEye, math.clamp(progress / math.max(mc.LookSeconds / timeline.hold, 1e-3), 0, 1), distance, mc.Up, mc.FocusLift, mc.Side)
+				local beat = m19.PlateBeat / timeline.hold
+				local lookFraction = mc.LookSeconds / timeline.hold
+				local moveProgress = math.clamp((progress - beat) / math.max(lookFraction, 1e-3), 0, 1)
 				local body: { Vector3 } = { moopPoint + Vector3.new(0, m19.View.MoopHead, 0), moopPoint + Vector3.new(0, 0.6, 0) }
 				for _, corridor in ipairs({ { 1.1, 0 }, { -1.1, 0 }, { 0, 1.1 }, { 0, -1.1 } }) do
 					table.insert(body, moopPoint + Vector3.new(corridor[1], 1.6, corridor[2]))
 				end
-				local viewport = camera.ViewportSize
-				pose = safeView(pose, toTable(moopPoint), body, sightBase(), { character = true, avatar = if player then player.Position else nil, fov = rule.Fov, aspect = viewport.X / math.max(viewport.Y, 1) })
+				local goal = CinematicMath.MoopHoldCamera(toTable(moopPoint), toTable(mirrored), wideEye, 1, distance, mooHeight * 0.5, mooHeight * 0.45, mc.Side)
+				local base = sightBase()
+				local locked = CinematicMath.LockedPose(shotLocks, "moop", goal, function(designed: CinematicMath.Pose): CinematicMath.Pose
+					-- Candidate eyes about Moop at this distance (a ring of azimuths, two distances, two heights) are scored on the scene index:
+					-- blocked sight lines to Moop's body, an eye inside or against scenery. The clearest wins, nearest the design on a tie; chosen once.
+					local best: CinematicMath.Pose = designed
+					local bestScore = math.huge
+					local dx, dz = designed.eye.x - moopPoint.X, designed.eye.z - moopPoint.Z
+					local focus = moopPoint + Vector3.new(0, mooHeight * 0.45, 0)
+					for order, yaw in ipairs({ 0, 15, -15, 30, -30, 50, -50, 75, -75, 110, -110, 150, 180 }) do
+						for _, scale in ipairs({ 1, 1.25 }) do
+							for _, rise in ipairs({ 0, 1.2 }) do
+								local turn = math.rad(yaw)
+								local c, sn = math.cos(turn), math.sin(turn)
+								local eye = Vector3.new(moopPoint.X + (dx * c - dz * sn) * scale, designed.eye.y + rise, moopPoint.Z + (dx * sn + dz * c) * scale)
+								local score = order * 0.2 + (scale - 1) * 4 + rise
+								if SceneIndex.Near(eye, m19.View.EyePad, m19.View.EyeBelowSlack, function(part: BasePart): boolean
+									return inBase(part, base)
+								end) then
+									score += 1000
+								end
+								for _, point in ipairs(body) do
+									if rayBlocked(eye, point, base, false) then
+										score += 10
+									end
+								end
+								if score < bestScore then
+									bestScore = score
+									best = { eye = toTable(eye), focus = toTable(focus) }
+								end
+							end
+						end
+					end
+					return best
+				end)
+				if not facingSet then
+					facingSet = true
+					WildRenderer.SetFacing(Data.Round19B.MoopSpecies, moopPoint, mc.Facing.Radius, toVector(locked.eye), mc.Facing.YawOffsetDegrees)
+				end
+				if progress < beat then
+					-- the plate beat: hold the wide eye on the plate's resting place
+					pose = platePose or { eye = wideEye, focus = toTable(plate19Rest) }
+				else
+					local fromPose: CinematicMath.Pose = platePose or { eye = wideEye, focus = toTable(plate19Rest) }
+					pose = CinematicMath.BlendPose(fromPose, { eye = locked.eye, focus = toTable(moopPoint + Vector3.new(0, mooHeight * 0.45, 0)) }, moveProgress)
+				end
+				-- foliage, props and blossoms between the lens and Moop go (the whole hold, every frame); Moop's own parts never do
+				fadeOccluders(toVector(pose.eye), body, base, moopPoint + Vector3.new(0, 1.2, 0), m19.View.Corridor.MoopPad)
 				local standing = standIn
 				if standing then
 					CrashFx.PoseStandIn(standing, progress)
@@ -1206,7 +1476,34 @@ local function playStaged(ctx: StagedContext): string?
 				end
 			end
 			if seat and ease > 0 then
-				pose = CinematicMath.BlendPose(pose, seat, ease)
+				if MODELLED then
+					-- Round 19C: a short smoothed arc into the player's view that rises over, and stays clear of, the avatar (never at ground level, never through it)
+					local avatar = root()
+					local hb = m19.Handback
+					local avoid = if avatar then toTable(avatar.Position + Vector3.new(0, 2, 0)) else nil
+					pose = CinematicMath.ArcBlend(pose, seat, ease, hb.Lift, avoid, hb.AvoidRadius)
+					-- the lens is never inside or against a part on the way: lift it until it is clear, and hide what it still passes within a stud of
+					local armBase = sightBase()
+					local eye3 = toVector(pose.eye)
+					for _ = 1, 6 do
+						if not SceneIndex.Near(eye3, m19.View.EyePad, m19.View.EyeBelowSlack, function(part: BasePart): boolean
+							return inBase(part, armBase)
+						end) then
+							break
+						end
+						eye3 += Vector3.new(0, 1.5, 0)
+					end
+					pose = { eye = toTable(eye3), focus = pose.focus }
+					fadeOccluders(eye3, if avoid then { toVector(avoid), toVector(pose.focus) } else { toVector(pose.focus) }, armBase, nil, 1.0)
+					-- the avatar returns only once the lens is clear of it (never filling the frame for a frame): at the arc's avoid radius, or at the very end
+					if characterHidden and avoid ~= nil and (toVector(pose.eye) - toVector(avoid)).Magnitude >= hb.AvoidRadius - 0.05 then
+						setCharacterHidden(false)
+					elseif characterHidden and avoid == nil then
+						setCharacterHidden(false)
+					end
+				else
+					pose = CinematicMath.BlendPose(pose, seat, ease)
+				end
 			end
 			local endFov = if MODELLED and endView then (endView :: EndView).fov else ctx.startFov
 			camera.FieldOfView = holdFov + (endFov - holdFov) * ease
@@ -1264,6 +1561,10 @@ local function playStaged(ctx: StagedContext): string?
 			local blend = math.clamp(t / (pc.Seconds * 0.2), 0, 1)
 			local rotation = plate19From.Rotation:Lerp(spinRotation, blend)
 			thrown:PivotTo(CFrame.new(p.x, p.y + bounce, p.z) * rotation)
+			if t < pc.Seconds and now - plateTrailAt >= pc.Trail.Every then
+				plateTrailAt = now
+				dustPuff(ctx.props, Vector3.new(p.x, p.y, p.z), pc.Trail.Count, pc.Trail.SizeTo, pc.Trail.Seconds)
+			end
 			if t >= pc.Seconds and not plate19Landed then
 				plate19Landed = true
 				dustPuff(ctx.props, plateEnd, pc.LandDust)
@@ -1300,7 +1601,9 @@ end
 -- Plays the arrival. `onDone(skipped)` runs once when everything is restored (also on Skip, death, removal and cancel).
 -- Answers false, with nothing changed and onDone not called, when another camera sequence is running.
 function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
-	if activeFinish ~= nil then
+	-- Round 19C closeout: once per session and only for this client (the module is client-local, so another player's arrival never reaches it); a respawn
+	-- or a repeat call after the run ended never takes the camera back.
+	if not CinematicMath.ArrivalMayStart(true, activeFinish ~= nil, MODELLED and hasEnded, true) then
 		return false
 	end
 	local ended = false
@@ -1339,6 +1642,9 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 		if characterHidden then
 			setCharacterHidden(false)
 		end
+		restoreOccluders()
+		SceneIndex.Clear()
+		WildRenderer.SetFacing(nil, nil, nil, nil, nil)
 		for _, instance in ipairs(props) do
 			if instance.Parent then
 				instance:Destroy()
@@ -1413,6 +1719,8 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			end)
 		end
 		hasEnded = true
+		-- Round 19C closeout: the objective card reads this (UI/TutorialHint): watched to the end shows the first action, a skip shows the premise.
+		localPlayer:SetAttribute("ArrivalWatched", MODELLED and not skipped)
 		endedEvent:Fire(skipped)
 		if onDone then
 			onDone(skipped)
@@ -1462,7 +1770,10 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 	task.spawn(function()
 		if MODELLED and whiteGui == nil then
 			-- Round 19C: an opaque cover from the first moment (under the loading screen), so the plain camp view never flashes before the chase shot.
+			-- It is the loading screen's own night colour (data CoverColor), never white: the loader fades (0.4 s) onto this and this fades (0.2 s) onto the
+			-- first shot. The recorded 0.7 s of white was this cover when it was Theme.Colors.White.
 			local gui, frame = buildWhite()
+			frame.BackgroundColor3 = Theme.Block.Trough -- the loading screen's own night colour (Round19C.CoverColor names it)
 			frame.BackgroundTransparency = 0
 			whiteGui, whiteFrame = gui, frame
 		end
@@ -1480,6 +1791,27 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 				break
 			end
 			task.wait(0.1)
+		end
+		-- One-time index of the scenery's boxes (CanQuery-off parts are invisible to raycasts), built behind the cover before the first shot.
+		if MODELLED then
+			local centre = CampRenderer.ShipPosition()
+			local view = Data.Round19C.View
+			SceneIndex.Build(centre, view.IndexRadius, view.IndexChunk)
+			if ended then
+				SceneIndex.Clear()
+			end
+			-- scenery that streams in or moves after this is caught by the watcher and by a refresh every few seconds while the arrival runs
+			task.spawn(function()
+				while not ended do
+					task.wait(view.IndexRefreshSeconds)
+					if not ended then
+						SceneIndex.Build(centre, view.IndexRadius, view.IndexChunk)
+						if ended then
+							SceneIndex.Clear()
+						end
+					end
+				end
+			end)
 		end
 		-- Now let the loading screen go (init.client held ClientStarted for this), and wait for it to leave.
 		localPlayer:SetAttribute("ClientStarted", true)

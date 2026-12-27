@@ -785,7 +785,7 @@ local function fillCell(cell: Cell, def: Types.SpeciesDef, count: number, now: n
 		Builder.tierFrame(cell.card, "Common") -- an uncaught tile wears no studs and no tint: it keeps its tier a secret in grey ink
 		Builder.setBlockColor(cell.square, if silhouette or Builder.console19C() then Theme.Shadow else Color3.fromHex(def.placeholder.color)) -- 19C: one placeholder style, the dark card with the mark
 		cell.square.Visible = not SpeciesThumb.Show(cell.thumb, def, silhouette or def.tier == "Secret")
-		cell.mark.Text = UNKNOWN_MARK
+		cell.mark.Text = if Builder.console19C() and not cell.square.Visible then "" else UNKNOWN_MARK -- 19C: no "?" over a model's silhouette
 		cell.name.TextColor3 = Theme.Rarity.Common
 	end
 	for index, block in ipairs(cell.stars) do
@@ -873,7 +873,7 @@ end
 -- header's third pill, "Stamp: Stream Bend"; absent stamp, no pill. Read-only from the profile mirror.
 local function setBandPills(band: Builder.PanelHeader, values: { { any } })
 	if Flags.Round19B == true and State.HasSeen(OnboardingData.Clue.StampKey) then
-		values[3] = { Builder.text(OnboardingData.Clue.HabitatNameKey) }
+		values[3] = { Builder.text(OnboardingData.Clue.HabitatNameKey), keep = true } -- the earned stamp outranks the page's own count when the band is short
 	end
 	band.setPills(values)
 end
@@ -960,6 +960,13 @@ local function updateFilterRow(result: IndexMath.Result)
 			local face = button:FindFirstChild("Face")
 			if face and face:IsA("TextButton") then
 				face.Text = filterText(kind, result.filter)
+				if Builder.console19C() then
+					-- one 14 px line that is never cut ("Verdan", "By"): the five chips share the row and the word is short enough at the floor
+					face.TextScaled = false
+					face.TextSize = Theme.TextSize.Min
+					face.TextWrapped = false
+					face.TextTruncate = Enum.TextTruncate.None
+				end
 			end
 		end
 	end
@@ -1239,7 +1246,10 @@ local function build()
 	scroller.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
 	scroller.VerticalScrollBarInset = Enum.ScrollBarInset.Always -- a constant window width, so the column count never flaps
 	scroller.ScrollBarThickness = SCROLLBAR_PX
-	scroller.ScrollBarImageColor3 = Theme.Colors.Outline
+	scroller.ScrollBarImageColor3 = if Builder.console19C() then Theme.Console.Plum else Theme.Colors.Outline -- 19C: a plum bar says the page scrolls
+	if Builder.console19C() then
+		scroller.ScrollBarThickness = math.max(SCROLLBAR_PX, 6)
+	end
 	scroller.ZIndex = top
 	scroller.Parent = body
 	grid = scroller

@@ -174,13 +174,17 @@ local CrashArrival = {
 		-- The interrupted-arrival guard: finish at once (as a skip) when the character is gone this long, frames stall this long, or the run outlasts MaxSeconds.
 		Watchdog = { NoCharacterSeconds = 1.5, StallSeconds = 10, MaxSeconds = 90 }, -- 3 s of stall ended the arrival during ordinary world-building hitches at join (seen in Studio, 19C); a paused window is far longer
 		-- The hull plate (WreckShip's HullPlate group) comes off the open bay and is thrown to the real Wreck Plate pickup.
+		Handover = { MinOffDegrees = 25, MaxWreckDegrees = 70, OffAxisDegrees = 35, Behind = 13, Above = 5.5, LookAhead = 6 }, -- the player's first view: Moop at least MinOff degrees off the view axis, the wreck within MaxWreck; else a camera behind the avatar on an axis with Moop OffAxis to one side
+		SkidSeconds = 2.6, -- the skid is longer than 19B's 1.8 s so the plate's flight (1.0 s) and landing both fit inside it
+		PlateShot = { Back = 0.9, MinBack = 15, MaxBack = 23, Up = 0.28, Fov = 62, EaseSeconds = 0.3 }, -- the plate's throw seen close: eye about Back x the bay-to-pickup span (clamped) out to the side, Up x that high; both ends in frame (CrashArrival)
 		Plate = {
-			DetachAt = 0.12, -- the fraction of the skid at which it tears free
+			DetachAt = 0.08, -- the fraction of the skid at which it tears free
 			Seconds = 1.0, -- the throw's length; it is exactly on the pickup at the end
 			Gravity = 40, -- studs a second squared of the throw (the model's own; the world's is not used)
 			Turns = { 1.5, 2.5 }, -- full turns unwound on the way (it lands flat)
 			Rest = 0.12, -- studs of its centre above the ground at rest (half its thickness)
-			Bounce = { Seconds = 0.7, Height = 0.7 }, -- the hops after the first touch
+			Bounce = { Seconds = 0.7, Height = 0.9 }, -- the hops after the first touch
+			Trail = { Every = 0.05, Count = 3, SizeTo = 2.2, Seconds = 0.5 }, -- a dust and spark trail behind the plate while it is airborne
 			LandDust = 18,
 			Sound = "PartSnap",
 		},
@@ -189,8 +193,9 @@ local CrashArrival = {
 			FlickerHz = 17,
 			GlowFloor = 0.12, -- the glow it dies to (0 out .. 1 full)
 			DieSeconds = 0.8,
-			TrailRate = 55, -- dark smoke after the failure
-			LingerRate = 30, -- the dark smoke column that stands from the engines after the stop
+			TrailRate = 16, -- grey smoke after the failure (a thin rising trail, not a wall: take 3 showed a black blob over the plate's landing)
+			LingerRate = 10, -- the grey smoke column that stands from the engines after the stop
+			Smoke = { Color = "8D8D95", SizeFrom = 1.2, SizeTo = 4.5, Transparency = 0.6, LingerFrom = 1.2, LingerTo = 5, LingerTransparency = 0.65 }, -- the smoke's look under Round 19C
 			LingerSeconds = 5.5,
 			BackfireCount = 8,
 		},
@@ -220,11 +225,13 @@ local CrashArrival = {
 		},
 		-- The Moop shot: the hold frames Moop big, it peeks, steps out, then the camera eases to the player's.
 		Moop = {
-			FrameFraction = 0.25, -- of the frame's height; the eye stands on the player's side of Moop and the avatar is hidden for the shot
+			FrameFraction = 0.3, -- of the frame's height; the eye stands on the player's side of Moop and the avatar is hidden for the shot
+			MinHeight = 1.0, -- the least height the measured model may count as
 			Height = 3.2, -- studs tall (the Mossbop's rendered height, for the camera's distance)
 			Up = 1.6, -- studs above its feet the eye stands
 			FocusLift = 1.3,
 			Side = 0,
+			Facing = { Radius = 8, YawOffsetDegrees = 0 }, -- the renderer turns the real Moop to face the camera for the shot (WildRenderer.SetFacing)
 			Peek = { At = 0.05, Seconds = 0.35, Hide = 1.6 }, -- the stand-in slides from behind the clover; a real Moop is left to move itself
 			StepOut = { At = 0.4, Seconds = 0.45, Studs = 1.6 },
 			StandIn = { Color = "7DBB5A", Belly = "CFE8A8", Eye = "1E2A22", Size = { x = 2.6, y = 2.4, z = 2.4 } },
@@ -274,12 +281,20 @@ local CrashArrival = {
 			Tiny = 1.6, -- parts smaller than this (size magnitude) never block
 			ShipTargets = { { 0, 4, 0 }, { -18, 3, 0 } }, -- ship-local points a ship shot must see: the middle and the nose
 			MoopHead = 3, -- studs above Moop's feet the head ray aims at
+			Corridor = { Pad = 0.9, MoopPad = 2.5, Fan = 8, FanPad = 1.4, KeepRadius = 1.2 }, -- the eye-to-target line, grown by Pad, hides every part it crosses in the scene index (CrashArrival.fadeOccluders)
+			IndexPad = 0.6, -- the same test as a sight line: a box this close to the line blocks it
+			EyePad = 1.2, EyeBelowSlack = 0.8, -- the lens keeps this far from any part (ground that is under it by more than the slack does not count)
+			IndexRadius = 150, IndexChunk = 2500, IndexRefreshSeconds = 3, -- the one-time index: parts within this of the wreck, this many per frame
 		},
 		Caption = { Position = { x = 0.3, y = 0.9 }, Size = { x = 0.56, y = 0.08 } }, -- lower-left third, clear of the Skip button and the hull
 		-- The chase shot, pulled back to a rear three-quarter view so the ship is about 40% of the frame's height and both engines read.
 		ChaseCamera = { Behind = 24, BehindEnd = 19, Above = 8, LookAhead = 14, LookBelow = 2, Side = 5, Fov = 60 },
-		SeatFrom = 0.64,
-		HoldSeconds = 4.4, -- the hold shot is longer than 19B's 1.7 s: Moop peeks, steps out, then the camera eases to the player's
+		SeatFrom = 0.68,
+		HoldSeconds = 7.0, -- plate beat 0.9 s + Moop about 3.9 s with its face to the camera, then the 2.2 s hand-over arc (the 5 s hold gave Moop 2.4 s)
+		PlateBeat = 0.9, -- the hold opens on the plate's resting place this long (the plate has landed) before the camera moves to Moop
+		Handback = { Lift = 5, AvoidRadius = 8, UnhideAt = 0.5, BlendSeconds = 0.45 }, -- the arc to the player's view never passes within AvoidRadius of the avatar; a short blend into the follow camera
+		Objective = { Watched = "FG_APPROACH_LINE_C", Skipped = "ONB_PREMISE_1" }, -- string keys: CrashArrival.ObjectiveLineKey() picks one
+		CoverColor = "2A2F55", -- the opaque cover before the first shot is the loader's own night colour, never white -- the hold shot is longer than 19B's 1.7 s: Moop peeks, steps out, then the camera eases to the player's
 		CaptionClearAt = 0.3, -- the premise caption leaves this far into the hold: the Moop beat has no text
 		Spacing = 3.2, -- studs the ship travels between furrow blocks
 		Reduced = { Seconds = 2.2, Fade = 0.35 }, -- a calm still of the finished scene (wreck, plate, Moop), one short fade

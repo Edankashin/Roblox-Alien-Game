@@ -42,6 +42,12 @@ local function systemReducedMotion(): boolean
 	return ok and value == true
 end
 
+-- Studio only: Workspace attribute DevReducedMotion = true stands in for the system switch, which Studio scripts cannot read, so the
+-- reduced-motion arrival can be watched on a fresh save. Never true in a live server.
+local function studioReducedMotion(): boolean
+	return game:GetService("RunService"):IsStudio() and workspace:GetAttribute("DevReducedMotion") == true
+end
+
 -- The stored number for `key`: a 0-based index into the key's levels, or 0/1 for a toggle. The data
 -- default until the profile arrives (State seeds its mirror from the defaults); 0 for an unknown key.
 function Prefs.Level(key: string): number
@@ -71,7 +77,7 @@ end
 
 -- The profile toggle or the system switch: either one shortens tweens and skips shakes.
 function Prefs.ReducedMotion(): boolean
-	return Prefs.Level(REDUCED_MOTION_KEY) == 1 or systemReducedMotion()
+	return Prefs.Level(REDUCED_MOTION_KEY) == 1 or systemReducedMotion() or studioReducedMotion()
 end
 
 -- Whether the player's Sounds level is above zero: a caller that would make a sound only to play it silent skips it.

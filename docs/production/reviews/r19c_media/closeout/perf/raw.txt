@@ -1,0 +1,42 @@
+Round 19C closeout, performance A/B, 2026-12-27. tools/studio/perf_ab.luau, 30 s a camera, started 75 s after client start.
+Conditions: same Mac, same Studio window, quality automatic, default window; NOT one Studio session: the owner's Studio (19A build, in Play) and a third idle Studio process stayed open throughout (not mine to close). No checks or builds ran during samples.
+Order: C-B-B-C. B = build/owner_r19b_default.rbxl (copy), C = build/r19cc5_default.rbxl.
+
+RUN 1 (C)
+started at t=75 s, clock 15.0
+camp frames 1736 median 16.7 p95 20.9 worst 156.3 over50ms 2 draws 295 shadowTris 668125
+falls frames 1783 median 16.7 p95 18.5 worst 93.6 over50ms 1 draws 91 shadowTris 411137
+glade frames 1645 median 16.7 p95 18.3 worst 1987.1 over50ms 6 draws 122 shadowTris 227492
+lake frames 1797 median 16.7 p95 18.5 worst 33.1 over50ms 0 draws 181 shadowTris 314834
+overlook frames 1708 median 16.7 p95 21.0 worst 557.1 over50ms 1 draws 700 shadowTris 658308
+memory 5474 MB, ended at t=238 s, clock 0.0
+
+RUN 2 (B)
+started at t=75 s, clock 15.0
+camp frames 1611 median 17.0 p95 26.2 worst 184.1 over50ms 12 draws 314 shadowTris 659705
+falls frames 1795 median 16.7 p95 18.1 worst 63.1 over50ms 1 draws 120 shadowTris 402371
+glade frames 1596 median 16.7 p95 19.1 worst 2386.5 over50ms 8 draws 139 shadowTris 248980
+lake frames 1294 median 17.2 p95 41.6 worst 732.3 over50ms 38 draws 176 shadowTris 345548
+overlook frames 988 median 23.7 p95 54.9 worst 897.9 over50ms 63 draws 690 shadowTris 697872
+memory 5367 MB, ended at t=231 s, clock 0.0
+
+RUN 3 (B)
+started at t=75 s, clock 15.0
+camp frames 798 median 18.9 p95 101.6 worst 1778.0 over50ms 65 draws 309 shadowTris 673367
+falls frames 1188 median 17.0 p95 44.4 worst 3752.6 over50ms 51 draws 131 shadowTris 243122
+glade frames 1363 median 18.7 p95 32.5 worst 606.1 over50ms 29 draws 139 shadowTris 248198
+lake frames 1261 median 21.5 p95 35.3 worst 295.5 over50ms 25 draws 183 shadowTris 351392
+overlook frames 899 median 25.3 p95 58.9 worst 3341.8 over50ms 56 draws 663 shadowTris 779249
+memory 5337 MB, ended at t=217 s, clock 15.0
+
+RUN 4 (C, the closeout owner build build/owner_r19c_default.rbxl; a 45 s video capture ran before the 75 s start)
+started at t=75 s, clock 15.0
+camp frames 1000 median 20.3 p95 58.8 worst 939.6 over50ms 55 draws 747 shadowTris 681632
+falls frames 764 median 16.6 p95 62.5 worst 4154.0 over50ms 46 draws 104 shadowTris 228902
+glade frames 1609 median 16.6 p95 23.1 worst 553.5 over50ms 28 draws 131 shadowTris 226462
+lake frames 781 median 16.9 p95 83.9 worst 3333.5 over50ms 64 draws 185 shadowTris 314406
+overlook frames 834 median 17.1 p95 78.4 worst 1613.0 over50ms 65 draws 707 shadowTris 695669
+memory 5494 MB, ended at t=192 s, clock 15.0
+
+Process load seen between runs 3 and 4 (ps): my Studio 154% CPU, the owner's Studio (pid 3082, in Play) 97% CPU.
+Reading: run-to-run spread on the SAME build (C run 1 against C run 4: overlook p95 21.0 against 78.4; B run 2 against B run 3: camp p95 26.2 against 101.6) is larger than any B against C difference. Medians sit at the 16.7 ms cap whenever the machine is quiet (run 1, all five cameras). No repeatable 19C regression; the test is not controlled while a second Studio session is in Play. Draw calls and shadow triangles are level between builds (overlook draws B 663-690, C 700-707; shadow triangles B 698k-779k, C 658k-696k). No budgets raised, no visual cuts made.

@@ -123,9 +123,6 @@ class Alien3dOutputs(unittest.TestCase):
         self.assertEqual(len(core.part_boxes(big)), 3)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class BuriedGeometry(unittest.TestCase):
     def box(self, spec, name, pos, dims, **kw):
@@ -184,3 +181,47 @@ class BuriedGeometry(unittest.TestCase):
             for b in spec.blocks:
                 if id(b) in gone:
                     self.assertNotIn(b["name"], ("EyeR", "EyeL", "Iris", "Glint", "Beak"), name)
+
+
+class ModelVersionSelection(unittest.TestCase):
+    """data/AlienModelVersion flips a species between the 19B and 19C geometry; both must stay complete and animatable."""
+
+    def test_selection_table_covers_every_species_with_known_values(self):
+        text = (ROOT / "src/shared/data/AlienModelVersion.luau").read_text()
+        rows = dict(re.findall(r'^\t\t(\w+) = "(\w+)",', text, re.M))
+        self.assertEqual(set(rows), set(SPECIES.values()))
+        for species, version in rows.items():
+            self.assertIn(version, ("19B", "19C"), species)
+
+    def test_both_geometries_have_the_groups_and_lids_the_behaviour_needs(self):
+        for rigfile in ("Rigs19B", "Rigs19C"):
+            text = (ROOT / ("src/shared/data/%s.luau" % rigfile)).read_text()
+            moop = text[text.index("Mossbop = {"):]
+            for group in ("leafL", "leafR", "legFL", "legBR"):
+                self.assertIn('name = "%s"' % group, moop.split("\n\t},")[0], (rigfile, group))
+            self.assertIn('part = "EyeR"', text)  # the eyelid host the curious blink uses
+        for models in ("dev/models19b", "dev/models19c"):
+            xml = (ROOT / models / "Mossbop.rbxmx").read_text()
+            for group in ("leafL", "leafR"):
+                self.assertIn('<string name="Name">%s</string>' % group, xml, (models, group))
+
+    def test_runtime_reads_the_table(self):
+        self.assertIn("AlienModelVersion", (ROOT / "src/server/Services/Models.luau").read_text())
+        animator = (ROOT / "src/client/World/RigAnimator.luau").read_text()
+        self.assertIn("MoopCurious.groundedIdle.enabled", animator)  # the grounded idle also applies to the 19B Moop geometry
+
+    def test_zapfinch_mesh_candidate_file_matches_its_report(self):
+        import json
+        sys.path.insert(0, str(ROOT / "tools/alien3d"))
+        import glb_report
+        folder = ROOT / "media/models-v4/Zapfinch/mesh_candidate_19b"
+        actual = glb_report.report(str(folder / "Zapfinch.glb"))
+        saved = json.loads((folder / "mesh_report.json").read_text())
+        self.assertEqual(actual["triangles_total"], saved["triangles_total"])
+        self.assertEqual(actual["scene_extras"]["alien3d_module"], "zapfinch19b")
+        self.assertEqual(sum(m["triangles"] for m in actual["meshes"]), actual["triangles_total"])
+        self.assertEqual({m["node"] for m in actual["meshes"]}, {"Body", "legR", "legL", "wingR", "wingL", "tail"})
+
+
+if __name__ == "__main__":
+    unittest.main()

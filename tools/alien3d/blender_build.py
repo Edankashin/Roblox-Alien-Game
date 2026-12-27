@@ -140,7 +140,9 @@ if mesh_only:
                    groups={n: len(o.data.polygons) for n, o in joined.items()}), open(os.path.join(out_dir, "stats.json"), "w"), indent=1)
 if not as_parts and not game_only:
     bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.export_scene.gltf(filepath=os.path.join(out_dir, spec.id + ".glb"), export_format="GLB")
+    scene["alien3d_module"] = module  # recorded in the GLB (scene extras) so the file itself says which spec built it
+    scene["alien3d_blocks"] = len(spec.blocks)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out_dir, spec.id + ".glb"), export_format="GLB", export_extras=True)
 
 if mesh_only:
     sys.exit(0)

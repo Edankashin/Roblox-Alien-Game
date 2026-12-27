@@ -135,17 +135,17 @@ local SHAPE_W = 0.36
 local TILE19C = Builder.console19C() -- Round 19C: the picture keeps the top of the tile to itself; chips in a strip under it, then pips, name, station
 local PICTURE_Y = if TILE19C then 0.04 else 0.08
 local PICTURE_W = 0.8
-local PICTURE_H = if TILE19C then 0.42 else 0.58
-local PIPS_Y = 0.6
+local PICTURE_H = if TILE19C then 0.36 else 0.58
+local PIPS_Y = 0.555
 -- Rows are 0.16 of the card so a 14 px line fits a phone tile (about 94 px: 15 px); the chips are 0.17 (16 px, their label 0.9 of that).
 local CHIP_W = 0.44
-local CHIP_Y = if TILE19C then 0.53 else 0.53
+local CHIP_Y = if TILE19C then 0.47 else 0.53
 local CHIP_H = if TILE19C then 0.12 else 0.17
 local CHIP_LABEL_H = 0.9
-local NAME_Y = if TILE19C then 0.69 else 0.64
-local NAME_H = if TILE19C then 0.15 else 0.16
-local STATUS_Y = if TILE19C then 0.84 else 0.80
-local STATUS_H = if TILE19C then 0.15 else 0.16
+local NAME_Y = if TILE19C then 0.62 else 0.64
+local NAME_H = if TILE19C then 0.18 else 0.16
+local STATUS_Y = if TILE19C then 0.80 else 0.80
+local STATUS_H = if TILE19C then 0.18 else 0.16
 local STATUS_W = 0.94
 local CORNER_LABEL_H = 0.85 -- a corner chip's label, of the chip's height (the chip is 0.19 of the card)
 local CORNER_LABEL_W = 0.92
@@ -1434,16 +1434,19 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 		local tier = if def then def.tier else "Common"
 		if job then
 			-- a working alien keeps its station line at the foot; its pips ride on a small cream chip over the picture, under the corner chips
-			Builder.rarityPips({
+			local workPips = Builder.rarityPips({
 				parent = card,
 				name = "RarityPips",
 				tier = tier,
 				word = false,
 				position = UDim2.fromScale(0.5, PIPS_Y),
-				size = UDim2.fromScale(0.58, 0.08),
+				size = UDim2.fromScale(0.58, 0.06),
 				anchor = Vector2.new(0.5, 0),
 				zIndex = top + 2,
 			})
+			table.insert(badgeFits, function(cardPx: number)
+				workPips.Visible = cardPx >= 110 -- a smaller tile has no row for them (its name and station keep their 14 px lines)
+			end)
 		else
 			local rarity = Builder.rarityPips({
 				parent = card,
@@ -2074,7 +2077,7 @@ local function build()
 		position = UDim2.fromScale(Theme.Margin, FOOTER_Y),
 		size = UDim2.fromScale(Panels.AliensFooter.Release, FOOTER_H),
 		rows = Builder.blockButtonRows(FOOTER_H * PANEL_H), -- a fitted block button: its size is a share of the panel
-		textSize = Theme.TextSize.Label,
+		textSize = if Builder.console19C() then Theme.TextSize.Body else Theme.TextSize.Label,
 		hit = true, -- the face is under the 44 px floor: an invisible 44 px area over it (Theme.TapMin)
 		zIndex = top + 1,
 	}, function()
@@ -2203,7 +2206,7 @@ local function build()
 		position = UDim2.fromScale(1 - Theme.Margin - Panels.AliensFooter.Optimize, FOOTER_Y), -- layoutFooter places it
 		size = UDim2.fromScale(Panels.AliensFooter.Optimize, FOOTER_H),
 		rows = Builder.blockButtonRows(FOOTER_H * PANEL_H),
-		textSize = Theme.TextSize.Label,
+		textSize = if Builder.console19C() then Theme.TextSize.Body else Theme.TextSize.Label,
 		hit = true, -- the face is under the 44 px floor: an invisible 44 px area over it (Theme.TapMin)
 		zIndex = top + 1,
 	}, function()
@@ -2221,7 +2224,7 @@ local function build()
 		position = UDim2.fromScale(0, FOOTER_Y), -- layoutFooter places it
 		size = UDim2.fromScale(Panels.AliensFooter.Fuse, FOOTER_H),
 		rows = Builder.blockButtonRows(FOOTER_H * PANEL_H),
-		textSize = Theme.TextSize.Label,
+		textSize = if Builder.console19C() then Theme.TextSize.Body else Theme.TextSize.Label,
 		hit = true, -- the face is under the 44 px floor: an invisible 44 px area over it (Theme.TapMin)
 		zIndex = top + 1,
 	}, fuseAll)

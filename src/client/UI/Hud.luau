@@ -612,13 +612,15 @@ local function layoutMenu()
 		or MenuMath.DropTop(dropTop(screen), menuBottom, lines, rowH, MenuData.RowGap, MenuData.Pad, MenuData.MinWholeRows, extra)
 	if Builder.console19C() and gui and gui.Parent and screen.Y > 0 then
 		-- Round 19C: the list never starts against the objective plate; it keeps a gap below the lowest plate in the top half
-		local objective = gui.Parent:FindFirstChild("Tutorial")
-		if objective and objective:IsA("ScreenGui") and objective.Enabled then
-			for _, plate in ipairs(objective:GetChildren()) do
-				if plate:IsA("GuiObject") and plate.Visible and plate.AbsoluteSize.Y > 0 then
-					local bottom = (plate.AbsolutePosition.Y + plate.AbsoluteSize.Y - gui.AbsolutePosition.Y) / screen.Y
-					if bottom < 0.5 then
-						top = math.max(top, bottom + MenuData.PillGap)
+		for _, objectiveName in ipairs({ "Tutorial", "ConsoleObjective" }) do
+			local objective = gui.Parent:FindFirstChild(objectiveName)
+			if objective and objective:IsA("ScreenGui") and objective.Enabled then
+				for _, plate in ipairs(objective:GetChildren()) do
+					if plate:IsA("GuiObject") and plate.Visible and plate.AbsoluteSize.Y > 0 then
+						local bottom = (plate.AbsolutePosition.Y + plate.AbsoluteSize.Y - gui.AbsolutePosition.Y) / screen.Y
+						if bottom < 0.5 then
+							top = math.max(top, bottom + MenuData.PillGap)
+						end
 					end
 				end
 			end
@@ -665,7 +667,9 @@ local function layoutMenu()
 	local scrollW = width * screen.X * (1 - 2 * inkW)
 	local padX = MenuData.Pad * screen.Y / scrollW
 	local colGap = if cols > 1 then MenuData.ColumnGap else 0
-	local cellW = (1 - 2 * padX - colGap * (cols - 1)) / cols -- a row's width, as a fraction of the window's
+	-- Round 19C: a scrolling list keeps a gutter for its scrollbar and the rows' outside edge, so the right column's border is never cut
+	local gutter = if Builder.console19C() then (MenuData.ScrollBarPx + 4) / scrollW else 0
+	local cellW = (1 - 2 * padX - gutter - colGap * (cols - 1)) / cols -- a row's width, as a fraction of the window's
 	local rowAspect = scrollW * cellW / (rowH * screen.Y) -- a row's width over its height, in px
 	local tileW = MenuData.IconShare / rowAspect -- the icon tile is square: this share of the row's width
 	local labelX = MENU_ROW_GAP_X + tileW + MENU_ROW_GAP_X
@@ -723,6 +727,12 @@ local function setMenuOpen(open: boolean, instant: boolean?)
 		end
 		backdrop.Visible = true
 		holder.Visible = true
+		local catchPill = console.catch
+		if Builder.console19C() and catchPill and catchPill.root.Visible then
+			-- Round 19C: the open list stands over the Catch prompt; the prompt waits (and comes back when the list closes)
+			catchPill.root:SetAttribute("MenuHid", true)
+			catchPill.root.Visible = false
+		end
 		if still then
 			slide.Position = UDim2.fromScale(0, 0)
 		else
@@ -732,6 +742,11 @@ local function setMenuOpen(open: boolean, instant: boolean?)
 		end
 	else
 		backdrop.Visible = false
+		local catchPill = console.catch
+		if catchPill and catchPill.root:GetAttribute("MenuHid") == true then
+			catchPill.root:SetAttribute("MenuHid", nil)
+			catchPill.root.Visible = true
+		end
 		if still then
 			holder.Visible = false
 		else
@@ -2251,6 +2266,13 @@ function Hud.SetAction(text: string?)
 		elseif pill.root.Visible then
 			pill.root.Visible = false
 			pill.setPressed(false)
+		end
+		if not label then
+			pill.root:SetAttribute("MenuHid", nil) -- nothing left to restore
+		end
+		if menuOpen and Builder.console19C() and pill.root.Visible then
+			pill.root:SetAttribute("MenuHid", true)
+			pill.root.Visible = false
 		end
 		fieldTouch()
 		return

@@ -515,6 +515,7 @@ function PlaytimeScreen.Open()
 	end
 	open = true
 	refresh()
+	Builder.stripDarkStrokes(body) -- Round 19C: no outline on plum or ink words
 	root.Enabled = true
 	Builder.open(body)
 	-- The countdowns tick once a second until this open ends.

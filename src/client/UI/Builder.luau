@@ -1792,7 +1792,7 @@ function Builder.setButtonMark(container: Frame?, key: string?)
 		if Builder.consoleOn() then
 			-- Round 19B, seen in Settings: on the console button the padded maths put the Check half outside the button, over its
 			-- neighbour. The mark hangs on the unpadded container instead, inside the button's left edge.
-			Builder.pixelIcon({
+			local mark = Builder.pixelIcon({
 				parent = container,
 				name = "Mark",
 				key = key,
@@ -1801,6 +1801,20 @@ function Builder.setButtonMark(container: Frame?, key: string?)
 				anchor = Vector2.new(0, 0.5),
 				zIndex = face.ZIndex + 2,
 			})
+			if mark and Builder.console19C() then
+				-- a narrow button (a four-way choice at 568 px) has no room beside its word: the Check shrinks into its top-left corner
+				local function fit()
+					local box = container.AbsoluteSize
+					if box.X <= 0 or box.Y <= 0 then
+						return
+					end
+					local narrow = box.X < Skin.Mark19C.NarrowPx
+					mark.Position = UDim2.fromScale(if narrow then 0.05 else Skin.Mark19C.X, if narrow then Skin.Mark19C.CornerY else Skin.Mark19C.Y)
+					mark.Size = UDim2.fromScale(Skin.Mark.W, if narrow then Skin.Mark19C.CornerH else Skin.Mark19C.H)
+				end
+				container:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+				fit()
+			end
 			return
 		end
 		Builder.pixelIcon({
@@ -2134,7 +2148,7 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 	)
 
 	-- The pills: built once for the row's templates, filled and placed by setPills.
-	type Pill = { frame: Frame, label: TextLabel, hit: TextButton, tap: (() -> ())?, text: string, shown: boolean }
+	type Pill = { frame: Frame, label: TextLabel, hit: TextButton, tap: (() -> ())?, text: string, shown: boolean, keep: boolean? }
 	local pills: { Pill } = {}
 	for index = 1, #row.pills do
 		local frame = plainPlate(band, "Pill" .. index, if index == 1 then (if console then Theme.Console.Plum else Theme.Block.Trough) else accent, top)
@@ -2147,6 +2161,7 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 			position = UDim2.fromScale(0.5, 0.5),
 			size = UDim2.fromScale(0.9, 0.84),
 			anchor = Vector2.new(0.5, 0.5),
+			stroke = if Builder.console19C() then 0 else nil, -- 19C: light type on the dark pill needs no heavy outline
 			zIndex = top + 1,
 		})
 		label.TextWrapped = false
@@ -2217,9 +2232,34 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 		local gap = metrics.PillGap * panelW
 		local fits = PanelHeaderMath.Fit(pillsRight - titleX, titlePx, wanted, gap)
 		local right = pillsRight
+		-- a pill marked `keep` (the Codex's earned habitat stamp) is never the one dropped: the pills before it give way instead
+		local hidden: { [number]: boolean } = {}
+		for slot = 1, #indexes do
+			hidden[slot] = slot > fits
+		end
+		for slot = 1, #indexes do
+			if pills[indexes[slot]].keep == true and hidden[slot] then
+				local drop = slot - 1
+				while drop >= 1 and (hidden[slot] == true) do
+					if pills[indexes[drop]].keep ~= true and not hidden[drop] then
+						hidden[drop] = true
+					end
+					local list: { number } = {}
+					for other = 1, #indexes do
+						if not hidden[other] or other == slot then
+							table.insert(list, wanted[other])
+						end
+					end
+					if PanelHeaderMath.Fit(pillsRight - titleX, titlePx, list, gap) >= #list then
+						hidden[slot] = false
+					end
+					drop -= 1
+				end
+			end
+		end
 		for slot = #indexes, 1, -1 do
 			local pill = pills[indexes[slot]]
-			if slot > fits then
+			if hidden[slot] then
 				pill.frame.Visible = false
 				continue
 			end
@@ -2257,6 +2297,7 @@ function Builder.panelHeader(panel: Frame, spec: HeaderSpec, onClose: () -> ()):
 			local fields = entry :: any
 			local text = PanelHeaderMath.Format(Builder.text(row.pills[index]), entry)
 			pill.shown = true
+			pill.keep = fields.keep == true
 			pill.text = text
 			pill.label.Text = text
 			pill.frame.BackgroundColor3 = if fields.warn == true then Theme.Colors.Close elseif index == 1 then (if console then Theme.Console.Plum else Theme.Block.Trough) else accent
@@ -2945,6 +2986,9 @@ function Builder.wheelPlaque(props: { parent: Instance, name: string, color: Col
 		})
 		Builder.consolePlain(label)
 		Builder.oneLine(label, false, false)
+		label.TextTruncate = Enum.TextTruncate.None -- "12%" runs a pixel past the chip rather than reading "1..."
+		label.Size = UDim2.fromScale(1.12, 1)
+		label.Position = UDim2.fromScale(-0.06, 0)
 		return frame, label
 	end
 	local nameChip, nameLabel = chip("NameChip", W.PlaqueW, props.band or Theme.Console.Plum, props.name_text, Theme.Console.Plum)
@@ -3170,6 +3214,23 @@ function Builder.resultPill(label: TextLabel, accent: Color3, maxWidth: number?)
 	local width = if parent and parent:IsA("GuiBase2d") and parent.AbsoluteSize.X > 0 then parent.AbsoluteSize.X else 0
 	if width > 0 then
 		label.Size = UDim2.new(math.min(maxWidth or 0.6, (label.TextBounds.X + 2 * Theme.TextSize.Label) / width), 0, label.Size.Y.Scale, 0)
+	end
+end
+
+-- Round 19C: removes the outline from every plum or ink word under `root` (an outline belongs to light type over the world, never to dark type
+-- on cream). Called once a screen is built, and again after a refresh that recolours words.
+function Builder.stripDarkStrokes(root: Instance)
+	if not Builder.console19C() then
+		return
+	end
+	for _, item in ipairs(root:GetDescendants()) do
+		if (item:IsA("TextLabel") or item:IsA("TextButton")) and (near(item.TextColor3, Theme.Console.Plum) or near(item.TextColor3, Theme.Console.Ink)) then
+			for _, child in ipairs(item:GetChildren()) do
+				if child:IsA("UIStroke") and child.Name ~= "PillEdge" then
+					child:Destroy()
+				end
+			end
+		end
 	end
 end
 

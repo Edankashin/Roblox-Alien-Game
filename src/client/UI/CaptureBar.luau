@@ -633,6 +633,20 @@ end
 
 -- The player's current input family for the instruction line.
 function inputKind(): string
+	-- Round 19C: follow UserInputService.PreferredInput (what the device is mostly driven by), so a touch device shows tap wording and
+	-- no key cap even after one scripted keyboard event; the last input type is the fallback where it cannot be read.
+	local ok, preferred = pcall(function()
+		return UserInputService.PreferredInput
+	end)
+	if ok and Builder.console19C() then
+		if preferred == Enum.PreferredInput.Touch then
+			return "Touch"
+		elseif preferred == Enum.PreferredInput.Gamepad then
+			return "Gamepad"
+		elseif preferred == Enum.PreferredInput.KeyboardAndMouse then
+			return "Keyboard"
+		end
+	end
 	local last = UserInputService:GetLastInputType()
 	if last == Enum.UserInputType.Gamepad1 or last == Enum.UserInputType.Gamepad2 then
 		return "Gamepad"

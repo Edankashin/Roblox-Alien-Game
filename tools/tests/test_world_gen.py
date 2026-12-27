@@ -690,6 +690,10 @@ class VerdantR19C(unittest.TestCase):
             if not (box[0] <= x <= box[2] and box[1] <= z <= box[3]):
                 continue
             face = any(0 <= i + di < n and 0 <= j + dj < n and w.water[(j + dj) * n + i + di] is None and w.h[(j + dj) * n + i + di] - w.h[idx] >= 10 for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            sx0, sz0, sx1, sz1 = (186.0, -108.0, 177.0, -174.0)   # the open sightline lane (its relief is cleared on purpose)
+            t = max(0.0, min(1.0, ((x - sx0) * (sx1 - sx0) + (z - sz0) * (sz1 - sz0)) / ((sx1 - sx0) ** 2 + (sz1 - sz0) ** 2)))
+            if math.hypot(x - (sx0 + t * (sx1 - sx0)), z - (sz0 + t * (sz1 - sz0))) < 9.0:
+                continue
             if face and min(math.hypot(x - rx, z - rz) for rx, rz in relief) > 12.0:
                 bare.append((x, z))
         self.assertEqual(bare, [])

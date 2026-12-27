@@ -66,7 +66,7 @@ local PANEL_ASPECT = 1.3
 local CARD_ROWS = 6
 local CONTROL_ROWS = 6
 
-local ACTIVE = Theme.Colors.Confirm
+local ACTIVE = if Builder.console19C() then Theme.Console.Mint else Theme.Colors.Confirm -- 19C: the mint role, not a brighter green
 local INACTIVE = Theme.Rarity.Common
 
 local gui: ScreenGui? = nil

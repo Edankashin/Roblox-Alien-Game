@@ -589,6 +589,7 @@ function StarChartScreen.Open()
 		return
 	end
 	open = true
+	task.defer(Builder.stripDarkStrokes, body) -- Round 19C: no outline on plum or ink words
 	local focus = preselect
 	preselect = nil
 	if focus and cards[focus] then

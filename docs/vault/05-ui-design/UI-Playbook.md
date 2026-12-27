@@ -903,3 +903,12 @@ A chosen button's check mark sits inside the button's own left edge, never acros
 - Toasts have their own lane: below the objective plate and any open menu, held while a full panel is open, shown after (Toast fieldBlocked / panelHeld).
 - Wheel plaque rule: all plaques are the same size and cream, do not overlap each other, the rim or the hub (WheelMath.spec proves it); prize rarity is a coloured band along the top, not the plaque's fill; percentages are at least 14 px at 568x320, so a plaque too short for two lines shows the percent alone. The pointer sits under the heading and above the top plaque (spec). Spin is the one mint button; "Group and friends" is a cream pill.
 - A small stat under a pill (Scrap per minute) stands on its own cream pill, not on the world.
+
+## Round 19C closeout at 568x320 (2026-12-27, from Studio device captures)
+- A scrolling list keeps a gutter (scrollbar width plus 4 px) inside its window so the last column's outside edge is never cut; a list that opens under an objective plate starts below it.
+- A lead or step card inside a scrolling canvas is sized as a share of the canvas, never of the body, or it grows over the next card.
+- A selected-option Check on a button narrower than 100 px shrinks into the button's top-left corner (Mark19C) instead of lying over the first letter.
+- Chip text that must not be cut (filters, wheel odds) is one 14 px line with no truncation; a chip is sized for its longest word, not shortened to an ellipsis.
+- Dark (plum or ink) words never carry an outline; Builder.stripDarkStrokes sweeps a built screen. Header pills on dark plum carry no outline either.
+- Input hints follow UserInputService.PreferredInput (touch shows tap wording and no key cap), not the last scripted input.
+- A small tile (under 110 px) drops its pips row before it drops the name or station line.

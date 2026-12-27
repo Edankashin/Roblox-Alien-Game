@@ -353,26 +353,33 @@ def fall_frame():
     rim of unequal blocks round the pool with wet stones; (4) rock wings of many irregular mid-size blocks (the cliffs' own stone tile, moss
     caps in calm greens) that step forward and down on both sides and leave the sheet open; (5) two ledges that break the fall into tiers."""
     o = []
-    layers = ((13.0, 24.0, 12.4, 0.6, ("4F9FD0", "6FB6E0")), (6.0, 18.0, 14.2, 1.2, ("6FB6E0", "4F9FD0")), (0.4, 10.5, 16.0, 1.9, ("5AA8D8", "7CC2E8")))
-    for li, (y0, y1, w, z, c) in enumerate(layers):
-        n = 5
+    # two offset streams: the wide main fall (to the left of the sheet's centre, over the lip) and a narrow lower one to the right that leaves a
+    # ledge halfway down; different widths, heights and blues
+    layers = ((13.0, 24.0, 9.0, 0.6, -1.8, ("4F9FD0", "6FB6E0")), (6.0, 18.0, 10.4, 1.2, -1.8, ("6FB6E0", "4F9FD0")), (0.4, 10.5, 12.4, 1.9, -1.2, ("5AA8D8", "7CC2E8")),
+              (0.4, 15.0, 3.8, 1.3, 6.4, ("5AA8D8", "7CC2E8")))
+    for li, (y0, y1, w, z, cx, c) in enumerate(layers):
+        n = max(2, math.ceil(w / 2.6))
         for k in range(n):
             cut = ((k * 5 + li * 3) % 4) * 0.9
             top = y1 - (cut if k % 2 else 0.0)
             bot = y0 + (cut * 0.5 if li else 0.0)
-            o.append(box([w / n - 0.12, top - bot, 0.45], [-w / 2 + w / n * (k + 0.5), (top + bot) / 2, z + 0.1 * (k % 2)], c[k % 2]))
-    for fxs, fy, fh in ((-4.4, 16.0, 6.0), (-0.8, 9.0, 5.0), (3.0, 14.0, 7.0), (5.6, 5.0, 4.0)):
+            o.append(box([w / n - 0.12, top - bot, 0.45], [cx - w / 2 + w / n * (k + 0.5), (top + bot) / 2, z + 0.1 * (k % 2)], c[k % 2]))
+    o += [box([3.4, 0.9, 2.6], [6.4, 15.3, 0.8], STONE[1], yaw=-6.0), box([3.0, 0.5, 2.4], [6.4, 15.9, 0.8], MS[2], yaw=-6.0)]
+    for fxs, fy, fh in ((-4.4, 16.0, 6.0), (-0.8, 9.0, 5.0), (6.4, 8.0, 5.0)):
         o.append(box([0.4, fh, 0.3], [fxs, fy, 2.35], FOAM))
     o += [box([9.0, 1.1, 5.2], [0, 0.45, 3.3], FOAM, yaw=4.0), box([2.4, 1.0, 1.8], [-5.2, 0.35, 4.6], FOAM, yaw=25.0), box([2.2, 0.9, 1.7], [5.0, 0.35, 5.0], FOAM, yaw=-20.0),
           box([1.8, 0.7, 1.4], [-2.0, 0.3, 7.0], FOAM, yaw=40.0), box([1.8, 0.7, 1.4], [2.6, 0.3, 7.4], MIST, yaw=-30.0),
           box([1.8, 1.4, 1.6], [-1.4, 2.0, 2.4], MIST, yaw=20.0), box([1.4, 1.8, 1.4], [1.2, 2.6, 2.0], MIST, yaw=-12.0), box([1.2, 1.2, 1.2], [3.2, 3.6, 1.6], MIST, yaw=30.0),
           box([1.2, 1.0, 1.1], [-3.6, 4.0, 1.4], MIST, yaw=8.0)]
     for k in range(9):
-        a = math.radians(14 + k * 19.0)
+        a = math.radians(14 + k * 19.0 + 7.0 * ((k * 5) % 3))
+        rad = 8.4 + 2.2 * ((k * 7) % 4) / 3.0     # a broken shore: every stone at its own distance from the pool's centre
         bw = 2.2 + 0.7 * ((k * 3) % 3)
-        o += [box([bw, 0.9, 1.7], [math.cos(a) * 9.8, 0.1, 5.5 + math.sin(a) * 9.8], (ROCK2, ROCK3, ROCK)[k % 3], yaw=-math.degrees(a) + 90 + 6 * (k % 3), tile="VerdantRock" if k % 2 == 0 else None)]
+        if k in (3, 6):
+            continue                              # and two gaps where the water reaches the bank
+        o += [box([bw, 0.9, 1.7], [math.cos(a) * rad, 0.1, 5.5 + math.sin(a) * rad], (ROCK2, ROCK3, ROCK)[k % 3], yaw=-math.degrees(a) + 90 + 6 * (k % 3), tile="VerdantRock" if k % 4 == 0 else None)]
         if k % 3 == 1:
-            o.append(box([bw * 0.8, 0.3, 1.3], [math.cos(a) * 9.8, 0.65, 5.5 + math.sin(a) * 9.8], MS[k % 3], yaw=-math.degrees(a) + 90))
+            o.append(box([bw * 0.8, 0.3, 1.3], [math.cos(a) * rad, 0.65, 5.5 + math.sin(a) * rad], MS[k % 3], yaw=-math.degrees(a) + 90))
     o += [box([1.5, 0.4, 1.2], [-3.0, 0.05, 9.6], WET, yaw=20.0), box([1.2, 0.4, 1.0], [2.2, 0.05, 10.4], WET, yaw=-30.0), box([1.0, 0.35, 0.9], [0.4, 0.05, 8.4], ROCK3, yaw=50.0)]
     wing = ((7.6, 18.0, -0.7, 3.4, 3.4), (8.8, 12.0, 2.0, 3.0, 3.2), (10.9, 9.0, -0.3, 3.4, 3.6), (11.6, 6.0, 3.2, 3.0, 3.2), (13.8, 4.0, 1.0, 3.2, 3.4), (14.2, 2.4, 4.8, 2.8, 2.8),
             (8.2, 3.4, -0.9, 3.0, 3.0), (9.4, 2.8, 2.2, 2.6, 2.6), (12.4, 2.4, -0.4, 2.8, 2.8))
@@ -535,6 +542,34 @@ for _n in tuple(RESTYLE) + tuple(h for h in HEADED if h not in RESTYLE):
             RECIPES["R19CS" + _n] = dict(_SRC[_n], boxes=_bx)
             RESTYLED[_n] = "R19CS" + _n
 
+def prune_inside(boxes):
+    """Hidden-part consolidation: a box that lies wholly inside another upright box (neither turned nor rolled, the outer one at least as solid)
+    can never be seen; it is dropped. Returns the kept boxes."""
+    def aabb(b):
+        return [(b["at"][k] - b["size"][k] / 2, b["at"][k] + b["size"][k] / 2) for k in range(3)]
+    keep = []
+    for i, b in enumerate(boxes):
+        hidden = False
+        if not (b.get("yaw") or b.get("roll") or b.get("neon")):
+            ab = aabb(b)
+            for j, c in enumerate(boxes):
+                if i == j or c.get("yaw") or c.get("roll") or c.get("neon") or (b.get("collide") and not c.get("collide")):
+                    continue
+                ac = aabb(c)
+                if all(ac[k][0] <= ab[k][0] + 1e-6 and ab[k][1] <= ac[k][1] + 1e-6 for k in range(3)) and (ab != ac or j < i):
+                    hidden = True
+                    break
+        if not hidden:
+            keep.append(b)
+    return keep
+
+
+FREED = 0
+for _n, _r in RECIPES.items():
+    _k = prune_inside(_r["boxes"])
+    FREED += len(_r["boxes"]) - len(_k)
+    _r["boxes"] = _k
+
 NOCAST_COUNT = sum(_no_small_shadows(r["boxes"]) for r in RECIPES.values())
 
 
@@ -562,6 +597,8 @@ BANK_COUNT = 22         # reed clumps and wet stones
 THIN_BLOOM = 0.36       # share of the 18-box PetalBloom/Violet dropped to pay for the system (budgets are not raised)
 DEST_BOX = (130.0, -200.0, 225.0, -110.0)   # the waterfall approach: faces here get heavy relief first
 DEST_GAP = 11.0
+LANE = (186.0, -108.0, 177.0, -174.0)   # from the Stream Bend path to the pool's near bank
+LANE_HALF = 8.0   # half-width of the open sightline from the Stream Bend path to the falls
 FAR_THIN = 0.65
 REL_COUNT = 18          # tall-face relief ribs (faces of 12 studs and more)
 STEP_COUNT = 24         # tufts and stones at the 2-3 stud steps (the lake terraces first)
@@ -946,6 +983,17 @@ def apply(world):
         f = _find_land(world, fx + dx, fz + 12, pool, 14)
         if f:
             out.append((fam, f[1], float(world.height(f[1], f[2])), f[2], 20.0, 1.25))
+    # open sightline (closeout): nothing stands between the path at Stream Bend and the falls except the blue stones, the fall set and the clue props
+    sx0, sz0, sx1, sz1 = LANE
+    ddx, ddz = sx1 - sx0, sz1 - sz0
+    seg2 = ddx * ddx + ddz * ddz
+
+    def in_lane(px, pz):
+        t = max(0.0, min(1.0, ((px - sx0) * ddx + (pz - sz0) * ddz) / seg2))
+        return math.hypot(px - (sx0 + t * ddx), pz - (sz0 + t * ddz)) < LANE_HALF
+
+    keepn = ("R19CBlueStone", "R19CFall", "PawPrints", "CreekSpring", "R19CSCreekSpring", "R19CFootCreekSpring", "R19CReeds", "R19CWetStones", "FallMist", "TrailSign", "R19CSTrailSign")
+    out = [p for p in out if p[0].startswith(keepn) or not in_lane(p[1], p[3])]
     # pass 5: far from the camp and from every path, a share of the decoration is dropped to pay for the heavier relief (budgets are not raised)
     far = ("R19CTree", "R19CDrift", "R19CClover", "R19CFern", "R19CTall", "R19CSUndergrowth", "R19CSPetalBed", "PetalBloom", "R19CSMossDrape", "R19CSWallMoss")
     out = [p for p in out if not (p[0].startswith(far) and hr(p[1], p[3], 91) < FAR_THIN and math.hypot(p[1], p[3]) > 130 and not (DEST_BOX[0] - 20 <= p[1] <= DEST_BOX[2] and DEST_BOX[1] - 20 <= p[3] <= DEST_BOX[3] + 20)

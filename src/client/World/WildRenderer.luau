@@ -137,6 +137,7 @@ type Record = {
 	bubbleConn: RBXScriptConnection?, -- Round 16: keeps Spectacle's "!" bubble off the tutorial alien (one marker only)
 }
 
+local facingOverride: { species: string, near: Vector3, radius: number, target: Vector3, yawOffset: number }? = nil -- Round 19C: see WildRenderer.SetFacing
 local records: { [Part]: Record } = {}
 local nextOrder = 0 -- counts the aliens tracked, for Record.order
 local known: { [string]: boolean } = {}
@@ -1108,7 +1109,13 @@ local function onRender()
 		local lift = Vector3.new(0, math.sin(now * omega + record.phase) * Config.WildBobStuds, 0)
 		local offset, yaw, pitch, roll = Spectacle.PoseOf(part) -- the walk, the idle, the turn, the hops (World.Spectacle)
 		local model, modelBase = record.model, record.modelBase
-		if model and modelBase then
+		local facing = facingOverride
+		if model and modelBase and facing and record.species == facing.species and (record.restBase.Position - facing.near).Magnitude <= facing.radius then
+			-- Round 19C: the scripted introduction turns this alien to face `target` (feet planted, no walk): the crash cinematic's Moop beat.
+			part.CFrame = record.base + lift + offset
+			local at3 = (modelBase + lift + offset).Position
+			SpeciesFx.Place(model, CFrame.lookAt(at3, Vector3.new(facing.target.X, at3.Y, facing.target.Z)) * CFrame.Angles(0, math.rad(facing.yawOffset), 0))
+		elseif model and modelBase then
 			part.CFrame = record.base + lift + offset
 			local behave, behaveRot = WildBehavior.Pose(part, modelBase, now, at, record.part.Size.Y) -- Round 18: grounded locomotion replaces the bob
 			if behave and behaveRot then
@@ -1198,6 +1205,27 @@ function WildRenderer.MarkKnown(species: string)
 			reveal(record)
 		end
 	end
+end
+
+-- Round 19C: turn the alien of `species` standing within `radius` of `near` to face `target` (nil clears it). Presentation only; the cinematic sets
+-- it for the Moop beat and always clears it in its cleanup.
+type FacingOverride = { species: string, near: Vector3, radius: number, target: Vector3, yawOffset: number }
+function WildRenderer.SetFacing(species: string?, near: Vector3?, radius: number?, target: Vector3?, yawOffsetDegrees: number?)
+	if species and near and target then
+		facingOverride = { species = species, near = near, radius = radius or 8, target = target, yawOffset = yawOffsetDegrees or 0 }
+	else
+		facingOverride = nil
+	end
+end
+
+-- Round 19C: how tall the rendered alien of `species` nearest `near` is (its model's extents; nil when it has none), so a camera can frame it by its real size.
+function WildRenderer.RenderedHeight(species: string, near: Vector3, radius: number): number?
+	for part, record in pairs(records) do
+		if part.Parent and record.species == species and record.model and (record.restBase.Position - near).Magnitude <= radius then
+			return record.model:GetExtentsSize().Y
+		end
+	end
+	return nil
 end
 
 -- Round 19B: where the nearest live, shown alien of `species` stands (its feet, the resting pose) within maxDistance of `at`, or nil when

@@ -833,6 +833,8 @@ local function buildLead(parent: ScrollingFrame)
 	end
 	local title = line("Title", 0.06, 0.32, Theme.TextSize.Label, true)
 	local detail = line("Detail", 0.38, 0.34, Theme.TextSize.Body, false)
+	Builder.oneLine(title, false, true) -- one line shrunk to fit, wrapping only at the 14 px floor
+	Builder.oneLine(detail, false, true)
 	local reward = line("Reward", 0.74, 0.22, Theme.TextSize.Body, false)
 	local track = Builder.blockButton({
 		parent = card,
@@ -911,6 +913,11 @@ local function refreshNotes()
 	local donePx = if finished then DONE_HEIGHT * window else 0
 	local leadPx = QuestsScreen.RefreshLead(window)
 	local canvasPx = metrics.totalPx + (if finished then metrics.gapPx + donePx else 0) + leadPx
+	if leadUi and leadPx > 0 then
+		-- the lead card sits in the scrolling canvas, so its height is a share of the canvas (a share of the body made it taller than
+		-- the room kept for it and laid it over the next card)
+		leadUi.card.Size = UDim2.fromScale(1, (leadPx - Skin.Lead.GapPx) / canvasPx)
+	end
 	local scroll = list
 	if scroll then
 		scroll.CanvasSize = UDim2.fromScale(0, canvasPx / bodyPx())

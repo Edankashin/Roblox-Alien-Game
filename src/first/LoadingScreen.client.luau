@@ -90,6 +90,7 @@ local TWINKLE_MIN, TWINKLE_MAX = 0.9, 2.1 -- one star's fade one way
 local SHARED_WAIT_SECONDS = 5 -- how long to wait for ReplicatedStorage.Shared before giving up on title and count
 local CHILD_WAIT_SECONDS = 2 -- and for each module below it, once Shared is there
 local FALLBACK_MAX_SECONDS = 25 -- the cap until Config.LoadingScreenMaxSeconds is read
+local FALLBACK_HARD_MAX_SECONDS = 75 -- Config.LoadingScreenHardMaxSeconds: the ceiling however the count is moving
 local FALLBACK_MODELS_FOLDER = "Models" -- Config.ModelFolderName
 local FALLBACK_PROPS_FOLDER = "Props" -- Config.PropsFolderName
 local FALLBACK_ALIENS_LINE = "Loading aliens... %d / %d" -- strings.LOADING_ALIENS
@@ -471,6 +472,7 @@ end
 -- Shared data (arrives in the background) -----------------------------------
 
 local maxSeconds = FALLBACK_MAX_SECONDS
+local hardMaxSeconds = FALLBACK_HARD_MAX_SECONDS
 local modelsFolderName = FALLBACK_MODELS_FOLDER
 local propsFolderName = FALLBACK_PROPS_FOLDER
 local alienLine = FALLBACK_ALIENS_LINE
@@ -567,6 +569,9 @@ task.spawn(function()
 		if type(config.LoadingScreenMaxSeconds) == "number" then
 			maxSeconds = config.LoadingScreenMaxSeconds
 		end
+		if type(config.LoadingScreenHardMaxSeconds) == "number" then
+			hardMaxSeconds = config.LoadingScreenHardMaxSeconds
+		end
 		if type(config.ModelFolderName) == "string" then
 			modelsFolderName = config.ModelFolderName
 		end
@@ -633,9 +638,19 @@ player:GetAttributeChangedSignal(STARTED_ATTRIBUTE):Connect(function()
 end)
 
 -- The count, the cap and the started flag, polled (the folders fill in whatever order the loads finish).
+-- The cap counts from the last time the model count moved, so a slow but living boot (seen 2026-12-27 on a loaded Mac: 75 of 107 models at 25 s,
+-- the screen lifted on an empty sky) keeps the screen up, while a boot that has stopped still lets go after maxSeconds; hardMaxSeconds bounds both.
 refreshStatus()
+local lastCount = countModels()
+local lastProgressAt = startedAt
 while not removing do
-	if player:GetAttribute(STARTED_ATTRIBUTE) == true or os.clock() - startedAt >= maxSeconds then
+	local now = os.clock()
+	local count = countModels()
+	if count ~= lastCount then
+		lastCount = count
+		lastProgressAt = now
+	end
+	if player:GetAttribute(STARTED_ATTRIBUTE) == true or now - lastProgressAt >= maxSeconds or now - startedAt >= hardMaxSeconds then
 		remove()
 		break
 	end

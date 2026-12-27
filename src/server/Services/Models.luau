@@ -37,6 +37,7 @@ local ModelAssets = require(Shared.data.ModelAssets)
 local CubeAssets = require(Shared.data.CubeAssets)
 local Rigs19B = require(Shared.data.Rigs19B)
 local Rigs19C = require(Shared.data.Rigs19C)
+local AlienModelVersion = require(Shared.data.AlienModelVersion)
 local CandidateModels = require(Shared.data.CandidateModels)
 local Flags = require(Shared.data.Flags)
 local ModelInstall = require(Shared.ModelInstall)
@@ -524,7 +525,8 @@ local function installDev(models: Folder): { string }
 	local folder19c = if (Flags :: any).Round19C == true then ReplicatedStorage:FindFirstChild(Rigs19C.Folder) else nil
 	if folder19c then
 		for _, child in ipairs(folder19c:GetChildren()) do
-			if child:IsA("Model") then
+			-- data/AlienModelVersion picks the geometry per species: only a species set to "19C" is replaced here
+			if child:IsA("Model") and AlienModelVersion.Species[child.Name] == "19C" then
 				local model = child:Clone()
 				model.WorldPivot = CFrame.new()
 				model:SetAttribute(CUBE_MODEL, true)

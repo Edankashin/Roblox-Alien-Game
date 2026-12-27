@@ -18,9 +18,9 @@ return {
 	DisabledTextAlpha = 0.5, -- a disabled button's word, as transparency
 	TrackPlumMix = 0.12, -- a progress track: the plum mixed toward the cream
 	Mark = { X = 0.04, Y = 0.45, W = 0.15, H = 0.46 }, -- a chosen button's Check, as fractions of the button (Round 19B)
-	Mark19C = { X = 0.07, Y = 0.5, H = 0.64 }, -- Round 19C: the Check with room round it, square (its height sets its width)
+	Mark19C = { X = 0.07, Y = 0.5, H = 0.64, NarrowPx = 100, CornerY = 0.2, CornerH = 0.3 }, -- Round 19C: the Check with room round it, square (its height sets its width)
 	Strip = { TintToward = 0.08 }, -- a section strip's face: the cream shade leaned this far to the screen's colour
-	Lead = { HeightShare = 0.43, MinPx = 102, GapPx = 8, IconWidth = 0.14, TrackWidth = 0.26 }, -- the Quests lead row (UI/QuestLead): its height as a share of the list window, floored in px
+	Lead = { HeightShare = 0.43, MinPx = 116, GapPx = 8, IconWidth = 0.14, TrackWidth = 0.26 }, -- the Quests lead row (UI/QuestLead): its height as a share of the list window, floored in px
 	Menu = { -- the Menu list rows (UI/Hud buildRow under the skin)
 		Art = { Aliens = "Alien", Ship = "Ship", Shop = "Scrap", Repair = "Repair", Crew = "Crew" }, -- row id -> UI/Art picture, where one exists
 		ArtFill = 0.86, -- the picture's size, of the icon tile
@@ -39,22 +39,22 @@ return {
 		WordGap = 0.02,
 	},
 	Wheel = { -- Round 19C: the circular Gifts spin wheel (UI/GiftsScreen with Builder.wheelDisc, wheelPlaque, wheelSpoke, wheelPointer; maths in Shared/WheelMath)
-		LabelRadius = 0.355, -- the middle of each prize's two chips, as a share of the wheel's width
+		LabelRadius = 0.358, -- the middle of each prize's two chips, as a share of the wheel's width
 		PlaqueW = 0.23, -- a prize's block: its width (across the segment) and its length (along the radius), shares of the wheel's width
 		PlaqueH = 0.205,
 		NameLen = 0.1, -- the name chip's length along the radius, outermost; the odds chip (OddsLen) is inside it, 0.005 apart
 		OddsLen = 0.1,
-		OddsW = 0.17, -- the odds chip is narrower (it sits nearer the hub where the segment is)
+		OddsW = 0.18, -- the odds chip is narrower (it sits nearer the hub where the segment is)
 		SpokeInner = 0.24, -- a radial separator runs from here (the hub's rim) ...
 		SpokeOuter = 0.465, -- ... to here (inside the plum rim)
 		SpokeW = 0.012, -- its thickness, share of the wheel's width
-		HubSize = 0.46, -- the round hub that holds the Spin button
+		HubSize = 0.47, -- the round hub that holds the Spin button
 		SpinW = 0.72, -- the Spin button inside the hub, shares of the hub (w^2 + h^2 <= 1 keeps its corners inside the circle)
 		SpinH = 0.69,
 		FlipFrom = 95, -- a prize whose turned angle is between FlipFrom and FlipTo degrees is turned over so its words never read upside down
 		FlipTo = 265,
 		RimPx = 3, -- the plum rim, in Theme.Stroke reference pixels
-		Pointer = { Size = 0.05, Y = 0.005 }, -- the fixed pointer: a diamond over the rim at the top
+		Pointer = { Size = 0.05, Y = 0 }, -- the fixed pointer: a diamond over the rim at the top
 		RarityByOdds = { { 20, "Common" }, { 12, "Uncommon" }, { 10, "Rare" }, { 5, "Epic" }, { 3, "Legendary" }, { 0, "Cosmic" } } :: { { any } }, -- a prize's odds (percent, at least) -> the tier whose colour bands its plaque
 		Tints = 3, -- how many plaque tints cycle (Theme.Console.CreamLight, Cream, MintLight)
 		ReducedFadeSeconds = 0.25, -- Reduced Motion: no turning; the winning plaque fades in over this long

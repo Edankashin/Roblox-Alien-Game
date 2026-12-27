@@ -616,7 +616,7 @@ local function layoutRow(row: Row, expanded: boolean, showBar: boolean, locked: 
 		row.badge.Position = UDim2.fromScale(0.012, 0.15)
 		row.badge.AnchorPoint = Vector2.new(0, 0.5)
 		row.badge.Size = UDim2.fromScale(0.08, 0.24)
-		row.name.Position = UDim2.fromScale(0.09, 0.03)
+		row.name.Position = UDim2.fromScale(if Builder.console19C() then 0.11 else 0.09, 0.03) -- 19C: clear of the number badge
 		row.name.Size = UDim2.fromScale(0.5, 0.24)
 		row.bar.Position = UDim2.fromScale(0.09, 0.86)
 		row.bar.AnchorPoint = Vector2.new(0, 0.5)
@@ -654,7 +654,7 @@ local function layoutRow(row: Row, expanded: boolean, showBar: boolean, locked: 
 		row.badge.Position = UDim2.fromScale(0.012, 0.5)
 		row.badge.AnchorPoint = Vector2.new(0, 0.5)
 		row.badge.Size = UDim2.fromScale(0.06, 0.78)
-		row.name.Position = UDim2.fromScale(0.08, 0.1)
+		row.name.Position = UDim2.fromScale(if Builder.console19C() then 0.095 else 0.08, 0.1)
 		row.name.Size = UDim2.fromScale(if locked == true then LOCKED_NAME_W else 0.38, 0.8)
 		if locked == true then
 			row.status.Position = UDim2.fromScale(LOCKED_STATUS_X, 0.1)

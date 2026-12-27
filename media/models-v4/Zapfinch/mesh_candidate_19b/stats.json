@@ -1,0 +1,16 @@
+{
+ "id": "Zapfinch",
+ "blocks": 114,
+ "enclosed_dropped": 0,
+ "triangles_before": 4440,
+ "triangles_after": 3002,
+ "meshes": 6,
+ "groups": {
+  "Body": 327,
+  "wingR": 50,
+  "legR": 68,
+  "wingL": 50,
+  "legL": 68,
+  "tail": 1172
+ }
+}
