@@ -49,6 +49,10 @@ local RushMath = require(Shared.RushMath)
 local RushPayKey = require(Shared.RushPayKey)
 local InboxData = require(Shared.data.RewardInbox)
 local Place = require(Shared.Place)
+local Flags = require(Shared.data.Flags)
+local TutorialData = require(Shared.data.Tutorial)
+local OnboardingData = require(Shared.data.Onboarding) -- Round 19C (Flags.Round19C): the Catch Rush unlock
+local OnboardingMath = require(Shared.OnboardingMath)
 local PlayerData = require(script.Parent.PlayerData)
 local Analytics = require(script.Parent.Analytics)
 local Events = require(script.Parent.Events)
@@ -136,6 +140,42 @@ local function readClock(): Clock
 	}
 end
 
+-- Round 19C: the introductory restriction ----------------------------------
+-- Under Flags.Round19C a player takes part (their catches count, a prize can be owed) only after the first ship repair is COMPLETED. It is
+-- derived from the profile, never saved: a completed module, a launched world or a finished tutorial all read as eligible, so no existing
+-- player loses it. It is judged at the catch (OnCatch) and never at the payout: a tally that exists is always paid (RushMath.Route).
+local function restrictionOn(): boolean
+	return Flags.Round19C and Flags.Round19B
+end
+
+local function eligible(player: Player): boolean
+	if not restrictionOn() then
+		return true
+	end
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return false
+	end
+	local completed = 0
+	for _, world in pairs(profile.modules) do
+		for _, state in pairs(world) do
+			if state.completedAt ~= nil then
+				completed += 1
+			end
+		end
+	end
+	return OnboardingMath.RushEligible(true, completed, #profile.world.unlocked, profile.tutorialStep, #TutorialData.Steps)
+end
+
+-- The player attribute the HUD reads to say, in one keyed line, that the Rush unlocks after the first repair. Refreshed at every broadcast
+-- (start, end, every PushSeconds) and at load, so a repair that completes unlocks it within one push.
+local function markLock(player: Player)
+	local locked = restrictionOn() and not eligible(player)
+	if (player:GetAttribute(OnboardingData.Round19C.Rush.LockedAttribute) == true) ~= locked then
+		player:SetAttribute(OnboardingData.Round19C.Rush.LockedAttribute, locked)
+	end
+end
+
 -- Counts and ranking ------------------------------------------------------
 
 -- Every player with at least MinCatches, best first (RushMath.Rank), present or not.
@@ -175,6 +215,11 @@ local function buildState(clock: Clock, asker: Player?): Types.CatchRushState
 end
 
 local function broadcast(clock: Clock)
+	if restrictionOn() then
+		for _, player in ipairs(Players:GetPlayers()) do
+			markLock(player)
+		end
+	end
 	Net.event("CatchRushChanged"):FireAllClients(buildState(clock, nil))
 	lastPush = os.clock()
 	dirty = false
@@ -222,7 +267,8 @@ end
 local function settlePlayer(player: Player, catches: number, rank: number, key: string)
 	if rank >= 1 then
 		local rewards = rewardsFor(rank)
-		if Gifts.GrantRewards(player, rewards) then
+		local granted = Gifts.GrantRewards(player, rewards)
+		if RushMath.Route(rank, true, granted) == "paid" then
 			report(player, catches, rank, rewards)
 		else
 			toInbox(player.UserId, rank, catches, key .. ":" .. tostring(player.UserId))
@@ -350,6 +396,10 @@ function CatchRush.OnCatch(player: Player)
 	if not wasActive then
 		return
 	end
+	if not eligible(player) then
+		markLock(player) -- Round 19C: before the first repair a catch pays its normal Scrap only (Economy), and no Rush tally starts
+		return
+	end
 	local tally = counts[player.UserId]
 	if tally then
 		tally.catches += 1
@@ -407,6 +457,11 @@ function CatchRush.Init()
 	Net.event("CatchRushChanged")
 	Net.event("CatchRushResult")
 	Net.func("GetCatchRush").OnServerInvoke = onGetCatchRush
+	if restrictionOn() then
+		PlayerData.OnLoaded(function(player: Player, _profile: Types.Profile)
+			markLock(player)
+		end)
+	end
 	-- A leaver keeps their tally (see the header), so nothing is dropped on PlayerRemoving. Prizes for players who were away at
 	-- settle arrive through the reward inbox: when RewardInbox credits one of ours, this reports it and tells the client.
 	RewardInbox.OnApplied(function(player: Player, entry)
@@ -438,6 +493,19 @@ function CatchRush.Start()
 		RewardInbox.Flush(InboxData.ShutdownWaitSeconds)
 	end)
 
+	if restrictionOn() then
+		-- a completed repair (or a tutorial step that unlocks the Rush) clears the lock within a second: only players still locked are re-read
+		task.spawn(function()
+			while true do
+				task.wait(TICK_SECONDS)
+				for _, player in ipairs(Players:GetPlayers()) do
+					if player:GetAttribute(OnboardingData.Round19C.Rush.LockedAttribute) ~= false then
+						markLock(player)
+					end
+				end
+			end
+		end)
+	end
 	task.spawn(function()
 		while true do
 			task.wait(TICK_SECONDS)

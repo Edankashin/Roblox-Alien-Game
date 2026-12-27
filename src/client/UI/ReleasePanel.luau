@@ -170,21 +170,51 @@ local function refreshAlien()
 	if infoLabel then
 		infoLabel.Text = Strings.RELEASE_TIER_LEVEL:format(Builder.text("TIER_" .. tier), record.level)
 		infoLabel.TextColor3 = Builder.tierColor(tier)
+		if Builder.console19C() then
+			-- Round 19C: plum word with no outline, and the tier's pips at the row's right end (rarity without colour)
+			Builder.consolePlain(infoLabel)
+			local page = infoLabel.Parent
+			if page then
+				local old = page:FindFirstChild("RarityPips")
+				if old then
+					old:Destroy()
+				end
+				Builder.rarityPips({
+					parent = page,
+					name = "RarityPips",
+					tier = tier,
+					word = false,
+					position = UDim2.fromScale(1 - MARGIN, INFO_Y),
+					size = UDim2.fromScale(0.34, INFO_H),
+					anchor = Vector2.new(1, 0),
+					zIndex = BODY_Z,
+				})
+			end
+		end
 	end
 	if swatch then
 		Builder.setBlockInk(swatch, Builder.tierColor(tier))
 	end
-	if reasonLabel then
-		reasonLabel.Text = why or ""
-		reasonLabel.Visible = why ~= nil
-	end
 	local value = Builder.formatNumber(StorageMath.ReleaseValue(tier))
+	local console = Builder.console19C()
+	if reasonLabel then
+		if console then
+			-- Round 19C: the line always says what happens: why it cannot go, or that it leaves for good and what it pays (plum, no outline)
+			reasonLabel.Text = why or Strings.RELEASE_CONSEQUENCE:format(currentName, value)
+			reasonLabel.Visible = true
+			Builder.consolePlain(reasonLabel)
+		else
+			reasonLabel.Text = why or ""
+			reasonLabel.Visible = why ~= nil
+		end
+	end
 	if inUse ~= nil then
 		Builder.restyleBlockButton(releaseButton, Strings.RELEASE_ALIEN_BUTTON:format(value), Theme.Rarity.Common, false)
 	elseif armed then
 		Builder.restyleBlockButton(releaseButton, Strings.RELEASE_TAP_AGAIN, Theme.Colors.Close, true)
 	else
-		Builder.restyleBlockButton(releaseButton, Strings.RELEASE_ALIEN_BUTTON:format(value), Theme.Colors.Featured, true)
+		-- Round 19C: the destructive button is red (never the mint primary); before 19C it was gold
+		Builder.restyleBlockButton(releaseButton, Strings.RELEASE_ALIEN_BUTTON:format(value), if console then Theme.Colors.Close else Theme.Colors.Featured, true)
 	end
 end
 
@@ -223,7 +253,7 @@ local function refreshConfirm()
 		return
 	end
 	if questionLabel then
-		questionLabel.Text = Strings.RELEASE_BULK_CONFIRM:format(Builder.formatNumber(#uids), Builder.text("TIER_" .. confirmTier), Builder.formatNumber(scrap))
+		questionLabel.Text = (if Builder.console19C() then Strings.RELEASE_BULK_CONFIRM_FINAL else Strings.RELEASE_BULK_CONFIRM):format(Builder.formatNumber(#uids), Builder.text("TIER_" .. confirmTier), Builder.formatNumber(scrap))
 	end
 end
 
@@ -334,7 +364,7 @@ local function addButtons(page: Frame, actionName: string, onCancel: () -> (), o
 	local cancel = Builder.blockButton({
 		parent = page,
 		name = "Cancel",
-		text = Strings.RELEASE_CANCEL,
+		text = if Builder.console19C() then Strings.RELEASE_KEEP else Strings.RELEASE_CANCEL,
 		color = Theme.Colors.Select,
 		position = UDim2.fromScale(CANCEL_X, BUTTONS_Y),
 		size = UDim2.fromScale(CANCEL_W, BUTTONS_H),
@@ -346,7 +376,7 @@ local function addButtons(page: Frame, actionName: string, onCancel: () -> (), o
 		parent = page,
 		name = actionName,
 		text = Strings.RELEASE_BUTTON,
-		color = Theme.Colors.Featured,
+		color = if Builder.console19C() then Theme.Colors.Close else Theme.Colors.Featured,
 		position = UDim2.fromScale(ACT_X, BUTTONS_Y),
 		size = UDim2.fromScale(ACT_W, BUTTONS_H),
 		textSize = Theme.TextSize.Label,
@@ -404,6 +434,7 @@ local function build(parent: ScreenGui)
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = BODY_Z,
 	})
+	Builder.plain19C(titleLabel :: TextLabel)
 	Builder.blockClose(body, CARD_H, function()
 		hide()
 	end, UDim2.fromScale(CLOSE_X, CLOSE_Y), Vector2.new(CLOSE_W, CLOSE_H), BODY_Z)
@@ -457,7 +488,7 @@ local function build(parent: ScreenGui)
 			parent = menu,
 			name = "Release" .. tier,
 			text = bulkLabel(tier),
-			color = Theme.Colors.Featured,
+			color = if Builder.console19C() then Theme.Colors.Close else Theme.Colors.Featured, -- 19C: releasing is the red action
 			position = UDim2.fromScale(MARGIN, top),
 			size = UDim2.fromScale(1 - MARGIN * 2, ROW_H),
 			textSize = Theme.TextSize.Label,
@@ -482,6 +513,7 @@ local function build(parent: ScreenGui)
 			size = UDim2.fromScale(1 - MARGIN * 2, ROW_INFO_H),
 			zIndex = BODY_Z,
 		})
+		Builder.plain19C(info)
 		table.insert(rows, { tier = tier, button = button, info = info, count = 0, scrap = 0 })
 	end
 	Builder.label({
@@ -489,7 +521,7 @@ local function build(parent: ScreenGui)
 		name = "Hint",
 		text = Strings.RELEASE_HOLD_HINT,
 		textSize = Theme.TextSize.Min,
-		color = Theme.Rarity.Common,
+		color = if Builder.console19C() then Theme.Console.Ink else Theme.Rarity.Common, -- grey on cream did not read
 		position = UDim2.fromScale(MARGIN, HINT_Y),
 		size = UDim2.fromScale(1 - MARGIN * 2, HINT_H),
 		zIndex = BODY_Z,
@@ -507,6 +539,7 @@ local function build(parent: ScreenGui)
 		zIndex = BODY_Z,
 	})
 	question.TextWrapped = true
+	Builder.plain19C(question)
 	questionLabel = question
 	local back, go = addButtons(confirm, "Confirm", function()
 		show("menu")

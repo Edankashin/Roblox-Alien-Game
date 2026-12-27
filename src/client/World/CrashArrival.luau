@@ -38,9 +38,12 @@ local CameraDirector = require(script.Parent:WaitForChild("CameraDirector"))
 local CampRenderer = require(script.Parent:WaitForChild("CampRenderer"))
 local WildRenderer = require(script.Parent:WaitForChild("WildRenderer"))
 local TutorialData = require(Shared:WaitForChild("data"):WaitForChild("Tutorial"))
+local CrashSiteData = require(Shared:WaitForChild("data"):WaitForChild("CrashSite")) -- Round 19C: where Moop waits when no real one has spawned
+local CrashFx = require(script.Parent:WaitForChild("CrashFx19C"))
 
 local CrashArrival = {}
 
+local MODELLED = Flags.Round19B and Flags.Round19C -- Round 19C: the modelled ship, plate throw, effects, Moop shot and recomposed first encounter
 local localPlayer = Players.LocalPlayer
 local random = Random.new()
 local endedEvent = Instance.new("BindableEvent")
@@ -302,6 +305,7 @@ type StagedContext = {
 	startFov: number,
 	props: { Instance }, -- everything made here goes in; the caller's finish destroys it on any path
 	isEnded: () -> boolean,
+	reveal: () -> (), -- Round 19C: the cover that hides the pre-roll comes off once the first cinematic pose is on the camera
 }
 
 local function particleRate(rate: number): number
@@ -322,14 +326,15 @@ end
 
 local function buildCaption(): (ScreenGui, TextLabel)
 	local cfg = Data.Round19B.Caption
+	local place = if MODELLED then Data.Round19C.Caption else cfg
 	local gui = Builder.screen("CrashArrivalCaption", cfg.GuiOrder)
 	local label = Builder.label({
 		parent = gui,
 		name = "Caption",
 		text = "",
 		textSize = cfg.TextSize,
-		position = UDim2.fromScale(cfg.Position.x, cfg.Position.y),
-		size = UDim2.fromScale(cfg.Size.x, cfg.Size.y),
+		position = UDim2.fromScale(place.Position.x, place.Position.y),
+		size = UDim2.fromScale(place.Size.x, place.Size.y),
 		anchor = Vector2.new(0.5, 0.5),
 	})
 	return gui, label
@@ -378,19 +383,20 @@ local function chunk(name: string, parent: Instance, size: Vector3, cframe: CFra
 end
 
 -- A burst of dust at `at`, bounded by the particle level; the anchor is tracked for cleanup and clears itself.
-local function dustPuff(props: { Instance }, at: Vector3, count: number)
+local function dustPuff(props: { Instance }, at: Vector3, count: number, sizeTo: number?, seconds: number?)
 	local anchor = ghost("CrashArrivalDust", Workspace)
 	anchor.CFrame = CFrame.new(at)
 	table.insert(props, anchor)
 	local dust = emitter(anchor, "Dust", Data.Dust.Texture, Data.Colors.Dust, 0, false)
-	dust.Lifetime = NumberRange.new(Data.Dust.Lifetime * 0.6, Data.Dust.Lifetime)
+	local life = seconds or Data.Dust.Lifetime
+	dust.Lifetime = NumberRange.new(life * 0.6, life)
 	dust.Speed = NumberRange.new(Data.Dust.Speed * 0.2, Data.Dust.Speed * 0.5)
 	dust.SpreadAngle = Vector2.new(180, 180)
-	dust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, Data.Dust.SizeFrom), NumberSequenceKeypoint.new(1, Data.Dust.SizeTo) })
+	dust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, Data.Dust.SizeFrom), NumberSequenceKeypoint.new(1, sizeTo or Data.Dust.SizeTo) })
 	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
 	dust.Acceleration = Vector3.new(0, 3, 0)
 	dust:Emit(math.min(Prefs.ParticleCount(count, false), Data.ParticleCap))
-	task.delay(Data.Dust.Lifetime + 0.3, function()
+	task.delay(life + 0.3, function()
 		if anchor.Parent then
 			anchor:Destroy()
 		end
@@ -456,6 +462,89 @@ local function groundAt(at: Vector3, fallback: number, ignore: { Instance }): nu
 	return if hit then hit.Position.Y else fallback
 end
 
+-- Round 19C: line of sight for scripted cameras ---------------------------------------------------------------------------------
+-- A part blocks the view when it is opaque (Transparency under 0.5) and not tiny; terrain always blocks. `base` is what never blocks (the ship, the
+-- plate, Moop's stand-in, the character, this run's props).
+local function blocks(part: Instance): boolean
+	if part:IsA("Terrain") then
+		return true
+	end
+	if not part:IsA("BasePart") then
+		return false
+	end
+	return part.Transparency < 0.5 and part.Size.Magnitude >= Data.Round19C.View.Tiny
+end
+
+local function rayBlocked(from: Vector3, to: Vector3, base: { Instance }, characterBlocks: boolean): boolean
+	local rule = Data.Round19C.View
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local filter = table.clone(base)
+	local character = localPlayer.Character
+	if character and not characterBlocks then
+		table.insert(filter, character)
+	end
+	local distance = (to - from).Magnitude
+	for _ = 1, 8 do
+		params.FilterDescendantsInstances = filter
+		local hit = Workspace:Raycast(from, to - from, params)
+		if hit == nil or hit.Distance >= distance - rule.HitSlack then
+			return false
+		end
+		if blocks(hit.Instance) or (characterBlocks and character ~= nil and hit.Instance:IsDescendantOf(character) and hit.Instance:IsA("BasePart") and hit.Instance.Transparency < 0.9) then
+			return true
+		end
+		table.insert(filter, hit.Instance)
+	end
+	return false
+end
+
+local function roomAround(eye: Vector3, base: { Instance }): boolean
+	local rule = Data.Round19C.View
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local filter = table.clone(base)
+	local character = localPlayer.Character
+	if character then
+		table.insert(filter, character)
+	end
+	params.FilterDescendantsInstances = filter
+	params.MaxParts = 40
+	for _, part in ipairs(Workspace:GetPartBoundsInRadius(eye, rule.NearClear, params)) do
+		-- the ground under a low camera is not "geometry in the way"
+		if blocks(part) and not part:IsA("Terrain") and part.Position.Y + part.Size.Y / 2 >= eye.Y - 0.8 then
+			return false
+		end
+	end
+	return true
+end
+
+-- `pose` if its eye sees every target and has room; else the nearest clear alternate around `subject` (CinematicMath.ClearView).
+-- `opts.character`: the avatar counts as a blocker; `opts.avatar` (with fov and aspect): the eye must also keep that point out of the central 60% of the frame.
+type SightOpts = { character: boolean, avatar: Vector3?, fov: number, aspect: number }
+
+local function safeView(pose: CinematicMath.Pose, subject: CinematicMath.Vec, targets: { Vector3 }, base: { Instance }, opts: SightOpts?): CinematicMath.Pose
+	local list: { CinematicMath.Vec } = {}
+	for _, target in ipairs(targets) do
+		table.insert(list, toTable(target))
+	end
+	local result = CinematicMath.ClearView(pose, subject, list, function(eye: CinematicMath.Vec, target: CinematicMath.Vec): boolean
+		return not rayBlocked(toVector(eye), toVector(target), base, opts ~= nil and opts.character)
+	end, function(eye: CinematicMath.Vec): boolean
+		if not roomAround(toVector(eye), base) then
+			return false
+		end
+		if opts and opts.avatar then
+			local u, v = CinematicMath.Project(toTable(opts.avatar), eye, pose.focus, opts.fov, opts.aspect)
+			if u ~= nil and v ~= nil and u > 0.2 and u < 0.8 and v > 0.05 and v < 1 then
+				return false
+			end
+		end
+		return true
+	end, Data.Round19C.View)
+	return result
+end
+
 -- The small blossom tree the wing brushes: a trunk from the ground, a branch to the wing tip, pink cubes around the tip. Returns the
 -- function that makes the branch dip where it is struck. Everything is tracked in `props`.
 local function buildBranch(props: { Instance }, tip: Vector3, outward: Vector3, ground: number): () -> ()
@@ -505,6 +594,53 @@ local function buildBranch(props: { Instance }, tip: Vector3, outward: Vector3, 
 	end
 end
 
+-- Round 19C: the local character is hidden for the Moop shot (so no avatar is in it) and shown again in finish, whatever path ends the run.
+local characterHidden = false
+local function setCharacterHidden(hidden: boolean)
+	characterHidden = hidden
+	local character = localPlayer.Character
+	if character then
+		for _, descendant in ipairs(character:GetDescendants()) do
+			if descendant:IsA("BasePart") then
+				descendant.LocalTransparencyModifier = if hidden then 1 else 0
+			end
+		end
+	end
+end
+
+-- Round 19C: the first encounter's view. The avatar's feet, Moop's ground point (the real one's, else the crash site's Moop point), the wreck and the
+-- first plate go through CinematicMath.EncounterSolve for the screen's aspect; the answer is the camera pose the player gets, the way the avatar
+-- faces, and the vertical field of view. Returns nil when the character is not there.
+type EndView = { pose: CinematicMath.Pose, dir: Vector3, fov: number, moop: Vector3, realMoop: boolean, plate: Vector3 }
+
+local function moopGround(wreck: Vector3, floorY: number, ignore: { Instance }): (Vector3, boolean)
+	local real = WildRenderer.NearestSpeciesPosition(Data.Round19B.MoopSpecies, wreck, Data.Round19B.MoopSearchStuds)
+	if real then
+		return Vector3.new(real.X, groundAt(real, real.Y - 1.5, ignore), real.Z), true
+	end
+	local point = CrashSiteData.MoopPoint
+	local at = Vector3.new(point.x, floorY, point.z)
+	return Vector3.new(at.X, groundAt(at, floorY, ignore), at.Z), false
+end
+
+local function computeEndView(wreck: Vector3, floorY: number, ignore: { Instance }, plate: Vector3?): EndView?
+	local at = root()
+	if not at then
+		return nil
+	end
+	local camera = Workspace.CurrentCamera
+	local moop, real = moopGround(wreck, floorY, ignore)
+	local platePoint = plate or plateTarget(wreck, floorY, ignore)
+	local cfg = Data.Round19C.Encounter
+	local viewport = if camera then camera.ViewportSize else Vector2.new(16, 9)
+	local aspect = viewport.X / math.max(viewport.Y, 1)
+	local feet = Vector3.new(at.Position.X, at.Position.Y - 3, at.Position.Z)
+	local points: CinematicMath.EncounterPoints = { avatar = toTable(feet), moop = toTable(moop), wreck = toTable(Vector3.new(wreck.X, floorY, wreck.Z)), plate = toTable(platePoint) }
+	local _placement, solved, dir = CinematicMath.EncounterSolve(points, cfg, aspect)
+	local pose = safeView(solved, points.moop, { moop + Vector3.new(0, Data.Round19C.View.MoopHead, 0), moop + Vector3.new(0, 0.6, 0), wreck + Vector3.new(0, 4, 0) }, ignore)
+	return { pose = pose, dir = Vector3.new(dir.x, 0, dir.z), fov = cfg.Fov, moop = moop, realMoop = real, plate = platePoint }
+end
+
 -- Where the seat view the player's camera hands back on is (behind the character, looking ahead); nil without a character.
 local function seatView(): CinematicMath.Pose?
 	local at = root()
@@ -528,6 +664,25 @@ local function playReduced(ctx: StagedContext): string?
 	local captionGui, caption = buildCaption()
 	table.insert(ctx.props, captionGui)
 	caption.Text = (Strings :: any)[cfg.Captions.hold]
+	if MODELLED then
+		-- Round 19C Reduced Motion: one calm still of the finished scene (wreck, plate at its pickup, Moop) from the player's first view; no motion.
+		local floor = if hullFrame then hullFrame.Position.Y else rest.Y
+		local view = computeEndView(ctx.wreck, floor, ctx.props, nil)
+		if view then
+			if not view.realMoop then
+				CrashFx.PoseStandIn(CrashFx.BuildStandIn(ctx.props, view.moop, toVector(view.pose.eye)), 1)
+			end
+			CrashFx.SoilRing(ctx.props, Vector3.new(ctx.wreck.X, floor, ctx.wreck.Z) + Vector3.new(0, 0, 0), floor, true) -- the settled ring only; nothing moves
+			camera.FieldOfView = view.fov
+			camera.CFrame = poseToCFrame(view.pose)
+			ctx.reveal()
+			local still = os.clock()
+			while not ctx.isEnded() and os.clock() - still < Data.Round19C.Reduced.Seconds do
+				RunService.RenderStepped:Wait()
+			end
+			return nil
+		end
+	end
 	local wide = cfg.WideCamera
 	local pose = CinematicMath.WideCamera(toTable(rest), toTable(rest), 0, wide)
 	camera.FieldOfView = cfg.Reduced.Fov
@@ -544,6 +699,9 @@ local function playStaged(ctx: StagedContext): string?
 	local cfg = Data.Round19B
 	local camera = ctx.camera
 	local timeline: CinematicMath.StagedTimeline = cfg.Timeline
+	if MODELLED then
+		timeline = { chase = cfg.Timeline.chase, brush = cfg.Timeline.brush, skid = cfg.Timeline.skid, hold = Data.Round19C.HoldSeconds }
+	end
 	local total = CinematicMath.StagedTotal(timeline)
 	local pivotLocal = vec(cfg.PivotLocal)
 	local colors = Data.Colors
@@ -646,11 +804,17 @@ local function playStaged(ctx: StagedContext): string?
 	dirt.Acceleration = Vector3.new(0, -18, 0)
 	dirt.EmissionDirection = Enum.NormalId.Top
 
+	local noseAnchor: Part? = nil
+	local noseOffset = CFrame.new(vec(Data.Round19C.Contact.NoseLocal) - pivotLocal)
 	local function moveEffects(pose: CFrame)
 		for index, anchor in ipairs(tailAnchors) do
 			anchor.CFrame = pose * tailOffsets[index]
 		end
 		wingAnchor.CFrame = pose * wingOffset
+		local nose = noseAnchor
+		if nose then
+			nose.CFrame = pose * noseOffset
+		end
 		bellyAnchor.CFrame = CFrame.new((pose * bellyOffset).Position.X, floorY + 0.4, (pose * bellyOffset).Position.Z) * CFrame.Angles(0, 0, 0)
 	end
 
@@ -666,11 +830,53 @@ local function playStaged(ctx: StagedContext): string?
 	local plateEnd = plateTarget(ctx.wreck, floorY, ctx.props)
 	local wideRule = cfg.WideCamera
 	local wideEye = CinematicMath.WideCamera(path.Rest, path.Rest, 1, wideRule).eye
+	-- Round 19C: Moop's ground point (real or the crash site's), the stand-in when none has spawned, the dirt pool, the first-encounter view.
+	local m19 = Data.Round19C
+	local moopGroundPoint: Vector3? = nil
+	local standIn: CrashFx.StandIn? = nil
+	local dirtPool: CrashFx.DirtPool? = nil
+	local endView: EndView? = nil
+	local lastDirt = Vector3.zero
+	local contactSparks: ParticleEmitter? = nil
+	local plate19: Model? = nil
+	local plate19Start = 0
+	local plate19From = CFrame.identity
+	local plate19Rest = Vector3.zero
+	local plate19Spin = 0
+	local plate19Yaw = 0
+	local plate19Landed = false
+	if MODELLED then
+		endView = computeEndView(ctx.wreck, floorY, ctx.props, plateEnd)
+		local view = endView
+		if view then
+			moopGroundPoint = view.moop
+			if not view.realMoop then
+				standIn = CrashFx.BuildStandIn(ctx.props, view.moop, (root() or Workspace.CurrentCamera :: any).Position)
+			end
+		end
+		dirtPool = CrashFx.NewDirtPool(ctx.props, floorY)
+		local noseMade = ghost("CrashArrivalNose", Workspace)
+		table.insert(ctx.props, noseMade)
+		noseAnchor = noseMade
+		local belly = emitter(noseMade, "ContactSparks", Data.Sparks.Texture, colors.Spark, 0, false)
+		belly.LightEmission = 1
+		belly.Lifetime = NumberRange.new(0.3, 0.7)
+		belly.Speed = NumberRange.new(8, 18)
+		belly.Size = NumberSequence.new(Data.Sparks.Size)
+		belly.SpreadAngle = Vector2.new(70, 70)
+		belly.Acceleration = Vector3.new(0, -30, 0)
+		belly.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
+		belly.EmissionDirection = Enum.NormalId.Top
+		contactSparks = belly
+	end
 
 	local shakeOn = Prefs.ScreenShake()
 	local sputtering = false
 	local sputterEnd = 0
 	local sputtered = false
+	local dieFrom: number? = nil
+	local captionCleared = false
+	local dirtFaded = false
 	local branched = false
 	local branchStrike: (() -> ())? = nil
 	local brushed = false
@@ -695,6 +901,22 @@ local function playStaged(ctx: StagedContext): string?
 	local subjectChosen = false
 	local started = os.clock()
 
+	-- Round 19C: what never blocks a camera ray, and the ship points a ship shot must see.
+	local function sightBase(): { Instance }
+		local base = table.clone(ctx.props)
+		if ship.Parent then
+			table.insert(base, ship)
+		end
+		return base
+	end
+	local function shipTargets(shipPose: CFrame): { Vector3 }
+		local list: { Vector3 } = {}
+		for _, point in ipairs(m19.View.ShipTargets) do
+			table.insert(list, (shipPose * CFrame.new(Vector3.new(point[1], point[2], point[3]) - pivotLocal)).Position)
+		end
+		return list
+	end
+
 	local function shake(view: CFrame, amplitude: number): CFrame
 		if not shakeOn or amplitude <= 0 then
 			return view
@@ -710,7 +932,7 @@ local function playStaged(ctx: StagedContext): string?
 			break
 		end
 		local captionIndex = CinematicMath.StagedCaption(phase)
-		if (captionIndex or 0) ~= shownCaption then
+		if (captionIndex or 0) ~= shownCaption and not (captionCleared and captionIndex == 2) then
 			shownCaption = captionIndex or 0
 			local key = if captionIndex then cfg.Captions[({ "chase", "hold" })[captionIndex]] else nil
 			caption.Text = if key then (Strings :: any)[key] else ""
@@ -730,22 +952,36 @@ local function playStaged(ctx: StagedContext): string?
 				sputtering = true
 				sputterEnd = elapsed + cfg.Sputter.Seconds
 				trail.Enabled = true
-				failSparks:Emit(math.min(Prefs.ParticleCount(10, false), Data.ParticleCap))
+				failSparks:Emit(math.min(Prefs.ParticleCount(if MODELLED then Data.Round19C.Engine.BackfireCount + 10 else 10, false), Data.ParticleCap))
+				if MODELLED then
+					trail.Rate = particleRate(Data.Round19C.Engine.TrailRate)
+				end
 				Builder.playSoundShaped((Sounds :: any)[cfg.Sounds.Sputter], cfg.Sounds.SputterSpeed, 1)
 			end
 			if sputtering then
 				if elapsed >= sputterEnd then
 					sputtering = false
 					exhausts[failing].Enabled = false
+					dieFrom = elapsed
 				else
-					local on = math.sin((elapsed - sputterEnd + cfg.Sputter.Seconds) * cfg.Sputter.Hz * 2 * math.pi) > -0.2
+					local flicker = Data.Round19C.Engine.FlickerHz
+					local on = math.sin((elapsed - sputterEnd + cfg.Sputter.Seconds) * (if MODELLED then flicker else cfg.Sputter.Hz) * 2 * math.pi) > -0.2
+					if MODELLED then
+						WreckShip.SetEngineGlow(ship, "EngineL", if on then 1 else 0.35)
+					end
 					exhausts[failing].Enabled = on
 					exhausts[failing].Rate = particleRate(cfg.Sputter.Rate)
 				end
 			end
 
+			if MODELLED and dieFrom ~= nil and not sputtering then
+				-- the dead engine's glow fades to its floor and stays there
+				local engine = Data.Round19C.Engine
+				local u = math.clamp((elapsed - dieFrom) / engine.DieSeconds, 0, 1)
+				WreckShip.SetEngineGlow(ship, "EngineL", 0.35 + (engine.GlowFloor - 0.35) * u)
+			end
 			if phase == "chase" then
-				local rule = cfg.ChaseCamera
+				local rule = if MODELLED then m19.ChaseCamera else cfg.ChaseCamera
 				camera.FieldOfView = rule.Fov
 				view = poseToCFrame(CinematicMath.ChaseCamera(at, heading, progress, rule))
 				if sputtering then
@@ -767,6 +1003,18 @@ local function playStaged(ctx: StagedContext): string?
 					brushed = true
 					petals:Emit(math.min(Prefs.ParticleCount(cfg.Petals.Count, true), Data.ParticleCap))
 					wingSparks:Emit(math.min(Prefs.ParticleCount(cfg.WingSparks.Count, false), Data.ParticleCap))
+					if MODELLED then
+						local ignore = table.clone(ctx.props)
+						table.insert(ignore, ship)
+						local character = localPlayer.Character
+						if character then
+							table.insert(ignore, character)
+						end
+						local tipAt = (poseAt(elapsed) * wingOffset).Position
+						CrashFx.React(ctx.props, tipAt, ignore)
+						CrashFx.SnapBranch(ctx.props, tipAt + Vector3.new(0, 1, 0), groundAt(tipAt, floorY, ctx.props))
+						CrashFx.Leaves(ctx.props, tipAt)
+					end
 					petals.Rate = particleRate(cfg.Petals.TrailRate)
 					task.delay(cfg.Petals.TrailSeconds, function()
 						petals.Rate = 0
@@ -781,13 +1029,35 @@ local function playStaged(ctx: StagedContext): string?
 				end
 				local rule = cfg.SideCamera
 				camera.FieldOfView = rule.Fov
-				view = poseToCFrame(CinematicMath.SideCamera(at, heading, progress, rule))
+				local sidePose = CinematicMath.SideCamera(at, heading, progress, rule)
+				if MODELLED then
+					sidePose = safeView(sidePose, at, shipTargets(pose), sightBase())
+				end
+				view = poseToCFrame(sidePose)
 				view = shake(view, cfg.ShakeStuds.Brush * math.max(0, 1 - math.abs(progress - cfg.Branch.At) / 0.18))
 			else -- skid
 				if not touched and progress >= cfg.TouchAt then
 					touched = true
 					Builder.playSoundShaped((Sounds :: any)[cfg.Impact.Sound], cfg.Impact.Speed, cfg.Impact.Volume)
 					dirt.Enabled = true
+					if MODELLED then
+						local sparks = contactSparks
+						if sparks then
+							sparks.Rate = particleRate(m19.Contact.SparkRate)
+							sparks:Emit(math.min(Prefs.ParticleCount(m19.Contact.Sparks, false), Data.ParticleCap))
+							task.delay(m19.Contact.SparkSeconds, function()
+								sparks.Rate = 0
+							end)
+						end
+						for ring = 1, m19.DustCloud.Rings do
+							task.delay((ring - 1) * 0.25, function()
+								dustPuff(ctx.props, Vector3.new(at.x, floorY + 1, at.z), m19.DustCloud.Count, m19.DustCloud.SizeTo, m19.DustCloud.Seconds)
+							end)
+						end
+						lastDirt = Vector3.new(at.x, floorY, at.z)
+						CrashFx.SoilRing(ctx.props, Vector3.new(at.x, floorY, at.z), floorY, false)
+						CrashFx.Leaves(ctx.props, Vector3.new(at.x, floorY, at.z))
+					end
 					furrowFrom = Vector3.new(at.x, floorY + cfg.Furrow.Height, at.z)
 					local made = chunk("CrashArrivalFurrow", Workspace, Vector3.new(cfg.Furrow.Width, cfg.Furrow.Height, 0.2), CFrame.new(furrowFrom), cfg.Furrow.Color, Enum.Material.Ground, false)
 					furrow = made
@@ -795,6 +1065,14 @@ local function playStaged(ctx: StagedContext): string?
 				end
 				if touched then
 					dirt.Rate = particleRate(cfg.Dirt.Rate) * (1 - progress)
+					local pool = dirtPool
+					if MODELLED and pool and progress < 0.85 then
+						local here = Vector3.new(at.x, floorY, at.z)
+						if (here - lastDirt).Magnitude >= m19.Spacing then
+							lastDirt = here
+							CrashFx.PushDirt(pool, here, Vector3.new(heading.x, 0, heading.z))
+						end
+					end
 				end
 				if progress >= 0.9 then
 					dirt.Enabled = false
@@ -827,7 +1105,25 @@ local function playStaged(ctx: StagedContext): string?
 					table.insert(turf, { part = clod, origin = origin, velocity = velocity, born = now })
 				end
 				-- The plate comes free of the open bay and is thrown across to its pickup point.
-				if not plate and progress >= cfg.Plate.DetachAt then
+				if MODELLED and plate19 == nil and not plate19Landed and progress >= m19.Plate.DetachAt then
+					-- Round 19C: the striped HullPlate group of the flying ship itself comes away; the bay it covered shows.
+					local piece = WreckShip.PlateModel(ship)
+					if piece then
+						WreckShip.RevealHole(ship)
+						piece.Parent = Workspace
+						table.insert(ctx.props, piece)
+						plate19 = piece
+						plate19Start = now
+						plate19From = piece:GetPivot()
+						plate19Rest = plateEnd + Vector3.new(0, m19.Plate.Rest, 0)
+						plate19Spin = random:NextNumber(m19.Plate.Turns[1], m19.Plate.Turns[2])
+						plate19Yaw = random:NextNumber(-math.pi, math.pi)
+						Builder.playSoundShaped((Sounds :: any)[m19.Plate.Sound], 1.3, 1)
+					else
+						plate19Landed = true -- no plate on this ship (a later stage): nothing to throw
+					end
+				end
+				if not MODELLED and not plate and progress >= cfg.Plate.DetachAt then
 					local size = Vector3.new(cfg.Plate.Size.x, cfg.Plate.Size.y, cfg.Plate.Size.z)
 					local made = Instance.new("Model")
 					made.Name = "CrashArrivalPlate"
@@ -846,7 +1142,11 @@ local function playStaged(ctx: StagedContext): string?
 				end
 				local rule = cfg.WideCamera
 				camera.FieldOfView = rule.Fov
-				view = poseToCFrame(CinematicMath.WideCamera(at, path.Rest, progress, rule))
+				local widePose = CinematicMath.WideCamera(at, path.Rest, progress, rule)
+				if MODELLED then
+					widePose = safeView(widePose, at, shipTargets(pose), sightBase())
+				end
+				view = poseToCFrame(widePose)
 				view = shake(view, cfg.ShakeStuds.Skid * math.max(0, 1 - progress / 0.35))
 			end
 		else
@@ -858,6 +1158,12 @@ local function playStaged(ctx: StagedContext): string?
 				dirt.Enabled = false
 				trail.Enabled = false
 				dustPuff(ctx.props, rest - Vector3.new(0, pivotLocal.Y - 1, 0), cfg.Settle.Dust)
+				if MODELLED then
+					-- thin smoke hangs on from the dead engine; the settling cloud is the wide one
+					setCharacterHidden(true)
+					CrashFx.LingerSmoke(ctx.props, (finalPivot * CFrame.new(vec(cfg.Tails[failing]) - pivotLocal)).Position)
+					dustPuff(ctx.props, rest - Vector3.new(0, pivotLocal.Y - 1, 0), m19.DustCloud.Count, m19.DustCloud.SizeTo, m19.DustCloud.Seconds)
+				end
 			end
 			if not subjectChosen then
 				subjectChosen = true
@@ -866,12 +1172,50 @@ local function playStaged(ctx: StagedContext): string?
 			local rule = cfg.HoldCamera
 			local pose = CinematicMath.HoldCamera(path.Rest, wideEye, if subject then toTable(subject) else nil, progress, rule)
 			local seat = seatView()
-			local ease = CinematicMath.SeatEase(progress, rule.SeatFrom)
+			local ease = CinematicMath.SeatEase(progress, if MODELLED then m19.SeatFrom else rule.SeatFrom)
+			if MODELLED and ease > 0 and characterHidden then
+				setCharacterHidden(false) -- the eased-in player view has the avatar in it
+			end
+			local holdFov = rule.Fov
+			local moopPoint = moopGroundPoint
+			if MODELLED and moopPoint then
+				-- Round 19C: Moop framed large (m19.Moop.FrameFraction of the frame's height), the wreck behind it; the real Moop is left to move itself.
+				local mc = m19.Moop
+				local distance = CinematicMath.DistanceForFraction(mc.Height, mc.FrameFraction, rule.Fov)
+				-- the eye stands on the player's side of Moop (the "rest" the maths looks away from is Moop mirrored through the player)
+				local player = root()
+				local playerSide: Vector3 = if player then player.Position else toVector(wideEye)
+				local mirrored = Vector3.new(2 * moopPoint.X - playerSide.X, moopPoint.Y, 2 * moopPoint.Z - playerSide.Z)
+				pose = CinematicMath.MoopHoldCamera(toTable(moopPoint), toTable(mirrored), wideEye, math.clamp(progress / math.max(mc.LookSeconds / timeline.hold, 1e-3), 0, 1), distance, mc.Up, mc.FocusLift, mc.Side)
+				local body: { Vector3 } = { moopPoint + Vector3.new(0, m19.View.MoopHead, 0), moopPoint + Vector3.new(0, 0.6, 0) }
+				for _, corridor in ipairs({ { 1.1, 0 }, { -1.1, 0 }, { 0, 1.1 }, { 0, -1.1 } }) do
+					table.insert(body, moopPoint + Vector3.new(corridor[1], 1.6, corridor[2]))
+				end
+				local viewport = camera.ViewportSize
+				pose = safeView(pose, toTable(moopPoint), body, sightBase(), { character = true, avatar = if player then player.Position else nil, fov = rule.Fov, aspect = viewport.X / math.max(viewport.Y, 1) })
+				local standing = standIn
+				if standing then
+					CrashFx.PoseStandIn(standing, progress)
+				end
+				local finalView = endView
+				seat = if finalView then finalView.pose else seat
+				holdFov = rule.Fov
+				if progress > m19.CaptionClearAt and not captionCleared then
+					captionCleared = true
+					caption.Text = ""
+				end
+			end
 			if seat and ease > 0 then
 				pose = CinematicMath.BlendPose(pose, seat, ease)
 			end
-			camera.FieldOfView = rule.Fov + (ctx.startFov - rule.Fov) * ease
+			local endFov = if MODELLED and endView then (endView :: EndView).fov else ctx.startFov
+			camera.FieldOfView = holdFov + (endFov - holdFov) * ease
 			view = poseToCFrame(pose)
+			local pool = dirtPool
+			if MODELLED and pool and progress > 0.5 and not dirtFaded then
+				dirtFaded = true
+				CrashFx.FadeDirt(pool, cfg.Furrow.FadeSeconds)
+			end
 			local strip = furrow
 			if strip and not furrowFading and progress > 0.3 then
 				furrowFading = true
@@ -907,7 +1251,27 @@ local function playStaged(ctx: StagedContext): string?
 				Builder.playSoundShaped((Sounds :: any)[cfg.Impact.Sound], cfg.Impact.Speed * 1.4, cfg.Impact.Volume * 0.6)
 			end
 		end
+		local thrown = plate19
+		if thrown then
+			-- Round 19C: a pure ballistic throw (CinematicMath.PlateAt) that is exactly on the pickup at the end, tumbling flat, then small hops.
+			local pc = m19.Plate
+			local t = now - plate19Start
+			local p = CinematicMath.PlateAt(toTable(plate19From.Position), toTable(plate19Rest), pc.Seconds, pc.Gravity, t)
+			local tumble = CinematicMath.PlateTumble(t, pc.Seconds, plate19Spin)
+			local bounce = CinematicMath.PlateBounce(t - pc.Seconds, pc.Bounce.Seconds, pc.Bounce.Height)
+			local restRotation = CFrame.Angles(0, plate19Yaw, 0) * CFrame.Angles(math.rad(-90), 0, 0)
+			local spinRotation = CFrame.Angles(tumble, 0, 0) * restRotation
+			local blend = math.clamp(t / (pc.Seconds * 0.2), 0, 1)
+			local rotation = plate19From.Rotation:Lerp(spinRotation, blend)
+			thrown:PivotTo(CFrame.new(p.x, p.y + bounce, p.z) * rotation)
+			if t >= pc.Seconds and not plate19Landed then
+				plate19Landed = true
+				dustPuff(ctx.props, plateEnd, pc.LandDust)
+				Builder.playSoundShaped((Sounds :: any)[cfg.Impact.Sound], cfg.Impact.Speed * 1.4, cfg.Impact.Volume * 0.6)
+			end
+		end
 		camera.CFrame = view
+		ctx.reveal()
 		RunService.RenderStepped:Wait()
 	end
 	if shipAlive and ship.Parent then
@@ -951,6 +1315,7 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 	local whiteGui: ScreenGui? = nil
 	local whiteFrame: Frame? = nil
 	local skipBound = false
+	local highlightModes: { { highlight: Highlight, mode: Enum.HighlightDepthMode } } = {} -- Round 19C: outlines that drew through walls for the run
 
 	-- The one cleanup. Safe to call any number of times from any path.
 	local function finish(skipped: boolean)
@@ -965,6 +1330,15 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			connection:Disconnect()
 		end
 		table.clear(connections)
+		for _, saved in ipairs(highlightModes) do
+			if saved.highlight.Parent then
+				saved.highlight.DepthMode = saved.mode
+			end
+		end
+		table.clear(highlightModes)
+		if characterHidden then
+			setCharacterHidden(false)
+		end
 		for _, instance in ipairs(props) do
 			if instance.Parent then
 				instance:Destroy()
@@ -984,7 +1358,18 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			end
 			-- Hand the camera back on the D2 seat when the character is there, else leave it to Roblox.
 			local at = root()
-			if at then
+			local view: EndView? = nil
+			if MODELLED and at then
+				-- Round 19C: every way out lands on the same first-encounter view: the avatar turned to its facing, the camera where the solver put it.
+				local wreckAt = CampRenderer.ShipPosition()
+				local hull = CampRenderer.WreckHull()
+				view = computeEndView(wreckAt, if hull then hull.Position.Y else wreckAt.Y, {}, nil)
+			end
+			if view and at then
+				at.CFrame = CFrame.lookAt(at.Position, at.Position + view.dir)
+				cam.FieldOfView = view.fov
+				cam.CFrame = poseToCFrame(view.pose)
+			elseif at then
 				local look = at.CFrame.LookVector
 				local back = Vector3.new(-look.X, 0, -look.Z)
 				back = if back.Magnitude > 1e-3 then back.Unit else Vector3.new(0, 0, 1)
@@ -1043,7 +1428,44 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 	claimed = true
 	activeFinish = finish
 
+	if MODELLED then
+		-- Round 19C watchdog: an interrupted arrival (character removed, window unfocused, frames stalled, a run that never ends) finishes at once on
+		-- the same end state as a skip, so the camera is never left Scriptable (data/CrashArrival Round19C.Watchdog).
+		local dog = Data.Round19C.Watchdog
+		local lastFrame = os.clock()
+		local startedAt = lastFrame
+		local goneSince: number? = nil
+		local seenRoot = false
+		table.insert(connections, RunService.RenderStepped:Connect(function()
+			lastFrame = os.clock()
+		end))
+		task.spawn(function()
+			while not ended do
+				task.wait(0.25)
+				local now = os.clock()
+				-- "Removed" needs a character that was there: the arrival can start before the first spawn finishes.
+				if root() ~= nil then
+					seenRoot = true
+					goneSince = nil
+				elseif seenRoot and goneSince == nil then
+					goneSince = now
+				end
+				local gone = goneSince
+				if not ended and ((gone ~= nil and now - gone > dog.NoCharacterSeconds) or now - lastFrame > dog.StallSeconds or now - startedAt > dog.MaxSeconds) then
+					print(("[AlienGame] CrashArrival: watchdog ended the arrival (character gone %s, %.1fs since a frame, %.0fs run)"):format(tostring(gone ~= nil), now - lastFrame, now - startedAt))
+					finish(true)
+				end
+			end
+		end)
+	end
+
 	task.spawn(function()
+		if MODELLED and whiteGui == nil then
+			-- Round 19C: an opaque cover from the first moment (under the loading screen), so the plain camp view never flashes before the chase shot.
+			local gui, frame = buildWhite()
+			frame.BackgroundTransparency = 0
+			whiteGui, whiteFrame = gui, frame
+		end
 		-- Wait for the loading screen and the character.
 		local deadline = os.clock() + Data.WaitForCharacterSeconds
 		while not ended and not root() and os.clock() < deadline do
@@ -1075,7 +1497,9 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			finish(true)
 			return
 		end
-		task.wait(Data.StartDelaySeconds)
+		if not MODELLED then
+			task.wait(Data.StartDelaySeconds)
+		end
 		if ended then
 			return
 		end
@@ -1088,7 +1512,9 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 		startFov = camera.FieldOfView
 		local wreck = CampRenderer.ShipPosition()
 		local rootStart = at.Position
-		whiteGui, whiteFrame = buildWhite()
+		if whiteGui == nil then
+			whiteGui, whiteFrame = buildWhite()
+		end
 
 		-- Interruptions: the character dying or leaving, the player leaving.
 		local function watchCharacter(character: Model)
@@ -1140,6 +1566,16 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			end))
 		end
 
+		if MODELLED then
+			-- Outlines (the trainee Moop's) must not draw through occluders during the cinematic; finish restores them.
+			for _, descendant in ipairs(Workspace:GetDescendants()) do
+				if descendant:IsA("Highlight") and descendant.DepthMode == Enum.HighlightDepthMode.AlwaysOnTop then
+					table.insert(highlightModes, { highlight = descendant, mode = descendant.DepthMode })
+					descendant.DepthMode = Enum.HighlightDepthMode.Occluded
+				end
+			end
+		end
+
 		-- Freeze the player's controls; the camera is ours.
 		controls = playerControls()
 		if controls then
@@ -1174,7 +1610,15 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			if not reduced then
 				Workspace:SetAttribute("ArrivalWreckHidden", true) -- until the hand-off at the end of the skid
 			end
+			local revealed = false
 			local ok, err = pcall(if reduced then playReduced else playStaged, {
+				reveal = function()
+					local cover = whiteFrame
+					if MODELLED and cover and not revealed then
+						revealed = true
+						TweenService:Create(cover, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 }):Play()
+					end
+				end,
 				camera = camera,
 				wreck = wreck,
 				startFov = startFov or camera.FieldOfView,

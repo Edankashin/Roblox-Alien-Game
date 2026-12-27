@@ -1,0 +1,4 @@
+Blind comparison key (do not show the reviewer). old = Round 19B, new = Round 19C.
+Zapfinch: A=19B B=19C
+Mossbop: A=19C B=19B
+Otis: A=19C B=19B

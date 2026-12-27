@@ -1,0 +1,12 @@
+{
+ "id": "Otis",
+ "blocks": 242,
+ "enclosed_dropped": 0,
+ "triangles_before": 8952,
+ "triangles_after": 6834,
+ "meshes": 2,
+ "groups": {
+  "Body": 3837,
+  "antenna": 138
+ }
+}

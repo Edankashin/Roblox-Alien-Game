@@ -2366,11 +2366,15 @@ def load_kit() -> dict:
             kit["kinds"].update(getattr(mod, "KINDS", {}))
             kit["water"].update(getattr(mod, "WATER", {}))
         kit["recipes"].update(recipes)
+        late = sorted(n for n in recipes if n.startswith("R19C"))   # Round 19C kit: its own generated module (WorldKitVerdant19C)
         for name in recipes:
             for rules in kit["groups"].values():
                 if name in rules:
                     rules.remove(name)
-        kit["groups"] = {group: sorted(recipes), **kit["groups"]}
+        kit["groups"] = {group: sorted(set(recipes) - set(late)), **kit["groups"]}
+        if late:
+            # two modules, so neither nears the 180,000 character lint: the restyled legacy recipes (R19CS...) and the rest
+            kit["groups"] = {group + "19C": [n for n in late if not n.startswith("R19CS")], group + "19CS": [n for n in late if n.startswith("R19CS")], **kit["groups"]}
     names = (OUT / "ModelAssets.luau").read_text().split("PropNames = {")[1].split("}")[0]
     for name in re.findall(r"(\w+) = true", names):
         if name in kit["recipes"]:
@@ -2387,7 +2391,10 @@ def load_kit() -> dict:
 VARIANTS = {"1R19": {"world": 1, "desc": "world1_r19.json", "module": "WorldGen1R19", "rows": "WorldGen1R19Rows", "bodies": "WorldGen1R19Bodies"},
             # Round 19B: the same island redressed (mossy stone, rebuilt landmarks, denser planting); read only behind Flags.Round19B, so the
             # Round 19A ground stays as the owner played it.
-            "1R19B": {"world": 1, "desc": "world1_r19b.json", "module": "WorldGen1R19B", "rows": "WorldGen1R19BRows", "bodies": "WorldGen1R19BBodies"}}
+            "1R19B": {"world": 1, "desc": "world1_r19b.json", "module": "WorldGen1R19B", "rows": "WorldGen1R19BRows", "bodies": "WorldGen1R19BBodies"},
+            # Round 19C: the same island with the Verdant environment art system (pieces/w1_r19c.py: kit + placement rules); read only behind
+            # Flags.Round19C over Round19B, so the 19B ground stays byte-identical as the rollback.
+            "1R19C": {"world": 1, "desc": "world1_r19c.json", "module": "WorldGen1R19C", "rows": "WorldGen1R19CRows", "bodies": "WorldGen1R19CBodies"}}
 
 
 def load(world_id) -> tuple[dict, dict]:
@@ -2428,6 +2435,18 @@ def world_budgets(desc: dict, kit: dict) -> dict:
 def generate(world_id: int):
     desc, kit = load(world_id)
     world = World(desc, kit).run()
+    if desc.get("post"):
+        # a description's own placement rules (Round 19C): props only, the terrain stays as built
+        path = WORLDS / "pieces" / f"{desc['post']}.py"
+        sys.path.insert(0, str(path.parent))
+        spec = importlib.util.spec_from_file_location(f"post_{path.stem}", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        sys.path.pop(0)
+        before = list(getattr(world, "camp_cut", []))
+        mod.apply(world)
+        world.clear_camp()
+        world.camp_cut = before + world.camp_cut
     caps, bodies, waters = build_parts(world)
     stats = counts(world, caps, bodies, waters)
     return world, caps, bodies, waters, stats

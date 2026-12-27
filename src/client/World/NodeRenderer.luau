@@ -208,6 +208,15 @@ local WHITE, BLACK = Theme.Hex("FFFFFF"), Theme.Hex("000000")
 -- The blocks of a material's look (data/NodeLooks), hidden until refresh shows them, and the server's part hidden on this client.
 local function buildLook(part: Part, materialId: string): ({ Part }, { CFrame })
 	local look = NodeLooks.ByMaterial[materialId]
+	if materialId == "WreckPlate" and Flags.Round19B and Flags.Round19C then
+		-- Round 19C: the pickup adopts the striped plate the cinematic throws (data/WreckShip Round19C.PickupLook): a seamless hand-over
+		local rows = (require(Shared:WaitForChild("data"):WaitForChild("WreckShip")) :: any).Round19C.PickupLook
+		local adopted: any = {}
+		for _, row in ipairs(rows) do
+			table.insert(adopted, { size = Vector3.new(row.size[1], row.size[2], row.size[3]), at = Vector3.new(row.at[1], row.at[2], row.at[3]), color = row.color })
+		end
+		look = adopted
+	end
 	local def = KeyMaterials[materialId]
 	if look == nil or def == nil then
 		return {}, {}

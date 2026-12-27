@@ -895,3 +895,11 @@ Owner screenshots (Studio, 1081x547) showed the bar's dark pixel plate with thre
 On a cream or other light surface, plum type has no outline. An outline in the same dark tone fills the counters of the letters and the word turns into a blob ("Locked", "Collect parts" in the Ship panel). Outlines are for light type over the world or over a dark plate. `UI/ConsoleSweep.luau` enforces this with `ConsoleSkin.SmearTypeBelow`. A button that cannot act yet says so in words ("Not yet", "Locked"), it never keeps its live label in a grey colour.
 
 A chosen button's check mark sits inside the button's own left edge, never across the gap to its neighbour (Settings, Round 19B). Section bands on console panels are cream, not the screen's old blue.
+
+## Round 19C review 1 rules (2026-12-27, from real screenshots)
+- State colour rule (Ship and every card with steps): mint = the next action, a muted mint flat badge = done or paid (a badge, never a button), cream-shade = locked. No cyan, no amber bar for a secondary action; a secondary button is the cream pill.
+- One overlay per corner of a picture: the count badge top right, the stars bottom left, nothing else on the picture. Rarity is one readable word (14 px) at the foot of a Codex tile, never seven micro dots. Uncaught species use one placeholder style (dark card with the mark).
+- A figure never straddles a bar's fill edge: the percentage stands right of the bar. An active card is taller so its hint has its own line.
+- Toasts have their own lane: below the objective plate and any open menu, held while a full panel is open, shown after (Toast fieldBlocked / panelHeld).
+- Wheel plaque rule: all plaques are the same size and cream, do not overlap each other, the rim or the hub (WheelMath.spec proves it); prize rarity is a coloured band along the top, not the plaque's fill; percentages are at least 14 px at 568x320, so a plaque too short for two lines shows the percent alone. The pointer sits under the heading and above the top plaque (spec). Spin is the one mint button; "Group and friends" is a cream pill.
+- A small stat under a pill (Scrap per minute) stands on its own cream pill, not on the world.

@@ -23,6 +23,7 @@ local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Discovery = require(Shared:WaitForChild("data"):WaitForChild("Discovery"))
 local DiscoveryMath = require(Shared:WaitForChild("DiscoveryMath"))
+local FeaturedMath = require(Shared:WaitForChild("FeaturedMath"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
@@ -119,7 +120,25 @@ local function pillColor(tier: string): Color3
 	return Builder.tierColor(tier)
 end
 
-local function pill(parent: Instance, tier: string, position: UDim2, size: UDim2, z: number): Frame
+local function pill(parent: Instance, tier: string, position: UDim2, size: UDim2, z: number, withWord: boolean?): Frame
+	if Builder.console19C() then
+		-- Round 19C: a cream pill with a plum edge; the tier reads as a plum word and as many plum pips as its rung (no coloured ground,
+		-- no outlined white type), so it holds without colour.
+		local cream = box(parent, "RarityPill", C.CreamLight, position, size, z, Vector2.new(0.5, 0.5))
+		scaleCorner(cream, 0.35)
+		roundStroke(cream, 2.5, C.Plum)
+		Builder.rarityPips({
+			parent = cream,
+			name = "Rarity",
+			tier = tier,
+			word = withWord ~= false,
+			textSize = Theme.TextSize.Body,
+			position = UDim2.fromScale(0.06, 0.12),
+			size = UDim2.fromScale(0.88, 0.76),
+			zIndex = z + 1,
+		})
+		return cream
+	end
 	local ground = box(parent, "RarityPill", pillColor(tier), position, size, z, Vector2.new(0.5, 0.5))
 	scaleCorner(ground, 0.35)
 	Builder.stroke(ground, 2.5, C.Plum)
@@ -655,7 +674,7 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 	if R19 and plan.seated then
 		earnsLineShown = true
 	end
-	local primaryLabel = Strings.DISCOVERY_CONTINUE
+	local primaryLabel = if Builder.console19C() then Strings.DISCOVERY_NICE else Strings.DISCOVERY_CONTINUE
 	local primaryAction: () -> () = dismiss
 	local viewPos, viewSize = UDim2.fromScale(0.17, 0.56), UDim2.fromScale(0.27, 0.32)
 	local contPos, contSize = UDim2.fromScale(0.47, 0.54), UDim2.fromScale(0.36, 0.36)
@@ -748,11 +767,31 @@ function DiscoveryCard.Show(info: Info, closed: (() -> ())?)
 		stroke = 0,
 		textSize = 110,
 		zIndex = 8,
-		position = UDim2.fromScale(0.06, 0.2),
-		size = UDim2.fromScale(0.88, 0.38),
+		position = if Builder.console19C() then UDim2.fromScale(0.06, 0.08) else UDim2.fromScale(0.06, 0.2),
+		size = if Builder.console19C() then UDim2.fromScale(0.88, 0.28) else UDim2.fromScale(0.88, 0.38),
 	})
 	Builder.oneLine(nameLabel)
-	pill(plate, info.tier, UDim2.fromScale(0.5, 0.7), UDim2.fromScale(0.5, 0.15), 8)
+	if Builder.console19C() then
+		-- the plate under 19C: big name, rarity word with pips, one line of flavour (wraps to two at the 14 px floor)
+		pill(plate, info.tier, UDim2.fromScale(0.5, 0.48), UDim2.fromScale(0.86, 0.15), 8)
+		local key = FeaturedMath.FlavourKey(info.speciesId or "", info.tier, function(k: string): boolean
+			return (Strings :: any)[k] ~= nil
+		end)
+		local flavour = Builder.label({
+			parent = plate,
+			name = "Flavour",
+			text = Builder.text(key),
+			color = C.Ink,
+			stroke = 0,
+			textSize = Theme.TextSize.Body,
+			zIndex = 8,
+			position = UDim2.fromScale(0.06, 0.62),
+			size = UDim2.fromScale(0.88, 0.3),
+		})
+		Builder.consolePlain(flavour)
+	else
+		pill(plate, info.tier, UDim2.fromScale(0.5, 0.7), UDim2.fromScale(0.5, 0.15), 8)
+	end
 	if info.scrapGained > 0 and not R19 then -- Round 19A: the reward is a chip in the tray now
 		local reward = Builder.label({
 			parent = plate,
@@ -931,7 +970,7 @@ function DiscoveryCard.Toast(info: Info)
 		size = UDim2.fromScale(0.5, 0.28),
 	})
 	Builder.oneLine(line)
-	pill(card, info.tier, UDim2.fromScale(0.78, 0.5), UDim2.fromScale(0.38, 0.4), 3)
+	pill(card, info.tier, UDim2.fromScale(0.78, 0.5), UDim2.fromScale(0.38, 0.4), 3, false)
 	if not reduced then
 		tween(group, T.ToastInSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { GroupTransparency = 0 })
 	end

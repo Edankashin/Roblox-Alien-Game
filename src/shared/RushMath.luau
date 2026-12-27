@@ -131,4 +131,17 @@ function RushMath.Guard(windowSeconds: number): Guard
 	}
 end
 
+-- Round 19C: where an owed prize goes. A ranked place (rank >= 1) is ALWAYS paid or deposited, whatever else is true of the player now
+-- (eligibility is judged at the catch, never at the payout, so a prize earned is never withdrawn): "paid" when the grant landed in a live
+-- profile, "inbox" when the player is away or the grant was refused, "none" only for an unranked player.
+function RushMath.Route(rank: number, present: boolean, granted: boolean): string
+	if rank < 1 then
+		return "none"
+	end
+	if present and granted then
+		return "paid"
+	end
+	return "inbox"
+end
+
 return RushMath

@@ -131,6 +131,13 @@ type PlateParts = {
 }
 local r19 = consoleOn and Flags.Round19A -- Round 19A: reason lines, picture tile, ship chip, milestone explainers
 local r19b = r19 and Flags.Round19B == true -- Round 19B: premise prompts, one named target, honest crew notes, the Stream Bend clue
+local r19c = r19b and Flags.Round19C == true -- Round 19C: one verb (Catch), the alternative onboarding paths (retry line, nearest alien, explore line)
+local C19 = OnboardingData.Round19C
+local retryLine: string? = nil -- Round 19C: the encouraging line after a missed or abandoned catch, with when and on which step it showed
+local retryAt = 0
+local retryStep = 0
+local clueWasNear = false -- Round 19C: whether the trail clue showed at the last poll
+local lastGuideSig = "" -- Round 19C: the guidance (mode and name) last shown; a change re-words the plate and re-points the marker
 local introFrom = 0 -- os.clock() when the premise window (re)started: which premise line shows is the time since
 local catchTargetName: string? = nil -- the alien the Catch prompt names now (told by the bootstrap each poll), nil when none is in reach
 local catchTargetPos: Vector3? = nil
@@ -163,6 +170,32 @@ local function platesRequired(): number?
 	return nil
 end
 
+-- Round 19C: one verb. The key to read for `key` (its "Catch" twin under the flag, data/Onboarding Round19C TermKeys).
+local function tk(key: string): string
+	return OnboardingMath.Key(r19c, key, C19.TermKeys)
+end
+
+-- Round 19C: the distance (flat) from the local character to a point, nil without a character.
+local function distanceFrom(position: Vector3?): number?
+	local character = game:GetService("Players").LocalPlayer.Character
+	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if position == nil or root == nil or not root:IsA("BasePart") then
+		return nil
+	end
+	return math.sqrt((position.X - root.Position.X) ^ 2 + (position.Z - root.Position.Z) ^ 2)
+end
+
+-- Round 19C: the nearest catchable wild alien (name and distance) for the "explore before Moop" guidance, nil when none stands.
+local function nearestWild(): OnboardingMath.Nearby?
+	local part = Waypoint.FindNearestWild()
+	local distance = if part then distanceFrom(part.Position) else nil
+	local def = if part then Species.ById[tostring(part:GetAttribute("SpeciesId"))] else nil
+	if part == nil or distance == nil or def == nil then
+		return nil
+	end
+	return { name = def.name, distance = distance }
+end
+
 -- Round 19B: the guidance for a first-recruit step (data/Onboarding FirstRecruitSteps). Out of reach of every eligible alien it suggests the
 -- starter species by the wreck; in reach it names the ACTUAL target and the device action. The line, the pointer's label and the button all
 -- use this one name. Returns the plate line and the name, or nil off the flag and on other steps.
@@ -178,8 +211,16 @@ local function recruitGuidance(step: Tutorial.Step?): (string?, string?)
 	if ok and preferred ~= nil then
 		kind = FieldHudMath.InputKind((preferred :: any).Name)
 	end
-	local g = OnboardingMath.Guidance(catchTargetName, if starter then starter.name else "", kind, FieldHudData.ActionHint)
-	local template = (Strings :: any)[g.textKey] :: string
+	local g: OnboardingMath.Guidance
+	if r19c then
+		-- Round 19C: Moop is named only while the trainee stands near; beyond that the nearest alien, else the explore line (no far target)
+		local trainee = Waypoint.FindReservedSpawn(if step.spawn then step.spawn.species else OnboardingData.StarterSpecies)
+		g = OnboardingMath.GuidanceC(catchTargetName, if starter then starter.name else "", if trainee then distanceFrom(trainee.Position) else nil, nearestWild(), kind, FieldHudData.ActionHint, C19)
+	else
+		g = OnboardingMath.Guidance(catchTargetName, if starter then starter.name else "", kind, FieldHudData.ActionHint)
+	end
+	lastGuideSig = g.mode .. ":" .. g.name
+	local template = (Strings :: any)[tk(g.textKey)] :: string
 	if g.action ~= nil then
 		return template:format(g.action, g.name), g.name
 	end
@@ -199,7 +240,11 @@ local function stepCard(): FieldGuide.Card?
 	end
 	local required = step.trigger.count or platesRequired()
 	local owned = if step.trigger.count then shownCounter else required -- a step with no count starts once the plates are in hand
-	return FieldGuide.Objective({ stage = stage, owned = owned, required = required }, Strings)
+	local text: { [string]: any } = Strings :: any
+	if r19c then
+		text = setmetatable({ FG_APPROACH_LINE = Strings.FG_APPROACH_LINE_C }, { __index = Strings }) :: any -- one verb
+	end
+	return FieldGuide.Objective({ stage = stage, owned = owned, required = required }, text)
 end
 
 -- Round 19A: no plate behind a modal screen, the briefing or the arrival cinematic (a catch and a reveal hide it through SetVisible).
@@ -235,7 +280,11 @@ end
 -- Round 19B: premise sentence `index` for the profile's world (the part count is the world's ship modules, the next world's name is data/Worlds).
 local function premiseText(index: number): string
 	local worldId = if State.Has() then State.Get().world.current else 1
-	return OnboardingMath.PremiseText(index, Strings :: any, OnboardingData.PremiseKeys, OnboardingData.WorldShortKey, worldId, #Economy.moduleDefs(worldId), WorldsData :: any)
+	local keys = OnboardingData.PremiseKeys
+	if r19c then
+		keys = { tk(keys[1]), tk(keys[2]) }
+	end
+	return OnboardingMath.PremiseText(index, Strings :: any, keys, OnboardingData.WorldShortKey, worldId, #Economy.moduleDefs(worldId), WorldsData :: any)
 end
 
 -- Round 19B: the Wreck Plate and cost reason under the plates cards: the actual plates held and the next part's price against the Scrap held.
@@ -252,6 +301,20 @@ local function costsReason(): string?
 	return Strings.ONB_PLATE_COSTS:format(math.min(owned, def.keyCount), def.keyCount, Builder.text("MODULE_" .. def.id), Builder.formatNumber(def.scrap))
 end
 
+-- Round 19C: near the trail's first stone and without the stamp: the clue shows as the reason under the objective (never replacing it).
+local function clueNearStart(): boolean
+	if not r19c or not State.Has() then
+		return false
+	end
+	local character = game:GetService("Players").LocalPlayer.Character
+	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if root == nil or not root:IsA("BasePart") then
+		return false
+	end
+	local clue = OnboardingData.Clue
+	return OnboardingMath.ClueNearStart(State.HasSeen(clue.StampKey), root.Position.X, root.Position.Z, clue.TrailStart.x, clue.TrailStart.z, clue.TrailRadius)
+end
+
 local function clueShown(): boolean
 	if not r19b or not State.Has() then
 		return false
@@ -265,7 +328,10 @@ local function plateLine(): string?
 		if r19b then
 			return premiseText(OnboardingMath.PremiseIndex(os.clock() - introFrom, OnboardingData.PremiseLineSeconds, #OnboardingData.PremiseKeys))
 		end
-		return if r19 then (Strings :: any)[BriefData.Premise.Line] else Strings.ARRIVAL_GOAL_1
+		return if r19 then (Strings :: any)[tk(BriefData.Premise.Line)] else Strings.ARRIVAL_GOAL_1
+	end
+	if retryLine ~= nil and OnboardingMath.RetryActive(retryAt, os.clock(), C19.Retry.Seconds, retryStep, (State.GetTutorial())) then
+		return retryLine -- Round 19C: a missed or abandoned catch: one encouraging line, the objective under it unchanged
 	end
 	if payoutLine and (payoutUntil == 0 or os.clock() < payoutUntil) then
 		return payoutLine
@@ -296,15 +362,21 @@ local function plateReason(line: string): string
 	if payoutLine and line == payoutLine then
 		return payoutReason or ""
 	end
+	if retryLine ~= nil and line == retryLine then
+		return ""
+	end
 	local card = stepCard()
 	if card and card.line == line then
 		if r19b then
 			if recruitGuidance(if shownStep ~= nil and shownStep > 0 then Tutorial.Steps[shownStep] else nil) ~= nil then
-				return Strings.ONB_GOAL_WHY
+				return (Strings :: any)[tk("ONB_GOAL_WHY")]
 			end
 			if card.target == "plate" or card.target == "ship" then
 				return costsReason() or ""
 			end
+		end
+		if clueNearStart() then
+			return Strings.ONB_CLUE
 		end
 		return ""
 	end
@@ -767,6 +839,18 @@ local function applyWaypoint(step: Tutorial.Step?)
 				return at
 			end
 			local trainee = spawnPosition(species)
+			if r19c then
+				-- Round 19C: the pointer follows the guidance: Moop while it stands near, else the nearest alien, else back toward Moop
+				local away = if trainee then distanceFrom(trainee) else nil
+				if trainee and away ~= nil and away <= C19.StarterRadius then
+					return trainee
+				end
+				local wildPart = Waypoint.FindNearestWild()
+				if wildPart then
+					return wildPart.Position
+				end
+				return trainee
+			end
 			if trainee then
 				return trainee
 			end
@@ -1504,6 +1588,23 @@ function TutorialHint.Start()
 					last = now
 					syncPlate()
 				end
+				if r19c then
+					local near = clueNearStart()
+					if near ~= clueWasNear then
+						clueWasNear = near
+						syncPlate()
+					end
+				end
+				if r19c and wanted and shownStep ~= nil and shownStep > 0 then
+					-- Round 19C: the guidance is read from live distances, so a walk away from (or back to) Moop re-words the plate and re-points
+					-- the marker within a poll: no stale "by the wreck" line
+					local step = Tutorial.Steps[shownStep]
+					local before = lastGuideSig
+					if recruitGuidance(step) ~= nil and lastGuideSig ~= before then
+						syncPlate()
+						applyWaypoint(step)
+					end
+				end
 			end
 		end)
 		if State.Has() then
@@ -1561,6 +1662,24 @@ function TutorialHint.SetCatchTarget(name: string?, position: Vector3?)
 	if step ~= nil and recruitGuidance(step) ~= nil then
 		applyWaypoint(step)
 	end
+end
+
+-- Round 19C: a catch ended without a catch (the bar failed: "miss"/"fled", or the player pressed Leave: "leave"). The plate says one
+-- encouraging line for data/Onboarding Round19C Retry.Seconds and the objective stays what it was; a step change retires the line.
+function TutorialHint.NoteCatchOutcome(kind: string)
+	if not r19c or not State.Has() then
+		return
+	end
+	local key = OnboardingMath.RetryKey(kind, C19.Retry)
+	local step = Tutorial.Steps[State.GetTutorial()]
+	if key == nil or step == nil or (step.trigger.kind ~= "catchSpecies" and step.trigger.kind ~= "catchCount") then
+		return
+	end
+	retryLine = (Strings :: any)[key]
+	retryAt = os.clock()
+	retryStep = State.GetTutorial()
+	syncPlate()
+	task.delay(C19.Retry.Seconds + 0.1, syncPlate)
 end
 
 -- Round 19B: the Scrap the latest wild catch paid, told by the bootstrap so "[Name] joined your crew!" can state the catch award apart from the work.

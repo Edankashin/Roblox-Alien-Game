@@ -147,3 +147,68 @@ def to_roblox(spec, b, dims):
 
 def rbx_point(spec, p):
     return tuple(v * spec.scale for v in mat_vec(M_RBX, p))
+
+
+# ---- buried geometry -------------------------------------------------------------------------------------------------------
+
+def box_face_points(b):
+    """The six plain-box faces of block b: (centre, outward normal, four corners), all in spec space."""
+    hx, hy, hz = (d / 2 for d in b["dims"])
+    out = []
+    for axis in range(3):
+        for sign in (-1, 1):
+            n = [0.0, 0.0, 0.0]
+            n[axis] = sign
+            u, v = [i for i in range(3) if i != axis]
+            half = (hx, hy, hz)
+            loc = []
+            for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                p = [0.0, 0.0, 0.0]
+                p[axis] = sign * half[axis]
+                p[u] = su * half[u]
+                p[v] = sv * half[v]
+                loc.append(p)
+            centre = [0.0, 0.0, 0.0]
+            centre[axis] = sign * half[axis]
+            w = lambda q: tuple(b["pos"][i] + mat_vec(b["rot"], q)[i] for i in range(3))
+            out.append((w(centre), mat_vec(b["rot"], tuple(n)), [w(p) for p in loc]))
+    return out
+
+
+INSET = 0.04
+
+
+def buried_faces(blocks, nudge=0.012, shrink=0.004):
+    """For every opaque block, the indices (0..5, in box_face_points order) of the plain-box faces whose centre and four corners,
+    pushed out along the normal, all lie inside one other opaque block: such a face is hidden and its triangles are not needed."""
+    opaque = [k for k in blocks if not k["alpha"]]
+    result = {}
+    for b in opaque:
+        dead = []
+        for idx, (centre, normal, corners) in enumerate(box_face_points(b)):
+            # corners pulled 4% toward the centre: a face exactly as large as its neighbour's still counts as covered
+            inset = [tuple(c[i] + (centre[i] - c[i]) * INSET for i in range(3)) for c in corners]
+            pts = [tuple(p[i] + normal[i] * nudge for i in range(3)) for p in [centre] + inset]
+            if any(all(inside(k, q, shrink) for q in pts) for k in opaque if k is not b):
+                dead.append(idx)
+        result[id(b)] = dead
+    return result
+
+
+def fully_enclosed(blocks, margin=0.0):
+    """Blocks that no one can see: opaque, not glowing, every corner inside another opaque block that is kept, shrunk by that block's own
+    chamfer so a cut corner never exposes it. Returns the set of ids; greedy in volume order, so two blocks never remove each other."""
+    def vol(b):
+        return b["dims"][0] * b["dims"][1] * b["dims"][2]
+    order = sorted(blocks, key=lambda b: -vol(b))
+    kept, gone = [], set()
+    for b in order:
+        if b["alpha"] or b["glow"]:
+            kept.append(b)
+            continue
+        cs = corners(b)
+        if any(all(inside(k, c, k["bevel"] + margin + 0.004) for c in cs) for k in kept if not k["alpha"]):
+            gone.add(id(b))
+        else:
+            kept.append(b)
+    return gone

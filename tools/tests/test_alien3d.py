@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT / "tools/alien3d"))
 import core  # noqa: E402
 
 SPECIES = {"zapfinch": "Zapfinch", "moop": "Mossbop", "otis": "Otis"}
-MAX_BLOCKS = 160  # the owner's study has 103 meshes; a species is a few strong volumes plus accents, never a microcube shell
+MAX_BLOCKS = 260  # 19B was 160 (the owner's study has 103 meshes); 19C Otis has stepped glass, arcs and lights. Never a microcube shell
+MAX_CASTERS = 8  # Parts that cast a shadow per generated model (shadow cost)
 HEX = re.compile(r"^[0-9A-F]{6}$")
 
 
@@ -85,15 +86,34 @@ class Alien3dSpecs(unittest.TestCase):
 
 class Alien3dOutputs(unittest.TestCase):
     def test_generated_files_cover_every_species(self):
-        rigs = (ROOT / "src/shared/data/Rigs19B.luau").read_text()
-        self.assertIn('Folder = "DevModels19B"', rigs)
-        for species_id in SPECIES.values():
-            self.assertIn(species_id, rigs)
-            model = ROOT / "dev/models19b" / (species_id + ".rbxmx")
-            self.assertTrue(model.exists(), species_id)
-            text = model.read_text()
-            self.assertNotIn("MeshPart", text)  # plain Parts only: nothing here needs an upload
-            self.assertIn("EyeR", text)
+        for rigfile, folder, models in (("Rigs19B", "DevModels19B", "dev/models19b"), ("Rigs19C", "DevModels19C", "dev/models19c")):
+            rigs = (ROOT / ("src/shared/data/%s.luau" % rigfile)).read_text()
+            self.assertIn('Folder = "%s"' % folder, rigs)
+            for species_id in SPECIES.values():
+                self.assertIn(species_id, rigs)
+                model = ROOT / models / (species_id + ".rbxmx")
+                self.assertTrue(model.exists(), species_id)
+                text = model.read_text()
+                self.assertNotIn("MeshPart", text)  # plain Parts only: nothing here needs an upload
+                self.assertIn("EyeR", text)
+                # shadow cost: at most a handful of casters; glass (Glass 1568) and Neon (288) never cast
+                for part in re.findall(r'<Item class="Part".*?</Item>', text, re.S):
+                    if "<token name=\"Material\">1568</token>" in part or "<token name=\"Material\">288</token>" in part:
+                        self.assertIn('<bool name="CastShadow">false</bool>', part)
+                self.assertLessEqual(text.count('<bool name="CastShadow">true</bool>'), MAX_CASTERS, (models, species_id))
+
+    def test_otis_glass_is_semi_transparent_glass(self):
+        text = (ROOT / "dev/models19c/Otis.rbxmx").read_text()
+        glass = [p for p in re.findall(r'<Item class="Part".*?</Item>', text, re.S) if '<token name="Material">1568</token>' in p]
+        self.assertGreaterEqual(len(glass), 3)
+        for part in glass:
+            t = float(re.search(r'<float name="Transparency">([0-9.]+)</float>', part).group(1))
+            self.assertTrue(0.75 <= t <= 0.8, t)
+
+    def test_19b_specs_kept_for_rollback(self):
+        for name in SPECIES:
+            old = load(name + "19b").build()
+            self.assertEqual(old.id, SPECIES[name])
 
     def test_part_boxes_split_large_chamfers(self):
         spec = core.Spec("Test", 1.0)
@@ -105,3 +125,62 @@ class Alien3dOutputs(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BuriedGeometry(unittest.TestCase):
+    def box(self, spec, name, pos, dims, **kw):
+        return spec.block(name, pos, dims, "FFFFFF", **kw)
+
+    def test_face_between_touching_boxes_is_buried(self):
+        spec = core.Spec("T", 1.0)
+        a = self.box(spec, "A", (0, 0, 1), (2, 2, 2))
+        b = self.box(spec, "B", (2, 0, 1), (2, 2, 2))  # shares the face x = 1
+        dead = core.buried_faces(spec.blocks)
+        faces = core.box_face_points(a)
+        hit = [i for i in dead[id(a)] if faces[i][1][0] > 0.5]  # A's +x face
+        self.assertEqual(len(hit), 1)  # A's +x face lies against B's -x face: both are hidden
+        normals_b = [core.box_face_points(b)[i][1] for i in dead[id(b)]]
+        self.assertTrue(any(n[0] < -0.5 for n in normals_b))
+
+    def test_face_pushed_into_a_neighbour_is_buried(self):
+        spec = core.Spec("T", 1.0)
+        a = self.box(spec, "A", (0, 0, 1), (2, 2, 2))
+        b = self.box(spec, "B", (1.6, 0, 1), (2, 2, 2))  # overlaps A by 0.4: A's +x face is inside B
+        dead = core.buried_faces(spec.blocks)
+        normals = [core.box_face_points(a)[i][1] for i in dead[id(a)]]
+        self.assertTrue(any(n[0] > 0.5 for n in normals))
+        normals_b = [core.box_face_points(b)[i][1] for i in dead[id(b)]]
+        self.assertTrue(any(n[0] < -0.5 for n in normals_b))
+
+    def test_exposed_faces_are_kept(self):
+        spec = core.Spec("T", 1.0)
+        a = self.box(spec, "A", (0, 0, 1), (2, 2, 2))
+        self.box(spec, "B", (5, 0, 1), (2, 2, 2))
+        self.assertEqual(core.buried_faces(spec.blocks)[id(a)], [])
+
+    def test_fully_enclosed_box_is_dropped_but_glow_and_glass_stay(self):
+        spec = core.Spec("T", 1.0)
+        big = self.box(spec, "Big", (0, 0, 1), (4, 4, 4), bevel=0.3)
+        small = self.box(spec, "Small", (0, 0, 1), (1, 1, 1))
+        glow = self.box(spec, "Glow", (0.2, 0, 1), (0.5, 0.5, 0.5), glow=True)
+        edge = self.box(spec, "Edge", (1.9, 0, 1), (0.5, 0.5, 0.5))  # pokes out of Big
+        gone = core.fully_enclosed(spec.blocks)
+        self.assertIn(id(small), gone)
+        self.assertNotIn(id(big), gone)
+        self.assertNotIn(id(glow), gone)
+        self.assertNotIn(id(edge), gone)
+
+    def test_chamfered_corner_is_not_treated_as_cover(self):
+        spec = core.Spec("T", 1.0)
+        self.box(spec, "Big", (0, 0, 1), (2, 2, 2), bevel=0.6)
+        corner = self.box(spec, "Corner", (0.85, 0.85, 1.85), (0.3, 0.3, 0.3))  # in the plain box's corner, which the chamfer cuts away
+        self.assertNotIn(id(corner), core.fully_enclosed(spec.blocks))
+
+    def test_real_species_lose_no_visible_block(self):
+        for name in SPECIES:
+            spec = load(name).build()
+            gone = core.fully_enclosed(spec.blocks)
+            self.assertLessEqual(len(gone), 4, name)
+            for b in spec.blocks:
+                if id(b) in gone:
+                    self.assertNotIn(b["name"], ("EyeR", "EyeL", "Iris", "Glint", "Beak"), name)

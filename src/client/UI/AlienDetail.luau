@@ -137,6 +137,29 @@ local function show(info: Info)
 		local label = tagPlate:FindFirstChild("Text")
 		if label and label:IsA("TextLabel") then
 			label.Text = info.tierWord
+			Builder.plain19C(label)
+		end
+		if Builder.console19C() then
+			-- Round 19C: a cream tag with the word in plum, and the tier's pips on the plinth: rarity reads without its colour
+			Builder.setBlockColor(tagPlate, Theme.Console.CreamLight)
+			Builder.setBlockInk(tagPlate, Theme.Console.Plum)
+			local plinthHost = plinthPlate
+			if plinthHost then
+				local old = plinthHost:FindFirstChild("RarityPips")
+				if old then
+					old:Destroy()
+				end
+				Builder.rarityPips({
+					parent = plinthHost,
+					name = "RarityPips",
+					tier = info.tier,
+					word = false,
+					position = UDim2.fromScale(0.5, 0.93),
+					size = UDim2.fromScale(0.4, 0.07),
+					anchor = Vector2.new(0.5, 0.5),
+					zIndex = Builder.blockTop(plinthHost) + 3,
+				})
+			end
 		end
 	end
 	if nameLabel then
@@ -346,7 +369,7 @@ local function build()
 			onTap()
 		end)
 	end
-	local act = button("Signature", Strings.DETAIL_SIGNATURE, Theme.Colors.Select, L.Signature, signature)
+	local act = button("Signature", Strings.DETAIL_SIGNATURE, if Builder.console19C() then Theme.Console.Mint else Theme.Colors.Select, L.Signature, signature) -- 19C: the one primary is mint
 	local actFace = act:FindFirstChild("Face")
 	signatureFace = if actFace and actFace:IsA("TextButton") then actFace else nil
 	button("Prev", Strings.DETAIL_PREV, Theme.Colors.Select, { X = L.Signature.X, Y = L.Step.Y, W = L.Step.W, H = L.Step.H }, function()
@@ -355,7 +378,7 @@ local function build()
 	button("Next", Strings.DETAIL_NEXT, Theme.Colors.Select, { X = L.Signature.X + L.Step.W + L.Step.Gap, Y = L.Step.Y, W = L.Step.W, H = L.Step.H }, function()
 		step(1)
 	end)
-	button("Close", Strings.UI_CLOSE, Theme.Colors.Close, L.Close, function()
+	button("Close", Strings.UI_CLOSE, if Builder.console19C() then Theme.Colors.Select else Theme.Colors.Close, L.Close, function() -- 19C: closing is the cream secondary, red is for destroying
 		AlienDetail.Close()
 	end)
 end

@@ -21,6 +21,7 @@ local GroundMath = require(Shared:WaitForChild("GroundMath")) -- Round 19A
 local HabitatMath = require(Shared:WaitForChild("HabitatMath")) -- Round 19B: the soft home radius
 local HabitatData = require(Shared:WaitForChild("data"):WaitForChild("HabitatSpawns"))
 local Tiers = require(Shared:WaitForChild("data"):WaitForChild("Tiers"))
+local MoopCurious = require(Shared:WaitForChild("data"):WaitForChild("MoopCurious")) -- Round 19C: the curious approach and grounded idle
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local WorldGrid = require(Shared:WaitForChild("WorldGrid")) -- Round 19A: the column floor under a creature, and the water over it
 local Place = require(Shared:WaitForChild("Place"))
@@ -84,6 +85,13 @@ type Entry = {
 	nudgeTZ: number,
 	gridOffset: number, -- world Y of grid height 0 (the server's floor minus the grid's surface at the spawn)
 	floorGrid: boolean,
+	-- Round 19C (Flags.Round19C, data/MoopCurious): the curious approach of a wild Moop, cosmetic only
+	model: Model?,
+	curious: number, -- 0..1, eased
+	noticed: boolean, -- inside the notice radius (with hysteresis)
+	lastNotice: number,
+	hopAt: number,
+	curiousSent: number, -- the CuriousShare last written to the model
 }
 
 local gridCache: WorldGrid.Grid? = nil
@@ -505,6 +513,12 @@ function WildBehavior.Register(part: Instance, speciesId: string, modelBase: CFr
 		nudgeTZ = 0,
 		gridOffset = 0,
 		floorGrid = false,
+		model = model,
+		curious = 0,
+		noticed = false,
+		lastNotice = -math.huge,
+		hopAt = -math.huge,
+		curiousSent = 0,
 	}
 	entries[part] = entry
 	if Flags.Round19A then
@@ -660,12 +674,70 @@ local function poseGrounded(entry: Entry, part: Instance, modelBase: CFrame, now
 		end
 	end
 
+	-- Round 19C: a wild Moop is grounded when idle (no bob: its feet stay on the ground) and curious about a player who comes near: it turns
+	-- toward them, leans and tilts, takes one small hop and a half-step their way, and blinks (the leaves and blinks are RigAnimator's, told
+	-- by the model attributes CuriousShare and CuriousAt). Every offset is cosmetic and far inside Behavior.MaxDriftStuds.
+	local cx, cz, cPitch, cRoll, cYaw, cHop = 0, 0, 0, 0, 0, 0
+	if Flags.Round19C and MoopCurious.species[entry.species] == true then
+		local cfg = MoopCurious
+		if cfg.groundedIdle.enabled and not entry.moving then
+			dy = 0 -- feet planted
+		end
+		local target = 0
+		if at and not isEncounter and not rm then
+			local limit = if entry.noticed then cfg.notice.releaseStuds else cfg.notice.radiusStuds
+			if distance <= limit and distance > cfg.notice.minStuds then
+				target = 1
+				if not entry.noticed then
+					entry.noticed = true
+					if now - entry.lastNotice >= cfg.notice.cooldownSeconds then
+						entry.lastNotice = now
+						entry.hopAt = now
+						if entry.model then
+							entry.model:SetAttribute("CuriousAt", now)
+						end
+					end
+				end
+			elseif distance > limit then
+				entry.noticed = false
+			end
+		end
+		local ease19c = if target > entry.curious then dt / cfg.notice.easeInSeconds else -dt / cfg.notice.easeOutSeconds
+		entry.curious = BehaviorMath.Clamp(entry.curious + ease19c, 0, 1)
+		local share = entry.curious * w
+		local model = entry.model
+		if model and math.abs(share - entry.curiousSent) > 0.02 or (share == 0 and entry.curiousSent ~= 0) then
+			entry.curiousSent = share
+			if model then
+				model:SetAttribute("CuriousShare", share)
+			end
+		end
+		if at and share > 0 then
+			local dx, dz = at.X - position.X, at.Z - position.Z
+			local len = math.max(1e-3, math.sqrt(dx * dx + dz * dz))
+			local rightV, backV = modelBase.RightVector, modelBase.LookVector * -1
+			local body = cfg.body
+			cYaw = BehaviorMath.Turn(dx, dz, rightV.X, rightV.Z, backV.X, backV.Z, math.rad(body.turnMaxDegrees)) * entry.curious
+			local lp, lr = BehaviorMath.Lean(dx, dz, rightV.X, rightV.Z, backV.X, backV.Z, math.rad(body.leanDegrees) * entry.curious)
+			local _, tr = BehaviorMath.Lean(dx, dz, rightV.X, rightV.Z, backV.X, backV.Z, math.rad(body.tiltDegrees) * entry.curious)
+			cPitch, cRoll = lp, lr + tr
+			local step = math.min(body.approachStuds, drift) * entry.curious
+			cx, cz = dx / len * step, dz / len * step
+			local e = (now - entry.hopAt) / body.hopSeconds
+			if e >= 0 and e < 1 then
+				cHop = body.hopStuds * math.sin(e * math.pi)
+			end
+		end
+	end
+
 	-- horizontal offset: along the body (fwd, side) and the skittish back-off, held within the drift limit
 	local forward = Vector3.new(modelBase.LookVector.X, 0, modelBase.LookVector.Z)
 	forward = if forward.Magnitude > 1e-3 then forward.Unit else Vector3.new(0, 0, 1)
 	local right = Vector3.new(modelBase.RightVector.X, 0, modelBase.RightVector.Z)
 	local ox = (forward.X * fwd + right.X * side) * w + entry.backX * entry.back * Behavior.rarity.Rare.backStuds * w
 	local oz = (forward.Z * fwd + right.Z * side) * w + entry.backZ * entry.back * Behavior.rarity.Rare.backStuds * w
+	ox += cx * w -- Round 19C: the curious half-step (zero otherwise)
+	oz += cz * w
 	entry.gaitX, entry.gaitZ = ox, oz
 	ox += entry.nudgeX -- the step nudge is part of where it stands at every weight
 	oz += entry.nudgeZ
@@ -677,10 +749,17 @@ local function poseGrounded(entry: Entry, part: Instance, modelBase: CFrame, now
 		-- Round 19B: a soft home radius (data/HabitatSpawns round19B roamHomeStuds): wanderers ease back toward their anchor and never
 		-- pass it, so neighbours do not converge. An alien in the encounter keeps its steady catch pose (weight w already eases to 0).
 		local home = HabitatData.round19B
-		ox, oz = HabitatMath.SoftHome(ox, oz, math.min(drift, home.roamHomeStuds), home.roamSoftShare)
+		local roamHome = home.roamHomeStuds
+		if Flags.Round19C then
+			local own = part:GetAttribute("RoamHome") -- the server clamps it to half the slack to the nearest same-species neighbour (Spawner.refreshRoam)
+			if type(own) == "number" then
+				roamHome = math.min(roamHome, own)
+			end
+		end
+		ox, oz = HabitatMath.SoftHome(ox, oz, math.min(drift, roamHome), home.roamSoftShare)
 	end
-	local lift = groundY - modelBase.Position.Y - entry.footDelta + standing - entry.seat + dy * w + hideDy + popLift * w
-	local rot = CFrame.Angles(pitch * w + hidePitch, yaw * w, roll * w)
+	local lift = groundY - modelBase.Position.Y - entry.footDelta + standing - entry.seat + dy * w + hideDy + popLift * w + cHop * w
+	local rot = CFrame.Angles(pitch * w + hidePitch + cPitch * w, yaw * w + cYaw * w, roll * w + cRoll * w)
 	local offset = Vector3.new(ox, lift, oz)
 	entry.offset, entry.rot = offset, rot
 

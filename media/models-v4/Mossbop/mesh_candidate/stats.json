@@ -1,0 +1,17 @@
+{
+ "id": "Mossbop",
+ "blocks": 87,
+ "enclosed_dropped": 0,
+ "triangles_before": 3220,
+ "triangles_after": 2371,
+ "meshes": 7,
+ "groups": {
+  "Body": 968,
+  "legFR": 45,
+  "legBR": 34,
+  "legFL": 45,
+  "legBL": 34,
+  "leafL": 128,
+  "leafR": 128
+ }
+}

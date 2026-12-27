@@ -1028,6 +1028,7 @@ local function build()
 		zIndex = CARD_TOP + 1,
 	})
 	nameLabel = name
+	Builder.plain19C(name) -- Round 19C: plum, no outline, on the cream card
 	-- The cell that runs ahead of the letters while a top tier's name spells in.
 	local cursor = Builder.frame({
 		parent = name,
@@ -1143,8 +1144,8 @@ local function build()
 	local odds = Builder.blockPlate({
 		parent = panel,
 		name = "Odds",
-		color = Theme.Colors.Outline,
-		ink = Theme.Colors.White,
+		color = if Builder.console19C() then Theme.Console.CreamLight else Theme.Colors.Outline, -- 19C: a cream chip with plum type, not a navy pixel plate
+		ink = if Builder.console19C() then Theme.Console.Plum else Theme.Colors.White,
 		aspect = RevealData.OddsWidth * CARD_ASPECT / RevealData.OddsHeight,
 		rows = RevealData.OddsRows,
 		cells = false,
@@ -1165,6 +1166,7 @@ local function build()
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(odds),
 	})
+	Builder.plain19C(oddsLabel :: TextLabel)
 	-- Storage-full ribbon (shown only for a grant that overflowed the cap): an edged red block above the card.
 	local storage = Builder.blockPlate({
 		parent = root,
@@ -1779,8 +1781,8 @@ end
 -- twinkle; at rest at once under Reduced Motion. Stays behind the card until the Reveal closes.
 local function showSky(info: RevealInfo, animate: boolean)
 	local sky = skyFrame
-	if not sky or skyShown then
-		return
+	if not sky or skyShown or Builder.console19C() then
+		return -- Round 19C: no pixel sky bands; the card, rays and colour wash carry the moment
 	end
 	skyShown = true
 	sky.Visible = true
@@ -2625,6 +2627,7 @@ local function buildQuick()
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = top,
 	})
+	Builder.plain19C(quickName :: TextLabel) -- 19C: plum on the cream quick card
 	local chip = Builder.blockPlate({
 		parent = plate,
 		name = "SizeChip",
@@ -2648,7 +2651,8 @@ local function buildQuick()
 		anchor = Vector2.new(0.5, 0.5),
 		zIndex = Builder.blockTop(chip),
 	})
-	Builder.label({
+	Builder.plain19C(quickChipLabel :: TextLabel)
+	Builder.plain19C(Builder.label({
 		parent = plate,
 		name = "Hint",
 		text = Strings.REVEAL_QUICK_HINT,
@@ -2658,7 +2662,7 @@ local function buildQuick()
 		anchor = Vector2.new(0, 0.5),
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = top,
-	})
+	}))
 	-- The whole card is the button: a tap on it opens the Aliens screen.
 	local tap = Instance.new("TextButton")
 	tap.Name = "Tap"
@@ -2834,6 +2838,9 @@ function Reveal.Show(info: RevealInfo, onClosed: (() -> ())?)
 	if tierLabel then
 		tierLabel.Text = Builder.text("TIER_" .. info.tier)
 		tierLabel.TextColor3 = tierColor
+		if Builder.console19C() then
+			Builder.consolePlain(tierLabel) -- the word in plum with no outline; the pips under it carry the rung
+		end
 	end
 	-- The rarity badge (key = the tier) beside the tier text, rebuilt per reveal; showStamp seats it.
 	if tierBadge then
@@ -2849,6 +2856,26 @@ function Reveal.Show(info: RevealInfo, onClosed: (() -> ())?)
 		zIndex = CARD_TOP + 1,
 	})
 	showStamp(info, band)
+	local oldPips = panel:FindFirstChild("TierPips")
+	if oldPips then
+		oldPips:Destroy()
+	end
+	if Builder.console19C() then
+		if tierBadge then
+			tierBadge:Destroy() -- the pixel rarity icon gives way to the pips
+			tierBadge = nil
+		end
+		Builder.rarityPips({
+			parent = panel,
+			name = "TierPips",
+			tier = info.tier,
+			word = false,
+			position = UDim2.fromScale(0.5, (if band.label then TIER_Y_STAMPED else TIER_Y) + TIER_H * 0.95),
+			size = UDim2.fromScale(0.5, TIER_H * 0.75),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = CARD_TOP + 1,
+		})
+	end
 	if overlayBadge and overlayLabel then
 		overlayBadge.Visible = info.overlay ~= "None"
 		Builder.setBlockColor(overlayBadge, Builder.overlayColor(info.overlay))
@@ -2873,7 +2900,7 @@ function Reveal.Show(info: RevealInfo, onClosed: (() -> ())?)
 	if oddsLabel then
 		oddsLabel.Text = if firstCatch then Strings.REVEAL_FIRST_CATCH else (RevealMath.OddsLine(percent) or "")
 	end
-	if oddsPill then
+	if oddsPill and not Builder.console19C() then
 		Builder.setBlockInk(oddsPill, tierColor)
 	end
 	local overflow = info.overflowScrap

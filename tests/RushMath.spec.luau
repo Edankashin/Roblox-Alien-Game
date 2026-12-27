@@ -78,6 +78,18 @@ describe("RushMath result lines", function()
 		expect(guard.Seen("winner", 12)).toEqual(false)
 		expect(guard.Claim("result", 700)).toEqual(true)
 	end)
+	it("a ranked place is always paid or deposited, never dropped (Round 19C)", function()
+		for rank = 1, 6 do
+			for _, present in ipairs({ true, false }) do
+				for _, granted in ipairs({ true, false }) do
+					local route = RushMath.Route(rank, present, granted)
+					expect(route == "paid" or route == "inbox").toEqual(true)
+					expect(route == "paid").toEqual(present and granted)
+				end
+			end
+		end
+		expect(RushMath.Route(0, true, true)).toEqual("none")
+	end)
 end)
 
 return true

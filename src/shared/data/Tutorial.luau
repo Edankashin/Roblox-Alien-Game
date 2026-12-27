@@ -49,6 +49,12 @@ local World = 1
 -- ship behind it: green on tan, beside the avatar (never behind it), and the ship it "wants to help" with in the same view.
 local TraineeOffset: Point = { x = 8, z = -8 } -- plain numbers, so the headless runner can load this table
 local PlatePoints: { Point } = { { x = -24, z = -26 }, { x = -8, z = -35 }, { x = 12, z = -34 } }
+do -- Round 19C: the first plate lies right of the wreck beside the impact scar, where the cinematic's thrown plate lands (data/CrashSite Round19C.FirstPlate)
+	local Flags = require(script.Parent.Flags)
+	if Flags.Round19B and Flags.Round19C then
+		PlatePoints[1] = { x = 22, z = -8 }
+	end
+end
 
 -- The five-minute script (docs/vault/01-game-design/Growth-Playbook.md section 6, decision 18): the first
 -- Welcome Week gift lands as the payoff of the first finished module, and the server-wide events that would

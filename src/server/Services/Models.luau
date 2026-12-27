@@ -36,6 +36,7 @@ local Config = require(Shared.data.Config)
 local ModelAssets = require(Shared.data.ModelAssets)
 local CubeAssets = require(Shared.data.CubeAssets)
 local Rigs19B = require(Shared.data.Rigs19B)
+local Rigs19C = require(Shared.data.Rigs19C)
 local CandidateModels = require(Shared.data.CandidateModels)
 local Flags = require(Shared.data.Flags)
 local ModelInstall = require(Shared.ModelInstall)
@@ -506,6 +507,29 @@ local function installDev(models: Folder): { string }
 				model.WorldPivot = CFrame.new()
 				model:SetAttribute(CUBE_MODEL, true)
 				model:SetAttribute(Rigs19B.Attribute, true)
+				local old = models:FindFirstChild(child.Name)
+				if old then
+					old:Destroy()
+				end
+				model.Parent = models
+				if not table.find(installed, child.Name) then
+					table.insert(installed, child.Name)
+				end
+			end
+		end
+	end
+	-- Round 19C (Flags.Round19C): ReplicatedStorage.DevModels19C holds the revised Zapfinch, Moop and Otis (tools/alien3d, plain Parts, nothing
+	-- uploaded). They replace the 19B ones and carry Model19B too (so every 19B rule still applies) plus Model19C, which RigAnimator reads
+	-- the data/Rigs19C rows for. Flag off: the 19B models stay exactly as they were.
+	local folder19c = if (Flags :: any).Round19C == true then ReplicatedStorage:FindFirstChild(Rigs19C.Folder) else nil
+	if folder19c then
+		for _, child in ipairs(folder19c:GetChildren()) do
+			if child:IsA("Model") then
+				local model = child:Clone()
+				model.WorldPivot = CFrame.new()
+				model:SetAttribute(CUBE_MODEL, true)
+				model:SetAttribute(Rigs19B.Attribute, true)
+				model:SetAttribute(Rigs19C.Attribute, true)
 				local old = models:FindFirstChild(child.Name)
 				if old then
 					old:Destroy()

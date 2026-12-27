@@ -368,9 +368,18 @@ local function flowerClump(parent: Instance, x: number, z: number, colorIndex: n
 		block(parent, "Stem", Vector3.new(0.16, height, 0.16), CFrame.new(fx, gy + height / 2 - 0.05, fz), Data.FlowerStem, Enum.Material.SmoothPlastic, false, false, true)
 		local headColor = colors[((colorIndex + (i % 2) * 2 - 1) % #colors) + 1]
 		local head = CFrame.new(fx, gy + height + 0.2, fz) * CFrame.Angles(0, rng:NextNumber(0, 1.5), 0)
-		block(parent, "Bloom", Vector3.new(0.65, 0.5, 0.65), head, headColor, Enum.Material.SmoothPlastic, false, false, true)
-		if i % 2 == 0 then
-			block(parent, "BloomCentre", Vector3.new(0.28, 0.28, 0.28), head * CFrame.new(0, 0.28, 0), Data.FlowerCentre, Enum.Material.SmoothPlastic, false, false, true)
+		if (Flags :: any).Round19C == true then
+			-- Round 19C: no cube on a stick: three flat petals that droop round a small lit core (the drift recipes of the generated world, same idea)
+			for k = 0, 2 do
+				local petal = head * CFrame.Angles(0, k * 2.094, 0) * CFrame.new(0.28, 0.02, 0) * CFrame.Angles(0, 0, math.rad(-32))
+				block(parent, "Petal", Vector3.new(0.55, 0.12, 0.4), petal, headColor, Enum.Material.SmoothPlastic, false, false, true)
+			end
+			block(parent, "BloomCore", Vector3.new(0.22, 0.22, 0.22), head * CFrame.new(0, 0.12, 0), Data.FlowerCentre, Enum.Material.SmoothPlastic, false, false, true)
+		else
+			block(parent, "Bloom", Vector3.new(0.65, 0.5, 0.65), head, headColor, Enum.Material.SmoothPlastic, false, false, true)
+			if i % 2 == 0 then
+				block(parent, "BloomCentre", Vector3.new(0.28, 0.28, 0.28), head * CFrame.new(0, 0.28, 0), Data.FlowerCentre, Enum.Material.SmoothPlastic, false, false, true)
+			end
 		end
 	end
 end
@@ -541,6 +550,19 @@ function CrashSite.Init()
 	local flowers = newModel("Flowers", folder)
 	for _, f in ipairs(Data.Flowers) do
 		flowerClump(flowers, f[1], f[2], f[3], rng)
+	end
+	if (Flags :: any).Round19C == true and Flags.Round19B then
+		-- Round 19C: the clover patch Moop noses out of (data/CrashSite Round19C.Clover): low three-lobed clumps around the Moop point
+		local clover = Data.Round19C.Clover
+		local patch = newModel("Clover", folder)
+		for i, offset in ipairs(clover.Offsets) do
+			local cx, cz = Data.MoopPoint.x + offset[1], Data.MoopPoint.z + offset[2]
+			local gy = ground(cx, cz)
+			for k = 0, 2 do
+				local lobe = CFrame.new(cx, gy + clover.StemHeight, cz) * CFrame.Angles(0, k * 2.094 + i, 0) * CFrame.new(0.3, 0, 0)
+				block(patch, "CloverLobe", Vector3.new(clover.Leaf[1], clover.Leaf[2], clover.Leaf[3]), lobe, clover.LobeColors[(k % #clover.LobeColors) + 1], Enum.Material.SmoothPlastic, false, false, true)
+			end
+		end
 	end
 	local plants = newModel("Plants", folder)
 	for _, pl in ipairs(Data.Plants) do

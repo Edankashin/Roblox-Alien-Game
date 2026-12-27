@@ -1,4 +1,4 @@
-# Alien 3D Standard (Round 19B)
+# Alien 3D Standard (Round 19B, extended in 19C)
 
 The modelling standard set by the owner's Zapfinch study (`reference/round19b/Verdant19B/Zapfinch/`, git-ignored). It replaces the microcube shell look for species rebuilt under it. Related: [[Art-Pipelines]], [[Dev-Model-Override]], [[Blocky-Style]], [[Character-Pipeline]].
 
@@ -36,3 +36,12 @@ The modelling standard set by the owner's Zapfinch study (`reference/round19b/Ve
 ## Roster status
 
 Rebuilt: Zapfinch, Mossbop (Moop), Otis. Every other species is still the older model and is flagged unreviewed against this standard; the audit sheets are in `docs/production/reviews/r19b_media/aliens/`.
+
+## Round 19C additions
+
+- **Version switch.** The 19B specs stay as `species/*19b.py`; the revised ones are `species/zapfinch.py`, `moop.py`, `otis.py`. `build.py` writes `dev/models19b` + `Rigs19B.luau` and `dev/models19c` + `Rigs19C.luau`. With `Flags.Round19C` on, `Services/Models.installDev` puts `DevModels19C` over the 19B models (they carry `Model19B` and `Model19C`); `World/RigAnimator` reads `Rigs19C`. Flag off: 19B exactly.
+- **Caster limit.** In the Parts export only the 6 largest opaque, non-glowing volumes per model cast a shadow (shadow cost; was 95 to 134 casters). Glass and Neon never cast. `test_alien3d.py` caps casters at 8.
+- **Glass rule.** One big clear front pane so the face is seen through one window, Transparency 0.75 to 0.8 with a slight tint, seams only under frame ribs, a thin highlight sliver. Six stacked slabs at 0.5 to 0.6 smeared and hid the face (blind review 1, Otis lost to 19B). Never put seams across a face.
+- **Mesh candidates.** `blender -b -P tools/alien3d/blender_build.py -- <module> media/models-v4/<Id>/mesh_candidate mesh` writes one GLB, meshes joined per animated group, pivots at joints, real chamfers kept, buried faces and fully enclosed blocks removed (`core.buried_faces`, `core.fully_enclosed`, tested), and `stats.json` with triangles before and after. Mode `game` renders the 25 stud, 1280 x 720 gameplay view. Still not uploaded.
+- **Blind review method.** `tools/alien3d/blind_sheet.py` makes A/B sheets (19B against 19C, random sides, key in `key.txt`), with front, rear, side, three-quarter, gameplay distance and Codex size beside the approved art. A reviewer who has not seen the key writes `r19c_alien_blind_review_N.md`; its geometry instructions go into the next pass. Pass 2 sheets: `blind2_*.jpg`, `key2.txt`.
+- **Moop curiosity.** `data/MoopCurious.luau`; see [[Alien-3D-Standard]] code in `WildBehavior` and `RigAnimator` (client only, cosmetic, Round19C).

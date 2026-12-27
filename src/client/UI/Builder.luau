@@ -61,6 +61,19 @@ function Builder.consolePlain(label: TextLabel)
 	end
 end
 
+-- Round 19C: the remaining screens and the circular spin wheel. True when the console skin is on and Flags.Round19C is too;
+-- with it false every screen is drawn exactly as Round 19B left it.
+function Builder.console19C(): boolean
+	return Builder.consoleOn() and Flags.Round19C == true
+end
+
+-- Round 19C only: plum, outline-free type (Builder.consolePlain with the 19C gate, so a 19B screen is unchanged with 19C off).
+function Builder.plain19C(label: TextLabel)
+	if Builder.console19C() then
+		Builder.consolePlain(label)
+	end
+end
+
 local function near(a: Color3, b: Color3): boolean
 	return ConsoleStyleMath.Distance(a.R, a.G, a.B, b.R, b.G, b.B) <= Skin.MatchEps
 end
@@ -577,7 +590,9 @@ function Builder.frame(props: FrameProps): Frame
 	frame.BorderSizePixel = 0
 	frame.ZIndex = props.zIndex or 1
 	if props.color then
-		frame.BackgroundColor3 = props.color
+		-- Round 19C: a plain frame in the old cream panel, navy or blue ground is drawn in the console cream and plum at the source
+		-- (the plates and buttons were already mapped in 19B), so no remaining screen keeps a legacy blue or navy surface.
+		frame.BackgroundColor3 = if Builder.console19C() then skinSurface(props.color) else props.color
 		frame.BackgroundTransparency = props.transparency or 0
 	else
 		frame.BackgroundTransparency = 1
@@ -616,7 +631,7 @@ function Builder.label(props: LabelProps): TextLabel
 	label.AnchorPoint = props.anchor or Vector2.zero
 	label.FontFace = Font.fromEnum(props.font or Theme.Font)
 	label.Text = props.text
-	label.TextColor3 = props.color or Theme.Colors.White
+	label.TextColor3 = if props.color and Builder.console19C() then skinInk(props.color) else (props.color or Theme.Colors.White)
 	label.TextScaled = true
 	label.TextXAlignment = props.xAlign or Enum.TextXAlignment.Center
 	label.ZIndex = props.zIndex or 1
@@ -625,6 +640,9 @@ function Builder.label(props: LabelProps): TextLabel
 	Builder.setTextCap(sizes, math.max(Theme.TextSize.Min, props.textSize or Theme.TextSize.Body))
 	sizes.Parent = label
 	local strokeWidth = if props.stroke ~= nil then props.stroke else Theme.Stroke.Text
+	if Builder.console19C() and (near(label.TextColor3, Theme.Console.Plum) or near(label.TextColor3, Theme.Console.Ink)) then
+		strokeWidth = 0 -- Round 19C: plum or ink type sits on cream and never carries an outline (outlines are for light type over the world)
+	end
 	if strokeWidth > 0 then
 		Builder.stroke(label, strokeWidth, props.strokeColor)
 	end
@@ -1778,8 +1796,8 @@ function Builder.setButtonMark(container: Frame?, key: string?)
 				parent = container,
 				name = "Mark",
 				key = key,
-				position = UDim2.fromScale(Skin.Mark.X, Skin.Mark.Y),
-				size = UDim2.fromScale(Skin.Mark.W, Skin.Mark.H),
+				position = UDim2.fromScale(if Builder.console19C() then Skin.Mark19C.X else Skin.Mark.X, if Builder.console19C() then Skin.Mark19C.Y else Skin.Mark.Y),
+				size = UDim2.fromScale(Skin.Mark.W, if Builder.console19C() then Skin.Mark19C.H else Skin.Mark.H),
 				anchor = Vector2.new(0, 0.5),
 				zIndex = face.ZIndex + 2,
 			})
@@ -2866,6 +2884,293 @@ function Builder.growTap(tap: GuiObject, anchorY: number)
 	end
 	holder:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	fit()
+end
+
+-- Round 19C: the pieces of the circular spin wheel (UI/GiftsScreen). Corners and strokes live here so a block screen builds none.
+-- A true circle: a square frame with a full-round corner, a cream face and a plum round-jointed rim. Children are placed by
+-- fractions of the circle's square, so it turns with `Rotation` and keeps its shape at any size.
+function Builder.wheelDisc(props: { parent: Instance?, name: string?, color: Color3?, position: UDim2?, size: UDim2?, anchor: Vector2?, zIndex: number?, rimPx: number? }): Frame
+	local disc = Builder.frame({
+		parent = props.parent,
+		name = props.name or "Disc",
+		position = props.position,
+		size = props.size,
+		anchor = props.anchor,
+		color = props.color or Theme.Console.Cream,
+		aspect = 1,
+		zIndex = props.zIndex,
+	})
+	Builder.corner(disc, Theme.Corner.Pill)
+	Builder.stroke(disc, props.rimPx or Skin.Wheel.RimPx, Theme.Console.Plum)
+	return disc
+end
+
+-- A prize plaque on the wheel: a rounded tint plate with a plum edge, the prize word over its odds in plum with no outline.
+-- Returns the plaque and its two labels.
+function Builder.wheelPlaque(props: { parent: Instance, name: string, color: Color3, name_text: string, odds_text: string, position: UDim2, rotation: number, zIndex: number, band: Color3? }): (Frame, TextLabel, TextLabel, (boolean) -> (), { Frame })
+	local W = Skin.Wheel
+	-- One block per prize, turned with its segment: the name chip outermost (wide, the rarity colour as its edge) and the odds chip
+	-- inside it. Each chip has its own line, 14 px high at the smallest screen, so neither word is ever dropped for room.
+	local block = Builder.frame({
+		parent = props.parent,
+		name = props.name,
+		position = props.position,
+		size = UDim2.fromScale(W.PlaqueW, W.PlaqueH),
+		anchor = Vector2.new(0.5, 0.5),
+		zIndex = props.zIndex,
+	})
+	block.BackgroundTransparency = 1
+	block.Rotation = props.rotation
+	local function chip(chipName: string, width: number, edge: Color3, text: string, textColor: Color3): (Frame, TextLabel)
+		local frame = Builder.frame({
+			parent = block,
+			name = chipName,
+			size = UDim2.fromScale(width / W.PlaqueW, 0.5),
+			anchor = Vector2.new(0.5, 0),
+			color = props.color,
+			zIndex = props.zIndex,
+		})
+		Builder.corner(frame, Theme.Corner.Pill)
+		Builder.stroke(frame, 2, edge)
+		local label = Builder.label({
+			parent = frame,
+			name = "Text",
+			text = text,
+			textSize = Theme.TextSize.Min,
+			color = textColor,
+			stroke = 0,
+			size = UDim2.fromScale(0.94, 1),
+			position = UDim2.fromScale(0.03, 0),
+			zIndex = props.zIndex + 1,
+		})
+		Builder.consolePlain(label)
+		Builder.oneLine(label, false, false)
+		return frame, label
+	end
+	local nameChip, nameLabel = chip("NameChip", W.PlaqueW, props.band or Theme.Console.Plum, props.name_text, Theme.Console.Plum)
+	local oddsChip, oddsLabel = chip("OddsChip", W.OddsW, Theme.Console.Plum, props.odds_text, Theme.Console.Plum)
+	local function place(flipped: boolean)
+		-- unturned the name is at the block's top (outermost); turned over (a block at the wheel's foot) the name takes the bottom
+		-- so it is still outermost
+		nameChip.Position = UDim2.fromScale(0.5, if flipped then 1 - W.NameLen / W.PlaqueH else 0)
+		nameChip.AnchorPoint = Vector2.new(0.5, 0)
+		nameChip.Size = UDim2.fromScale(W.PlaqueW / W.PlaqueW, W.NameLen / W.PlaqueH)
+		oddsChip.Position = UDim2.fromScale(0.5, if flipped then 0 else 1 - W.OddsLen / W.PlaqueH)
+		oddsChip.AnchorPoint = Vector2.new(0.5, 0)
+		oddsChip.Size = UDim2.fromScale(W.OddsW / W.PlaqueW, W.OddsLen / W.PlaqueH)
+	end
+	place(false)
+	return block, nameLabel, oddsLabel, place, { nameChip, oddsChip }
+end
+
+-- A radial separator on the wheel: a thin plum bar placed by its centre and turned to its angle.
+function Builder.wheelSpoke(parent: Instance, name: string, x: number, y: number, length: number, rotation: number, zIndex: number): Frame
+	local spoke = Builder.frame({
+		parent = parent,
+		name = name,
+		position = UDim2.fromScale(x, y),
+		size = UDim2.fromScale(Skin.Wheel.SpokeW, length),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Theme.Console.Plum,
+		transparency = 0.35,
+		zIndex = zIndex,
+	})
+	spoke.Rotation = rotation
+	return spoke
+end
+
+-- The wheel's fixed pointer: an amber diamond with a plum edge, over the rim at the top, pointing down into the wheel.
+function Builder.wheelPointer(parent: Instance, zIndex: number): Frame
+	local pointer = Builder.frame({
+		parent = parent,
+		name = "Pointer",
+		position = UDim2.fromScale(0.5, Skin.Wheel.Pointer.Y),
+		size = UDim2.fromScale(Skin.Wheel.Pointer.Size, Skin.Wheel.Pointer.Size),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Theme.Console.Lamp,
+		aspect = 1,
+		zIndex = zIndex,
+	})
+	local rounded = Instance.new("UICorner")
+	rounded.CornerRadius = UDim.new(0.18, 0)
+	rounded.Parent = pointer
+	Builder.stroke(pointer, Theme.Stroke.Button, Theme.Console.Plum)
+	pointer.Rotation = 45
+	return pointer
+end
+
+-- Round 19C: a cream card with a plum edge and rounded corners (the approved look of a Quests row or a Ship part card). Corners
+-- belong here so a block screen never writes its own.
+function Builder.consoleCard(props: { parent: Instance, name: string?, position: UDim2?, size: UDim2?, anchor: Vector2?, zIndex: number?, color: Color3?, edgePx: number?, radius: number? }): Frame
+	local card = Builder.frame({
+		parent = props.parent,
+		name = props.name or "Card",
+		position = props.position,
+		size = props.size,
+		anchor = props.anchor,
+		color = props.color or Theme.Console.CreamLight,
+		zIndex = props.zIndex,
+	})
+	Builder.corner(card, props.radius or Theme.Corner.Card)
+	Builder.stroke(card, props.edgePx or Theme.Stroke.Button, Theme.Console.Plum)
+	return card
+end
+
+-- Round 19C: the empty state of a list: a cream card with a picture, one plum line and one plum hint saying what to do next.
+-- Every part carries its own keyed text (`title`, `hint` are already resolved strings). Returns the card.
+function Builder.emptyState(props: { parent: Instance, name: string?, art: string?, title: string, hint: string, position: UDim2?, size: UDim2?, anchor: Vector2?, zIndex: number? }): Frame
+	local z = props.zIndex or 1
+	local card = Builder.consoleCard({
+		parent = props.parent,
+		name = props.name or "Empty",
+		position = props.position,
+		size = props.size,
+		anchor = props.anchor,
+		zIndex = z,
+	})
+	if props.art and Art.Has(props.art) then
+		Art.label(card, props.art, UDim2.fromScale(0.34, 0.34), UDim2.fromScale(0.5, 0.06), Vector2.new(0.5, 0)).ZIndex = z + 1
+	end
+	local title = Builder.label({
+		parent = card,
+		name = "Title",
+		text = props.title,
+		textSize = Theme.TextSize.Label,
+		color = Theme.Console.Plum,
+		stroke = 0,
+		position = UDim2.fromScale(0.05, 0.42),
+		size = UDim2.fromScale(0.9, 0.24),
+		zIndex = z + 1,
+	})
+	local hint = Builder.label({
+		parent = card,
+		name = "Hint",
+		text = props.hint,
+		textSize = Theme.TextSize.Body,
+		color = Theme.Console.Ink,
+		stroke = 0,
+		position = UDim2.fromScale(0.07, 0.68),
+		size = UDim2.fromScale(0.86, 0.26),
+		zIndex = z + 1,
+	})
+	Builder.consolePlain(title)
+	Builder.consolePlain(hint)
+	return card
+end
+
+-- Round 19C: rarity that reads without colour. A row of plum pips (one for Common up to seven for Secret, the rest of the ladder faint) and,
+-- when `word` is true, the tier's word beside them in plum with no outline. The pips are round shapes drawn in Builder (a block screen
+-- never writes a UICorner). `size` is the row: the pip group is its left part, the word the rest. Returns the row.
+function Builder.rarityPips(props: { parent: Instance, name: string?, tier: string, position: UDim2?, size: UDim2?, anchor: Vector2?, zIndex: number?, word: boolean?, textSize: number?, chip: boolean? }): Frame
+	local P = Skin.Pips
+	local z = props.zIndex or 1
+	local row = Builder.frame({
+		parent = props.parent,
+		name = props.name or "Rarity",
+		position = props.position,
+		size = props.size,
+		anchor = props.anchor,
+		zIndex = z,
+	})
+	row.BackgroundTransparency = 1
+	if props.chip == true then
+		-- a small cream pill behind the pips, for a row that stands over a picture
+		row.BackgroundColor3 = Theme.Console.CreamLight
+		row.BackgroundTransparency = 0.1
+		Builder.corner(row, Theme.Corner.Pill)
+	end
+	local count = (P.ByTier :: { [string]: number })[props.tier] or 1
+	local withWord = props.word ~= false
+	local group = Builder.frame({
+		parent = row,
+		name = "Pips",
+		position = UDim2.fromScale(0, 0),
+		size = UDim2.fromScale(if withWord then P.GroupShare else 1, 1),
+		zIndex = z,
+	})
+	group.BackgroundTransparency = 1
+	for slot = 1, P.Slots do
+		local cell = Builder.frame({
+			parent = group,
+			name = "Slot" .. slot,
+			position = UDim2.fromScale((slot - 1) / P.Slots, 0),
+			size = UDim2.fromScale(1 / P.Slots, 1),
+			zIndex = z,
+		})
+		cell.BackgroundTransparency = 1
+		local pip = Builder.frame({
+			parent = cell,
+			name = "Pip",
+			position = UDim2.fromScale(0.5, 0.5),
+			size = UDim2.fromScale(P.PipShare, P.PipShare),
+			anchor = Vector2.new(0.5, 0.5),
+			color = Theme.Console.Plum,
+			zIndex = z + 1,
+		})
+		local fit = Instance.new("UIAspectRatioConstraint")
+		fit.AspectRatio = 1
+		fit.AspectType = Enum.AspectType.FitWithinMaxSize
+		fit.Parent = pip
+		Builder.corner(pip, Theme.Corner.Pill)
+		pip:SetAttribute("Filled", slot <= count)
+		if slot > count then
+			pip.BackgroundTransparency = P.EmptyTransparency
+		end
+	end
+	if withWord then
+		local word = Builder.label({
+			parent = row,
+			name = "Word",
+			text = Builder.text("TIER_" .. props.tier),
+			textSize = props.textSize or Theme.TextSize.Body,
+			color = Theme.Console.Plum,
+			stroke = 0,
+			position = UDim2.fromScale(P.GroupShare + P.WordGap, 0),
+			size = UDim2.fromScale(1 - P.GroupShare - P.WordGap, 1),
+			xAlign = Enum.TextXAlignment.Left,
+			zIndex = z + 1,
+		})
+		Builder.oneLine(word, false, true)
+	end
+	return row
+end
+
+-- Round 19C: floating result words (a miss, Perfect, Good, "It got away!") stand on a cream pill with plum type, a thin plum edge and
+-- no text stroke; the colour is only a small band along the pill's foot. Idempotent: the first call dresses `label`, each call sets the
+-- band to `accent` and the pill to hug the text (`maxWidth` of the label's parent at most, Scale).
+function Builder.resultPill(label: TextLabel, accent: Color3, maxWidth: number?)
+	label.BackgroundColor3 = Theme.Console.CreamLight
+	label.BackgroundTransparency = 0
+	label.TextColor3 = Theme.Console.Plum
+	label.TextTransparency = 0
+	for _, child in ipairs(label:GetChildren()) do
+		if child:IsA("UIStroke") and child.Name ~= "PillEdge" then
+			child:Destroy() -- no outline on the word
+		end
+	end
+	if not label:FindFirstChild("PillEdge") then
+		Builder.corner(label, Theme.Corner.Pill)
+		local edge = Builder.stroke(label, Theme.Stroke.Button, Theme.Console.Plum)
+		edge.Name = "PillEdge"
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		local band = Builder.frame({
+			parent = label,
+			name = "Accent",
+			position = UDim2.fromScale(0.2, 0.84),
+			size = UDim2.fromScale(0.6, 0.1),
+			zIndex = label.ZIndex + 1,
+		})
+		Builder.corner(band, Theme.Corner.Pill)
+	end
+	local band = label:FindFirstChild("Accent") :: Frame?
+	if band then
+		band.BackgroundColor3 = accent
+	end
+	local parent = label.Parent
+	local width = if parent and parent:IsA("GuiBase2d") and parent.AbsoluteSize.X > 0 then parent.AbsoluteSize.X else 0
+	if width > 0 then
+		label.Size = UDim2.new(math.min(maxWidth or 0.6, (label.TextBounds.X + 2 * Theme.TextSize.Label) / width), 0, label.Size.Y.Scale, 0)
+	end
 end
 
 return Builder

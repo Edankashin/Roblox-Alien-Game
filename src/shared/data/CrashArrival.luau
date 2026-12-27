@@ -168,6 +168,124 @@ local CrashArrival = {
 		MaxExtraSeconds = 2, -- the loop gives up this long after the timeline's end (it never runs on)
 	},
 
+	-- Round 19C (Flags.Round19C, owner's direction): the modelled ship (data/WreckShip.Round19C) and the plate, effects, Moop shot and first-encounter
+	-- framing below. With the flag off none of this is read. Needs Round19B (the staged sequence it extends).
+	Round19C = {
+		-- The interrupted-arrival guard: finish at once (as a skip) when the character is gone this long, frames stall this long, or the run outlasts MaxSeconds.
+		Watchdog = { NoCharacterSeconds = 1.5, StallSeconds = 10, MaxSeconds = 90 }, -- 3 s of stall ended the arrival during ordinary world-building hitches at join (seen in Studio, 19C); a paused window is far longer
+		-- The hull plate (WreckShip's HullPlate group) comes off the open bay and is thrown to the real Wreck Plate pickup.
+		Plate = {
+			DetachAt = 0.12, -- the fraction of the skid at which it tears free
+			Seconds = 1.0, -- the throw's length; it is exactly on the pickup at the end
+			Gravity = 40, -- studs a second squared of the throw (the model's own; the world's is not used)
+			Turns = { 1.5, 2.5 }, -- full turns unwound on the way (it lands flat)
+			Rest = 0.12, -- studs of its centre above the ground at rest (half its thickness)
+			Bounce = { Seconds = 0.7, Height = 0.7 }, -- the hops after the first touch
+			LandDust = 18,
+			Sound = "PartSnap",
+		},
+		-- Engine failure: the failing engine (WreckShip EngineL) flickers, its glow dies, then a smoke trail replaces the flame.
+		Engine = {
+			FlickerHz = 17,
+			GlowFloor = 0.12, -- the glow it dies to (0 out .. 1 full)
+			DieSeconds = 0.8,
+			TrailRate = 55, -- dark smoke after the failure
+			LingerRate = 30, -- the dark smoke column that stands from the engines after the stop
+			LingerSeconds = 5.5,
+			BackfireCount = 8,
+		},
+		-- Dirt: furrow blocks pushed up along the skid path, clods that settle.
+		Dirt = {
+			Blocks = 24, -- pooled; recycled along the path
+			BlockSize = { x = 1.4, y = 0.7, z = 1.8 },
+			Lift = { 0.5, 1.1 }, -- how high a block is pushed (studs)
+			Spread = 3.1, -- studs either side of the track
+			Colors = { "6B452C", "7A5238", "5E8F3A" },
+			Settle = 0.9, -- seconds a block takes to sink back to a low mound
+			MoundHeight = 0.28,
+			Clods = { Count = 12, Size = { 0.4, 1.0 }, Up = { 8, 17 }, Out = { 3, 11 }, Seconds = 1.15, Gravity = 48 },
+		},
+		-- Sparks where the belly and wing meet the ground; dust that expands and fades.
+		Contact = { Sparks = 16, SparkRate = 50, SparkSeconds = 1.4, NoseLocal = { x = -19.5, y = 2.4, z = 0 } }, -- sparks from the nose scraping the ground while it slides
+		DustCloud = { Count = 30, SizeFrom = 3, SizeTo = 17, Seconds = 2.2, Rings = 2 },
+		-- Environmental reactions: ground cover near the track shakes, petals blow, small things scatter.
+		Reactions = {
+			Radius = 26, -- studs from the skid path
+			Shake = { Degrees = 9, Seconds = 0.7, MaxParts = 40 },
+			Leaves = { Count = 16, Size = { 0.5, 1.2 }, Height = { 7, 15 }, Seconds = 1.7, Colors = { "5E8F3A", "6FCB3F", "4E9E3C" } },
+			SoilRing = { Count = 12, Radius = 6, Size = { x = 1.5, y = 0.8, z = 1.5 }, Lift = 0.7, Seconds = 0.5, Colors = { "6B452C", "7A5238", "5A3E28" } },
+			Snap = { Seconds = 1.1, Length = 4, Thickness = 0.7, Color = "6B4A33" },
+			Birds = { Count = 6, Seconds = 1.8, Up = 22, Out = 16, Size = 0.5, Color = "2C2C34" },
+			Fireflies = { Count = 8, Seconds = 2.4, Color = "FFE38A", Size = 0.35 },
+		},
+		-- The Moop shot: the hold frames Moop big, it peeks, steps out, then the camera eases to the player's.
+		Moop = {
+			FrameFraction = 0.25, -- of the frame's height; the eye stands on the player's side of Moop and the avatar is hidden for the shot
+			Height = 3.2, -- studs tall (the Mossbop's rendered height, for the camera's distance)
+			Up = 1.6, -- studs above its feet the eye stands
+			FocusLift = 1.3,
+			Side = 0,
+			Peek = { At = 0.05, Seconds = 0.35, Hide = 1.6 }, -- the stand-in slides from behind the clover; a real Moop is left to move itself
+			StepOut = { At = 0.4, Seconds = 0.45, Studs = 1.6 },
+			StandIn = { Color = "7DBB5A", Belly = "CFE8A8", Eye = "1E2A22", Size = { x = 2.6, y = 2.4, z = 2.4 } },
+			ClearStuds = 9, -- the real/stand-in Moop is drawn this far from the wreck at least (clover patch)
+			LookSeconds = 0.5, -- the camera arrives this long before the peek
+		},
+		-- The first encounter's framing (pure maths in Shared/CinematicMath.EncounterSolve; tests/EncounterLayout.spec.luau).
+		Encounter = {
+			Fov = 72,
+			Aboves = { 5.5, 8, 13, 18 },
+			LookAhead = 30,
+			LookUp = 0.5,
+			FacingBlend = 0.55, -- the avatar faces this far from Moop toward the wreck
+			Yaws = { 0, -10, 10, -20, 20, -30, 30, -40, 40, -50, 50, -60, 60, -70, 70, -80, 80, -90, 90, -100, 100, -110, 110, -120, 120, -130, 130 },
+			Behinds = { 14, 18, 10, 24, 32, 8 },
+			Sides = { 0, -3, 3, -6, 6 },
+			Sizes = { Avatar = { x = 2.2, y = 5.4, z = 1.6 }, Moop = { x = 2.8, y = 3.2, z = 2.8 }, Wreck = { x = 37, y = 10, z = 10 }, Plate = { x = 3.6, y = 0.4, z = 4.4 } },
+			PromptLift = 0.8,
+			Prompt = { w = 0.12, h = 0.06 }, -- the prompt chip over Moop, in screen fractions (width, height of its box)
+			WideAspect = 1.5,
+			ObjectiveWide = { u0 = 0.66, v0 = 0.03, u1 = 0.98, v1 = 0.2 }, -- the top-right objective plate
+			ObjectiveNarrow = { u0 = 0.55, v0 = 0.03, u1 = 0.98, v1 = 0.3 },
+			Safe = { u0 = 0.03, v0 = 0.05, u1 = 0.97, v1 = 0.95 },
+			OverlapMargin = 0.0,
+			NoOverlap = { { "avatar", "moop" }, { "avatar", "plate" }, { "avatar", "prompt" }, { "moop", "plate" }, { "moop", "wreck" }, { "plate", "wreck" }, { "prompt", "plate" }, { "prompt", "wreck" }, { "prompt", "objective" }, { "objective", "avatar" }, { "objective", "moop" }, { "objective", "plate" }, { "objective", "wreck" } },
+			MoopMinU = 0.12,
+			MoopMaxU = 0.46,
+			MoopTargetU = 0.3,
+			WreckMinU = 0.55,
+			-- The two screens the spec checks and the nominal world points the layout is designed on (World 1 under Round19C: data/CrashSite.Round19C's spawn and Moop
+			-- point, the camp's ship pad, and where the first Wreck Plate node should stand: beyond Moop, left of the wreck's nose). The run uses the real positions.
+			Screens = { { name = "16:9", aspect = 1.7778 }, { name = "568x320", aspect = 1.775 } },
+			Nominal = {
+				avatar = { x = -8, y = 0, z = 18 },
+				moop = { x = -13.5, y = 0, z = 5 },
+				wreck = { x = 0, y = 0, z = -20 },
+				plate = { x = 22, y = 0, z = -8 },
+			},
+		},
+		-- Line of sight for every scripted camera pose (CinematicMath.ClearView; rays and a near-clearance test in World/CrashArrival).
+		View = {
+			Yaws = { 0, 15, -15, 30, -30, 50, -50, 75, -75, 110, -110, 150, -150, 180 },
+			Scales = { 1, 0.75, 1.3 },
+			Heights = { 0, 2.5, 5, 9 },
+			NearClear = 3, -- studs: nothing opaque within this of the eye
+			HitSlack = 2.5, -- a ray that ends this close to its target is not blocked (it reached the subject)
+			Tiny = 1.6, -- parts smaller than this (size magnitude) never block
+			ShipTargets = { { 0, 4, 0 }, { -18, 3, 0 } }, -- ship-local points a ship shot must see: the middle and the nose
+			MoopHead = 3, -- studs above Moop's feet the head ray aims at
+		},
+		Caption = { Position = { x = 0.3, y = 0.9 }, Size = { x = 0.56, y = 0.08 } }, -- lower-left third, clear of the Skip button and the hull
+		-- The chase shot, pulled back to a rear three-quarter view so the ship is about 40% of the frame's height and both engines read.
+		ChaseCamera = { Behind = 24, BehindEnd = 19, Above = 8, LookAhead = 14, LookBelow = 2, Side = 5, Fov = 60 },
+		SeatFrom = 0.64,
+		HoldSeconds = 4.4, -- the hold shot is longer than 19B's 1.7 s: Moop peeks, steps out, then the camera eases to the player's
+		CaptionClearAt = 0.3, -- the premise caption leaves this far into the hold: the Moop beat has no text
+		Spacing = 3.2, -- studs the ship travels between furrow blocks
+		Reduced = { Seconds = 2.2, Fade = 0.35 }, -- a calm still of the finished scene (wreck, plate, Moop), one short fade
+		Wait = { LookSeconds = 0.4 },
+	},
+
 	-- Input that skips (fresh presses; the Skip button is the visible one). Names of Enum.KeyCode.
 	SkipKeys = { "E", "Space", "Return", "ButtonA", "ButtonB" },
 	FlashGuiOrder = 60, -- over the Arrival title (55) and the launch fade (50)

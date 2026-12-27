@@ -134,6 +134,27 @@ if Flags.Round19A and (Flags :: any).Round19B == true and Place.WorldId() == 1 t
 	end
 	KINDS = mixed
 end
+-- Round 19C (Flags.Round19C over Round19B, World 1): the environment art palette of data/GroundR19C on top of the 19B one: calmer grass in three
+-- patch tones, stone and moss under every lip (no dirt confetti), the teal biome pulled toward the green one. Flag off: nothing here is read.
+local ROUND_19C = Flags.Round19A and (Flags :: any).Round19B == true and (Flags :: any).Round19C == true and Place.WorldId() == 1
+if ROUND_19C then
+	local ground = require(Shared.data.GroundR19C)
+	local mixed: { [string]: Types.GroundKind } = table.clone(KINDS)
+	for name, colours in pairs(ground) do
+		local kind = mixed[name]
+		if kind then
+			local copy = table.clone(kind)
+			copy.color = colours.color or kind.color
+			copy.sideColor = colours.sideColor or kind.sideColor
+			copy.bodyColor = colours.bodyColor or kind.bodyColor
+			copy.top = colours.top or kind.top
+			copy.side = colours.side or kind.side
+			copy.body = colours.body or kind.body
+			mixed[name] = copy
+		end
+	end
+	KINDS = mixed
+end
 local builtGenerated = false -- true once Init built the generated ground (a hand-built Workspace.World skips it and keeps flat heights)
 local spawnKinds: { [string]: boolean } = {}
 for kindName, kind in pairs(WorldKit.Kinds) do
@@ -766,6 +787,9 @@ local function buildRecipe(name: string, recipe: Types.PropRecipe, cframe: CFram
 		part.CFrame = cframe * CFrame.new(box.at[1] * scale, box.at[2] * scale, box.at[3] * scale) * CFrame.Angles(0, math.rad(box.yaw or 0), 0) * CFrame.Angles(0, 0, math.rad(box.roll or 0))
 		part.Color = if box.neon then NeonTone.Color(Color3.fromHex(box.color)) else Color3.fromHex(box.color)
 		part.Material = if box.neon then Enum.Material.Neon else enumMaterial(box.material)
+		if ROUND_19C and part.Material == Enum.Material.Grass then
+			part.Material = Enum.Material.SmoothPlastic -- Round 19C: the Grass material's black-and-green noise stretched over a big block read as a broken texture; stepped leaf blocks in calm greens carry the look
+		end
 		part.Anchored = true
 		part.CanCollide = box.collide == true
 		part.CanQuery = box.collide == true

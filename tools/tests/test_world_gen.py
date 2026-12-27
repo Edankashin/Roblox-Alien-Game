@@ -604,8 +604,101 @@ class VerdantR19(unittest.TestCase):
         self.assertIn(f"FloorSizeR19 = {self.world.n * 2}", (ROOT / "src/shared/data/Meadow.luau").read_text())
         # nothing else requires the variant's ground directly
         for path in (ROOT / "src").rglob("*.luau"):
-            if path.name not in ("WorldGen1R19.luau", "WorldGen1R19Rows.luau", "WorldGen1R19Bodies.luau", "WorldGen1R19B.luau", "WorldGen1R19BRows.luau", "WorldGen1R19BBodies.luau", "WorldGrid.luau"):
+            if path.name not in ("WorldGen1R19.luau", "WorldGen1R19Rows.luau", "WorldGen1R19Bodies.luau", "WorldGen1R19B.luau", "WorldGen1R19BRows.luau", "WorldGen1R19BBodies.luau", "WorldGen1R19C.luau", "WorldGen1R19CRows.luau", "WorldGen1R19CBodies.luau", "WorldGrid.luau"):
                 self.assertNotRegex(path.read_text(encoding="utf-8"), r"require\([^)]*WorldGen1R19", f"{path.name} requires the variant directly")
+
+
+class VerdantR19C(unittest.TestCase):
+    """Round 19C: the Verdant environment art system (worlds/world1_r19c.json + pieces/w1_r19c.py -> data/WorldGen1R19C*). The terrain, routes,
+    habitats and landmarks are the 19B island's; only the props change, inside the kit budgets (which stay as they are)."""
+
+    KEY = "1R19C"
+
+    def setUp(self):
+        self.b = gen("1R19B") if "1R19B" in _cache else _cache.setdefault("1R19B", G.generate("1R19B"))
+        self.world, self.caps, self.bodies, self.waters, self.stats = gen(self.KEY)
+
+    def test_committed(self):
+        var = G.VARIANTS[self.KEY]
+        w = self.world
+        self.assertEqual((ROOT / f"src/shared/data/{var['module']}.luau").read_text(), G.emit_world(w, self.caps, self.bodies, self.waters, self.stats, self.KEY))
+        self.assertEqual((ROOT / f"src/shared/data/{var['rows']}.luau").read_text(), G.emit_rows(w, self.caps, self.bodies, self.waters, self.KEY))
+        self.assertEqual((ROOT / f"src/shared/data/{var['bodies']}.luau").read_text(), G.emit_rows(w, self.caps, self.bodies, self.waters, self.KEY, "Bodies"))
+        for name in (var["module"], var["rows"], var["bodies"]):
+            self.assertLess(len((ROOT / f"src/shared/data/{name}.luau").read_text()), 180_000)
+        self.assertLess(len((ROOT / "src/shared/data/WorldKitVerdant19C.luau").read_text()), 180_000)
+        self.assertLess(len((ROOT / "src/shared/data/WorldKitVerdant19CS.luau").read_text()), 180_000)
+
+    def test_19b_is_the_rollback(self):
+        w, caps, bodies, waters, stats = self.b
+        self.assertEqual((ROOT / "src/shared/data/WorldGen1R19B.luau").read_text(), G.emit_world(w, caps, bodies, waters, stats, "1R19B"))
+
+    def test_terrain_routes_and_size_are_the_19b_island(self):
+        a, c = self.b[0], self.world
+        self.assertEqual(c.size, 560)
+        self.assertEqual(a.h, c.h)
+        self.assertEqual(a.K, c.K)
+        self.assertEqual(a.water, c.water)
+        self.assertEqual(a.path_cells, c.path_cells)
+        self.assertEqual(G.check_world(c, self.stats), [])
+        self.assertEqual(G.variant_problems(c, G.reach_area(gen(1)[0])), [])
+        # habitat anchors and sizes come from the JSON (identical); the sampled spawn points avoid props, so they may differ but every habitat keeps its count
+        strip = lambda hs: [dict(h, anchors=[n for n in h.get("anchors", []) if n != "R19CBurrow"]) for h in hs]   # 19C renames the burrow prop (R19CBurrow)
+        self.assertEqual(a.desc["habitats"], strip(c.desc["habitats"]))
+        self.assertEqual([(h["id"], len(h["points"])) for h in G.habitats(a)], [(h["id"], len(h["points"])) for h in G.habitats(c)])
+
+    def test_budgets_are_not_raised_and_hold(self):
+        kit = self.world.kit
+        self.assertEqual(G.world_budgets(self.world.desc, kit), G.world_budgets(self.b[0].desc, kit))
+        for key, cap in G.world_budgets(self.world.desc, kit).items():
+            self.assertLessEqual(self.stats[key], cap, key)
+
+    def test_no_legacy_flower_patch_and_families_are_applied(self):
+        names = [p[0] for p in self.world.props]
+        self.assertNotIn("FlowerPatch", names)
+        self.assertNotIn("WildTree19", names)
+        self.assertNotIn("WildTree19B", names)
+        for family in ("R19CTreeBroad", "R19CTreeConifer", "R19CTreeLean", "R19CRockCluster", "R19CCliffFoot", "R19CDrift", "R19CFallFrame", "R19CFallPillar"):
+            self.assertTrue(any(n.startswith(family) for n in names), family)
+        for fam in ("R19CTreeBroad", "R19CTreeConifer", "R19CTreeLean", "R19CCliffFoot", "R19CDrift"):
+            self.assertGreaterEqual(len({n for n in self.world.kit["recipes"] if n.startswith(fam)}), 3)
+
+    def test_small_non_colliding_detail_casts_no_shadow(self):
+        for name, rec in self.world.kit["recipes"].items():
+            if not name.startswith("R19C"):
+                continue
+            for b in rec["boxes"]:
+                if max(b["size"]) < 2.5 and not b.get("collide"):
+                    self.assertTrue(b.get("nocast"), name)
+
+    def test_waterfall_cliffs_have_relief_every_few_studs(self):
+        """Pass 5: the faces of 10+ studs inside the falls box (x 130..225, z -200..-110) carry at least 16 relief props, and no face column there is
+        more than 12 studs from one (so no bare run of 14 studs)."""
+        import math
+        w = self.world
+        box = (130.0, -200.0, 225.0, -110.0)
+        relief = [(p[1], p[3]) for p in w.props if p[0].startswith(("R19CRib", "R19CCliffFoot")) and box[0] - 10 <= p[1] <= box[2] + 10 and box[1] - 10 <= p[3] <= box[3] + 10]
+        heavy = [p for p in w.props if p[0].startswith("R19CRibHeavy") and box[0] <= p[1] <= box[2] and box[1] <= p[3] <= box[3]]
+        self.assertGreaterEqual(len(heavy), 16)
+        n = w.n
+        bare = []
+        for idx in range(n * n):
+            if w.water[idx] is not None or w.nospawn[idx]:
+                continue
+            i, j = idx % n, idx // n
+            x, z = w.centre(i, j)
+            if not (box[0] <= x <= box[2] and box[1] <= z <= box[3]):
+                continue
+            face = any(0 <= i + di < n and 0 <= j + dj < n and w.water[(j + dj) * n + i + di] is None and w.h[(j + dj) * n + i + di] - w.h[idx] >= 10 for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if face and min(math.hypot(x - rx, z - rz) for rx, rz in relief) > 12.0:
+                bare.append((x, z))
+        self.assertEqual(bare, [])
+
+    def test_flag_selects_the_variant_only(self):
+        grid = (ROOT / "src/shared/WorldGrid.luau").read_text()
+        self.assertIn("WorldGen1R19C", grid)
+        self.assertIn("Round19C", grid)
+        self.assertIn("Round19C", (ROOT / "src/server/Services/Meadow.luau").read_text())
 
 
 if __name__ == "__main__":

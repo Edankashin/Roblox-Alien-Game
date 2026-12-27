@@ -16,8 +16,11 @@ import core
 argv = sys.argv[sys.argv.index("--") + 1:]
 module, out_dir = argv[0], os.path.abspath(argv[1])
 as_parts = len(argv) > 2 and argv[2] == "parts"
+game_only = len(argv) > 2 and argv[2] == "game"  # one 1280 x 720 perspective render from 25 studs away, slightly above
+mesh_only = len(argv) > 2 and argv[2] == "mesh"  # the optimised mesh candidate only: GLB and a stats file, no renders
 os.makedirs(out_dir, exist_ok=True)
 spec = importlib.import_module(module).build()
+ENCLOSED = core.fully_enclosed(spec.blocks)  # blocks nobody can see: not built at all
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -43,8 +46,14 @@ def material(b):
             bsdf.inputs["Emission Color"].default_value = col
             bsdf.inputs["Emission Strength"].default_value = .55
         if b["alpha"]:
-            bsdf.inputs["Alpha"].default_value = 1 - b["alpha"]
-            bsdf.inputs["Roughness"].default_value = .15
+            # clear glass: near-transparent (the Studio Transparency is in the spec; the render must not haze the face), a faint lilac tint,
+            # no emission, almost no specular or diffuse veil
+            bsdf.inputs["Alpha"].default_value = .14
+            bsdf.inputs["Roughness"].default_value = .05
+            for name in ("Specular IOR Level", "Specular"):
+                if name in bsdf.inputs:
+                    bsdf.inputs[name].default_value = .1
+            bsdf.inputs["Base Color"].default_value = (.62, .55, .95, 1)
             mat.blend_method = "BLEND" if hasattr(mat, "blend_method") else mat.blend_method
         mat.diffuse_color = col
         materials[key] = mat
@@ -66,6 +75,7 @@ def add_box(b, dims, bevel):
     m.translation = Vector(b["pos"])
     o.matrix_world = m
     o.data.materials.append(material(b))
+    STATS["raw"] += sum(len(p.vertices) - 2 for p in o.data.polygons)
     if not as_parts and not b["alpha"]:
         # drop faces buried in ANOTHER opaque block: the face centre, nudged out along its normal, lies well inside that box
         bm = bmesh.new()
@@ -76,7 +86,8 @@ def add_box(b, dims, bevel):
             # buried only when the centre and every corner, nudged out along the normal, lie inside one other box: a face that is
             # partly covered stays whole (dropping it left the feather tips as hollow frames)
             nudge = (rot3 @ f.normal).normalized() * .012
-            pts = [m @ f.calc_center_median() + nudge] + [m @ v.co + nudge for v in f.verts]
+            ctr = f.calc_center_median()
+            pts = [m @ ctr + nudge] + [m @ (v.co + (ctr - v.co) * core.INSET) + nudge for v in f.verts]  # corners pulled in: an equal touching face is covered
             if any(all(core.inside(k, q, .004) for q in pts) for k in OPAQUE if k is not b):
                 dead.append(f)
         STATS["before"] += sum(len(f.verts) - 2 for f in bm.faces)
@@ -87,9 +98,14 @@ def add_box(b, dims, bevel):
 
 
 OPAQUE = [k for k in spec.blocks if not k["alpha"]]
-STATS = {"before": 0}
+STATS = {"before": 0, "raw": 0, "enclosed": 0}
 groups = {}
 for b in spec.blocks:
+    if id(b) in ENCLOSED and not as_parts:
+        STATS["enclosed"] += 1
+        o0 = add_box(b, b["dims"], b["bevel"])
+        bpy.data.objects.remove(o0)
+        continue
     if as_parts:
         made = [add_box(b, d, 0) for d in core.part_boxes(b)]
     else:
@@ -118,10 +134,16 @@ lo, hi = spec.bounds()
 print("ALIEN3D %s blocks=%d groups=%d triangles=%d (before burying %d) bounds=%s..%s" % (
     spec.id, len(spec.blocks), len(joined), tris, STATS["before"], [round(v, 2) for v in lo], [round(v, 2) for v in hi]))
 
-if not as_parts:
+if mesh_only:
+    import json
+    json.dump(dict(id=spec.id, blocks=len(spec.blocks), enclosed_dropped=STATS["enclosed"], triangles_before=STATS["raw"], triangles_after=tris, meshes=len(joined),
+                   groups={n: len(o.data.polygons) for n, o in joined.items()}), open(os.path.join(out_dir, "stats.json"), "w"), indent=1)
+if not as_parts and not game_only:
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=os.path.join(out_dir, spec.id + ".glb"), export_format="GLB")
 
+if mesh_only:
+    sys.exit(0)
 # the owner's study lighting and cameras, framed on this model's bounds
 scene.render.engine = "CYCLES"
 scene.cycles.samples = 48
@@ -150,6 +172,24 @@ for pt, power in (((-4, -5, 7), 640), ((4, 4, 6), 780), ((-3, 6, 3), 260)):
 bpy.ops.object.camera_add()
 cam = bpy.context.object
 scene.camera = cam
+if game_only:
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, -0.01))
+    ground = bpy.context.object
+    gm = bpy.data.materials.new("Ground")
+    gm.use_nodes = True
+    next(n for n in gm.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = srgb("6FA050")
+    ground.data.materials.append(gm)
+    cam.data.type = "PERSP"
+    cam.data.sensor_fit = "VERTICAL"
+    cam.data.angle = math.radians(70)  # Roblox's default vertical field of view
+    dist = 25.0 / spec.scale  # 25 studs, in spec units
+    direction = Vector((.3, -1, .26)).normalized()
+    cam.location = Vector((cx, cy, cz * .8)) + direction * dist
+    cam.rotation_euler = (Vector((cx, cy, cz * .8)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 720
+    scene.render.filepath = os.path.join(out_dir, "%s_game.png" % spec.id)
+    bpy.ops.render.render(write_still=True)
+    sys.exit(0)
 cam.data.type = "ORTHO"
 cam.data.ortho_scale = frame
 target = Vector((cx, cy, cz))

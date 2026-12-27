@@ -133,4 +133,92 @@ function OnboardingMath.StampDue(stamped: boolean, x: number, z: number, cx: num
 	return dx * dx + dz * dz <= radius * radius
 end
 
+-- Round 19C (Flags.Round19C) --------------------------------------------------------------------------------------------------------------
+-- The alternative onboarding paths as pure decisions. Every one is a function of the SAVED step and counter plus live distances read now, so
+-- a rejoin rebuilds it all from the profile and no line can outlive the thing it described.
+
+-- One verb: the key to read for `key` (the 19C twin under the flag when data/Onboarding names one, else the key itself).
+function OnboardingMath.Key(flagOn: boolean, key: string, map: { [string]: string }): string
+	if flagOn then
+		return map[key] or key
+	end
+	return key
+end
+
+-- A rejoin: the state rebuilt from the saved step and counter alone, held inside the steps (the counter never reaches the step's count).
+function OnboardingMath.Resume(steps: { Step }, step: number, counter: number): State
+	local last = #steps + 1
+	local at = math.clamp(math.floor(step), 1, last)
+	local def = steps[at]
+	if def == nil then
+		return { step = last, counter = 0 }
+	end
+	local count = def.trigger.count or 1
+	return { step = at, counter = math.clamp(math.floor(counter), 0, count - 1) }
+end
+
+-- The kinds of event that are no catch: nothing advances, nothing resets, the objective stays exactly where it was.
+local NO_CATCH: { [string]: boolean } = { miss = true, fled = true, leave = true }
+
+-- The encouraging line after a failed or abandoned catch (nil for any other event): its strings key from data/Onboarding Round19C Retry.
+function OnboardingMath.RetryKey(kind: string, retry: { MissKey: string, LeaveKey: string }): string?
+	if not NO_CATCH[kind] then
+		return nil
+	end
+	return if kind == "leave" then retry.LeaveKey else retry.MissKey
+end
+
+-- Whether the retry line still holds: shown at `shownAt` on `shownStep`, it ends after `seconds` or the moment the step moves on.
+function OnboardingMath.RetryActive(shownAt: number, now: number, seconds: number, shownStep: number, stepNow: number): boolean
+	return now >= shownAt and now - shownAt < seconds and shownStep == stepNow
+end
+
+-- The opening for a profile: "show" the premise (a fresh profile, control handed over), "wait" while the arrival cinematic or the briefing
+-- holds the screen, "none" once past the first step. Watching the arrival and skipping it end the same way, so both give the same premise.
+function OnboardingMath.IntroState(step: number, arrivalPlaying: boolean, briefingOpen: boolean): string
+	if step > 1 then
+		return "none"
+	end
+	if arrivalPlaying or briefingOpen then
+		return "wait"
+	end
+	return "show"
+end
+
+-- Where a first-recruit goal points. Mode "near": the Catch prompt names an alien in reach (the actual target). "far": the trainee stands
+-- within data `StarterRadius` of the player, so the starter species by the wreck. "nearest": the trainee is beyond it but a catchable wild
+-- alien stands within `NearestRadius`: that one, plus the way back. "explore": nobody is close, so no far target is named as the only option.
+export type Reach = { StarterRadius: number, NearestRadius: number }
+export type Nearby = { name: string, distance: number }
+function OnboardingMath.GuidanceC(targetName: string?, starterName: string, starterDistance: number?, nearest: Nearby?, inputKind: string, hints: { [string]: string }, reach: Reach): Guidance
+	if targetName ~= nil and targetName ~= "" then
+		return OnboardingMath.Guidance(targetName, starterName, inputKind, hints)
+	end
+	if starterDistance ~= nil and starterDistance <= reach.StarterRadius then
+		return { mode = "far", name = starterName, textKey = "ONB_GOAL_FAR", action = nil }
+	end
+	if nearest ~= nil and nearest.distance <= reach.NearestRadius then
+		return { mode = "nearest", name = nearest.name, textKey = "ONB_GOAL_NEAREST_C", action = nil }
+	end
+	return { mode = "explore", name = starterName, textKey = "ONB_GOAL_EXPLORE_C", action = nil }
+end
+
+-- Catch Rush eligibility: a completed ship repair (any module with a completedAt), a world other than the first reached or unlocked, or a
+-- finished tutorial. The last two keep every player who already passed the repair under an older build. `completedModules` counts them.
+function OnboardingMath.RushEligible(flagOn: boolean, completedModules: number, worldsUnlocked: number, tutorialStep: number, tutorialSteps: number): boolean
+	if not flagOn then
+		return true
+	end
+	return completedModules > 0 or worldsUnlocked > 1 or tutorialStep > tutorialSteps
+end
+
+-- Round 19C: a player exploring near the trail's first stone (flat distance within `radius`) and without the stamp sees the clue before step 4.
+function OnboardingMath.ClueNearStart(stamped: boolean, x: number, z: number, sx: number, sz: number, radius: number): boolean
+	if stamped then
+		return false
+	end
+	local dx, dz = x - sx, z - sz
+	return dx * dx + dz * dz <= radius * radius
+end
+
 return OnboardingMath

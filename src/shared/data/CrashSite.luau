@@ -6,6 +6,8 @@
 -- x and z are world coordinates (+X is the player's right when facing -Z); heights come from the real ground, never from here.
 -- Colours are plain hex strings. Angles are degrees. Nudge any value here; nothing is computed from the words.
 
+local Flags = require(script.Parent.Flags)
+
 local CrashSite = {
 	WorldId = 1,
 	DetailEnabled = true, -- false: small decorative parts (attribute Detail = true) are not built at all
@@ -202,5 +204,33 @@ local CrashSite = {
 		RingRollDegrees = -14,
 	},
 }
+
+-- Round 19C (Flags.Round19C, the recomposed first encounter): where the player stands, where Moop waits in its clover patch beyond the wreck's nose, where
+-- the first Wreck Plate node should stand and where the decor plate prop moves to. Designed with Shared/CinematicMath.EncounterSolve on the camp's ship pad
+-- (data/CrashArrival.Round19C.Encounter.Nominal; tests/EncounterLayout.spec.luau): at the hand-over the avatar, Moop, the wreck, the first plate and the HUD's
+-- objective plate and Moop's prompt do not overlap on 16:9 or 568x320. With the flag on, the fields above (Spawn, MoopPoint, Plate x and z) read these.
+-- `FirstPlate` is for Tutorial.PlatePoints[1]'s owner to adopt: the cinematic itself always lands the hull plate on the real nearest Wreck Plate node.
+CrashSite.Round19C = {
+	Spawn = { x = -8, z = 18 },
+	MoopPoint = { x = -13.5, z = 5 }, -- open grass between the spawn and the wreck, left of the avatar (7-stud clearance scan in Studio; -22,0 sat against the supply crates)
+	FirstPlate = { x = 22, z = -8 }, -- clear grass right of the wreck beside the impact scar (-28,-20 was inside Tent2); Tutorial.PlatePoints[1] reads it
+	PlateProp = { x = 22, z = -36 },
+	-- Moop noses out of clover: low clumps (offsets from MoopPoint; none within MinFromPoint of it, none taller than MaxHeight) of three-lobed leaves.
+	Clover = {
+		Offsets = { { 3, 1.5 }, { -2.5, 2.5 }, { 2.2, -2.8 }, { -3.2, -1.6 }, { 0.5, 3.6 } },
+		MinFromPoint = 1.5,
+		MaxHeight = 1.2,
+		Leaf = { 0.62, 0.1, 0.5 }, -- one lobe
+		LobeColors = { "5FB04A", "6FCB3F" },
+		StemHeight = 0.5,
+	},
+}
+if Flags.Round19B and Flags.Round19C then
+	local layout = CrashSite.Round19C
+	CrashSite.Spawn = layout.Spawn
+	CrashSite.MoopPoint = layout.MoopPoint
+	CrashSite.Plate.x = layout.PlateProp.x
+	CrashSite.Plate.z = layout.PlateProp.z
+end
 
 return CrashSite

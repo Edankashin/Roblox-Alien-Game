@@ -36,6 +36,7 @@ local ShipProgress = require(Shared:WaitForChild("data"):WaitForChild("ShipProgr
 local FieldPolicy = require(Shared:WaitForChild("FieldPolicy"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
+local ShipPartView = require(Shared:WaitForChild("ShipPartView"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local WorldCardMath = require(Shared:WaitForChild("WorldCardMath"))
@@ -253,10 +254,18 @@ end
 
 local refreshRows: () -> () = function() end -- set to refresh below (buildRow comes first)
 
+-- Round 19C: what a cancelled order gave back, held a few seconds so the card says it (set by noteCancel, below refundText).
+local cancelNotes: { [string]: { text: string, untilTime: number } } = {}
+local CANCEL_NOTE_SECONDS = 6
+local noteCancel: (string) -> string? = function(_: string): string?
+	return nil
+end
+
 local function ask(name: string, moduleId: string?)
 	if isPending(name, moduleId) then
 		return
 	end
+	local refundNote: string? = if name == "ModuleCancel" and moduleId and Builder.console19C() then noteCancel(moduleId) else nil
 	local key = pendingKey(name, moduleId)
 	pendingUntil[key] = os.clock() + ShipProgress.RequestTimeoutSeconds
 	lastActionAt = os.clock()
@@ -279,7 +288,15 @@ local function ask(name: string, moduleId: string?)
 			handleRefusal(name, moduleId, reason)
 		elseif name == "ModuleCancel" then
 			Builder.playSound(Sounds.Click)
-			Toast.Show(Strings.TOAST_CANCEL_DONE, Theme.Colors.Confirm)
+			if refundNote and moduleId then
+				cancelNotes[moduleId] = { text = refundNote, untilTime = os.clock() + CANCEL_NOTE_SECONDS }
+				Toast.Show(Strings.SHIP_V_CANCELLED:format(refundNote), Theme.Colors.Confirm)
+				if open then
+					refreshRows()
+				end
+			else
+				Toast.Show(Strings.TOAST_CANCEL_DONE, Theme.Colors.Confirm)
+			end
 		elseif name == "ModuleInsertKey" then
 			if Flags.FieldHud then
 				require(script.Parent.Parent:WaitForChild("World"):WaitForChild("SoundCues")).Play("PartStart") -- Round 16: its own cue
@@ -313,6 +330,15 @@ local function refundText(refund: ModuleQueue.Refund): string
 		return Strings.SHIP_REFUND_AND:format(scrap, parts)
 	end
 	return scrap or parts or ""
+end
+
+noteCancel = function(moduleId: string): string?
+	if not State.Has() then
+		return nil
+	end
+	local profile = State.Get()
+	local refund = ModuleQueue.RefundPreview(profile, profile.world.current, moduleId)
+	return if refund then refundText(refund) else nil
 end
 
 -- Cancelling an order: the first tap arms it (the row then names the amounts that come back), the second inside the window asks.
@@ -439,7 +465,7 @@ local function buildRow(parent: GuiObject, index: number): Row
 		name = "Paid",
 		position = UDim2.fromScale(0.09, 0.31),
 		size = UDim2.fromScale(0.23, 0.36),
-		color = if Flags.FieldHud then Theme.Colors.Progress else Theme.Colors.Confirm, -- FieldHud: one green button a row, so the done chip is mint
+		color = if Builder.console19C() then Theme.Console.MintLight elseif Flags.FieldHud then Theme.Colors.Progress else Theme.Colors.Confirm, -- FieldHud: one green button a row, so the done chip is mint; 19C: the muted mint badge, never cyan
 		rows = Theme.Block.MinRows,
 		cells = false,
 		zIndex = Builder.blockTop(card),
@@ -498,9 +524,9 @@ local function buildRow(parent: GuiObject, index: number): Row
 		cells = false,
 		zIndex = Builder.blockTop(card),
 	})
-	local setBar = Builder.blockBar(bar, Theme.Colors.Featured)
+	local setBar = Builder.blockBar(bar, if Builder.console19C() then Theme.Console.Mint else Theme.Colors.Featured) -- 19C: progress is mint, never amber
 	local percent = Builder.label({
-		parent = bar,
+		parent = if Builder.console19C() then card else bar, -- 19C: the figure stands right of the bar, never across the fill's edge
 		name = "Percent",
 		text = Strings.UI_PERCENT:format(0),
 		textSize = Theme.TextSize.Body,
@@ -597,9 +623,34 @@ local function layoutRow(row: Row, expanded: boolean, showBar: boolean, locked: 
 		row.bar.Size = UDim2.fromScale(0.36, 0.2)
 		row.status.Position = UDim2.fromScale(0.47, 0.75)
 		row.status.Size = UDim2.fromScale(edge - 0.47, 0.22)
+		if Builder.console19C() then
+			-- Round 19C: the taller card is four lines: names, the two gates, the hint on its own line, then the bar with its figure to the right
+			row.pay.Position = UDim2.fromScale(payX, 0.26)
+			row.pay.Size = UDim2.fromScale(payW, 0.31)
+			row.paid.Position = UDim2.fromScale(payX, 0.26)
+			row.paid.Size = UDim2.fromScale(payW, 0.31)
+			row.keyLabel.Position = UDim2.fromScale(keyX, 0.26)
+			row.keyLabel.Size = UDim2.fromScale(keyW, 0.31)
+			row.add.Position = UDim2.fromScale(addX, 0.26)
+			row.add.Size = UDim2.fromScale(math.min(addW, edge - addX), 0.31)
+			row.status.Position = UDim2.fromScale(0.09, 0.6)
+			row.status.Size = UDim2.fromScale(edge - 0.09, 0.17)
+			row.status.TextXAlignment = Enum.TextXAlignment.Left
+			row.bar.Position = UDim2.fromScale(0.09, 0.89)
+			row.bar.Size = UDim2.fromScale(0.58, 0.13)
+			row.percent.Visible = true
+			row.percent.Position = UDim2.fromScale(0.7, 0.89)
+			row.percent.Size = UDim2.fromScale(0.2, 0.15)
+			row.percent.AnchorPoint = Vector2.new(0, 0.5)
+			row.percent.TextXAlignment = Enum.TextXAlignment.Left
+			row.percent.TextColor3 = Theme.Console.Plum
+		end
 	else
 		row.pay.Visible = false
 		row.paid.Visible = false
+		if Builder.console19C() then
+			row.percent.Visible = false -- a compact row says "Installed" or its state in words; no figure across a bar
+		end
 		row.badge.Position = UDim2.fromScale(0.012, 0.5)
 		row.badge.AnchorPoint = Vector2.new(0, 0.5)
 		row.badge.Size = UDim2.fromScale(0.06, 0.78)
@@ -805,7 +856,7 @@ local function setLine(profile: Types.Profile, complete: boolean, atHome: boolea
 	parts.chipLabel.Text = if ahead then Strings.SHIP_STRIP_NEXT else Strings.SHIP_STRIP_BACK
 	parts.chip.Visible = not cta
 	Builder.setBlockColor(parts.line, if cta then Theme.Colors.Confirm else Theme.Block.Trough)
-	Builder.setBlockInk(parts.line, if cta then Theme.Colors.Featured elseif card then Theme.Hex(card.color) else Theme.Rarity.Common)
+	Builder.setBlockInk(parts.line, if Builder.console19C() then Theme.Console.Plum elseif cta then Theme.Colors.Featured elseif card then Theme.Hex(card.color) else Theme.Rarity.Common) -- 19C: one plum outline, no world-coloured ring
 	local image = if card then card.image else 0
 	parts.thumb.Visible = image ~= 0
 	if image ~= 0 then
@@ -1089,6 +1140,28 @@ local function refresh()
 					revealInList(row.status)
 				end
 			end
+			if Builder.console19C() and armedCancel ~= def.id then
+				-- Round 19C: each part state says its own thing (Shared/ShipPartView); parts already carried keep their hint above.
+				local note = cancelNotes[def.id]
+				local view = ShipPartView.Of({
+					locked = false,
+					done = false,
+					building = started,
+					queued = ahead and ModuleQueue.IsQueued(profile, worldId, index),
+					scrapCost = def.scrap,
+					scrapPaid = scrapPaid,
+					keyCount = def.keyCount,
+					keyPaid = keyPaid,
+					keysHeld = owned,
+					secondsLeft = if started and state then Economy.secondsLeft(def, state, speed, now) else nil,
+					cancelledRefund = if note and os.clock() < note.untilTime then note.text else nil,
+				}, Builder.formatNumber, formatTime)
+				local carrying = owned > 0 and partsMissing and (view.state == "unpaid" or view.state == "waitingParts")
+				if not carrying and (not ahead or view.state == "cancelled") then
+					local template: string = (Strings :: any)[view.statusKey]
+					row.status.Text = if view.statusArg then template:format(view.statusArg) else template
+				end
+			end
 		end
 	end
 
@@ -1110,6 +1183,15 @@ local function refresh()
 			help.TextColor3 = Theme.Colors.Progress
 			if subtitleText ~= nil and Builder.consoleOn() then
 				help.Text = subtitleText -- the onboarding line (ShipScreen.SetSubtitle): the repair fitting and the next destination
+			end
+			if Builder.console19C() and activeDef then
+				-- Round 19C: the line is read live, so it names the NEXT unfinished module (never one just installed) and what it needs
+				local activeState = Economy.moduleState(profile, worldId, activeDef.id)
+				local scrapLeft = math.max(0, activeDef.scrap - (if activeState then activeState.scrapPaid else 0))
+				local partsLeft = math.max(0, activeDef.keyCount - (if activeState then activeState.keyPaid else 0))
+				local nextWorld = Worlds[worldId + 1]
+				help.Text = Strings.SHIP_NEXT_NEEDS:format(Builder.text("MODULE_" .. activeDef.id), Builder.formatNumber(scrapLeft), partsLeft, materialName(activeDef.keyMaterial))
+					.. (if nextWorld then " " .. Strings.ONB_SHIP_DESTINATION:format(nextWorld.name) else "")
 			end
 		end
 		if Builder.consoleOn() and armedCancel == nil then
@@ -1233,6 +1315,11 @@ local function build()
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = Builder.blockTop(body),
 	})
+	if Builder.console19C() and helpLabel then
+		local inset = Instance.new("UIPadding") -- the intro starts at the module rows' text margin, not at the panel's edge
+		inset.PaddingLeft = UDim.new(Panels.ShipField.PadX, 0)
+		inset.Parent = helpLabel
+	end
 	if helpLabel then
 		helpColor = helpLabel.TextColor3
 		helpLabel.TextTruncate = Enum.TextTruncate.AtEnd -- never a sentence that just stops
@@ -1358,7 +1445,7 @@ local function build()
 		local chip = Builder.blockPlate({
 			parent = line,
 			name = "Chip",
-			color = Theme.Colors.Featured,
+			color = if Builder.console19C() then Theme.Console.CreamShade else Theme.Colors.Featured, -- 19C: "Next" is a status, not an amber button
 			cells = false,
 			rows = Theme.Block.MinRows,
 			position = UDim2.fromScale(0.98, 0.5),
@@ -1376,6 +1463,7 @@ local function build()
 			anchor = Vector2.new(0.5, 0.5),
 			zIndex = Builder.blockTop(chip),
 		})
+		Builder.plain19C(chipLabel)
 		local tap = Instance.new("TextButton")
 		tap.Name = "Action"
 		tap.AutoButtonColor = false

@@ -37,6 +37,7 @@ local PANELS: { [string]: { w: number, aspect: number, old: number } } = {
 	Peddler = { w = 0.8, aspect = 1.35, old = 0.78 },
 	Wardrobe = { w = 0.8, aspect = 1.6, old = 0.78 },
 	Settings = { w = 0.64, aspect = 1.3, old = 0.84 },
+	Gallery = { w = 0.86, aspect = 1.55, old = 0.84 }, -- Round 19C: the favourites page wears the band
 }
 
 local function clamp(n: number, lo: number, hi: number): number
@@ -173,7 +174,7 @@ describe("Panels Shell and Headers", function()
 			end
 			assert(SHELL.Accent[header.color] ~= nil, id .. " colour " .. header.color .. " has no accent")
 		end
-		expect(count).toEqual(14)
+		expect(count).toEqual(15)
 	end)
 	it("keeps the thirteen panels of the spec", function()
 		for _, id in ipairs({ "Aliens", "Codex", "Ship", "StarChart", "Quests", "Gifts", "Playtime", "Shop", "Mail", "Visit", "Ranks", "Peddler", "Settings" }) do

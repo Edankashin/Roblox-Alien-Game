@@ -687,8 +687,14 @@ local function showFeedback(text: string, color: Color3)
 	local token = feedbackToken
 	label.Text = text
 	label.TextColor3 = color
+	if Builder.console19C() then
+		-- Round 19C: cream pill, plum type, the verdict's colour only as a small band (amber perfect, mint caught, muted plum a miss)
+		label.TextSize = Builder.textPx(Theme.TextSize.Label)
+		local accent = if color == Theme.Colors.Close then Theme.Console.PlumSoft elseif color == Theme.Colors.Featured then Theme.Colors.Featured else Theme.Console.Mint
+		Builder.resultPill(label, accent)
+	end
 	label.Visible = true
-	Builder.pop(label, 1.4)
+	Builder.pop(label, if Builder.console19C() then 1.15 else 1.4)
 	task.delay(0.7, function()
 		if feedbackToken == token and label then
 			label.Visible = false

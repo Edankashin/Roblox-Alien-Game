@@ -4234,9 +4234,26 @@
    "next_action": "",
    "source": "",
    "attempts": "",
-   "status": "READY",
+   "status": "MERGED",
    "artifacts": [],
-   "acceptance": ""
+   "acceptance": "",
+   "note": "Absorbed into T-R19C on 2026-12-27."
+  },
+  {
+   "id": "T-R19C",
+   "title": "Round 19C (R-ASK-033): artistic quality and gameplay polish; absorbs T-R19B-NEXT",
+   "source": "",
+   "requirement_ids": [],
+   "priority": "",
+   "depends_on": [],
+   "status": "IN_REVIEW",
+   "owner": "",
+   "files": [],
+   "acceptance": "",
+   "attempts": "",
+   "artifacts": [],
+   "next_action": "",
+   "disposition": "Delivered for owner review 2026-12-27, not complete; remaining items listed at the end of docs/production/reviews/2026-12-27_round19c_report.md"
   }
  ]
 }

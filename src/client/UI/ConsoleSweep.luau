@@ -100,6 +100,33 @@ local function setStrokes(label: Instance, on: boolean)
 	end
 end
 
+-- Round 19C: a label never clips or shrinks under the floor. Fixed-size type under the 14 px floor is raised to it, scaled type with no
+-- size constraint gets the floor as its minimum, and a one-line label that is not scaled ends in an ellipsis instead of spilling.
+local function guardClip(node: Texty)
+	if not node:IsA("TextLabel") then
+		return
+	end
+	local label = node :: TextLabel
+	if label.TextScaled then
+		local found = label:FindFirstChildOfClass("UITextSizeConstraint")
+		local fixed: UITextSizeConstraint = found or Instance.new("UITextSizeConstraint")
+		if not found then
+			fixed.MaxTextSize = 100
+			fixed.Parent = label
+		end
+		if fixed.MinTextSize < Theme.TextSize.Min then
+			fixed.MinTextSize = Theme.TextSize.Min
+		end
+	else
+		if label.TextSize < Theme.TextSize.Min then
+			label.TextSize = Theme.TextSize.Min
+		end
+		if not label.TextWrapped and label.TextTruncate == Enum.TextTruncate.None then
+			label.TextTruncate = Enum.TextTruncate.AtEnd
+		end
+	end
+end
+
 local queue: (Instance) -> ()
 
 local function watch(ground: GuiObject, label: Instance)
@@ -163,6 +190,9 @@ local function evaluate(label: Texty)
 		smear = groundLight >= Skin.LightAt and typeLight < Skin.SmearTypeBelow
 	end
 	setStrokes(label, desired == base and not smear)
+	if Builder.console19C() then
+		guardClip(label)
+	end
 end
 
 local function process()

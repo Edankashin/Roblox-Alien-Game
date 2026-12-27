@@ -1,5 +1,13 @@
 # Project state
 
+## Round 19C delivered for owner review, not complete (2026-12-27, R-ASK-033)
+
+- Report: `docs/production/reviews/2026-12-27_round19c_report.md` (what was seen against headless only, reviewer findings, performance table, remaining issues). Owner build `build/owner_r19c_default.rbxl`; rollback `Flags.Round19C = false`.
+- `./tools/check.sh` passes (2,077 specs). Independent reviewers still reject parts of every area: waterfall not a destination, aliens not clearly better than 19B, pass-4 cinematic not re-reviewed, small-screen interface never opened.
+- Open regression: frame time at camp, lake and overlook is worse than 19B with level geometry; cause not found.
+- Next (do not begin Round 20 without the owner): the seven items at the end of the report. A worker's `git stash` entry is still present, untouched.
+- No publish, no upload, no spend. T-R18-ASSETS and the alien mesh route still need upload permission.
+
 ## Round 19B continuation delivered for owner review (2026-12-27, R-ASK-032)
 
 - Package verified 12 of 12 and kept in `reference/round19b/Verdant19B/` (git-ignored). Report with the reconciliation table: `docs/production/reviews/2026-12-27_round19b_report.md` (section "Continuation").

@@ -39,7 +39,7 @@ local panel: Frame? = nil
 local open = false
 local tiles: { Tile } = {}
 local pageLabel: TextLabel? = nil
-local emptyLabel: TextLabel? = nil
+local emptyLabel: GuiObject? = nil
 local pagerButtons: { Frame } = {} -- Prev and Next: hidden with the page count when there is one page or none (an empty gallery read "1/1", 2026-12-15)
 local page = 1
 local lookup: ((string) -> AlienDetail.Info?)? = nil
@@ -80,6 +80,27 @@ local function refresh()
 			SpeciesThumb.Show(t, def, false, false)
 			tile.name.Text = def.name
 			Builder.setBlockInk(tile.card, Builder.tierColor(def.tier))
+			if Builder.console19C() then
+				-- Round 19C: the tier's pips under the name (rarity without colour), rebuilt only when the tile's tier changes
+				local pips = tile.card:FindFirstChild("RarityPips")
+				if pips and pips:GetAttribute("Tier") ~= def.tier then
+					pips:Destroy()
+					pips = nil
+				end
+				if not pips then
+					local row = Builder.rarityPips({
+						parent = tile.card,
+						name = "RarityPips",
+						tier = def.tier,
+						word = false,
+						position = UDim2.fromScale(0.5, L.Tile19C.PipsY),
+						size = UDim2.fromScale(0.7, L.Tile19C.PipsH),
+						anchor = Vector2.new(0.5, 0.5),
+						zIndex = Builder.blockTop(tile.card) + 1,
+					})
+					row:SetAttribute("Tier", def.tier)
+				end
+			end
 		else
 			if tile.thumb.model then
 				tile.thumb.model:Destroy()
@@ -131,6 +152,7 @@ local function build()
 		parent = root,
 		name = "Panel",
 		color = Theme.Colors.Panel,
+		aspect = if Builder.console19C() then L.Aspect19C else nil, -- 19C: a fixed shape so the header band fits it
 		rows = Builder.blockPanelRows(L.Panel.H),
 		quiet = true,
 		position = UDim2.fromScale(0.5, 0.5),
@@ -141,18 +163,25 @@ local function build()
 	panel = body
 	local top = Builder.blockTop(body)
 
-	Builder.label({
-		parent = body,
-		name = "Title",
-		text = Strings.GALLERY_TITLE,
-		textSize = Theme.TextSize.Title,
-		color = Theme.Colors.Outline,
-		stroke = 0,
-		position = UDim2.fromScale(L.Title.X, L.Title.Y),
-		size = UDim2.fromScale(L.Title.W, L.Title.H),
-		xAlign = Enum.TextXAlignment.Left,
-		zIndex = top + 1,
-	})
+	if Builder.console19C() then
+		-- Round 19C: the plum-icon header band with its own X, like every other panel
+		Builder.panelHeader(body, { panelId = "Gallery", panelAspect = L.Aspect19C, panelHeight = L.Panel.H }, function()
+			GalleryScreen.Close()
+		end)
+	else
+		Builder.label({
+			parent = body,
+			name = "Title",
+			text = Strings.GALLERY_TITLE,
+			textSize = Theme.TextSize.Title,
+			color = Theme.Colors.Outline,
+			stroke = 0,
+			position = UDim2.fromScale(L.Title.X, L.Title.Y),
+			size = UDim2.fromScale(L.Title.W, L.Title.H),
+			xAlign = Enum.TextXAlignment.Left,
+			zIndex = top + 1,
+		})
+	end
 
 	local grid = Builder.frame({
 		parent = body,
@@ -184,7 +213,7 @@ local function build()
 			parent = card,
 			name = "Picture",
 			position = UDim2.fromScale(0.06, 0.05),
-			size = UDim2.fromScale(0.88, 0.68),
+			size = UDim2.fromScale(0.88, if Builder.console19C() then L.Tile19C.PictureH else 0.68),
 			zIndex = cardTop,
 		})
 		local thumb = SpeciesThumb.New(picture, cardTop + 1, 1)
@@ -195,8 +224,8 @@ local function build()
 			textSize = Theme.TextSize.Label,
 			color = Theme.Colors.Outline,
 			stroke = 0,
-			position = UDim2.fromScale(0.5, 0.86),
-			size = UDim2.fromScale(0.92, 0.2),
+			position = UDim2.fromScale(0.5, if Builder.console19C() then L.Tile19C.NameY else 0.86), -- 19C: pips take the foot of the tile
+			size = UDim2.fromScale(0.92, if Builder.console19C() then L.Tile19C.NameH else 0.2),
 			anchor = Vector2.new(0.5, 0.5),
 			zIndex = cardTop + 1,
 		})
@@ -222,18 +251,34 @@ local function build()
 		end)
 	end
 
-	local empty = Builder.label({
-		parent = body,
-		name = "Empty",
-		text = Strings.GALLERY_EMPTY,
-		textSize = Theme.TextSize.Label,
-		color = Theme.Colors.Outline,
-		stroke = 0,
-		position = UDim2.fromScale(L.Grid.X, L.Grid.Y),
-		size = UDim2.fromScale(L.Grid.W, L.Grid.H),
-		zIndex = top + 1,
-	})
-	empty.TextWrapped = true
+	local empty: GuiObject
+	if Builder.console19C() then
+		-- Round 19C: a card with a picture, the line and what to do next
+		empty = Builder.emptyState({
+			parent = body,
+			name = "Empty",
+			art = "Alien",
+			title = Strings.GALLERY_EMPTY_TITLE,
+			hint = Strings.GALLERY_EMPTY_HINT,
+			position = UDim2.fromScale(L.Grid.X, L.Grid.Y),
+			size = UDim2.fromScale(L.Grid.W, L.Grid.H),
+			zIndex = top + 1,
+		})
+	else
+		local label = Builder.label({
+			parent = body,
+			name = "Empty",
+			text = Strings.GALLERY_EMPTY,
+			textSize = Theme.TextSize.Label,
+			color = Theme.Colors.Outline,
+			stroke = 0,
+			position = UDim2.fromScale(L.Grid.X, L.Grid.Y),
+			size = UDim2.fromScale(L.Grid.W, L.Grid.H),
+			zIndex = top + 1,
+		})
+		label.TextWrapped = true
+		empty = label
+	end
 	empty.Visible = false
 	emptyLabel = empty
 
@@ -257,21 +302,23 @@ local function build()
 		table.insert(pagerButtons, button)
 	end
 	-- The close X, top right (seen missing in Studio 2026-12-07: only a tap on the dim closed the page).
-	Builder.blockButton({
-		parent = body,
-		name = "Close",
-		text = Strings.UI_CLOSE,
-		color = Theme.Colors.Close,
-		position = UDim2.fromScale(L.Close.X, L.Close.Y),
-		size = UDim2.fromScale(L.Close.W, L.Close.H),
-		rows = Builder.blockButtonRows(L.Close.H * L.Panel.H),
-		textSize = Theme.TextSize.Label,
-		hit = true,
-		zIndex = top + 2,
-	}, function()
-		Builder.playSound(Sounds.Click)
-		GalleryScreen.Close()
-	end)
+	if not Builder.console19C() then -- 19C: the header band carries the X
+		Builder.blockButton({
+			parent = body,
+			name = "Close",
+			text = Strings.UI_CLOSE,
+			color = Theme.Colors.Close,
+			position = UDim2.fromScale(L.Close.X, L.Close.Y),
+			size = UDim2.fromScale(L.Close.W, L.Close.H),
+			rows = Builder.blockButtonRows(L.Close.H * L.Panel.H),
+			textSize = Theme.TextSize.Label,
+			hit = true,
+			zIndex = top + 2,
+		}, function()
+			Builder.playSound(Sounds.Click)
+			GalleryScreen.Close()
+		end)
+	end
 	pager("Prev", Strings.DETAIL_PREV, 0.5 - L.Pager.W * 1.6, -1)
 	pager("Next", Strings.DETAIL_NEXT, 0.5 + L.Pager.W * 0.6, 1)
 	pageLabel = Builder.label({

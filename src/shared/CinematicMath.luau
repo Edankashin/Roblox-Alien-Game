@@ -431,4 +431,288 @@ function CinematicMath.StagedCaption(phase: string): number?
 	return nil
 end
 
+-- Round 19C (Flags.Round19C): the hull plate's throw, the first encounter's framing and the end state -------------------------
+-- All pure: nothing here touches a Part, the camera or a clock. data/CrashArrival.Round19C holds the numbers.
+
+export type Box = { u0: number, v0: number, u1: number, v1: number }
+export type Placement = { yaw: number, behind: number, above: number, side: number, lookUp: number }
+export type EncounterPoints = { avatar: Vec, moop: Vec, wreck: Vec, plate: Vec }
+
+local function dot(a: Vec, b: Vec): number
+	return a.x * b.x + a.y * b.y + a.z * b.z
+end
+
+local function ease3(u: number): number -- cubic ease-out
+	local k = 1 - math.clamp(u, 0, 1)
+	return 1 - k * k * k
+end
+
+-- The velocity that carries a thrown thing from `origin` to exactly `target` in `seconds` under gravity `g` (positive studs/s^2).
+function CinematicMath.PlateThrow(origin: Vec, target: Vec, seconds: number, g: number): Vec
+	local t = math.max(seconds, 1e-3)
+	return {
+		x = (target.x - origin.x) / t,
+		y = (target.y - origin.y + 0.5 * g * t * t) / t,
+		z = (target.z - origin.z) / t,
+	}
+end
+
+-- The thrown plate's centre `t` seconds after leaving `origin`: ballistic, and exactly `target` from `seconds` on (it never overshoots).
+function CinematicMath.PlateAt(origin: Vec, target: Vec, seconds: number, g: number, t: number): Vec
+	if t >= seconds then
+		return { x = target.x, y = target.y, z = target.z }
+	end
+	return CinematicMath.Ballistic(origin, CinematicMath.PlateThrow(origin, target, seconds, g), math.max(t, 0), g)
+end
+
+-- The tumble angle (radians) still to unwind `t` seconds in: `turns` full turns at the start, exactly 0 from `seconds` on (it lands flat).
+function CinematicMath.PlateTumble(t: number, seconds: number, turns: number): number
+	if t >= seconds then
+		return 0
+	end
+	return turns * 2 * math.pi * (1 - ease3(math.max(t, 0) / math.max(seconds, 1e-3)))
+end
+
+-- The small hops after the landing: a height (studs, never negative) `s` seconds after it, exactly 0 from `seconds` on.
+function CinematicMath.PlateBounce(s: number, seconds: number, height: number): number
+	if s <= 0 or s >= seconds then
+		return 0
+	end
+	local u = s / seconds
+	return height * (1 - u) * (1 - u) * math.abs(math.sin(u * math.pi * 3))
+end
+
+-- The camera distance at which a subject `subjectHeight` studs tall fills `fraction` of the frame's height at vertical field of view `fov` (degrees).
+function CinematicMath.DistanceForFraction(subjectHeight: number, fraction: number, fov: number): number
+	return subjectHeight / (2 * math.max(fraction, 1e-3) * math.tan(math.rad(fov) / 2))
+end
+
+-- The fraction of the frame's height a subject `subjectHeight` tall fills from `distance` away at vertical field of view `fov`.
+function CinematicMath.FractionAtDistance(subjectHeight: number, distance: number, fov: number): number
+	return subjectHeight / (2 * math.max(distance, 1e-3) * math.tan(math.rad(fov) / 2))
+end
+
+-- The Moop hold shot: the eye stands `distance` from the subject on the far side from `rest` (so the wreck sits behind it), `up` above its feet,
+-- eased in from `fromEye` by `progress`; the focus is the subject's middle, lifted a little. Returns the pose.
+function CinematicMath.MoopHoldCamera(subject: Vec, rest: Vec, fromEye: Vec, progress: number, distance: number, up: number, focusLift: number, side: number): Pose
+	local away = unit({ x = subject.x - rest.x, y = 0, z = subject.z - rest.z }, { x = 0, y = 0, z = 1 })
+	local across = unit(cross(away, UP), { x = 1, y = 0, z = 0 })
+	local goal = {
+		x = subject.x + away.x * distance + across.x * side,
+		y = subject.y + up,
+		z = subject.z + away.z * distance + across.z * side,
+	}
+	return { eye = lerpVec(fromEye, goal, smooth(progress)), focus = { x = subject.x, y = subject.y + focusLift, z = subject.z } }
+end
+
+-- Where `point` lands on a screen of `aspect` (width / height) seen from `eye` looking at `focus` with vertical field of view `fov` degrees:
+-- u across (0 left .. 1 right), v down (0 top .. 1 bottom), and the depth along the view. nil when it is behind the eye.
+function CinematicMath.Project(point: Vec, eye: Vec, focus: Vec, fov: number, aspect: number): (number?, number?, number?)
+	local forward = unit({ x = focus.x - eye.x, y = focus.y - eye.y, z = focus.z - eye.z }, { x = 0, y = 0, z = -1 })
+	local right = unit(cross(forward, UP), { x = 1, y = 0, z = 0 })
+	local upward = cross(right, forward)
+	local rel = { x = point.x - eye.x, y = point.y - eye.y, z = point.z - eye.z }
+	local depth = dot(rel, forward)
+	if depth <= 0.05 then
+		return nil
+	end
+	local tanHalf = math.tan(math.rad(fov) / 2)
+	local nx = dot(rel, right) / depth / (tanHalf * aspect)
+	local ny = dot(rel, upward) / depth / tanHalf
+	return 0.5 + 0.5 * nx, 0.5 - 0.5 * ny, depth
+end
+
+-- The screen box that holds all of `points` (nil when any is behind the eye).
+function CinematicMath.ScreenBox(points: { Vec }, eye: Vec, focus: Vec, fov: number, aspect: number): Box?
+	local u0, v0, u1, v1 = math.huge, math.huge, -math.huge, -math.huge
+	for _, point in ipairs(points) do
+		local u, v = CinematicMath.Project(point, eye, focus, fov, aspect)
+		if u == nil or v == nil then
+			return nil
+		end
+		u0, v0, u1, v1 = math.min(u0, u), math.min(v0, v), math.max(u1, u), math.max(v1, v)
+	end
+	return { u0 = u0, v0 = v0, u1 = u1, v1 = v1 }
+end
+
+-- Whether two boxes overlap by more than `margin` (a screen fraction) on both axes.
+function CinematicMath.BoxesOverlap(a: Box, b: Box, margin: number): boolean
+	return a.u0 < b.u1 - margin and b.u0 < a.u1 - margin and a.v0 < b.v1 - margin and b.v0 < a.v1 - margin
+end
+
+local function boxPoints(centre: Vec, half: Vec, lift: number): { Vec }
+	local list = {}
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, sy in ipairs({ 0, 1 }) do
+			for _, sz in ipairs({ -1, 1 }) do
+				table.insert(list, { x = centre.x + sx * half.x, y = centre.y + lift + sy * half.y * 2, z = centre.z + sz * half.z })
+			end
+		end
+	end
+	return list
+end
+
+-- The eye and focus of a placement: the avatar faces `dir` (flat unit); the eye stands `behind` back and `above` up, `side` to the right
+-- of it; the focus is `lookAhead` ahead of the avatar and `lookUp` above its feet.
+function CinematicMath.EncounterPose(avatar: Vec, dir: Vec, placement: Placement, lookAhead: number): Pose
+	local right = unit(cross(dir, UP), { x = 1, y = 0, z = 0 })
+	return {
+		eye = {
+			x = avatar.x - dir.x * placement.behind + right.x * placement.side,
+			y = avatar.y + placement.above,
+			z = avatar.z - dir.z * placement.behind + right.z * placement.side,
+		},
+		focus = { x = avatar.x + dir.x * lookAhead, y = avatar.y + placement.lookUp, z = avatar.z + dir.z * lookAhead },
+	}
+end
+
+-- The named screen boxes of the first encounter for `pose` on a screen of `aspect`: the avatar, Moop, the wreck, the first plate, the prompt
+-- over Moop's head and the objective plate (a fixed HUD box). A box is nil when its subject is behind the camera.
+function CinematicMath.EncounterBoxes(points: EncounterPoints, pose: Pose, cfg: any, aspect: number): { [string]: Box? }
+	local fov = cfg.Fov
+	local sizes = cfg.Sizes
+	local boxes: { [string]: Box? } = {}
+	local function body(name: string, centre: Vec, size: any)
+		boxes[name] = CinematicMath.ScreenBox(boxPoints(centre, { x = size.x / 2, y = size.y / 2, z = size.z / 2 }, 0), pose.eye, pose.focus, fov, aspect)
+	end
+	body("avatar", points.avatar, sizes.Avatar)
+	body("moop", points.moop, sizes.Moop)
+	body("wreck", points.wreck, sizes.Wreck)
+	body("plate", points.plate, sizes.Plate)
+	local head = { x = points.moop.x, y = points.moop.y + sizes.Moop.y + cfg.PromptLift, z = points.moop.z }
+	local u, v = CinematicMath.Project(head, pose.eye, pose.focus, fov, aspect)
+	if u ~= nil and v ~= nil then
+		local halfW, halfH = cfg.Prompt.w / 2, cfg.Prompt.h / 2
+		boxes.prompt = { u0 = u - halfW, v0 = v - halfH * 2, u1 = u + halfW, v1 = v }
+	end
+	local hud = if aspect >= cfg.WideAspect then cfg.ObjectiveWide else cfg.ObjectiveNarrow
+	boxes.objective = { u0 = hud.u0, v0 = hud.v0, u1 = hud.u1, v1 = hud.v1 }
+	return boxes
+end
+
+-- Everything wrong with a layout (rule names, empty when it is good). The rules: every subject inside the safe frame (the wreck may run off the
+-- edge), none of the listed pairs overlapping, Moop left of the centre and the wreck's middle right of it.
+function CinematicMath.EncounterProblems(boxes: { [string]: Box? }, cfg: any): { string }
+	local found: { string } = {}
+	local safe = cfg.Safe
+	for _, name in ipairs({ "avatar", "moop", "wreck", "plate", "prompt" }) do
+		local box = boxes[name]
+		if box == nil then
+			table.insert(found, name .. "Hidden")
+		elseif name ~= "wreck" and (box.u0 < safe.u0 or box.u1 > safe.u1 or box.v0 < safe.v0 or box.v1 > safe.v1) then
+			table.insert(found, name .. "OutOfFrame")
+		end
+	end
+	for _, pair in ipairs(cfg.NoOverlap) do
+		local a, b = boxes[pair[1]], boxes[pair[2]]
+		if a ~= nil and b ~= nil and CinematicMath.BoxesOverlap(a, b, cfg.OverlapMargin) then
+			table.insert(found, pair[1] .. "Over" .. pair[2])
+		end
+	end
+	local moop, wreck = boxes.moop, boxes.wreck
+	if moop ~= nil then
+		local centre = (moop.u0 + moop.u1) / 2
+		if centre > cfg.MoopMaxU or centre < cfg.MoopMinU then
+			table.insert(found, "moopNotLeftOfCentre")
+		end
+	end
+	if wreck ~= nil and (wreck.u0 + wreck.u1) / 2 < cfg.WreckMinU then
+		table.insert(found, "wreckNotRight")
+	end
+	return found
+end
+
+-- The first rule a layout breaks (a name), or nil when it is good.
+function CinematicMath.EncounterProblem(boxes: { [string]: Box? }, cfg: any): string?
+	return CinematicMath.EncounterProblems(boxes, cfg)[1]
+end
+
+-- The first-encounter placement that works for these world points on a screen of `aspect`: the avatar faces the point `FacingBlend` of the way
+-- from Moop to the wreck turned by each of cfg.Yaws, and the grid of cfg.Aboves, Behinds and Sides is searched in order. Returns (placement, pose,
+-- direction, problem): the first placement with no problem, else the one with the fewest (problem names its first rule) so a view always exists.
+function CinematicMath.EncounterSolve(points: EncounterPoints, cfg: any, aspect: number): (Placement, Pose, Vec, string?)
+	local toward = lerpVec(points.moop, points.wreck, cfg.FacingBlend)
+	local base = unit({ x = toward.x - points.avatar.x, y = 0, z = toward.z - points.avatar.z }, { x = 0, y = 0, z = -1 })
+	local best: Placement? = nil
+	local bestPose: Pose? = nil
+	local bestDir = base
+	local bestProblem: string? = "none"
+	local bestScore = math.huge
+	for _, yaw in ipairs(cfg.Yaws) do
+		local turn = math.rad(yaw)
+		local dir = { x = base.x * math.cos(turn) - base.z * math.sin(turn), y = 0, z = base.x * math.sin(turn) + base.z * math.cos(turn) }
+		for _, above in ipairs(cfg.Aboves) do
+			for _, behind in ipairs(cfg.Behinds) do
+				for _, side in ipairs(cfg.Sides) do
+					local placement: Placement = { yaw = yaw, behind = behind, above = above, side = side, lookUp = cfg.LookUp }
+					local pose = CinematicMath.EncounterPose(points.avatar, dir, placement, cfg.LookAhead)
+					local boxes = CinematicMath.EncounterBoxes(points, pose, cfg, aspect)
+					local problems = CinematicMath.EncounterProblems(boxes, cfg)
+					if #problems == 0 then
+						return placement, pose, dir, nil
+					end
+					local moop = boxes.moop
+					local score = #problems * 10 + (if moop then math.abs((moop.u0 + moop.u1) / 2 - cfg.MoopTargetU) else 5)
+					if score < bestScore then
+						bestScore, best, bestPose, bestDir, bestProblem = score, placement, pose, dir, problems[1]
+					end
+				end
+			end
+		end
+	end
+	return best :: Placement, bestPose :: Pose, bestDir, bestProblem
+end
+
+-- The state every way out of the crash arrival must end in (normal, skip, Reduced Motion, a late load, a respawn, a reconnect): the plate at its
+-- pickup, the wreck standing at the repair stage it is at, Moop present, the camera the player's, controls on. The spec asserts every reason gives
+-- an equal table, so a path that forgets one of these shows up as a failing test, not as a stuck player.
+export type EndState = { plateAt: Vec, wreckStage: number, wreckVisible: boolean, moopPresent: boolean, cameraFree: boolean, controlsOn: boolean, catchTriggered: boolean }
+
+function CinematicMath.EndState(reason: string, plateAt: Vec, wreckStage: number): EndState
+	local _ = reason -- every reason ends the same way; the argument is here so callers and the spec go through one door
+	return { plateAt = plateAt, wreckStage = wreckStage, wreckVisible = true, moopPresent = true, cameraFree = true, controlsOn = true, catchTriggered = false }
+end
+
+-- Round 19C: line of sight for the scripted cameras ------------------------------------------------------------------------------
+-- A designed pose is used only when `clear(eye, target)` holds for every target and `roomAround(eye)` says nothing stands within the near-clearance
+-- distance. Otherwise the eye is searched on a ring around `subject` (alternates nearest the designed eye first: yaw offsets, then distance scales,
+-- then extra heights) and the first clear one wins; the focus is kept. Returns (pose, changed, found): when nothing is clear the designed pose
+-- comes back with found = false so a caller never has no camera. The tests inject both functions; the client raycasts.
+export type ViewRule = { Yaws: { number }, Scales: { number }, Heights: { number } }
+
+function CinematicMath.ClearView(pose: Pose, subject: Vec, targets: { Vec }, clear: (Vec, Vec) -> boolean, roomAround: (Vec) -> boolean, rule: ViewRule): (Pose, boolean, boolean)
+	local function good(eye: Vec): boolean
+		if not roomAround(eye) then
+			return false
+		end
+		for _, target in ipairs(targets) do
+			if not clear(eye, target) then
+				return false
+			end
+		end
+		return true
+	end
+	if good(pose.eye) then
+		return pose, false, true
+	end
+	local dx, dz = pose.eye.x - subject.x, pose.eye.z - subject.z
+	for _, height in ipairs(rule.Heights) do
+		for _, scale in ipairs(rule.Scales) do
+			for _, yaw in ipairs(rule.Yaws) do
+				local turn = math.rad(yaw)
+				local c, sn = math.cos(turn), math.sin(turn)
+				local eye = {
+					x = subject.x + (dx * c - dz * sn) * scale,
+					y = pose.eye.y + height,
+					z = subject.z + (dx * sn + dz * c) * scale,
+				}
+				if good(eye) then
+					return { eye = eye, focus = pose.focus }, true, true
+				end
+			end
+		end
+	end
+	return pose, false, false
+end
+
 return CinematicMath

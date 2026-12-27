@@ -74,7 +74,7 @@ local panel: Frame? = nil
 local header: Builder.PanelHeader? = nil -- the band (Builder.panelHeader): refresh feeds its pills
 local scroller: ScrollingFrame? = nil
 local scrollLayout: UIListLayout? = nil
-local emptyLabel: TextLabel? = nil
+local emptyLabel: GuiObject? = nil
 local namesLabel: TextLabel? = nil
 local rows: { Row } = {}
 local open = false
@@ -239,7 +239,7 @@ local function buildRow(parent: ScrollingFrame, index: number): Row
 		name = "From",
 		text = "",
 		textSize = Theme.TextSize.Body,
-		color = Theme.Rarity.Common,
+		color = if Builder.console19C() then Theme.Console.Ink else Theme.Rarity.Common, -- 19C: grey on cream did not read
 		xAlign = Enum.TextXAlignment.Left,
 		position = UDim2.fromScale(ROW_PAD_X, FROM_Y),
 		size = UDim2.fromScale(TEXT_W, FROM_H),
@@ -370,19 +370,36 @@ local function build()
 	end
 
 	-- The empty line, over the list's middle (shown only while there are no letters).
-	local empty = Builder.label({
-		parent = body,
-		name = "Empty",
-		text = if Builder.consoleOn() then Strings.CON_MAIL_EMPTY else Strings.MAIL_EMPTY,
-		textSize = Theme.TextSize.Label,
-		color = Builder.consoleInk(Theme.Colors.Outline),
-		stroke = 0,
-		position = UDim2.fromScale(0.5, (LIST_Y + LIST_BOTTOM) / 2),
-		size = UDim2.fromScale(0.8, 0.22),
-		anchor = Vector2.new(0.5, 0.5),
-		zIndex = Builder.blockTop(body),
-	})
-	empty.TextWrapped = true
+	local empty: GuiObject
+	if Builder.console19C() then
+		-- Round 19C: a card with a picture, the line and what lands here
+		empty = Builder.emptyState({
+			parent = body,
+			name = "Empty",
+			art = "Crew",
+			title = Strings.MAIL_EMPTY_TITLE,
+			hint = Strings.MAIL_EMPTY_HINT,
+			position = UDim2.fromScale(0.5, (LIST_Y + LIST_BOTTOM) / 2),
+			size = UDim2.fromScale(0.8, 0.5),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = Builder.blockTop(body),
+		})
+	else
+		local line = Builder.label({
+			parent = body,
+			name = "Empty",
+			text = if Builder.consoleOn() then Strings.CON_MAIL_EMPTY else Strings.MAIL_EMPTY,
+			textSize = Theme.TextSize.Label,
+			color = Builder.consoleInk(Theme.Colors.Outline),
+			stroke = 0,
+			position = UDim2.fromScale(0.5, (LIST_Y + LIST_BOTTOM) / 2),
+			size = UDim2.fromScale(0.8, 0.22),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = Builder.blockTop(body),
+		})
+		line.TextWrapped = true
+		empty = line
+	end
 	empty.Visible = false
 	emptyLabel = empty
 

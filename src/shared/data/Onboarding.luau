@@ -20,12 +20,40 @@ local Onboarding = {
 		HabitatX = 190, -- the habitat's centre in data/WorldGen1R19B (x, z), the radius counts as reached
 		HabitatZ = -104,
 		Radius = 18,
+		-- Round 19C: the blue-stone trail's first stone (the environment's 31 stones run (21,-21) -> (191,-105) -> (177,-159)): a player exploring within
+		-- TrailRadius of it sees the clue as a reason under their objective, before step FromStep, never in place of the objective.
+		TrailStart = { x = 21, z = -21 },
+		TrailRadius = 45,
 		StampKey = "Stamp_StreamBend", -- profile.seen (optional map, absent keys read false: no migration), written only by the server
 		LineKey = "ONB_CLUE",
 		StampKeyLine = "ONB_STAMP",
 		HabitatNameKey = "HABITAT_STREAM_BEND",
 	},
 	StampPollSeconds = 2,
+
+	-- Round 19C (Flags.Round19C): every number and key of the alternative onboarding paths. The logic is Shared/OnboardingMath.
+	Round19C = {
+		-- One verb. Under the flag the guidance and premise strings read "Catch" where the 19B lines said "Recruit": base key -> 19C key
+		-- (strings/en). The 19B keys stay for the flag-off build; "joined your crew!" (ONB_JOINED) is deliberately kept.
+		TermKeys = {
+			ONB_PREMISE_2 = "ONB_PREMISE_2_C",
+			ONB_GOAL_FAR = "ONB_GOAL_FAR_C",
+			ONB_GOAL_KEY = "ONB_GOAL_KEY_C",
+			ONB_GOAL_TOUCH = "ONB_GOAL_TOUCH_C",
+			ONB_GOAL_WHY = "ONB_GOAL_WHY_C",
+			ARRIVAL_PREMISE = "ARRIVAL_PREMISE_C",
+			FG_APPROACH_LINE = "FG_APPROACH_LINE_C",
+		} :: { [string]: string },
+		-- Exploring before the first Catch: Moop is named only while the trainee stands within StarterRadius of the player; beyond it the
+		-- nearest catchable wild alien is named when it is within NearestRadius, else the line says to explore and names nobody far away.
+		StarterRadius = 70, -- studs (flat) from the player to the trainee
+		NearestRadius = 90, -- studs from the player to the nearest catchable wild alien
+		-- A failed or abandoned catch: one encouraging line for RetrySeconds, the objective unchanged (never a dead end).
+		Retry = { Seconds = 6, MissKey = "ONB_RETRY_MISS", LeaveKey = "ONB_RETRY_LEAVE" },
+		-- Catch Rush: eligible after the first ship repair is COMPLETED (a module with completedAt), or when the profile already shows
+		-- a later world or a finished tutorial (existing players keep it). Ineligible players see LockedKey and are paid normal Scrap only.
+		Rush = { LockedKey = "RUSH_LOCKED", LockedAttribute = "RushLocked" },
+	},
 }
 
 return Onboarding

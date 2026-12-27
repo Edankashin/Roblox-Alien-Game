@@ -694,3 +694,15 @@ still safe.
 - OF-WORLD-011 (entrance): the false door by the Stream Bend falls and a second one on the ridge replaced by sealed carved gates; three passes. Status: IN REVIEW.
 - OF-WORLD-012, OF-WORLD-013 (stone, lighting, vegetation, landmark audit): petal flowers, ledges, arch footings generated; only the gates and the night camp were looked at. Status: PARTLY DONE.
 - OF-UI-007 (interface on every submenu): Quests, Ship, Codex and the catch bar seen; smeared type fixed at the source. Status: PARTLY DONE, the remaining screens are not yet inspected.
+
+## Implementation history, 2026-12-27 Round 19C (R-ASK-033)
+
+Correction to the block above: OF-WORLD-011 is "keep the island size", OF-WORLD-012 is the entrance and landmark audit, OF-WORLD-013 is stone, lighting and vegetation. The three lines above name them one place off.
+
+- OF-ALIEN-005: Zapfinch, Moop and Otis revised four times; three blind reviews disagree on whether 19C beats 19B and none calls a model ready. Status: IN REVIEW (owner to choose from the blind sheets).
+- OF-ALIEN-004: plain 28-stud rule with a roam clamp; 31.5 studs nearest pair on a short run. Long roam, night and respawn not measured. Status: IN REVIEW.
+- OF-GAME-006: ship reshaped, plate thrown to its pickup, clear Moop shot, Skip seen, full opening recorded on the owner build. Reduced Motion and rejoin not watched. Status: IN REVIEW.
+- OF-GAME-007: onboarding paths seen for Moop first, Leave, exploring first, Uncommon first, a miss after a catch, first paid repair; Stream Bend line seen. Status: IN REVIEW.
+- OF-WORLD-011: island size kept at 560 studs. Status: DONE (held).
+- OF-WORLD-012, OF-WORLD-013: Verdant environment art system, six passes; two independent reviews say partly fixed, waterfall not fixed. Status: PARTLY DONE.
+- OF-UI-007: eight passes, wheel redesigned; small screens and seven screens not inspected or not converted. Status: PARTLY DONE.

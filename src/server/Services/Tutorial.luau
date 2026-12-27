@@ -13,6 +13,7 @@
 -- requires them back.
 
 local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -25,6 +26,8 @@ local OnboardingData = require(Shared.data.Onboarding) -- Round 19B (Flags.Round
 local OnboardingMath = require(Shared.OnboardingMath)
 local HabitatMath = require(Shared.HabitatMath) -- Round 19B: same-species spacing for trainees
 local CrashSiteData = require(Shared.data.CrashSite) -- Round 18: the Moop's point on the warm earth patch (Flags.Round18, World 1)
+local SafetyData = require(Shared.data.SpawnSafety) -- Round 19C: the trainee ground check
+local Meadow = require(script.Parent.Meadow)
 local Biomes = require(Shared.Biomes)
 local Place = require(Shared.Place)
 local Net = require(Shared.Net)
@@ -93,6 +96,78 @@ local function traineePosition(): Vector3
 	return Vector3.new(offset.x, 0, offset.z)
 end
 
+-- Round 19C: the ground height at (x, z) a trainee may stand on, or nil. The Meadow says it is spawnable, a ray straight down hits a surface, and
+-- that surface belongs to the ground (Workspace.World.Ground, the floor, or the crash site's painted path); a hit on anything else (World.CrashSite
+-- props, World.Scatter props, Materials, crates) is blocked. The hit is near-flat, within GroundTolerance of the Meadow surface and within one
+-- step of the wreck ground. Characters and wild aliens are excluded from the ray.
+local function groundHeight(x: number, z: number, wreckY: number): number?
+	local cfg = SafetyData.Trainee
+	local flat = Vector3.new(x, 0, z)
+	if not Meadow.IsSpawnable(flat) then
+		return nil
+	end
+	local surface = Meadow.GetSurfaceTop(flat)
+	if math.abs(surface - wreckY) > cfg.MaxStepStuds then
+		return nil
+	end
+	local exclude: { Instance } = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p.Character then
+			table.insert(exclude, p.Character)
+		end
+	end
+	local world = Workspace:FindFirstChild("World")
+	local wild = if world then world:FindFirstChild("Wild") else nil
+	if wild then
+		table.insert(exclude, wild)
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = exclude
+	local hit = Workspace:Raycast(Vector3.new(x, surface + cfg.ProbeHeight, z), Vector3.new(0, -cfg.ProbeDepth, 0), params)
+	if hit == nil or hit.Material == Enum.Material.Water or hit.Normal.Y < cfg.MinNormalY or math.abs(hit.Position.Y - surface) > cfg.GroundTolerance then
+		return nil
+	end
+	local ground = if world then world:FindFirstChild("Ground") else nil
+	local inst = hit.Instance
+	local isGround = inst.Name == "MeadowFloor" or (ground ~= nil and inst:IsDescendantOf(ground)) or (inst.Parent ~= nil and inst.Parent.Name == "Ground")
+	return if isGround then hit.Position.Y else nil
+end
+
+local warnedNoGround = false
+
+-- Round 19C: the trainee's spot: the first candidate (the point, then rings outward) whose 5-point footprint is ground, reachable by a straight,
+-- cliff-free walk from the player spawn, and (preferred) keeps the species spacing. If no spot has a clear walk line, the nearest footprint-clear
+-- spot is taken. nil only when nothing passes (one warning), and the caller keeps the original spot.
+local function groundedTraineeSpot(at: Vector3, species: string): (number?, number?)
+	local cfg = SafetyData.Trainee
+	local spawnPoint = CrashSiteData.Spawn
+	local wreckY = Meadow.GetSurfaceTop(Vector3.new(spawnPoint.x, 0, spawnPoint.z))
+	local function heightAt(x: number, z: number): number?
+		local flat = Vector3.new(x, 0, z)
+		return if Meadow.IsSpawnable(flat) then Meadow.GetSurfaceTop(flat) else nil
+	end
+	local function standing(x: number, z: number): boolean
+		return HabitatMath.FootprintOk(x, z, cfg.FootprintHalfStuds, cfg.FootprintSpread, function(px: number, pz: number): number?
+			return groundHeight(px, pz, wreckY)
+		end)
+	end
+	local gap = HabitatMath.SeparationFor(species)
+	local candidates = HabitatMath.TraineeCandidates(at.X, at.Z, cfg.RingStepStuds, cfg.MaxReachStuds, cfg.Angles)
+	local same = Spawner.SameSpeciesPositions(species)
+	local x, z = HabitatMath.ClearTraineeSpotGrounded(candidates, same, gap, function(px: number, pz: number): boolean
+		return standing(px, pz) and HabitatMath.WalkLineClear(spawnPoint.x, spawnPoint.z, px, pz, cfg.WalkSampleStuds, cfg.MaxStepStuds, heightAt)
+	end)
+	if x == nil then
+		x, z = HabitatMath.ClearTraineeSpotGrounded(candidates, same, gap, standing)
+	end
+	if x == nil and not warnedNoGround then
+		warnedNoGround = true
+		warn(("[%s] Tutorial: no trainee spot passed the ground check around (%.0f, %.0f)"):format(Config.WorkingTitle, at.X, at.Z))
+	end
+	return x, z
+end
+
 -- Makes the player's one trainee match the step: the species the step's `spawn` asks for, or none when
 -- the step has no spawn. A trainee of the right species that is still out stays; a stale one (another
 -- species, or the step moved on) leaves as a retreat, which schedules no respawn because the tracking
@@ -123,6 +198,14 @@ local function ensureTrainee(player: Player, step: TutorialData.Step?, index: nu
 		local gap = HabitatMath.SeparationFor(wanted)
 		local x, z = HabitatMath.ClearTraineeSpot(at.X, at.Z, Spawner.SameSpeciesPositions(wanted), gap, gap / 4, gap * 2, 12)
 		at = Vector3.new(x, at.Y, z)
+		if Flags.Round19C then
+			-- the ground check re-searches from the wreck point (not the spacing result): footing first, spacing preferred; no qualifying spot
+			-- keeps the 19B spot
+			local gx, gz = groundedTraineeSpot(traineePosition(), wanted)
+			if gx ~= nil and gz ~= nil then
+				at = Vector3.new(gx, at.Y, gz)
+			end
+		end
 	end
 	local spawn = Spawner.SpawnAt(at, wanted, TRAINEE_OVERLAY, userId, nil)
 	if not spawn then
@@ -293,6 +376,9 @@ local function pollStamp()
 			local live = if ok then PlayerData.Get(player) else nil
 			if live then
 				Net.event("SeenChanged"):FireClient(player, live.seen)
+				if Flags.Round19C then
+					PlayerData.SaveSoon(player) -- the stamp is written to the store soon, so a leave right after reaching the bend keeps it
+				end
 			end
 		end
 	end
@@ -358,6 +444,11 @@ function Tutorial.Init()
 		PlayerData.Update(player, function(p)
 			p.tutorialStep = math.clamp(p.tutorialStep, FIRST_STEP, DONE_STEP)
 			p.tutorialCounter = math.max(p.tutorialCounter, 0)
+			if Flags.Round19C then
+				-- a rejoin rebuilds the objective from the saved step and counter alone, held inside the step (never a counter past its count)
+				local resumed = OnboardingMath.Resume(STEPS, p.tutorialStep, p.tutorialCounter)
+				p.tutorialStep, p.tutorialCounter = resumed.step, resumed.counter
+			end
 			skipSatisfied(p) -- a module that finished offline (Economy settles before this runs)
 		end)
 		local live = PlayerData.Get(player)

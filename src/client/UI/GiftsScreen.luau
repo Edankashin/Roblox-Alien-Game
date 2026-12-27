@@ -36,12 +36,16 @@ local Gifts = require(Shared:WaitForChild("data"):WaitForChild("Gifts"))
 local Spins = require(Shared:WaitForChild("data"):WaitForChild("Spins"))
 local Social = require(Shared:WaitForChild("data"):WaitForChild("Social"))
 local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
+local WheelMath = require(Shared:WaitForChild("WheelMath"))
+local Skin = require(Shared:WaitForChild("data"):WaitForChild("ConsoleSkin"))
 local PanelHeaderMath = require(Shared:WaitForChild("PanelHeaderMath"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
 local RewardIcon = require(Shared:WaitForChild("RewardIcon"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent.Builder)
+local Art = require(script.Parent.Art)
+local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local Toast = require(script.Parent.Toast)
 local State = require(script.Parent.Parent.State)
 
@@ -77,7 +81,7 @@ type Tile = {
 }
 
 -- One wheel segment: a block of name and odds labels that orbits the hub and is kept upright.
-type Wedge = { block: Frame, name: TextLabel, odds: TextLabel }
+type Wedge = { block: Frame, name: TextLabel, odds: TextLabel, angle: number?, place: ((boolean) -> ())?, chips: { Frame }?, flipped: boolean? }
 
 -- Panel layout, as fractions of the panel. Two columns sit side by side: Welcome Week and the wheel (the social asks are a button
 -- under the wheel). The header band (Builder.panelHeader) fills the top 0.149, so both start under it. The calendar's three square
@@ -120,12 +124,14 @@ local TILE_BOTTOM_W = 0.94
 local TILE_LABEL_FILL = 0.92 -- a label's box inside its chip or button face
 local WHEEL_Y = 0.235
 local WHEEL_H = 0.5
+local WHEEL_Y_19C = BODY_Y + 0.02 -- Round 19C: no "Spin Wheel" heading (the band says Gifts & Spin), so the disc takes its room and grows
 -- The two spin counts sit side by side under the wheel, one 14 px line (17 px at iPhone SE height); the column is 205 px wide
 -- there, so the two counts each have room. Round 16: at 568x320 the column is 163 px, where "Free spins: 0" and "Banked spins: 0"
 -- (187 px together) wrapped their numbers out of sight; the lines now read "Free: 0" and "Banked: 0" under the Spin Wheel heading. Then the odds button and the social button, each
 -- 23 px tall, a gap between, the last one ending at the panel's margin.
 local LINES_H = 0.06
 local FREE_Y = 0.745
+local WHEEL_H_19C = FREE_Y - 0.01 - WHEEL_Y_19C
 local FREE_X = 0.01 -- of the column; the counts stay off the panel's right border
 local FREE_W = 0.41
 local BANKED_X = 0.45 -- a gap after the free count: at 0.42 the two ran together on a Galaxy A16
@@ -299,7 +305,19 @@ end
 -- The labels orbit with the wheel but counter-rotate so they stay upright and readable.
 local function setLabelsUpright(wheelRotation: number)
 	for _, wedge in ipairs(wedges) do
-		wedge.block.Rotation = -wheelRotation
+		local place, angle = wedge.place, wedge.angle
+		if place and angle then
+			-- Round 19C: the prize blocks turn with the disc; one that would read upside down is turned over (name still outermost)
+			local turned = (angle + wheelRotation) % 360
+			local flip = turned > Skin.Wheel.FlipFrom and turned < Skin.Wheel.FlipTo
+			if wedge.flipped ~= flip then
+				wedge.flipped = flip
+				place(flip)
+			end
+			wedge.block.Rotation = angle + (if flip then 180 else 0)
+		else
+			wedge.block.Rotation = -wheelRotation
+		end
 	end
 end
 
@@ -333,7 +351,17 @@ local function refreshTile(tile: Tile, row: GiftRow, gifts: Types.GiftState)
 		tile.icon = nil
 	end
 	local iconKey = RewardIcon.Key(row.reward)
-	if iconKey then
+	local artKey: string? = nil
+	if iconKey and Builder.console19C() then
+		artKey = (Skin.RewardArt :: { [string]: string })[if string.sub(iconKey, 1, 3) == "Egg" then "Egg" else iconKey]
+	end
+	if artKey and Art.Has(artKey) then
+		-- Round 19C: the illustrated picture in place of the pixel icon
+		local picture = Art.label(tile.card, artKey, UDim2.fromScale(TILE_ICON_W, TILE_ICON_W), UDim2.fromScale(0.5, TILE_ICON_Y), Vector2.new(0.5, 0))
+		picture.Name = "RewardIcon"
+		picture.ZIndex = Builder.blockTop(tile.card) + 2
+		tile.icon = picture
+	elseif iconKey then
 		tile.icon = Builder.blockIcon({ -- the pixel icon first on a block (PixelIcons.PreferOverPack)
 			parent = tile.card,
 			name = "RewardIcon",
@@ -498,6 +526,50 @@ local function spinTo(index: number, onDone: () -> ())
 	local disc = wheel
 	if not disc then
 		onDone()
+		return
+	end
+	if Builder.console19C() then
+		-- Round 19C: the same server-decided index; Reduced Motion sets the disc at once and lets the winning plaque fade in.
+		local count = #segments
+		if Prefs.ReducedMotion() then
+			disc.Rotation = WheelMath.FinalRotation(0, index, count, 0) % 360
+			setLabelsUpright(disc.Rotation)
+			local won = wedges[index]
+			local fading = if won then (if won.chips then won.chips[1] else won.block) else nil
+			if won and fading then
+				fading.BackgroundTransparency = 0.8
+				local fade = TweenService:Create(fading, TweenInfo.new(Skin.Wheel.ReducedFadeSeconds), { BackgroundTransparency = 0 })
+				fade.Completed:Once(function()
+					Builder.playSound(Sounds.WheelStop)
+					onDone()
+				end)
+				fade:Play()
+			else
+				onDone()
+			end
+			return
+		end
+		local from = disc.Rotation % 360
+		local final = WheelMath.FinalRotation(from, index, count, rng:NextInteger(SPIN_MIN_TURNS, SPIN_MAX_TURNS))
+		local step = WheelMath.Step(count)
+		local lastSlot = math.floor((from + step / 2) / step)
+		local live = RunService.RenderStepped:Connect(function()
+			setLabelsUpright(disc.Rotation)
+			local slot = math.floor((disc.Rotation + step / 2) / step)
+			if slot ~= lastSlot then
+				lastSlot = slot
+				Builder.playSound(Sounds.WheelTick)
+			end
+		end)
+		local turn = TweenService:Create(disc, TweenInfo.new(SPIN_SECONDS, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Rotation = final })
+		turn.Completed:Once(function()
+			live:Disconnect()
+			disc.Rotation = final % 360
+			setLabelsUpright(disc.Rotation)
+			Builder.playSound(Sounds.WheelStop)
+			onDone()
+		end)
+		turn:Play()
 		return
 	end
 	local start = disc.Rotation % 360
@@ -762,14 +834,16 @@ local function buildTile(parent: Frame, index: number, row: GiftRow): Tile
 	claimed.Visible = false
 
 	-- A padlock beside the icon marks a day not reached yet (it replaces the word "Locked", which did not fit a 55 px card).
-	local lock = Builder.blockIcon({
-		parent = card,
-		name = "LockMark",
-		key = "Lock",
-		position = UDim2.fromScale(TILE_LOCK_X, TILE_LOCK_Y),
-		size = UDim2.fromScale(TILE_LOCK_W, TILE_LOCK_W),
-		zIndex = Builder.blockTop(card) + 2,
-	})
+	local lock: GuiObject? = if Builder.console19C()
+		then Builder.consolePadlock(card, UDim2.fromScale(TILE_LOCK_X, TILE_LOCK_Y + TILE_LOCK_W / 2), UDim2.fromScale(TILE_LOCK_W, TILE_LOCK_W), Builder.blockTop(card) + 2) -- 19C: the plum padlock of the Ship panel
+		else Builder.blockIcon({
+			parent = card,
+			name = "LockMark",
+			key = "Lock",
+			position = UDim2.fromScale(TILE_LOCK_X, TILE_LOCK_Y),
+			size = UDim2.fromScale(TILE_LOCK_W, TILE_LOCK_W),
+			zIndex = Builder.blockTop(card) + 2,
+		})
 	if lock then
 		lock.Visible = false
 	end
@@ -791,6 +865,30 @@ end
 -- One segment's labels: the name over its odds, in a block placed on the ring at the segment's angle.
 local function buildWedge(parent: Frame, index: number, segment: Segment): Wedge
 	local angle = segmentAngle(index)
+	if Builder.console19C() then
+		-- Round 19C: a rounded cream or mint plaque with plum type and no outline (the odds stay beside every prize).
+		local wheelSkin = Skin.Wheel
+		local at = WheelMath.RingPoint(angle, wheelSkin.LabelRadius)
+		local tier = "Cosmic"
+		for _, step in ipairs(wheelSkin.RarityByOdds) do
+			if segment.odds >= (step[1] :: number) then
+				tier = step[2] :: string
+				break
+			end
+		end
+		local plaque, name, odds, place, chips = Builder.wheelPlaque({
+			parent = parent,
+			name = "Segment_" .. segment.id,
+			color = Theme.Console.CreamLight, -- one cream face for every chip: equal, and never "selected"
+			band = Builder.tierColor(tier), -- the prize's rarity (the name chip's edge), from the standard rarity colours
+			name_text = segmentShortName(segment.id),
+			odds_text = Strings.UI_PERCENT:format(segment.odds),
+			position = UDim2.fromScale(at.x, at.y),
+			rotation = angle,
+			zIndex = 5,
+		})
+		return { block = plaque, name = name, odds = odds, angle = angle, place = place, chips = chips, flipped = false }
+	end
 	local block = Builder.frame({
 		parent = parent,
 		name = "Segment_" .. segment.id,
@@ -820,9 +918,61 @@ local function buildWedge(parent: Frame, index: number, segment: Segment): Wedge
 	return { block = block, name = name, odds = odds }
 end
 
+-- Round 19C: the circular wheel. A cream round disc with a plum rim turns; plum spokes mark the segment borders, a rounded prize
+-- plaque sits on each segment (word and odds, kept upright), a round cream hub holds the mint Spin button and an amber pointer
+-- stands fixed over the rim at the top. The server still picks the segment; the disc only turns to the index it is told.
+local function buildWheel19C(parent: Frame): Frame
+	local wheelSkin = Skin.Wheel
+	local holder = Builder.frame({
+		parent = parent,
+		name = "Wheel",
+		position = UDim2.fromScale(MID_X + MID_W / 2, WHEEL_Y_19C),
+		size = UDim2.fromScale(MID_W, WHEEL_H_19C),
+		anchor = Vector2.new(0.5, 0),
+		aspect = 1,
+		zIndex = 3,
+	})
+	local disc = Builder.wheelDisc({ parent = holder, name = "Disc", size = UDim2.fromScale(1, 1), zIndex = 3 })
+	wheel = disc
+	wedges = {}
+	for index, segment in ipairs(segments) do
+		local spoke = WheelMath.Spoke(index, #segments, wheelSkin.SpokeInner, wheelSkin.SpokeOuter)
+		Builder.wheelSpoke(disc, "Spoke" .. index, spoke.x, spoke.y, spoke.length, spoke.rotation, 4)
+		table.insert(wedges, buildWedge(disc, index, segment))
+	end
+	setLabelsUpright(disc.Rotation)
+	local hub = Builder.wheelDisc({
+		parent = holder,
+		name = "Hub",
+		color = Theme.Console.CreamLight,
+		position = UDim2.fromScale(0.5, 0.5),
+		size = UDim2.fromScale(wheelSkin.HubSize, wheelSkin.HubSize),
+		anchor = Vector2.new(0.5, 0.5),
+		zIndex = 8,
+	})
+	spinButton = Builder.blockButton({
+		parent = hub,
+		name = "Spin",
+		text = Strings.SPIN_BUTTON,
+		color = Theme.Colors.Confirm, -- the same mint role as the Claim button beside it
+		position = UDim2.fromScale(0.5, 0.5),
+		size = UDim2.fromScale(wheelSkin.SpinW, wheelSkin.SpinH),
+		anchor = Vector2.new(0.5, 0.5),
+		textSize = Theme.TextSize.Label,
+		rows = Theme.Block.MinRows,
+		hit = true,
+		zIndex = 9,
+	}, spin)
+	Builder.wheelPointer(holder, 10)
+	return holder
+end
+
 -- The wheel in its square holder: the turning disc (dividers and the segment ring), and over it the
 -- fixed hub with the Spin button and the pointer at the top.
 local function buildWheel(parent: Frame): Frame
+	if Builder.console19C() then
+		return buildWheel19C(parent)
+	end
 	local holder = Builder.frame({
 		parent = parent,
 		name = "Wheel",
@@ -1192,7 +1342,7 @@ local function build()
 	end
 
 	-- Middle column: the spin wheel -----------------------------------------
-	Builder.label({
+	local spinHeading = Builder.label({
 		parent = body,
 		name = "SpinHeading",
 		text = Strings.SPIN_TITLE,
@@ -1204,7 +1354,24 @@ local function build()
 		size = UDim2.fromScale(MID_W, HEADING_H),
 		zIndex = Builder.blockTop(body),
 	})
+	spinHeading.Visible = not Builder.console19C()
 	wheelHolder = buildWheel(body)
+	if Builder.console19C() then
+		-- Round 19C: the two spin counts each sit on a small cream pill instead of floating on the panel
+		local function pill(name: string, x: number, w: number)
+			Builder.consoleCard({
+				parent = body,
+				name = name,
+				color = Theme.Console.CreamLight,
+				radius = Theme.Corner.Pill,
+				position = UDim2.fromScale(MID_X + MID_W * x, FREE_Y),
+				size = UDim2.fromScale(MID_W * w, LINES_H),
+				zIndex = Builder.blockTop(body),
+			})
+		end
+		pill("FreePill", FREE_X, FREE_W)
+		pill("BankedPill", BANKED_X, BANKED_W)
+	end
 	freeLabel = Builder.label({
 		parent = body,
 		name = "FreeSpins",
@@ -1212,7 +1379,7 @@ local function build()
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(MID_X + MID_W * FREE_X, FREE_Y),
 		size = UDim2.fromScale(MID_W * FREE_W, LINES_H),
-		zIndex = Builder.blockTop(body),
+		zIndex = Builder.blockTop(body) + 1,
 	})
 	bankedLabel = Builder.label({
 		parent = body,
@@ -1221,7 +1388,7 @@ local function build()
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(MID_X + MID_W * BANKED_X, FREE_Y),
 		size = UDim2.fromScale(MID_W * BANKED_W, LINES_H),
-		zIndex = Builder.blockTop(body),
+		zIndex = Builder.blockTop(body) + 1,
 	})
 	-- Every prize's odds, one per row, in a table this button opens over the wheel (paid spins link here).
 	local listFrame = buildOddsTable(body)
@@ -1260,7 +1427,7 @@ local function build()
 		parent = body,
 		name = "SocialButton",
 		text = Strings.GIFTS_GROUP_FRIENDS,
-		color = Theme.Colors.Featured,
+		color = if Builder.console19C() then Theme.Colors.Select else Theme.Colors.Featured, -- 19C: a secondary action is the cream pill, not an amber bar
 		position = UDim2.fromScale(MID_X, GROUP_Y),
 		size = UDim2.fromScale(MID_W, GROUP_H),
 		textSize = Theme.TextSize.Body,

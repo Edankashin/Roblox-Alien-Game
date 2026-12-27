@@ -92,7 +92,7 @@ local scroller: ScrollingFrame? = nil
 local scrollLayout: UIListLayout? = nil
 local countdownLabel: TextLabel? = nil
 local noteLabel: TextLabel? = nil
-local emptyLabel: TextLabel? = nil
+local emptyLabel: GuiObject? = nil
 local youCard: Frame? = nil
 local youLabel: TextLabel? = nil
 local rows: { Row } = {}
@@ -525,19 +525,36 @@ local function build()
 	end
 
 	-- The empty line, over the list's middle (shown only when the server sent no rows).
-	local empty = Builder.label({
-		parent = body,
-		name = "Empty",
-		text = if Builder.consoleOn() then Strings.CON_LB_EMPTY else Strings.LB_EMPTY,
-		textSize = Theme.TextSize.Label,
-		color = Builder.consoleInk(Theme.Colors.Outline),
-		stroke = 0,
-		position = UDim2.fromScale(0.5, 0.45),
-		size = UDim2.fromScale(0.8, 0.2),
-		anchor = Vector2.new(0.5, 0.5),
-		zIndex = Builder.blockTop(body),
-	})
-	empty.TextWrapped = true
+	local empty: GuiObject
+	if Builder.console19C() then
+		-- Round 19C: a card with a picture, the line and what puts a name on the board
+		empty = Builder.emptyState({
+			parent = body,
+			name = "Empty",
+			art = "Alien",
+			title = Strings.LB_EMPTY_TITLE,
+			hint = Strings.LB_EMPTY_HINT,
+			position = UDim2.fromScale(0.5, 0.45),
+			size = UDim2.fromScale(0.8, 0.42),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = Builder.blockTop(body),
+		})
+	else
+		local line = Builder.label({
+			parent = body,
+			name = "Empty",
+			text = if Builder.consoleOn() then Strings.CON_LB_EMPTY else Strings.LB_EMPTY,
+			textSize = Theme.TextSize.Label,
+			color = Builder.consoleInk(Theme.Colors.Outline),
+			stroke = 0,
+			position = UDim2.fromScale(0.5, 0.45),
+			size = UDim2.fromScale(0.8, 0.2),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = Builder.blockTop(body),
+		})
+		line.TextWrapped = true
+		empty = line
+	end
 	empty.Visible = false
 	emptyLabel = empty
 

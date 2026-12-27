@@ -79,6 +79,7 @@ local WardrobeFx = require(script:WaitForChild("World"):WaitForChild("WardrobeFx
 local PowerUpBar = require(script:WaitForChild("UI"):WaitForChild("PowerUpBar"))
 local QuestsScreen = require(script:WaitForChild("UI"):WaitForChild("QuestsScreen"))
 local TutorialHint = require(script:WaitForChild("UI"):WaitForChild("TutorialHint"))
+if Flags.Round19C then require(script:WaitForChild("World"):WaitForChild("DiscoveryClues")).Start() end -- Round 19C: footprints, grass, ripples and feathers before a rarer alien shows
 local GiftsScreen = require(script:WaitForChild("UI"):WaitForChild("GiftsScreen"))
 local PlaytimeScreen = require(script:WaitForChild("UI"):WaitForChild("PlaytimeScreen"))
 local NotifyCard = require(script:WaitForChild("UI"):WaitForChild("NotifyCard"))
@@ -386,6 +387,9 @@ local function sendTap(tapTime: number)
 			onCaught(result)
 		elseif result.outcome == "Fled" then
 			Spectacle.Verdict("Fled") -- it hops away, or a Secret blinks out
+			if Flags.Round19C then
+				TutorialHint.NoteCatchOutcome("fled") -- a failed bar: one encouraging line, the objective unchanged
+			end
 			task.delay(0.9, finishCapture)
 		end
 	end)
@@ -565,6 +569,9 @@ leaveCapture = function(source: string)
 	CameraDirector.Cancel()
 	finishCapture()
 	promptTarget = nil
+	if Flags.Round19C then
+		TutorialHint.NoteCatchOutcome("leave") -- Leave: the same, the objective unchanged
+	end
 end
 
 -- Round 18: whether `part` is still a live alien within reach.
@@ -2096,6 +2103,11 @@ local function start(profile: Types.Profile)
 		local seasonId = if current and table.find(current.season.worldIds, Place.WorldId()) ~= nil then current.season.id else nil
 		return MusicMath.EventState(State.GetShower().active, State.GetRush().active, seasonId)
 	end
+	-- Round 19C: before the first ship repair the Catch Rush is shown as locked (the server sets the attribute; catches pay normal Scrap only)
+	local rushLockAttribute = require(Shared:WaitForChild("data"):WaitForChild("Onboarding")).Round19C.Rush.LockedAttribute
+	local function rushLocked(): boolean
+		return Flags.Round19C and localPlayer:GetAttribute(rushLockAttribute) == true
+	end
 	local function refreshEventBanner()
 		MusicDirector.SetEvent(eventMusic())
 		local shower, elapsed = State.GetShower()
@@ -2118,9 +2130,9 @@ local function start(profile: Types.Profile)
 					-- banner on screen (Toast keeps one at a time).
 					if not (rushBannerHeld and shower.active) then
 						if FieldState ~= nil then
-							FieldState.Notify("rush", Strings.RUSH_NOW, math.min(Config.AnnounceSeconds, math.max(1, rushState.secondsLeft - rushElapsed)))
+							FieldState.Notify("rush", if rushLocked() then Strings.RUSH_LOCKED else Strings.RUSH_NOW, math.min(Config.AnnounceSeconds, math.max(1, rushState.secondsLeft - rushElapsed)))
 						else
-							Toast.Banner(Strings.RUSH_NOW, Theme.Colors.Featured, Config.AnnounceSeconds, "rush")
+							Toast.Banner(if rushLocked() then Strings.RUSH_LOCKED else Strings.RUSH_NOW, Theme.Colors.Featured, Config.AnnounceSeconds, "rush")
 						end
 					end
 				end
@@ -2191,7 +2203,11 @@ local function start(profile: Types.Profile)
 			end
 			local top = if rushState.rows[1] then rushState.rows[1].catches else 0
 			-- no icon for the rush yet: the banner shows its placeholder square
-			Hud.SetEventBanner(Strings.RUSH_NOW, Strings.RUSH_LEFT:format(timeLeftText(rushState.secondsLeft - rushElapsed)), Strings.RUSH_SCORE:format(own, top), nil, true)
+			if rushLocked() then
+				Hud.SetEventBanner(Strings.RUSH_NOW, Strings.RUSH_LOCKED_BANNER, nil, nil, true)
+			else
+				Hud.SetEventBanner(Strings.RUSH_NOW, Strings.RUSH_LEFT:format(timeLeftText(rushState.secondsLeft - rushElapsed)), Strings.RUSH_SCORE:format(own, top), nil, true)
+			end
 		elseif luckState and luckState.secondsLeft - luckElapsed > 0 then
 			local timeText = timeLeftText(luckState.secondsLeft - luckElapsed)
 			local multiplier = ("%d"):format(1 + luckState.bonus)
@@ -2231,7 +2247,7 @@ local function start(profile: Types.Profile)
 		local rushNextIn = math.max(0, rushState.nextInSeconds - rushElapsed)
 		if shower.nextInSeconds > 0 and nextIn > 0 and nextIn <= Config.ShowerWarnSeconds then
 			Hud.SetEventCountdown(nextIn)
-		elseif not Place.IsHome() and not rushState.active and rushState.nextInSeconds > 0 and rushNextIn > 0 and rushNextIn <= CatchRush.WarnSeconds then
+		elseif not Place.IsHome() and not rushLocked() and not rushState.active and rushState.nextInSeconds > 0 and rushNextIn > 0 and rushNextIn <= CatchRush.WarnSeconds then
 			Hud.SetEventCountdown(rushNextIn, Strings.RUSH_CHIP) -- never at home, where no rush runs
 		else
 			Hud.SetEventCountdown(nil)
@@ -2239,6 +2255,7 @@ local function start(profile: Types.Profile)
 	end
 	State.OnChanged("shower", refreshEventBanner)
 	State.OnChanged("rush", refreshEventBanner)
+	localPlayer:GetAttributeChangedSignal(rushLockAttribute):Connect(refreshEventBanner)
 	State.OnChanged("luck", refreshEventBanner)
 	State.OnChanged("tutorial", refreshEventBanner) -- the hold lifts the moment the last step completes
 	State.OnChanged("clock", refreshEventBanner) -- the clock push keeps the weekly line's hours honest
@@ -2465,6 +2482,20 @@ local function start(profile: Types.Profile)
 		-- Round 18: the shuttle-falls-then-wreck arrival replaces the old dive; it ends (Skip, death, cancel included) through crashDone.
 		if CrashArrival ~= nil and not State.HasSeen(arrival) and CrashArrival.Play(crashDone) then
 			-- playing
+		elseif Flags.Round19C and State.HasSeen(arrival) then
+			-- Round 19C: a rejoin or late load at the first step never replays the arrival (nor the old dive): it lands on the cinematic's end state
+			-- (the plate at its pickup spot, the wreck built, Moop standing: all server-side) with the camera handed back to the player.
+			localPlayer:SetAttribute("ClientStarted", true)
+			local camera = Workspace.CurrentCamera
+			if camera then
+				camera.CameraType = Enum.CameraType.Custom
+				local character = localPlayer.Character
+				local subject = if character then character:FindFirstChildOfClass("Humanoid") else nil
+				if subject then
+					camera.CameraSubject = subject
+				end
+			end
+			crashDone()
 		else
 			localPlayer:SetAttribute("ClientStarted", true)
 			CameraDirector.CrashLanding(crashDone)

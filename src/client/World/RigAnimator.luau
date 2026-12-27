@@ -44,6 +44,8 @@ local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Theme = require(Shared:WaitForChild("Theme"))
 local BlinkCube = require(Shared:WaitForChild("data"):WaitForChild("BlinkCube"))
 local Rigs19B = require(Shared:WaitForChild("data"):WaitForChild("Rigs19B"))
+local Rigs19C = require(Shared:WaitForChild("data"):WaitForChild("Rigs19C"))
+local MoopCurious = require(Shared:WaitForChild("data"):WaitForChild("MoopCurious"))
 local EffectsCube = require(Shared:WaitForChild("data"):WaitForChild("EffectsCube"))
 local StatesData = require(Shared:WaitForChild("data"):WaitForChild("AlienStates"))
 local AlienStateMath = require(Shared:WaitForChild("AlienStateMath"))
@@ -241,6 +243,9 @@ local function buildLids(handle: Handle)
 	if handle.model:GetAttribute(Rigs19B.Attribute) == true then
 		rows = Rigs19B.Lids[handle.speciesId]
 	end
+	if handle.model:GetAttribute(Rigs19C.Attribute) == true and Rigs19C.Lids[handle.speciesId] ~= nil then
+		rows = Rigs19C.Lids[handle.speciesId] -- Round 19C
+	end
 	if not rows then
 		return
 	end
@@ -288,6 +293,19 @@ local function lidStep(handle: Handle, now: number)
 		return
 	end
 	local share = RigMath.LidShare(now, handle.offset, BlinkCube.Every, BlinkCube.Length, BlinkCube.Half)
+	if Flags.Round19C and MoopCurious.species[handle.speciesId] then
+		-- two quick blinks when it notices the player (WildBehavior stamps CuriousAt)
+		local at = handle.model:GetAttribute("CuriousAt")
+		local share2 = handle.model:GetAttribute("CuriousShare")
+		if typeof(at) == "number" and typeof(share2) == "number" and share2 > 0 then
+			for _, offsetSeconds in ipairs(MoopCurious.rig.blinkAt) do
+				local e = (now - at - offsetSeconds) / MoopCurious.rig.blinkSeconds
+				if e >= 0 and e <= 1 then
+					share = math.max(share, math.sin(e * math.pi))
+				end
+			end
+		end
+	end
 	if share <= 0 or handle.model:GetAttribute(SHADOWED) == true then
 		hideLids(handle)
 		return
@@ -404,12 +422,37 @@ local function step(handle: Handle, now: number, still: boolean)
 		rootPose.rz += math.rad(o.roll)
 		rootPose.ry += math.rad(o.yaw)
 	end
+	-- Round 19C: a curious Moop (WildBehavior writes the model attribute CuriousShare, 0 to 1, and CuriousAt, the os.clock() it noticed):
+	-- a quick stretch up about its feet when it notices and a head tilt; the leaves lean in the movers below, the blinks in lidStep.
+	local curious = 0
+	local curiousAt = 0
+	if Flags.Round19C and MoopCurious.species[handle.speciesId] then
+		local share = model:GetAttribute("CuriousShare")
+		if typeof(share) == "number" and share > 0 then
+			curious = share
+			local at = model:GetAttribute("CuriousAt")
+			curiousAt = if typeof(at) == "number" then at else now
+			local rig = MoopCurious.rig
+			local t = math.clamp((now - curiousAt) / MoopCurious.body.hopSeconds, 0, 1)
+			rootPose.sy *= 1 + rig.squashShare * math.sin(t * math.pi) * curious
+			rootPose.sx *= 1 - rig.squashShare * 0.5 * math.sin(t * math.pi) * curious
+			rootPose.sz *= 1 - rig.squashShare * 0.5 * math.sin(t * math.pi) * curious
+		end
+	end
 	local rootCF: CFrame? = if handle.rootMoves then CFrame.identity else nil
 	for _, mover in ipairs(handle.movers) do
 		local pose = mover.pose
 		RigMath.Reset(pose)
 		for _, clip in ipairs(mover.clips) do
 			RigMath.Accumulate(pose, clip, now, handle.offset)
+		end
+		if curious > 0 then
+			local rig = MoopCurious.rig
+			if mover.name == "leafL" then
+				pose.rz += math.rad(rig.leafTiltDegrees) * curious
+			elseif mover.name == "leafR" then
+				pose.rz += math.rad(rig.leafTiltDegrees * rig.leafRatio) * curious
+			end
 		end
 		if flourish and elapsed >= 0 then
 			for _, move in ipairs(flourish.moves) do
@@ -529,6 +572,9 @@ function RigAnimator.Attach(model: Model, speciesId: string, opts: Options?): ()
 	local row: Types.RigRow? = RigSource.Row(speciesId, model:GetAttribute(CUBE_MODEL) == true, if typeof(candidateVariant) == "string" then candidateVariant else nil) -- the cube row only for a model the server marked as a cube one
 	if model:GetAttribute(Rigs19B.Attribute) == true and Rigs19B.Species[speciesId] ~= nil then
 		row = Rigs19B.Species[speciesId] -- a Round 19B model (tools/alien3d): its own groups and pivots
+	end
+	if model:GetAttribute(Rigs19C.Attribute) == true and Rigs19C.Species[speciesId] ~= nil then
+		row = Rigs19C.Species[speciesId] -- a Round 19C model: the revised rows
 	end
 	if not row then
 		return noop

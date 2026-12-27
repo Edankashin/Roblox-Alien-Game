@@ -13,11 +13,22 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Props = require(Shared:WaitForChild("Props"))
 local Data = require(Shared:WaitForChild("data"):WaitForChild("WreckShip"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local WreckShipModel = require(Shared:WaitForChild("WreckShipModel"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 
 local WreckShip = {}
 
 type Piece = Data.Piece
+
+-- Round 19C (Flags.Round19C, needs Round19B): the modelled ship. One piece list for the wreck, every repair stage, the launch lift and the crash flight.
+local MODELLED = Flags.Round19B and Flags.Round19C
+local PIECES: { Piece } = if MODELLED then WreckShipModel.Pieces() else Data.Pieces
+local SMALL = Data.Round19C.SmallPartMagnitude
+
+function WreckShip.Modelled(): boolean
+	return MODELLED
+end
 
 type Entry = {
 	piece: Piece,
@@ -96,9 +107,12 @@ local function effective(piece: Piece, stage: number): (string, string, number)
 	return color, material, transparency
 end
 
-local function shown(piece: Piece, stage: number, assembling: number?): boolean
+local function shown(piece: Piece, stage: number, assembling: number?, flying: boolean?): boolean
 	if piece.role == "scaffold" then
 		return assembling ~= nil and piece.module == assembling
+	end
+	if piece.role == "plate" and flying ~= true then
+		return false -- the hull plate rides only on the flying ship; on the wreck it is the real pickup
 	end
 	local to = piece.to
 	return (piece.from or 0) <= stage and (to == nil or stage < to)
@@ -108,7 +122,7 @@ local function localFrame(piece: Piece): (Vector3, CFrame)
 	local size = Vector3.new(piece.size[1], piece.size[2], piece.size[3])
 	local rot = piece.rot or { 0, 0, 0 }
 	local frame = CFrame.new(piece.at[1], piece.at[2], piece.at[3]) * CFrame.fromOrientation(math.rad(rot[1]), math.rad(rot[2]), math.rad(rot[3]))
-	if piece.shape == "Wedge" then
+	if piece.shape == "Wedge" or piece.shape == "CornerWedge" then
 		local yaw = FACE_YAW[piece.face or "+Z"] or 0
 		if Data.WedgeTallEdgeIsBack == false then
 			yaw += 180
@@ -169,16 +183,27 @@ local function startLoop(handle: Handle, entry: Entry)
 	tween:Play()
 end
 
-local function createEntry(handle: Handle, index: number, popped: boolean)
-	local piece = Data.Pieces[index]
-	local part: BasePart
+local function newPart(piece: Piece): BasePart
 	if piece.shape == "Wedge" then
-		part = Instance.new("WedgePart")
-	else
-		local plain = Instance.new("Part")
-		plain.Shape = if piece.shape == "Cylinder" then Enum.PartType.Cylinder elseif piece.shape == "Ball" then Enum.PartType.Ball else Enum.PartType.Block
-		part = plain
+		return Instance.new("WedgePart")
+	elseif piece.shape == "CornerWedge" then
+		return Instance.new("CornerWedgePart")
 	end
+	local plain = Instance.new("Part")
+	plain.Shape = if piece.shape == "Cylinder" then Enum.PartType.Cylinder elseif piece.shape == "Ball" then Enum.PartType.Ball else Enum.PartType.Block
+	return plain
+end
+
+local function castsShadow(piece: Piece, transparency: number, size: Vector3): boolean
+	if transparency >= 0.5 then
+		return false
+	end
+	return size.Magnitude > (if MODELLED then SMALL else 1.2)
+end
+
+local function createEntry(handle: Handle, index: number, popped: boolean)
+	local piece = PIECES[index]
+	local part = newPart(piece)
 	local size, frame = localFrame(piece)
 	local color, material, transparency = effective(piece, handle.stage)
 	part.Name = piece.name
@@ -190,7 +215,7 @@ local function createEntry(handle: Handle, index: number, popped: boolean)
 	part.CanCollide = piece.collide == true
 	part.CanQuery = piece.collide == true
 	part.CanTouch = false
-	part.CastShadow = piece.role == nil and transparency < 0.5 and size.Magnitude > 1.2
+	part.CastShadow = piece.role == nil and castsShadow(piece, transparency, size)
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	local entry: Entry = { piece = piece, part = part, localCF = frame, group = piece.group or "hull", light = nil, loop = nil, emitter = nil }
@@ -357,7 +382,7 @@ end
 local function sync(handle: Handle, stage: number, assembling: number?)
 	handle.stage = stage
 	handle.assembling = assembling
-	for index, piece in ipairs(Data.Pieces) do
+	for index, piece in ipairs(PIECES) do
 		local want = shown(piece, stage, assembling)
 		local entry = handle.entries[index]
 		if want and entry == nil then
@@ -598,19 +623,15 @@ function WreckShip.BuildFlightModel(stage: number, pivotLocal: Vector3): Model
 	pivot.CFrame = CFrame.new(pivotLocal)
 	pivot.Parent = model
 	model.PrimaryPart = pivot
-	for _, piece in ipairs(Data.Pieces) do
+	local subModels: { [string]: Model } = {}
+	for _, piece in ipairs(PIECES) do
 		local group = piece.group or "hull"
-		if piece.role == nil and group == "hull" and shown(piece, stage, nil) then
-			local color, material, transparency = effective(piece, stage)
+		if (piece.role == nil or (MODELLED and piece.role == "plate")) and group == "hull" and shown(piece, stage, nil, MODELLED) then
+			-- The flying ship's engines are lit (stage 2 look) whatever the wreck's stage: they are running.
+			local eff = if MODELLED and (piece.part == "EngineL" or piece.part == "EngineR") then math.max(stage, 2) else stage
+			local color, material, transparency = effective(piece, eff)
 			if transparency < 1 then
-				local part: BasePart
-				if piece.shape == "Wedge" then
-					part = Instance.new("WedgePart")
-				else
-					local plain = Instance.new("Part")
-					plain.Shape = if piece.shape == "Cylinder" then Enum.PartType.Cylinder elseif piece.shape == "Ball" then Enum.PartType.Ball else Enum.PartType.Block
-					part = plain
-				end
+				local part = newPart(piece)
 				local size, frame = localFrame(piece)
 				part.Name = piece.name
 				part.Size = size
@@ -621,7 +642,7 @@ function WreckShip.BuildFlightModel(stage: number, pivotLocal: Vector3): Model
 				part.CanCollide = false
 				part.CanQuery = false
 				part.CanTouch = false
-				part.CastShadow = transparency < 0.5 and size.Magnitude > 1.2
+				part.CastShadow = castsShadow(piece, transparency, size)
 				part.TopSurface = Enum.SurfaceType.Smooth
 				part.BottomSurface = Enum.SurfaceType.Smooth
 				part.CFrame = frame
@@ -629,15 +650,88 @@ function WreckShip.BuildFlightModel(stage: number, pivotLocal: Vector3): Model
 					local light = Instance.new("PointLight")
 					light.Color = Props.Colour(piece.light.color)
 					light.Range = piece.light.range
-					light.Brightness = lightBrightness(piece.light, stage)
+					light.Brightness = lightBrightness(piece.light, eff)
 					light.Shadows = false
 					light.Parent = part
 				end
-				part.Parent = model
+				local holder: Instance = model
+				if MODELLED and (piece.part == "HullPlate" or piece.part == "HullHole") and (piece.role == "plate" or piece.part == "HullHole") then
+					local named = piece.part :: string
+					local existing = subModels[named]
+					local sub: Model
+					if existing then
+						sub = existing
+					else
+						sub = Instance.new("Model")
+						sub.Name = named
+						sub.Parent = model
+						subModels[named] = sub
+					end
+					holder = sub
+					if piece.part == "HullHole" then
+						part:SetAttribute("OpenTransparency", transparency)
+						part.Transparency = 1 -- the plate covers the bay until it comes away (RevealHole)
+					end
+				end
+				part.Parent = holder
+				if piece.name == "HullPlateSlab" then
+					(holder :: Model).PrimaryPart = part
+				end
 			end
 		end
 	end
 	return model
+end
+
+-- Round 19C: the striped hull plate of a flying ship as its own Model (PrimaryPart the slab), or nil when there is none (not modelled, or the
+-- ship is built at a stage that has the plate bolted on). Parent it elsewhere and PivotTo it to throw it.
+function WreckShip.PlateModel(flight: Model): Model?
+	local plate = flight:FindFirstChild("HullPlate")
+	if plate and plate:IsA("Model") and plate.PrimaryPart then
+		return plate
+	end
+	return nil
+end
+
+-- Round 19C: shows the open bay the plate came away from (the hole parts were built invisible).
+function WreckShip.RevealHole(flight: Model)
+	local hole = flight:FindFirstChild("HullHole")
+	if hole then
+		for _, descendant in ipairs(hole:GetDescendants()) do
+			if descendant:IsA("BasePart") then
+				local open = descendant:GetAttribute("OpenTransparency")
+				descendant.Transparency = if type(open) == "number" then open else 0
+			end
+		end
+	end
+end
+
+-- Round 19C: the glow of one engine of a flying ship ("EngineL" or "EngineR"), 0 dead .. 1 running: the core's colour, material and light.
+function WreckShip.SetEngineGlow(flight: Model, engine: string, level: number)
+	local tag = if engine == "EngineL" then "L" else "R"
+	local core = flight:FindFirstChild("EngineCore" .. tag)
+	if core == nil or not core:IsA("BasePart") then
+		return
+	end
+	local cold = Props.Colour(Data.Round19C.EngineCold.Color)
+	local hot = Props.Colour("FF8A2B")
+	core.Color = cold:Lerp(hot, math.clamp(level, 0, 1))
+	core.Material = if level > 0.25 then Enum.Material.Neon else Enum.Material.Metal
+	local light = core:FindFirstChildOfClass("PointLight")
+	if light then
+		light.Brightness = 1.6 * math.clamp(level, 0, 1)
+	end
+end
+
+-- Round 19C: how many parts the modelled ship has on the wreck at `stage` and in flight (for the part-budget spec and the report).
+function WreckShip.CountParts(stage: number, flying: boolean): number
+	local count = 0
+	for _, piece in ipairs(PIECES) do
+		if piece.role ~= "scaffold" and (piece.group or "hull") == "hull" and piece.role ~= "collider" and shown(piece, stage, nil, flying) and select(3, effective(piece, stage)) < 1 then
+			count += 1
+		end
+	end
+	return count
 end
 
 return WreckShip

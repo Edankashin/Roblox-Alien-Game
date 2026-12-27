@@ -8,16 +8,17 @@
 -- stages, the launch lift and the crash cinematic's flight model (BuildFlightModel) all show the same ship.
 -- stage = how many of the world's modules are installed (0 = the wreck, 1 Hull Frame, 2 Thrusters, 3 Life Pod, 4 Nav Array, 5 Engine Core).
 -- A piece shows from stage `from` (default 0) until stage `to` (exclusive, default never). `variants` re-skin a piece from a stage on.
--- shape: Block, Wedge, Cylinder, Ball. For a Wedge, `face` names the side of the ship its TALL edge faces ("+X", "-X", "+Z", "-Z");
+-- shape: Block, Wedge, CornerWedge, Cylinder, Ball. For a Wedge, `face` names the side of the ship its TALL edge faces ("+X", "-X", "+Z", "-Z");
 -- `size` is always in ship axes (x, y, z). For a Cylinder `size` is (length, diameter, diameter) and `axis` "Y" stands it upright
 -- (default: length along X). `group` picks the frame the piece moves with: "hull" (default, tilts with the wreck), "ground", or a named
--- loose group in Groups. role: "scaffold" (shown only while that `module` assembles), "smoke", "sparks", "collider", "fund".
+-- loose group in Groups. role: "scaffold" (shown only while that `module` assembles), "smoke", "sparks", "collider", "fund", "plate" (Round 19C: the striped hull plate, drawn only on the flying ship).
 -- WedgeTallEdgeIsBack: if wedges come out flipped in Studio, flip this one switch.
 export type Variant = { from: number, color: string?, material: string?, transparency: number? }
 export type Light = { color: string, range: number, brightness: number, from: number?, at: { number }?, boost: { { from: number, brightness: number } }? }
 export type Loop = { kind: string, seconds: number, transparency: number }
 export type Piece = {
 	name: string,
+	part: string?, -- Round 19C: the named group of the modelled ship the piece belongs to (Fuselage, Canopy, WingL, ...)
 	shape: string,
 	size: { number },
 	at: { number },
@@ -321,4 +322,20 @@ return {
 		BumpScale = 1.12,
 	},
 	Pieces = Pieces,
+	-- Round 19C: the modelled ship (see above). The hull plate that comes off in the crash and the pickup that stands at its resting place share this look.
+	Round19C = {
+		HullPlate = { Size = { 3.9, 5.2, 0.14 }, Color = "EDE6D3", Stripe = "4FA85A", StripeSize = { 3.7, 1.0, 0.05 }, StripeAt = { 0, -1.0, 0.095 }, Bolt = "7C8794" },
+		-- The same plate lying flat as a NodeLooks-style row set (size x, y, z; offset; colour hex), for the pickup's look to adopt so the hand-over is seamless.
+		PickupLook = {
+			{ size = { 3.9, 0.14, 5.2 }, at = { 0, 0, 0 }, color = "EDE6D3" },
+			{ size = { 3.7, 0.05, 1.0 }, at = { 0, 0.095, 1.2 }, color = "4FA85A" },
+			{ size = { 0.3, 0.1, 0.3 }, at = { -1.55, 0.12, -1.95 }, color = "7C8794" },
+			{ size = { 0.3, 0.1, 0.3 }, at = { 1.55, 0.12, -1.95 }, color = "7C8794" },
+			{ size = { 0.3, 0.1, 0.3 }, at = { -1.55, 0.12, 1.95 }, color = "7C8794" },
+			{ size = { 0.3, 0.1, 0.3 }, at = { 1.55, 0.12, 1.95 }, color = "7C8794" },
+		},
+		SmallPartMagnitude = 2.4, -- a part this small (size.Magnitude) casts no shadow
+		EngineCold = { Color = "26252C", Material = "Metal" }, -- a dead engine's core
+		MaxParts = 260,
+	},
 }

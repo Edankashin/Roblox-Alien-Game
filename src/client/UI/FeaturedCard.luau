@@ -410,7 +410,7 @@ local function setAction(button: Frame, action: Action?): boolean
 		button.Visible = false
 		return false
 	end
-	Builder.restyleBlockButton(button, action.word, Builder.roleColor(action.role), true)
+	Builder.restyleBlockButton(button, action.word, if Builder.console19C() and action.role == "main" then Theme.Console.Mint else Builder.roleColor(action.role), true) -- 19C: the main action is the mint pill
 	Builder.setButtonMark(button, if action.role == "current" then "Check" else nil)
 	return true
 end
@@ -435,6 +435,27 @@ function FeaturedCard.Fill(card: Card, content: Content?, promptText: string?)
 	Builder.setBlockInk(card.view, tierColor)
 	Builder.setBlockColor(card.view, Builder.lighter(tierColor, Panels.Featured.PlinthTint))
 	Builder.setBlockColor(card.tag, tierColor)
+	if Builder.console19C() then
+		-- Round 19C: the tag is a cream plate with the tier's word in plum (no outline); the pips on the plinth carry the rung of the
+		-- ladder, so the rarity reads without its colour (UI Playbook "Rarity without colour").
+		Builder.setBlockColor(card.tag, Theme.Console.CreamLight)
+		Builder.setBlockInk(card.tag, Theme.Console.Plum)
+		Builder.consolePlain(card.tagLabel)
+		local old = card.view:FindFirstChild("RarityPips")
+		if old then
+			old:Destroy()
+		end
+		Builder.rarityPips({
+			parent = card.view,
+			name = "RarityPips",
+			tier = content.tier,
+			word = false,
+			position = UDim2.fromScale(0.5, 0.92),
+			size = UDim2.fromScale(0.5, 0.09),
+			anchor = Vector2.new(0.5, 0.5),
+			zIndex = Builder.blockTop(card.view) + 2,
+		})
+	end
 
 	local shown = SpeciesThumb.Show(card.thumb, def, content.shadowed, card.turns)
 	card.fallback.Visible = not shown

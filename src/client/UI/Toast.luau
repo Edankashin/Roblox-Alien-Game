@@ -51,6 +51,8 @@ local FieldState = if Flags.FieldHud then require(script.Parent:WaitForChild("Fi
 local HudStages = require(Shared:WaitForChild("HudStages"))
 local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
 local Builder = require(script.Parent.Builder)
+local Art = require(script.Parent.Art)
+local Skin = require(Shared:WaitForChild("data"):WaitForChild("ConsoleSkin"))
 
 local Toast = {}
 
@@ -187,10 +189,36 @@ local function heightScale(root: ScreenGui, width: number, aspect: number, minPx
 	return px / abs.Y
 end
 
+-- Round 19C: where the toast column stands across: the middle, or right of an open Menu drop that would cover it (while that fits).
+local function laneX(): number
+	if Builder.console19C() and gui ~= nil and gui.Parent ~= nil and gui.AbsoluteSize.X > 0 then
+		local drop = gui.Parent:FindFirstChild("MenuDrop", true)
+		if drop and drop:IsA("GuiObject") and drop.Visible then
+			local right = (drop.AbsolutePosition.X + drop.AbsoluteSize.X - gui.AbsolutePosition.X) / gui.AbsoluteSize.X
+			local x = right + GAP + WIDTH / 2
+			if right > 0.5 - WIDTH / 2 and x <= 1 - WIDTH / 2 then
+				return x
+			end
+		end
+	end
+	return 0.5
+end
+
 -- Where the stack starts: `top`, or under the banner while one stands in the top slot (the banner is wider than a toast and sits
 -- in the toasts' column, so the stack gives way to it).
 local function stackBase(): number
 	local base = math.max(top, underObjective())
+	if Builder.console19C() and gui ~= nil and gui.Parent ~= nil then
+		-- Round 19C: an open Menu drop keeps the stack beneath it when it stands in the toasts' column
+		local drop = gui.Parent:FindFirstChild("MenuDrop", true)
+		if drop and drop:IsA("GuiObject") and drop.Visible and gui.AbsoluteSize.Y > 0 and gui.AbsoluteSize.X > 0 then
+			local left = (drop.AbsolutePosition.X - gui.AbsolutePosition.X) / gui.AbsoluteSize.X
+			local right = left + drop.AbsoluteSize.X / gui.AbsoluteSize.X
+			if laneX() == 0.5 and right > 0.5 - WIDTH / 2 and left < 0.5 + WIDTH / 2 then -- no room beside it: beneath it
+				base = math.max(base, (drop.AbsolutePosition.Y + drop.AbsoluteSize.Y - gui.AbsolutePosition.Y) / gui.AbsoluteSize.Y + GAP)
+			end
+		end
+	end
 	local banner = bannerEntry
 	if banner and banner.top and not banner.leaving then
 		base = math.max(base, bannerTop() + banner.height + GAP)
@@ -213,7 +241,7 @@ local function slotPosition(index: number): UDim2
 	for i = 1, index - 1 do
 		y += entries[i].height + GAP
 	end
-	return UDim2.fromScale(0.5, y)
+	return UDim2.fromScale(laneX(), y)
 end
 
 local function reflow()
@@ -377,6 +405,17 @@ local function push(item: Item)
 		local textX = TEXT_X
 		if image then
 			textX = ICON_X + ICON_H / aspect + ICON_GAP
+		elseif Builder.console19C() then
+			-- Round 19C: the flat coloured square read as an empty yellow disc; a picture from UI/Art or nothing
+			local lower = string.lower(text)
+			for _, pair in ipairs(Skin.ToastArt.ByWord) do
+				if string.find(lower, pair[1], 1, true) and Art.Has(pair[2]) then
+					local picture = Art.label(pill, pair[2], UDim2.fromScale(Skin.ToastArt.Size / aspect, Skin.ToastArt.Size), UDim2.fromScale(ICON_X, 0.5), Vector2.new(0, 0.5))
+					picture.ZIndex = topZ
+					textX = ICON_X + Skin.ToastArt.Size / aspect + ICON_GAP
+					break
+				end
+			end
 		else
 			Builder.blockPlate({
 				parent = pill,
@@ -621,7 +660,8 @@ end
 -- Field HUD: true while a panel is open or the field mode is anything but exploring (catch, reveal, cinematic, travel).
 local function fieldBlocked(): boolean
 	if not Flags.FieldHud then
-		return false
+		-- Round 19C: a full panel (any screen with its Dim) owns the screen; toasts wait for it to close
+		return Builder.console19C() and panelOpen ~= nil and panelOpen()
 	end
 	if panelOpen ~= nil and panelOpen() then
 		return true
@@ -802,7 +842,7 @@ end
 
 -- True while a panel is open and the Field HUD is on: what the ship celebration waits for (UI/ShipCelebration).
 function Toast.PanelOpen(): boolean
-	return Flags.FieldHud and panelOpen ~= nil and panelOpen()
+	return (Flags.FieldHud or Builder.console19C()) and panelOpen ~= nil and panelOpen()
 end
 
 -- The bootstrap hands in Screens.IsAnyOpen so banners know when a panel owns the top of the screen.

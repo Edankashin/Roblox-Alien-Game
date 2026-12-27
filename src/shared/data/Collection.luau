@@ -21,6 +21,8 @@ return {
 	-- The gallery: the player's favourites as a page of tiles. PerPage is the display's slot count (4 to 6 in the approved scope).
 	Gallery = {
 		PerPage = 6,
+		Tile19C = { PictureH = 0.56, NameY = 0.74, NameH = 0.2, PipsY = 0.92, PipsH = 0.1 }, -- Round 19C: a tile's rows, of the tile (the name box is 14 px tall at 568x320)
+		Aspect19C = 1.55, -- Round 19C: the panel keeps this width over height so the header band fits it
 		Columns = 3,
 		Panel = { W = 0.86, H = 0.8 },
 		Grid = { X = 0.05, Y = 0.2, W = 0.9, H = 0.62 }, -- inside the panel's border (Studio, iPhone SE, 2026-12-14: at 0.03 the tiles stood on it)

@@ -2,6 +2,7 @@
 -- Every player-facing string, keyed. Roblox automatic translation reads these.
 return {
 	HUD_SCRAP_PER_MIN = "+%s/min",
+	HUD_SCRAP_PER_MIN_WORD = "+%s Scrap/min", -- Round 19C: the number always has the word beside it
 	HUD_LUCK = "Luck x%s",
 	HUD_FIELD_BOOST = "Boost x%s %s", -- Round 15 (Field UI): the same chip; "Crew x1.25" clashed with the Ship panel's "Crew x1.0" build speed
 	HUD_CREW_BOOST = "Crew x%s %s", -- the active-play bonus chip: the multiplier, then the m:ss left
@@ -60,6 +61,7 @@ return {
 	DISCOVERY_WORD = "DISCOVERY!",
 	DISCOVERY_VIEW_CREW = "View crew",
 	DISCOVERY_CONTINUE = "Continue",
+	DISCOVERY_NICE = "Nice!",
 	DISCOVERY_REPEAT_FOUND = "Found again",
 	DISCOVERY_R19_LINE = "%s earns Scrap for ship repairs.", -- Round 19A card: said only when the newcomer really holds a station
 	DISCOVERY_R19_JOINS = "%s joins your crew.", -- ...and this when it waits for a seat
@@ -152,6 +154,18 @@ return {
 	ONB_GOAL_KEY = "Press %s to recruit %s.",
 	ONB_GOAL_TOUCH = "Tap Catch to recruit %s.",
 	ONB_GOAL_WHY = "Recruits earn Scrap for repairs.",
+	-- Round 19C (Flags.Round19C): one verb, "Catch" (data/Onboarding Round19C TermKeys maps each 19B key to its twin below)
+	ONB_PREMISE_2_C = "Catch an alien to earn Scrap. Repair all %d parts to reach %s.",
+	ONB_GOAL_FAR_C = "Catch %s by the wreck to earn Scrap.",
+	ONB_GOAL_KEY_C = "Press %s to Catch %s.",
+	ONB_GOAL_TOUCH_C = "Tap Catch on %s.",
+	ONB_GOAL_WHY_C = "Every Catch earns Scrap for repairs.",
+	ONB_GOAL_NEAREST_C = "Catch the nearest %s, or head back to the wreck.",
+	ONB_GOAL_EXPLORE_C = "Catch any alien you find, or return to the wreck.",
+	ONB_RETRY_MISS = "So close! Try again.",
+	ONB_RETRY_LEAVE = "No rush. Catch it when you are ready.",
+	RUSH_LOCKED = "Catch Rush unlocks after your first ship repair.",
+	RUSH_LOCKED_BANNER = "Unlocks after your first repair",
 	ONB_JOINED = "%s joined your crew!",
 	ONB_AWARD = "Catch award: +%d Scrap.",
 	ONB_WORKS = "%s works the %s and earns Scrap on top.",
@@ -162,6 +176,7 @@ return {
 	ONB_CLUE = "Follow the blue stones upstream.",
 	ONB_STAMP = "%s stamp added to your Codex.",
 	ONB_SHIP_FITTING = "Next fitting: %s",
+	SHIP_NEXT_NEEDS = "Next fitting: %s. Needs %s Scrap and %d %s.", -- Round 19C: live, scrap and parts still to bring
 	ONB_SHIP_DESTINATION = "Repair all parts to reach %s.",
 	ONB_HOWTO_TITLE = "Your mission",
 	ONB_TOAST_CREW = "Your crew got to work! It earns Scrap for the ship.",
@@ -173,11 +188,13 @@ return {
 	BRIEF_GO = "Let's go!",
 	HOWTO_NAME = "How to Play",
 	HOWTO_HINT = "Tap the ship chip to see how to play.", -- the plate's chip opens How to Play (UI/HowToPlayScreen)
+	ARRIVAL_PREMISE_C = "Your ship crashed. Catch aliens to repair it and fly to the next world.", -- Round 19C
 	ARRIVAL_PREMISE = "Your ship crashed. Recruit aliens to repair it and fly to the next world.", -- stated once in the objective area when the briefing closes or is skipped
 	-- Round 19A review (FieldGuide cards, from the reference package): one stable ship objective per stage
 	PLATE_GOAL_TITLE = "Repair your ship", -- the plate's one stable title in World 1 (UI/TutorialHint plateHeading)
 	FG_APPROACH_TITLE = "Repair your ship",
 	FG_APPROACH_LINE = "Recruit Moop to earn Scrap",
+	FG_APPROACH_LINE_C = "Catch Moop to earn Scrap", -- Round 19C
 	FG_ASSIGN_TITLE = "See Moop at work", -- the crew is assigned automatically, so this points at the work, not at a button
 	FG_ASSIGN_LINE = "Your crew builds the Hull Frame",
 	FG_PLATES_TITLE = "Repair the hull",
@@ -271,6 +288,7 @@ return {
 	TUT_3_CONSOLE = "Build the Hull Frame at the ship.",
 	TUT_7_CONSOLE = "Find Glowroot in Starhollow Forest.",
 	GAIN_FLY = "+%s",
+	GAIN_FLY_WORD = "+%s Scrap", -- Round 19C
 	-- size bands (data/Sizes): the reveal stamp and the Aliens screen chip; SIZE_Normal and SIZE_Small are not shown
 	SIZE_Tiny = "Tiny",
 	SIZE_Small = "Small",
@@ -500,6 +518,9 @@ return {
 	SHIP_STATE_READY = "Ready to start",
 	SHIP_STATE_LOCKED = "Locked",
 	SHIP_STATE_COLLECT = "Collect parts",
+	SHIP_V_UNPAID = "Pay %s Scrap to start", -- Round 19C part states (Shared/ShipPartView)
+	SHIP_V_PARTS = "Paid. Add %s more parts",
+	SHIP_V_CANCELLED = "Cancelled. Back: %s",
 	SHIP_STATE_HELD_ALL = "You have all %d. Tap Add!", -- Round 15: parts carried, Scrap paid
 	SHIP_STATE_HELD_PAY = "Pay, then add your %d", -- Round 15: parts carried, Scrap not yet paid
 	SHIP_STATE_HELD_SOME = "You have %d of %d", -- Round 15: some parts carried
@@ -1108,6 +1129,8 @@ return {
 	-- Aliens screen
 	ALIENS_TITLE = "Your Aliens",
 	ALIENS_EMPTY = "Catch an alien and it will work here",
+	ALIENS_EMPTY_TITLE = "Catch an alien to start your crew",
+	ALIENS_EMPTY_HINT = "Find a wild alien and stop the bar in the green. It joins your crew and earns Scrap for ship repairs.",
 	-- the Storage Bay button on the Aliens screen and its toasts (data/Storage Bay)
 	STORAGE_BAY_BUY = "+%s storage: %s Scrap", -- the next level: the storage it adds and its price
 	STORAGE_BAY_NEEDS_WORLD = "+%s storage: reach World %d", -- the next level waits for a world
@@ -1163,6 +1186,9 @@ return {
 	RELEASE_ALIEN_BUTTON = "Release +%s Scrap",
 	RELEASE_TAP_AGAIN = "Tap again to release",
 	RELEASE_CANCEL = "Cancel",
+	RELEASE_KEEP = "Keep",
+	RELEASE_CONSEQUENCE = "%s leaves your crew for good. You get +%s Scrap.",
+	RELEASE_BULK_CONFIRM_FINAL = "Release %s %s aliens for +%s Scrap? They leave your crew for good and cannot come back.",
 	RELEASE_CONFIRM_BUTTON = "Release",
 	RELEASE_TIER_LEVEL = "%s, Lv %d",
 	RELEASE_REASON_SEATED = "Working at a station. Only resting aliens can be released.",
@@ -1214,6 +1240,8 @@ return {
 	DETAIL_NEXT = ">",
 	GALLERY_TITLE = "My favourites",
 	GALLERY_EMPTY = "No favourites yet. Open a caught alien in the Codex and tap Favourite.",
+	GALLERY_EMPTY_TITLE = "No favourites yet",
+	GALLERY_EMPTY_HINT = "Open a caught alien in the Codex and tap Favourite to pin it here.",
 	GALLERY_PAGE = "%d / %d",
 	CODEX_COUNT_BADGE = "x%d",
 	CODEX_JOB_LEVEL = "%s L%d",
@@ -1568,6 +1596,10 @@ return {
 	CON_PAY = "Pay %s Scrap", -- Round 19B: the coin is labelled on every cost
 	CON_PAY_SHORT = "%s Scrap",
 	CON_MAIL_EMPTY = "No letters yet. When visitors wave at your aliens, a letter lands here.",
+	MAIL_EMPTY_TITLE = "No letters yet",
+	MAIL_EMPTY_HINT = "When visitors wave at your aliens, a letter lands here.",
+	LB_EMPTY_TITLE = "No catches this week yet",
+	LB_EMPTY_HINT = "Catch an alien to put your name on the board.",
 	CON_LB_EMPTY = "No catches this week yet. Catch an alien to put your name on the board.",
 	CON_LOCKED = "Locked",
 	CON_UNAVAILABLE = "Not available yet",

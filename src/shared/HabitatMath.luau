@@ -441,6 +441,140 @@ function HabitatMath.ClearTraineeSpot(x: number, z: number, same: { number }, mi
 	return x, z
 end
 
+-- Round 19C: the candidate spots for a tutorial trainee, nearest first: the point itself, then rings of `step` studs up to `maxReach`, each with
+-- `angles` points (flat x, z pairs as { x, z }).
+function HabitatMath.TraineeCandidates(x: number, z: number, step: number, maxReach: number, angles: number): { { number } }
+	local list: { { number } } = { { x, z } }
+	local ring = step
+	while ring <= maxReach do
+		for k = 0, angles - 1 do
+			local a = (k / angles) * math.pi * 2
+			table.insert(list, { x + math.cos(a) * ring, z + math.sin(a) * ring })
+		end
+		ring += step
+	end
+	return list
+end
+
+-- Round 19C: a spot is reachable on foot when a straight line from (fromX, fromZ) to (toX, toZ), sampled every `sample` studs, always has a
+-- surface (`heightAt` answers nil over water, a prop or no ground) and never changes height by more than `maxStep` between samples.
+function HabitatMath.WalkLineClear(fromX: number, fromZ: number, toX: number, toZ: number, sample: number, maxStep: number, heightAt: (number, number) -> number?): boolean
+	local dx, dz = toX - fromX, toZ - fromZ
+	local length = math.sqrt(dx * dx + dz * dz)
+	local n = math.max(1, math.ceil(length / math.max(sample, 0.1)))
+	local previous = heightAt(fromX, fromZ)
+	if previous == nil then
+		return false
+	end
+	for i = 1, n do
+		local t = i / n
+		local h = heightAt(fromX + dx * t, fromZ + dz * t)
+		if h == nil or math.abs(h - previous) > maxStep then
+			return false
+		end
+		previous = h
+	end
+	return true
+end
+
+-- Round 19C: a 5-point footprint (the centre and `half` studs to each side) is standing ground when `probe` answers a ground height at all five
+-- (nil = not ground: a prop, water, a crate) and the heights differ by at most `spread`.
+function HabitatMath.FootprintOk(x: number, z: number, half: number, spread: number, probe: (number, number) -> number?): boolean
+	local lo, hi = math.huge, -math.huge
+	for _, d in ipairs({ { 0, 0 }, { half, 0 }, { -half, 0 }, { 0, half }, { 0, -half } }) do
+		local y = probe(x + d[1], z + d[2])
+		if y == nil then
+			return false
+		end
+		lo, hi = math.min(lo, y), math.max(hi, y)
+	end
+	return hi - lo <= spread
+end
+
+-- Round 19C: the trainee's spot on walkable ground. The first candidate (nearest the wreck point first) that is ground (`groundOk`) AND keeps the
+-- same-species spacing; failing that the first that is ground alone (a trainee is guaranteed, so spacing yields to footing); nil when none is
+-- ground, and the caller keeps the original spot. `groundOk` is injected: the server's raycast, a table in the spec.
+function HabitatMath.ClearTraineeSpotGrounded(candidates: { { number } }, same: { number }, minDist: number, groundOk: (number, number) -> boolean): (number?, number?)
+	local fallbackX: number? = nil
+	local fallbackZ: number? = nil
+	for _, c in ipairs(candidates) do
+		if groundOk(c[1], c[2]) then
+			if HabitatMath.SameSpeciesClear(c[1], c[2], same, minDist) then
+				return c[1], c[2]
+			end
+			if fallbackX == nil then
+				fallbackX, fallbackZ = c[1], c[2]
+			end
+		end
+	end
+	return fallbackX, fallbackZ
+end
+
+-- Round 19C: the anchor separation placement keeps for a species: the rule plus, under `margin`, two soft home radii (each wanderer may drift
+-- `roamHome` toward the other, so the visible bodies still stay at least the rule apart).
+function HabitatMath.PlacementSeparation(speciesId: string, margin: boolean): number
+	local base = HabitatMath.SeparationFor(speciesId)
+	return if margin then base + 2 * Data.round19B.roamHomeStuds else base
+end
+
+-- Round 19C: the roam radius a wanderer may use. Anchors keep the plain rule (`minDist`); a pair `d` apart can share d - minDist of drift, so each
+-- wanderer's radius is the data radius, held to half of the slack to its nearest same-species neighbour: two radii never sum past the slack, so
+-- the visible bodies stay at least `minDist` apart however tight the patches are. `distances` are the flat distances to every same-species neighbour.
+function HabitatMath.RoamClamp(maxRoam: number, distances: { number }, minDist: number): number
+	local roam = maxRoam
+	for _, d in ipairs(distances) do
+		roam = math.min(roam, (d - minDist) / 2)
+	end
+	return math.max(0, roam)
+end
+
+-- Round 19C: how many anchors of one species fit on `rows` at the plain placement separation, nothing else standing (greedy FindAnchor from a
+-- fixed seed). The ceiling a species can ever stand at; a roll for a species already at it is not a deferral.
+function HabitatMath.Capacity(rows: { Habitat }, kinds: { string }, species: string, tier: string, seed: number): number
+	local state = seed * 7919 + 13
+	local function rand(): number
+		state = (state * 1103515245 + 12345) % 2147483648
+		return state / 2147483648
+	end
+	local others: { Other } = {}
+	for _ = 1, 200 do
+		local x, z, row = HabitatMath.FindAnchor({
+			rows = rows, kinds = kinds, species = species, tier = tier, others = others, limit = 99,
+			ok = function(): boolean return true end, rand = rand,
+		})
+		if x == nil or z == nil or row == nil then
+			break
+		end
+		table.insert(others, { species = species, tier = tier, x = x, z = z })
+	end
+	return #others
+end
+
+export type Standing19C = { id: string, species: string, x: number, z: number }
+export type Violation = { a: string, b: string, species: string, distance: number }
+-- Round 19C diagnostics: the nearest same-species pair distance among SOLO species (a social pair stands close by design), and every solo
+-- pair closer than the rule (anchor distance; the rule is `minDist`). One pass over all pairs: the list is at most the wild cap.
+function HabitatMath.SpacingViolations(list: { Standing19C }, minDist: number): (number, { Violation })
+	local nearest = math.huge
+	local out: { Violation } = {}
+	for i = 1, #list - 1 do
+		local a = list[i]
+		if not HabitatMath.IsSocial(a.species) then
+			for j = i + 1, #list do
+				local b = list[j]
+				if b.species == a.species then
+					local d = math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+					nearest = math.min(nearest, d)
+					if d < minDist then
+						table.insert(out, { a = a.id, b = b.id, species = a.species, distance = d })
+					end
+				end
+			end
+		end
+	end
+	return nearest, out
+end
+
 -- How many of a species appear together: a social species by the tier's weights, a solo species always 1.
 function HabitatMath.GroupSizeFor(speciesId: string, tier: string, roll: number): number
 	return if HabitatMath.IsSocial(speciesId) then HabitatMath.GroupSize19B(tier, roll) else 1
@@ -472,6 +606,7 @@ export type AnchorRequest = {
 	rowOnly: Habitat?, -- a group member stays in the first member's habitat
 	ok: (number, number) -> boolean, -- engine rules: camp clearance, player distance, spawnable ground
 	rand: () -> number,
+	roamMargin: boolean?, -- Round 19C: keep the soft home radius of both wanderers on top of the separation (PlacementSeparation)
 }
 
 local function flat2(ax: number, az: number, bx: number, bz: number): number
@@ -484,7 +619,7 @@ end
 -- one of its own kind (across habitat boundaries) or within minSpacing of any alien or reservation. Returns x, z, the row and whether
 -- a ring outside the tier's own was used; nil when every valid patch is full (the caller defers and logs, it never downgrades).
 function HabitatMath.FindAnchor(req: AnchorRequest): (number?, number?, Habitat?, boolean)
-	local sep = HabitatMath.SeparationFor(req.species)
+	local sep = if req.roamMargin == true then HabitatMath.PlacementSeparation(req.species, true) else HabitatMath.SeparationFor(req.species) -- Round 19C: anchors keep the wanderers' drift too
 	local social = HabitatMath.IsSocial(req.species)
 	local taken: { number } = {}
 	local same: { number } = {}

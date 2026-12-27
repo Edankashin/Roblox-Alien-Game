@@ -64,6 +64,7 @@ local Species = require(Shared:WaitForChild("data"):WaitForChild("Species"))
 local Sizes = require(Shared:WaitForChild("data"):WaitForChild("Sizes"))
 local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
 local Panels = require(Shared:WaitForChild("data"):WaitForChild("Panels"))
+local Skin = require(Shared:WaitForChild("data"):WaitForChild("ConsoleSkin"))
 local Storage = require(Shared:WaitForChild("data"):WaitForChild("Storage"))
 local StorageMath = require(Shared:WaitForChild("StorageMath"))
 local PanelQuiet = require(Shared:WaitForChild("PanelQuiet"))
@@ -131,18 +132,20 @@ local SHAPE_Y = 0.38
 local SHAPE_W = 0.36
 -- The picture area, where the species' model fills the card (framed whole by its bounding box, SpeciesThumb): under the corner chips
 -- and the chip row, above the name. The plus block of SHAPE_Y stays only as the empty state, when there is no model.
-local PICTURE_Y = 0.08
+local TILE19C = Builder.console19C() -- Round 19C: the picture keeps the top of the tile to itself; chips in a strip under it, then pips, name, station
+local PICTURE_Y = if TILE19C then 0.04 else 0.08
 local PICTURE_W = 0.8
-local PICTURE_H = 0.58
+local PICTURE_H = if TILE19C then 0.42 else 0.58
+local PIPS_Y = 0.6
 -- Rows are 0.16 of the card so a 14 px line fits a phone tile (about 94 px: 15 px); the chips are 0.17 (16 px, their label 0.9 of that).
 local CHIP_W = 0.44
-local CHIP_Y = 0.53
-local CHIP_H = 0.17
+local CHIP_Y = if TILE19C then 0.53 else 0.53
+local CHIP_H = if TILE19C then 0.12 else 0.17
 local CHIP_LABEL_H = 0.9
-local NAME_Y = 0.64
-local NAME_H = 0.16
-local STATUS_Y = 0.80
-local STATUS_H = 0.16
+local NAME_Y = if TILE19C then 0.69 else 0.64
+local NAME_H = if TILE19C then 0.15 else 0.16
+local STATUS_Y = if TILE19C then 0.84 else 0.80
+local STATUS_H = if TILE19C then 0.15 else 0.16
 local STATUS_W = 0.94
 local CORNER_LABEL_H = 0.85 -- a corner chip's label, of the chip's height (the chip is 0.19 of the card)
 local CORNER_LABEL_W = 0.92
@@ -205,6 +208,7 @@ local bayButton: Frame? = nil -- the Storage Bay button
 local perksLabel: TextLabel? = nil
 local tokenButton: Frame? = nil
 local grid: ScrollingFrame? = nil
+local emptyCard: Frame? = nil -- Round 19C: the "no aliens yet" card over the grid's place
 local gridLayout: UIGridLayout? = nil
 local badgeFits: { (number) -> () } = {} -- one per overlay badge on the cards now drawn; each takes the card's width in px and refits its badge
 local fuseButton: Frame? = nil
@@ -622,10 +626,13 @@ local function ensureCrewCard(): CrewCard?
 	end
 	local z = Builder.blockTop(body) + 20
 	local C = Theme.Console
-	local frame = Builder.frame({
-		parent = body, name = "CrewCard", color = C.Cream, stroke = Theme.Stroke.Panel, strokeColor = C.Plum,
-		position = UDim2.fromScale(0.5, 0.52), anchor = Vector2.new(0.5, 0.5), size = UDim2.fromScale(0.8, 0.7), zIndex = z,
-	})
+	local frame = if Builder.console19C()
+		then Builder.consoleCard({ parent = body, name = "CrewCard", color = C.Cream, edgePx = Theme.Stroke.Panel, radius = Theme.Corner.Panel,
+			position = UDim2.fromScale(0.5, 0.52), anchor = Vector2.new(0.5, 0.5), size = UDim2.fromScale(0.8, 0.7), zIndex = z })
+		else Builder.frame({
+			parent = body, name = "CrewCard", color = C.Cream, stroke = Theme.Stroke.Panel, strokeColor = C.Plum,
+			position = UDim2.fromScale(0.5, 0.52), anchor = Vector2.new(0.5, 0.5), size = UDim2.fromScale(0.8, 0.7), zIndex = z,
+		})
 	frame.Visible = false
 	local title = Builder.label({ parent = frame, name = "Title", text = "", textSize = Theme.TextSize.Label, color = C.Plum, stroke = 0,
 		position = UDim2.fromScale(0.04, 0.03), size = UDim2.fromScale(0.92, 0.11), zIndex = z + 1 })
@@ -664,7 +671,8 @@ local function showCrewCard(titleText: string, lines: { CrewLine }, primaryText:
 	for index, row in ipairs(card.rows) do
 		local entry = lines[index]
 		row.Text = if entry then entry.text else ""
-		row.TextColor3 = if entry and entry.color then entry.color else Theme.Console.Ink
+		-- Round 19C: every line is plum ink (a mint or orange word on cream did not read); the words carry the meaning
+		row.TextColor3 = if entry and entry.color and not Builder.console19C() then entry.color else Theme.Console.Ink
 	end
 	card.primary.Visible = primaryText ~= nil
 	local face = card.primary:FindFirstChild("Face")
@@ -936,6 +944,11 @@ local function buildSlot(parent: Frame, index: number, width: number, profile: T
 		square.color = speciesColor(def)
 		square.ink = Builder.tierColor(if def then def.tier else "Common")
 	end
+	if Builder.console19C() then
+		-- Round 19C: the slot is a plum ring with a cream fill; a seated alien turns it mint, a slot not yet grown into is the cream shade
+		square.ink = Theme.Console.Plum
+		square.color = if index > station.slots then Theme.Console.CreamShade elseif record then Theme.Console.Mint else Theme.Console.CreamLight
+	end
 	Builder.blockPlate(square)
 end
 
@@ -995,7 +1008,7 @@ local function buildStationCard(parent: Frame, index: number, width: number, job
 		})
 	end
 	local jobText = Builder.text("JOB_" .. job)
-	local rateText = Strings.HUD_SCRAP_PER_MIN:format(Builder.formatNumber(Economy.stationRate(profile, job) * 60))
+	local rateText = (if Builder.console19C() then Strings.HUD_SCRAP_PER_MIN_WORD else Strings.HUD_SCRAP_PER_MIN):format(Builder.formatNumber(Economy.stationRate(profile, job) * 60))
 	-- The job word stays beside the rate while both fit the card's row; on a narrower card the rate alone shows.
 	local showJob = not compact or PanelQuiet.JobFits(floorPx(jobText), floorPx(rateText), cardPx * (L.JobW + L.RateW), Panels.AliensStation.JobGapPx, slack)
 	if showJob then
@@ -1415,6 +1428,47 @@ local function buildCard(parent: ScrollingFrame, index: number, entry: Entry)
 		end)
 	end
 
+	-- Round 19C: rarity reads without colour. The tier's pips (one for Common up to seven for Secret) take the row under the name of a
+	-- resting alien, with the tier's word beside them when the card is wide enough for it (a working alien's row holds its station).
+	if Builder.console19C() then
+		local tier = if def then def.tier else "Common"
+		if job then
+			-- a working alien keeps its station line at the foot; its pips ride on a small cream chip over the picture, under the corner chips
+			Builder.rarityPips({
+				parent = card,
+				name = "RarityPips",
+				tier = tier,
+				word = false,
+				position = UDim2.fromScale(0.5, PIPS_Y),
+				size = UDim2.fromScale(0.58, 0.08),
+				anchor = Vector2.new(0.5, 0),
+				zIndex = top + 2,
+			})
+		else
+			local rarity = Builder.rarityPips({
+				parent = card,
+				name = "RarityPips",
+				tier = tier,
+				position = UDim2.fromScale(0.5, STATUS_Y),
+				size = UDim2.fromScale(STATUS_W, STATUS_H),
+				anchor = Vector2.new(0.5, 0),
+				zIndex = top,
+			})
+			local word = rarity:FindFirstChild("Word") :: TextLabel?
+			local group = rarity:FindFirstChild("Pips") :: Frame?
+			local wordPx = if word then floorPx(word.Text) else 0
+			table.insert(badgeFits, function(cardPx: number)
+				if not word or not group then
+					return
+				end
+				local room = cardPx * STATUS_W * (1 - Skin.Pips.GroupShare - Skin.Pips.WordGap)
+				local fits = room >= wordPx
+				word.Visible = fits
+				group.Size = UDim2.fromScale(if fits then Skin.Pips.GroupShare else 1, 1)
+			end)
+		end
+	end
+
 	-- An invisible button over the whole card, above every chip: a tap selects the tile (the featured card follows), a hold opens
 	-- its Release panel.
 	local tap = Instance.new("TextButton")
@@ -1557,6 +1611,9 @@ local function rebuildGrid(profile: Types.Profile)
 	local signature = table.concat(signatures, "\n")
 	if signature == gridSignature then
 		updatePills()
+		if emptyCard then
+			emptyCard.Visible = #entries == 0
+		end
 		return
 	end
 	gridSignature = nil -- set once every card stands: a build that fails leaves the next refresh to go over the grid again
@@ -1613,6 +1670,9 @@ local function rebuildGrid(profile: Types.Profile)
 	layoutGrid()
 	task.defer(syncCardViews) -- once the grid layout has placed the new cards
 	updatePills()
+	if emptyCard then
+		emptyCard.Visible = #entries == 0
+	end
 end
 
 -- The count row's companion label, the perks line and the Companion Token button: slots in use, the perks they
@@ -1627,6 +1687,22 @@ local function layoutFooter()
 			button.Size = UDim2.fromScale(slot.w, FOOTER_H)
 		end
 	end
+	if Builder.console19C() then
+		-- Round 19C: Release, Fuse, Auto-assign (and the token button) share one width; the Storage Bay button takes what is left
+		local f = Panels.AliensFooter
+		local w = 0.17
+		local optimizeX = 1 - f.Margin - w
+		local fuseX = optimizeX - f.Gap - w
+		local rightX = fuseX
+		footer.optimize = { x = optimizeX, w = w }
+		footer.fuse = { x = fuseX, w = w }
+		if footer.token then
+			rightX = fuseX - f.Gap - w
+			footer.token = { x = rightX, w = w }
+		end
+		footer.release = { x = f.Margin, w = w }
+		footer.bay = { x = f.Margin + w + f.Gap, w = rightX - f.Gap - (f.Margin + w + f.Gap) }
+	end
 	place(releaseButton, footer.release)
 	place(bayButton, footer.bay)
 	place(tokenButton, footer.token)
@@ -1639,7 +1715,8 @@ local function updateCompanionRows(profile: Types.Profile)
 	if perksLabel then
 		local text, any = perksLine(profile)
 		perksLabel.Text = text
-		perksLabel.TextColor3 = if any then Theme.Colors.Confirm else Theme.Rarity.Common
+		perksLabel.TextColor3 = if Builder.console19C() then Theme.Console.Plum elseif any then Theme.Colors.Confirm else Theme.Rarity.Common
+		perksLabel.Visible = not Builder.console19C() or any -- 19C: no line saying "none yet"
 	end
 	local button = tokenButton
 	if button then
@@ -1885,6 +1962,10 @@ local function applyLayout(force: boolean)
 	if changed and open and State.Has() then
 		rebuildStrip(State.Get()) -- the station cards' rows differ by mode
 	end
+	if emptyCard then
+		emptyCard.Position = scroller.Position
+		emptyCard.Size = scroller.Size
+	end
 	layoutGrid()
 	task.defer(syncCardViews)
 end
@@ -2031,6 +2112,14 @@ local function build()
 		xAlign = Enum.TextXAlignment.Left,
 		zIndex = top,
 	})
+	if Builder.console19C() then
+		perks.TextColor3 = Theme.Console.Plum -- grey on cream did not read; plum with no outline
+		for _, child in ipairs(perks:GetChildren()) do
+			if child:IsA("UIStroke") then
+				child:Destroy()
+			end
+		end
+	end
 	perks.TextScaled = false
 	perks.TextWrapped = false
 	perks.TextSize = Theme.TextSize.Min
@@ -2044,7 +2133,7 @@ local function build()
 		position = UDim2.fromScale(Theme.Margin, FOOTER_Y), -- layoutFooter places it
 		size = UDim2.fromScale(Panels.AliensFooter.Bay, FOOTER_H),
 		rows = Builder.blockButtonRows(FOOTER_H * PANEL_H),
-		textSize = Theme.TextSize.Label,
+		textSize = if Builder.console19C() then Theme.TextSize.Body else Theme.TextSize.Label, -- 19C: the longest word fits its button
 		hit = true, -- the face is under the 44 px floor: an invisible 44 px area over it (Theme.TapMin)
 		zIndex = top + 1,
 	}, buyStorageBay)
@@ -2076,6 +2165,21 @@ local function build()
 	cells.CellPadding = UDim2.fromScale(gridGap, gridGap)
 	cells.Parent = scroller
 	grid = scroller
+	if Builder.console19C() then
+		-- the empty state: a picture, "Catch an alien to start your crew" and what to do next; shown over the grid while no alien is owned
+		local empty = Builder.emptyState({
+			parent = body,
+			name = "EmptyState",
+			art = "Alien",
+			title = Strings.ALIENS_EMPTY_TITLE,
+			hint = Strings.ALIENS_EMPTY_HINT,
+			position = scroller.Position,
+			size = scroller.Size,
+			zIndex = top + 1,
+		})
+		empty.Visible = false
+		emptyCard = empty
+	end
 	gridSignature = nil -- a new frame has no cards
 	table.clear(cardSlots)
 	gridLayout = cells

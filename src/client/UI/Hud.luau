@@ -610,6 +610,20 @@ local function layoutMenu()
 	local lines = MenuMath.Lines(#shown, cols)
 	local top = MenuMath.FitTop(dropTop(screen), menuBottom, lines, rowH, MenuData.RowGap, MenuData.Pad, extra)
 		or MenuMath.DropTop(dropTop(screen), menuBottom, lines, rowH, MenuData.RowGap, MenuData.Pad, MenuData.MinWholeRows, extra)
+	if Builder.console19C() and gui and gui.Parent and screen.Y > 0 then
+		-- Round 19C: the list never starts against the objective plate; it keeps a gap below the lowest plate in the top half
+		local objective = gui.Parent:FindFirstChild("Tutorial")
+		if objective and objective:IsA("ScreenGui") and objective.Enabled then
+			for _, plate in ipairs(objective:GetChildren()) do
+				if plate:IsA("GuiObject") and plate.Visible and plate.AbsoluteSize.Y > 0 then
+					local bottom = (plate.AbsolutePosition.Y + plate.AbsoluteSize.Y - gui.AbsolutePosition.Y) / screen.Y
+					if bottom < 0.5 then
+						top = math.max(top, bottom + MenuData.PillGap)
+					end
+				end
+			end
+		end
+	end
 	local window = MenuMath.Panel(lines, rowH, MenuData.RowGap, MenuData.Pad, menuBottom - top - 2 * inkH)
 	local height = if window.height > 0 then window.height + 2 * inkH else 0
 	local width = if cols > 1
@@ -859,7 +873,7 @@ local function buildRow(scroll: ScrollingFrame, id: string, color: Color3, onCli
 	if (require(Shared:WaitForChild("data"):WaitForChild("Flags")) :: any).Round19A == true then
 		-- Round 19A: every row's label on one line, shrunk only as far as the row needs; at the text floor it wraps at a space, never
 		-- inside a word ("Start/er" and "Ques/ts" in the two-column phone menu, and "How to Pl" cut off: Studio at 568x320, 2026-12-26).
-		label.Size = UDim2.fromScale(MenuData.LabelWidth19A, 0.7)
+		label.Size = UDim2.fromScale(if Builder.console19C() then MenuData.LabelWidth19A - 0.05 else MenuData.LabelWidth19A, 0.7) -- 19C: ends clear of the count badge
 		Builder.oneLine(label, false, true)
 	end
 	local badge = Builder.blockPlate({
@@ -1005,7 +1019,7 @@ local function buildRateLine(parent: Instance)
 	local label = Builder.label({
 		parent = parent,
 		name = "Rate",
-		text = Strings.HUD_SCRAP_PER_MIN:format(Builder.formatNumber(0)),
+		text = (if Builder.console19C() then Strings.HUD_SCRAP_PER_MIN_WORD else Strings.HUD_SCRAP_PER_MIN):format(Builder.formatNumber(0)),
 		textSize = Theme.TextSize.Body,
 		position = UDim2.fromScale(left.RateX, left.Top + left.PillHeight + left.RateGap),
 		size = UDim2.fromScale(left.RateWidth, left.RateHeight),
@@ -1014,6 +1028,32 @@ local function buildRateLine(parent: Instance)
 	})
 	label.Visible = false
 	rateLabel = label
+	if Builder.console19C() then
+		-- Round 19C: the rate stands on its own small cream pill under the Scrap pill (plum text, no outline); the pill hugs the text and
+		-- follows the label's position and visibility, so layoutLeft and SetRate stay as they were.
+		Builder.plain19C(label)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		local pill = Builder.consoleCard({
+			parent = parent,
+			name = "RatePill",
+			color = Theme.Console.CreamLight,
+			radius = Theme.Corner.Pill,
+			zIndex = label.ZIndex,
+		})
+		pill.Visible = false
+		label.ZIndex += 1
+		local function sync()
+			local screenW = math.max(1, (parent :: GuiBase2d).AbsoluteSize.X)
+			local width = math.min(left.RateWidth, label.TextBounds.X / screenW + 0.03)
+			label.Size = UDim2.fromScale(width, left.RateHeight)
+			pill.Position = label.Position
+			pill.Size = label.Size
+			pill.Visible = label.Visible
+		end
+		for _, property in ipairs({ "Visible", "Position", "Text", "TextBounds" }) do
+			label:GetPropertyChangedSignal(property):Connect(sync)
+		end
+	end
 end
 
 -- The top-left stack from the screen and Roblox's top inset (HudStages.LeftColumn): the pill, the rate line and every standalone
@@ -1605,8 +1645,11 @@ refreshFieldRows = function()
 		end
 	end
 	set("Shop", stageShown.Shop, nil)
-	set("Aliens", stageShown.Aliens, railFull)
-	set("Ship", nil, railFull and stageShown.ShipBar)
+	-- Under the console HUD (Round 19B) the rail's Aliens and Ship buttons are not drawn at all, so the Menu always carries both rows:
+	-- on a tall screen they were hidden as "already on the rail" and neither screen could be opened (seen in Studio, Round 19C).
+	local onRail = railFull and not Builder.consoleOn()
+	set("Aliens", stageShown.Aliens, onRail)
+	set("Ship", nil, onRail and stageShown.ShipBar)
 	for _, id in ipairs(sideIds) do
 		set(id, sideWanted[id] == true and (if id == "Ride" then stageShown.Aliens else stageShown.Shop), nil)
 		local sideButton = menuButtons[id]
@@ -1819,7 +1862,7 @@ function Hud.SetRate(perSecond: number)
 		label.Visible = false
 		return
 	end
-	label.Text = Strings.HUD_SCRAP_PER_MIN:format(Builder.formatNumber(perSecond * 60))
+	label.Text = (if Builder.console19C() then Strings.HUD_SCRAP_PER_MIN_WORD else Strings.HUD_SCRAP_PER_MIN):format(Builder.formatNumber(perSecond * 60))
 	label.Visible = true
 end
 
@@ -1957,7 +2000,7 @@ function Hud.FlyGain(amount: number)
 	local label = Builder.label({
 		parent = root,
 		name = "Gain",
-		text = Strings.GAIN_FLY:format(Builder.formatNumber(amount)),
+		text = (if Builder.console19C() then Strings.GAIN_FLY_WORD else Strings.GAIN_FLY):format(Builder.formatNumber(amount)),
 		textSize = Theme.TextSize.Title,
 		color = Theme.Colors.Featured,
 		position = UDim2.fromScale(fromX, fromY),
@@ -2034,6 +2077,26 @@ function Hud.SetSideButtonLabel(id: string, text: string)
 	local row = rowById[id]
 	if row then
 		row.label.Text = text -- the Field HUD's Menu row reads the same
+		if Builder.console19C() then
+			-- Round 19C: a new word re-fits its own label (Builder.oneLine), which left "Ride" larger than its neighbours; bring every
+			-- shown row back to the smallest fitted size a moment later, as layoutMenu does
+			task.delay(0.15, function()
+				local smallest = math.huge
+				for _, other in pairs(rowById) do
+					if other.frame.Visible and other.label.TextSize < smallest then
+						smallest = other.label.TextSize
+					end
+				end
+				if smallest < math.huge then
+					for _, other in pairs(rowById) do
+						if other.frame.Visible then
+							other.label.TextWrapped = true
+							other.label.TextSize = smallest
+						end
+					end
+				end
+			end)
+		end
 	end
 end
 

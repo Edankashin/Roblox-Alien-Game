@@ -606,8 +606,8 @@ local function buildCell(parent: ScrollingFrame, index: number): Cell
 		name = "Name",
 		text = "",
 		textSize = Theme.TextSize.Body,
-		position = UDim2.fromScale(0.5, 0.67),
-		size = UDim2.fromScale(0.96, 0.26),
+		position = UDim2.fromScale(0.5, if Builder.console19C() then 0.65 else 0.67), -- 19C: the pips take the foot of the tile
+		size = UDim2.fromScale(0.96, if Builder.console19C() then 0.18 else 0.26),
 		anchor = Vector2.new(0.5, 0),
 		zIndex = CARD_TOP,
 	})
@@ -783,7 +783,7 @@ local function fillCell(cell: Cell, def: Types.SpeciesDef, count: number, now: n
 		Builder.setBlockColor(cell.card, Builder.lighter(Theme.Rarity.Common, 0.6))
 		cell.card:SetAttribute("TierBase", nil)
 		Builder.tierFrame(cell.card, "Common") -- an uncaught tile wears no studs and no tint: it keeps its tier a secret in grey ink
-		Builder.setBlockColor(cell.square, if silhouette then Theme.Shadow else Color3.fromHex(def.placeholder.color))
+		Builder.setBlockColor(cell.square, if silhouette or Builder.console19C() then Theme.Shadow else Color3.fromHex(def.placeholder.color)) -- 19C: one placeholder style, the dark card with the mark
 		cell.square.Visible = not SpeciesThumb.Show(cell.thumb, def, silhouette or def.tier == "Secret")
 		cell.mark.Text = UNKNOWN_MARK
 		cell.name.TextColor3 = Theme.Rarity.Common
@@ -794,6 +794,40 @@ local function fillCell(cell: Cell, def: Types.SpeciesDef, count: number, now: n
 	end
 	cell.name.Text = displayName(def, caught)
 	Builder.consolePlain(cell.name) -- Round 19B: plum, no outline on the cream tile
+	if Builder.console19C() then
+		-- Round 19C: the tier's pips at the tile's foot (one for Common up to seven for Secret) so rarity reads without colour; a Secret that
+		-- is not caught yet keeps its tier hidden, like its name.
+		local pips = cell.card:FindFirstChild("RarityPips")
+		local shown = caught or def.tier ~= "Secret"
+		if pips and (pips:GetAttribute("Tier") ~= def.tier or not shown) then
+			pips:Destroy()
+			pips = nil
+		end
+		if shown and not pips then
+			-- the tier as one readable word (14 px) at the foot, in place of seven micro dots
+			local row = Builder.frame({
+				parent = cell.card,
+				name = "RarityPips",
+				position = UDim2.fromScale(0.5, 0.84),
+				size = UDim2.fromScale(0.96, 0.16),
+				anchor = Vector2.new(0.5, 0),
+				zIndex = CARD_TOP,
+			})
+			row.BackgroundTransparency = 1
+			local word = Builder.label({
+				parent = row,
+				name = "Word",
+				text = Builder.text("TIER_" .. def.tier),
+				textSize = Theme.TextSize.Min,
+				color = Theme.Console.Plum,
+				stroke = 0,
+				size = UDim2.fromScale(1, 1),
+				zIndex = CARD_TOP,
+			})
+			Builder.oneLine(word, false, true)
+			row:SetAttribute("Tier", def.tier)
+		end
+	end
 	cell.badge.Visible = count > 1
 	if count > 1 then
 		cell.badgeLabel.Text = Strings.CODEX_COUNT_BADGE:format(count)

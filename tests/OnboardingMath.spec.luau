@@ -131,4 +131,149 @@ describe("OnboardingMath guidance and notes", function()
 		expect(Math.StampDue(true, c.HabitatX, c.HabitatZ, c.HabitatX, c.HabitatZ, c.Radius)).toEqual(false)
 	end)
 end)
+
+-- Round 19C: the alternative onboarding paths as state-machine cases (Shared/OnboardingMath over data/Onboarding Round19C).
+local Strings = require(Shared.strings.en) :: any
+local C = Data.Round19C
+local reach = { StarterRadius = C.StarterRadius, NearestRadius = C.NearestRadius }
+local hints = { KeyboardAndMouse = "E", Gamepad = "A" }
+
+describe("OnboardingMath Round 19C paths", function()
+	it("a miss, a fled alien and Leave leave the objective exactly where it was, then the next catch advances", function()
+		local state: Math.State = start()
+		for _, kind in ipairs({ "miss", "leave", "fled", "leave" }) do
+			local after, advanced = Math.Apply(steps, state, { kind = kind, species = "Mossbop" }, true, Data)
+			expect(advanced).toEqual(false)
+			expect(after.step).toEqual(1)
+			expect(after.counter).toEqual(0)
+			state = after
+		end
+		local caught, advanced = Math.Apply(steps, state, catch("Pebblet"), true, Data)
+		expect(advanced).toEqual(true)
+		expect(caught.step).toEqual(2)
+	end)
+
+	it("each failed event has an encouraging line that ends with the time or the step", function()
+		expect(Math.RetryKey("miss", C.Retry)).toEqual(C.Retry.MissKey)
+		expect(Math.RetryKey("fled", C.Retry)).toEqual(C.Retry.MissKey)
+		expect(Math.RetryKey("leave", C.Retry)).toEqual(C.Retry.LeaveKey)
+		expect(Math.RetryKey("catch", C.Retry)).toEqual(nil)
+		expect(Math.RetryActive(10, 12, C.Retry.Seconds, 1, 1)).toEqual(true)
+		expect(Math.RetryActive(10, 10 + C.Retry.Seconds, C.Retry.Seconds, 1, 1)).toEqual(false)
+		expect(Math.RetryActive(10, 12, C.Retry.Seconds, 1, 2)).toEqual(false) -- the step moved on: the line is gone
+	end)
+
+	it("a rejoin after every step rebuilds the same state from the saved step and counter, never from memory", function()
+		for index = 1, #steps + 1 do
+			local def = steps[index]
+			local count = if def then (def.trigger.count or 1) else 1
+			for counter = 0, count - 1 do
+				local resumed = Math.Resume(steps, index, counter)
+				expect(resumed.step).toEqual(index)
+				expect(resumed.counter).toEqual(counter)
+			end
+		end
+		local bad = Math.Resume(steps, 99, 5) -- a corrupt save stays inside the steps
+		expect(bad.step).toEqual(#steps + 1)
+		local low = Math.Resume(steps, 0, -3)
+		expect(low.step).toEqual(1)
+		expect(low.counter).toEqual(0)
+		local over = Math.Resume(steps, 5, 9) -- Catch 3 more: a counter past the count is held below it
+		expect(over.counter).toEqual((steps[5].trigger.count or 1) - 1)
+	end)
+
+	it("a resumed counted step finishes in the same catches as one that never left", function()
+		local live: Math.State = { step = 5, counter = 0 }
+		local rejoined: Math.State = Math.Resume(steps, 5, 0)
+		for _ = 1, 3 do
+			live = Math.Apply(steps, live, catch("Twiglet"), true, Data)
+			rejoined = Math.Apply(steps, rejoined, catch("Twiglet"), true, Data)
+			expect(rejoined.step).toEqual(live.step)
+			expect(rejoined.counter).toEqual(live.counter)
+		end
+		expect(live.step).toEqual(6)
+	end)
+
+	it("watching the arrival and skipping it give the same premise; the intro waits only while a screen holds it", function()
+		expect(Math.IntroState(1, true, false)).toEqual("wait")
+		expect(Math.IntroState(1, false, true)).toEqual("wait")
+		expect(Math.IntroState(1, false, false)).toEqual("show") -- watched to the end or skipped: the same state
+		expect(Math.IntroState(2, false, false)).toEqual("none")
+		local keys = { "ONB_PREMISE_1", Data.Round19C.TermKeys.ONB_PREMISE_2 }
+		local a = Math.Premise(keys, "Verdant", 5, "Frostbyte")
+		local b = Math.Premise(keys, "Verdant", 5, "Frostbyte")
+		expect(a[2].key).toEqual("ONB_PREMISE_2_C")
+		expect(a[1].a).toEqual(b[1].a)
+	end)
+
+	it("the goal names the nearby target, then the trainee, then the nearest alien, then nobody far away", function()
+		local near = Math.GuidanceC("Pebblet", "Moop", 300, nil, "KeyboardAndMouse", hints, reach)
+		expect(near.mode).toEqual("near")
+		expect(near.name).toEqual("Pebblet")
+		local far = Math.GuidanceC(nil, "Moop", 20, { name = "Pip", distance = 10 }, "KeyboardAndMouse", hints, reach)
+		expect(far.mode).toEqual("far")
+		expect(far.name).toEqual("Moop")
+		local nearest = Math.GuidanceC(nil, "Moop", 300, { name = "Pip", distance = 40 }, "KeyboardAndMouse", hints, reach)
+		expect(nearest.mode).toEqual("nearest")
+		expect(nearest.name).toEqual("Pip")
+		local explore = Math.GuidanceC(nil, "Moop", 300, { name = "Pip", distance = 400 }, "KeyboardAndMouse", hints, reach)
+		expect(explore.mode).toEqual("explore")
+		local gone = Math.GuidanceC(nil, "Moop", nil, nil, "Touch", hints, reach) -- the trainee is not standing: never a stale "by the wreck"
+		expect(gone.mode).toEqual("explore")
+		local returned = Math.GuidanceC(nil, "Moop", 30, nil, "Touch", hints, reach) -- back by the wreck: Moop again
+		expect(returned.mode).toEqual("far")
+	end)
+
+	it("one verb: every 19C guidance key exists and says Catch, not Recruit", function()
+		for from, to in pairs(C.TermKeys) do
+			expect(Strings[from] ~= nil).toEqual(true)
+			expect(type(Strings[to])).toEqual("string")
+			expect(string.find(Strings[to], "ecruit") == nil).toEqual(true)
+			expect(Math.Key(true, from, C.TermKeys)).toEqual(to)
+			expect(Math.Key(false, from, C.TermKeys)).toEqual(from)
+		end
+		for _, key in ipairs({ "ONB_GOAL_NEAREST_C", "ONB_GOAL_EXPLORE_C", "ONB_RETRY_MISS", "ONB_RETRY_LEAVE", "RUSH_LOCKED" }) do
+			expect(string.find(Strings[key], "ecruit") == nil).toEqual(true)
+		end
+	end)
+
+	it("Catch Rush eligibility needs a completed repair, with older progress kept", function()
+		expect(Math.RushEligible(false, 0, 1, 1, 7)).toEqual(true) -- flag off: nothing changes
+		expect(Math.RushEligible(true, 0, 1, 1, 7)).toEqual(false) -- fresh player
+		expect(Math.RushEligible(true, 0, 1, 4, 7)).toEqual(false) -- Hull Frame paid and assembling is not completed
+		expect(Math.RushEligible(true, 1, 1, 7, 7)).toEqual(true) -- first repair completed
+		expect(Math.RushEligible(true, 0, 2, 3, 7)).toEqual(true) -- already launched
+		expect(Math.RushEligible(true, 0, 1, 8, 7)).toEqual(true) -- finished the tutorial
+	end)
+end)
+describe("Stream Bend clue (Round 19C)", function()
+	it("the trigger circle holds walkable habitat ground in every Verdant ground module, and records the stamp once", function()
+		local clue = Data.Clue
+		for _, name in ipairs({ "WorldGen1R19B", "WorldGen1R19C" }) do
+			local module = (Shared.data :: any)[name]
+			if module ~= nil then
+				local gen = require(module) :: any
+				local found = false
+				local inside = 0
+				for _, row in ipairs(gen.Habitats) do
+					if row.id == clue.HabitatId then
+						found = true
+						expect(row.x).toEqual(clue.HabitatX)
+						expect(row.z).toEqual(clue.HabitatZ)
+						for i = 1, #row.points - 1, 2 do
+							if Math.StampDue(false, row.points[i], row.points[i + 1], clue.HabitatX, clue.HabitatZ, clue.Radius) then
+								inside += 1
+							end
+						end
+					end
+				end
+				expect(found).toEqual(true)
+				expect(inside >= 6).toEqual(true) -- anchors are generated on spawnable ground, all inside the circle
+			end
+		end
+		expect(Math.StampDue(false, clue.HabitatX, clue.HabitatZ, clue.HabitatX, clue.HabitatZ, clue.Radius)).toEqual(true)
+		expect(Math.StampDue(true, clue.HabitatX, clue.HabitatZ, clue.HabitatX, clue.HabitatZ, clue.Radius)).toEqual(false) -- once
+	end)
+end)
+
 return true

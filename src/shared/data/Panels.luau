@@ -80,6 +80,7 @@ Panels.Headers = {
 	Ranks = { color = "Featured", icon = "Ranks", title = "LB_TITLE", pills = { "PILL_RANKS_YOU" } },
 	Peddler = { color = "Featured", icon = "Shop", title = "PEDDLER_TITLE", pills = { "PEDDLER_LEAVES" } },
 	Wardrobe = { color = "Featured", icon = "Ship", title = "WARDROBE_TITLE", pills = { "PILL_WARDROBE_OWNED", "PILL_WARDROBE_SCRAP" } },
+	Gallery = { color = "Codex", icon = "Codex", title = "GALLERY_TITLE", pills = {} }, -- Round 19C: the favourites page wears the band too
 	Settings = { color = "Select", icon = "Settings", title = "SETTINGS_TITLE", pills = {} },
 } :: { [string]: Header }
 
@@ -288,7 +289,7 @@ Panels.Ship = {
 -- is the footer row's height; CtaShare the full next-world strip's, shown above the footer once the ship is complete.
 -- GapAbove: the air between the list and the footer, of the panel. OptimizeMinAliens: fewer aliens leave nothing to reseat.
 Panels.ShipField = {
-	ExpandedShare = 0.17, ExpandedMinPx = 78, ExpandedMaxPx = 150,
+	ExpandedShare = if Flags.Round19C == true then 0.21 else 0.17, ExpandedMinPx = if Flags.Round19C == true then 96 else 78, ExpandedMaxPx = if Flags.Round19C == true then 190 else 150, -- 19C: the active card is a fifth taller so its hint has its own line
 	CompactShare = 0.065, CompactMinPx = 26, CompactMaxPx = 46,
 	GapShare = 0.012, GapMinPx = 3, GapMaxPx = 10,
 	RowsAbove = 1,
@@ -303,7 +304,7 @@ Panels.ShipField = {
 -- tap areas that sit over a face). Nothing is selected for touch or keyboard.
 Panels.Focus = {
 	RowPx = 12,
-	Prefer = { "Pay", "Add", "Claim", "Collect", "Buy", "Action", "Start", "Confirm" },
+	Prefer = { "Pay", "Add", "Claim", "Collect", "Buy", "Action", "Start", "Confirm", "Spin" }, -- "Spin": the Gifts wheel's hub button (Round 19C)
 	Fallback = "Close",
 	Ignore = { "Dim", "Hit", "Select", "Tap" },
 	PollSeconds = 0.1,

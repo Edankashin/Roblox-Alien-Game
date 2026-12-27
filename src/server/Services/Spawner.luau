@@ -55,6 +55,7 @@ local Biomes = require(Shared.Biomes)
 local Flags = require(Shared.data.Flags)
 local HabitatMath = require(Shared.HabitatMath) -- Round 19A (Flags.Round19A): habitat-tied spawning
 local HabitatData = require(Shared.data.HabitatSpawns)
+local SafetyData = require(Shared.data.SpawnSafety) -- Round 19C: spacing margin and diagnostics
 local Place = require(Shared.Place)
 local WorldContainer = require(Shared.WorldContainer)
 local WorldGrid = require(Shared.WorldGrid)
@@ -365,6 +366,86 @@ local function publishDiag()
 			wild:SetAttribute("HabitatSpawnDelayMean", delayMean) -- seconds from a slot freeing to the next alien seated
 		end
 	end
+end
+
+-- Round 19C: same-species spacing diagnostics on Workspace.World.Wild, refreshed every SafetyData.Spacing.DiagSeconds: SpacingMinSeen (the smallest
+-- solo same-species pair distance seen since start, -1 before any pair), SpacingNearestNow, SpacingViolations (distinct pairs ever seen closer than
+-- the 28-stud rule, after any roam, respawn or night roll; a pair counts once), SpacingLastSpecies and SpacingLastAt (os.time of the last).
+-- Round 19C: each same-species wanderer's roam radius is clamped to half the slack to its nearest neighbour (HabitatMath.RoamClamp), written on
+-- the part as RoamHome (client WildBehavior reads it), so tight patches stay legal without a margin that would remove anchors.
+local function refreshRoam(speciesId: string)
+	local same: { WildSpawn } = {}
+	for _, spawn in pairs(spawns) do
+		if spawn.species == speciesId then
+			table.insert(same, spawn)
+		end
+	end
+	local rule = HabitatData.round19B.minSameSpeciesStuds
+	for _, a in ipairs(same) do
+		local dists: { number } = {}
+		for _, b in ipairs(same) do
+			if b ~= a then
+				table.insert(dists, flatDistance(a.position, b.position))
+			end
+		end
+		local roam = HabitatMath.RoamClamp(HabitatData.round19B.roamHomeStuds, dists, if HabitatMath.IsSocial(speciesId) then 0 else rule)
+		if a.part:GetAttribute("RoamHome") ~= roam then
+			a.part:SetAttribute("RoamHome", roam)
+		end
+	end
+end
+
+local capacityCache: { [string]: number } = {}
+local function capacityOf(def: Types.SpeciesDef): number
+	local cached = capacityCache[def.id]
+	if cached == nil then
+		local rows = habitats()
+		local kinds = HabitatMath.KindsOf19B(def.id)
+		cached = 0
+		if rows and kinds then
+			for seed = 1, 3 do
+				cached = math.max(cached :: number, HabitatMath.Capacity(rows, kinds, def.id, def.tier, seed))
+			end
+		end
+		capacityCache[def.id] = cached
+	end
+	return cached :: number
+end
+local deferredPrinted, deferredAtCap = 0, 0
+
+local spacingMin = math.huge
+local spacingViolations = 0
+local spacingLastSpecies = ""
+local spacingLastAt = 0
+local spacingCounted: { [string]: boolean } = {}
+local function publishSpacing()
+	local wild = wildFolder
+	if not wild then
+		return
+	end
+	local list: { HabitatMath.Standing19C } = {}
+	for id, spawn in pairs(spawns) do
+		table.insert(list, { id = id, species = spawn.species, x = spawn.position.X, z = spawn.position.Z })
+	end
+	local nearest, found = HabitatMath.SpacingViolations(list, HabitatData.round19B.minSameSpeciesStuds)
+	spacingMin = math.min(spacingMin, nearest)
+	local still: { [string]: boolean } = {}
+	for _, v in ipairs(found) do
+		local key = if v.a < v.b then v.a .. "|" .. v.b else v.b .. "|" .. v.a
+		still[key] = true
+		if not spacingCounted[key] then
+			spacingViolations += 1
+			spacingLastSpecies = v.species
+			spacingLastAt = os.time()
+			warn(("[Spawner] spacing: two %s %.1f studs apart (rule %d)"):format(v.species, v.distance, HabitatData.round19B.minSameSpeciesStuds))
+		end
+	end
+	spacingCounted = still -- a pair that parted or left is forgotten, so it counts again if it returns
+	wild:SetAttribute("SpacingMinSeen", if spacingMin == math.huge then -1 else spacingMin)
+	wild:SetAttribute("SpacingNearestNow", if nearest == math.huge then -1 else nearest)
+	wild:SetAttribute("SpacingViolations", spacingViolations)
+	wild:SetAttribute("SpacingLastSpecies", spacingLastSpecies)
+	wild:SetAttribute("SpacingLastAt", spacingLastAt)
 end
 
 local function luckAround(around: Vector3, present: { Presence }): number
@@ -723,6 +804,9 @@ local function placeCluster(def: Types.SpeciesDef, first: WildSpawn, row: Habita
 			return
 		end
 		place(def, point, chooseOverlay(), rollSize(), nil, row)
+		if Flags.Round19C and r19b() then
+			refreshRoam(def.id)
+		end
 		table.clear(reservedAnchors)
 		diag.Placed += 1
 	end
@@ -856,6 +940,14 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 	if not def then
 		return nil
 	end
+	if spot ~= nil and Flags.Round19C and r19b() then
+		-- Round 19C: a rare-spot landing used to skip the same-species spacing (seen in the code audit: the one placement path that never asked
+		-- SameSpeciesClear). A spot whose point is too close to the same species is dropped and the alien takes a habitat anchor instead.
+		local same = Spawner.SameSpeciesPositions(def.id)
+		if not HabitatMath.SameSpeciesClear(flat.X, flat.Z, same, HabitatMath.PlacementSeparation(def.id, false)) then
+			spot = nil
+		end
+	end
 	local overlay: Types.Overlay = chooseOverlay()
 	-- Round 19A: the alien lives in a habitat of its species' kind and ring, not in a random field. A rare spot keeps its own placement.
 	local pick: HabitatMath.Habitat? = nil
@@ -867,8 +959,33 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 			if r19b() then
 				-- deferred, never downgraded: the rolled species had no valid free patch (habitat, time, caps and spacing all held)
 				diag.Deferred += 1
-				if diag.Deferred <= 5 or diag.Deferred % 25 == 0 then
-					print(("[Spawner] habitat deferred #%d: %s (%s) found no valid free patch"):format(diag.Deferred, def.id, def.tier))
+				if not Flags.Round19C then
+					if diag.Deferred <= 5 or diag.Deferred % 25 == 0 then
+						print(("[Spawner] habitat deferred #%d: %s (%s) found no valid free patch"):format(diag.Deferred, def.id, def.tier))
+					end
+				else
+					-- a species already standing at the most its habitats can hold is at its cap, not a deferral: counted, never printed; the
+					-- others print the first 3 and then every 100th (attributes HabitatDeferredAtCap and HabitatDeferredPrinted summarise)
+					local standing = 0
+					for _, other in pairs(spawns) do
+						if other.species == def.id then
+							standing += 1
+						end
+					end
+					if standing >= capacityOf(def) then
+						deferredAtCap += 1
+					else
+						local unexplained = diag.Deferred - deferredAtCap
+						if unexplained <= 3 or unexplained % 100 == 0 then
+							deferredPrinted += 1
+							print(("[Spawner] habitat deferred #%d: %s (%s) found no valid free patch (%d standing, capacity %d)"):format(unexplained, def.id, def.tier, standing, capacityOf(def)))
+						end
+					end
+					local wildFolderNow = wildFolder
+					if wildFolderNow then
+						wildFolderNow:SetAttribute("HabitatDeferredAtCap", deferredAtCap)
+						wildFolderNow:SetAttribute("HabitatDeferredPrinted", deferredPrinted)
+					end
 				end
 			end
 			publishDiag()
@@ -876,6 +993,9 @@ local function createSpawn(around: Vector3, conditions: { Types.Condition }, luc
 		end
 	end
 	local first = place(def, flat, overlay, rollSize(), nil, pick)
+	if Flags.Round19C and r19b() then
+		refreshRoam(def.id)
+	end
 	table.clear(reservedAnchors)
 	if r19b() and #freedAt > 0 then
 		delayMean, delayCount = HabitatMath.MeanAdd(delayMean, delayCount, os.clock() - (table.remove(freedAt, 1) :: number))
@@ -1121,6 +1241,14 @@ function Spawner.Start()
 			task.wait(Config.SpawnTickSeconds)
 		end
 	end)
+	if Flags.Round19C and r19b() then
+		task.spawn(function()
+			while true do
+				task.wait(SafetyData.Spacing.DiagSeconds)
+				publishSpacing()
+			end
+		end)
+	end
 end
 
 return Spawner

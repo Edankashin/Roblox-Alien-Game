@@ -758,7 +758,7 @@ local function buildCard(parent: ScrollingFrame, id: string, kind: Kind, categor
 		name = "Below",
 		text = "",
 		textSize = Theme.TextSize.Min,
-		color = Theme.Rarity.Common,
+		color = if Builder.console19C() then Theme.Console.Ink else Theme.Rarity.Common, -- 19C: grey on the cream card did not read
 		position = pos(L.Below),
 		size = siz(L.Below),
 		zIndex = CARD_Z + 3,
@@ -958,7 +958,7 @@ local function refreshScrapCard(view: CardView, profile: Types.Profile)
 		end
 		view.note.Text = Strings.SHOP_LURE_NOTE:format(math.floor(def.zoneBonus * 100))
 		view.below.Text = Strings.SHOP_HELD:format(profile.inventory.lures[view.id] or 0)
-		view.below.TextColor3 = Theme.Colors.White
+		view.below.TextColor3 = if Builder.console19C() then Theme.Console.Ink else Theme.Colors.White
 		showPill(view)
 		setPill(view, priceText(def.scrap), Builder.roleColor(if profile.scrap >= def.scrap then "main" else "current"))
 		return
@@ -975,6 +975,9 @@ local function refreshScrapCard(view: CardView, profile: Types.Profile)
 	showPill(view)
 	view.below.Text = ""
 	local affordable = profile.scrap >= item.scrap and not gearLocked(profile, item)
+	if Builder.console19C() and not affordable and not gearLocked(profile, item) then
+		view.below.Text = Strings.TOAST_SCRAP_SHORT:format(Builder.formatNumber(item.scrap - profile.scrap)) -- Round 19C: the unaffordable card says how much is missing
+	end
 	setPill(view, priceText(item.scrap), Builder.roleColor(if affordable then "main" else "current"))
 end
 

@@ -19,6 +19,9 @@
       "DevModels19B": {
         "$path": "dev/models19b"
       },
+      "DevModels19C": {
+        "$path": "dev/models19c"
+      },
       "DevTools": {
         "$path": "tools/studio"
       },
@@ -45,6 +48,9 @@
               "Bool": true
             },
             "Round19B": {
+              "Bool": true
+            },
+            "Round19C": {
               "Bool": true
             }
           }
