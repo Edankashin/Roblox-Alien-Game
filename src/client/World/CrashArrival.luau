@@ -28,6 +28,11 @@ local CinematicMath = require(Shared:WaitForChild("CinematicMath"))
 local Data = require(Shared:WaitForChild("data"):WaitForChild("CrashArrival"))
 local Prefs = require(script.Parent.Parent:WaitForChild("Prefs"))
 local CinematicBars = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("CinematicBars"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
+local Sounds = require(Shared:WaitForChild("data"):WaitForChild("Sounds"))
+local Strings = require(Shared:WaitForChild("strings"):WaitForChild("en"))
+local Builder = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Builder"))
+local WreckShip = require(script.Parent:WaitForChild("WreckShip"))
 local CameraDirector = require(script.Parent:WaitForChild("CameraDirector"))
 local CampRenderer = require(script.Parent:WaitForChild("CampRenderer"))
 
@@ -284,6 +289,258 @@ end
 
 CrashArrival.HideSpawnPad = hideSpawnPad
 
+-- Round 19B: the staged sequence ---------------------------------------------------------
+
+type StagedContext = {
+	camera: Camera,
+	wreck: Vector3,
+	rootStart: Vector3,
+	props: { Instance }, -- everything made here goes in; the caller's finish destroys it on any path
+	isEnded: () -> boolean,
+	setWhite: (alpha: number) -> (), -- 0 clear .. 1 full white
+}
+
+local function particleRate(rate: number): number
+	return math.min(Prefs.ParticleRate(rate), Data.ParticleCap)
+end
+
+local function emitter(parent: Instance, name: string, texture: string, colorHex: string, rate: number, enabled: boolean): ParticleEmitter
+	local made = Instance.new("ParticleEmitter")
+	made.Name = name
+	made.Texture = texture
+	made.Color = ColorSequence.new(Props.Colour(colorHex))
+	made.Rate = particleRate(rate)
+	made.Enabled = enabled
+	made.LockedToPart = false
+	made.Parent = parent
+	return made
+end
+
+-- Red strips along the screen edges that fade inward; shown only through the failure shot.
+local function buildWarning(): (ScreenGui, { Frame })
+	local cfg = Data.Round19B.Warning
+	local gui = Builder.screen("CrashArrivalWarning", cfg.GuiOrder)
+	gui.Enabled = false
+	local e = cfg.EdgeScale
+	local strips: { Frame } = {}
+	local layouts = {
+		{ pos = UDim2.fromScale(0, 0), size = UDim2.fromScale(1, e), rot = 90 },
+		{ pos = UDim2.fromScale(0, 1 - e), size = UDim2.fromScale(1, e), rot = 270 },
+		{ pos = UDim2.fromScale(0, 0), size = UDim2.fromScale(e, 1), rot = 0 },
+		{ pos = UDim2.fromScale(1 - e, 0), size = UDim2.fromScale(e, 1), rot = 180 },
+	}
+	for index, layout in ipairs(layouts) do
+		local strip = Instance.new("Frame")
+		strip.Name = "Edge" .. index
+		strip.BackgroundColor3 = Theme.Colors.Close
+		strip.BackgroundTransparency = cfg.High
+		strip.BorderSizePixel = 0
+		strip.Active = false
+		strip.Position = layout.pos
+		strip.Size = layout.size
+		strip.Parent = gui
+		local fade = Instance.new("UIGradient")
+		fade.Rotation = layout.rot
+		fade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
+		fade.Parent = strip
+		table.insert(strips, strip)
+	end
+	return gui, strips
+end
+
+local function buildCaption(): (ScreenGui, TextLabel)
+	local cfg = Data.Round19B.Caption
+	local gui = Builder.screen("CrashArrivalCaption", cfg.GuiOrder)
+	local label = Builder.label({
+		parent = gui,
+		name = "Caption",
+		text = "",
+		textSize = cfg.TextSize,
+		position = UDim2.fromScale(cfg.Position.x, cfg.Position.y),
+		size = UDim2.fromScale(cfg.Size.x, cfg.Size.y),
+		anchor = Vector2.new(0.5, 0.5),
+	})
+	return gui, label
+end
+
+-- Runs the three shots and the impact. Returns when the moment is over (or ended early); the caller finishes. Errors are the caller's to catch.
+local function playStaged(ctx: StagedContext): string?
+	local cfg = Data.Round19B
+	local camera, wreck = ctx.camera, ctx.wreck
+	local timeline: CinematicMath.StagedTimeline = cfg.Timeline
+	local total = CinematicMath.StagedTotal(timeline)
+	local path: CinematicMath.StagedPath = {
+		CruiseStart = toTable(wreck + vec(cfg.Path.CruiseStart)),
+		CruiseEnd = toTable(wreck + vec(cfg.Path.CruiseEnd)),
+		FailureControl = toTable(wreck + vec(cfg.Path.FailureControl)),
+		FlightStart = toTable(wreck + vec(cfg.Path.FlightStart)),
+		FlightControl = toTable(wreck + vec(cfg.Path.FlightControl)),
+		Rest = toTable(wreck + vec(cfg.Path.Rest)),
+		FailPower = cfg.FailPower,
+		FlightPower = cfg.FlightPower,
+	}
+	local c = Data.Colors
+
+	-- The one ship: the data/WreckShip pieces at the fully repaired stage, posed with PivotTo.
+	local ship = WreckShip.BuildFlightModel(cfg.StageShown, vec(cfg.PivotLocal))
+	table.insert(ctx.props, ship)
+	local hull = ship.PrimaryPart :: BasePart
+	local tail = Instance.new("Attachment")
+	tail.Name = "Tail"
+	tail.Position = vec(cfg.TailLocal) - vec(cfg.PivotLocal)
+	tail.CFrame = CFrame.new(tail.Position) * CFrame.Angles(0, 0, math.rad(-90)) -- its Top faces the tail (+X)
+	tail.Parent = hull
+	local exhaust = emitter(tail, "Exhaust", Data.Sparks.Texture, cfg.Exhaust.Color, cfg.Exhaust.Rate, true)
+	exhaust.LightEmission = 1
+	exhaust.Lifetime = NumberRange.new(cfg.Exhaust.Lifetime)
+	exhaust.Speed = NumberRange.new(cfg.Exhaust.Speed * 0.6, cfg.Exhaust.Speed)
+	exhaust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, cfg.Exhaust.SizeFrom), NumberSequenceKeypoint.new(1, cfg.Exhaust.SizeTo) })
+	exhaust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
+	exhaust.SpreadAngle = Vector2.new(6, 6)
+	exhaust.EmissionDirection = Enum.NormalId.Top
+	local trail = emitter(tail, "TrailSmoke", Data.Smoke.Texture, cfg.TrailSmoke.Color, cfg.TrailSmoke.Rate, false)
+	trail.Lifetime = NumberRange.new(cfg.TrailSmoke.Lifetime * 0.8, cfg.TrailSmoke.Lifetime)
+	trail.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, cfg.TrailSmoke.SizeFrom), NumberSequenceKeypoint.new(1, cfg.TrailSmoke.SizeTo) })
+	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
+	trail.Speed = NumberRange.new(Data.Smoke.Speed)
+	trail.SpreadAngle = Vector2.new(20, 20)
+	trail.Rotation = NumberRange.new(0, 360)
+	local sparks = emitter(tail, "FailSparks", Data.Sparks.Texture, c.Spark, Data.Sparks.Rate, false)
+	sparks.LightEmission = 1
+	sparks.Lifetime = NumberRange.new(Data.Sparks.Lifetime)
+	sparks.Speed = NumberRange.new(Data.Sparks.Speed * 0.5, Data.Sparks.Speed)
+	sparks.Size = NumberSequence.new(Data.Sparks.Size)
+	sparks.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
+	sparks.SpreadAngle = Vector2.new(40, 40)
+	ship:PivotTo(CFrame.new(Vector3.new(path.CruiseStart.x, path.CruiseStart.y, path.CruiseStart.z)))
+	ship.Parent = Workspace
+
+	local warnGui, strips = buildWarning()
+	table.insert(ctx.props, warnGui)
+	local captionGui, caption = buildCaption()
+	table.insert(ctx.props, captionGui)
+
+	-- The ground camera of the flight and impact (the first version's, unchanged but for the follow weight).
+	local cameraBase = ctx.rootStart + vec(Data.CameraOffset)
+	local toWreck = wreck - cameraBase
+	local dollyDir = if toWreck.Magnitude > 1e-3 then Vector3.new(toWreck.X, 0, toWreck.Z).Unit else Vector3.new(0, 0, -1)
+
+	local shakeOn = Prefs.ScreenShake()
+	local flashesOn = Prefs.Flashes()
+	local bangFired = false
+	local impactFired = false
+	local shipAlive = true
+	local shownCaption = 0
+	local started = os.clock()
+
+	while not ctx.isEnded() do
+		local elapsed = os.clock() - started
+		local phase, progress = CinematicMath.StagedPhase(elapsed, timeline)
+		if phase == "done" or elapsed > total + cfg.MaxExtraSeconds then
+			break
+		end
+		local captionIndex = CinematicMath.StagedCaption(phase)
+		if (captionIndex or 0) ~= shownCaption then
+			shownCaption = captionIndex or 0
+			local key = if captionIndex then cfg.Captions[({ "cruise", "failure", "flight" })[captionIndex]] else nil
+			caption.Text = if key then (Strings :: any)[key] else ""
+		end
+
+		local view = camera.CFrame
+		if shipAlive and (phase == "cruise" or phase == "failure" or phase == "flight") then
+			local at = CinematicMath.StagedShipPosition(elapsed, timeline, path)
+			local heading = CinematicMath.StagedShipHeading(elapsed, timeline, path)
+			local position = Vector3.new(at.x, at.y, at.z)
+			local roll = CinematicMath.StagedShipRoll(elapsed, timeline, cfg.FailRollDegrees, cfg.RollDegrees)
+			ship:PivotTo(CFrame.lookAt(position, position + Vector3.new(heading.x, heading.y, heading.z)) * CFrame.Angles(0, 0, math.rad(roll)) * CFrame.Angles(0, math.rad(cfg.NoseYawDegrees), 0))
+			if phase == "cruise" then
+				local pose = CinematicMath.CruiseCamera(at, heading, progress, cfg.CruiseCamera)
+				camera.FieldOfView = cfg.CruiseCamera.Fov
+				view = CFrame.lookAt(Vector3.new(pose.eye.x, pose.eye.y, pose.eye.z), Vector3.new(pose.focus.x, pose.focus.y, pose.focus.z))
+			elseif phase == "failure" then
+				if not bangFired then
+					bangFired = true
+					Builder.playSound((Sounds :: any)[cfg.Sounds.Bang])
+					Builder.playSound((Sounds :: any)[cfg.Sounds.Alarm])
+					trail.Enabled = true
+					sparks.Enabled = true
+					exhaust.Rate = particleRate(cfg.Exhaust.SputterRate)
+					warnGui.Enabled = true
+					if flashesOn then
+						local bang = Instance.new("Part")
+						bang.Name = "CrashArrivalBang"
+						bang.Shape = Enum.PartType.Ball
+						bang.Anchored = true
+						bang.CanCollide = false
+						bang.CanQuery = false
+						bang.CanTouch = false
+						bang.CastShadow = false
+						bang.Material = Enum.Material.Neon
+						bang.Color = Props.Colour(c.Flash)
+						bang.Size = Vector3.one * cfg.BangFlash.StartSize
+						bang.Transparency = Data.Flash.Transparency
+						bang.CFrame = tail.WorldCFrame
+						bang.Parent = Workspace
+						table.insert(ctx.props, bang)
+						TweenService:Create(bang, TweenInfo.new(cfg.BangFlash.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							Size = Vector3.one * cfg.BangFlash.EndSize,
+							Transparency = 1,
+						}):Play()
+						task.delay(cfg.BangFlash.Seconds, function()
+							bang:Destroy()
+						end)
+					end
+				end
+				local pose = CinematicMath.FailureCamera(at, heading, toTable(wreck), progress, cfg.FailureCamera)
+				camera.FieldOfView = cfg.FailureCamera.Fov
+				view = CFrame.lookAt(Vector3.new(pose.eye.x, pose.eye.y, pose.eye.z), Vector3.new(pose.focus.x, pose.focus.y, pose.focus.z))
+				if shakeOn then
+					local amplitude = cfg.FailShakeStuds * progress
+					view = view * CFrame.new(random:NextNumber(-amplitude, amplitude), random:NextNumber(-amplitude, amplitude), 0)
+				end
+				local alpha = if flashesOn then CinematicMath.WarningTransparency(elapsed - timeline.cruise, cfg.Warning.Hz, cfg.Warning.Low, cfg.Warning.High) else cfg.Warning.High
+				for _, strip in ipairs(strips) do
+					strip.BackgroundTransparency = alpha
+				end
+			else
+				warnGui.Enabled = false
+				camera.FieldOfView = Data.CameraFov
+				local eye = cameraBase + dollyDir * (Data.CameraDollyStuds * progress)
+				local focus = (wreck + Vector3.new(0, Data.LookAtWreckLift, 0)):Lerp(position, cfg.FlightLookFollowShuttle)
+				view = CFrame.lookAt(eye, focus)
+			end
+		else
+			warnGui.Enabled = false
+			if not impactFired then
+				impactFired = true
+				Workspace:SetAttribute("ArrivalWreckHidden", false)
+				shipAlive = false
+				ship:Destroy()
+				for _, made in ipairs(impactEffects(wreck + vec(Data.Rest))) do
+					table.insert(ctx.props, made)
+				end
+			end
+			camera.FieldOfView = Data.CameraFov
+			local eye = cameraBase + dollyDir * Data.CameraDollyStuds
+			local focus = wreck + Vector3.new(0, Data.LookAtWreckLift * 0.5, 0)
+			view = CFrame.lookAt(eye, focus)
+			if phase == "impact" and shakeOn then
+				local amplitude = Data.ShakeStuds * (1 - progress)
+				view = view * CFrame.new(random:NextNumber(-amplitude, amplitude), random:NextNumber(-amplitude, amplitude), 0)
+			end
+			if phase == "dip" then
+				ctx.setWhite(progress)
+			end
+		end
+		camera.CFrame = view
+		RunService.RenderStepped:Wait()
+	end
+	if shipAlive and ship.Parent then
+		ship:Destroy()
+	end
+	return nil
+end
+
 -- Play ---------------------------------------------------------------------------------
 
 -- Plays the arrival. `onDone(skipped)` runs once when everything is restored (also on Skip, death, removal and cancel).
@@ -481,7 +738,7 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 		previousSelection = GuiService.SelectedObject
 
 		-- The Skip button is on from the first frame (the player must always see the way out).
-		CinematicBars.Show(false, function()
+		CinematicBars.Show(Flags.Round19B and not reduced, function() -- Round 19B: the letterbox bars frame the captions
 			finish(true)
 		end)
 		CinematicBars.ShowSkip()
@@ -497,6 +754,37 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 		end
 
 		Workspace:SetAttribute("ArrivalWreckHidden", true) -- until the impact
+		if Flags.Round19B then
+			-- The staged sequence with the one spacecraft. Any error ends the moment cleanly (camera, controls and effects restored).
+			local ok, err = pcall(playStaged, {
+				camera = camera,
+				wreck = wreck,
+				rootStart = rootStart,
+				props = props,
+				isEnded = function()
+					return ended
+				end,
+				setWhite = function(alpha: number)
+					local frame = whiteFrame
+					if frame then
+						frame.BackgroundTransparency = 1 - alpha
+					end
+				end,
+			})
+			if not ok then
+				warn("CrashArrival: staged sequence failed: " .. tostring(err))
+				finish(true)
+				return
+			end
+			if not ended then
+				local frame = whiteFrame
+				if frame then
+					frame.BackgroundTransparency = 0
+				end
+				finish(false)
+			end
+			return
+		end
 		local timeline = { flight = Data.FlightSeconds, impact = Data.ImpactSeconds, dip = Data.DipSeconds }
 		local p0, p1, p2 = toTable(wreck + vec(Data.Start)), toTable(wreck + vec(Data.Control)), toTable(wreck + vec(Data.Rest))
 		local cameraBase = rootStart + vec(Data.CameraOffset)

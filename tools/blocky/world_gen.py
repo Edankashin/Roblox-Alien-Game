@@ -390,9 +390,13 @@ class World:
         each ring outside the edge stands at its own height, so the cliff can be climbed ledge by ledge."""
         ledges = f.get("ledges", [])
         reach = sum(w for w, _ in ledges)
+        crown, cstep = f.get("crown", 0.0), f.get("crownStep", 3.0)
         for idx, x, z, d in self.shape_cells(f["shape"], reach):
             if d <= 0:
-                self.H[idx] = max(self.H[idx], f["h"]) if not f.get("set") else f["h"]
+                top = f["h"]
+                if crown:   # Round 19B: the top rises and falls in broad steps, so a long cliff has a skyline and not a ruled edge
+                    top += math.floor(crown * (vnoise(x / 15.0, z / 15.0, self.seed + 43) - 0.5) * 2 / cstep + 0.5) * cstep
+                self.H[idx] = max(self.H[idx], top) if not f.get("set") else top
                 if f.get("kind"):
                     self.K[idx] = f["kind"]
                 self.lock[idx] = self.lock[idx] or f.get("lock", False)
@@ -781,6 +785,64 @@ class World:
             self.props.append((name, round(x, 2), y, round(z, 2), round(yaw, 1), round(scale, 2)))
             placed += 1
 
+    def f_groves(self, f):
+        """Planting in composed clumps (Round 19B: "intentional placement", not an even sprinkle): up to `count` clumps whose centres stand
+        `path` [min, max] studs from a path, so the routes are framed and the lawns between stay open; at least `gap` studs apart, never
+        where `dense` or more tall props already stand within `denseR` studs (so the bare ground is what gets planted), clear of the
+        habitats, the camp (`camp` studs) and the keepClear circles. Each clump is laid out from `layout` rows
+        [names, ring min, ring max, count min, count max, scale min, scale max] round its centre."""
+        rng = Rng(self.seed + f.get("seed", 0) + 4421)
+        n = self.n
+        half = self.size / 2 - 10
+        lo, hi = f.get("path", [7.0, 16.0])
+        on = set(f["on"])
+        tall = [(p[1], p[3]) for p in self.props if any(t in p[0] for t in ("Tree", "Arch", "Rock", "Log", "Bush", "Cap", "Den", "Burrow", "Hive"))]
+        paths = [self.centre(i % n, i // n) for i in sorted(self.path_cells)]
+        clear = [(h["x"], h["z"], h_r(h) + 5) for h in self.desc.get("habitats", [])] + [tuple(k) for k in self.desc.get("keepClear", [])]
+        taken = [(p[1], p[3]) for p in self.props]
+        centres: list[tuple[float, float]] = []
+
+        def ground_ok(x, z) -> bool:
+            if abs(x) > half or abs(z) > half:
+                return False
+            idx = self.index_at(x, z)
+            if self.water[idx] is not None or self.nospawn[idx] or idx in self.path_cells or self.K[idx] not in on:
+                return False
+            i, j = idx % n, idx // n
+            return all(abs(self.h[(j + dj) * n + i + di] - self.h[idx]) <= 1 for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= i + di < n and 0 <= j + dj < n)
+
+        tries = 0
+        while len(centres) < f["count"] and tries < f["count"] * 400:
+            tries += 1
+            x, z = rng.uniform(-half, half), rng.uniform(-half, half)
+            if math.hypot(x, z) < f.get("camp", 70) or not ground_ok(x, z):
+                continue
+            if any(math.hypot(x - a, z - b) < r for a, b, r in clear) or any(math.hypot(x - a, z - b) < f.get("gap", 30) for a, b in centres):
+                continue
+            d = min(math.hypot(x - a, z - b) for a, b in paths)
+            if not lo <= d <= hi:
+                continue
+            if sum(1 for a, b in tall if math.hypot(x - a, z - b) < f.get("denseR", 24)) >= f.get("dense", 4):
+                continue
+            centres.append((x, z))
+            mine: list[tuple[float, float]] = []
+            for names, r0, r1, c0, c1, s0, s1 in f["layout"]:
+                want = c0 + int(rng.next() * (c1 - c0 + 1))
+                made = spins = 0
+                while made < want and spins < 24:
+                    spins += 1
+                    ang, rad = rng.uniform(0, 2 * math.pi), rng.uniform(r0, r1)
+                    px, pz = x + math.cos(ang) * rad, z + math.sin(ang) * rad
+                    if not ground_ok(px, pz) or any(math.hypot(px - a, pz - b) < 2.4 for a, b in mine) or any(math.hypot(px - a, pz - b) < 3.0 for a, b in taken):
+                        continue
+                    if min(math.hypot(px - a, pz - b) for a, b in paths) < 3.0:
+                        continue
+                    mine.append((px, pz))
+                    self.props.append((rng.choice(names), round(px, 2), float(self.h[self.index_at(px, pz)]), round(pz, 2), round(rng.uniform(0, 360), 1), round(rng.uniform(s0, s1), 2)))
+                    made += 1
+            taken += mine
+        self.grove_centres = centres
+
     def _fits(self, x, z, f, spacing, own) -> bool:
         idx = self.index_at(x, z)
         if f.get("onWater"):
@@ -1064,7 +1126,7 @@ class World:
     # --- the build ---------------------------------------------------------------------------------------------------------------
 
     def run(self):
-        late = {"path", "under", "roof", "solid", "prop", "scatter", "hang", "crag", "spot", "fx", "along", "sight", "float", "link"}
+        late = {"path", "under", "roof", "solid", "prop", "scatter", "hang", "crag", "spot", "fx", "along", "sight", "float", "link", "groves"}
         post = {"coarse"}   # on the whole-stud ground, before the late features read it
         feats = self.desc["features"]
         for f in feats:

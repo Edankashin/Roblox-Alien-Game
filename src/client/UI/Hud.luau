@@ -669,6 +669,25 @@ local function layoutMenu()
 		row.label.Position = UDim2.fromScale(labelX, 0.5)
 		row.label.Size = UDim2.fromScale(math.max(0.1, 1 - labelX - MENU_LABEL_RIGHT), 0.7)
 	end
+	if Builder.consoleOn() then
+		-- Round 19B: every row's word at one size (owner review: "How to Play" and "Invite friends" drew smaller than "Quests"). Each
+		-- label fits its own box (Builder.oneLine, which re-fits when the layout settles); a moment later the smallest fitted size goes to
+		-- all of them, wrapping at spaces where a long one needs it.
+		task.delay(0.1, function()
+			local smallest = math.huge
+			for _, row in ipairs(shown) do
+				if row.label.TextSize < smallest then
+					smallest = row.label.TextSize
+				end
+			end
+			if smallest < math.huge then
+				for _, row in ipairs(shown) do
+					row.label.TextWrapped = true
+					row.label.TextSize = smallest
+				end
+			end
+		end)
+	end
 end
 
 -- Opens or closes the drop-down: the panel slides down out of the Menu button (Theme.Tween.Open; Reduced Motion, and `instant`:

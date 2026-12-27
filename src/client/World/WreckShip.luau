@@ -573,4 +573,65 @@ function WreckShip.PreviewStage(): (number?, number?)
 	return if type(stage) == "number" then math.clamp(math.floor(stage), 0, #Data.Stages - 1) else nil, if type(assemble) == "number" then math.floor(assemble) else nil
 end
 
+-- Round 19B (Flags.Round19B): the same ship as a single Model for the crash cinematic (World/CrashArrival) to move with PivotTo.
+-- Built from the same data rows as the wreck, in ship-local coordinates around `pivotLocal` (a tiny invisible PrimaryPart sits
+-- there), as the pieces look at `stage` (5 = fully repaired). Left out: scaffold, collider, fund, smoke and spark roles, the
+-- ground and loose-panel groups and the wreck tilt. Anchored, no collision, query or touch. Nose toward -X; the caller turns it.
+function WreckShip.BuildFlightModel(stage: number, pivotLocal: Vector3): Model
+	local model = Instance.new("Model")
+	model.Name = "FlightShip"
+	local pivot = Instance.new("Part")
+	pivot.Name = "Pivot"
+	pivot.Size = Vector3.one * 0.2
+	pivot.Transparency = 1
+	pivot.Anchored = true
+	pivot.CanCollide = false
+	pivot.CanQuery = false
+	pivot.CanTouch = false
+	pivot.CastShadow = false
+	pivot.CFrame = CFrame.new(pivotLocal)
+	pivot.Parent = model
+	model.PrimaryPart = pivot
+	for _, piece in ipairs(Data.Pieces) do
+		local group = piece.group or "hull"
+		if piece.role == nil and group == "hull" and shown(piece, stage, nil) then
+			local color, material, transparency = effective(piece, stage)
+			if transparency < 1 then
+				local part: BasePart
+				if piece.shape == "Wedge" then
+					part = Instance.new("WedgePart")
+				else
+					local plain = Instance.new("Part")
+					plain.Shape = if piece.shape == "Cylinder" then Enum.PartType.Cylinder elseif piece.shape == "Ball" then Enum.PartType.Ball else Enum.PartType.Block
+					part = plain
+				end
+				local size, frame = localFrame(piece)
+				part.Name = piece.name
+				part.Size = size
+				part.Color = Props.Colour(color)
+				part.Material = MATERIALS[material] or Enum.Material.SmoothPlastic
+				part.Transparency = transparency
+				part.Anchored = true
+				part.CanCollide = false
+				part.CanQuery = false
+				part.CanTouch = false
+				part.CastShadow = transparency < 0.5 and size.Magnitude > 1.2
+				part.TopSurface = Enum.SurfaceType.Smooth
+				part.BottomSurface = Enum.SurfaceType.Smooth
+				part.CFrame = frame
+				if piece.light then
+					local light = Instance.new("PointLight")
+					light.Color = Props.Colour(piece.light.color)
+					light.Range = piece.light.range
+					light.Brightness = lightBrightness(piece.light, stage)
+					light.Shadows = false
+					light.Parent = part
+				end
+				part.Parent = model
+			end
+		end
+	end
+	return model
+end
+
 return WreckShip

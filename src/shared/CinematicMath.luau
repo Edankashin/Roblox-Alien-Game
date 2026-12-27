@@ -210,4 +210,142 @@ function CinematicMath.Bezier(p0: Vec, p1: Vec, p2: Vec, t: number): Vec
 	}
 end
 
+-- Round 19B: the staged crash (data/CrashArrival.Round19B) ----------------------
+
+export type StagedTimeline = { cruise: number, failure: number, flight: number, impact: number, dip: number }
+export type StagedPath = { CruiseStart: Vec, CruiseEnd: Vec, FailureControl: Vec, FlightStart: Vec, FlightControl: Vec, Rest: Vec, FailPower: number, FlightPower: number }
+export type CruiseCameraRule = { Ahead: number, Side: number, SideDrift: number, Up: number, LookBelow: number }
+export type FailureCameraRule = { BehindStart: number, BehindEnd: number, Above: number, LookWreckBlend: number }
+
+local STAGED_ORDER = { "cruise", "failure", "flight", "impact", "dip" }
+local UP: Vec = { x = 0, y = 1, z = 0 }
+local HEADING_STEP = 0.06 -- seconds: how far back the heading looks along the path
+
+-- The whole staged moment's length.
+function CinematicMath.StagedTotal(timeline: StagedTimeline): number
+	return timeline.cruise + timeline.failure + timeline.flight + timeline.impact + timeline.dip
+end
+
+-- Which shot `elapsed` seconds in is ("cruise", "failure", "flight", "impact", "dip", then "done") and how far through it (0 to 1).
+function CinematicMath.StagedPhase(elapsed: number, timeline: StagedTimeline): (string, number)
+	local t = math.max(elapsed, 0)
+	for _, name in ipairs(STAGED_ORDER) do
+		local length = (timeline :: any)[name] :: number
+		if t < length then
+			return name, t / length
+		end
+		t -= length
+	end
+	return "done", 1
+end
+
+local function lerpVec(a: Vec, b: Vec, t: number): Vec
+	return { x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t }
+end
+
+local function unit(a: Vec, fallback: Vec): Vec
+	local length = math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z)
+	if length < 1e-6 then
+		return fallback
+	end
+	return { x = a.x / length, y = a.y / length, z = a.z / length }
+end
+
+local function cross(a: Vec, b: Vec): Vec
+	return { x = a.y * b.z - a.z * b.y, y = a.z * b.x - a.x * b.z, z = a.x * b.y - a.y * b.x }
+end
+
+-- Where the ship is `elapsed` seconds in: level along the cruise line, a Bezier fall that speeds up out of it, the existing
+-- ground-camera Bezier flight to Rest, then Rest. The three joins share a point, and the fall's ends share the cruise's and the
+-- flight's headings when the path's control points lie on those headings (data/CrashArrival.Round19B.Path).
+function CinematicMath.StagedShipPosition(elapsed: number, timeline: StagedTimeline, path: StagedPath): Vec
+	local phase, progress = CinematicMath.StagedPhase(elapsed, timeline)
+	if phase == "cruise" then
+		return lerpVec(path.CruiseStart, path.CruiseEnd, progress)
+	elseif phase == "failure" then
+		return CinematicMath.Bezier(path.CruiseEnd, path.FailureControl, path.FlightStart, CinematicMath.FallProgress(progress, path.FailPower))
+	elseif phase == "flight" then
+		return CinematicMath.Bezier(path.FlightStart, path.FlightControl, path.Rest, CinematicMath.FallProgress(progress, path.FlightPower))
+	end
+	return path.Rest
+end
+
+-- The unit direction the ship is travelling (a short step back along the path; the very start looks forward).
+function CinematicMath.StagedShipHeading(elapsed: number, timeline: StagedTimeline, path: StagedPath): Vec
+	local fallback = unit({ x = path.CruiseEnd.x - path.CruiseStart.x, y = 0, z = path.CruiseEnd.z - path.CruiseStart.z }, { x = 0, y = 0, z = -1 })
+	local now = CinematicMath.StagedShipPosition(elapsed, timeline, path)
+	local before = math.max(elapsed - HEADING_STEP, 0)
+	local from = CinematicMath.StagedShipPosition(before, timeline, path)
+	local delta = { x = now.x - from.x, y = now.y - from.y, z = now.z - from.z }
+	if before == elapsed or (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) < 1e-8 then
+		local ahead = CinematicMath.StagedShipPosition(elapsed + HEADING_STEP, timeline, path)
+		delta = { x = ahead.x - now.x, y = ahead.y - now.y, z = ahead.z - now.z }
+	end
+	-- Past the end of the flight the ship holds the heading it arrived with.
+	if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) < 1e-8 then
+		local last = math.max(timeline.cruise + timeline.failure + timeline.flight - HEADING_STEP, 0)
+		return CinematicMath.StagedShipHeading(last, timeline, path)
+	end
+	return unit(delta, fallback)
+end
+
+local function smooth(t: number): number
+	local u = math.clamp(t, 0, 1)
+	return u * u * (3 - 2 * u)
+end
+
+-- The ship's roll in degrees: none in the cruise, a smooth roll to `failRoll` through the fall, then easing down to `settle` in the flight.
+function CinematicMath.StagedShipRoll(elapsed: number, timeline: StagedTimeline, failRoll: number, settle: number): number
+	local phase, progress = CinematicMath.StagedPhase(elapsed, timeline)
+	if phase == "cruise" then
+		return 0
+	elseif phase == "failure" then
+		return failRoll * smooth(progress)
+	elseif phase == "flight" then
+		return failRoll + (settle - failRoll) * smooth(progress)
+	end
+	return settle
+end
+
+-- The cruise shot's view: beside and a little ahead of the ship, above it, drifting outward, looking at a point below the ship.
+function CinematicMath.CruiseCamera(ship: Vec, heading: Vec, progress: number, rule: CruiseCameraRule): Pose
+	local right = unit(cross(heading, UP), { x = 1, y = 0, z = 0 })
+	local side = rule.Side + rule.SideDrift * math.clamp(progress, 0, 1)
+	local eye = {
+		x = ship.x + heading.x * rule.Ahead + right.x * side,
+		y = ship.y + heading.y * rule.Ahead + right.y * side + rule.Up,
+		z = ship.z + heading.z * rule.Ahead + right.z * side,
+	}
+	return { eye = eye, focus = { x = ship.x, y = ship.y - rule.LookBelow, z = ship.z } }
+end
+
+-- The failure shot's view: behind and above the ship (closing in as it falls), looking between the ship and the crash site.
+function CinematicMath.FailureCamera(ship: Vec, heading: Vec, site: Vec, progress: number, rule: FailureCameraRule): Pose
+	local behind = rule.BehindStart + (rule.BehindEnd - rule.BehindStart) * math.clamp(progress, 0, 1)
+	local eye = {
+		x = ship.x - heading.x * behind,
+		y = ship.y - heading.y * behind + rule.Above,
+		z = ship.z - heading.z * behind,
+	}
+	return { eye = eye, focus = lerpVec(ship, site, rule.LookWreckBlend) }
+end
+
+-- The caption number (1..3) a shot shows, or nil when it shows none.
+function CinematicMath.StagedCaption(phase: string): number?
+	if phase == "cruise" then
+		return 1
+	elseif phase == "failure" then
+		return 2
+	elseif phase == "flight" then
+		return 3
+	end
+	return nil
+end
+
+-- The warning tint's transparency at `t` seconds: a sine between `high` (faint) and `low` (strong) at `hz` pulses a second.
+function CinematicMath.WarningTransparency(t: number, hz: number, low: number, high: number): number
+	local wave = 0.5 + 0.5 * math.sin(t * hz * 2 * math.pi)
+	return high + (low - high) * wave
+end
+
 return CinematicMath

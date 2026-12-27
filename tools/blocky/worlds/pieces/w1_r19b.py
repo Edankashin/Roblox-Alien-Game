@@ -67,6 +67,28 @@ def glade_gate():
     return out
 
 
+def crown(x, y, z, r, cols, yaw):
+    """One clump of a tree's crown as a stepped dome: a broad dark tier, a mid tier and a small light cap, each turned a little, with two
+    drooping blocks at the rim so the underside is not a ruled slab."""
+    a, b, c = cols
+    return [box([2.0 * r, 1.7, 1.7 * r], [x, y, z], a, yaw=yaw), box([1.55 * r, 1.6, 1.4 * r], [x + 0.1 * r, y + 1.35, z - 0.05 * r], b, yaw=yaw + 18.0),
+            box([0.95 * r, 1.1, 0.9 * r], [x + 0.15 * r, y + 2.5, z], c, yaw=yaw + 40.0),
+            box([0.7 * r, 1.3, 0.6 * r], [x - 0.8 * r, y - 1.1, z + 0.3 * r], a, yaw=yaw + 12.0), box([0.6 * r, 1.0, 0.7 * r], [x + 0.75 * r, y - 0.9, z - 0.45 * r], b, yaw=yaw - 20.0)]
+
+
+def wild_tree19(cols, tall=0.0, lean=1.0):
+    """The Round 19B wild tree (the 19A one was "rectangular": three flat slabs on a post). A flared foot with three roots, a trunk in two
+    tapering lengths that leans a little, two boughs, and a crown of three stepped domes at different heights, none square to the axes."""
+    out = [box([2.6, 1.6, 2.6], [0, 0.8, 0], BARK2, "Wood", collide=True, yaw=12.0), box([1.9, 4.2 + tall, 1.9], [0.15 * lean, 3.6 + tall / 2, 0], BARK2, "Wood", collide=True, roll=-3.0 * lean),
+           box([1.5, 2.6, 1.5], [0.4 * lean, 6.8 + tall, 0.1], BARK, "Wood", roll=-6.0 * lean)]
+    out += [box([2.6, 0.7, 0.9], [1.7, 0.35, 0.5], BARK, "Wood", yaw=20.0, roll=-12.0), box([2.4, 0.7, 0.9], [-1.5, 0.35, -0.9], BARK, "Wood", yaw=-35.0, roll=12.0), box([0.9, 0.6, 2.2], [-0.3, 0.3, 1.7], BARK2, "Wood", yaw=10.0)]
+    out += [box([4.2, 0.9, 0.9], [2.0, 6.6 + tall, 0.4], BARK, "Wood", roll=28.0, yaw=10.0), box([3.6, 0.8, 0.8], [-1.7, 6.9 + tall, -0.9], BARK, "Wood", roll=-32.0, yaw=-25.0)]
+    out += crown(0.4, 9.2 + tall, 0.0, 4.3, cols, 24.0) + crown(3.9, 7.6 + tall, 1.9, 2.9, cols, -18.0) + crown(-3.5, 8.1 + tall, -2.0, 3.1, cols, 52.0)
+    return out
+
+
 RECIPES = {
+    "WildTree19": {"boxes": wild_tree19(("3F5E28", "66872F", "A8BE42"))},
+    "WildTree19B": {"boxes": wild_tree19(("344F26", "4F7229", "8BA63A"), 2.0, -1.0)},
     "GladeGate": {"boxes": glade_gate(), "light": {"color": "FFC46B", "range": 18, "brightness": 1.1, "at": [-3.2, 3.4, 5.6]}},
 }

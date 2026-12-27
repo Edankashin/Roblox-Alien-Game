@@ -83,6 +83,48 @@ local CrashArrival = {
 	Smoulder = { Seconds = 9, Rate = 12, SizeFrom = 4, SizeTo = 12, Lifetime = 3.2, HeightStuds = 5 }, -- bridges to the wreck's own smoke
 	ParticleCap = 120, -- a hard ceiling on emitted particles scaled by the player's Particles level
 
+	-- Round 19B (Flags.Round19B, owner's "one consistent spacecraft"): the staged cinematic. The real ship of data/WreckShip (World/
+	-- WreckShip.BuildFlightModel, repair stage 5) cruises high above the island, an engine fails, it falls and hits the crash site as
+	-- the wreck the player then repairs. Three shots: cruise, failure, then the ground-camera flight, impact and dip (the same hand-off).
+	-- Path points are studs from the wreck's ground point (the model's pivot is at ship-local (-1, 4, 0), so Rest is that point).
+	Round19B = {
+		Timeline = { cruise = 2.5, failure = 2.5, flight = 3.4, impact = 0.8, dip = 0.4 }, -- 9.6 s in all
+		-- The ship model's nose is -X; the flight code poses with -Z forward, so the model is turned this many degrees about Y.
+		NoseYawDegrees = -90,
+		PivotLocal = { x = -1, y = 4, z = 0 }, -- ship-local point the model's pivot sits at (about the middle of the hull)
+		TailLocal = { x = 18.4, y = 3.8, z = 0 }, -- ship-local point of the engine's rear, where the exhaust and trail start
+		StageShown = 5, -- the repair stage the flying ship is built at (fully repaired)
+		Path = {
+			CruiseStart = { x = 320, y = 200, z = -343 },
+			CruiseEnd = { x = 246, y = 200, z = -249 },
+			FailureControl = { x = 191, y = 200, z = -178 }, -- keeps the cruise heading at the start of the fall and the flight's heading at its end
+			FlightStart = { x = 130, y = 120, z = -100 },
+			FlightControl = { x = 55, y = 22, z = -4 }, -- the last stretch comes in along the ship's own long axis (toward -X)
+			Rest = { x = -1, y = 4.2, z = 0 },
+		},
+		FailPower = 1.3, -- the fall's progress = t ^ this: it speeds up out of the cruise
+		FlightPower = 1.35,
+		FailRollDegrees = 55, -- the roll it has reached when the fall hands over to the flight; the flight eases it down to RollDegrees
+		RollDegrees = 9,
+		-- The cruise camera: alongside and slightly ahead of the ship, a little above, looking at a point below it so the island reads.
+		CruiseCamera = { Ahead = 22, Side = 78, SideDrift = 16, Up = 30, LookBelow = 38, Fov = 58 },
+		-- The failure camera: behind and above the ship, looking along its path toward the crash site.
+		FailureCamera = { BehindStart = 62, BehindEnd = 46, Above = 30, LookWreckBlend = 0.45, Fov = 66 },
+		FlightLookFollowShuttle = 0.55, -- the ground camera follows the ship more closely than in the first version, the path being higher
+		FailShakeStuds = 0.5, -- the camera's rumble in the failure shot (Screen Shake on only)
+		-- The warning tint: red strips at the screen edges, pulsing through the failure shot.
+		Warning = { Hz = 2.4, Low = 0.45, High = 0.8, EdgeScale = 0.16, GuiOrder = 58 },
+		-- The bang: an engine flash at the tail, and these keys of data/Sounds (existing ids only).
+		BangFlash = { StartSize = 6, EndSize = 28, Seconds = 0.35 },
+		Sounds = { Bang = "Miss", Alarm = "ShowerHorn" },
+		Exhaust = { Rate = 70, Lifetime = 0.5, Speed = 26, SizeFrom = 3.2, SizeTo = 0.4, Color = "FFB347", LightColor = "FF8A2B", SputterRate = 22 },
+		-- Captions (strings keys), bottom centre over the lower bar.
+		Captions = { cruise = "CRASH_CAPTION_1", failure = "CRASH_CAPTION_2", flight = "CRASH_CAPTION_3" },
+		Caption = { Position = { x = 0.5, y = 0.82 }, Size = { x = 0.6, y = 0.1 }, TextSize = 36, GuiOrder = 57 },
+		TrailSmoke = { Rate = 60, Lifetime = 3.2, SizeFrom = 3, SizeTo = 12, Color = "1B1815" },
+		MaxExtraSeconds = 2, -- the loop gives up this long after the timeline's end (it never runs on)
+	},
+
 	-- Input that skips (fresh presses; the Skip button is the visible one). Names of Enum.KeyCode.
 	SkipKeys = { "E", "Space", "Return", "ButtonA", "ButtonB" },
 	FlashGuiOrder = 60, -- over the Arrival title (55) and the launch fade (50)

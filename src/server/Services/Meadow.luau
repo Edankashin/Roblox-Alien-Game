@@ -126,6 +126,9 @@ if Flags.Round19A and (Flags :: any).Round19B == true and Place.WorldId() == 1 t
 			copy.color = colours.color or kind.color
 			copy.sideColor = colours.sideColor or kind.sideColor
 			copy.bodyColor = colours.bodyColor or kind.bodyColor
+			copy.top = colours.top or kind.top
+			copy.side = colours.side or kind.side
+			copy.body = colours.body or kind.body
 			mixed[name] = copy
 		end
 	end
@@ -1028,6 +1031,11 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 			part.CanCollide = false
 			part.CanQuery = false
 			part.CastShadow = false
+			if (Flags :: any).Round19B == true and sea.tile ~= nil then
+				-- Round 19B: the far sea wears the water's own ripple tile, so from the crash cinematic's high camera the generated
+				-- sea no longer ends in a visible square
+				addTexture(part, sea.tile, Enum.NormalId.Top, nil, BlockTiles.WaterTransparency)
+			end
 		end
 		model.Parent = world
 	end

@@ -260,6 +260,17 @@ filed here the same turn, under one of the ten categories below, and keeps its I
   - 2026-12-25 filed from the Round 19A directive (`docs/production/ROUND_19A_DIRECTIVE.md`)
   - 2026-12-25 Round 19A first pass built behind `Flags.Round19A`; first seen on screen by the coordinator the same night, judged not yet good enough (captures in `docs/production/reviews/r19a_media/wip/`); second pass under way against the reference package
 
+### OF-UI-007: Console interface on every submenu, secondary screen and state
+- Priority: P1 (owner-approved direction after the owner's own Round 19A play; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: S3 (owner's own play of `build/owner_r19a_default.rbxl`, reported 2026-12-27 in the Round 19B directive)
+- Where: every panel
+- Owner said: "Extend the approved interface design to every submenu, secondary screen and interactive state."
+- Reading: Carries T-R19 forward.
+- Backlog: T-R19B
+- Implementation history:
+  - 2026-12-27 filed from the Round 19B directive (`docs/production/ROUND_19B_DIRECTIVE.md`)
+
 ## Gameplay (`OF-GAME`)
 
 ### OF-GAME-001 (O02): No sense of location or purpose
@@ -329,6 +340,28 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
+
+### OF-GAME-006: Cinematic crash with one consistent spacecraft
+- Priority: P1 (owner-approved direction after the owner's own Round 19A play; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: S3 (owner's own play of `build/owner_r19a_default.rbxl`, reported 2026-12-27 in the Round 19B directive)
+- Where: World 1 (Verdant)
+- Owner said: "Cinematic crash sequence with one consistent spacecraft throughout the entire game."
+- Reading: The ship seen falling must be the ship that lies wrecked and is rebuilt (data/WreckShip), in every scene of World 1.
+- Backlog: T-R19B
+- Implementation history:
+  - 2026-12-27 filed from the Round 19B directive (`docs/production/ROUND_19B_DIRECTIVE.md`); the package with the detailed criteria was not on the Mac at receipt
+
+### OF-GAME-007: Clearer storytelling, onboarding and progression guidance
+- Priority: P1 (owner-approved direction after the owner's own Round 19A play; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: S3 (owner's own play of `build/owner_r19a_default.rbxl`, reported 2026-12-27 in the Round 19B directive)
+- Where: World 1 (Verdant)
+- Owner said: "Clearer storytelling, onboarding and progression guidance."
+- Reading: Extends OF-GAME-004.
+- Backlog: T-R19B
+- Implementation history:
+  - 2026-12-27 filed from the Round 19B directive (`docs/production/ROUND_19B_DIRECTIVE.md`); the package with the detailed criteria was not on the Mac at receipt
 
 ## Progression (`OF-PROG`)
 - 2026-12-26: How to Play is the Menu's first row and opens from the objective plate; seven picture cards; opened, paged and closed in Studio at 1081x547 and 568x320. Menu label clipping at 568x320 fixed in code, not re-checked on screen. AWAITING OWNER.
@@ -402,6 +435,28 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
+
+### OF-ALIEN-004: Excessive same-species clustering; exploration should reward more as it goes
+- Priority: P1 (owner-approved direction after the owner's own Round 19A play; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: S3 (owner's own play of `build/owner_r19a_default.rbxl`, reported 2026-12-27 in the Round 19B directive)
+- Where: World 1 (Verdant)
+- Owner said: "Fix excessive same-species clustering and make exploration progressively more rewarding."
+- Reading: Approved tier odds and standing quotas stay; what changes is where aliens stand and how many of one species stand together.
+- Backlog: T-R19B
+- Implementation history:
+  - 2026-12-27 filed from the Round 19B directive (`docs/production/ROUND_19B_DIRECTIVE.md`); the package with the detailed criteria was not on the Mac at receipt
+
+### OF-ALIEN-005: New three-dimensional alien modeling standard from the Zapfinch study
+- Priority: P1 (owner-approved direction after the owner's own Round 19A play; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: S3 (owner's own play of `build/owner_r19a_default.rbxl`, reported 2026-12-27 in the Round 19B directive)
+- Where: World 1 (Verdant)
+- Owner said: "Establish a new three-dimensional alien modeling standard using the supplied Zapfinch study. Begin with Zapfinch, Moop and Otis. Audit the entire roster."
+- Reading: Needs the package (GLB, Blender source, four renders). Any mesh must be made locally; importing one into Roblox is an upload and is not authorized.
+- Backlog: T-R19B
+- Implementation history:
+  - 2026-12-27 filed from the Round 19B directive (`docs/production/ROUND_19B_DIRECTIVE.md`); the package with the detailed criteria was not on the Mac at receipt
 
 ## World design (`OF-WORLD`)
 - 2026-12-26: no habitat is guaranteed a Rare; approved weights unchanged. Pile-up of Rares over long sessions fixed with standing quotas and rotation; live count on the new island Common 36, Uncommon 13, Rare 6 of 57. Turnover not yet observed in play. reviews/r19a_rarity_review.md. AWAITING OWNER.
@@ -540,6 +595,39 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - Backlog: T-R19A
 - Implementation history:
   - 2026-12-25 filed from the Round 19A resume message (`docs/production/ROUND_19A_DIRECTIVE.md`)
+
+### OF-WORLD-011: Keep the island size; raise scenery quality, detail and intentional placement
+- Priority: P1 (owner-approved direction after the owner's own Round 19A play; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: S3 (owner's own play of `build/owner_r19a_default.rbxl`, reported 2026-12-27 in the Round 19B directive)
+- Where: World 1 (Verdant)
+- Owner said: "Keep Verdant's current island size and substantially improve the quality, detail and intentional placement of its scenery."
+- Reading: Closes the scale question of OF-WORLD-009 in favour of the 560-stud island.
+- Backlog: T-R19B
+- Implementation history:
+  - 2026-12-27 filed from the Round 19B directive (`docs/production/ROUND_19B_DIRECTIVE.md`); the package with the detailed criteria was not on the Mac at receipt
+
+### OF-WORLD-012: Poorly constructed entrance; audit every landmark and repeated asset
+- Priority: P1 (owner-approved direction after the owner's own Round 19A play; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: S3 (owner's own play of `build/owner_r19a_default.rbxl`, reported 2026-12-27 in the Round 19B directive)
+- Where: World 1 (Verdant)
+- Owner said: "Redesign the poorly constructed entrance and audit every other landmark and repeated environmental asset."
+- Reading: Coordinator's reading: the Hidden Glade's drum of stone with a plain doorway is the worst entrance on the island; the package may name another.
+- Backlog: T-R19B
+- Implementation history:
+  - 2026-12-27 filed from the Round 19B directive (`docs/production/ROUND_19B_DIRECTIVE.md`); the package with the detailed criteria was not on the Mac at receipt
+
+### OF-WORLD-013: Harsh yellow stone; lighting, night and vegetation
+- Priority: P1 (owner-approved direction after the owner's own Round 19A play; rank is the coordinator's reading)
+- Status: IN PROGRESS
+- Session: S3 (owner's own play of `build/owner_r19a_default.rbxl`, reported 2026-12-27 in the Round 19B directive)
+- Where: World 1 (Verdant)
+- Owner said: "Replace harsh yellow stone with more natural mossy stone. Improve lighting, nighttime atmosphere and vegetation."
+- Reading: Answers the yellow-stone choice left open in the Round 19A report.
+- Backlog: T-R19B
+- Implementation history:
+  - 2026-12-27 filed from the Round 19B directive (`docs/production/ROUND_19B_DIRECTIVE.md`); the package with the detailed criteria was not on the Mac at receipt
 
 ## Sound and animation (`OF-SND`)
 - 2026-12-26: ratio clarified (1.72 = all world parts, 2.1 = generator ground parts only). Now 24,652 parts (x1.80 of Round 18) for 2.5 times the reachable area; shadow casters down to 16,735; build rules in WorldCostMath. Paired frame times not done. Report section 3. AWAITING OWNER.

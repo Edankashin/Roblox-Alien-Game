@@ -128,6 +128,9 @@ return {
 	OFFLINE_BODY = "Your aliens gathered %s Scrap while you were away.",
 	CRASH_LINE_1 = "Mayday! We're going down!",
 	CRASH_LINE_2 = "...Everyone okay? The ship is not.",
+	CRASH_CAPTION_1 = "Homeward bound...", -- Round 19B crash cinematic captions (World/CrashArrival)
+	CRASH_CAPTION_2 = "Engine failure!",
+	CRASH_CAPTION_3 = "Brace for landing!",
 	SKIP = "Skip", -- the cinematic camera's button (data/Cinematics): ends the shot and hands the camera back
 	-- Round 18: arrival (the opening objective plate the HUD shows when the crash arrival ends)
 	ARRIVAL_PLACE = "Verdant",
