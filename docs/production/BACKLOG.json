@@ -4219,7 +4219,8 @@
    "artifacts": [
     "docs/production/ROUND_19B_DIRECTIVE.md"
    ],
-   "next_action": "Package missing from Downloads at receipt (2026-12-27). Start with what the message itself fixes: mossy stone, lighting and night, clustering, entrance and landmark audit. Alien standard and reference comparisons wait for the package."
+   "next_action": "Package missing from Downloads at receipt (2026-12-27). Start with what the message itself fixes: mossy stone, lighting and night, clustering, entrance and landmark audit. Alien standard and reference comparisons wait for the package.",
+   "notes": "2026-12-27: partly delivered (report reviews/2026-12-27_round19b_report.md); package still missing; direction 7 not started; stays IN_PROGRESS for the report's ten items."
   }
  ]
 }

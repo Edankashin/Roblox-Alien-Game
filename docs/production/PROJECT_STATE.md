@@ -1,5 +1,12 @@
 # Project state
 
+## Round 19B partly delivered (2026-12-27, R-ASK-031)
+- The package `~/Downloads/Catch-an-Alien-19B.zip` was never on the Mac. Look for it first; when found, extract into `reference/round19b_package`, verify checksums, read START-HERE.md and apply its criteria. Direction 7 (alien 3D standard: Zapfinch, Moop, Otis) has not started and waits for it.
+- Owner build: `build/owner_r19b_default.rbxl`. Report: `reviews/2026-12-27_round19b_report.md`, media `reviews/r19b_media/`. Flag `Flags.Round19B` (off in production); island variant `1R19B`.
+- Done and seen: staged crash cinematic with the wreck's own ship, lichen stone, day and night lighting, Hidden Glade gate, groves, new wild trees, spawn variety, console panel pieces, Menu and Ship panel.
+- Left (T-R19B stays IN_PROGRESS): remaining landmark audit, secondary screens, onboarding, phone sizes, performance against 19A, matched before and after captures, the report's list of ten.
+- All OF items filed for this round are IN PROGRESS; no owner-confirmed box is ticked. Do not begin additional worlds.
+
 ## Round 19A delivered for owner review (2026-12-26, R-ASK-029 and R-ASK-030)
 
 - **Studio is open on `build/owner_r19a_default.rbxl` in Edit mode, ready for the owner's play. Do not drive Studio until the owner reports back.** `build/owner_r18_default.rbxl` is untouched.

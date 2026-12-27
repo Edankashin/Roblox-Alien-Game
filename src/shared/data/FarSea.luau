@@ -7,5 +7,6 @@ return {
 	thickness = 1,
 	top = -0.3, -- studs above the floor top; the generated water's surface stands at -0.25, so the two never fight
 	color = "33BDD6", -- the generated water's colour as it reads over its bed
+	lap = 8, -- Round 19B: studs each slab reaches in under the generated water
 	tile = "VerdantWater", -- Round 19B: the data/BlockTiles key of the ripple picture the generated water wears (nil: plain colour)
 }

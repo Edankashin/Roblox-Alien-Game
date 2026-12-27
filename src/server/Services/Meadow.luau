@@ -1021,11 +1021,14 @@ local function buildGround(gen: Types.WorldGen, floorTop: number, world: Instanc
 		local y = floorTop + sea.top - sea.thickness / 2
 		local mid = origin + span / 2
 		local reach = sea.reach
+		-- Round 19B: each slab also reaches `lap` studs in under the generated water, which stops short of the grid's edge in places and
+		-- showed the pale sea bed as a broken white line round the island (seen from the crash cinematic's high camera, 2026-12-27)
+		local lap: number = if (Flags :: any).Round19B == true and sea.lap ~= nil then sea.lap else 0
 		for _, slab in ipairs({
-			{ size = Vector3.new(span + 2 * reach, sea.thickness, reach), at = Vector3.new(mid, y, origin - reach / 2) },
-			{ size = Vector3.new(span + 2 * reach, sea.thickness, reach), at = Vector3.new(mid, y, origin + span + reach / 2) },
-			{ size = Vector3.new(reach, sea.thickness, span), at = Vector3.new(origin - reach / 2, y, mid) },
-			{ size = Vector3.new(reach, sea.thickness, span), at = Vector3.new(origin + span + reach / 2, y, mid) },
+			{ size = Vector3.new(span + 2 * reach, sea.thickness, reach + lap), at = Vector3.new(mid, y, origin - reach / 2 + lap / 2) },
+			{ size = Vector3.new(span + 2 * reach, sea.thickness, reach + lap), at = Vector3.new(mid, y, origin + span + reach / 2 - lap / 2) },
+			{ size = Vector3.new(reach + lap, sea.thickness, span), at = Vector3.new(origin - reach / 2 + lap / 2, y, mid) },
+			{ size = Vector3.new(reach + lap, sea.thickness, span), at = Vector3.new(origin + span + reach / 2 - lap / 2, y, mid) },
 		}) do
 			local part = groundPart("FarSea", slab.size, slab.at, sea.color, Enum.Material.SmoothPlastic, model)
 			part.CanCollide = false

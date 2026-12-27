@@ -878,3 +878,9 @@ Owner screenshots (Studio, 1081x547) showed the bar's dark pixel plate with thre
 - Roblox breaks a word that cannot fit its box when `TextWrapped` is on. A label may wrap only at a space; a single word that is too wide shrinks a little under the text floor (`Theme.TextScale.WordFloor`) instead. `Builder.oneLine(label, false, true)` does both.
 - The dynamic thumbstick's frame is its whole touch zone, not the stick. Measure clearance from `ThumbstickStart`, or a panel loses half the phone's width.
 - A layout fix is not done until it has been seen at 568x320 with the device set before Play.
+
+## Round 19B console skin on shared pieces (2026-12-27)
+- With `Flags.Round19B` on, panels are cream with plum ink: no white outlined text on cream, no grey locked rows, no navy or blue pills. A locked row keeps the cream face and shows a plum padlock (`Builder.consolePadlock`).
+- A block screen never writes its own rounded corner; a rounded piece belongs in `Builder` (the block theme test enforces this).
+- A cinematic caption is outlined Fredoka at 0.82 of the height, above the lower bar, one short sentence per shot.
+- Seen on screen: Menu list and Ship panel only. The other screens are not yet checked.

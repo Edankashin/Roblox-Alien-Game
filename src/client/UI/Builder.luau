@@ -1840,6 +1840,35 @@ function Builder.blockHeader(
 	return tab, label
 end
 
+-- Round 19B console skin: a plum padlock for a locked row (a rounded body, a ring shackle, a cream keyhole) in place of the pixel
+-- icon. Anchored at its left middle; `zIndex` is the row's top layer (Builder.blockTop).
+function Builder.consolePadlock(parent: GuiObject, position: UDim2, size: UDim2, zIndex: number): Frame
+	local holder = Builder.frame({ parent = parent, name = "Lock", position = position, size = size, anchor = Vector2.new(0, 0.5), aspect = 0.8, zIndex = zIndex })
+	local shackle = Builder.frame({
+		parent = holder,
+		name = "Shackle",
+		position = UDim2.fromScale(0.22, 0),
+		size = UDim2.fromScale(0.56, 0.7),
+		corner = Theme.Corner.Pill,
+		stroke = 3,
+		strokeColor = Theme.Console.Plum,
+		zIndex = zIndex,
+	})
+	shackle.BackgroundTransparency = 1
+	Builder.frame({ parent = holder, name = "Body", position = UDim2.fromScale(0, 0.4), size = UDim2.fromScale(1, 0.6), color = Theme.Console.Plum, corner = 6, zIndex = zIndex + 1 })
+	Builder.frame({
+		parent = holder,
+		name = "Keyhole",
+		position = UDim2.fromScale(0.5, 0.7),
+		size = UDim2.fromScale(0.2, 0.2),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Theme.Console.Cream,
+		corner = Theme.Corner.Pill,
+		zIndex = zIndex + 2,
+	})
+	return holder
+end
+
 -- The red close button a block panel wears at its top right: a square block button with the close glyph and the 44 px hit area.
 -- `panelHeight` is the panel's height as a Scale of the screen (its rows come from it); position and size default to the
 -- panels' common slot.
