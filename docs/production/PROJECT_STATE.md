@@ -350,3 +350,9 @@ Read `docs/production/README.md`, this note, `BACKLOG.json` (READY tasks), then 
 - Ledger audited: 34 stale rows dispositioned, 12 gaps added (T-R13-GAP-01 to 12). Next ready without a decision: GAP-07, 08, 09, 06, 03.
 - Development values to revert before release: `CandidateModels.Enabled`, `ActiveBonus.Enabled`, `CityAlive.Blackout`, `Config.OfflineCapSeconds`, `Modules.DevScrapScale[3]`.
 - No further upload is authorised. Nothing was published.
+
+## R-ASK-037, 2026-12-28: stall, opening, phone interface, gameplay, Stream Bend proposals
+- Delivered for review: `reviews/2026-12-28_round19c_stall_opening_mobile_gameplay.md`; evidence `reviews/r19c_media/closeout4/`. `./tools/check.sh` exit 0, 2106 passed.
+- The 1.7 s stall was one tween per ground part at dusk and dawn (`LightingDirector`), not the glade; now `Shared/GroundFade`. One 844 ms frame after the fix is unexplained.
+- Waiting on the owner: Stream Bend A, B or C; the Catch Rush banner; the Zapfinch. Two-player and real-phone checks: `reviews/2026-12-28_multiplayer_and_device_checklist.md`.
+- Studio left in Edit, simulator off, on `build/owner_r19c_default.rbxl` (original Zapfinch). Nothing uploaded or published. Round 20 not started. The Mac's disk and swap are nearly full.

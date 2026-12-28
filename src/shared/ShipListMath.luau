@@ -83,6 +83,11 @@ function ShipListMath.Window(rows: Rows, first: number, availPx: number): Window
 		firstShown -= 1
 	end
 	windowPx = span(rows, firstShown, last)
+	-- The next row is a tall open card that just misses the room (the part queued ahead while the first assembles, seen 2026-12-28 at 667x375 as
+	-- half a panel of nothing): once the leftover would hold a compact row, the card shows cut by the room and the list scrolls to the rest.
+	if last < count and availPx - windowPx >= rows.compact + rows.gap then
+		windowPx = availPx
+	end
 	return {
 		windowPx = windowPx,
 		canvasPx = canvas,

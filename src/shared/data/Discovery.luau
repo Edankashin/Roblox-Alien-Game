@@ -37,9 +37,9 @@ Discovery.Layout = {
 -- The tray's dark well, its two amber lamps and bolts, the mint leaf capsules, the star badge and the rays are gone; the well's place
 -- holds the real content: one line, two chips (the one-time catch reward and the ongoing rate) and the buttons.
 Discovery.Layout19A = {
-	Line = { 0.04, 0.25, 0.92, 0.14 },
-	RewardChip = { 0.06, 0.41, 0.43, 0.16 }, -- cream, with the Scrap picture: the one-time catch payout
-	RateChip = { 0.51, 0.41, 0.43, 0.16 }, -- mint: what the worker pays on, over and over
+	Line = { 0.4, 0.235, 0.57, 0.14 }, -- right of the pedestal (it reaches 0.38 of the tray): centred on the tray, the pedestal stood on its first word at 568x320
+	RewardChip = { 0.06, 0.405, 0.43, 0.13 }, -- cream, with the Scrap picture: the one-time catch payout
+	RateChip = { 0.51, 0.405, 0.43, 0.13 }, -- mint: what the worker pays on, over and over
 	ViewCrew = { 0.06, 0.61, 0.32, 0.28 }, -- the buttons end at 0.89 of the tray: above its lip (the face is 0.93 of the height)
 	Primary = { 0.42, 0.61, 0.52, 0.28 },
 	-- The pedestal under the alien (owner review of the first v2 card: a wide pill inside the tray read as an empty progress bar). A round

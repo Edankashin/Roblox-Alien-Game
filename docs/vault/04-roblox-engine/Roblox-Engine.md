@@ -69,3 +69,7 @@ A local `.rbxl` has PlaceId 0 and DataStore calls fail ("You must publish this p
 - The rule stays as a cheap guard against any second writer: a sequence that owns the camera listens to `GetPropertyChangedSignal("CameraType")` and puts `Scriptable` back until it ends, and disconnects that before it hands over (`src/client/World/CrashArrival.luau`).
 - Proven on 2026-12-28 instead: the arrival that sometimes never played was ended by its own watchdog. On the first Play after a place is opened the avatar is replaced while it loads; the watchdog saw "character gone" for more than 1.5 s behind the loading screen and finished the arrival (console: `watchdog ended the arrival (character gone true, 0.0s since a frame, 4s run)`). A missing character only counts once the first shot has begun.
 
+
+- Starting thousands of tweens in one frame stalls the client: 12,550 TweenService tweens froze one frame for about 1.5 s, while 12,550 plain Color writes took 69 ms. Fade large sets from one loop with a cap per frame (`Shared/GroundFade`). Measured 2026-12-28.
+- Roblox's follow camera only stops at parts that are both visible and CanCollide, and it backs out of only the one part it is inside: in a hull of overlapping parts it stays stuck in the next one. Test one simple box instead (`Shared/HullViewMath`). Seen 2026-12-28.
+- `ScrollingFrame.CanvasSize` scale is relative to the frame's parent, not to the frame.

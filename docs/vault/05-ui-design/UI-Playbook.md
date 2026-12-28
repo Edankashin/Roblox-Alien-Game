@@ -926,3 +926,8 @@ A chosen button's check mark sits inside the button's own left edge, never acros
 - When a card's text does not fit above its button row, the picture gives up width first (`HowToPlay.Panel.ArtShrinkSteps`); text is never placed under a button.
 - Counted nouns get a singular string ("1 catch", LB_YOU_ONE), never "1 catches".
 
+
+- A scrolling list window ends on a whole row, or shows the next open card clearly cut; it never leaves a blank area while more items exist (MenuMath.WholeRowsWindow, ShipListMath.Window).
+- On the reveal, the text line sits beside the pedestal, and line, chips and buttons each keep a visible gap at 568x320.
+- Notices follow the objective card's lower edge while they are up; the card can grow under them.
+- A line that names a count ("Catch 3 more aliens") must go down as the player acts, with a singular form for one.

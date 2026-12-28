@@ -31,6 +31,12 @@ local function skipped(part: BasePart): boolean
 			return true
 		end
 	end
+	-- nor are the aliens' plain server bodies (World.Wild), which the renderer keeps invisible: World/CrashArrival addWildBodies says why.
+	local world = Workspace:FindFirstChild("World")
+	local wild = if world then world:FindFirstChild("Wild") else nil
+	if wild and part:IsDescendantOf(wild) then
+		return true
+	end
 	local model = part:FindFirstAncestorOfClass("Model")
 	while model do
 		if model.Name == "WreckShip" or model.Name == "FlightShip" or model:FindFirstChildOfClass("Humanoid") ~= nil then

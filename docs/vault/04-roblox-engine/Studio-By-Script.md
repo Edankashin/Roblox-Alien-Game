@@ -72,3 +72,8 @@ For a whole session as a non-paying player (slots and gear included), set `Flags
 - **A running `execute_luau` changes camera behaviour (found 2026-12-28).** If `CameraType` changes while a Client `execute_luau` call is running, the Assistant puts it back and prints `The execute_luau changed camera type. Resetting from ... back to ...`. So never have a script running while judging a cinematic or a camera hand-over: start a video capture, wait with `/bin/sleep` in the shell, stop the capture, then read the game's own console lines. A per-frame logging script is exactly the thing that causes the fault it is looking for.
 - `StudioDeviceSimulatorService` taps: the first tap on a screen's Close after it opens is sometimes not delivered; check `ScreenGui.Enabled` before assuming it closed (a following tap on Menu then closes the screen, and only the next one opens the menu). The Friends row raises `SocialService:PromptGameInvite`; in Studio the sheet cannot be dismissed by script and the menu stops opening until Play restarts.
 
+
+- 2026-12-28: tap coordinates in the device simulator are the GuiObject's `AbsolutePosition` centre exactly; the earlier "20 px" offset is wrong. `instance_path` taps can miss there.
+- `save_place` before `close_place` overwrites the `.rbxl`: rebuild the place after closing, not before.
+- Leave about 6 s between stopping and starting Play. Studio refuses requests to local addresses. Video capture fails when the disk is nearly full.
+- Scripted walking must run after the player's controls (`BindToRenderStep` at Input + 5), or the controls reset the move every frame.

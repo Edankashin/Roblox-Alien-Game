@@ -1,0 +1,21 @@
+The dusk and dawn stall (reported as the "glade" stall), 2026-12-28, R-ASK-037. Recorder: tools/studio/stall_recorder.luau (starts, returns, measures with no tool call open).
+Same Mac, one Studio session, desktop window. "before" and "after" places built from one tree, differing only in src/client/World/LightingDirector.luau (applyGround).
+
+A. When it happens (19C owner build, natural night, five-camera route): one frame of 1572 ms at t=157.08 (glade camera), the frame Lighting.ClockTime left 15.00.
+   Instances added 0, removed 0; Luau memory +0; no tool call open.
+B. Forced day/night x6 (19C owner build, player's own camera): 1546, 1702, 1563, 1565, 1634, 1569 ms. Every change, both directions.
+C. Split, one client, same session (worst frame after each step):
+   clock +0.01 only 22 | clock tween to 0 only 575 | clock set to 15 at once 281 | ClockChanged night only 1740 | same event again 251 | day only 1618 | rain only 68 | clear only 49
+   ground parts tagged: night 1618, day 1705 | the same 12,550 parts untagged: night 124, day 121
+   12,550 plain Color writes in one frame: 69 ms (39 ms of it Luau) | 12,550 TweenService tweens started together: 1535 ms (creating them: 38 ms of Luau)
+D. Forced day/night x6, no profiler:
+   before: 1635, 1601, 1616, 1538, 1562, 1574 ms; 51 frames over 50 ms in the window
+   after : 130, 52 or less, 150, 116, 50 or less ...; worst 150 ms; 7 frames over 50 ms in the window
+E. Natural dusk on the five-camera route, no profiler:
+   before: 1851 ms at t=162.19 (glade camera)
+   after 1: 844 ms at t=172.76 (lake camera) - in a run with many unrelated hitches of 100 to 619 ms; paging was not logged in that run, so its cause is not proven
+   after 2: dusk 120 ms at t=130.10 (falls camera), dawn 124 ms at t=213.98 (overlook camera)
+F. The unrelated hitches: Mac swap in use 7.6 of 8 GB. In the "before" natural run paging was logged each second (mac_paging_before_natural.txt: epoch%10000, page-ins, swap-ins,
+   decompressions). The 869 ms hitch (server second 202) falls on the run's highest swap-in second (20,678 pages; median 1,468); 512 ms (276) one second after a 7,467 spike.
+   The dusk stall (235) had 3,484: no spike.
+G. After the fix the tint still arrives: 12,550 of 12,550 ground parts at their night colour 7 s after dusk.

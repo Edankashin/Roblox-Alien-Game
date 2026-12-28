@@ -150,6 +150,22 @@ describe("MenuMath.Panel", function()
 	end)
 end)
 
+describe("MenuMath.WholeRowsWindow", function()
+	it("ends under a whole row at the phone sizes, with the cue's lane kept", function()
+		for _, screenH in ipairs({ 300, 320, 355, 375 }) do
+			local rowH = MenuMath.RowHeight(screenH, Menu.RowHeight, Menu.MinRowPx)
+			local lane = MenuMath.CueLane(Menu.CueHeight, rowH, Menu.CueGap)
+			for available = 0.4, 0.9, 0.05 do
+				local height = MenuMath.WholeRowsWindow(available, rowH, Menu.RowGap, Menu.Pad, lane)
+				local rows = (height - lane - Menu.Pad + Menu.RowGap / 2) / (rowH + Menu.RowGap)
+				expect(height <= available + 1e-9).toEqual(true)
+				expect(math.abs(rows - math.floor(rows + 0.5)) < 1e-6).toEqual(true)
+				expect(available - height < rowH + 1.5 * Menu.RowGap + 1e-9).toEqual(true)
+			end
+		end
+	end)
+end)
+
 describe("MenuMath.PanelWidth", function()
 	it("is the row's aspect in pixels, capped", function()
 		local rowH = 44 / 375

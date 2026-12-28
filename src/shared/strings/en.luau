@@ -158,7 +158,7 @@ return {
 	ONB_GOAL_WHY = "Recruits earn Scrap for repairs.",
 	-- Round 19C (Flags.Round19C): one verb, "Catch" (data/Onboarding Round19C TermKeys maps each 19B key to its twin below)
 	ONB_PREMISE_2_C = "Catch an alien to earn Scrap. Repair all %d parts to reach %s.",
-	ONB_GOAL_FAR_C = "Catch %s by the wreck to earn Scrap.",
+	ONB_GOAL_FAR_C = "Catch %s by the wreck for Scrap.",
 	ONB_GOAL_KEY_C = "Press %s to Catch %s.",
 	ONB_GOAL_TOUCH_C = "Tap Catch on %s.",
 	ONB_GOAL_WHY_C = "Every Catch earns Scrap for repairs.",
@@ -249,6 +249,8 @@ return {
 	TUT_4_R19 = "Catch a second alien.",
 	TUT_4_WHY = "More crew, more Scrap.",
 	TUT_5_R19 = "Catch 3 more aliens.",
+	TUT_CATCH_MORE = "Catch %d more aliens.",
+	TUT_CATCH_ONE_MORE = "Catch 1 more alien.",
 	TUT_5_WHY = "Every alien earns Scrap.",
 	TUT_6_R19 = "Watch your crew build.",
 	TUT_6_WHY = "Finish parts to launch.",
@@ -526,7 +528,7 @@ return {
 	SHIP_V_PARTS = "Paid. Add %s more parts",
 	SHIP_V_CANCELLED = "Cancelled. Back: %s",
 	SHIP_STATE_HELD_ALL = "You have all %d. Tap Add!", -- Round 15: parts carried, Scrap paid
-	SHIP_STATE_HELD_PAY = "Pay, then add your %d", -- Round 15: parts carried, Scrap not yet paid
+	SHIP_STATE_HELD_PAY = "Pay, then add parts (%d)", -- Round 15: parts carried, Scrap not yet paid
 	SHIP_STATE_HELD_SOME = "You have %d of %d", -- Round 15: some parts carried
 	SHIP_CANCEL_REFUND = "Tap again to cancel. You get back %s", -- the amounts that return, e.g. "300 Scrap and 2 Glowroot"
 	SHIP_CANCEL_REFUND_SHORT = "Confirm: back %s",

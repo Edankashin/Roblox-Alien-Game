@@ -440,6 +440,9 @@ return {
 	PrioritizeLightingQuality = true, -- true keeps shadows and shaders good near the camera as quality drops; false keeps view distance
 	Technology = "Future", -- Enum.Technology item name. LightingStyle supersedes it; kept as the fallback for older clients.
 	GroundTag = "GroundTint", -- the CollectionService tag the server puts on every ground part (a hand-built ground part needs it by hand)
+	-- How the ground eases to and from the night tint (shared/GroundFade): the list is walked Passes times over Config.LightingTweenSeconds, at
+	-- most MaxPerFrame colour writes a frame (12,550 parts x 4 over 2.5 s is about 335 a frame at 60 frames a second).
+	GroundFade = { Passes = 4, MaxPerFrame = 500 },
 	Base = Base,
 	Worlds = Worlds,
 	Round18Worlds = Round18Worlds,

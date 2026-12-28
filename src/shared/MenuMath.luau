@@ -124,6 +124,14 @@ function MenuMath.PanelWidth(screenW: number, screenH: number, rowH: number, asp
 	return math.min(maxFrac, rowH * aspect * screenH / screenW)
 end
 
+-- The tallest window, no more than `available`, that ends just under a whole row (R-ASK-037: at 667x375 the fifth row stood cut in half on the
+-- "More" cue's lane, and a tap on it closed the menu). At least one row; `lane` is what the cue takes under the rows and is part of the result.
+function MenuMath.WholeRowsWindow(available: number, rowH: number, gap: number, pad: number, lane: number): number
+	local whole = math.max(1, math.floor((available - lane - pad) / (rowH + gap) + 1e-9))
+	-- half the last gap: past the whole row's outline and short of the next row's
+	return math.min(available, pad + whole * (rowH + gap) - gap / 2 + lane)
+end
+
 -- How many rows fit whole in a panel `height` tall (the count a player sees before scrolling).
 function MenuMath.RowsShown(layout: Layout): number
 	if layout.rowH <= 0 then

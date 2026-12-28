@@ -2420,6 +2420,9 @@ local function start(profile: Types.Profile)
 		Vfx.Assemble(part, part.Color) -- the build effect in the module's own colour, as the part pops in
 	end)
 	CampRenderer.Start()
+	if Flags.Round19B and Flags.Round19C then
+		require(script:WaitForChild("World"):WaitForChild("HullView")).Start() -- the follow camera stays out of the crashed ship
+	end
 	if Flags.Round18 then
 		-- Round 18 (O22): the first server-confirmed crew payout names the crew member on the objective plate
 		CampRenderer.FirstPayout.Event:Connect(function(amount: number?, job: string?)

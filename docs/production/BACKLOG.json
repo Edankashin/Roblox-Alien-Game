@@ -4275,11 +4275,12 @@
   },
   {
    "id": "T-R19C-CLOSEOUT-OPEN",
-   "title": "Closeout leftovers after R-ASK-036: Moop shot foreground leaf; Stream Bend side walls, divider slab, floating ledge, right-bank marker; reveal pedestal touching its line at 568x320; Menu fifth row under More at 667x375; missed catch, non-Moop first recruit, trainee reachability, full run to installation, night respawn over time; reconnect and second player; Otis triangles (paused)",
+   "title": "Closeout leftovers after R-ASK-037: blossom tree crossing the lens in the descent; leaf by Moop after the hand-over; tight catch view between burrows; hull camera and short objective line to capture at 568x320; one unexplained 844 ms dusk frame; Otis triangles (paused)",
    "source": "",
    "requirement_ids": [
     "R-ASK-034",
-    "R-ASK-035"
+    "R-ASK-035",
+    "R-ASK-037"
    ],
    "priority": "",
    "depends_on": [],
@@ -4288,13 +4289,15 @@
    "files": [],
    "acceptance": "",
    "attempts": [
-    "2026-12-28 (R-ASK-036 pass): the opening that never played was traced to the arrival watchdog (character replaced while the avatar loads) and fixed, three untouched first Plays recorded; Reduced Motion take recorded; How to Play overlap, Ranks singular, plate reason and caption length fixed for phones; 568 and 667 captures in r19c_media/closeout3."
+    "2026-12-28 (R-ASK-036 pass): the opening that never played was traced to the arrival watchdog (character replaced while the avatar loads) and fixed, three untouched first Plays recorded; Reduced Motion take recorded; How to Play overlap, Ranks singular, plate reason and caption length fixed for phones; 568 and 667 captures in r19c_media/closeout3.",
+    "2026-12-28 (R-ASK-037 pass): dusk/dawn stall traced to 12,550 tweens and fixed; opening leaf, reveal, Menu, objective card, Ship list and notice position fixed; full fresh-save run, Pip as first recruit, misses, trainee, three nights checked."
    ],
    "artifacts": [
-    "docs/production/reviews/2026-12-28_round19c_closeout_streambend.md"
+    "docs/production/reviews/2026-12-28_round19c_closeout_streambend.md",
+    "docs/production/reviews/2026-12-28_round19c_stall_opening_mobile_gameplay.md"
    ],
-   "next_action": "Owner review of docs/production/reviews/2026-12-28_zapfinch_comparison_and_verification.md; then the listed items.",
-   "disposition": "Open; done since R-ASK-034 and removed from this list: skip path separation and premise line, stamp visible in Codex, controlled performance run, phone captures of Aliens and Ship"
+   "next_action": "Owner review of docs/production/reviews/2026-12-28_round19c_stall_opening_mobile_gameplay.md",
+   "disposition": "Open"
   },
   {
    "id": "T-R19C-STREAMBEND",
@@ -4350,6 +4353,67 @@
    ],
    "next_action": "Wait for the owner. Alien remodelling and mesh uploads are paused (also Otis triangle reduction).",
    "disposition": "Delivered for review 2026-12-28."
+  },
+  {
+   "id": "T-R19C-BEND-WALLS",
+   "title": "Stream Bend sightline: proposals A (knoll), B (knoll and stepped banks), C (B and an 18-stud fall)",
+   "source": "R-ASK-037",
+   "requirement_ids": [
+    "R-ASK-037"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "",
+   "files": [],
+   "acceptance": "",
+   "attempts": [],
+   "artifacts": [
+    "docs/production/reviews/2026-12-28_round19c_stall_opening_mobile_gameplay.md",
+    "docs/production/reviews/r19c_media/closeout4/streambend/"
+   ],
+   "next_action": "Owner picks A, B or C; then build in the generator, refit pillars, ribs, frame and foam, and look in Studio",
+   "disposition": "Open"
+  },
+  {
+   "id": "T-R19C-RUSH-NOTICE",
+   "title": "Catch Rush: an eligible player gets no banner while the tutorial holds event banners, and the locked message can never show",
+   "source": "R-ASK-037",
+   "requirement_ids": [
+    "R-ASK-037"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "",
+   "files": [],
+   "acceptance": "",
+   "attempts": [],
+   "artifacts": [
+    "docs/production/reviews/2026-12-28_round19c_stall_opening_mobile_gameplay.md"
+   ],
+   "next_action": "Owner decides whether the Rush banner is let through after the first repair",
+   "disposition": "Open"
+  },
+  {
+   "id": "T-R19C-MULTI-DEVICE",
+   "title": "Multiplayer, reconnect and physical-device checks",
+   "source": "R-ASK-037",
+   "requirement_ids": [
+    "R-ASK-037"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "BLOCKED",
+   "owner": "",
+   "files": [],
+   "acceptance": "",
+   "attempts": [],
+   "artifacts": [
+    "docs/production/reviews/2026-12-28_multiplayer_and_device_checklist.md"
+   ],
+   "next_action": "Needs a second player and a real phone: run the checklist",
+   "disposition": "Open"
   }
  ]
 }

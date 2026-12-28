@@ -254,6 +254,28 @@ local function reflow()
 	end
 end
 
+-- While a toast is up, the stack follows the objective card: a toast parked behind a panel is placed in the frame the panel closes, before the card
+-- comes back, and then stood over the card's corner (the Ship screen at 568x320, 2026-12-28). One loop, only while the stack has toasts.
+local followingCard = false
+local function followCard()
+	if followingCard or not Flags.FieldHud then
+		return
+	end
+	followingCard = true
+	task.spawn(function()
+		local last = stackBase()
+		while #entries > 0 do
+			task.wait(FieldNoticeData.PollSeconds)
+			local base = stackBase()
+			if math.abs(base - last) > FieldNoticeData.FollowMinShare then
+				last = base
+				reflow()
+			end
+		end
+		followingCard = false
+	end)
+end
+
 local function dismiss(entry: Entry)
 	if entry.leaving then
 		return
@@ -483,6 +505,7 @@ local function push(item: Item)
 	else
 		table.insert(entries, entry)
 		TweenService:Create(group, info, { Position = slotPosition(#entries) }):Play()
+		followCard()
 	end
 	scheduleDismiss(entry, seconds)
 end

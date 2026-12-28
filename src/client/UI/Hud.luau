@@ -627,6 +627,11 @@ local function layoutMenu()
 		end
 	end
 	local window = MenuMath.Panel(lines, rowH, MenuData.RowGap, MenuData.Pad, menuBottom - top - 2 * inkH)
+	if Builder.console19C() and window.scrolls then
+		-- the rows' window ends under a whole row, never half way through one, with the "More" cue's lane under it
+		local cueLane = MenuMath.CueLane(MenuData.CueHeight, rowH, MenuData.CueGap)
+		window = MenuMath.Panel(lines, rowH, MenuData.RowGap, MenuData.Pad, MenuMath.WholeRowsWindow(window.height, rowH, MenuData.RowGap, MenuData.Pad, cueLane))
+	end
 	local height = if window.height > 0 then window.height + 2 * inkH else 0
 	local width = if cols > 1
 		then MenuMath.PanelWidth(screen.X, screen.Y, rowH, MenuData.ColumnAspect * cols, MenuData.TwoColumnMaxWidth)
@@ -656,7 +661,9 @@ local function layoutMenu()
 	-- Round 19C: where the rows scroll, the "More" cue gets its own lane at the window's foot (MenuMath.CueLane) and the rows' window ends above it
 	local lane = if Builder.console19C() and window.scrolls then MenuMath.CueLane(MenuData.CueHeight, rowH, MenuData.CueGap) else 0
 	scroll.Size = UDim2.fromScale(1 - 2 * inkW, (window.height - lane) / height)
-	scroll.CanvasSize = UDim2.fromScale(0, window.canvas)
+	-- A canvas scale is a share of the scrolling frame's PARENT, which is the window plus its ink: without this share every row drew 2.7 per cent
+	-- too tall and the last whole one lost its bottom outline (seen 2026-12-28 at 568x320).
+	scroll.CanvasSize = UDim2.fromScale(0, if Builder.console19C() then window.canvas * window.height / height else window.canvas)
 	scroll.ScrollingEnabled = window.scrolls
 	local cue = menuCue
 	if cue then

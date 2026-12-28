@@ -22,11 +22,13 @@
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local LightingData = require(Shared:WaitForChild("data"):WaitForChild("Lighting"))
+local GroundFade = require(Shared:WaitForChild("GroundFade"))
 local Place = require(Shared:WaitForChild("Place"))
 local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local TutorialData = require(Shared:WaitForChild("data"):WaitForChild("Tutorial"))
@@ -61,6 +63,7 @@ local sunRays: Instance? = nil
 local sky: Instance? = nil
 local groundParts: { [BasePart]: boolean } = {} -- every part tagged LightingData.GroundTag that exists now
 local groundGoal: GroundGoal? = nil -- the tint the current look names, nil while it names none
+local groundFade: RBXScriptConnection? = nil -- the running ground fade (applyGround)
 local clockHeld = false -- true while a BiomeAlways biome holds the sky's ClockTime at night on this client
 local clockWasHeld = false -- true from the moment we moved ClockTime until we hand it back
 local clockEaseUntil = 0 -- os.clock() until which our own ClockTime ease runs (the hold below leaves it alone)
@@ -299,8 +302,9 @@ local function untrackGround(instance: Instance)
 	end
 end
 
--- Points every ground part at the look's tint (or its day colour when the look names none): one tween, or one assignment
--- when instant, per part that is not there yet. A tint missing its colour or its strength counts as none.
+-- Points every ground part at the look's tint (or its day colour when the look names none). Instant: one write per part that is not there yet.
+-- Otherwise one fade for them all, a share of the parts each frame (shared/GroundFade): a tween per part stalled the client 1.6 s at dusk
+-- and dawn. A tint missing its colour or its strength counts as none.
 local function applyGround(spec: Table?, instant: boolean)
 	local goal: GroundGoal? = nil
 	if spec then
@@ -310,12 +314,43 @@ local function applyGround(spec: Table?, instant: boolean)
 		end
 	end
 	groundGoal = goal
+	if groundFade then
+		groundFade:Disconnect()
+		groundFade = nil
+	end
+	local parts: { BasePart } = {}
+	local from: { Color3 } = {}
+	local to: { Color3 } = {}
 	for part in pairs(groundParts) do
 		local target = groundTarget(part)
 		if part.Color ~= target then
-			drive(part, { Color = target }, instant)
+			if instant then
+				part.Color = target
+			else
+				table.insert(parts, part)
+				table.insert(from, part.Color)
+				table.insert(to, target)
+			end
 		end
 	end
+	if #parts == 0 then
+		return
+	end
+	local rule = LightingData.GroundFade
+	local done, elapsed = 0, 0
+	groundFade = RunService.Heartbeat:Connect(function(dt: number)
+		elapsed += dt
+		local target = GroundFade.Target(done, elapsed, Config.LightingTweenSeconds, rule.Passes, #parts, rule.MaxPerFrame)
+		for i = done + 1, target do
+			local index, alpha = GroundFade.Write(i, rule.Passes, #parts)
+			parts[index].Color = if alpha >= 1 then to[index] else from[index]:Lerp(to[index], alpha)
+		end
+		done = target
+		if done >= rule.Passes * #parts and groundFade then
+			groundFade:Disconnect()
+			groundFade = nil
+		end
+	end)
 end
 
 -- The place-level engine settings from data/Lighting.luau, set once. Each is its own pcall so an engine without the

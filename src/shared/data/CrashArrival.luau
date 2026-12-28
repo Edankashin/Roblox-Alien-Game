@@ -155,7 +155,7 @@ local CrashArrival = {
 		TrailSmoke = { Rate = 60, Lifetime = 2.6, SizeFrom = 3, SizeTo = 10, Color = "1B1815" },
 		-- Captions (strings keys): the chase's emergency-landing line, then the premise through the hold; the premise stays up after the
 		-- hold and fades (a plain label, no panel), so no text ever blocks.
-		Captions = { chase = "CRASH_CAPTION_1", hold = "CRASH_CAPTION_2", holdShort = "CRASH_CAPTION_2_SHORT" }, -- holdShort: where the screen is no taller than Round19C.Objective.CompactTouchMaxHeightPx (2026-12-28: the second row was cut at 568x320)
+		Captions = { chase = "CRASH_CAPTION_1", hold = "CRASH_CAPTION_2", holdShort = "CRASH_CAPTION_2_SHORT" }, -- holdShort: where the screen is no taller than Round19C.Objective.PhoneMaxHeightPx (2026-12-28: the second row was cut at 568x320)
 		Caption = { Position = { x = 0.5, y = 0.82 }, Size = { x = 0.7, y = 0.1 }, TextSize = 36, GuiOrder = 57, TailSeconds = 2.4, FadeSeconds = 0.6 },
 		-- Reduced Motion: one stable shot of the wreck that is already on the ground, no motion, no flash, then out.
 		Reduced = { Seconds = 2.4, Fov = 58 },
@@ -294,7 +294,7 @@ local CrashArrival = {
 		HoldSeconds = 7.0, -- plate beat 0.9 s + Moop about 3.9 s with its face to the camera, then the 2.2 s hand-over arc (the 5 s hold gave Moop 2.4 s)
 		PlateBeat = 0.9, -- the hold opens on the plate's resting place this long (the plate has landed) before the camera moves to Moop
 		Handback = { Lift = 5, AvoidRadius = 8, UnhideAt = 0.5, BlendSeconds = 0.45 }, -- the arc to the player's view never passes within AvoidRadius of the avatar; a short blend into the follow camera
-		Objective = { Watched = "FG_APPROACH_LINE_C", Skipped = "ONB_PREMISE_1", PremiseHoldSeconds = 6, PremiseShortKey = "ONB_PREMISE_1_SHORT", CompactTouchMaxHeightPx = 360, MaxRows = 2 }, -- string keys: CrashArrival.ObjectiveLineKey() picks one
+		Objective = { Watched = "FG_APPROACH_LINE_C", Skipped = "ONB_PREMISE_1", PremiseHoldSeconds = 6, PremiseShortKey = "ONB_PREMISE_1_SHORT", CompactTouchMaxHeightPx = 360, PhoneMaxHeightPx = 430, MaxRows = 2 }, -- string keys: CrashArrival.ObjectiveLineKey() picks one
 		CoverColor = "2A2F55", -- the opaque cover before the first shot is the loader's own night colour, never white -- the hold shot is longer than 19B's 1.7 s: Moop peeks, steps out, then the camera eases to the player's
 		CaptionClearAt = 0.3, -- the premise caption leaves this far into the hold: the Moop beat has no text
 		Spacing = 3.2, -- studs the ship travels between furrow blocks

@@ -102,6 +102,9 @@ describe("CrashCloseout", function()
 		expect(type(Strings.ONB_PAID_WHY_SHORT)).toEqual("string")
 		expect(#Strings.ONB_PAID_WHY_SHORT <= 26).toEqual(true) -- one row at 568 px wide beside the picture
 		expect(#Strings.ONB_PAID_WHY_SHORT < #Strings.ONB_PAID_WHY).toEqual(true)
+		-- both phone sizes checked (568x320 and 667x375) take the one-row caption; a tablet keeps the full one
+		local objective = require(Shared.data.CrashArrival).Round19C.Objective
+		expect(objective.CompactTouchMaxHeightPx < 375 and objective.PhoneMaxHeightPx >= 375 and objective.PhoneMaxHeightPx < 768).toEqual(true)
 	end)
 end)
 

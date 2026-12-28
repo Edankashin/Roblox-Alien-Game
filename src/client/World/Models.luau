@@ -13,6 +13,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local Theme = require(Shared:WaitForChild("Theme"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
+local Rigs19B = require(Shared:WaitForChild("data"):WaitForChild("Rigs19B"))
 
 local CandidateGlow = require(script.Parent:WaitForChild("CandidateGlow"))
 
@@ -116,7 +117,10 @@ function Models.Clone(def: Types.SpeciesDef, scale: number): Model?
 	-- yawed 180 degrees relative to the parts, a face built toward +Z ends up along the pivot's -Z.
 	local minV, maxV = worldBounds(clone)
 	local bottom = Vector3.new((minV.X + maxV.X) / 2, minV.Y, (minV.Z + maxV.Z) / 2)
-	local facing = if Config.ModelFacesPlusZ then CFrame.Angles(0, math.pi, 0) else CFrame.identity
+	-- The part-built models of tools/alien3d (attribute Model19B) are written facing -Z already, unlike the uploaded meshes: turned with the rest,
+	-- Moop and Otis walked backwards and every card and the opening showed their backs (R-ASK-037).
+	local builtFacingFront = clone:GetAttribute(Rigs19B.Attribute) == true
+	local facing = if Config.ModelFacesPlusZ and not builtFacingFront then CFrame.Angles(0, math.pi, 0) else CFrame.identity
 	clone.WorldPivot = CFrame.new(bottom) * facing
 	CandidateGlow.Attach(clone) -- T-R14-ANIM-GLOW: Studio-only accent on a development candidate model; a no-op for every other model
 	return clone

@@ -5,6 +5,7 @@ Studio files agree with the specs. Standard library only (./tools/test.sh runs i
 from __future__ import annotations
 
 import importlib.util
+import os
 import pathlib
 import re
 import sys
@@ -38,6 +39,24 @@ class Alien3dSpecs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.specs = specs()
+
+    def test_models_face_minus_z_and_are_not_turned_again(self):
+        """R-ASK-037: the generated models face -Z; World/Models.Clone must not give them the half turn the uploaded meshes need."""
+        import glob
+        import xml.etree.ElementTree as ET
+        root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+        files = glob.glob(os.path.join(root, "dev", "models19[bc]", "*.rbxmx"))
+        self.assertGreaterEqual(len(files), 6)
+        for path in files:
+            eyes = []
+            for item in ET.parse(path).iter("Item"):
+                name = item.find("Properties/string[@name='Name']")
+                frame = item.find("Properties/CoordinateFrame[@name='CFrame']")
+                if name is not None and name.text in ("EyeL", "EyeR") and frame is not None:
+                    eyes.append(float(frame.find("Z").text))
+            self.assertTrue(eyes and max(eyes) < 0, path)
+        clone = open(os.path.join(root, "src", "client", "World", "Models.luau")).read()
+        self.assertIn("Config.ModelFacesPlusZ and not builtFacingFront", clone)
 
     def test_ids_and_block_budget(self):
         for name, spec in self.specs.items():

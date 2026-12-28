@@ -52,11 +52,13 @@ describe("ShipListMath.Window", function()
 		expect(window.wholeRows).toEqual(3)
 		assert(rows.heights[1] > 2 * rows.heights[2], "active row is the tall one")
 	end)
-	it("a queue with two open rows still ends on a boundary and scrolls", function()
-		local window, rows = windowFor(SCREENS[1], 5, 2, 1)
-		expect(window.scrolls).toEqual(true)
-		local span = ShipListMath.RowTop(rows, window.firstRow + window.wholeRows) - ShipListMath.RowTop(rows, window.firstRow) - rows.gap
-		assert(math.abs(window.windowPx - span) < 0.01)
+	it("a queue with two open rows never leaves a blank area where the second card did not fit, and scrolls", function()
+		for _, screen in ipairs(SCREENS) do
+			local window, rows, avail = windowFor(screen, 5, 2, 1)
+			expect(window.scrolls).toEqual(window.canvasPx > window.windowPx + 0.5)
+			assert(not window.scrolls or avail - window.windowPx < rows.compact + rows.gap, ("%s: %.0f px left empty"):format(screen.name, avail - window.windowPx))
+			assert(window.windowPx <= avail + 0.5 and window.scrollPx + window.windowPx <= window.canvasPx + 0.01, screen.name)
+		end
 	end)
 	it("a later active row starts the window one row above it, and scroll never passes the canvas end", function()
 		local window, rows = windowFor(SCREENS[1], 5, 1, 4)

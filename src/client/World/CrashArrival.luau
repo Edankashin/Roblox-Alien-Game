@@ -449,11 +449,24 @@ local function plateTarget(wreck: Vector3, floorY: number, ignore: { Instance })
 	return Vector3.new(flat.X, if hit then hit.Position.Y else floorY, flat.Z)
 end
 
+-- World.Wild holds the aliens' plain server bodies. WildRenderer keeps them invisible (LocalTransparencyModifier 1) and draws the real alien over
+-- them, so to a camera they are never ground, never in the way, and never to be shown again. (R-ASK-037: the ground ray stopped on top of Moop's,
+-- which put the Moop shot 2.5 studs too high and its clearing line above the leaf in front; restoring "hidden" parts then made that body a green
+-- ball over Moop's face that stayed in the world after the opening.)
+local function addWildBodies(filter: { Instance }): { Instance }
+	local world = Workspace:FindFirstChild("World")
+	local wild = if world then world:FindFirstChild("Wild") else nil
+	if wild then
+		table.insert(filter, wild)
+	end
+	return filter
+end
+
 local function groundAt(at: Vector3, fallback: number, ignore: { Instance }): number
 	local cfg = Data.Round19B
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	local filter = table.clone(ignore)
+	local filter = addWildBodies(table.clone(ignore))
 	local character = localPlayer.Character
 	if character then
 		table.insert(filter, character)
@@ -503,7 +516,7 @@ local function rayBlocked(from: Vector3, to: Vector3, base: { Instance }, charac
 	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	local filter = table.clone(base)
+	local filter = addWildBodies(table.clone(base))
 	local character = localPlayer.Character
 	if character and not characterBlocks then
 		table.insert(filter, character)
@@ -532,7 +545,7 @@ local function roomAround(eye: Vector3, base: { Instance }): boolean
 	end
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	local filter = table.clone(base)
+	local filter = addWildBodies(table.clone(base))
 	local character = localPlayer.Character
 	if character then
 		table.insert(filter, character)
@@ -576,12 +589,12 @@ end
 
 -- Round 19C closeout: parts between the camera and its subject (and any within the near clearance of the eye) are hidden locally for as long as they
 -- are in the way and shown again when they are not (the recording's foliage blocks and trunk crossing the ship). Continuous: nothing jumps.
-local hiddenOccluders: { [BasePart]: boolean } = {}
+local hiddenOccluders: { [BasePart]: number } = {} -- the part -> the LocalTransparencyModifier it had, which is what it gets back
 
 local function restoreOccluders()
-	for part in pairs(hiddenOccluders) do
+	for part, before in pairs(hiddenOccluders) do
 		if part.Parent then
-			part.LocalTransparencyModifier = 0
+			part.LocalTransparencyModifier = before
 		end
 	end
 	table.clear(hiddenOccluders)
@@ -610,7 +623,7 @@ local function fadeOccluders(eye: Vector3, targets: { Vector3 }, base: { Instanc
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local character = localPlayer.Character
 	for _, target in ipairs(targets) do
-		local filter = table.clone(base)
+		local filter = addWildBodies(table.clone(base))
 		if character then
 			table.insert(filter, character)
 		end
@@ -645,7 +658,7 @@ local function fadeOccluders(eye: Vector3, targets: { Vector3 }, base: { Instanc
 	end
 	local overlap = OverlapParams.new()
 	overlap.FilterType = Enum.RaycastFilterType.Exclude
-	local near = table.clone(base)
+	local near = addWildBodies(table.clone(base))
 	if character then
 		table.insert(near, character)
 	end
@@ -656,17 +669,19 @@ local function fadeOccluders(eye: Vector3, targets: { Vector3 }, base: { Instanc
 			now[part] = true
 		end
 	end
-	for part in pairs(hiddenOccluders) do
+	for part, before in pairs(hiddenOccluders) do
 		if not now[part] then
 			if part.Parent then
-				part.LocalTransparencyModifier = 0
+				part.LocalTransparencyModifier = before
 			end
 			hiddenOccluders[part] = nil
 		end
 	end
 	for part in pairs(now) do
+		if hiddenOccluders[part] == nil then
+			hiddenOccluders[part] = part.LocalTransparencyModifier
+		end
 		part.LocalTransparencyModifier = 1
-		hiddenOccluders[part] = true
 	end
 end
 
@@ -809,7 +824,7 @@ local function playReduced(ctx: StagedContext): string?
 	local rest = if hullFrame then (hullFrame * CFrame.new(vec(cfg.PivotLocal))).Position else ctx.wreck
 	local captionGui, caption = buildCaption()
 	table.insert(ctx.props, captionGui)
-	caption.Text = (Strings :: any)[if camera.ViewportSize.Y <= Data.Round19C.Objective.CompactTouchMaxHeightPx then cfg.Captions.holdShort else cfg.Captions.hold]
+	caption.Text = (Strings :: any)[if camera.ViewportSize.Y <= Data.Round19C.Objective.PhoneMaxHeightPx then cfg.Captions.holdShort else cfg.Captions.hold]
 	if MODELLED then
 		-- Round 19C Reduced Motion: one calm still of the finished scene (wreck, plate at its pickup, Moop) from the player's first view; no motion.
 		local floor = if hullFrame then hullFrame.Position.Y else rest.Y
@@ -1121,7 +1136,7 @@ local function playStaged(ctx: StagedContext): string?
 		if (captionIndex or 0) ~= shownCaption and not (captionCleared and captionIndex == 2) then
 			shownCaption = captionIndex or 0
 			local key = if captionIndex then cfg.Captions[({ "chase", "hold" })[captionIndex]] else nil
-			if captionIndex == 2 and camera.ViewportSize.Y <= Data.Round19C.Objective.CompactTouchMaxHeightPx then
+			if captionIndex == 2 and camera.ViewportSize.Y <= Data.Round19C.Objective.PhoneMaxHeightPx then
 				key = cfg.Captions.holdShort -- one row on a short screen
 			end
 			caption.Text = if key then (Strings :: any)[key] else ""

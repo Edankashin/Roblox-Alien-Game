@@ -55,6 +55,12 @@ describe("DiscoveryMath", function()
 		end
 		expect(L.BaseWidth >= 0.2 and L.BaseWidth <= 0.3).toEqual(true)
 	end)
+	it("keeps the line of text right of the pedestal", function()
+		local L, base = Discovery.Layout19A, Discovery.Layout
+		local pedestalRight = (L.BaseX + L.BaseWidth / 2 - (base.TrayX - base.TrayWidth / 2)) / base.TrayWidth -- of the tray
+		expect(L.Line[1] >= pedestalRight + 0.01).toEqual(true)
+		expect(L.Line[1] + L.Line[3] <= 0.98).toEqual(true)
+	end)
 	it("keeps the tray's buttons above its lip", function()
 		local L = Discovery.Layout19A
 		for _, key in ipairs({ "ViewCrew", "Primary" }) do

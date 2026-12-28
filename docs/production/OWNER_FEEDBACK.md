@@ -741,3 +741,10 @@ Correction to the block above: OF-WORLD-011 is "keep the island size", OF-WORLD-
 - Correction: the "second camera writer" of the previous entry was most likely the Studio tool resetting the camera during my own script calls, not the engine. The guard stays. Status: corrected.
 - Phone sizes: How to Play overlap, Ranks "1 catches", opening caption and plate reason lengths fixed; more screens captured at 568x320 and 667x375. Status: partly done.
 - Reduced Motion take recorded. Night seen arriving on its own with the night-only Lanternewt standing.
+
+## R-ASK-037, 2026-12-28
+- F-037-1 (P1) recurring stall: cause found (12,550 tweens at dusk and dawn) and fixed; earlier "glade" reading corrected. Status: fixed, in review.
+- F-037-2 (P2) leaf over Moop in the opening: removed from the shot; Skip, Reduced Motion and avatar replacement recorded. Status: fixed, in review.
+- F-037-3 (P3) reveal pedestal, Menu fifth row, objective card: fixed at 568x320 and 667x375; Ship list blank, notice over the card and the catch count also fixed. Status: fixed, in review.
+- F-037-4 (P4) gameplay run, other recruit, misses, trainee, Catch Rush, nights: checked by script. Status: Catch Rush notice needs an owner decision.
+- F-037-5 (P5) Stream Bend walls: three measured proposals, nothing built. Status: waiting on the owner.

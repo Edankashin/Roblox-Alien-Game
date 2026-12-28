@@ -35,6 +35,7 @@ local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local ShipNeed = require(Shared:WaitForChild("ShipNeed"))
 local Economy = require(Shared:WaitForChild("Economy"))
 local Tutorial = require(Shared:WaitForChild("data"):WaitForChild("Tutorial"))
+local StepLine = require(Shared:WaitForChild("StepLine"))
 local Config = require(Shared:WaitForChild("data"):WaitForChild("Config"))
 local KeyMaterials = require(Shared:WaitForChild("data"):WaitForChild("KeyMaterials"))
 local Quests = require(Shared:WaitForChild("data"):WaitForChild("Quests"))
@@ -281,7 +282,7 @@ end
 
 -- Round 19B: premise sentence `index` for the profile's world (the part count is the world's ship modules, the next world's name is data/Worlds).
 -- Round 19C closeout: a touch screen no taller than Objective.CompactTouchMaxHeightPx (a phone held sideways), where the plate holds two rows of text.
-local function compactTouch(): boolean
+local function compactTouch(maxHeightPx: number?): boolean
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return false
@@ -293,7 +294,7 @@ local function compactTouch(): boolean
 	if ok and preferred ~= nil then
 		kind = FieldHudMath.InputKind((preferred :: any).Name)
 	end
-	return kind == "Touch" and camera.ViewportSize.Y <= ArrivalData.Round19C.Objective.CompactTouchMaxHeightPx
+	return kind == "Touch" and camera.ViewportSize.Y <= (maxHeightPx or ArrivalData.Round19C.Objective.CompactTouchMaxHeightPx)
 end
 
 local function premiseText(index: number, short: boolean?): string
@@ -361,7 +362,7 @@ local function plateLine(): string?
 			return (Strings :: any)[objective.Watched]
 		end
 		if r19b then
-			return premiseText(OnboardingMath.PremiseIndex(os.clock() - introFrom, OnboardingData.PremiseLineSeconds, #OnboardingData.PremiseKeys))
+			return premiseText(OnboardingMath.PremiseIndex(os.clock() - introFrom, OnboardingData.PremiseLineSeconds, #OnboardingData.PremiseKeys), compactTouch())
 		end
 		return if r19 then (Strings :: any)[tk(BriefData.Premise.Line)] else Strings.ARRIVAL_GOAL_1
 	end
@@ -1223,6 +1224,12 @@ local function present()
 	end)
 end
 
+-- The console plate's line for a step. A step that counts catches says how many are LEFT ("Catch 3 more aliens" stayed up after a catch,
+-- playthrough 2026-12-28); any other step has its one fixed line.
+local function stepLine(step: Tutorial.Step, counter: number): string
+	return StepLine.Text(step, counter, Strings :: any)
+end
+
 local function showStep(step: Tutorial.Step, index: number, counter: number)
 	local text = hintLabel
 	if not text then
@@ -1245,7 +1252,7 @@ local function showStep(step: Tutorial.Step, index: number, counter: number)
 	end
 	hintReason = nil
 	if r19 and step.line19 then
-		text.Text = (Strings :: any)[step.line19]
+		text.Text = stepLine(step, counter)
 		hintReason = if step.why then (Strings :: any)[step.why] else nil
 	end
 	loud = HudStages.Loud(index, false)
@@ -1265,6 +1272,10 @@ local function tickCounter(step: Tutorial.Step, counter: number)
 		return
 	end
 	shownCounter = counter
+	local text = hintLabel
+	if r19 and step.line19 and text then
+		text.Text = stepLine(step, counter)
+	end
 	setProgress(step, counter, true)
 	local counterChip = chip
 	if counterChip and counterChip.Visible then
@@ -1473,7 +1484,8 @@ local function refresh()
 				local row = (JobsData.Jobs :: any)[job]
 				return if row then row.station else job
 			end
-			local note = if crew.fit == "starter"
+			-- a phone held sideways: the short note; the full one ran to four rows, a third of the screen (measured 2026-12-28 at 667x375)
+			local note = if crew.fit == "starter" or compactTouch(ArrivalData.Round19C.Objective.PhoneMaxHeightPx)
 				then Strings.ONB_WORKS:format(def.name, stationOf(crew.job))
 				else Strings.ONB_OTHER_STATION:format(def.name, stationOf(crew.job), stationOf(OnboardingData.StarterJob), if starter then starter.name else "", stationOf(OnboardingData.StarterJob))
 			local award = if lastCatchAward ~= nil and lastCatchAward > 0 then Strings.ONB_AWARD:format(lastCatchAward) .. " " else ""

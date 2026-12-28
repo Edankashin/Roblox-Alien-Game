@@ -1,0 +1,57 @@
+# natural play, server count every 15 s; 3 nights (clock 0.0); + arrived, - left
+t909 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff11 Rocklobber3 Snailbyte5 Sparkfox2 Twiglet4 Zapfinch4 | +Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff11 Rocklobber3 Snailbyte5 Sparkfox2 Twiglet4 Zapfinch4 | -
+t924 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber3 Snailbyte5 Sparkfox2 Twiglet4 Zapfinch4 | + | -Puffpuff1
+t939 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber3 Snailbyte5 Sparkfox2 Twiglet4 Zapfinch4 | + | -
+t954 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber3 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Sparkfox2 | -Sparkfox1 Zapfinch2
+t969 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Rocklobber1 | -
+t984 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t999 clock0.0 | Glimmo3 Lanternewt3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Lanternewt3 | -Buzzlebee5
+t1014 clock0.0 | Glimmo3 Gloomoth2 Lanternewt3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox2 Twiglet4 Zapfinch2 | +Gloomoth2 | -Sparkfox1
+t1029 clock0.0 | Glimmo3 Gloomoth2 Lanternewt3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber3 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch1 | +Sparkfox1 | -Rocklobber1 Zapfinch1
+t1044 clock0.0 | Glimmo3 Gloomoth2 Lanternewt3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber3 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Zapfinch1 | -
+t1059 clock0.0 | Glimmo3 Gloomoth2 Lanternewt3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber3 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1074 clock0.0 | Glimmo3 Gloomoth2 Lanternewt3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber3 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1089 clock15.0 | Buzzlebee4 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Buzzlebee4 Rocklobber1 | -Gloomoth2 Lanternewt3
+t1103 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Buzzlebee1 | -
+t1118 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1133 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1148 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1163 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Puffpuff1 | -Puffpuff1
+t1178 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte4 Sparkfox3 Twiglet3 Zapfinch2 | + | -Snailbyte1 Twiglet1
+t1193 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet4 Zapfinch2 | +Snailbyte2 Twiglet1 | -
+t1207 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet3 Zapfinch2 | + | -Twiglet1
+t1222 clock15.0 | Buzzlebee5 Glimmo3 Mossbop9 Panpipe3 Pebblet2 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet4 Zapfinch2 | +Glimmo1 Mossbop1 Twiglet1 | -Glimmo1 Mossbop1 Pebblet1
+t1237 clock15.0 | Buzzlebee4 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet4 Zapfinch2 | +Pebblet1 | -Buzzlebee1
+t1251 clock15.0 | Buzzlebee4 Glimmo3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1266 clock0.0 | Glimmo3 Lanternewt3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet4 Zapfinch2 | +Lanternewt3 Mossbop1 Pebblet1 | -Buzzlebee4 Mossbop1 Pebblet1
+t1281 clock0.0 | Glimmo3 Lanternewt3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1296 clock0.0 | Glimmo3 Lanternewt3 Mossbop9 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1311 clock0.0 | Glimmo3 Lanternewt3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet4 Zapfinch2 | + | -Mossbop1
+t1326 clock0.0 | Glimmo3 Lanternewt3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte6 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1341 clock0.0 | Glimmo3 Gloomoth1 Lanternewt3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte4 Sparkfox3 Twiglet4 Zapfinch2 | +Gloomoth1 Mossbop1 | -Mossbop1 Snailbyte2
+t1357 clock15.0 | Buzzlebee5 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Buzzlebee5 Snailbyte1 | -Gloomoth1 Lanternewt3
+t1372 clock15.0 | Buzzlebee5 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte4 Sparkfox3 Twiglet4 Zapfinch2 | + | -Snailbyte1
+t1387 clock15.0 | Buzzlebee5 Glimmo2 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Snailbyte1 | -Glimmo1
+t1402 clock15.0 | Buzzlebee5 Glimmo2 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1417 clock15.0 | Buzzlebee5 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Glimmo1 | -
+t1432 clock15.0 | Buzzlebee5 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1447 clock15.0 | Buzzlebee5 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff9 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -Puffpuff1
+t1462 clock15.0 | Buzzlebee5 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Puffpuff1 | -
+t1477 clock15.0 | Buzzlebee5 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1492 clock15.0 | Buzzlebee5 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Mossbop1 | -Mossbop1
+t1507 clock15.0 | Buzzlebee5 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Snailbyte1 | -Snailbyte1
+t1522 clock15.0 | Buzzlebee5 Glimmo2 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -Glimmo1
+t1537 clock0.0 | Glimmo2 Lanternewt3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Lanternewt3 | -Buzzlebee5
+t1552 clock0.0 | Glimmo2 Lanternewt3 Mossbop8 Panpipe3 Pebblet2 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -Pebblet1
+t1567 clock0.0 | Glimmo3 Lanternewt3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Glimmo1 Pebblet1 | -
+t1582 clock0.0 | Glimmo3 Lanternewt3 Mossbop8 Panpipe3 Pebblet3 Puffpuff9 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -Puffpuff1
+t1597 clock0.0 | Glimmo3 Lanternewt3 Mossbop8 Panpipe3 Pebblet3 Puffpuff9 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet3 Zapfinch2 | + | -Twiglet1
+t1612 clock0.0 | Glimmo3 Lanternewt3 Mossbop8 Panpipe3 Pebblet3 Puffpuff8 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Snailbyte1 Twiglet1 | -Puffpuff1 Snailbyte1
+t1627 clock15.0 | Buzzlebee4 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Buzzlebee4 Mossbop1 Puffpuff2 | -Lanternewt3 Mossbop1
+t1642 clock15.0 | Buzzlebee4 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1657 clock15.0 | Buzzlebee4 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber4 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | + | -
+t1672 clock15.0 | Buzzlebee4 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber3 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch2 | +Sparkfox1 | -Rocklobber1 Sparkfox1
+t1687 clock15.0 | Buzzlebee4 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff10 Rocklobber3 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch3 | +Zapfinch1 | -
+t1701 clock15.0 | Buzzlebee4 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff9 Radish1 Rocklobber2 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch4 | +Radish1 Zapfinch1 | -Puffpuff1 Rocklobber1
+t1716 clock15.0 | Buzzlebee4 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff9 Radish1 Rocklobber2 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch4 | + | -
+t1731 clock15.0 | Buzzlebee4 Glimmo3 Mossbop8 Panpipe3 Pebblet3 Puffpuff9 Radish1 Rocklobber2 Snailbyte5 Sparkfox3 Twiglet4 Zapfinch4 | + | -

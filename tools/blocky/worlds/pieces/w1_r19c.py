@@ -220,14 +220,15 @@ def lantern_flower(a, b, core):
 
 def burrow():
     """The Moop burrow without its brown plinth: a ring of five stones sunk in the ground, a low mound of five stepped leaf blocks (none over 2 studs
-    in the recipe, which is placed at 1.8x), and the original dark doorway and frame."""
+    in the recipe, which is placed at 1.8x), and the original dark doorway and frame. The mound and the doorway are solid: the follow camera (which stops only at visible, solid parts) stood inside
+    it and showed the doorway's black block across the screen during a catch (2026-12-28)."""
     o = []
     for k, (x, z, w, d, c) in enumerate(((-2.4, 0.3, 1.3, 2.2, ROCK2), (-1.2, 2.0, 1.6, 1.2, ROCK3), (1.2, 2.1, 1.4, 1.2, ROCK), (2.4, 0.2, 1.2, 2.0, ROCK4), (0.0, -2.2, 2.6, 1.0, ROCK2))):
         o.append(box([w, 0.9, d], [x, 0.3, z], c, yaw=14.0 * (k - 2)))
     L = LEAF["B"]
-    o += [box([2.0, 0.9, 1.7], [-0.9, 0.8, -0.5], L[0], yaw=10.0), box([1.8, 0.9, 1.6], [1.0, 0.9, -0.3], L[1], yaw=-15.0), box([1.6, 0.8, 1.5], [0.0, 1.6, -0.4], L[2], yaw=30.0),
-          box([1.2, 0.6, 1.1], [0.5, 2.2, -0.4], L[0], yaw=-20.0), box([1.4, 0.7, 1.2], [-1.4, 1.5, 0.3], L[1], yaw=40.0)]
-    o += [box([1.9, 1.5, 0.5], [0, 0.8, 1.3], "2A1B14"), box([2.4, 0.4, 0.7], [0, 1.65, 1.4], "A8764F"), box([0.45, 1.4, 0.6], [-1.1, 0.7, 1.35], "A8764F"), box([0.45, 1.4, 0.6], [1.1, 0.7, 1.35], "A8764F")]
+    o += [box([2.0, 0.9, 1.7], [-0.9, 0.8, -0.5], L[0], yaw=10.0, collide=True), box([1.8, 0.9, 1.6], [1.0, 0.9, -0.3], L[1], yaw=-15.0, collide=True), box([1.6, 0.8, 1.5], [0.0, 1.6, -0.4], L[2], yaw=30.0, collide=True),
+          box([1.2, 0.6, 1.1], [0.5, 2.2, -0.4], L[0], yaw=-20.0, collide=True), box([1.4, 0.7, 1.2], [-1.4, 1.5, 0.3], L[1], yaw=40.0, collide=True)]
+    o += [box([1.9, 1.5, 0.5], [0, 0.8, 1.3], "2A1B14", collide=True), box([2.4, 0.4, 0.7], [0, 1.65, 1.4], "A8764F", collide=True), box([0.45, 1.4, 0.6], [-1.1, 0.7, 1.35], "A8764F"), box([0.45, 1.4, 0.6], [1.1, 0.7, 1.35], "A8764F")]
     return o
 
 
