@@ -503,7 +503,9 @@ local function installDev(models: Folder): { string }
 	local folder19 = if (Flags :: any).Round19B == true then ReplicatedStorage:FindFirstChild(Rigs19B.Folder) else nil
 	if folder19 then
 		for _, child in ipairs(folder19:GetChildren()) do
-			if child:IsA("Model") then
+			-- data/AlienModelVersion "Original" (read only while Round19C is on): the species keeps the model it had before Round 19B
+			local keepOriginal = (Flags :: any).Round19C == true and AlienModelVersion.Species[child.Name] == AlienModelVersion.Original
+			if child:IsA("Model") and not keepOriginal then
 				local model = child:Clone()
 				model.WorldPivot = CFrame.new()
 				model:SetAttribute(CUBE_MODEL, true)

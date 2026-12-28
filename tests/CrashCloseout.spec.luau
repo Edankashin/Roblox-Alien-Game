@@ -88,7 +88,20 @@ describe("CrashCloseout", function()
 		expect(#short < #full).toEqual(true)
 		expect(select(2, string.gsub(short, "%%s", ""))).toEqual(1) -- the world's name, as in the full line
 		-- the longest quiet start (character, site, loading screen) plus a full run still ends before the watchdog would cut it
-		expect(Data.WaitForCharacterSeconds + Data.WaitForSiteSeconds + Data.WaitForLoadingSeconds + 25 < Data.Round19C.Watchdog.MaxSeconds).toEqual(true)
+		expect(Data.WaitForCharacterSeconds + Data.WaitForSiteSeconds + Data.WaitForLoadingSeconds + Data.RewaitForCharacterSeconds + 25 < Data.Round19C.Watchdog.MaxSeconds).toEqual(true)
+	end)
+	it("gives the opening caption a one-row line for short screens", function()
+		local Data = require(Shared.data.CrashArrival)
+		local Strings = require(Shared.strings.en) :: any
+		local short, full = Strings[Data.Round19B.Captions.holdShort], Strings[Data.Round19B.Captions.hold]
+		expect(type(short)).toEqual("string")
+		expect(#short <= 42 and #short < #full).toEqual(true)
+	end)
+	it("gives the first payout a shorter reason for phone plates", function()
+		local Strings = require(Shared.strings.en) :: any
+		expect(type(Strings.ONB_PAID_WHY_SHORT)).toEqual("string")
+		expect(#Strings.ONB_PAID_WHY_SHORT <= 26).toEqual(true) -- one row at 568 px wide beside the picture
+		expect(#Strings.ONB_PAID_WHY_SHORT < #Strings.ONB_PAID_WHY).toEqual(true)
 	end)
 end)
 

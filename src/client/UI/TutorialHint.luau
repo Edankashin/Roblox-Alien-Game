@@ -1692,7 +1692,7 @@ function TutorialHint.SetFirstPayout(name: string, delta: number?)
 		-- Round 19B: "[Name] earned [delta] Scrap for repairs." only for the server-confirmed first payout, apart from the catch award; then the
 		-- plate leads to the Wreck Plates with the actual plates held and the Hull Frame's price (the plates card reason).
 		endQuiet()
-		showMilestone("Scrap", Strings.ONB_PAID:format(name, delta), "Scrap", Strings.ONB_PAID_WHY)
+		showMilestone("Scrap", Strings.ONB_PAID:format(name, delta), "Scrap", if compactTouch() then Strings.ONB_PAID_WHY_SHORT else Strings.ONB_PAID_WHY) -- a phone plate holds two rows
 		return
 	end
 	if consoleOn and plate then

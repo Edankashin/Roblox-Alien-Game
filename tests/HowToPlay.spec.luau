@@ -8,7 +8,7 @@ local Fusion = require(Shared.data.Fusion)
 local PlateMath = require(Shared.ObjectivePlateMath)
 local Strings = require(Shared.strings.en) :: { [string]: any }
 
-local SIZES = { { w = 1920, h = 1080 }, { w = 1081, h = 547 }, { w = 667, h = 375 }, { w = 568, h = 320 } }
+local SIZES = { { w = 1920, h = 1080 }, { w = 1081, h = 547 }, { w = 667, h = 375 }, { w = 568, h = 320 }, { w = 568, h = 300 }, { w = 667, h = 355 } } -- the last two: the phone sizes under the top bar, as the screen really measures (2026-12-28)
 local Cards = HowData.Cards
 
 local function texts(): { HowToMath.Card }

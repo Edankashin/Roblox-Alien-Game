@@ -4275,7 +4275,7 @@
   },
   {
    "id": "T-R19C-CLOSEOUT-OPEN",
-   "title": "Closeout leftovers after R-ASK-035: opening that sometimes never starts (cause not proven; console line added); Stream Bend side walls, divider slab, floating ledge, right-bank marker; Reduced Motion take of the arrival; reconnect and second-player camera; non-Moop first recruit, trainee reachability, night respawns, missed catch and Leave at phone size; phone captures of reveal, Gifts, Settings, Mail, Ranks, Playtime, How to Play, Friends and all of 667x375; three-row objective card after the first catch; one glade stall in eight performance runs; Otis triangle reduction to 3,500-4,000",
+   "title": "Closeout leftovers after R-ASK-036: Moop shot foreground leaf; Stream Bend side walls, divider slab, floating ledge, right-bank marker; reveal pedestal touching its line at 568x320; Menu fifth row under More at 667x375; missed catch, non-Moop first recruit, trainee reachability, full run to installation, night respawn over time; reconnect and second player; Otis triangles (paused)",
    "source": "",
    "requirement_ids": [
     "R-ASK-034",
@@ -4287,11 +4287,13 @@
    "owner": "",
    "files": [],
    "acceptance": "",
-   "attempts": "",
+   "attempts": [
+    "2026-12-28 (R-ASK-036 pass): the opening that never played was traced to the arrival watchdog (character replaced while the avatar loads) and fixed, three untouched first Plays recorded; Reduced Motion take recorded; How to Play overlap, Ranks singular, plate reason and caption length fixed for phones; 568 and 667 captures in r19c_media/closeout3."
+   ],
    "artifacts": [
     "docs/production/reviews/2026-12-28_round19c_closeout_streambend.md"
    ],
-   "next_action": "",
+   "next_action": "Owner review of docs/production/reviews/2026-12-28_zapfinch_comparison_and_verification.md; then the listed items.",
    "disposition": "Open; done since R-ASK-034 and removed from this list: skip path separation and premise line, stamp visible in Codex, controlled performance run, phone captures of Aliens and Ship"
   },
   {
@@ -4319,6 +4321,35 @@
    ],
    "next_action": "Owner review; leftovers in T-R19C-CLOSEOUT-OPEN",
    "disposition": "Delivered for review 2026-12-28, not complete"
+  },
+  {
+   "id": "T-ZAPFINCH-COMPARE",
+   "title": "Zapfinch redesign rejected by the owner (R-ASK-036): preserve every version, comparison package with matched renders, no new design, no upload",
+   "source": "owner paste 2026-12-27",
+   "requirement_ids": [
+    "R-ASK-036"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "IN_REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "reference/zapfinch_comparison_2026-12-28/",
+    "docs/production/reviews/r19c_media/zapfinch_compare/",
+    "tools/alien3d/compare_render.py",
+    "tools/alien3d/compare_sheet.py",
+    "tools/alien3d/save_native_blend.py",
+    "src/shared/data/AlienModelVersion.luau"
+   ],
+   "acceptance": "Owner has the package and decides how the original concept is to be restored. No remodelling or mesh upload before that.",
+   "attempts": [
+    "2026-12-28: 19 versions located, copied, rendered from five matched views; nine ZIPs in ~/Downloads; dev build shows the original cube model (AlienModelVersion \"Original\")."
+   ],
+   "artifacts": [
+    "docs/production/reviews/2026-12-28_zapfinch_comparison_and_verification.md"
+   ],
+   "next_action": "Wait for the owner. Alien remodelling and mesh uploads are paused (also Otis triangle reduction).",
+   "disposition": "Delivered for review 2026-12-28."
   }
  ]
 }

@@ -191,7 +191,10 @@ class ModelVersionSelection(unittest.TestCase):
         rows = dict(re.findall(r'^\t\t(\w+) = "(\w+)",', text, re.M))
         self.assertEqual(set(rows), set(SPECIES.values()))
         for species, version in rows.items():
-            self.assertIn(version, ("19B", "19C"), species)
+            self.assertIn(version, ("19B", "19C", "Original"), species)
+        self.assertEqual(rows["Zapfinch"], "Original")  # owner 2026-12-28: the Zapfinch redesign is rejected (R-ASK-036)
+        models = (ROOT / "src/server/Services/Models.luau").read_text()
+        self.assertIn("AlienModelVersion.Original", models)  # the 19B install skips a species kept on its original model
 
     def test_both_geometries_have_the_groups_and_lids_the_behaviour_needs(self):
         for rigfile in ("Rigs19B", "Rigs19C"):

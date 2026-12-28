@@ -54,15 +54,24 @@ function HowToMath.Compute(screenW: number, screenH: number, d: any, cards: { Ca
 	local wherePx = math.clamp(math.floor(screenH * p.WherePx), d.MinTextPx, p.BodyMaxPx)
 	local bodyTop = pad + headerH + pad
 	local bodyH = panelH - bodyTop - pad - navH - pad
-	local artSide = math.min(bodyH, panelW * p.ArtShare)
-	local textX = pad + artSide + pad
-	local textW = panelW - textX - pad
-	local titleH, lineH, whereH = 0, 0, 0
-	for _, card in ipairs(cards) do
-		local t, l, w = columnHeight(p, card, textW, titlePx, bodyPx, wherePx, gap)
-		titleH, lineH, whereH = math.max(titleH, t), math.max(lineH, l), math.max(whereH, w)
+	-- On a short screen (568x320 under the top bar) the tallest card's text ran under the Back / Next row at the full picture size
+	-- (2026-12-28, seen in Studio). The picture gives width to the text, one step of p.ArtShrinkSteps at a time, until the column fits.
+	local artSide, textX, textW = 0, 0, 0
+	local titleH, lineH, whereH, columnH = 0, 0, 0, 0
+	for _, shrink in ipairs((p.ArtShrinkSteps or { 1 }) :: { number }) do
+		artSide = math.min(bodyH, panelW * p.ArtShare) * shrink
+		textX = pad + artSide + pad
+		textW = panelW - textX - pad
+		titleH, lineH, whereH = 0, 0, 0
+		for _, card in ipairs(cards) do
+			local t, l, w = columnHeight(p, card, textW, titlePx, bodyPx, wherePx, gap)
+			titleH, lineH, whereH = math.max(titleH, t), math.max(lineH, l), math.max(whereH, w)
+		end
+		columnH = titleH + gap + lineH + gap + whereH
+		if columnH <= bodyH then
+			break
+		end
 	end
-	local columnH = titleH + gap + lineH + gap + whereH
 	local top = bodyTop + math.max(0, (bodyH - columnH) / 2)
 	local closeW = math.max(navH * 2.2, panelW * p.CloseWidthShare)
 	local buttonW = math.max(navH * 2.4, panelW * p.ButtonWidthShare)

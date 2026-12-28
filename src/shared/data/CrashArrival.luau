@@ -18,6 +18,7 @@ local CrashArrival = {
 	ReducedOutSeconds = 0.5, -- Reduced Motion: no flight at all, a calm fade from white into the behind-the-player seat
 	WaitForLoadingSeconds = 3, -- at most this long for the loading screen to leave before the moment starts
 	WaitForCharacterSeconds = 45, -- was 10: twice (2026-12-27 and 28, both the first Play after the place was opened) the arrival ended without a word before its first shot and the player got the HUD and no opening; the end state matched the no-character exit after this wait (probable cause, not proven: that exit now prints). The loading screen stays up while this waits (its own caps still apply); the watchdog's MaxSeconds (90) is the outer bound.
+	RewaitForCharacterSeconds = 8, -- a second, short wait when the character is between two spawns as the loading screen leaves (2026-12-28: the avatar is replaced while it loads on the first Play after opening the place; the watchdog used to end the arrival there)
 	WaitForSiteSeconds = 6, -- at most this long for the crash site to stream in before the loading screen is let go
 	SiteFolder = "CrashSite", -- Workspace.World.<this>
 	SiteMinParts = 200,
@@ -154,7 +155,7 @@ local CrashArrival = {
 		TrailSmoke = { Rate = 60, Lifetime = 2.6, SizeFrom = 3, SizeTo = 10, Color = "1B1815" },
 		-- Captions (strings keys): the chase's emergency-landing line, then the premise through the hold; the premise stays up after the
 		-- hold and fades (a plain label, no panel), so no text ever blocks.
-		Captions = { chase = "CRASH_CAPTION_1", hold = "CRASH_CAPTION_2" },
+		Captions = { chase = "CRASH_CAPTION_1", hold = "CRASH_CAPTION_2", holdShort = "CRASH_CAPTION_2_SHORT" }, -- holdShort: where the screen is no taller than Round19C.Objective.CompactTouchMaxHeightPx (2026-12-28: the second row was cut at 568x320)
 		Caption = { Position = { x = 0.5, y = 0.82 }, Size = { x = 0.7, y = 0.1 }, TextSize = 36, GuiOrder = 57, TailSeconds = 2.4, FadeSeconds = 0.6 },
 		-- Reduced Motion: one stable shot of the wreck that is already on the ground, no motion, no flash, then out.
 		Reduced = { Seconds = 2.4, Fov = 58 },

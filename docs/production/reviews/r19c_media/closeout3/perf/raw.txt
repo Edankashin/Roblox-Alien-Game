@@ -1,0 +1,12 @@
+2026-12-28 spot check, final owner build (build/owner_r19c_default.rbxl after the R-ASK-036 changes), desktop window, one Studio session, nothing else running.
+Same cameras and 30 s samples as tools/studio/perf_ab.luau. One run. The 19B build was not re-run, so this is not an A/B.
+
+started at t=75 s, clock 15.0
+camp frames 1785 median 16.7 p95 18.4 worst 73.6 over50ms 1 draws 293 shadowTris 664563
+falls frames 1771 median 16.6 p95 18.5 worst 90.0 over50ms 5 draws 92 shadowTris 403685
+glade frames 1689 median 16.7 p95 17.3 worst 1736.7 over50ms 3 draws 119 shadowTris 318711
+lake frames 1800 median 16.7 p95 17.2 worst 23.9 over50ms 0 draws 189 shadowTris 326298
+overlook frames 1793 median 16.7 p95 17.3 worst 145.8 over50ms 1 draws 755 shadowTris 668076
+memory 5675 MB, ended at t=238 s, clock 0.0
+
+Against the four 19C runs of 2026-12-27/28 (closeout2/perf/raw.txt): median and p95 in the same range; overlook draws 755 against 698-706; glade again has one very long frame (1737 ms; earlier C runs had 1547 and 921 ms at the same camera, B runs had none above 259 ms).

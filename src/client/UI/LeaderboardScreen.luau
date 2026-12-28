@@ -300,7 +300,7 @@ local function draw()
 				count = if ownRank then list[ownRank].count else 0
 			end
 			local rank = if ownRank then tostring(ownRank) else Strings.LB_RANK_OUT
-			label.Text = Strings.LB_YOU:format(count, rank)
+			label.Text = if count == 1 then Strings.LB_YOU_ONE:format(rank) else Strings.LB_YOU:format(count, rank)
 		end
 	end
 	refreshCountdown()

@@ -922,3 +922,7 @@ A chosen button's check mark sits inside the button's own left edge, never acros
 - One toast at a time in the 19C lane (data/Notify ToastMax19C); the rest wait in the hold queue.
 - Letterbox bars must reach the screen edge: a ScreenGui is laid out inside the device safe area, so a bar at the top of it leaves a strip of world above. Give each bar a cap outside it and set `ClipToDeviceSafeArea = false` (UI/CinematicBars).
 - A sentence on the objective plate has two rows on a phone. A line that needs a third gets a `_SHORT` string chosen on compact touch screens (ONB_PREMISE_1_SHORT), never a cut-off last word.
+- A screen laid out from pixel math must be checked at the size the ScreenGui really measures, not the device size: under Roblox's top bar a 568x320 phone gives 568x300 and 667x375 gives 667x355. How to Play passed its spec at 320 and put Next over the "Where" box at 300 (2026-12-28). Specs list both sizes.
+- When a card's text does not fit above its button row, the picture gives up width first (`HowToPlay.Panel.ArtShrinkSteps`); text is never placed under a button.
+- Counted nouns get a singular string ("1 catch", LB_YOU_ONE), never "1 catches".
+

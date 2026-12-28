@@ -38,6 +38,7 @@ local HowToPlay = {
 		LineGap = 1.12,
 		GlyphEm = 0.6, -- the headless estimate's average glyph width over its size (Fredoka)
 		ArtShare = 0.34, -- the picture's side, of the panel's width (never taller than the card area)
+		ArtShrinkSteps = { 1, 0.8, 0.62, 0.48, 0.36, 0.24, 0 }, -- of that side, tried in order until the tallest card's text fits above the Back / Next row
 		ButtonWidthShare = 0.26, -- Back and Next, of the panel's width (at least NavMinPx * 2.4)
 		CloseWidthShare = 0.22,
 		GapShare = 0.012,

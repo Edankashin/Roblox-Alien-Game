@@ -132,6 +132,7 @@ return {
 	CRASH_LINE_2 = "...Everyone okay? The ship is not.",
 	CRASH_CAPTION_1 = "Verdant • Emergency landing", -- Round 19B crash cinematic captions (World/CrashArrival): the chase's line
 	CRASH_CAPTION_2 = "Your ship crashed on Verdant. Friendly aliens can help you fly again.", -- the hold's line, the opening premise
+	CRASH_CAPTION_2_SHORT = "You crashed on Verdant. Aliens can help.", -- the same line where the caption holds one row (a phone held sideways)
 	SKIP = "Skip", -- the cinematic camera's button (data/Cinematics): ends the shot and hands the camera back
 	-- Round 18: arrival (the opening objective plate the HUD shows when the crash arrival ends)
 	ARRIVAL_PLACE = "Verdant",
@@ -173,7 +174,8 @@ return {
 	ONB_OTHER_STATION = "%s works the %s, not the %s. A %s by the wreck can work the %s.",
 	ONB_PAID = "%s earned %d Scrap for repairs.",
 	ONB_PAID_WHY = "Your crew keeps earning while you explore.",
-	ONB_PLATE_COSTS = "Wreck Plates %d/%d. %s costs %s Scrap.",
+	ONB_PAID_WHY_SHORT = "Your crew keeps earning.",
+	ONB_PLATE_COSTS = "Plates %d/%d. %s costs %s Scrap.",
 	ONB_CLUE = "Follow the blue stones upstream.",
 	ONB_STAMP = "%s stamp added to your Codex.",
 	ONB_SHIP_FITTING = "Next fitting: %s",
@@ -750,6 +752,7 @@ return {
 	LB_ROW = "%d. %s",
 	LB_COUNT = "%d",
 	LB_YOU = "You: %d catches this week, rank %s",
+	LB_YOU_ONE = "You: 1 catch this week, rank %s",
 	LB_RANK_OUT = "100+",
 	LB_EMPTY = "No catches yet this week. Be the first!",
 	LB_LOCAL_ONLY = "Studio: this server only (DataStore off)",

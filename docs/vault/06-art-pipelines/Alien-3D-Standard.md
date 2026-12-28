@@ -1,5 +1,7 @@
 # Alien 3D Standard (Round 19B, extended in 19C)
 
+> **2026-12-28, owner decision (R-ASK-036):** the Zapfinch built to this standard (Rounds 19B and 19C) is rejected as a downgrade from the concept art and from the previous in-game model. Do not extend this standard to any other species, do not upload a mesh, and do not start another Zapfinch design until the owner gives the direction. Every version is kept; comparison in `docs/production/reviews/r19c_media/zapfinch_compare/`. The dev build shows the original cube model (`data/AlienModelVersion`, "Original").
+
 The modelling standard set by the owner's Zapfinch study (`reference/round19b/Verdant19B/Zapfinch/`, git-ignored). It replaces the microcube shell look for species rebuilt under it. Related: [[Art-Pipelines]], [[Dev-Model-Override]], [[Blocky-Style]], [[Character-Pipeline]].
 
 ## What the standard asks

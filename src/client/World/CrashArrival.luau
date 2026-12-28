@@ -809,7 +809,7 @@ local function playReduced(ctx: StagedContext): string?
 	local rest = if hullFrame then (hullFrame * CFrame.new(vec(cfg.PivotLocal))).Position else ctx.wreck
 	local captionGui, caption = buildCaption()
 	table.insert(ctx.props, captionGui)
-	caption.Text = (Strings :: any)[cfg.Captions.hold]
+	caption.Text = (Strings :: any)[if camera.ViewportSize.Y <= Data.Round19C.Objective.CompactTouchMaxHeightPx then cfg.Captions.holdShort else cfg.Captions.hold]
 	if MODELLED then
 		-- Round 19C Reduced Motion: one calm still of the finished scene (wreck, plate at its pickup, Moop) from the player's first view; no motion.
 		local floor = if hullFrame then hullFrame.Position.Y else rest.Y
@@ -1121,6 +1121,9 @@ local function playStaged(ctx: StagedContext): string?
 		if (captionIndex or 0) ~= shownCaption and not (captionCleared and captionIndex == 2) then
 			shownCaption = captionIndex or 0
 			local key = if captionIndex then cfg.Captions[({ "chase", "hold" })[captionIndex]] else nil
+			if captionIndex == 2 and camera.ViewportSize.Y <= Data.Round19C.Objective.CompactTouchMaxHeightPx then
+				key = cfg.Captions.holdShort -- one row on a short screen
+			end
 			caption.Text = if key then (Strings :: any)[key] else ""
 		end
 
@@ -1769,6 +1772,7 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 	end
 	claimed = true
 	activeFinish = finish
+	local preShot = false -- true from the watchdog's start until the first shot begins
 
 	if MODELLED then
 		-- Round 19C watchdog: an interrupted arrival (character removed, window unfocused, frames stalled, a run that never ends) finishes at once on
@@ -1778,6 +1782,7 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 		local startedAt = lastFrame
 		local goneSince: number? = nil
 		local seenRoot = false
+		preShot = true
 		table.insert(connections, RunService.RenderStepped:Connect(function()
 			lastFrame = os.clock()
 		end))
@@ -1789,7 +1794,10 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 				if root() ~= nil then
 					seenRoot = true
 					goneSince = nil
-				elseif seenRoot and goneSince == nil then
+				elseif seenRoot and goneSince == nil and not preShot then
+					-- Only once the shots run. Before them the character can be replaced while the avatar loads (the first Play after the place
+					-- was opened: seen 2026-12-28, "character gone true ... 4s run" ended the arrival behind the loading screen, three runs lost
+					-- their opening to this). The wait below handles a missing character there.
 					goneSince = now
 				end
 				local gone = goneSince
@@ -1857,6 +1865,15 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			return
 		end
 		local at = root()
+		-- the character can be between two spawns at this very moment (see the watchdog's note): give it a short second wait
+		local again = os.clock() + Data.RewaitForCharacterSeconds
+		while not ended and not at and os.clock() < again do
+			task.wait(0.1)
+			at = root()
+		end
+		if ended then
+			return
+		end
 		cam = Workspace.CurrentCamera
 		local camera = cam
 		if not at or not camera then
@@ -1873,9 +1890,11 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 		end
 		at = root()
 		if not at then
+			print("[AlienGame] CrashArrival: not played (character gone after the start delay)")
 			finish(true)
 			return
 		end
+		preShot = false -- from here a missing character is an interruption (the watchdog's rule)
 		local reduced = Prefs.ReducedMotion()
 		startFov = camera.FieldOfView
 		local wreck = CampRenderer.ShipPosition()

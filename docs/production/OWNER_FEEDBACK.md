@@ -462,6 +462,18 @@ filed here the same turn, under one of the ten categories below, and keeps its I
 - 2026-12-26: no habitat is guaranteed a Rare; approved weights unchanged. Pile-up of Rares over long sessions fixed with standing quotas and rotation; live count on the new island Common 36, Uncommon 13, Rare 6 of 57. Turnover not yet observed in play. reviews/r19a_rarity_review.md. AWAITING OWNER.
 - 2026-12-26 (second pass): turnover seen in a 20-minute session (9 rotated; Rare or better 9 then 4 of 57). Fault found and fixed: at night an Uncommon roll for a meadow habitat became a Common (12 Uncommons fell to 2); such a roll now tries the other habitat biomes first; Rare and better unchanged. Night case not re-observed.
 
+### OF-ALIEN-006: Zapfinch redesign rejected; restore the original concept's fidelity
+- Priority: P0 (owner decision)
+- Status: OPEN, waiting for the owner's direction; remodelling paused
+- Session: owner message 2026-12-28 (R-ASK-036)
+- Where: Zapfinch, Rounds 19B and 19C, and the prepared 3,002-triangle mesh
+- Owner said: "The owner has rejected the recent Zapfinch redesign. It is considered a significant visual downgrade from both the original concept artwork and the previous in-game model." ... "Do not produce another redesign yet. The objective is to restore the original concept's artistic fidelity while improving its genuine three-dimensional construction."
+- Reading: this supersedes the provisional pick of the 19B Zapfinch (R-ASK-034) and the "approved as candidate" note of R-ASK-033. No mesh upload. Every version stays.
+- Backlog: T-ZAPFINCH-COMPARE
+- Implementation history:
+  - 2026-12-28 filed. Mesh not uploaded. All versions located and copied to `reference/zapfinch_comparison_2026-12-28/` with matched five-view renders; sheets in `docs/production/reviews/r19c_media/zapfinch_compare/`; nine ZIPs in `~/Downloads`.
+  - 2026-12-28 dev build shows the original cube model again (`AlienModelVersion.Species.Zapfinch = "Original"`, coordinator's decision, one string to undo); 19B and 19C stay selectable.
+
 ### OF-WORLD-001 (O10): Picnic Table, Triage Bench and Glow Flower unclear
 - Priority: P2 (coordinator's reading; the owner has not ranked it)
 - Status: FIXED, NOT VERIFIED
@@ -722,3 +734,10 @@ Correction to the block above: OF-WORLD-011 is "keep the island size", OF-WORLD-
 - Phone 568x320: letterbox gap, clipped premise, menu cue, quest reward, codex chips, aliens and ship footers corrected and captured; other screens not re-seen. Status: partly done.
 - Performance: controlled eight-run comparison, no repeatable gap. Status: measured, no change made.
 
+## Implementation history, 2026-12-28 Zapfinch direction change and continued verification (R-ASK-036)
+
+- OF-ALIEN-006 filed (Zapfinch redesign rejected); comparison package delivered; no new design; no upload.
+- Opening that does not play: cause found (the arrival's own watchdog, when the avatar is replaced while it loads) and fixed; three untouched first Plays recorded after. Status: fixed, in review.
+- Correction: the "second camera writer" of the previous entry was most likely the Studio tool resetting the camera during my own script calls, not the engine. The guard stays. Status: corrected.
+- Phone sizes: How to Play overlap, Ranks "1 catches", opening caption and plate reason lengths fixed; more screens captured at 568x320 and 667x375. Status: partly done.
+- Reduced Motion take recorded. Night seen arriving on its own with the night-only Lanternewt standing.
