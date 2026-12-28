@@ -120,8 +120,8 @@ export type StackAnswer = "show" | "wait" | "drop"
 --   show: there is room, or a quiet line gives its place (the second answer is that line's index, nil when there is room);
 --   wait: a toast with no room, held until one leaves;
 --   drop: a quiet line with no room, never held.
-function NotifyMath.StackAnswer(live: { string }, incoming: string): (StackAnswer, number?)
-	if #live < Notify.ToastMax then
+function NotifyMath.StackAnswer(live: { string }, incoming: string, max: number?): (StackAnswer, number?)
+	if #live < (max or Notify.ToastMax) then
 		return "show", nil
 	end
 	if incoming == "Quiet" then

@@ -912,3 +912,13 @@ A chosen button's check mark sits inside the button's own left edge, never acros
 - Dark (plum or ink) words never carry an outline; Builder.stripDarkStrokes sweeps a built screen. Header pills on dark plum carry no outline either.
 - Input hints follow UserInputService.PreferredInput (touch shows tap wording and no key cap), not the last scripted input.
 - A small tile (under 110 px) drops its pips row before it drops the name or station line.
+
+## Phone landscape 568x320 rules (Round 19C closeout)
+
+- A scrolling list's "More" cue gets its own lane under the rows (MenuMath.CueLane); a cue laid over the last row hides its label.
+- A card's text rows are budgeted in px: a reward or detail sentence that can wrap gets two 14 px lines (Skin.Lead rows), never one row with truncation.
+- Filter chips on a five-chip row use one short word each (`*_SHORT` strings) and Builder.oneLine; a long value such as "Legendary" shrinks to the word floor (11 px), never cut.
+- Footer buttons at 0.17 of the panel width hold a word of 6 letters at 14 px; longer words need a `_SHORT` string.
+- One toast at a time in the 19C lane (data/Notify ToastMax19C); the rest wait in the hold queue.
+- Letterbox bars must reach the screen edge: a ScreenGui is laid out inside the device safe area, so a bar at the top of it leaves a strip of world above. Give each bar a cap outside it and set `ClipToDeviceSafeArea = false` (UI/CinematicBars).
+- A sentence on the objective plate has two rows on a phone. A line that needs a third gets a `_SHORT` string chosen on compact touch screens (ONB_PREMISE_1_SHORT), never a cut-off last word.

@@ -1,5 +1,15 @@
 # Project state
 
+## Round 19C closeout with the Stream Bend package delivered for owner review, not complete (2026-12-28, R-ASK-035)
+
+- Review: `docs/production/reviews/2026-12-28_round19c_closeout_streambend.md`; media in `docs/production/reviews/r19c_media/closeout2/`.
+- Owner build `build/owner_r19c_default.rbxl` rebuilt on the final source (previous kept as `owner_r19c_default_before_streambend.rbxl`); my Studio left in Edit on it, device simulator off.
+- Applied: Stream Bend rebuilt from the Lean study inside the same budgets; arrival keeps the camera until it ends (a second camera writer was found); character wait 45 s with a printed exit; letterbox caps and a short premise line for phones; phone-size menu, quests, codex, aliens and ship fixes.
+- Measured: controlled B-C-C-B, C-B-B-C performance runs with one Studio session; no repeatable gap; budgets unchanged.
+- Open (BACKLOG `T-R19C-CLOSEOUT-OPEN`): the opening that sometimes never starts (cause probable, not proven); Stream Bend side walls, divider and right-bank marker; Reduced Motion take; reconnect and second player; non-Moop first recruit, trainee reachability, night respawns; phone screens not re-captured; one glade stall in eight runs.
+- Waiting on the owner: whether to upload the Zapfinch mesh (prepared, 3,002 triangles, not uploaded).
+- No Round 20, no upload, no publish, `stash@{0}` untouched.
+
 ## Round 19C closeout delivered for owner review, not complete (2026-12-27, R-ASK-034)
 
 - Review with paired evidence and open failures: `docs/production/reviews/2026-12-27_round19c_closeout.md`; media in `docs/production/reviews/r19c_media/closeout/`.

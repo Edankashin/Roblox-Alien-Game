@@ -1,0 +1,85 @@
+Round 19C closeout, controlled performance A/B, 2026-12-27/28. tools/studio/perf_ab.luau: five cameras, 30 s each after a 3 s settle, started 75 s after client start.
+Conditions: same Mac, ONE active Studio session (mine; the owner's 19A session was closed by the owner; an idle Studio process from 26 Dec at 0.5% CPU stayed open, not mine), no checks, builds or workers running, display kept awake, quality automatic, same window.
+B = build/perf_r19b_default.rbxl (copy of owner_r19b_default). C = build/perf_r19c_default.rbxl (copy of r19cd1: closeout build with the rebuilt Stream Bend).
+Order: B-C-C-B then C-B-B-C.
+
+RUN 1 (B)
+started at t=75 s, clock 15.0
+camp frames 1799 median 16.6 p95 18.3 worst 52.0 over50ms 1 draws 307 shadowTris 676983
+falls frames 1779 median 16.6 p95 18.3 worst 74.1 over50ms 8 draws 120 shadowTris 414689
+glade frames 1737 median 16.7 p95 18.4 worst 124.7 over50ms 20 draws 138 shadowTris 326679
+lake frames 1758 median 16.6 p95 18.3 worst 86.8 over50ms 10 draws 176 shadowTris 340376
+overlook frames 1750 median 16.6 p95 18.5 worst 134.9 over50ms 12 draws 667 shadowTris 707780
+memory 5582 MB, ended at t=239 s, clock 0.0
+
+RUN 2 (C)
+started at t=75 s, clock 15.0
+camp frames 1786 median 16.6 p95 18.3 worst 69.6 over50ms 5 draws 290 shadowTris 650971
+falls frames 1786 median 16.6 p95 18.3 worst 94.6 over50ms 6 draws 91 shadowTris 395845
+glade frames 1756 median 16.6 p95 17.5 worst 573.7 over50ms 4 draws 122 shadowTris 300789
+lake frames 1783 median 16.6 p95 17.5 worst 106.7 over50ms 4 draws 182 shadowTris 316078
+overlook frames 1751 median 16.6 p95 17.5 worst 130.7 over50ms 14 draws 706 shadowTris 650190
+memory 5571 MB, ended at t=239 s, clock 0.0
+
+RUN 3 (C)
+started at t=75 s, clock 15.0
+camp frames 1789 median 16.6 p95 17.6 worst 69.0 over50ms 5 draws 300 shadowTris 668409
+falls frames 1757 median 16.6 p95 17.6 worst 172.6 over50ms 11 draws 90 shadowTris 395253
+glade frames 1795 median 16.7 p95 17.5 worst 64.9 over50ms 3 draws 128 shadowTris 316953
+lake frames 1766 median 16.7 p95 18.4 worst 81.9 over50ms 8 draws 178 shadowTris 321054
+overlook frames 1798 median 16.6 p95 18.3 worst 68.8 over50ms 1 draws 704 shadowTris 657444
+memory 5697 MB, ended at t=240 s, clock 0.0
+
+RUN 4 (B)
+started at t=75 s, clock 15.0
+camp frames 1750 median 16.6 p95 18.4 worst 165.1 over50ms 13 draws 310 shadowTris 663897
+falls frames 1801 median 16.7 p95 18.2 worst 23.2 over50ms 0 draws 120 shadowTris 415459
+glade frames 1797 median 16.7 p95 18.2 worst 66.6 over50ms 2 draws 128 shadowTris 328281
+lake frames 1734 median 16.6 p95 18.3 worst 258.5 over50ms 15 draws 180 shadowTris 343618
+overlook frames 1783 median 16.6 p95 18.4 worst 110.7 over50ms 6 draws 674 shadowTris 708294
+memory 5531 MB, ended at t=239 s, clock 0.0
+
+RUN 5 (C)
+started at t=75 s, clock 15.0
+camp frames 1760 median 16.6 p95 18.4 worst 234.7 over50ms 7 draws 307 shadowTris 655893
+falls frames 1775 median 16.7 p95 18.2 worst 129.1 over50ms 8 draws 92 shadowTris 385945
+glade frames 1721 median 16.6 p95 18.3 worst 1547.4 over50ms 8 draws 128 shadowTris 296951
+lake frames 1799 median 16.6 p95 18.2 worst 43.9 over50ms 0 draws 173 shadowTris 290504
+overlook frames 1781 median 16.6 p95 18.4 worst 72.3 over50ms 6 draws 698 shadowTris 655892
+memory 5679 MB, ended at t=239 s, clock 0.0
+
+RUN 6 (B)
+started at t=75 s, clock 15.0
+camp frames 1759 median 16.6 p95 18.4 worst 98.7 over50ms 13 draws 318 shadowTris 669897
+falls frames 1766 median 16.6 p95 18.4 worst 193.3 over50ms 8 draws 120 shadowTris 408959
+glade frames 1801 median 16.7 p95 18.1 worst 21.5 over50ms 0 draws 138 shadowTris 333383
+lake frames 1796 median 16.6 p95 18.2 worst 66.6 over50ms 1 draws 180 shadowTris 344816
+overlook frames 1801 median 16.6 p95 18.3 worst 23.4 over50ms 0 draws 680 shadowTris 700362
+memory 5689 MB, ended at t=239 s, clock 0.0
+
+RUN 7 (B)
+started at t=75 s, clock 15.0
+camp frames 1801 median 16.6 p95 18.3 worst 28.3 over50ms 0 draws 306 shadowTris 656515
+falls frames 1796 median 16.6 p95 18.2 worst 79.9 over50ms 2 draws 120 shadowTris 411719
+glade frames 1794 median 16.6 p95 18.3 worst 81.3 over50ms 3 draws 128 shadowTris 330079
+lake frames 1774 median 16.7 p95 18.3 worst 85.9 over50ms 5 draws 175 shadowTris 350112
+overlook frames 1796 median 16.6 p95 18.4 worst 69.0 over50ms 1 draws 678 shadowTris 711470
+memory 5555 MB, ended at t=239 s, clock 0.0
+
+RUN 8 (C)
+started at t=75 s, clock 15.0
+camp frames 1770 median 16.6 p95 18.4 worst 274.6 over50ms 4 draws 305 shadowTris 658403
+falls frames 1737 median 16.6 p95 18.4 worst 205.8 over50ms 14 draws 92 shadowTris 400477
+glade frames 1320 median 16.7 p95 44.4 worst 921.3 over50ms 59 draws 122 shadowTris 310349
+lake frames 1756 median 16.7 p95 18.6 worst 105.9 over50ms 13 draws 183 shadowTris 312384
+overlook frames 1800 median 16.6 p95 18.3 worst 47.5 over50ms 0 draws 702 shadowTris 652282
+memory 5750 MB, ended at t=232 s, clock 0.0
+
+READING
+Median: 16.6-16.7 ms (the 60 fps cap) at every camera in all 8 runs, both builds. The cap hides any difference below it; Studio offers no uncapped mode here.
+p95: 17.5-18.6 ms in 39 of 40 camera samples. The one exception is C run 8 at glade (p95 44.4 ms, 59 frames over 50 ms, 1320 frames); the other three C runs at glade read 17.5, 17.5, 18.3 and nothing at the glade differs between builds, so it reads as a one-off stall, cause not identified.
+Draw calls, B / C: camp 306-318 / 290-307; falls 120 / 90-92; glade 128-138 / 122-128; lake 175-180 / 173-183; overlook 667-680 / 698-706 (C about 4% higher).
+Shadow triangles, B / C: camp 657k-677k / 651k-668k; falls 409k-415k / 386k-400k; glade 327k-333k / 297k-317k; lake 340k-350k / 291k-321k; overlook 700k-711k / 650k-657k (C lower at every camera).
+Memory: B 5531-5689 MB, C 5571-5750 MB (overlapping).
+Worst single frames vary run to run on both builds (B 21-259 ms, C 44-1547 ms; the 1547 and 921 ms frames are both at glade on C, runs 5 and 8).
+No repeatable frame-time gap at Overlook or elsewhere, so no CPU/GPU profile pair was recorded and no single change was isolated. No budget raised; no visual cut made.

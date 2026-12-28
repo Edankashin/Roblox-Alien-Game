@@ -530,6 +530,11 @@ local function draw(item: Item)
 	push(item)
 end
 
+-- Round 19C: one toast at a time in the lane; nil keeps data/Notify ToastMax.
+local function stackMax(): number?
+	return if Builder.console19C() then Notify.ToastMax19C else nil
+end
+
 -- The classes of what is on the stack, oldest first.
 local function stackClasses(): { string }
 	local classes: { string } = {}
@@ -545,7 +550,7 @@ local function drawHeldToast(): boolean
 	if item == nil then
 		return false
 	end
-	local answer, evict = NotifyMath.StackAnswer(stackClasses(), item.class)
+	local answer, evict = NotifyMath.StackAnswer(stackClasses(), item.class, stackMax())
 	if answer == "wait" then
 		return false
 	end
@@ -710,7 +715,7 @@ local function submit(item: Item)
 		if Toast.IsQuiet() then
 			return
 		end
-		local answer, evict = NotifyMath.StackAnswer(stackClasses(), "Quiet")
+		local answer, evict = NotifyMath.StackAnswer(stackClasses(), "Quiet", stackMax())
 		if answer == "show" then
 			if evict ~= nil then
 				dismiss(entries[evict])
@@ -720,7 +725,7 @@ local function submit(item: Item)
 		return
 	end
 	if not Toast.IsQuiet() and #held == 0 then
-		local answer, evict = NotifyMath.StackAnswer(stackClasses(), "Toast")
+		local answer, evict = NotifyMath.StackAnswer(stackClasses(), "Toast", stackMax())
 		if answer == "show" then
 			if evict ~= nil then
 				dismiss(entries[evict])

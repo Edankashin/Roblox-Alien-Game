@@ -17,7 +17,7 @@ local CrashArrival = {
 	OutSeconds = 0.45, -- the white clears
 	ReducedOutSeconds = 0.5, -- Reduced Motion: no flight at all, a calm fade from white into the behind-the-player seat
 	WaitForLoadingSeconds = 3, -- at most this long for the loading screen to leave before the moment starts
-	WaitForCharacterSeconds = 10,
+	WaitForCharacterSeconds = 45, -- was 10: twice (2026-12-27 and 28, both the first Play after the place was opened) the arrival ended without a word before its first shot and the player got the HUD and no opening; the end state matched the no-character exit after this wait (probable cause, not proven: that exit now prints). The loading screen stays up while this waits (its own caps still apply); the watchdog's MaxSeconds (90) is the outer bound.
 	WaitForSiteSeconds = 6, -- at most this long for the crash site to stream in before the loading screen is let go
 	SiteFolder = "CrashSite", -- Workspace.World.<this>
 	SiteMinParts = 200,
@@ -174,7 +174,7 @@ local CrashArrival = {
 		-- The interrupted-arrival guard: finish at once (as a skip) when the character is gone this long, frames stall this long, or the run outlasts MaxSeconds.
 		Watchdog = { NoCharacterSeconds = 1.5, StallSeconds = 10, MaxSeconds = 90 }, -- 3 s of stall ended the arrival during ordinary world-building hitches at join (seen in Studio, 19C); a paused window is far longer
 		-- The hull plate (WreckShip's HullPlate group) comes off the open bay and is thrown to the real Wreck Plate pickup.
-		Handover = { MinOffDegrees = 25, MaxWreckDegrees = 70, OffAxisDegrees = 35, Behind = 13, Above = 5.5, LookAhead = 6 }, -- the player's first view: Moop at least MinOff degrees off the view axis, the wreck within MaxWreck; else a camera behind the avatar on an axis with Moop OffAxis to one side
+		Handover = { MinOffDegrees = 25, MaxWreckDegrees = 70, OffAxisDegrees = 35, Behind = 13, Above = 5.5, LookAhead = 6, MinSeparationDegrees = 20, StepDegrees = 10, MaxDegrees = 80 }, -- the player's first view: Moop at least MinOff degrees off the view axis, the wreck within MaxWreck; else a camera behind the avatar on an axis with Moop OffAxis to one side
 		SkidSeconds = 2.6, -- the skid is longer than 19B's 1.8 s so the plate's flight (1.0 s) and landing both fit inside it
 		PlateShot = { Back = 0.9, MinBack = 15, MaxBack = 23, Up = 0.28, Fov = 62, EaseSeconds = 0.3 }, -- the plate's throw seen close: eye about Back x the bay-to-pickup span (clamped) out to the side, Up x that high; both ends in frame (CrashArrival)
 		Plate = {
@@ -293,11 +293,11 @@ local CrashArrival = {
 		HoldSeconds = 7.0, -- plate beat 0.9 s + Moop about 3.9 s with its face to the camera, then the 2.2 s hand-over arc (the 5 s hold gave Moop 2.4 s)
 		PlateBeat = 0.9, -- the hold opens on the plate's resting place this long (the plate has landed) before the camera moves to Moop
 		Handback = { Lift = 5, AvoidRadius = 8, UnhideAt = 0.5, BlendSeconds = 0.45 }, -- the arc to the player's view never passes within AvoidRadius of the avatar; a short blend into the follow camera
-		Objective = { Watched = "FG_APPROACH_LINE_C", Skipped = "ONB_PREMISE_1" }, -- string keys: CrashArrival.ObjectiveLineKey() picks one
+		Objective = { Watched = "FG_APPROACH_LINE_C", Skipped = "ONB_PREMISE_1", PremiseHoldSeconds = 6, PremiseShortKey = "ONB_PREMISE_1_SHORT", CompactTouchMaxHeightPx = 360, MaxRows = 2 }, -- string keys: CrashArrival.ObjectiveLineKey() picks one
 		CoverColor = "2A2F55", -- the opaque cover before the first shot is the loader's own night colour, never white -- the hold shot is longer than 19B's 1.7 s: Moop peeks, steps out, then the camera eases to the player's
 		CaptionClearAt = 0.3, -- the premise caption leaves this far into the hold: the Moop beat has no text
 		Spacing = 3.2, -- studs the ship travels between furrow blocks
-		Reduced = { Seconds = 2.2, Fade = 0.35 }, -- a calm still of the finished scene (wreck, plate, Moop), one short fade
+		Reduced = { Seconds = 2.2, Fade = 0.35 }, -- a calm still of the finished scene (wreck, plate, Moop), one short fade; then a static cut to the locked Moop face view, the same Seconds
 		Wait = { LookSeconds = 0.4 },
 	},
 

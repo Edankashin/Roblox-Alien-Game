@@ -64,6 +64,7 @@ local BlockTiles = require(Shared.data.BlockTiles)
 local Flags = require(Shared.data.Flags)
 local WorldCostMath = require(Shared.WorldCostMath)
 local WorldCost = require(Shared.data.WorldCost)
+local FallFlow = require(Shared.data.FallFlow) -- Round 19C: the Stream Bend recipes the client animates (World.WorldFx)
 local SiteData = require(Shared.data.CrashSite) -- Round 18: the Verdant crash site circle (Flags.Round18, World 1)
 local HomeLayout = require(Shared.data.Home) -- the home planet's floor and plot tiles (FloorTile, FloorSideTile, PlotTile), read only at home
 
@@ -817,6 +818,9 @@ local function buildRecipe(name: string, recipe: Types.PropRecipe, cframe: CFram
 	end
 	model.PrimaryPart = first
 	model.Parent = parent
+	if ROUND_19C and FallFlow.Recipes[name] ~= nil then
+		CollectionService:AddTag(model, FallFlow.Tag) -- Round 19C: the client slides the rills, bobs the foam and pulses the glint (data/FallFlow)
+	end
 	return model
 end
 

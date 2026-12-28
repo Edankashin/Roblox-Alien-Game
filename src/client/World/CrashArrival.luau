@@ -739,7 +739,8 @@ end
 type EndView = { pose: CinematicMath.Pose, dir: Vector3, fov: number, moop: Vector3, realMoop: boolean, plate: Vector3 }
 
 local function moopGround(wreck: Vector3, floorY: number, ignore: { Instance }): (Vector3, boolean)
-	local real = WildRenderer.NearestSpeciesPosition(Data.Round19B.MoopSpecies, wreck, Data.Round19B.MoopSearchStuds)
+	-- Where Moop is shown (its walk included), not where the server first placed it: the view must separate the avatar from the Moop the player sees.
+	local real = WildRenderer.NearestSpeciesShownPosition(Data.Round19B.MoopSpecies, wreck, Data.Round19B.MoopSearchStuds)
 	if real then
 		return Vector3.new(real.X, groundAt(real, real.Y - 1.5, ignore), real.Z), true
 	end
@@ -766,12 +767,17 @@ local function computeEndView(wreck: Vector3, floorY: number, ignore: { Instance
 	local hand = Data.Round19C.Handover
 	local axisSolved = Vector3.new(pose.focus.x - pose.eye.x, 0, pose.focus.z - pose.eye.z)
 	local flatAxis: CinematicMath.Vec = if axisSolved.Magnitude > 1e-3 then toTable(axisSolved.Unit) else toTable(Vector3.new(dir.x, 0, dir.z))
-	local moopOff = CinematicMath.OffAxisDegrees(toTable(at.Position), flatAxis, points.moop)
-	local wreckOff = CinematicMath.OffAxisDegrees(toTable(at.Position), flatAxis, points.wreck)
-	if moopOff < hand.MinOffDegrees or wreckOff > hand.MaxWreckDegrees then
+	local avatarAt = toTable(at.Position)
+	local moopOff = CinematicMath.OffAxisDegrees(avatarAt, flatAxis, points.moop)
+	local wreckOff = CinematicMath.OffAxisDegrees(avatarAt, flatAxis, points.wreck)
+	-- What the player sees after the hand-over is the follow camera behind the avatar along this axis, not the solver's eye: Moop must stand apart from the
+	-- avatar from THAT eye (the same test for a watched ending, a skip, the watchdog and Reduced Motion: they all end here).
+	local followEye = CinematicMath.FollowEye(avatarAt, flatAxis, hand.Behind, hand.Above)
+	local separation = CinematicMath.EyeSeparationDegrees(followEye, avatarAt, points.moop)
+	if moopOff < hand.MinOffDegrees or wreckOff > hand.MaxWreckDegrees or separation < hand.MinSeparationDegrees then
 		-- Moop would hide behind the avatar (or the wreck be out of view) once the follow camera takes over: stand the camera on an axis that puts Moop
-		-- `OffAxisDegrees` to one side of the view and keeps the wreck near it, behind and above the avatar.
-		local axis = CinematicMath.FollowAxis(toTable(at.Position), points.moop, points.wreck, hand.OffAxisDegrees)
+		-- to one side of the view, apart from the avatar, and keeps the wreck near it, behind and above the avatar.
+		local axis = CinematicMath.SeparatedAxis(avatarAt, points.moop, points.wreck, hand.OffAxisDegrees, hand.StepDegrees, hand.MaxDegrees, hand.Behind, hand.Above, hand.MinSeparationDegrees)
 		local axis3 = Vector3.new(axis.x, 0, axis.z)
 		local eye = at.Position - axis3 * hand.Behind + Vector3.new(0, hand.Above, 0)
 		local focus = at.Position + axis3 * hand.LookAhead
@@ -821,6 +827,31 @@ local function playReduced(ctx: StagedContext): string?
 			ctx.reveal()
 			local still = os.clock()
 			while not ctx.isEnded() and os.clock() - still < Data.Round19C.Reduced.Seconds do
+				RunService.RenderStepped:Wait()
+			end
+			if ctx.isEnded() then
+				return nil
+			end
+			-- One static cut to the Moop face view (the watched hold's framing: eye on the player's side of Moop, its face to the lens, avatar hidden), no motion.
+			local mc = Data.Round19C.Moop
+			local measured = WildRenderer.RenderedHeight(Data.Round19B.MoopSpecies, view.moop, mc.Facing.Radius)
+			local mooHeight = math.clamp(measured or mc.Height, mc.MinHeight, mc.Height)
+			local distance = CinematicMath.DistanceForFraction(mooHeight, mc.FrameFraction, Data.Round19B.HoldCamera.Fov)
+			local player = root()
+			local playerSide = if player then player.Position else toVector(view.pose.eye)
+			local mirrored = Vector3.new(2 * view.moop.X - playerSide.X, view.moop.Y, 2 * view.moop.Z - playerSide.Z)
+			local goal = CinematicMath.MoopHoldCamera(toTable(view.moop), toTable(mirrored), view.pose.eye, 1, distance, mooHeight * 0.5, mooHeight * 0.45, mc.Side)
+			local body = { view.moop + Vector3.new(0, Data.Round19C.View.MoopHead, 0), view.moop + Vector3.new(0, 0.6, 0) }
+			local face = safeView(goal, toTable(view.moop), body, ctx.props)
+			setCharacterHidden(true) -- finish shows the avatar again on every path
+			if view.realMoop then
+				WildRenderer.SetFacing(Data.Round19B.MoopSpecies, view.moop, mc.Facing.Radius, toVector(face.eye), mc.Facing.YawOffsetDegrees)
+			end
+			fadeOccluders(toVector(face.eye), body, ctx.props, view.moop + Vector3.new(0, 1.2, 0), Data.Round19C.View.Corridor.MoopPad)
+			camera.FieldOfView = Data.Round19B.HoldCamera.Fov
+			camera.CFrame = poseToCFrame(face)
+			local cut = os.clock()
+			while not ctx.isEnded() and os.clock() - cut < Data.Round19C.Reduced.Seconds do
 				RunService.RenderStepped:Wait()
 			end
 			return nil
@@ -1728,6 +1759,9 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 	end
 
 	local function claimedCancel()
+		if not ended then
+			print("[AlienGame] CrashArrival: ended by a camera cancel (a catch, Leave or a launch took the camera)")
+		end
 		finish(true)
 	end
 	if not CameraDirector.Claim(claimedCancel) then
@@ -1826,6 +1860,8 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 		cam = Workspace.CurrentCamera
 		local camera = cam
 		if not at or not camera then
+			-- never silent: this path cost two runs their opening before it was found (see data WaitForCharacterSeconds)
+			print(("[AlienGame] CrashArrival: not played (character %s, camera %s after the waits)"):format(tostring(at ~= nil), tostring(camera ~= nil)))
 			finish(true)
 			return
 		end
@@ -1917,6 +1953,15 @@ function CrashArrival.Play(onDone: ((skipped: boolean) -> ())?): boolean
 			controlsDisabled = ok
 		end
 		camera.CameraType = Enum.CameraType.Scriptable
+		-- A second camera writer, measured 2026-12-28: when the character had only just spawned, the engine put the camera back to Custom 0.09 s after the
+		-- line above (its reset for a new character). The shots still showed (this module writes the frame every render step) but the default camera
+		-- ran underneath all the way through, so the hand-over landed on ITS view (Moop straight behind the avatar) instead of the solved one. The
+		-- arrival owns the camera until finish(): any change away from Scriptable is put back. finish() disconnects this before it hands over.
+		table.insert(connections, camera:GetPropertyChangedSignal("CameraType"):Connect(function()
+			if not ended and camera.CameraType ~= Enum.CameraType.Scriptable then
+				camera.CameraType = Enum.CameraType.Scriptable
+			end
+		end))
 		camera.FieldOfView = Data.CameraFov
 		previousSelection = GuiService.SelectedObject
 

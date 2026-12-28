@@ -1110,6 +1110,60 @@ local Recipes: { [string]: Types.PropRecipe } = {
 			b(0.7, 0.7, 0.7, 0.2, -3.6, 0.8, "FFC24A", "SmoothPlastic", true, nil, nil, nil, nil, true),
 		},
 	},
+	R19CShallows0 = {
+		boxes = {
+			b(3.6, 1.9, 2.8, 0, -1.1, 0, "BFCDA0", "SmoothPlastic"),
+			b(2, 1.7, 1.6, 1.4, -1, 0.9, "A9C29A", "SmoothPlastic", nil, nil, nil, -20, nil, true),
+		},
+	},
+	R19CShallows1 = {
+		boxes = {
+			b(3.6, 1.9, 2.8, 0, -1.1, 0, "BFCDA0", "SmoothPlastic", nil, nil, nil, 15),
+			b(2, 1.7, 1.6, 1.4, -1, 0.9, "A9C29A", "SmoothPlastic", nil, nil, nil, -20, nil, true),
+		},
+	},
+	R19CShoreSand0 = {
+		boxes = {
+			b(3.4, 0.2, 2.4, 0, 0.1, 0, "DCCB9E", "SmoothPlastic"),
+			b(2, 0.22, 1.4, 1.1, 0.11, 1.1, "C9B88C", "SmoothPlastic", nil, nil, nil, -20, nil, true),
+			b(0.6, 0.3, 0.45, -1.2, 0.15, 0.6, "A4AA9A", "SmoothPlastic", nil, nil, nil, 30, nil, true),
+			b(0.45, 0.25, 0.4, 0.3, 0.14, -0.8, "8F988A", "SmoothPlastic", nil, nil, nil, -10, nil, true),
+			b(0.5, 0.25, 0.4, 1.6, 0.14, -0.3, "69726A", "SmoothPlastic", nil, nil, nil, 50, nil, true),
+		},
+	},
+	R19CShoreSand1 = {
+		boxes = {
+			b(3.4, 0.2, 2.4, 0, 0.1, 0, "DCCB9E", "SmoothPlastic", nil, nil, nil, 12),
+			b(2, 0.22, 1.4, 1.1, 0.11, 1.1, "C9B88C", "SmoothPlastic", nil, nil, nil, -12, nil, true),
+			b(0.6, 0.3, 0.45, -1.2, 0.15, 0.6, "A4AA9A", "SmoothPlastic", nil, nil, nil, 30, nil, true),
+			b(0.45, 0.25, 0.4, 0.3, 0.14, -0.8, "8F988A", "SmoothPlastic", nil, nil, nil, -10, nil, true),
+			b(0.5, 0.25, 0.4, 1.6, 0.14, -0.3, "69726A", "SmoothPlastic", nil, nil, nil, 50, nil, true),
+		},
+	},
+	R19CStepA = {
+		boxes = {
+			b(3.6, 2.98, 3.2, 0, -1.01, 0, "939C90", "SmoothPlastic", nil, true),
+			b(1.5, 0.1, 1.1, 0.6, 0.52, 0.3, "4A7234", "SmoothPlastic", nil, nil, nil, 15, nil, true),
+			b(0.5, 0.18, 0.4, -1.2, 0.56, -0.7, "69726A", "SmoothPlastic", nil, nil, nil, 30, nil, true),
+		},
+	},
+	R19CStepB = {
+		boxes = {
+			b(3.6, 2.98, 3.2, 0, -1.01, 0, "B9B49A", "SmoothPlastic", nil, true),
+			b(1.5, 0.1, 1.1, 0.6, 0.52, 0.3, "D9D2B0", "SmoothPlastic", nil, nil, nil, 15, nil, true),
+			b(0.5, 0.18, 0.4, -1.2, 0.56, -0.7, "69726A", "SmoothPlastic", nil, nil, nil, 30, nil, true),
+		},
+	},
+	R19CStepGlint = {
+		boxes = {
+			b(3.6, 2.98, 3.2, 0, -1.01, 0, "939C90", "SmoothPlastic", nil, true),
+			b(1.5, 0.1, 1.1, 0.6, 0.52, 0.3, "4A7234", "SmoothPlastic", nil, nil, nil, 15, nil, true),
+			b(0.5, 0.18, 0.4, -1.2, 0.56, -0.7, "69726A", "SmoothPlastic", nil, nil, nil, 30, nil, true),
+			b(0.55, 1.3, 0.55, -0.3, 1.13, 0.1, "7FE8E0", "SmoothPlastic", true, nil, nil, 20, nil, true),
+			b(0.34, 1.9, 0.34, -0.25, 1.43, 0.15, "7FE8E0", "SmoothPlastic", true, nil, nil, 40, nil, true),
+			b(0.3, 0.7, 0.3, 0.5, 0.83, -0.3, "7FE8E0", "SmoothPlastic", true, nil, nil, 10, nil, true),
+		},
+	},
 }
 
 return Recipes

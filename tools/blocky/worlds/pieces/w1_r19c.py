@@ -417,6 +417,119 @@ def fall_pillar(side):
             box([1.0, 1.0, 0.25], [0, 4.0, 2.1], GLOW, neon=True, roll=45.0), box([1.1, 1.1, 0.25], [0, 14.0, 1.4], GLOW, neon=True, roll=45.0), box([1.3, 1.3, 0.25], [1.6 * -s, 8.0, 0], GLOW, neon=True, yaw=90.0, roll=45.0)]
 
 
+
+# --- Stream Bend rebuild (closeout): the Lean prototype (supplied study, 75 parts) fitted to the real opening ---------------------------------------
+# The terrain's own sheet (world.falls: 12 studs wide, 24 tall, the animated water tile) stays the water. The first pass stacked opaque blue
+# panels in front of it; this pass dresses it instead: a divider rock that makes two streams, visible rock lips with a water curl, two ledges,
+# pale rill streaks that slide down the sheet (client: data/FallFlow), foam that bobs at the plunge, rune markers that frame the pool from the
+# banks, eight stepping stones that form a dry route from the east lawn to the plunge pool, a glint on the first one, shallows, sand and berry bushes.
+# FALL_STYLE "stacked" selects the first-pass frame (fall_frame, the stacked panels) again; both are kept.
+FALL_STYLE = "bend"
+LIPW, RILLC, SANDC = "79E4EA", "89EAF4", ("DCCB9E", "C9B88C")
+BEND_STEPS = ((180.9, -177.4, 10.0, "A"), (178.3, -179.1, -8.0, "B"), (175.8, -180.8, 14.0, "A"), (173.5, -182.8, -12.0, "B"),
+              (172.2, -185.3, 6.0, "A"), (173.6, -187.6, -14.0, "B"), (176.0, -188.0, 9.0, "A"), (178.5, -187.2, -5.0, "B"))   # world x, z, yaw, tone
+STEP_SIZE = (3.6, 3.2)      # stone footprint (the prototype's 5.2 x 5 compressed to fit the 12-stud opening)
+STEP_TOP = 0.48             # every stone's top over the pool surface: the joins differ by 0
+BEND_MARKERS = ((167.6, -181.0, 8.0), (184.6, -177.2, -9.0))   # world x, z, yaw: the rune markers, one each side, outside the sheet's silhouette from the lane
+BUSH_SPOTS = ((194.0, -169.0), (160.0, -172.0), (162.0, -163.0))   # low berry bushes on dry flat ground (3 x 3 cells, none water or path), checked in apply
+
+
+def _hang(x, ytop, z, ln, k, w=0.26):
+    return box([w, ln, w], [x, ytop - ln / 2, z], MS[k % 3], nocast=True)
+
+
+def bend_frame():
+    """Local frame as fall_frame (z = 0 the sheet plane, +Z open side, y = the pool's surface, lip at 24). No water panels: the terrain's sheet
+    is the water. Two streams (main x -6..0.4, right x 2.4..6), a divider rock between them, rock lips with a water curl, two ledges."""
+    o = [box([6.4, 0.45, 2.1], [-2.8, 24.05, 1.05], LIPW), box([3.6, 0.45, 2.0], [4.2, 24.05, 1.0], LIPW)]
+    # the divider: three turned, narrowing blocks, a moss cap, an apron stone at the foot
+    o += [box([2.2, 9.7, 2.4], [1.4, 3.85, 1.55], ROCK2, yaw=4.0), box([2.0, 7.8, 2.2], [1.35, 12.6, 1.5], STONE[0], yaw=-5.0), box([1.9, 7.6, 2.0], [1.45, 20.3, 1.4], ROCK3, yaw=7.0),
+          box([2.8, 0.5, 2.6], [1.45, 24.35, 1.4], MS[1], yaw=7.0, nocast=True), box([1.5, 0.4, 1.3], [1.6, 24.8, 1.4], MS[2], yaw=-9.0, nocast=True),
+          box([3.4, 1.8, 3.0], [1.4, -0.1, 2.5], STONE[1], yaw=10.0)]
+    # lip stones either side at the top (they sit against the cliff behind the sheet), with moss caps and hanging moss
+    o += [box([2.8, 1.1, 2.4], [-7.0, 24.4, 0.7], STONE[0], yaw=6.0), box([3.2, 0.45, 2.8], [-7.0, 25.15, 0.7], MS[0], yaw=6.0, nocast=True),
+          ]
+    o += [_hang(-8.0, 23.85, 1.5, 4.2, 0), _hang(-6.1, 23.85, 1.6, 2.8, 1), _hang(0.8, 24.1, 2.45, 2.6, 1), _hang(2.1, 24.1, 2.45, 3.4, 2)]
+    # two ledges that break the streams into tiers, each with a moss cap and a drip
+    o += [box([3.6, 0.9, 2.4], [-3.2, 11.0, 1.2], STONE[1], yaw=5.0), box([3.0, 0.4, 2.0], [-3.2, 11.65, 1.2], MS[1], yaw=5.0, nocast=True), _hang(-4.4, 10.55, 2.3, 1.8, 0),
+          box([3.4, 0.9, 2.2], [4.0, 16.0, 1.2], STONE[2], yaw=-6.0), box([2.9, 0.4, 1.8], [4.0, 16.65, 1.2], MS[0], yaw=-6.0, nocast=True), _hang(3.0, 15.55, 2.3, 2.2, 2)]
+    # wet boulders at the foot of the main stream and a low stone beside the divider
+    o += [box([2.6, 1.6, 2.2], [-5.4, -0.2, 3.4], STONE[0], yaw=20.0), box([1.6, 0.35, 1.3], [-5.4, 0.65, 3.4], MS[1], yaw=20.0, nocast=True),
+          box([1.4, 0.9, 1.3], [4.3, -0.35, 3.9], WET, yaw=35.0)]
+    # ripple lines on the pool
+    for k, (x, z, w, yw) in enumerate(((-1.5, 8.0, 3.4, 4.0), (2.8, 9.4, 2.6, -8.0), (-4.2, 10.6, 2.8, 10.0), (0.6, 11.8, 3.0, -3.0))):
+        o.append(box([w, 0.07, 0.2], [x, 0.04, z], FOAM, yaw=yw, nocast=True))
+    return o
+
+
+def bend_rills():
+    """Pale streaks on the face of the sheet (z 0.62, the sheet's front face is at 0.5), authored at staggered heights; the client slides each
+    one down the sheet and wraps it (data/FallFlow; at rest they stand as authored). All inside the sheet: x -6..6, y 0..24."""
+    o = []
+    for k, (x, y, ln, w) in enumerate(((-5.3, 21.0, 5.0, 0.5), (-3.9, 14.5, 4.0, 0.36), (-2.6, 18.5, 5.0, 0.5), (-1.2, 9.5, 4.0, 0.36), (-0.3, 4.5, 3.6, 0.3), (3.3, 17.5, 4.5, 0.4), (5.0, 10.0, 4.0, 0.36))):
+        o.append(box([w, ln, 0.16], [x, y, 0.62], RILLC if k % 2 == 0 else FOAM, nocast=True))
+    return o
+
+
+def bend_foam():
+    """Foam at the plunge: chunks on the water that the client bobs (data/FallFlow). Pale blocks, the largest 8 studs, none over 0.9 tall."""
+    return [box([8.0, 0.9, 2.8], [-2.4, 0.35, 1.7], FOAM, yaw=4.0), box([3.6, 0.8, 2.4], [3.8, 0.3, 2.0], FOAM, yaw=-8.0), box([2.2, 0.7, 1.6], [-6.2, 0.25, 3.0], FOAM, yaw=25.0),
+            box([2.0, 0.6, 1.5], [0.9, 0.3, 3.7], MIST, yaw=40.0), box([1.8, 0.6, 1.4], [-3.6, 0.25, 4.1], MIST, yaw=-30.0), box([1.6, 0.5, 1.3], [5.0, 0.25, 3.4], FOAM, yaw=12.0)]
+
+
+def bend_marker(side):
+    """The prototype's rune marker (plinth, stone, crown, moss, carved diamond with a lit rune), compressed 0.85 and with a second diamond on the inner side
+    so it reads from the pool as well as from the lane. Stands on the bank; the carved face is local +Z."""
+    s = side
+    return [box([2.8, 0.8, 2.8], [0, 0.1, 0], "485B68", collide=True), box([2.0, 3.0, 2.0], [0, 2.0, 0], "9DA698", collide=True, yaw=2.0 * s), box([2.6, 0.5, 2.6], [0, 3.75, 0], "556775", yaw=-3.0 * s),
+            box([2.8, 0.28, 2.8], [0, 4.1, 0], MS[1], yaw=-3.0 * s, nocast=True), box([1.1, 1.1, 0.16], [0, 2.1, 1.04], "345468", roll=45.0), box([0.7, 0.7, 0.14], [0, 2.1, 1.1], GLOW, neon=True, roll=45.0),
+            box([0.16, 1.0, 1.0], [-1.04 * s, 2.0, 0], "345468"), box([0.14, 0.6, 0.6], [-1.1 * s, 2.0, 0], GLOW, neon=True), box([0.9, 0.5, 0.7], [1.3 * s, -0.1, 0.9], MS[0], yaw=25.0, nocast=True)]
+
+
+def bend_step(tone, glint=False):
+    """One stepping stone: a block from 2.5 below the pool surface (the pool bed is 0.75 or 1.75 under it, so the block stands on the bed) up to STEP_TOP
+    above it, so every stone's top is level. The first one (`glint`) carries a cluster of cyan crystal shards."""
+    w, d = STEP_SIZE
+    h = 2.5 + STEP_TOP
+    c = "939C90" if tone == "A" else "B9B49A"
+    o = [box([w, h, d], [0, -2.5 + h / 2, 0], c, collide=True), box([1.5, 0.1, 1.1], [0.6, STEP_TOP + 0.04, 0.3], MS[0] if tone == "A" else "D9D2B0", nocast=True, yaw=15.0), box([0.5, 0.18, 0.4], [-1.2, STEP_TOP + 0.08, -0.7], ROCK4, nocast=True, yaw=30.0)]
+    if glint:
+        o += [box([0.55, 1.3, 0.55], [-0.3, STEP_TOP + 0.65, 0.1], GLOW, neon=True, yaw=20.0), box([0.34, 1.9, 0.34], [-0.25, STEP_TOP + 0.95, 0.15], GLOW, neon=True, yaw=40.0), box([0.3, 0.7, 0.3], [0.5, STEP_TOP + 0.35, -0.3], GLOW, neon=True, yaw=10.0)]
+    return o
+
+
+def bend_rib(side):
+    """Low relief hugging the walls of the opening (name starts with R19CRib so the cliff-relief rule counts it): the left one rises 7 studs against the cliff
+    on the shelf beside the pool, the right one is two low steps at the water's edge. Neither reaches into the sheet (x -6..6): the water stays open."""
+    if side < 0:
+        return [box([1.7, 4.6, 2.2], [-7.2, 1.3, 2.0], ROCK, yaw=3.0), box([1.5, 3.2, 2.0], [-7.3, 5.2, 2.2], STONE[0], yaw=-4.0), box([2.2, 0.45, 2.4], [-7.25, 7.0, 2.2], MS[0], yaw=-4.0, nocast=True),
+                box([2.0, 1.4, 2.2], [-6.6, -0.3, 4.7], STONE[1], yaw=18.0), box([1.5, 0.3, 1.6], [-6.6, 0.6, 4.7], MS[1], yaw=18.0, nocast=True), _hang(-8.0, 6.75, 2.7, 3.2, 1), _hang(-6.8, 6.75, 2.9, 2.2, 2)]
+    return [box([1.8, 2.8, 2.2], [5.0, 0.4, 6.0], ROCK2, yaw=-8.0), box([2.2, 0.4, 2.6], [5.0, 1.95, 6.0], MS[2], yaw=-8.0, nocast=True), box([1.6, 1.6, 1.8], [4.5, -0.2, 8.4], STONE[2], yaw=15.0),
+            box([1.2, 0.3, 1.4], [4.5, 0.75, 8.4], MS[0], yaw=15.0, nocast=True)]
+
+
+def berry_bush():
+    """A low berry bush that sits on the ground: a wide base, a narrower mid layer, a crown, five berries pressed against the leaves, two root stones."""
+    L = LEAF["B"]
+    return [box([2.2, 0.9, 1.9], [0, 0.35, 0], L[0], yaw=10.0), box([1.7, 0.8, 1.5], [0.1, 1.15, 0.05], L[1], yaw=-14.0), box([1.1, 0.6, 1.0], [-0.1, 1.8, 0], L[2], yaw=25.0),
+            box([0.3, 0.3, 0.3], [0.8, 0.7, 1.0], "D8445C", nocast=True), box([0.3, 0.3, 0.3], [-0.7, 1.3, 0.8], "B8365C", nocast=True), box([0.3, 0.3, 0.3], [0.45, 1.45, 0.78], "D8445C", nocast=True),
+            box([0.3, 0.3, 0.3], [-1.1, 0.55, 0.3], "7A3FA0", nocast=True), box([0.3, 0.3, 0.3], [1.0, 1.0, -0.8], "B8365C", nocast=True),
+            box([0.9, 0.35, 0.7], [1.2, 0.0, 0.5], ROCK3, yaw=20.0), box([0.6, 0.3, 0.5], [-1.2, 0.0, -0.4], ROCK, yaw=-30.0)]
+
+
+def shore_sand(v):
+    """Where dry bank meets the pool: a pale sand patch, a darker wet edge and pebbles; v varies the shapes."""
+    return [box([3.4, 0.2, 2.4], [0, 0.1, 0], SANDC[0], yaw=12.0 * v), box([2.0, 0.22, 1.4], [1.1, 0.11, 1.1], SANDC[1], yaw=-20.0 + 8 * v), box([0.6, 0.3, 0.45], [-1.2, 0.15, 0.6], ROCK3, yaw=30.0),
+            box([0.45, 0.25, 0.4], [0.3, 0.14, -0.8], ROCK, yaw=-10.0), box([0.5, 0.25, 0.4], [1.6, 0.14, -0.3], ROCK4, yaw=50.0)]
+
+
+def shallows(v):
+    """A pale sand bar just under the pool surface (the water is translucent, so the shallows brighten toward the bank): its top 0.12 below the surface,
+    its foot below the bed (the bed is 0.75 or 1.75 under the surface)."""
+    return [box([3.6, 1.9, 2.8], [0, -1.1, 0], "BFCDA0", yaw=15.0 * v), box([2.0, 1.7, 1.6], [1.4, -1.0, 0.9], "A9C29A", yaw=-20.0)]
+
+
+
 def vine_arch():
     """The camp-side garden arch rebuilt (the VineArch was two thin posts under one lime bar): two tapering stone posts on sunk footings, a
     stepped lintel, three leaf masses each of three offset blocks in calm greens (no leaf face over 3.4 studs), hanging vines and a few
@@ -487,7 +600,21 @@ RECIPES["R19CReeds1"] = {"boxes": reeds(1)}
 RECIPES["R19CDriftPink"] = {"boxes": drift("F2A0C4", "FFC8DC", "F08AB8")}
 RECIPES["R19CDriftViolet"] = {"boxes": drift("B39CE8", "D6C6FA", "9C80DC")}
 RECIPES["R19CDriftGold"] = {"boxes": drift("F6D26A", "FFF0B8", "F2B84A")}
-RECIPES["R19CFallFrame"] = {"boxes": fall_frame()}
+RECIPES["R19CFallFrame"] = {"boxes": fall_frame() if FALL_STYLE == "stacked" else bend_frame()}
+if FALL_STYLE == "bend":
+    RECIPES["R19CFallRills"] = {"boxes": bend_rills()}
+    RECIPES["R19CFallFoam"] = {"boxes": bend_foam()}
+    RECIPES["R19CRibBendL"] = {"boxes": bend_rib(-1)}
+    RECIPES["R19CRibBendR"] = {"boxes": bend_rib(1)}
+    RECIPES["R19CFallMarkerL"] = {"boxes": bend_marker(-1)}
+    RECIPES["R19CFallMarkerR"] = {"boxes": bend_marker(1)}
+    RECIPES["R19CStepA"] = {"boxes": bend_step("A")}
+    RECIPES["R19CStepB"] = {"boxes": bend_step("B")}
+    RECIPES["R19CStepGlint"] = {"boxes": bend_step("A", glint=True)}
+    RECIPES["R19CBerryBush"] = {"boxes": berry_bush()}
+    for _v in range(2):
+        RECIPES["R19CShoreSand%d" % _v] = {"boxes": shore_sand(_v)}
+        RECIPES["R19CShallows%d" % _v] = {"boxes": shallows(_v)}
 RECIPES["R19CFallPillarL"] = {"boxes": fall_pillar(-1)}
 RECIPES["R19CFallPillarR"] = {"boxes": fall_pillar(1)}
 RECIPES["R19CLanternPink"] = {"boxes": lantern_flower("F2A0C4", "FFC8DC", "FFD27A")}
@@ -712,6 +839,85 @@ def _blue_trail(world, pool):
             run = 0.0
             out.append(("R19CBlueStone", round(x, 2), float(world.h[c[1] * n + c[0]]), round(z, 2), round(hr(x, z, 61) * 40 - 20 + 90 * (k % 2), 1), 1.0))
     return out
+
+
+
+def _bank_cells(world, x0, z0, x1, z1, pool):
+    """Dry, unpathed cells (their centres) in the box that touch the pool's water (not the sea): (x, z, water side dx, dz)."""
+    c = world.cell
+    out = []
+    z = z0 + c / 2
+    while z <= z1:
+        x = x0 + c / 2
+        while x <= x1:
+            idx = world.index_at(x, z)
+            if world.water[idx] is None and idx not in world.path_cells and abs(world.height(x, z) - pool) <= 1:
+                for dx, dz in ((c, 0), (-c, 0), (0, c), (0, -c)):
+                    wv = world.water[world.index_at(x + dx, z + dz)]
+                    if wv is not None and abs(wv - pool) < 0.01:
+                        out.append((float(x), float(z), dx, dz))
+                        break
+            x += c
+        z += c
+    return out
+
+
+def _bend_props(world, out, pool):
+    """Stream Bend, props only: markers, eight stepping stones (glint on the first), shallows, sand, bushes, reeds and rock clusters on the real banks.
+    Earlier scatter that stands where these go is dropped first (it is counted in the report). The terrain is untouched."""
+    new = []
+    fx, fz = FALL
+    out = [p for p in out if not (p[0].startswith("R19CRibHeavy") and math.hypot(p[1] - fx, p[3] - fz - 4.0) < 10.0)]   # the heavy ribs on both walls of the opening stood in the water
+    new += [("R19CRibBendL", fx, pool, fz, 0.0, 1.0), ("R19CRibBendR", fx, pool, fz, 0.0, 1.0)]
+    for (x, z, yaw), nm in zip(BEND_MARKERS, ("R19CFallMarkerL", "R19CFallMarkerR")):
+        new.append((nm, x, float(world.top(x, z)), z, yaw, 1.0))
+    for k, (x, z, yaw, tone) in enumerate(BEND_STEPS):
+        new.append(("R19CStepGlint" if k == 0 else "R19CStep" + tone, x, pool, z, yaw, 1.0))
+    taken = [(p[1], p[3], 2.2) for p in new]
+    taken += [(fx - 4.0, fz + 3.0, 7.0)]       # the plunge: foam, boulders and the divider's apron
+    free = lambda x, z, r: all(math.hypot(x - tx, z - tz) >= r + tr for tx, tz, tr in taken)
+    bank = [c for c in _bank_cells(world, 160, -190, 192, -162, pool) if free(c[0], c[1], 1.0)]
+    bank.sort(key=lambda c: math.hypot(c[0] - 178, c[1] + 180) + 14 * hr(c[0], c[1], 71))
+    # shallows: water cells next to the bank, a bar of pale sand under the surface (spaced 6 studs)
+    nsh = 0
+    for x, z, dx, dz in bank:
+        wx, wz = x + dx, z + dz
+        if nsh < 5 and free(wx, wz, 2.4) and world.water_bottom[world.index_at(wx, wz)] is None and world.height(wx, wz) <= 3:
+            new.append(("R19CShallows%d" % (nsh % 2), wx, pool, wz, round(hr(wx, wz, 72) * 60 - 30, 1), 1.0))
+            taken.append((wx, wz, 2.0))
+            nsh += 1
+    # sand patches where the bank is flat and dry, spaced
+    nsa = 0
+    for x, z, dx, dz in bank:
+        if nsa < 4 and free(x, z, 1.8):
+            new.append(("R19CShoreSand%d" % (nsa % 2), x, float(world.height(x, z)), z, round(hr(x, z, 73) * 360, 1), 1.0))
+            taken.append((x, z, 1.8))
+            nsa += 1
+    # reeds and wet stones at the edge, rock clusters a little back, low berry bushes on the lawn
+    nre = 0
+    for x, z, dx, dz in bank:
+        if nre < 5 and free(x, z, 1.2):
+            new.append((("R19CReeds%d" % int(hr(x, z, 74) * 2)) if nre % 2 == 0 else ("R19CWetStones%d" % int(hr(x, z, 75) * 3)), x, float(world.height(x, z)), z, round(hr(x, z, 76) * 360, 1), 1.0))
+            taken.append((x, z, 1.6))
+            nre += 1
+    nro = 0
+    for x, z, dx, dz in bank:
+        bx, bz = x - dx * 1.5, z - dz * 1.5
+        if nro < 3 and free(bx, bz, 2.4) and _land(world, bx, bz) and abs(world.height(bx, bz) - pool) <= 1.5:
+            new.append(("R19CRockCluster%d" % (nro % 3), bx, float(world.height(bx, bz)), bz, round(hr(bx, bz, 77) * 360, 1), 1.0))
+            taken.append((bx, bz, 2.6))
+            nro += 1
+    for bx, bz in BUSH_SPOTS:
+        flat = [(dx, dz) for dx in (-1.5, 0, 1.5) for dz in (-1.5, 0, 1.5)]
+        ok = all(world.water[world.index_at(bx + dx, bz + dz)] is None and world.index_at(bx + dx, bz + dz) not in world.path_cells and abs(world.height(bx + dx, bz + dz) - pool) <= 1 for dx, dz in flat)
+        if ok and free(bx, bz, 1.0):
+            new.append(("R19CBerryBush", bx, float(world.height(bx, bz)), bz, round(hr(bx, bz, 78) * 360, 1), 1.0))
+            taken.append((bx, bz, 1.6))
+    # clear what the new pieces stand on: scatter (never the blue-stone approach, the fall set or the habitat clues) within 2.6 studs of a new prop
+    keep = ("R19CBlueStone", "R19CFall", "PawPrints", "CreekSpring", "R19CSCreekSpring", "R19CFootCreekSpring", "TrailSign", "R19CSTrailSign", "R19CRibHeavy")
+    foot = [(p[1], p[3], 2.8 if p[0].startswith(("R19CStep", "R19CFallMarker")) else 2.0) for p in new if not p[0].startswith("R19CShallows")]
+    out = [p for p in out if p[0].startswith(keep) or all(math.hypot(p[1] - fx_, p[3] - fz_) > r_ for fx_, fz_, r_ in foot)]
+    return out + new
 
 
 def apply(world):
@@ -967,6 +1173,8 @@ def apply(world):
     fx, fz = FALL
     pool = world.top(fx, fz + 5)
     out.append(("R19CFallFrame", fx, float(pool), fz, 0.0, 1.0))
+    if FALL_STYLE == "bend":
+        out += [("R19CFallRills", fx, float(pool), fz, 0.0, 1.0), ("R19CFallFoam", fx, float(pool), fz, 0.0, 1.0)]
     for side, name in ((-1, "R19CFallPillarL"), (1, "R19CFallPillarR")):
         best = None
         for dz in range(-12, 4, 2):
@@ -994,6 +1202,8 @@ def apply(world):
 
     keepn = ("R19CBlueStone", "R19CFall", "PawPrints", "CreekSpring", "R19CSCreekSpring", "R19CFootCreekSpring", "R19CReeds", "R19CWetStones", "FallMist", "TrailSign", "R19CSTrailSign")
     out = [p for p in out if p[0].startswith(keepn) or not in_lane(p[1], p[3])]
+    if FALL_STYLE == "bend":
+        out = _bend_props(world, out, float(pool))
     # pass 5: far from the camp and from every path, a share of the decoration is dropped to pay for the heavier relief (budgets are not raised)
     far = ("R19CTree", "R19CDrift", "R19CClover", "R19CFern", "R19CTall", "R19CSUndergrowth", "R19CSPetalBed", "PetalBloom", "R19CSMossDrape", "R19CSWallMoss")
     out = [p for p in out if not (p[0].startswith(far) and hr(p[1], p[3], 91) < FAR_THIN and math.hypot(p[1], p[3]) > 130 and not (DEST_BOX[0] - 20 <= p[1] <= DEST_BOX[2] and DEST_BOX[1] - 20 <= p[3] <= DEST_BOX[3] + 20)

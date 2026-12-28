@@ -18,6 +18,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FxData = require(Shared:WaitForChild("data"):WaitForChild("WorldFx"))
 local BlockTiles = require(Shared:WaitForChild("data"):WaitForChild("BlockTiles"))
+local FallFlow = require(Shared:WaitForChild("data"):WaitForChild("FallFlow"))
+local Flags = require(Shared:WaitForChild("data"):WaitForChild("Flags"))
 local Types = require(Shared:WaitForChild("types"):WaitForChild("Types"))
 local Place = require(Shared:WaitForChild("Place"))
 local WorldGrid = require(Shared:WaitForChild("WorldGrid"))
@@ -327,12 +329,105 @@ local function refresh()
 	end
 end
 
+
+-- Round 19C, Stream Bend (data/FallFlow): the rills slide down the sheet, the foam bobs, the glint pulses. The server tags those Models only in the
+-- 19C ground; the set of tagged Models is kept by the tag's signals (they stream in and out), and every FallFlow.RefreshSeconds the ones within
+-- FallFlow.Reach of the camera are re-picked. Each part's authored pose is stored once and every frame is that pose plus an offset, so with Reduced
+-- Motion on (step returns early) or a Model out of reach the parts stand exactly as authored.
+type FlowPart = { part: BasePart, home: CFrame, phase: number, neon: boolean, along: number }
+type FlowModel = { model: Instance, role: string, parts: { FlowPart }, top: number }
+local flowModels: { [Instance]: FlowModel } = {}
+local flowNear: { FlowModel } = {}
+local flowPickedAt = -math.huge
+
+local function addFlow(model: Instance)
+	local role = FallFlow.Recipes[model.Name]
+	if role == nil or flowModels[model] ~= nil then
+		return
+	end
+	local parts: { FlowPart } = {}
+	local top = -math.huge
+	for _, child in ipairs(model:GetChildren()) do
+		if child:IsA("BasePart") then
+			top = math.max(top, child.Position.Y)
+			table.insert(parts, { part = child, home = child.CFrame, phase = (#parts) * FallFlow.Foam.PhaseStep, neon = child.Material == Enum.Material.Neon, along = 0 })
+		end
+	end
+	for _, flowPart in ipairs(parts) do
+		flowPart.along = top - flowPart.home.Position.Y -- how far down the loop the streak was authored
+	end
+	flowModels[model] = { model = model, role = role, parts = parts, top = top }
+end
+
+local function startFlow()
+	if not (Flags.Round19A and (Flags :: any).Round19B == true and (Flags :: any).Round19C == true) then
+		return
+	end
+	for _, model in ipairs(CollectionService:GetTagged(FallFlow.Tag)) do
+		addFlow(model)
+	end
+	CollectionService:GetInstanceAddedSignal(FallFlow.Tag):Connect(addFlow)
+	CollectionService:GetInstanceRemovedSignal(FallFlow.Tag):Connect(function(model: Instance)
+		flowModels[model] = nil
+	end)
+end
+
+local function pickFlow(now: number)
+	if now - flowPickedAt < FallFlow.RefreshSeconds then
+		return
+	end
+	flowPickedAt = now
+	local camera = Workspace.CurrentCamera
+	local origin = if camera then camera.CFrame.Position else Vector3.zero
+	table.clear(flowNear)
+	for model, entry in pairs(flowModels) do
+		if model.Parent == nil then
+			flowModels[model] = nil
+		elseif #entry.parts > 0 and (entry.parts[1].home.Position - origin).Magnitude <= FallFlow.Reach then
+			table.insert(flowNear, entry)
+		end
+	end
+end
+
+local function stepFlow(now: number)
+	pickFlow(now)
+	for _, entry in ipairs(flowNear) do
+		if entry.role == "rill" then
+			local rill = FallFlow.Rill
+			for _, flowPart in ipairs(entry.parts) do
+				local travelled = (flowPart.along + now * rill.Speed) % rill.Travel
+				local u = travelled / rill.Travel
+				local edge = math.max((rill.FadeFraction - u) / rill.FadeFraction, (u - (1 - rill.FadeFraction)) / rill.FadeFraction, 0)
+				flowPart.part.CFrame = flowPart.home + Vector3.new(0, flowPart.along - travelled, 0)
+				flowPart.part.Transparency = rill.Transparency + (1 - rill.Transparency) * math.min(edge, 1)
+			end
+		elseif entry.role == "foam" then
+			local foam = FallFlow.Foam
+			for _, flowPart in ipairs(entry.parts) do
+				local bob = math.sin(now / foam.BobSeconds * math.pi * 2 + flowPart.phase) * foam.BobStuds
+				local sway = math.sin(now / foam.SwaySeconds * math.pi * 2 + flowPart.phase * 0.6) * foam.SwayStuds
+				flowPart.part.CFrame = flowPart.home + Vector3.new(sway, bob, 0)
+			end
+		else
+			local glint = FallFlow.Glint
+			local pulse = (math.sin(now / glint.PulseSeconds * math.pi * 2) + 1) / 2
+			local transparency = glint.MinTransparency + (glint.MaxTransparency - glint.MinTransparency) * pulse
+			for _, flowPart in ipairs(entry.parts) do
+				if flowPart.neon then
+					flowPart.part.Transparency = transparency
+				end
+			end
+		end
+	end
+end
+
 -- Per frame: the running butterflies flutter, the aurora sways, the water tile drifts (all skipped under Reduced Motion).
 local function step(dt: number)
 	if Prefs.ReducedMotion() then
 		return
 	end
 	local now = os.clock()
+	stepFlow(now)
 	for _, entry in ipairs(entries) do
 		local row = entry.row
 		if entry.active and row.sort == "butterflies" then
@@ -415,6 +510,7 @@ function WorldFx.Start()
 			warn(("WorldFx: no data/WorldFx row for kind %s"):format(spot.kind))
 		end
 	end
+	startFlow()
 	State.OnChanged("clock", refresh)
 	refresh()
 	task.spawn(function()

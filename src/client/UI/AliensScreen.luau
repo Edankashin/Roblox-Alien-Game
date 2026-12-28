@@ -2201,7 +2201,7 @@ local function build()
 	optimizeButton = Builder.blockButton({
 		parent = body,
 		name = "Optimize",
-		text = if Flags.Round18 then Strings.CREW_AUTO_ASSIGN else Strings.OPTIMIZE,
+		text = if Flags.Round18 then (if Builder.console19C() then Strings.CREW_AUTO_ASSIGN_SHORT else Strings.CREW_AUTO_ASSIGN) else Strings.OPTIMIZE,
 		color = Theme.Colors.Select,
 		position = UDim2.fromScale(1 - Theme.Margin - Panels.AliensFooter.Optimize, FOOTER_Y), -- layoutFooter places it
 		size = UDim2.fromScale(Panels.AliensFooter.Optimize, FOOTER_H),

@@ -713,3 +713,12 @@ Correction to the block above: OF-WORLD-011 is "keep the island size", OF-WORLD-
 - Provisional alien selections applied (Zapfinch 19B, Moop 19B with 19C movement, Otis 19B); both versions kept. Status: applied, reversible.
 - Stream Bend recomposed inside the same island; still reads as panels between towers. Status: partly done.
 - Phone-size interface: Menu, Gifts, Quests, Codex corrected at 568x320; other screens not re-seen. Status: partly done.
+
+## Implementation history, 2026-12-28 Round 19C closeout with the Stream Bend package (R-ASK-035)
+
+- Moop behind the avatar after the opening: traced to a second camera writer (the engine's reset for a new character) and fixed; seen correct in three hand-overs after. Status: fixed, in review.
+- Opening that does not play: two occurrences kept as failures; wait lengthened and the exit made to print; cause not proven. Status: open.
+- Stream Bend: rebuilt from the supplied Lean study with details from Full, old frame removed, budgets held; side walls still read as brick towers. Status: partly done.
+- Phone 568x320: letterbox gap, clipped premise, menu cue, quest reward, codex chips, aliens and ship footers corrected and captured; other screens not re-seen. Status: partly done.
+- Performance: controlled eight-run comparison, no repeatable gap. Status: measured, no change made.
+

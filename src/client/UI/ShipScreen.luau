@@ -1190,8 +1190,12 @@ local function refresh()
 				local scrapLeft = math.max(0, activeDef.scrap - (if activeState then activeState.scrapPaid else 0))
 				local partsLeft = math.max(0, activeDef.keyCount - (if activeState then activeState.keyPaid else 0))
 				local nextWorld = Worlds[worldId + 1]
-				help.Text = Strings.SHIP_NEXT_NEEDS:format(Builder.text("MODULE_" .. activeDef.id), Builder.formatNumber(scrapLeft), partsLeft, materialName(activeDef.keyMaterial))
-					.. (if nextWorld then " " .. Strings.ONB_SHIP_DESTINATION:format(nextWorld.name) else "")
+				if plan.short then
+					help.Text = Strings.SHIP_NEXT_NEEDS_SHORT:format(Builder.text("MODULE_" .. activeDef.id), Builder.formatNumber(scrapLeft), partsLeft, materialName(activeDef.keyMaterial))
+				else
+					help.Text = Strings.SHIP_NEXT_NEEDS:format(Builder.text("MODULE_" .. activeDef.id), Builder.formatNumber(scrapLeft), partsLeft, materialName(activeDef.keyMaterial))
+						.. (if nextWorld then " " .. Strings.ONB_SHIP_DESTINATION:format(nextWorld.name) else "")
+				end
 			end
 		end
 		if Builder.consoleOn() and armedCancel == nil then

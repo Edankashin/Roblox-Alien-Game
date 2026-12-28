@@ -44,12 +44,23 @@ local function build()
 	end
 	local root = Builder.screen("Cinematic", DISPLAY_ORDER)
 	root.Enabled = false
+	root.ClipToDeviceSafeArea = false -- the bars' caps (below) must reach the screen edge outside the safe area
 	topBar = Builder.frame({
 		parent = root,
 		name = "TopBar",
 		color = Theme.Colors.Black,
 		position = UDim2.fromScale(0, 0),
 		size = UDim2.fromScale(1, 0),
+	})
+	-- The screen is laid out inside the device's safe area, so on a phone a strip of the world showed above the top bar (seen 2026-12-28 at
+	-- 568x320). A cap twice the bar's height sits on top of it and slides with it, covering whatever lies outside the safe area.
+	Builder.frame({
+		parent = topBar,
+		name = "SafeAreaCap",
+		color = Theme.Colors.Black,
+		position = UDim2.fromScale(0, 0),
+		size = UDim2.fromScale(1, 2),
+		anchor = Vector2.new(0, 1),
 	})
 	bottomBar = Builder.frame({
 		parent = root,
@@ -58,6 +69,13 @@ local function build()
 		position = UDim2.fromScale(0, 1),
 		size = UDim2.fromScale(1, 0),
 		anchor = Vector2.new(0, 1),
+	})
+	Builder.frame({
+		parent = bottomBar,
+		name = "SafeAreaCap",
+		color = Theme.Colors.Black,
+		position = UDim2.fromScale(0, 1),
+		size = UDim2.fromScale(1, 2),
 	})
 	local function tapped()
 		local callback = onSkipTap

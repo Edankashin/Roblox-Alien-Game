@@ -280,11 +280,31 @@ local function shipCounts(): (number, number)
 end
 
 -- Round 19B: premise sentence `index` for the profile's world (the part count is the world's ship modules, the next world's name is data/Worlds).
-local function premiseText(index: number): string
+-- Round 19C closeout: a touch screen no taller than Objective.CompactTouchMaxHeightPx (a phone held sideways), where the plate holds two rows of text.
+local function compactTouch(): boolean
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return false
+	end
+	local kind = FieldHudMath.InputKind(UserInputService:GetLastInputType().Name)
+	local ok, preferred = pcall(function()
+		return (UserInputService :: any).PreferredInput
+	end)
+	if ok and preferred ~= nil then
+		kind = FieldHudMath.InputKind((preferred :: any).Name)
+	end
+	return kind == "Touch" and camera.ViewportSize.Y <= ArrivalData.Round19C.Objective.CompactTouchMaxHeightPx
+end
+
+local function premiseText(index: number, short: boolean?): string
 	local worldId = if State.Has() then State.Get().world.current else 1
 	local keys = OnboardingData.PremiseKeys
 	if r19c then
 		keys = { tk(keys[1]), tk(keys[2]) }
+	end
+	if short and index == 1 then
+		-- seen 2026-12-28 at 568x320: the full first line ran to a third row and lost its last word; the short one says the same in two rows
+		keys = { ArrivalData.Round19C.Objective.PremiseShortKey, keys[2] }
 	end
 	return OnboardingMath.PremiseText(index, Strings :: any, keys, OnboardingData.WorldShortKey, worldId, #Economy.moduleDefs(worldId), WorldsData :: any)
 end
@@ -327,9 +347,18 @@ end
 
 local function plateLine(): string?
 	if introUntil > 0 then
-		if r19c and game:GetService("Players").LocalPlayer:GetAttribute("ArrivalWatched") == true then
+		local watchedAttr = if r19c then game:GetService("Players").LocalPlayer:GetAttribute("ArrivalWatched") else nil
+		if watchedAttr == true then
 			-- Round 19C closeout: the player watched the arrival (its caption said the premise), so the card shows the first action instead of repeating it.
 			return (Strings :: any)[CinematicMath.ObjectiveLineKey(true, OnboardingData.PremiseKeys[1], ArrivalData.Round19C.Objective.Watched)]
+		elseif watchedAttr == false then
+			-- A skipped arrival never told the premise: it shows first for PremiseHoldSeconds after the arrival ended (introFrom restarts then), and only
+			-- after that the first action.
+			local objective = ArrivalData.Round19C.Objective
+			if CinematicMath.ObjectiveKeyAt(false, os.clock() - introFrom, objective.PremiseHoldSeconds, "PREMISE", "ACTION") == "PREMISE" then
+				return premiseText(1, compactTouch())
+			end
+			return (Strings :: any)[objective.Watched]
 		end
 		if r19b then
 			return premiseText(OnboardingMath.PremiseIndex(os.clock() - introFrom, OnboardingData.PremiseLineSeconds, #OnboardingData.PremiseKeys))
@@ -463,6 +492,25 @@ local function layoutPlate19(parts: PlateParts)
 	local data = ConsoleData.Plate
 	local hasReason = parts.reason.Text ~= ""
 	local layout, iconSide, chipPad, fullText, shortText = computePlate19(parts, screen, true)
+	if hasReason and r19c then
+		-- Round 19C closeout: on a phone-sized touch screen the plate is two rows at most (title and instruction); the reason line is dropped.
+		local objective = ArrivalData.Round19C.Objective
+		local kind = FieldHudMath.InputKind(UserInputService:GetLastInputType().Name)
+		local ok, preferred = pcall(function()
+			return (UserInputService :: any).PreferredInput
+		end)
+		if ok and preferred ~= nil then
+			kind = FieldHudMath.InputKind((preferred :: any).Name)
+		end
+		local compact = kind == "Touch" and screen.Y <= objective.CompactTouchMaxHeightPx
+		local lineH = math.max(layout.bodyPx, 1)
+		local bodyRows = math.max(1, math.floor(layout.body.h / (lineH * 1.05) + 0.5))
+		local reasonRows = math.max(1, math.floor(layout.reason.h / (lineH * 1.05) + 0.5))
+		if not CinematicMath.PlateShowsReason(compact, 1, bodyRows, reasonRows, objective.MaxRows) then
+			hasReason = false
+			layout, iconSide, chipPad, fullText, shortText = computePlate19(parts, screen, false)
+		end
+	end
 	if hasReason and layout.holder.h > screen.Y * BriefData.Plate.MaxHeightShare then
 		-- the reason would make the plate too tall for a short screen: the instruction alone shows (every shipped line fits, tests/MissionBriefing.spec)
 		hasReason = false

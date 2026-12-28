@@ -149,6 +149,7 @@ return {
 	-- Round 19B onboarding (data/Onboarding, Shared/OnboardingMath, UI/TutorialHint)
 	ONB_WORLD_1 = "Verdant",
 	ONB_PREMISE_1 = "Your ship crashed on %s. Friendly aliens can help you fly again.",
+	ONB_PREMISE_1_SHORT = "You crashed on %s. Aliens can help you fly again.", -- a phone held sideways after a skipped arrival: two rows on the objective plate
 	ONB_PREMISE_2 = "Recruit an alien to earn Scrap. Repair all %d parts to reach %s.",
 	ONB_GOAL_FAR = "Recruit %s by the wreck to earn Scrap.",
 	ONB_GOAL_KEY = "Press %s to recruit %s.",
@@ -176,6 +177,7 @@ return {
 	ONB_CLUE = "Follow the blue stones upstream.",
 	ONB_STAMP = "%s stamp added to your Codex.",
 	ONB_SHIP_FITTING = "Next fitting: %s",
+	SHIP_NEXT_NEEDS_SHORT = "%s: %s Scrap + %d %s", -- Round 19C: one 14 px line in a 298 px panel at 568x320; the next stop is on the strip under the list
 	SHIP_NEXT_NEEDS = "Next fitting: %s. Needs %s Scrap and %d %s.", -- Round 19C: live, scrap and parts still to bring
 	ONB_SHIP_DESTINATION = "Repair all parts to reach %s.",
 	ONB_HOWTO_TITLE = "Your mission",
@@ -1229,6 +1231,10 @@ return {
 	INDEX_SORT_REGISTRY = "By order",
 	INDEX_SORT_NAME = "By name",
 	INDEX_SORT_RARITY = "By rarity",
+	INDEX_RARITY_ANY_SHORT = "Rarity", -- Round 19C: the five filter chips share a 568 px phone row at the 14 px floor, so the words are one short word each
+	INDEX_SORT_REGISTRY_SHORT = "Order",
+	INDEX_SORT_NAME_SHORT = "Name",
+	INDEX_SORT_RARITY_SHORT = "Tier",
 	INDEX_EMPTY_OWNED = "Nothing caught here yet. Go find some aliens!",
 	INDEX_EMPTY_LOCKED = "Reach %s to see its aliens.", -- a world page the player has not reached yet (Codex world button)
 	INDEX_EMPTY_FILTER = "No aliens match these filters.",
@@ -1542,6 +1548,7 @@ return {
 	NODE_COND_ANY = "Appears any time",
 	NODE_COND_ONLY = "Appears only %s",
 	NODE_COND_QUEST = "Comes from a quest, not from nodes",
+	CREW_AUTO_ASSIGN_SHORT = "Assign", -- Round 19C: the footer button is 0.17 of the panel wide at 568x320, too narrow for "Auto-assign" at 14 px
 	CREW_AUTO_ASSIGN = "Auto-assign", -- the footer button: seats the fastest aliens first; it does not promise the best crew
 	CREW_PREVIEW_TITLE = "Auto-assign preview",
 	CREW_PREVIEW_ROW = "%s : %s -> %s", -- alien, from, to

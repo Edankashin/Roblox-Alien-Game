@@ -55,6 +55,41 @@ describe("CrashCloseout", function()
 		expect(Math.OffAxisDegrees(avatar, axis, moop)).toBeClose(35, 1e-3)
 		expect(Math.OffAxisDegrees(avatar, axis, wreck) < 45).toEqual(true)
 	end)
+	it("keeps Moop visibly apart from the avatar in the follow camera, on every approach", function()
+		local avatar: Math.Vec = { x = 0, y = 0, z = 0 }
+		local wreck: Math.Vec = { x = 15, y = 0, z = 15 }
+		for _, moop in ipairs({ { x = 0, y = 0, z = 10 }, { x = 0, y = 0, z = 25 }, { x = -13.5, y = 0, z = 5 }, { x = 4, y = 0, z = -12 } }) do
+			local axis, sep = Math.SeparatedAxis(avatar, moop, wreck, 35, 10, 80, 13, 5.5, 20)
+			local eye = Math.FollowEye(avatar, axis, 13, 5.5)
+			expect(Math.EyeSeparationDegrees(eye, avatar, moop)).toBeClose(sep, 1e-6)
+			expect(sep >= 20).toEqual(true)
+		end
+		-- straight behind the avatar from the eye: no separation
+		expect(Math.EyeSeparationDegrees({ x = 0, y = 5, z = -13 }, avatar, { x = 0, y = 0, z = 10 }) < 1).toEqual(true)
+	end)
+	it("shows the premise first after a skip, then the first action; a watched arrival shows the action", function()
+		expect(Math.ObjectiveKeyAt(false, 0, 6, "PREMISE", "ACTION")).toEqual("PREMISE")
+		expect(Math.ObjectiveKeyAt(false, 5.9, 6, "PREMISE", "ACTION")).toEqual("PREMISE")
+		expect(Math.ObjectiveKeyAt(false, 6, 6, "PREMISE", "ACTION")).toEqual("ACTION")
+		expect(Math.ObjectiveKeyAt(true, 0, 6, "PREMISE", "ACTION")).toEqual("ACTION")
+	end)
+	it("holds the plate to two rows on a compact touch screen and leaves other screens alone", function()
+		expect(Math.PlateShowsReason(true, 1, 1, 1, 2)).toEqual(false)
+		expect(Math.PlateShowsReason(true, 1, 2, 1, 2)).toEqual(false)
+		expect(Math.PlateShowsReason(false, 1, 1, 1, 2)).toEqual(true)
+		expect(Math.PlateShowsReason(true, 1, 1, 0, 2)).toEqual(false)
+	end)
+	it("gives the skipped arrival a shorter premise for phone plates and keeps the waits inside the watchdog", function()
+		local Data = require(Shared.data.CrashArrival)
+		local Strings = require(Shared.strings.en) :: any
+		local objective = Data.Round19C.Objective
+		local short, full = Strings[objective.PremiseShortKey], Strings[objective.Skipped]
+		expect(type(short)).toEqual("string")
+		expect(#short < #full).toEqual(true)
+		expect(select(2, string.gsub(short, "%%s", ""))).toEqual(1) -- the world's name, as in the full line
+		-- the longest quiet start (character, site, loading screen) plus a full run still ends before the watchdog would cut it
+		expect(Data.WaitForCharacterSeconds + Data.WaitForSiteSeconds + Data.WaitForLoadingSeconds + 25 < Data.Round19C.Watchdog.MaxSeconds).toEqual(true)
+	end)
 end)
 
 return true

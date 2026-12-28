@@ -927,6 +927,7 @@ end
 
 -- A filter button's word: the value it holds now (a tap moves to the next).
 local function filterText(kind: string, filter: IndexMath.Filter): string
+	local short = Builder.console19C()
 	if kind == "gallery" then
 		return Strings.INDEX_GALLERY
 	end
@@ -939,12 +940,15 @@ local function filterText(kind: string, filter: IndexMath.Filter): string
 		local world = if filter.world then Worlds[filter.world] else nil
 		return if world then (world.name:match("^%S+") or world.name) else Strings.INDEX_WORLD_ALL
 	elseif kind == "rarity" then
-		return if filter.rarity then Builder.text("TIER_" .. filter.rarity) else Strings.INDEX_RARITY_ANY
+		return if filter.rarity then Builder.text("TIER_" .. filter.rarity) else (if short then Strings.INDEX_RARITY_ANY_SHORT else Strings.INDEX_RARITY_ANY)
 	end
 	if filter.sort == "name" then
-		return Strings.INDEX_SORT_NAME
+		return if short then Strings.INDEX_SORT_NAME_SHORT else Strings.INDEX_SORT_NAME
 	end
-	return if filter.sort == "rarity" then Strings.INDEX_SORT_RARITY else Strings.INDEX_SORT_REGISTRY
+	if filter.sort == "rarity" then
+		return if short then Strings.INDEX_SORT_RARITY_SHORT else Strings.INDEX_SORT_RARITY
+	end
+	return if short then Strings.INDEX_SORT_REGISTRY_SHORT else Strings.INDEX_SORT_REGISTRY
 end
 
 -- Words and places of the filter row: the world button is gone while there is only one reached world to choose; the rest share the row.
@@ -962,10 +966,14 @@ local function updateFilterRow(result: IndexMath.Result)
 				face.Text = filterText(kind, result.filter)
 				if Builder.console19C() then
 					-- one 14 px line that is never cut ("Verdan", "By"): the five chips share the row and the word is short enough at the floor
+					-- Builder.oneLine sizes the word to the chip (14 px at the most that a short word needs; a long tier word such as
+					-- "Legendary" shrinks to the word floor, never cut or wrapped), and follows the chip as the panel resizes.
 					face.TextScaled = false
-					face.TextSize = Theme.TextSize.Min
-					face.TextWrapped = false
 					face.TextTruncate = Enum.TextTruncate.None
+					if face:GetAttribute("OneLined") ~= true then
+						face:SetAttribute("OneLined", true)
+						Builder.oneLine(face :: any, false, true)
+					end
 				end
 			end
 		end

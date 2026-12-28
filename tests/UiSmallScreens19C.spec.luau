@@ -5,6 +5,12 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Panels = require(Shared.data.Panels)
 local Collection = require(Shared.data.Collection)
 local Skin = require(Shared.data.ConsoleSkin)
+local MenuMath = require(Shared.MenuMath)
+local MenuData = require(Shared.data.Menu)
+local NotifyMath = require(Shared.NotifyMath)
+local Notify = require(Shared.data.Notify)
+local Strings = require(Shared.strings.en)
+local RevealData = require(Shared.data.Reveal)
 
 local screens = { { w = 568, h = 320 }, { w = 667, h = 375 } }
 local FLOOR = 14 -- Theme.TextSize.Min (Theme needs the Roblox runtime, which the headless runner has not)
@@ -62,6 +68,49 @@ describe("19C small screens", function()
 			expect(beside or dropRight > 0.5 - TOAST_WIDTH / 2).toEqual(true)
 			expect(24 >= FLOOR).toEqual(true) -- the result word is Theme.TextSize.Label (24) on its pill
 		end
+	end)
+	it("gives the Menu's More cue its own lane: the rows' window ends above the cue at both screens", function()
+		for _, s in ipairs(screens) do
+			local rowH = MenuMath.RowHeight(s.h, MenuData.RowHeight, MenuData.MinRowPx)
+			local lane = MenuMath.CueLane(MenuData.CueHeight, rowH, MenuData.CueGap)
+			local cueH = MenuData.CueHeight * rowH
+			expect(lane >= cueH + MenuData.CueGap - 1e-9).toEqual(true) -- the lane holds the cue and a gap above it
+			expect(lane < rowH).toEqual(true) -- and takes less than a row from the window
+			-- cue top (window end - 0.002 - cueH) is at or below the scroll window's end (window end - lane)
+			expect(0.002 + cueH <= lane).toEqual(true)
+		end
+	end)
+	it("keeps the Quests lead card's three text rows apart and the reward two lines tall", function()
+		local l = Skin.Lead
+		expect(l.TitleY + l.TitleH <= l.DetailY + 1e-9).toEqual(true)
+		expect(l.DetailY + l.DetailH <= l.RewardY + 1e-9).toEqual(true)
+		expect(l.RewardY + l.RewardH <= 1).toEqual(true)
+		for _, s in ipairs(screens) do
+			local cardPx = math.max(l.MinPx, l.HeightShare * s.h * 0.6)
+			expect(l.RewardH * cardPx >= 2 * FLOOR).toEqual(true) -- whole reward sentence on two 14 px lines
+			expect(l.TitleH * cardPx >= FLOOR).toEqual(true)
+			expect(l.DetailH * cardPx >= 2 * FLOOR).toEqual(true)
+		end
+	end)
+	it("words every Codex filter chip short, and the Ship and Aliens footers' words", function()
+		for _, key in ipairs({ "INDEX_RARITY_ANY_SHORT", "INDEX_SORT_REGISTRY_SHORT", "INDEX_SORT_NAME_SHORT", "INDEX_SORT_RARITY_SHORT" }) do
+			expect(#(Strings :: any)[key] <= 6).toEqual(true)
+		end
+		expect(#Strings.CREW_AUTO_ASSIGN_SHORT <= 6).toEqual(true)
+		-- Ship's help line on a phone: 14 px at about 7.4 px a character must fit the panel's 298 px line
+		local sample = Strings.SHIP_NEXT_NEEDS_SHORT:format("Hull Frame", "1,200", 3, "Wreck Plate")
+		expect(#sample * 7.4 <= 298).toEqual(true)
+	end)
+	it("shows one toast at a time in the 19C lane, and the Scrap gain stays clear of the tier pips", function()
+		expect(Notify.ToastMax19C).toEqual(1)
+		expect((NotifyMath.StackAnswer({ "Toast" }, "Toast", Notify.ToastMax19C))).toEqual("wait")
+		expect((NotifyMath.StackAnswer({}, "Toast", Notify.ToastMax19C))).toEqual("show")
+		expect((NotifyMath.StackAnswer({ "Toast" }, "Toast"))).toEqual("show") -- the old limit is unchanged without the argument
+		local cardBottom = RevealData.StageY + 0.28 -- data CARD_SIZE 0.56 tall, centred on StageY
+		local pipsY = RevealData.StageY - 0.28 + 0.876 * 0.56
+		expect(pipsY < cardBottom).toEqual(true)
+		expect(RevealData.GainEnd19C - 0.04 >= pipsY + 0.03).toEqual(true) -- the line's box (0.08 tall) never reaches the pips
+		expect(RevealData.GainStart19C + 0.04 <= 0.885 - 0.03).toEqual(true) -- nor the Perfect line under it
 	end)
 end)
 

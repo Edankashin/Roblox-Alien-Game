@@ -61,3 +61,10 @@ A local `.rbxl` has PlaceId 0 and DataStore calls fail ("You must publish this p
 - A full-screen `TextButton` backdrop (ZIndex 1) fired `Activated` for a tap on a `TextLabel` inside the panel `Frame` above it (ZIndex 2, `Active = true`). Seen in Studio with the tap position logged.
 - Do not rely on `Active` to protect a backdrop. In the backdrop's handler, compare the tap position with the panel's `AbsolutePosition` and `AbsoluteSize` (subtract the gui inset unless the ScreenGui ignores it). Ours is `Builder.strayTap`.
 - `DevFlags`: a Folder in ReplicatedStorage whose Bool attributes override `data/Flags` at require time. Only dev and QA project files create it. See [[Round-Playbook]].
+
+## The engine resets the camera for a new character (2026-12-28)
+
+- When a character spawns, the engine sets `CurrentCamera.CameraType` back to `Custom` a moment later. A script that takes the camera (`Scriptable`) right after the character appears can lose it 0.1 s later without any error: its own per-frame CFrame writes still show, but the default camera keeps running underneath and wins the moment the script stops writing.
+- Measured in the crash arrival: `Scriptable` at 9.113 s, `Custom` at 9.200 s, and the hand-over then showed the default camera's view. It happened in about 3 of 7 runs.
+- Rule: a sequence that owns the camera listens to `GetPropertyChangedSignal("CameraType")` and puts `Scriptable` back until it ends, and disconnects that before it hands over (`src/client/World/CrashArrival.luau`).
+

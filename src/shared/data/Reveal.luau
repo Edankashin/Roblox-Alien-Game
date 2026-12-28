@@ -213,6 +213,8 @@ return {
 	FooterHeight = 0.08,
 	ButtonSlideDistance = 0.3, -- the buttons start this far below their place, of the screen height
 	ButtonRows = 5, -- the buttons' face rows (block buttons in cells: 7.5 px cells at the reference height)
+	GainEnd19C = 0.77, -- Round 19C: the "+N Scrap" line floats up only to here (it ends under the card's foot at 0.75, never over the tier pips at about 0.68)
+	GainStart19C = 0.81,
 	CardCell = 0.04, -- the card's cell, of the screen height (the panel cell: 13 rows on the 0.56 card)
 	OddsRows = 3, -- the chance plate's rows (a flat block hanging on the card's bottom edge)
 

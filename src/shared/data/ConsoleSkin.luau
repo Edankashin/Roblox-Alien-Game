@@ -18,9 +18,9 @@ return {
 	DisabledTextAlpha = 0.5, -- a disabled button's word, as transparency
 	TrackPlumMix = 0.12, -- a progress track: the plum mixed toward the cream
 	Mark = { X = 0.04, Y = 0.45, W = 0.15, H = 0.46 }, -- a chosen button's Check, as fractions of the button (Round 19B)
-	Mark19C = { X = 0.07, Y = 0.5, H = 0.64, NarrowPx = 100, CornerY = 0.2, CornerH = 0.3 }, -- Round 19C: the Check with room round it, square (its height sets its width)
+	Mark19C = { X = 0.07, Y = 0.5, H = 0.64, NarrowPx = 100, CornerY = 0.16, CornerH = 0.26 }, -- Round 19C: the Check with room round it, square (its height sets its width)
 	Strip = { TintToward = 0.08 }, -- a section strip's face: the cream shade leaned this far to the screen's colour
-	Lead = { HeightShare = 0.43, MinPx = 116, GapPx = 8, IconWidth = 0.14, TrackWidth = 0.26 }, -- the Quests lead row (UI/QuestLead): its height as a share of the list window, floored in px
+	Lead = { HeightShare = 0.43, MinPx = 116, GapPx = 8, IconWidth = 0.14, TrackWidth = 0.26, TitleY = 0.04, TitleH = 0.26, DetailY = 0.3, DetailH = 0.32, RewardY = 0.63, RewardH = 0.35 }, -- the Quests lead row (UI/QuestLead): its height as a share of the list window, floored in px
 	Menu = { -- the Menu list rows (UI/Hud buildRow under the skin)
 		Art = { Aliens = "Alien", Ship = "Ship", Shop = "Scrap", Repair = "Repair", Crew = "Crew" }, -- row id -> UI/Art picture, where one exists
 		ArtFill = 0.86, -- the picture's size, of the icon tile

@@ -784,4 +784,52 @@ function CinematicMath.OffAxisDegrees(avatar: Vec, axis: Vec, point: Vec): numbe
 	return math.deg(math.abs(wrapAngle(bearing(avatar, point) - math.atan2(axis.x, axis.z))))
 end
 
+-- Round 19C closeout: the gameplay camera after the arrival sits `behind` studs behind the avatar along `axis` and `above` studs up. Where that eye is.
+function CinematicMath.FollowEye(avatar: Vec, axis: Vec, behind: number, above: number): Vec
+	return { x = avatar.x - axis.x * behind, y = avatar.y + above, z = avatar.z - axis.z * behind }
+end
+
+-- Round 19C closeout: how far apart (degrees, flat, seen from the camera's eye) the avatar and Moop appear. Near 0 means Moop hides behind the avatar.
+function CinematicMath.EyeSeparationDegrees(eye: Vec, avatar: Vec, moop: Vec): number
+	return math.deg(math.abs(wrapAngle(bearing(eye, moop) - bearing(eye, avatar))))
+end
+
+-- Round 19C closeout: the follow axis every way out of the arrival uses. The first of `offDegrees`, then wider steps (data `StepDegrees` up to `MaxDegrees`),
+-- whose follow eye sees Moop at least `minSeparation` degrees from the avatar; returns (axis, separation). With none it returns the widest-separated one tried.
+function CinematicMath.SeparatedAxis(avatar: Vec, moop: Vec, wreck: Vec, offDegrees: number, stepDegrees: number, maxDegrees: number, behind: number, above: number, minSeparation: number): (Vec, number)
+	local bestAxis = CinematicMath.FollowAxis(avatar, moop, wreck, offDegrees)
+	local bestSep = -1
+	local off = offDegrees
+	while off <= maxDegrees + 1e-6 do
+		local axis = CinematicMath.FollowAxis(avatar, moop, wreck, off)
+		local sep = CinematicMath.EyeSeparationDegrees(CinematicMath.FollowEye(avatar, axis, behind, above), avatar, moop)
+		if sep > bestSep then
+			bestSep, bestAxis = sep, axis
+		end
+		if sep >= minSeparation then
+			return axis, sep
+		end
+		off += math.max(stepDegrees, 1)
+	end
+	return bestAxis, bestSep
+end
+
+-- Round 19C closeout: the objective card on an arrival that was skipped shows the premise for `hold` seconds after it ended, then the first action; a watched
+-- one shows the action from the start.
+function CinematicMath.ObjectiveKeyAt(watched: boolean, sinceEnd: number, hold: number, premiseKey: string, actionKey: string): string
+	if watched or sinceEnd >= hold then
+		return actionKey
+	end
+	return premiseKey
+end
+
+-- Round 19C closeout: whether the reason line may show under the plate's title and instruction. On a compact touch screen the plate holds at most `maxRows`
+-- rows in all, so a third row (the reason) is dropped; elsewhere nothing changes.
+function CinematicMath.PlateShowsReason(compactTouch: boolean, titleRows: number, bodyRows: number, reasonRows: number, maxRows: number): boolean
+	if reasonRows <= 0 then
+		return false
+	end
+	return not compactTouch or titleRows + bodyRows + reasonRows <= maxRows
+end
+
 return CinematicMath

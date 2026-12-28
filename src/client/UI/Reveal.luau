@@ -1377,7 +1377,7 @@ local function flyScrap(amount: number)
 	end
 	label.Text = Strings.REVEAL_SCRAP:format(Builder.formatNumber(amount))
 	label.TextTransparency = 0
-	label.Position = UDim2.fromScale(0.5, 0.8)
+	label.Position = UDim2.fromScale(0.5, if Builder.console19C() then RevealData.GainStart19C else 0.8)
 	label.Visible = true
 	local stroke = label:FindFirstChildOfClass("UIStroke")
 	if stroke then
@@ -1388,7 +1388,7 @@ local function flyScrap(amount: number)
 			return
 		end
 		local info = TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		TweenService:Create(label, info, { Position = UDim2.fromScale(0.5, 0.66), TextTransparency = 1 }):Play()
+		TweenService:Create(label, info, { Position = UDim2.fromScale(0.5, if Builder.console19C() then RevealData.GainEnd19C else 0.66), TextTransparency = 1 }):Play()
 		if stroke then
 			TweenService:Create(stroke, info, { Transparency = 1 }):Play()
 		end

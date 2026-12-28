@@ -831,11 +831,11 @@ local function buildLead(parent: ScrollingFrame)
 		end
 		return label
 	end
-	local title = line("Title", 0.06, 0.32, Theme.TextSize.Label, true)
-	local detail = line("Detail", 0.38, 0.34, Theme.TextSize.Body, false)
+	local title = line("Title", cfg.TitleY, cfg.TitleH, Theme.TextSize.Label, true)
+	local detail = line("Detail", cfg.DetailY, cfg.DetailH, Theme.TextSize.Body, false)
 	Builder.oneLine(title, false, true) -- one line shrunk to fit, wrapping only at the 14 px floor
 	Builder.oneLine(detail, false, true)
-	local reward = line("Reward", 0.74, 0.22, Theme.TextSize.Body, false)
+	local reward = line("Reward", cfg.RewardY, cfg.RewardH, Theme.TextSize.Body, false) -- two lines tall: the reward sentence wraps whole
 	local track = Builder.blockButton({
 		parent = card,
 		name = "Track",

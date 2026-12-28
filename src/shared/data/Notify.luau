@@ -117,6 +117,7 @@ local Ambient: { string } = {
 
 return {
 	-- Budget
+	ToastMax19C = 1, -- Round 19C: one toast at a time in the lane (two reward toasts stacked mid-screen after the first ship part); the rest wait their turn
 	ToastMax = 2, -- toasts and quiet lines on the stack at once; a third toast waits
 	BannerQueueMax = 3, -- banners waiting behind the one on screen
 	BannerGapSeconds = 1.5, -- from one banner leaving to the next showing

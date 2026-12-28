@@ -111,6 +111,12 @@ end
 
 -- The panel's width as a fraction of the screen width: a row is `aspect` times as wide as it is tall in pixels, never wider than
 -- `maxFrac` of the screen (a narrow phone in portrait takes the cap).
+-- Round 19C: the height, as a fraction of the screen's, that a scrolling list gives its "More" cue so the cue never covers a row:
+-- the cue's own height (a share of a row's) plus a gap above it.
+function MenuMath.CueLane(cueShare: number, rowH: number, gap: number): number
+	return cueShare * rowH + gap
+end
+
 function MenuMath.PanelWidth(screenW: number, screenH: number, rowH: number, aspect: number, maxFrac: number): number
 	if screenW <= 0 or screenH <= 0 then
 		return maxFrac

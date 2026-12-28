@@ -8,6 +8,7 @@ is a trap; the counts stay under the kit's budget; the props, kinds and the layo
 from __future__ import annotations
 
 import importlib.util
+import math
 import pathlib
 import re
 import unittest
@@ -608,6 +609,10 @@ class VerdantR19(unittest.TestCase):
                 self.assertNotRegex(path.read_text(encoding="utf-8"), r"require\([^)]*WorldGen1R19", f"{path.name} requires the variant directly")
 
 
+def w1_names(world):
+    return set(world.kit["recipes"])
+
+
 class VerdantR19C(unittest.TestCase):
     """Round 19C: the Verdant environment art system (worlds/world1_r19c.json + pieces/w1_r19c.py -> data/WorldGen1R19C*). The terrain, routes,
     habitats and landmarks are the 19B island's; only the props change, inside the kit budgets (which stay as they are)."""
@@ -697,6 +702,190 @@ class VerdantR19C(unittest.TestCase):
             if face and min(math.hypot(x - rx, z - rz) for rx, rz in relief) > 12.0:
                 bare.append((x, z))
         self.assertEqual(bare, [])
+
+    # --- Stream Bend rebuild (closeout): the Lean prototype fitted to the real opening -----------------------------------------------------------
+    @staticmethod
+    def _bend():
+        import sys
+        d = str(ROOT / "tools/blocky/worlds/pieces")
+        if d not in sys.path:
+            sys.path.insert(0, d)
+        import w1_r19c
+        return w1_r19c
+
+    @staticmethod
+    def _inside(st, x, z, size):
+        cx, cz, yaw = st[0], st[1], math.radians(st[2])
+        dx, dz = x - cx, z - cz
+        u, v = dx * math.cos(yaw) - dz * math.sin(yaw), dx * math.sin(yaw) + dz * math.cos(yaw)
+        return abs(u) <= size[0] / 2 and abs(v) <= size[1] / 2
+
+    def _bend_names(self):
+        return ("R19CFallFrame", "R19CFallRills", "R19CFallFoam", "R19CRibBendL", "R19CRibBendR", "R19CFallMarkerL", "R19CFallMarkerR", "R19CStepA", "R19CStepB", "R19CStepGlint",
+                "R19CShoreSand0", "R19CShoreSand1", "R19CShallows0", "R19CShallows1", "R19CBerryBush")
+
+    def test_bend_has_eight_dry_gap_free_stones_on_one_level(self):
+        """The prototype's check.lua logic in Python for the adapted stones: eight solid stones, consecutive centre lines overlap (a gap-free walk of at least
+        0.5 studs of shared stone), every top within 0.05 of the next, the first one touches the bank, the last stands at the plunge pool."""
+        m, w = self._bend(), self.world
+        stones = [p for p in w.props if p[0].startswith("R19CStep")]
+        self.assertEqual(len(stones), 8)
+        self.assertEqual([(p[1], p[3], p[4]) for p in stones], [(s[0], s[1], s[2]) for s in m.BEND_STEPS])
+        tops = []
+        for p in stones:
+            boxes = w.kit["recipes"][p[0]]["boxes"]
+            body = [b for b in boxes if b.get("collide")]
+            self.assertEqual(len(body), 1)
+            tops.append(p[2] + body[0]["at"][1] + body[0]["size"][1] / 2)
+            self.assertEqual(body[0]["size"][0:3:2], list(m.STEP_SIZE))
+            # a solid block that reaches below every bed under it, so it stands on the bed and is dry on top
+            floor = min(w.h[w.index_at(p[1] + dx, p[3] + dz)] for dx in (-1.8, 0, 1.8) for dz in (-1.6, 0, 1.6))
+            self.assertLessEqual(p[2] + body[0]["at"][1] - body[0]["size"][1] / 2, floor)
+            self.assertGreater(tops[-1], max(x for x in (w.water[w.index_at(p[1], p[3])] or 0,)))
+        for a, b in zip(tops, tops[1:]):
+            self.assertLess(abs(a - b), 0.05)
+        for a, b in zip(m.BEND_STEPS, m.BEND_STEPS[1:]):
+            n, shared, gap = 400, 0.0, False
+            length = math.hypot(b[0] - a[0], b[1] - a[1])
+            for i in range(n + 1):
+                x, z = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+                ia, ib = self._inside(a, x, z, m.STEP_SIZE), self._inside(b, x, z, m.STEP_SIZE)
+                gap = gap or not (ia or ib)
+                shared += length / n if (ia and ib) else 0.0
+            self.assertFalse(gap, "a gap between two stones")
+            self.assertGreaterEqual(shared, 0.5)
+        first, last = m.BEND_STEPS[0], m.BEND_STEPS[-1]
+        self.assertTrue(any(w.water[w.index_at(first[0] + dx, first[1] + dz)] is None for dx in (-1.7, 1.7) for dz in (-1.5, 1.5)), "the first stone touches dry bank")
+        self.assertLess(math.hypot(last[0] - 176.0, last[1] + 192.0), 7.0)
+        self.assertEqual(stones[0][0], "R19CStepGlint")
+        self.assertGreaterEqual(len([q for q in w.props if q[0] == "R19CBerryBush"]), 2)
+        glint = [b for b in w.kit["recipes"]["R19CStepGlint"]["boxes"] if b.get("neon")]
+        self.assertGreaterEqual(len(glint), 2)
+
+    def test_bend_keeps_the_lane_open_and_the_bank_route_walkable(self):
+        m, w = self._bend(), self.world
+        sx0, sz0, sx1, sz1 = m.LANE
+        ddx, ddz = sx1 - sx0, sz1 - sz0
+        allowed = ("R19CBlueStone", "R19CFall", "R19CStep", "PawPrints", "CreekSpring", "R19CSCreekSpring", "R19CFootCreekSpring", "R19CReeds", "R19CWetStones", "FallMist", "TrailSign", "R19CSTrailSign", "R19CShore", "R19CShallows", "R19CRibBend")
+        for p in w.props:
+            t = max(0.0, min(1.0, ((p[1] - sx0) * ddx + (p[3] - sz0) * ddz) / (ddx * ddx + ddz * ddz)))
+            if math.hypot(p[1] - (sx0 + t * ddx), p[3] - (sz0 + t * ddz)) < m.LANE_HALF:
+                self.assertTrue(p[0].startswith(allowed), f"{p[0]} stands in the open lane at ({p[1]}, {p[3]})")
+        # the terrain, the path and the protected cells are the 19B island's (test_terrain_routes_and_size_are_the_19b_island); the stamp trigger and habitat are unchanged
+        hab = [h for h in G.habitats(w) if h["id"] == "StreamBend"][0]
+        self.assertEqual((hab["x"], hab["z"], hab["radius"]), (190, -104, 18))
+        self.assertEqual(len(hab["points"]), 8)
+        text = (ROOT / "src/shared/data/Onboarding.luau").read_text()
+        self.assertIn('HabitatId = "StreamBend"', text)
+        # no colliding prop box stands on a path cell
+        for p in w.props:
+            if p[0] in self._bend_names() or p[0].startswith("R19CStep"):
+                for b in w.kit["recipes"][p[0]]["boxes"]:
+                    if b.get("collide"):
+                        self.assertNotIn(w.index_at(p[1], p[3]), w.path_cells)
+
+    def test_bend_nothing_floats(self):
+        """Every box of the new set rests on the ground or the bed, on water at its surface, against the cliff behind the sheet (back face within 0.6 of the
+        sheet plane), or touches a box that does (stacked, embedded or hanging from it)."""
+        m, w = self._bend(), self.world
+        fx, fz = m.FALL
+        pool = w.top(fx, fz + 5)
+        for p in w.props:
+            if p[0] not in self._bend_names() and not p[0].startswith("R19CStep"):
+                continue
+            name, ox, oy, oz, yaw, sc = p
+            a = math.radians(yaw)
+            boxes = []
+            for b in w.kit["recipes"][name]["boxes"]:
+                bx, by, bz = b["at"]
+                cx, cz = ox + bx * math.cos(a) + bz * math.sin(a), oz - bx * math.sin(a) + bz * math.cos(a)
+                hx, hz = b["size"][0] / 2, b["size"][2] / 2
+                by_yaw = a + math.radians(b.get("yaw", 0))
+                ex = abs(hx * math.cos(by_yaw)) + abs(hz * math.sin(by_yaw))
+                ez = abs(hx * math.sin(by_yaw)) + abs(hz * math.cos(by_yaw))
+                boxes.append({"x0": cx - ex, "x1": cx + ex, "z0": cz - ez, "z1": cz + ez, "y0": oy + by - b["size"][1] / 2, "y1": oy + by + b["size"][1] / 2,
+                              "lz0": bz - b["size"][2] / 2, "lx": bx, "cx": cx, "cz": cz})
+            grounded = [False] * len(boxes)
+            for k, b in enumerate(boxes):
+                ground = max(w.h[w.index_at(x, z)] for x in (b["x0"], b["cx"], b["x1"]) for z in (b["z0"], b["cz"], b["z1"]))
+                wet = w.water[w.index_at(b["cx"], b["cz"])] is not None and b["y0"] <= pool + 0.06
+                wall = name in ("R19CFallFrame", "R19CFallRills") and b["lz0"] <= 0.6 and abs(b["lx"]) <= 9.5
+                grounded[k] = b["y0"] <= ground + 0.06 or wet or wall
+            changed = True
+            while changed:
+                changed = False
+                for k, b in enumerate(boxes):
+                    if grounded[k]:
+                        continue
+                    for j, o in enumerate(boxes):
+                        if grounded[j] and b["x0"] < o["x1"] + 0.05 and o["x0"] < b["x1"] + 0.05 and b["z0"] < o["z1"] + 0.05 and o["z0"] < b["z1"] + 0.05 and b["y0"] < o["y1"] + 0.08 and o["y0"] < b["y1"] + 0.08:
+                            grounded[k] = changed = True
+                            break
+            self.assertTrue(all(grounded), f"{name} at ({ox}, {oz}) has a floating box {[k for k, g in enumerate(grounded) if not g]}")
+
+    def test_bend_markers_frame_the_water_from_the_lane(self):
+        """From the existing falls camera and from points along the lane, each marker's box corners sit outside the sheet's azimuth range (or entirely
+        below/above it): the markers never cross the water's silhouette."""
+        m, w = self._bend(), self.world
+        fx, fz = m.FALL
+        sx0, sz0, sx1, sz1 = m.LANE
+        cams = [(176.0, 9.0, -120.0)] + [(sx0 + t * (sx1 - sx0), 9.0, sz0 + t * (sz1 - sz0)) for t in (0.1, 0.3, 0.5, 0.7, 0.9)]
+        sheet = [(fx - 6.0, 3.75, fz), (fx + 6.0, 3.75, fz), (fx - 6.0, 27.75, fz), (fx + 6.0, 27.75, fz)]
+        markers = [p for p in w.props if p[0].startswith("R19CFallMarker")]
+        self.assertEqual(len(markers), 2)
+        for cam in cams:
+            fwd = math.atan2(fx - cam[0], -(fz - cam[2]))   # azimuth of the fall's centre; +x right
+
+            def az(pt):
+                return math.atan2(pt[0] - cam[0], -(pt[2] - cam[2])) - fwd
+
+            lo, hi = min(az(q) for q in sheet), max(az(q) for q in sheet)
+            for name, mx, my, mz, yaw, sc in markers:
+                a = math.radians(yaw)
+                angs = []
+                for b in w.kit["recipes"][name]["boxes"]:
+                    for sxn in (-1, 1):
+                        for szn in (-1, 1):
+                            px, pz = b["at"][0] + sxn * b["size"][0] / 2, b["at"][2] + szn * b["size"][2] / 2
+                            angs.append(az((mx + px * math.cos(a) + pz * math.sin(a), 0.0, mz - px * math.sin(a) + pz * math.cos(a))))
+                self.assertTrue(max(angs) < lo - 0.004 or min(angs) > hi + 0.004, f"{name} crosses the sheet from {cam}")
+        self.assertLess(markers[0][1], fx)
+        self.assertGreater(markers[1][1], fx)
+
+    def test_bend_budgets_casters_and_the_old_frame_is_recoverable(self):
+        m, w = self._bend(), self.world
+        names = self._bend_names()
+        new_boxes = sum(len(w.kit["recipes"][n]["boxes"]) for n in ("R19CFallFrame", "R19CFallRills", "R19CFallFoam", "R19CRibBendL", "R19CRibBendR", "R19CFallMarkerL", "R19CFallMarkerR", "R19CStepA", "R19CStepGlint"))
+        self.assertLessEqual(new_boxes, 99)       # the Lean study's 75 parts plus the foam, rills and bank pieces the Full study adds, far under Full's 199
+        casters = 0
+        for n in ("R19CFallFrame", "R19CFallRills", "R19CFallFoam", "R19CRibBendL", "R19CRibBendR", "R19CFallMarkerL", "R19CFallMarkerR", "R19CStepGlint"):
+            boxes = w.kit["recipes"][n]["boxes"]
+            tall = max(b["at"][1] + b["size"][1] / 2 for b in boxes)
+            casters += sum(1 for b in boxes if tall >= 1.5 and not b.get("nocast") and not b.get("neon"))
+        self.assertLessEqual(casters, 24)         # the Lean study's 24 shadow casters (the first-pass frame had 91)
+        for n in names:
+            for b in w.kit["recipes"][n]["boxes"]:
+                self.assertFalse(b.get("tile"), n)    # no Texture objects: the tile budget is not touched
+        self.assertEqual(m.FALL_STYLE, "bend")
+        self.assertEqual(len(m.fall_frame()), 146)  # the first-pass frame and pillars are kept: FALL_STYLE = "stacked" selects them again
+        self.assertEqual(len(m.fall_pillar(1)), 13)
+
+    def test_bend_animation_is_data_driven_and_flagged(self):
+        fx = (ROOT / "src/shared/data/WorldFx.luau").read_text()
+        self.assertIn("StreamBendSpray", fx)
+        self.assertIn('"kind": "StreamBendSpray"', (ROOT / "tools/blocky/worlds/world1_r19c.json").read_text())
+        self.assertLessEqual(self.stats["fxEmitters"], G.world_budgets(self.world.desc, self.world.kit)["fxEmitters"])   # one place re-kinded, none added
+        flow = (ROOT / "src/shared/data/FallFlow.luau").read_text()
+        for recipe in ("R19CFallRills", "R19CFallFoam", "R19CStepGlint"):
+            self.assertIn(recipe, flow)
+            self.assertIn(recipe, w1_names(self.world))
+        self.assertIn("FallFlow.Tag", (ROOT / "src/server/Services/Meadow.luau").read_text())
+        self.assertRegex((ROOT / "src/server/Services/Meadow.luau").read_text(), r"if ROUND_19C and FallFlow\.Recipes\[name\] ~= nil then")
+        client = (ROOT / "src/client/World/WorldFx.luau").read_text()
+        self.assertIn("Round19C", client)
+        self.assertIn("stepFlow(now)", client)
+        step = client[client.index("local function step(dt: number)"):]
+        self.assertLess(step.index("Prefs.ReducedMotion()"), step.index("stepFlow(now)"))   # Reduced Motion returns before any part moves
 
     def test_flag_selects_the_variant_only(self):
         grid = (ROOT / "src/shared/WorldGrid.luau").read_text()

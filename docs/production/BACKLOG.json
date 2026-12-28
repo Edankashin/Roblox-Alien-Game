@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "tasks": [
   {
    "id": "T-MS-001",
@@ -4275,10 +4275,11 @@
   },
   {
    "id": "T-R19C-CLOSEOUT-OPEN",
-   "title": "Closeout leftovers: skip path avatar in front of Moop and premise line; stamp visible in Codex; reconnect and second-player camera; phone captures of Aliens, Ship, reveal, Settings, Mail, Ranks, Playtime, How to Play, Friends; Stream Bend hidden cliff-face consolidation; controlled performance run with one Studio session; Otis triangle reduction to 3,500-4,000",
+   "title": "Closeout leftovers after R-ASK-035: opening that sometimes never starts (cause not proven; console line added); Stream Bend side walls, divider slab, floating ledge, right-bank marker; Reduced Motion take of the arrival; reconnect and second-player camera; non-Moop first recruit, trainee reachability, night respawns, missed catch and Leave at phone size; phone captures of reveal, Gifts, Settings, Mail, Ranks, Playtime, How to Play, Friends and all of 667x375; three-row objective card after the first catch; one glade stall in eight performance runs; Otis triangle reduction to 3,500-4,000",
    "source": "",
    "requirement_ids": [
-    "R-ASK-034"
+    "R-ASK-034",
+    "R-ASK-035"
    ],
    "priority": "",
    "depends_on": [],
@@ -4287,9 +4288,37 @@
    "files": [],
    "acceptance": "",
    "attempts": "",
-   "artifacts": [],
+   "artifacts": [
+    "docs/production/reviews/2026-12-28_round19c_closeout_streambend.md"
+   ],
    "next_action": "",
-   "disposition": "Open; each item listed with evidence in the closeout review"
+   "disposition": "Open; done since R-ASK-034 and removed from this list: skip path separation and premise line, stamp visible in Codex, controlled performance run, phone captures of Aliens and Ship"
+  },
+  {
+   "id": "T-R19C-STREAMBEND",
+   "title": "Round 19C closeout continued with the Stream Bend package (R-ASK-035)",
+   "source": "owner paste 2026-12-27",
+   "requirement_ids": [
+    "R-ASK-035"
+   ],
+   "priority": "P1",
+   "depends_on": [],
+   "status": "IN_REVIEW",
+   "owner": "coordinator",
+   "files": [
+    "tools/blocky/worlds/pieces/w1_r19c.py",
+    "src/client/World/CrashArrival.luau",
+    "src/client/UI/CinematicBars.luau",
+    "src/client/UI/TutorialHint.luau"
+   ],
+   "acceptance": "Owner looks at the owner build and the review",
+   "attempts": "1",
+   "artifacts": [
+    "docs/production/reviews/2026-12-28_round19c_closeout_streambend.md",
+    "docs/production/reviews/r19c_media/closeout2/"
+   ],
+   "next_action": "Owner review; leftovers in T-R19C-CLOSEOUT-OPEN",
+   "disposition": "Delivered for review 2026-12-28, not complete"
   }
  ]
 }

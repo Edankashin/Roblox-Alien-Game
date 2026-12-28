@@ -1246,6 +1246,26 @@ function WildRenderer.NearestSpeciesPosition(species: string, at: Vector3, maxDi
 	return best
 end
 
+-- Round 19C closeout: the same alien as NearestSpeciesPosition (chosen by where the server placed it), but answered with where it is SHOWN: its rest
+-- point plus the walk it has done since (WildBehavior's last offset, flat). A camera that must keep the alien apart from the avatar needs this one:
+-- measured 2026-12-28, the first-encounter view was solved against the rest point while the walking Moop stood studs away, right behind the avatar.
+function WildRenderer.NearestSpeciesShownPosition(species: string, at: Vector3, maxDistance: number): Vector3?
+	local best: Vector3? = nil
+	local bestDistance = maxDistance
+	for part, record in pairs(records) do
+		if part.Parent and record.species == species and not record.hidden then
+			local position = record.restBase.Position
+			local distance = (position - at).Magnitude
+			if distance <= bestDistance then
+				bestDistance = distance
+				local walked = if record.model and record.modelBase then WildBehavior.Rest(part) else nil
+				best = if walked then position + Vector3.new(walked.X, 0, walked.Z) else position
+			end
+		end
+	end
+	return best
+end
+
 -- The nearest wild part within maxDistance of the player, with its distance.
 function WildRenderer.Nearest(maxDistance: number): (Part?, number)
 	local at = rootPosition()

@@ -20,6 +20,7 @@ local Menu = {
 	ScrollBarPx = 8, -- the rows' scrollbar: wide enough to see (it was 4 px in the panel colour, invisible)
 	CueHeight = 0.34, -- the "More" cue's height, as a fraction of a row's: shown at the window's foot while rows wait below
 	CueWidth = 0.22, -- and its width, as a fraction of the panel's
+	CueGap = 0.006, -- Round 19C: the lane under the scrolling rows that holds the cue, above its own height, as a fraction of the screen's height
 	CueRight = 0.03, -- its gap from the window's right edge, as a fraction of the panel's width
 	-- Phone pass, 2026-12-19: on an iPhone SE nine 45 px rows in one column showed three and the panel covered the thumbstick.
 	-- Where one column cannot hold every row (MenuMath.Columns) the rows tile in TwoColumns columns, and the panel never stands

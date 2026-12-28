@@ -653,13 +653,15 @@ local function layoutMenu()
 	-- the scroll window sits inside the panel's ink; its width in px follows from the panel's
 	local inkW = inkH * screen.Y / (width * screen.X)
 	scroll.Position = UDim2.fromScale(inkW, inkH / height)
-	scroll.Size = UDim2.fromScale(1 - 2 * inkW, window.height / height)
+	-- Round 19C: where the rows scroll, the "More" cue gets its own lane at the window's foot (MenuMath.CueLane) and the rows' window ends above it
+	local lane = if Builder.console19C() and window.scrolls then MenuMath.CueLane(MenuData.CueHeight, rowH, MenuData.CueGap) else 0
+	scroll.Size = UDim2.fromScale(1 - 2 * inkW, (window.height - lane) / height)
 	scroll.CanvasSize = UDim2.fromScale(0, window.canvas)
 	scroll.ScrollingEnabled = window.scrolls
 	local cue = menuCue
 	if cue then
 		cue.AnchorPoint = Vector2.new(1, 1)
-		cue.Position = UDim2.fromScale(1 - inkW - MenuData.CueRight, (inkH + window.height) / height - 0.01) -- bottom right: the rows' right edge is empty, so no label is covered
+		cue.Position = UDim2.fromScale(1 - inkW - MenuData.CueRight, (inkH + window.height) / height - (if lane > 0 then 0.002 else 0.01)) -- bottom right: the rows' right edge is empty, so no label is covered
 		cue.Size = UDim2.fromScale(MenuData.CueWidth, MenuData.CueHeight * rowH / height)
 		cue:SetAttribute("Scrolls", window.scrolls)
 		refreshMenuCue()

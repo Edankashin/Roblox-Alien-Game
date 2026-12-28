@@ -64,3 +64,10 @@ For a whole session as a non-paying player (slots and gear included), set `Flags
 - Glass materials arrive opaque grey with no colour; set Color, Transparency and Material per part name.
 - `settings().Rendering.QualityLevel` can be read and set from `execute_luau` for low and high graphics checks.
 - Each `execute_luau` call gets its own copy of a required module; keep one in `_G` to use the same copy across calls.
+
+## Taps in the device simulator (2026-12-28)
+
+- In a simulated phone (568x320) a click sent with x and y arrives as a touch 20 px above the y sent, and buttons are hit in GUI coordinates (`AbsolutePosition`), not where the capture shows them. To tap a button: x = centre of `AbsolutePosition.X`, y = centre of `AbsolutePosition.Y` + 20.
+- A click sent by instance path uses the centre without the 20 px, so a button under about 40 px tall (the cinematic Skip pill, 36 px) is missed by a pixel or two while taller ones work. A missed tap is the tool, not the game: check with `GuiButton.Activated` before calling a button broken.
+- Do not take a capture or send a tap to judge camera hand-over timing by eye; log `CameraType` and the camera frame from a script instead.
+
